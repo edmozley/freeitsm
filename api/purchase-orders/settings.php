@@ -218,7 +218,8 @@ try {
             $ok($approvalsView());
         case 'save_approval_settings':
             requireCapabilityJson(Cap::PURCHASE_ORDERS_APPROVALS, $conn);
-            PurchaseOrdersService::saveSettings($conn, ['approval_restart' => !empty($in['approval_restart'])]);
+            PurchaseOrdersService::saveSettings($conn, ['approval_restart' => !empty($in['approval_restart']),
+                                                        'portal_documents' => !empty($in['portal_documents'])]);
             $ok($approvalsView());
 
         case 'category_save':

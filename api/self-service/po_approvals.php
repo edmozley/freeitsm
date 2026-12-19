@@ -7,6 +7,9 @@
  * Approvals page, beside catalogue requests (decision 4: one list, each module feeds it).
  *
  * GET                                  -> { success, items: [...] }   the POs waiting on me
+ * GET  action=download&id&item         the PO's document - only with Settings -> Approvals ->
+ *                                      "People approving on the portal can download the
+ *                                      documents" on, and only while the PO waits on me
  * POST { action: 'decide', id, decision: approved|returned|rejected, typed_name, comment }
  *
  * ⚠️ The person comes from the session only, and PurchaseOrdersService asks the approval
@@ -35,6 +38,29 @@ try {
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     requireModuleOnJson($conn, 'purchase-orders');   // the module switched off install-wide: nothing here
 
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['action'] ?? '') === 'download') {
+        $v = PurchaseOrdersService::portalDocumentVersion($conn, $userId, (int)($_GET['id'] ?? 0), (int)($_GET['item'] ?? 0));
+        require_once '../../includes/files/acl.php';
+        require_once '../../includes/files/audit.php';
+        require_once '../../includes/files/storage.php';
+        $size = (int)$v['size_bytes'];
+        $who = (string)($_SESSION['ss_user_name'] ?? '');
+        while (ob_get_level()) ob_end_clean();
+        $begin = function () use ($conn, $userId, $who, $v, $size) {
+            // On the Files audit trail like any download, as the portal person.
+            filesAudit($conn, 0, 'download', ['folder_id' => (int)$v['folder_id'], 'item_id' => (int)$v['item_id'], 'version_id' => (int)$v['id'],
+                                              'item_name' => $v['name'], 'actor_name' => $who !== '' ? $who . ' (portal)' : 'Portal person #' . $userId],
+                       ['version' => (int)$v['version_no'], 'size' => $size, 'via' => 'portal-po-approval', 'portal_user_id' => $userId]);
+            $safe = str_replace(['"', "\r", "\n"], '', $v['name']) ?: 'file';
+            header('Content-Type: application/octet-stream');
+            header('Content-Disposition: attachment; filename="' . $safe . '"');
+            header('X-Content-Type-Options: nosniff');
+            header('Content-Length: ' . $size);
+        };
+        $status = $size === 0 ? ($begin() ?? 0) : filesServeBytes($conn, $v, 0, $size - 1, $begin);
+        if ($status === 404 || $status === 410 || $status === 503) { http_response_code($status === 503 ? 503 : 410); echo 'The stored copy of this file could not be read.'; }
+        exit;
+    }
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
         echo json_encode(['success' => true, 'items' => PurchaseOrdersService::portalApprovals($conn, $userId)]);
         exit;

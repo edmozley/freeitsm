@@ -269,7 +269,10 @@ async function apPoLoad() {
             + row('po_cost_centre', po.cost_centre) + row('po_requested_by', po.requested_by) + row('po_their_ref', po.their_reference)
             + row('po_date', po.po_date ? (window.fmtDate ? window.fmtDate(po.po_date) : po.po_date) : '') + row('po_notes', po.notes) + '</dl>'
             + lines + earlier
-            + (po.documents ? '<p class="ap-po-hint">' + apEsc(apT('po_documents', { n: po.documents })) + '</p>' : '')
+            + (po.files && po.files.length
+                ? '<div class="ap-as"><strong>' + apEsc(apT('po_files')) + ':</strong> ' + po.files.map(f => '<a href="../api/self-service/po_approvals.php?action=download&id=' + po.id + '&item=' + f.id + '">'
+                    + apEsc(f.name) + '</a>' + (f.original ? ' (' + apEsc(apT('po_original')) + ')' : '')).join(', ') + '</div>'
+                : (po.documents ? '<p class="ap-po-hint">' + apEsc(apT('po_documents', { n: po.documents })) + '</p>' : ''))
             + '<input class="ap-po-name" id="apPoName' + po.id + '" maxlength="150" autocomplete="name" placeholder="' + apEsc(apT('po_typed_name')) + '" aria-label="' + apEsc(apT('po_typed_name')) + '">'
             + '<textarea class="ap-note" id="apPoNote' + po.id + '" maxlength="2000" placeholder="' + apEsc(apT('po_note_ph')) + '"></textarea>'
             + '<p class="ap-po-hint">' + apEsc(apT('po_signed_hint')) + '</p>'

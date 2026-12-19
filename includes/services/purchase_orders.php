@@ -85,6 +85,7 @@ final class PurchaseOrdersService
             'po_dir_code_issued'   => 'ISS',
             'po_overdue_days'      => '5',     // working days in a waiting status
             'po_approval_restart'  => '0',     // 7.0.0 stage 2: a returned PO carries on from the step that returned it; '1' = from step 1
+            'po_portal_documents'  => '0',     // 7.0.0 stage 2: people approving on the portal may download the PO's documents (Ed: a setting, off)
         ];
     }
 
@@ -105,6 +106,7 @@ final class PurchaseOrdersService
             'dir_code_issued'   => $raw['po_dir_code_issued'] !== '' ? $raw['po_dir_code_issued'] : 'ISS',
             'overdue_days'      => max(1, min(90, (int)$raw['po_overdue_days'])),
             'approval_restart'  => $raw['po_approval_restart'] === '1',
+            'portal_documents'  => $raw['po_portal_documents'] === '1',
         ];
     }
 
@@ -134,6 +136,7 @@ final class PurchaseOrdersService
             $vals['po_overdue_days'] = (string)$d;
         }
         if (array_key_exists('approval_restart', $in)) $vals['po_approval_restart'] = !empty($in['approval_restart']) ? '1' : '0';
+        if (array_key_exists('portal_documents', $in)) $vals['po_portal_documents'] = !empty($in['portal_documents']) ? '1' : '0';
         self::writeSettings($conn, $vals);
         return self::settings($conn);
     }
@@ -999,8 +1002,9 @@ final class PurchaseOrdersService
      * they need to decide it. Asked of the engine every time; nothing here is stored.
      *
      * TRAP: a person sees only what their step needs - no IP addresses of earlier sign-offs,
-     * no documents (Files access for portal accounts is its own, security-sensitive change;
-     * decided 19 Dec 2026, wiki Purchase-Orders-Design), no links to staff records.
+     * no links to staff records, and the documents only when Settings -> Approvals says so
+     * (po_portal_documents, off by default - Ed, 19 Dec 2026) and only while the PO waits
+     * on them: portalDocumentVersion() is the one door, asked at every download.
      */
     public static function portalApprovals(PDO $conn, int $userId): array
     {
@@ -1011,14 +1015,15 @@ final class PurchaseOrdersService
             $po = self::summaryRow($conn, $w['subject_id']);
             if (!$po) continue;
             $view = approvalView($conn, 'purchase_order', $w['subject_id']);
-            $docs = $conn->prepare("SELECT COUNT(*) FROM files_items WHERE folder_id = (SELECT files_folder_id FROM purchase_orders WHERE id = ?) AND deleted_datetime IS NULL");
-            try { $docs->execute([$w['subject_id']]); $nDocs = (int)$docs->fetchColumn(); } catch (Throwable $e) { $nDocs = 0; }
+            $files = self::portalDocumentList($conn, $w['subject_id']);
+            $nDocs = count($files);
+            if (!self::settings($conn)['portal_documents']) $files = [];   // the setting is off: a count only
             $out[] = [
                 'id' => $po['id'], 'number' => $po['number'], 'title' => $po['title'], 'direction' => $po['direction'],
                 'party' => $po['party'], 'their_reference' => $po['their_reference'], 'po_date' => $po['po_date'],
                 'currency' => $po['currency'], 'total' => $po['total'], 'category' => $po['category'], 'cost_centre' => $po['cost_centre'],
                 'requested_by' => $po['requested_by'], 'notes' => $po['notes'], 'lines' => self::lines($conn, $po['id']),
-                'documents' => $nDocs, 'step' => $w['step'], 'since' => $w['since'],
+                'documents' => $nDocs, 'files' => $files, 'step' => $w['step'], 'since' => $w['since'],
                 'steps' => $view ? $view['steps'] : [],
                 'signoffs' => $view ? array_map(function ($x) {
                     return ['when' => $x['decided_datetime'], 'step' => $x['step_name'], 'decision' => $x['decision'],
@@ -1040,6 +1045,42 @@ final class PurchaseOrdersService
                                WHERE s.user_id = ? AND a.subject_type = 'purchase_order' LIMIT 1");
         $st->execute([$userId]);
         return (bool)$st->fetchColumn() || (bool)self::portalApprovals($conn, $userId);
+    }
+
+    /** The PO folder's current files: id, name, whether it is the original. */
+    private static function portalDocumentList(PDO $conn, int $poId): array
+    {
+        try {
+            $st = $conn->prepare("SELECT i.id, i.name, (po.original_item_id = i.id) AS original FROM files_items i
+                                    JOIN purchase_orders po ON po.files_folder_id = i.folder_id
+                                   WHERE po.id = ? AND i.deleted_datetime IS NULL ORDER BY (po.original_item_id = i.id) DESC, i.name");
+            $st->execute([$poId]);
+            return array_map(function ($r) { return ['id' => (int)$r['id'], 'name' => $r['name'], 'original' => (bool)$r['original']]; }, $st->fetchAll(PDO::FETCH_ASSOC));
+        } catch (Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * The one door for a portal person to a PO's document (Ed, 19 Dec 2026: a setting).
+     * Only with Settings -> Approvals -> "People approving on the portal can download the
+     * documents" on, only while the PO's CURRENT step waits on this person, and only a
+     * file in that PO's own folder. Anything else is "not found" - one answer for all.
+     */
+    public static function portalDocumentVersion(PDO $conn, int $userId, int $poId, int $itemId): array
+    {
+        $no = new ServiceError('not_found', 'not_found', 'Document not found.');
+        if ($userId <= 0 || !self::stage2Ready($conn) || !approvalsReady($conn) || !self::settings($conn)['portal_documents']) throw $no;
+        $a = approvalLatest($conn, 'purchase_order', $poId);
+        if (!$a || !approvalMayDecide($conn, $a, 0, $userId)) throw $no;
+        $st = $conn->prepare("SELECT i.id AS item_id, i.name, i.folder_id, v.* FROM files_items i
+                                JOIN purchase_orders po ON po.files_folder_id = i.folder_id
+                                JOIN files_versions v ON v.id = i.current_version_id
+                               WHERE po.id = ? AND i.id = ? AND i.deleted_datetime IS NULL");
+        $st->execute([$poId, $itemId]);
+        $v = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$v) throw $no;
+        return $v;
     }
 
     /** A person (portal) decides the PO step waiting on them. The engine checks they may, now. */

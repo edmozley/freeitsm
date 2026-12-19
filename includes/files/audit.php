@@ -64,7 +64,9 @@ function filesAudit(PDO $conn, int $analystId, string $action, array $t = [], ar
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())"
         )->execute([
             $analystId ?: null,
-            $name[$analystId],
+            // 7.0.0: a portal person (not staff) downloading a PO's document for an approval
+            // has no analyst id - the caller names them in $t['actor_name'].
+            $analystId ? $name[$analystId] : ($t['actor_name'] ?? null),
             $action,
             $t['folder_id'] ?? null,
             $t['item_id'] ?? null,

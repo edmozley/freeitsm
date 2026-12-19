@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3597 | Purchase orders | Feature | A setting, Settings -> Approvals -> "People approving on the portal can download the documents" (off by default): when on, a manager or cost centre owner approving on the portal can download the PO's documents, only while it waits on them, each download on the Files audit trail as the portal person. |
 | 3595 | Purchase orders | Feature | Waiting for me: a tile on the Purchase orders dashboard (first, filtering to the POs whose step you can decide), and POs waiting on you at the top of the Forms approvals inbox. |
 | 3596 | Self-service portal | Feature | Purchase orders on the portal's Approvals page: the requester's manager or the cost centre's owner sees what they need to decide and approves, returns or rejects with a typed-name sign-off; the Approvals tab and the home page banner now count POs, and the tab shows for Forms or Purchase orders approvers. |
 | 3594 | Purchase orders | Feature | Settings -> Approvals: build approval chains (name, In use, "Use this chain when", and steps - a named person, a team with approvals and rejections needed, the requester's manager or the cost centre's owner - each with the PO status at that step, "Only when" and a fallback), order them, and choose how a returned PO comes back; Settings -> Categories. Two new permissions: build approval chains (sensitive) and maintain categories. |

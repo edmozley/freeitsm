@@ -224,6 +224,8 @@ return [
         'restart_desc'   => 'After an approver returns a PO for corrections and it is resubmitted, does it carry on from the step that returned it, or start again from the first step?',
         'restart_carry'  => 'Carry on from the step that returned it',
         'restart_first'  => 'Start again from the first step',
+        'portal_documents' => 'People approving on the portal can download the documents',
+        'portal_documents_desc' => 'A manager or cost centre owner who approves on the self-service portal sees the PO\'s details. Turn this on to let them download its documents too (the original and the papers) - only while the PO is waiting on them, and every download is on the Files audit trail.',
         'chains'         => 'Approval chains',
         'chains_none'    => 'No approval chains yet. Add one - for example "Supervisor, then manager".',
         'col_chain'      => 'Chain',

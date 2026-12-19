@@ -47,6 +47,7 @@ $ctx = new ActorContext($admin, null, 'ui', 'en', 'ZZ tester');
 $made = ['po' => [], 'supplier' => [], 'analysts' => [], 'users' => [], 'team' => null, 'chains' => [], 'ccs' => []];
 $tenant = (int)$conn->query("SELECT id FROM tenants ORDER BY id LIMIT 1")->fetchColumn() ?: null;
 $restartBefore = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'po_approval_restart'")->fetchColumn();
+$docsBefore = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'po_portal_documents'")->fetchColumn();
 $ip = '203.0.113.7';
 
 $status = function (int $id) use ($conn): array {
@@ -163,9 +164,27 @@ try {
     ok('the portal Approvals tab shows for the manager', PurchaseOrdersService::userIsApprover($conn, $boss));
     ok('...not for a person nothing ever waited on', !PurchaseOrdersService::userIsApprover($conn, $loner));
     ok('a person it is not waiting on is refused', threw(fn() => PurchaseOrdersService::decideApprovalAsPerson($conn, $loner, $p1, 'approved', 'ZZ Loner', '', $ip)) !== null);
+
+    // Documents on the portal - a setting (Ed, 19 Dec 2026), off by default.
+    $tmpDoc = tempnam(sys_get_temp_dir(), 'zzpoa');
+    file_put_contents($tmpDoc, "%PDF-1.4 ZZ approval test\n");
+    PurchaseOrdersService::addDocument($conn, $ctx, $p1, $tmpDoc, 'zz-quote.pdf', true);
+    @unlink($tmpDoc);
+    $item = (int)$conn->query("SELECT original_item_id FROM purchase_orders WHERE id = $p1")->fetchColumn();
+    PurchaseOrdersService::writeSettings($conn, ['po_portal_documents' => '0']);
+    $pa = PurchaseOrdersService::portalApprovals($conn, $boss)[0];
+    ok('setting off: the portal says how many documents, and lists none', $pa['documents'] === 1 && $pa['files'] === []);
+    ok('setting off: a document cannot be downloaded', threw(fn() => PurchaseOrdersService::portalDocumentVersion($conn, $boss, $p1, $item)) !== null);
+    PurchaseOrdersService::writeSettings($conn, ['po_portal_documents' => '1']);
+    $pa = PurchaseOrdersService::portalApprovals($conn, $boss)[0];
+    ok('setting on: the documents are listed, the original first', count($pa['files']) === 1 && $pa['files'][0]['original'] === true);
+    ok('setting on: the approver can download it', threw(fn() => PurchaseOrdersService::portalDocumentVersion($conn, $boss, $p1, $item)) === null);
+    ok('setting on: someone it is not waiting on still cannot', threw(fn() => PurchaseOrdersService::portalDocumentVersion($conn, $loner, $p1, $item)) !== null);
+    ok('...nor reach another PO\'s file through this PO', threw(fn() => PurchaseOrdersService::portalDocumentVersion($conn, $boss, $p1, $item + 999999)) !== null);
     $r = PurchaseOrdersService::decideApprovalAsPerson($conn, $boss, $p1, 'approved', 'ZZ Boss', 'ZZ approved', $ip);
     ok('the manager approves on the portal: fully approved', $r['result'] === 'approved' && $r['approval']['status'] === 'approved');
     ok('once decided it leaves their list, but the tab stays (they have signed one)', PurchaseOrdersService::portalApprovals($conn, $boss) === [] && PurchaseOrdersService::userIsApprover($conn, $boss));
+    ok('once decided, its documents are closed to them again', threw(fn() => PurchaseOrdersService::portalDocumentVersion($conn, $boss, $p1, $item)) !== null);
     ok('the PO shows Fully approved', $status($p1)['stage'] === 'approved', $status($p1)['name']);
 
     $so = approvalSignoffs($conn, (int)$a['id']);
@@ -250,6 +269,8 @@ try {
     ok('no exception', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
     echo "\nCleaning up\n" . str_repeat('=', 72) . "\n";
+    if ($docsBefore === false) $conn->exec("DELETE FROM system_settings WHERE setting_key = 'po_portal_documents'");
+    else $conn->prepare("UPDATE system_settings SET setting_value = ? WHERE setting_key = 'po_portal_documents'")->execute([$docsBefore]);
     if ($restartBefore === false) $conn->exec("DELETE FROM system_settings WHERE setting_key = 'po_approval_restart'");
     else $conn->prepare("UPDATE system_settings SET setting_value = ? WHERE setting_key = 'po_approval_restart'")->execute([$restartBefore]);
     foreach ($made['po'] as $id) {

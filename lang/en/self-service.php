@@ -81,6 +81,8 @@ return [
         'po_lines'     => 'Lines',
         'po_documents' => '{n} document(s) are kept with this purchase order. Ask the person who registered it if you need to see them.',
         'po_earlier'   => 'Signed off so far',
+        'po_files'     => 'Documents',
+        'po_original'  => 'original',
         'po_typed_name' => 'Type your full name to sign',
         'po_note_ph'   => 'A note. Needed to return or reject - the person who registered it sees it.',
         'po_signed_hint' => 'Your sign-off is recorded with your name as you type it, the date and time, and your IP address.',

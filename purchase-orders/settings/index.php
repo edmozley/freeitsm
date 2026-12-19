@@ -144,6 +144,10 @@ $panel = function (string $id) use ($activeTabId) {
             $row($S('restart'), $S('restart_desc'),
                 '<select id="apRestart"><option value="0">' . $S('restart_carry') . '</option><option value="1">' . $S('restart_first') . '</option></select>'
                 . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.restart_carry')]) . '</div>', 'apRestart');
+            // Ed, 19 Dec 2026: whether portal approvers see the documents is a setting - off by default.
+            $row($S('portal_documents'), $S('portal_documents_desc'),
+                '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="apPortalDocs" aria-label="' . $S('portal_documents') . '"><span class="toggle-slider"></span></span></label>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.off')]) . '</div>');
             ?>
             <div class="set-actions"><button type="button" class="btn btn-primary" id="apSaveSettings"><?php echo $C('save'); ?></button></div>
             <div class="section-header po-set-sub">
@@ -267,7 +271,7 @@ $panel = function (string $id) use ($activeTabId) {
         </div>
     </div>
 
-    <script src="../../assets/js/purchase-orders-settings.js?v=5"></script>
+    <script src="../../assets/js/purchase-orders-settings.js?v=6"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
