@@ -996,6 +996,17 @@ try {
                 ('Archived',                    'archived',  '#475569', 0, 90)");
             $results[] = ['table' => 'purchase_order_statuses', 'status' => 'seeded', 'details' => ['Inserted 9 default purchase order statuses']];
         }
+        // 7.0.0 stage 3 (#533): Ordered and Delivered. A status for each meaning the list does
+        // not have yet, at the end - a team that already made its own (or renamed ours) is
+        // left alone, because this looks for the MEANING, not the name.
+        foreach ([['ordered', 'Ordered', '#0891b2'], ['delivered', 'Delivered', '#0d9488']] as [$stage, $name, $colour]) {
+            $has = $conn->prepare("SELECT 1 FROM purchase_order_statuses WHERE stage = ? LIMIT 1");
+            $has->execute([$stage]);
+            if ($has->fetchColumn()) continue;
+            $pos = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM purchase_order_statuses")->fetchColumn();
+            $conn->prepare("INSERT INTO purchase_order_statuses (name, stage, colour, is_default, display_order) VALUES (?, ?, ?, 0, ?)")->execute([$name, $stage, $colour, $pos]);
+            $results[] = ['table' => 'purchase_order_statuses', 'status' => 'seeded', 'details' => ["Added the status $name"]];
+        }
     }
 
     // PO categories (7.0.0 stage 2): a short starter list, renamed or added to in

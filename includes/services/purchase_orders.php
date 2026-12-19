@@ -40,7 +40,9 @@ require_once __DIR__ . '/purchase_order_budgets.php'; // 7.0.0 stage 3: budgets 
 
 final class PurchaseOrdersService
 {
-    public const STAGES = ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'archived'];
+    // 7.0.0 stage 3 (#533): ordered (sent to the supplier) and delivered (it arrived) - an
+    // issued PO's life after approval, and what budgets count as committed and spent.
+    public const STAGES = ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'ordered', 'delivered', 'archived'];
     /** The stages a PO is "waiting" in - what Overdue counts. */
     public const WAITING_STAGES = ['new', 'documents', 'approval', 'returned'];
     public const DIRECTIONS = ['received', 'issued'];
@@ -418,6 +420,9 @@ final class PurchaseOrdersService
             'total_net'       => isset($r['total_net']) ? (float)$r['total_net'] : null,
             'total_tax'       => isset($r['total_tax']) ? (float)$r['total_tax'] : null,
             'prices_include_tax' => isset($r['prices_include_tax']) ? (bool)$r['prices_include_tax'] : null,
+            'actual_cost'     => isset($r['actual_cost']) ? (float)$r['actual_cost'] : null,   // 7.0.0 stage 3 (#533): gross
+            'actual_net'      => isset($r['actual_net']) ? (float)$r['actual_net'] : null,
+            'delivered_date'  => $r['delivered_date'] ?? null,
             'budget_id'       => isset($r['budget_id']) ? (int)$r['budget_id'] : null,   // 7.0.0 stage 3
             'budget'          => isset($r['budget_id']) ? trim(($r['budget_code'] ?? '') . ' ' . ($r['budget_name'] ?? '')) : null,
             'created'         => $r['created_datetime'],
@@ -505,7 +510,7 @@ final class PurchaseOrdersService
             if ($s['stage'] !== 'approval') continue;
             $tiles[] = ['key' => 'status:' . $s['id'], 'label' => $s['name'], 'count' => count(array_filter($rows, function ($r) use ($s) { return $r['status_id'] === $s['id']; }))];
         }
-        foreach (['returned', 'overdue', 'approved'] as $k) {
+        foreach (['returned', 'overdue', 'approved', 'ordered'] as $k) {   // 7.0.0 stage 3: ordered, waiting for delivery
             $tiles[] = ['key' => $k, 'count' => count(array_filter($rows, function ($r) use ($k) { return self::inTile($r, $k); }))];
         }
         return ['tiles' => $tiles, 'overdue_days' => self::settings($conn)['overdue_days']];
@@ -520,6 +525,7 @@ final class PurchaseOrdersService
             case 'returned': return $r['stage'] === 'returned';
             case 'overdue':  return $r['overdue'];
             case 'approved': return $r['stage'] === 'approved';
+            case 'ordered':  return $r['stage'] === 'ordered';
         }
         return true;
     }
@@ -698,6 +704,40 @@ final class PurchaseOrdersService
         if (PurchaseOrderBudgets::ready($conn)) {
             $taxRow['budget_id'] = PurchaseOrderBudgets::forPoSave($conn, $in, $before, $tenantId !== null ? (int)$tenantId : null, $direction, $currency, $date, $costCentre);
         }
+        // 7.0.0 stage 3 (#533): Ordered / Delivered, and the actual cost.
+        $newStage = null; $oldStage = null;
+        if (self::deliveryCostReady($conn)) {
+            $newStage = $statusId ? self::stageOf($conn, $statusId) : null;
+            $oldStage = $before && $before['status_id'] !== null ? self::stageOf($conn, (int)$before['status_id']) : null;
+            // Delivered stamps the day (what budgets count as spent); going back to anything but
+            // Delivered or Archived takes it off again - a mistake undone.
+            $delivered = $before['delivered_date'] ?? null;
+            if ($newStage === 'delivered' && !$delivered) $delivered = gmdate('Y-m-d');
+            elseif (!in_array($newStage, ['delivered', 'archived'], true)) $delivered = null;
+            $taxRow['delivered_date'] = $delivered;
+            // The actual cost, typed like the PO's amounts (net, or including tax) and kept both
+            // ways, split by the PO's own net/total ratio (mixed line rates included).
+            if (array_key_exists('actual_cost', $in)) {
+                $raw = str_replace([',', ' '], '', trim((string)$in['actual_cost']));
+                if ($raw === '') { $taxRow['actual_cost'] = null; $taxRow['actual_net'] = null; }
+                else {
+                    if (!is_numeric($raw) || (float)$raw < 0) throw new ServiceError('validation', 'invalid_field', 'The actual cost is a number, zero or more.');
+                    $x = round((float)$raw, 2);
+                    $gross = $total; $net = array_key_exists('total_net', $taxRow) ? $taxRow['total_net'] : ($before['total_net'] ?? null);
+                    $ratio = ($net !== null && $gross !== null && (float)$gross > 0) ? (float)$net / (float)$gross : 1.0;
+                    $incl = array_key_exists('prices_include_tax', $taxRow) ? (bool)$taxRow['prices_include_tax']
+                          : (($before['prices_include_tax'] ?? null) !== null ? (bool)$before['prices_include_tax'] : $settings['amounts_entered'] === 'gross');
+                    if ($ratio == 1.0) { $taxRow['actual_cost'] = $x; $taxRow['actual_net'] = $x; }
+                    elseif ($incl) { $taxRow['actual_cost'] = $x; $taxRow['actual_net'] = round($x * $ratio, 2); }
+                    else { $taxRow['actual_net'] = $x; $taxRow['actual_cost'] = round($x / $ratio, 2); }
+                }
+            }
+            // Block (Settings -> Budgets): marking it Ordered may not take its budget over.
+            if ($newStage === 'ordered' && $oldStage !== 'ordered' && !empty($taxRow['budget_id']) && $direction === 'issued') {
+                $counts = $settings['budget_counts'] === 'gross' ? $total : ($taxRow['total_net'] ?? ($before['total_net'] ?? $total));
+                PurchaseOrderBudgets::enforceAmount($conn, (int)$taxRow['budget_id'], $id, (float)$counts, $currency);
+            }
+        }
 
         // 7.0.0 stage 2: who asked for it (a person - a manager step uses their manager) and its category.
         $stage2 = [];
@@ -793,7 +833,7 @@ final class PurchaseOrdersService
         if ($before) {
             foreach ($row as $k => $v) {
                 // The net, tax and percent follow the total and the rate, which history shows.
-                if (in_array($k, ['total_net', 'total_tax', 'tax_percent', 'prices_include_tax'], true)) continue;
+                if (in_array($k, ['total_net', 'total_tax', 'tax_percent', 'prices_include_tax', 'actual_net'], true)) continue;
                 $old = $before[$k];
                 if ((string)$old === (string)$v || ($k === 'total' && $old !== null && $v !== null && (float)$old === (float)$v)) continue;
                 self::audit($conn, $id, $ctx, $k, self::auditValue($conn, $k, $old), self::auditValue($conn, $k, $v));
@@ -804,6 +844,9 @@ final class PurchaseOrdersService
         }
         if ($number) self::audit($conn, $id, $ctx, 'number', null, $number);
         if (!$before) self::fireWorkflow($conn, 'purchase_order.registered', $id);   // 7.0.0 stage 2
+        // 7.0.0 stage 3: an issued PO's life after approval, for workflows (a ticket to
+        // receive the goods, a thank-you to the requester...).
+        if ($newStage !== $oldStage && in_array($newStage, ['ordered', 'delivered'], true)) self::fireWorkflow($conn, 'purchase_order.' . $newStage, $id);
         self::syncCalendar($conn);   // expected deliveries, when that setting is on
         return $id;
     }
@@ -915,6 +958,24 @@ final class PurchaseOrdersService
     // 19 Dec 2026 - wiki Purchase-Orders-Design, "Stage 2 - how approvals are built".
     // POs are the subject 'purchase_order': the four approval*() methods below are what
     // the engine asks of them.
+
+    /** Are the stage 3 actual cost and delivered columns there? */
+    public static function deliveryCostReady(PDO $conn): bool
+    {
+        static $known = null;
+        if ($known !== null) return $known;
+        try { $conn->query("SELECT actual_cost, actual_net, delivered_date FROM purchase_orders LIMIT 0"); return $known = true; }
+        catch (Throwable $e) { return $known = false; }
+    }
+
+    /** What a status means (its stage), or null. */
+    private static function stageOf(PDO $conn, int $statusId): ?string
+    {
+        $st = $conn->prepare("SELECT stage FROM purchase_order_statuses WHERE id = ?");
+        $st->execute([$statusId]);
+        $s = $st->fetchColumn();
+        return $s === false ? null : (string)$s;
+    }
 
     /** Is the expected delivery column there (7.0.0)? */
     public static function deliveryReady(PDO $conn): bool

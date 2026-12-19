@@ -9,7 +9,8 @@
  *
  *   committed  issued POs on this budget whose status means Approved or Ordered (or only
  *              Ordered - Settings -> Budgets, "Count a PO against its budget once it is")
- *   spent      issued POs whose status means Delivered (stage 3 slice 3), at their actual
+ *   spent      issued POs that have been delivered (delivered_date, stamped when they reach a
+ *              Delivered status - so archiving one later keeps it spent), at their actual
  *              cost when one is entered, else their amount
  *   remaining  amount - committed - spent. It MAY go below zero (#533) - shown in red.
  *   amount     a PO counts net or gross (Settings -> Budgets, "Budgets count", default net:
@@ -69,7 +70,7 @@ final class PurchaseOrderBudgets
     {
         static $known = null;
         if ($known !== null) return $known;
-        try { $conn->query("SELECT actual_cost FROM purchase_orders LIMIT 0"); return $known = true; }
+        try { $conn->query("SELECT actual_cost, actual_net, delivered_date FROM purchase_orders LIMIT 0"); return $known = true; }
         catch (Throwable $e) { return $known = false; }
     }
 
@@ -150,14 +151,17 @@ final class PurchaseOrderBudgets
         if (!$ids || !self::ready($conn)) return $out;
         $s = PurchaseOrdersService::settings($conn);
         $amt = self::amountSql($s);
-        $spentAmt = self::hasActual($conn) ? "COALESCE(po.actual_cost, $amt)" : $amt;
+        $actual = self::hasActual($conn);
+        $spentAmt = $actual ? ($s['budget_counts'] === 'gross' ? "COALESCE(po.actual_cost, $amt)" : "COALESCE(po.actual_net, $amt)") : $amt;
         $commit = self::COMMIT_STAGES[$s['budget_commit']] ?? self::COMMIT_STAGES['approved'];
         $in = implode(',', $ids);
         $cIn = "'" . implode("','", $commit) . "'";          // constants above, never input
         $sIn = "'" . implode("','", self::SPENT_STAGES) . "'";
+        // Spent = delivered (the stamp survives archiving); committed = in a committing status and not yet delivered.
+        $isSpent = $actual ? "po.delivered_date IS NOT NULL" : "st.stage IN ($sIn)";
         $sql = "SELECT b.id, b.amount,
-                       COALESCE(SUM(CASE WHEN st.stage IN ($cIn) THEN $amt END), 0) AS committed,
-                       COALESCE(SUM(CASE WHEN st.stage IN ($sIn) THEN $spentAmt END), 0) AS spent,
+                       COALESCE(SUM(CASE WHEN NOT ($isSpent) AND st.stage IN ($cIn) THEN $amt END), 0) AS committed,
+                       COALESCE(SUM(CASE WHEN $isSpent THEN $spentAmt END), 0) AS spent,
                        COUNT(po.id) AS po_count
                   FROM purchase_order_budgets b
                   LEFT JOIN purchase_orders po ON po.budget_id = b.id AND po.direction = 'issued' AND po.currency = b.currency"
@@ -183,7 +187,10 @@ final class PurchaseOrderBudgets
     {
         if (!self::ready($conn)) return null;
         $s = PurchaseOrdersService::settings($conn);
-        $st = $conn->prepare("SELECT po.budget_id, po.direction, po.currency, " . self::amountSql($s) . " AS amt, b.code, b.name, b.currency AS b_currency
+        // Delivered with an actual cost: that is what it takes from the budget (as figures() counts it).
+        $amt = self::amountSql($s);
+        if (self::hasActual($conn)) $amt = "CASE WHEN po.delivered_date IS NOT NULL THEN COALESCE(" . ($s['budget_counts'] === 'gross' ? 'po.actual_cost' : 'po.actual_net') . ", $amt) ELSE $amt END";
+        $st = $conn->prepare("SELECT po.budget_id, po.direction, po.currency, $amt AS amt, b.code, b.name, b.currency AS b_currency
                                 FROM purchase_orders po JOIN purchase_order_budgets b ON b.id = po.budget_id WHERE po.id = ?");
         $st->execute([$poId]);
         $r = $st->fetch(PDO::FETCH_ASSOC);
@@ -200,11 +207,28 @@ final class PurchaseOrderBudgets
     public static function enforce(PDO $conn, int $poId): void
     {
         $c = self::checkPo($conn, $poId);
-        if ($c && $c['over'] && $c['mode'] === 'block') {
-            throw new ServiceError('validation', 'over_budget', 'This would take the budget ' . ($c['code'] ?: $c['name']) . ' over by '
-                . Money::format(-$c['remaining_after'], $c['currency']) . ' (only ' . Money::format($c['remaining_before'], $c['currency'])
-                . ' is left), and Settings -> Budgets says a budget may not go over. Lower the PO, or raise or change its budget.');
-        }
+        if ($c && $c['over'] && $c['mode'] === 'block') self::refuse($c['code'] ?: $c['name'], -$c['remaining_after'], $c['remaining_before'], $c['currency']);
+    }
+
+    /**
+     * The same check for a PO being SAVED (marking it Ordered - stage 3 slice 3): its new
+     * amount, against what the budget has left without it.
+     */
+    public static function enforceAmount(PDO $conn, int $budgetId, ?int $exceptPo, float $amount, string $currency): void
+    {
+        if (!self::ready($conn) || PurchaseOrdersService::settings($conn)['budget_over'] !== 'block') return;
+        $st = $conn->prepare("SELECT code, name, currency FROM purchase_order_budgets WHERE id = ?");
+        $st->execute([$budgetId]);
+        $b = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$b || $b['currency'] !== $currency) return;
+        $f = self::figures($conn, [$budgetId], $exceptPo)[$budgetId] ?? null;
+        if ($f && round($f['remaining'] - $amount, 2) < 0) self::refuse($b['code'] ?: $b['name'], round($amount - $f['remaining'], 2), $f['remaining'], $currency);
+    }
+
+    private static function refuse(string $budget, float $by, float $left, string $currency): void
+    {
+        throw new ServiceError('validation', 'over_budget', 'This would take the budget ' . $budget . ' over by ' . Money::format($by, $currency)
+            . ' (only ' . Money::format($left, $currency) . ' is left), and Settings -> Budgets says a budget may not go over. Lower the PO, or raise or change its budget.');
     }
 
     // ---------------------------------------------------------------- reading
@@ -296,13 +320,14 @@ final class PurchaseOrderBudgets
         $s = PurchaseOrdersService::settings($conn);
         $commit = self::COMMIT_STAGES[$s['budget_commit']] ?? self::COMMIT_STAGES['approved'];
         $q = $conn->prepare("SELECT po.id, po.number, po.title, po.currency, po.direction, " . self::amountSql($s) . " AS amt"
-            . (self::hasActual($conn) ? ", po.actual_cost" : ", NULL AS actual_cost") . ", st.name AS status_name, st.stage
+            . (self::hasActual($conn) ? ", " . ($s['budget_counts'] === 'gross' ? 'po.actual_cost' : 'po.actual_net') . " AS actual_cost, po.delivered_date" : ", NULL AS actual_cost, NULL AS delivered_date") . ", st.name AS status_name, st.stage
               FROM purchase_orders po LEFT JOIN purchase_order_statuses st ON st.id = po.status_id
              WHERE po.budget_id = ? ORDER BY po.po_date DESC, po.id DESC");
         $q->execute([$id]);
         $b['purchase_orders'] = array_map(function ($p) use ($commit, $b) {
             $counts = $p['direction'] === 'issued' && $p['currency'] === $b['currency'];
-            $how = !$counts ? 'not_counted' : (in_array($p['stage'], self::SPENT_STAGES, true) ? 'spent' : (in_array($p['stage'], $commit, true) ? 'committed' : 'pending'));
+            $spent = $p['delivered_date'] !== null;   // stamped on reaching Delivered (kept when archived)
+            $how = !$counts ? 'not_counted' : ($spent ? 'spent' : (in_array($p['stage'], $commit, true) ? 'committed' : 'pending'));
             return ['id' => (int)$p['id'], 'number' => $p['number'] ?: ('PO #' . (int)$p['id']), 'title' => $p['title'],
                     'status' => $p['status_name'], 'amount' => round((float)$p['amt'], 2),
                     'actual_cost' => $p['actual_cost'] !== null ? (float)$p['actual_cost'] : null, 'counts_as' => $how];

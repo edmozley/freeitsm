@@ -71,6 +71,7 @@ try {
                 'categories' => PurchaseOrdersService::categories($conn, true),   // 7.0.0 stage 2
                 'tax_rates' => PurchaseOrderTax::rates($conn, true),               // 7.0.0 stage 3 - empty = no tax shown
                 'budgets_ready' => PurchaseOrderBudgets::ready($conn),             // 7.0.0 stage 3 - the form asks budgets.php?action=options
+                'actual_ready' => PurchaseOrdersService::deliveryCostReady($conn), // 7.0.0 stage 3 - Actual cost on issued POs
                 'stage2' => PurchaseOrdersService::stage2Ready($conn),
             ]);
         case 'requesters':

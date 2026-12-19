@@ -11674,6 +11674,9 @@ CREATE TABLE IF NOT EXISTS `purchase_orders` (
     `total_tax`                DECIMAL(18,2) NULL,
     `prices_include_tax`       TINYINT(1) NULL,     -- how its amounts were typed (Settings -> Tax rates), stamped on the PO
     `budget_id`                INT NULL,            -- 7.0.0 stage 3: purchase_order_budgets - issued POs only, same currency
+    `actual_cost`              DECIMAL(18,2) NULL,  -- 7.0.0 stage 3 (#533): what it finally cost, gross...
+    `actual_net`               DECIMAL(18,2) NULL,  --   ...and net (split by the PO's own net/total ratio)
+    `delivered_date`           DATE NULL,           -- stamped when it reaches a Delivered status: what budgets count as spent
     `created_datetime`         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`         DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `is_demo`                  TINYINT(1) NOT NULL DEFAULT 0,

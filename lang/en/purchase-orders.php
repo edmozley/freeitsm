@@ -77,6 +77,7 @@ return [
         'returned' => 'Returned for corrections',
         'overdue'  => 'Overdue',
         'approved' => 'Fully approved',
+        'ordered'  => 'Ordered, awaiting delivery',   // 7.0.0 stage 3
         'overdue_hint' => 'Waiting more than {n} working days',
     ],
     'direction' => [
@@ -125,6 +126,12 @@ return [
         'line_price'     => 'Unit price',
         'line_total'     => 'Line total',
         'add_line'       => 'Add line',
+        // 7.0.0 stage 3: the actual cost and delivery (#533)
+        'actual_cost'    => 'Actual cost',
+        'actual_net'     => 'Actual cost (net)',
+        'actual_gross'   => 'Actual cost (including tax)',
+        'actual_hint'    => 'What it finally cost - once delivered or invoiced. Left empty, the total counts.',
+        'delivered_date' => 'Delivered',
         // 7.0.0 stage 3: budgets (#533)
         'budget'         => 'Budget',
         'budget_hint'    => 'Issued purchase orders only: the open budgets in this currency for the budget year of the PO date.',
@@ -155,6 +162,8 @@ return [
     'view' => [
         // 7.0.0 stage 3: budgets
         'budget_after'   => '{left} left after this PO',
+        'saving'         => '{amount} less than the PO',
+        'overspend'      => '{amount} more than the PO',
         'over_warn'      => 'This PO takes {budget} over by {by}.',
         'over_block'     => 'This PO takes {budget} over by {by}, so it cannot be sent for approval until it fits (Settings -> Budgets).',
         'back'          => 'Purchase orders',
@@ -539,6 +548,8 @@ return [
         'returned'  => 'Returned for corrections',
         'rejected'  => 'Rejected',
         'approved'  => 'Approved',
+        'ordered'   => 'Ordered - sent to the supplier',      // 7.0.0 stage 3
+        'delivered' => 'Delivered - it has arrived',         // 7.0.0 stage 3
         'archived'  => 'Archived',
     ],
     'help' => [

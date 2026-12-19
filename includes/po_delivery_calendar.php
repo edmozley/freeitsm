@@ -37,6 +37,7 @@ if (!function_exists('syncPurchaseOrderCalendar')) {
             $on = PurchaseOrdersService::settings($conn)['calendar_deliveries'];
             if (!$on || (function_exists('moduleIsEnabled') && !moduleIsEnabled($conn, 'purchase-orders'))) return ['success' => true, 'synced' => 0];
 
+            // 7.0.0 stage 3: a delivered PO has arrived - off the Calendar, like rejected and archived.
             $rows = $conn->query(
                 "SELECT po.id, po.number, po.expected_delivery_date, po.party_type, po.party_name,
                         COALESCE(NULLIF(sp.trading_name, ''), sp.legal_name) AS supplier, ct.name AS customer
@@ -45,7 +46,7 @@ if (!function_exists('syncPurchaseOrderCalendar')) {
                    LEFT JOIN suppliers sp ON sp.id = po.supplier_id
                    LEFT JOIN tenants ct ON ct.id = po.customer_tenant_id
                   WHERE po.expected_delivery_date IS NOT NULL
-                    AND (s.stage IS NULL OR s.stage NOT IN ('rejected', 'archived'))"
+                    AND (s.stage IS NULL OR s.stage NOT IN ('rejected', 'delivered', 'archived'))"
             )->fetchAll(PDO::FETCH_ASSOC);
             if (!$rows) return ['success' => true, 'synced' => 0];
 

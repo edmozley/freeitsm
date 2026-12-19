@@ -7676,6 +7676,9 @@ return [
         'total_tax'                => 'DECIMAL(18,2) NULL',
         'prices_include_tax'       => 'TINYINT(1) NULL',
         'budget_id'                => 'INT NULL',   // 7.0.0 stage 3: includes/services/purchase_order_budgets.php
+        'actual_cost'              => 'DECIMAL(18,2) NULL',   // 7.0.0 stage 3 (#533): gross...
+        'actual_net'               => 'DECIMAL(18,2) NULL',   // ...and net
+        'delivered_date'           => 'DATE NULL',            // stamped on reaching Delivered - budgets' "spent"
         'created_datetime'         => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'         => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
         'is_demo'                  => 'TINYINT(1) NOT NULL DEFAULT 0',

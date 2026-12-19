@@ -60,7 +60,7 @@ $translationNamespaces = ['common', 'purchase-orders'];
         </div>
         <div class="po-card" id="poList"><div class="po-empty small">...</div></div>
     </div>
-    <script src="../assets/js/purchase-orders.js?v=11"></script>
+    <script src="../assets/js/purchase-orders.js?v=12"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

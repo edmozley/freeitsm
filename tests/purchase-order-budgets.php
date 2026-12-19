@@ -152,6 +152,43 @@ try {
     PurchaseOrderBudgets::delete($conn, $ctx, $empty);
     ok('an unused budget can be deleted', !(bool)$conn->query("SELECT 1 FROM purchase_order_budgets WHERE id = $empty")->fetchColumn());
 
+    echo "\nOrdered, delivered and the actual cost (slice 3)\n" . str_repeat('=', 72) . "\n";
+    ok('Ordered and Delivered statuses exist (Database Verification adds one each)', $stage('ordered') > 0 && $stage('delivered') > 0);
+    PurchaseOrderBudgets::save($conn, $ctx, ['is_active' => 1, 'amount' => '5000'], $b2);
+    // $a: net 1000 + 20% tax, committed on $b2.
+    PurchaseOrdersService::save($conn, $ctx, ['status_id' => $stage('ordered')], $a);
+    ok('Ordered still counts as committed', near($fig($b2)['committed'], 1000) && near($fig($b2)['spent'], 0));
+    PurchaseOrdersService::save($conn, $ctx, ['status_id' => $stage('delivered')], $a);
+    $p = PurchaseOrdersService::get($conn, $ctx, $a);
+    ok('Delivered stamps the day', $p['delivered_date'] === gmdate('Y-m-d'), (string)$p['delivered_date']);
+    $g = $fig($b2);
+    ok('Delivered moves it from committed to spent (net 1000)', near($g['committed'], 0) && near($g['spent'], 1000), $g['committed'] . '/' . $g['spent']);
+    PurchaseOrdersService::save($conn, $ctx, ['actual_cost' => '900'], $a);   // typed net, like the PO
+    $p = PurchaseOrdersService::get($conn, $ctx, $a);
+    ok('the actual cost is kept net (900) and gross (1080, by the PO\'s own ratio)', near($p['actual_net'], 900) && near($p['actual_cost'], 1080), $p['actual_net'] . '/' . $p['actual_cost']);
+    ok('spent is the actual cost (900), not the PO (1000)', near($fig($b2)['spent'], 900));
+    $c2 = PurchaseOrderBudgets::checkPo($conn, $a);
+    ok('the PO\'s own "left after this PO" uses its actual cost too (5000 - 900 = 4100)', near($c2['amount'], 900) && near($c2['remaining_after'], 4100), json_encode($c2));
+    PurchaseOrdersService::writeSettings($conn, ['po_budget_counts' => 'gross']);
+    ok('...or its gross (1080) when budgets count gross', near($fig($b2)['spent'], 1080));
+    PurchaseOrdersService::writeSettings($conn, ['po_budget_counts' => 'net']);
+    PurchaseOrdersService::save($conn, $ctx, ['status_id' => $stage('archived')], $a);
+    ok('archiving a delivered PO keeps it spent', near($fig($b2)['spent'], 900) && PurchaseOrdersService::get($conn, $ctx, $a)['delivered_date'] !== null);
+    PurchaseOrdersService::save($conn, $ctx, ['status_id' => $stage('approved')], $a);
+    ok('moving it back to Approved takes the delivery off again', PurchaseOrdersService::get($conn, $ctx, $a)['delivered_date'] === null && near($fig($b2)['spent'], 0) && near($fig($b2)['committed'], 1000));
+    PurchaseOrdersService::save($conn, $ctx, ['actual_cost' => ''], $a);
+    ok('an emptied actual cost is gone', PurchaseOrdersService::get($conn, $ctx, $a)['actual_cost'] === null);
+    $hist = $conn->query("SELECT field_name FROM purchase_order_audit WHERE purchase_order_id = $a")->fetchAll(PDO::FETCH_COLUMN);
+    ok('history shows the actual cost, not the worked-out net', in_array('actual_cost', $hist, true) && !in_array('actual_net', $hist, true));
+
+    // Block at Ordered: $b2 has 5000 - 1000 committed = 4000 left.
+    PurchaseOrdersService::writeSettings($conn, ['po_budget_over' => 'block']);
+    $big = $po(['title' => 'ZZ bud big', 'budget_id' => $b2, 'total' => '4500', 'status_id' => $stage('approved')]);
+    ok('block: marking a PO Ordered that would take its budget over is refused', refused(function () use ($conn, $ctx, $big, $stage) { PurchaseOrdersService::save($conn, $ctx, ['status_id' => $stage('ordered')], $big); }, 'over_budget'));
+    PurchaseOrdersService::save($conn, $ctx, ['total' => '3500'], $big);
+    ok('POSITIVE CONTROL: lowered to fit, it can be marked Ordered', !refused(function () use ($conn, $ctx, $big, $stage) { PurchaseOrdersService::save($conn, $ctx, ['status_id' => $stage('ordered')], $big); }));
+    PurchaseOrdersService::writeSettings($conn, ['po_budget_over' => 'warn']);
+
     echo "\nHistory\n" . str_repeat('=', 72) . "\n";
     PurchaseOrdersService::save($conn, $ctx, ['budget_id' => $b3], $none);
     $h = $conn->query("SELECT new_value FROM purchase_order_audit WHERE purchase_order_id = $none AND field_name = 'budget_id'")->fetchColumn();

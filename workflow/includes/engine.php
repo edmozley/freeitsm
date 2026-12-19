@@ -172,6 +172,9 @@ class WorkflowEngine
             'purchase_order.approved'          => 'A purchase order is fully approved',
             'purchase_order.returned'          => 'A purchase order is returned for corrections',
             'purchase_order.rejected'          => 'A purchase order is rejected',
+            // 7.0.0 PO stage 3 (#533): moved into a status meaning Ordered, or Delivered.
+            'purchase_order.ordered'           => 'A purchase order is marked ordered (sent to the supplier)',
+            'purchase_order.delivered'         => 'A purchase order is marked delivered',
             // GH #348: the requester withdrew it while it waited for approval.
             'catalogue_request.cancelled' => 'A catalogue request is cancelled by the requester',
             // GH #160 Part C1: one approval step passed and the request moved on to the next.
@@ -530,6 +533,14 @@ class WorkflowEngine
                 'purchase_order.their_reference', 'purchase_order.total', 'purchase_order.currency', 'purchase_order.status',
                 'purchase_order.category', 'purchase_order.cost_centre', 'purchase_order.requested_by.id', 'purchase_order.requested_by.name',
                 'purchase_order.requested_by.email', 'purchase_order.registered_by', 'purchase_order.url', 'tenant_id', 'approval.chain', 'approval.step', 'approval.comment'],
+            'purchase_order.ordered' => ['purchase_order.id', 'purchase_order.number', 'purchase_order.title', 'purchase_order.direction', 'purchase_order.party',
+                'purchase_order.their_reference', 'purchase_order.total', 'purchase_order.currency', 'purchase_order.status',
+                'purchase_order.category', 'purchase_order.cost_centre', 'purchase_order.requested_by.id', 'purchase_order.requested_by.name',
+                'purchase_order.requested_by.email', 'purchase_order.registered_by', 'purchase_order.url', 'tenant_id'],
+            'purchase_order.delivered' => ['purchase_order.id', 'purchase_order.number', 'purchase_order.title', 'purchase_order.direction', 'purchase_order.party',
+                'purchase_order.their_reference', 'purchase_order.total', 'purchase_order.currency', 'purchase_order.status',
+                'purchase_order.category', 'purchase_order.cost_centre', 'purchase_order.requested_by.id', 'purchase_order.requested_by.name',
+                'purchase_order.requested_by.email', 'purchase_order.registered_by', 'purchase_order.url', 'tenant_id'],
             'access.change_approved' => [
                 'access_change.id', 'access_change.action', 'access_change.service.id', 'access_change.service.name',
                 'access_change.group.name', 'access_change.group.external_id', 'access_change.request_id', 'access_change.report_to',

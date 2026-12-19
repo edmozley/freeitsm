@@ -132,6 +132,11 @@
                   + fact('field.tax', esc(money(po.total_tax, po.currency)) + (po.tax_percent != null ? ' <span class="po-dim">' + esc((po.tax_rate ? po.tax_rate + ' ' : '') + pctText(po.tax_percent)) + '</span>' : ''))
                   + fact('field.gross', '<strong>' + esc(money(po.total, po.currency)) + '</strong>')
                 : fact('field.total', esc(money(po.total, po.currency))))
+            // 7.0.0 stage 3 (#533): what it finally cost, against the PO, and when it arrived
+            + (po.actual_cost != null ? fact('field.actual_cost', esc(money(po.actual_cost, po.currency))
+                + (po.total != null && Math.abs(po.total - po.actual_cost) >= 0.005 ? ' <span class="' + (po.actual_cost > po.total ? 'po-bd-over' : 'po-dim') + '">'
+                  + esc(T(po.actual_cost > po.total ? 'view.overspend' : 'view.saving', { amount: money(Math.abs(po.total - po.actual_cost), po.currency) })) + '</span>' : '')) : '')
+            + fact('field.delivered_date', esc(date(po.delivered_date)))
             + fact('field.cost_centre', esc(po.cost_centre))
             // 7.0.0 stage 3: the budget, and what it has left once this PO counts
             + fact('field.budget', po.budget_id ? '<a href="budgets.php?id=' + po.budget_id + '">' + esc(po.budget) + '</a>'
@@ -440,6 +445,8 @@
             + '<label class="po-field">' + esc(T('field.status')) + '<select name="status_id">' + look.statuses.map(s => '<option value="' + s.id + '"' + (s.id === po.status_id || (!po.status_id && s.is_default) ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></label>'
             + '<label class="po-field">' + esc(T('field.cost_centre')) + '<select name="cost_centre_id"><option value="">' + esc(T('field.none')) + '</option></select></label>'
             + (look.budgets_ready ? '<div class="po-field" id="poBudgetBox"><label class="po-field">' + esc(T('field.budget')) + '<select name="budget_id"><option value="">' + esc(T('field.none')) + '</option></select></label><div class="po-dim">' + esc(T('field.budget_hint')) + '</div></div>' : '')
+            + (look.actual_ready ? '<div class="po-field" id="poActualBox"><label class="po-field">' + esc(T(taxOn ? (incl ? 'field.actual_gross' : 'field.actual_net') : 'field.actual_cost'))
+                + '<input type="number" step="0.01" min="0" name="actual_cost" value="' + esc(taxOn && !incl && po.actual_net != null ? po.actual_net : po.actual_cost) + '"></label><div class="po-dim">' + esc(T('field.actual_hint')) + '</div></div>' : '')
             + (look.stage2 ? '<label class="po-field">' + esc(T('field.category')) + '<select name="category_id"><option value="">' + esc(T('field.none')) + '</option>'
                 + (look.categories || []).map(c => '<option value="' + c.id + '"' + (c.id === po.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></label>'
                 + '<div class="po-field po-pick"><label class="po-field">' + esc(T('field.requested_by')) + '<input id="poReqQ" placeholder="' + esc(T('field.requested_by_search')) + '" value="' + esc(po.requested_by) + '" autocomplete="off"></label>'
@@ -508,6 +515,12 @@
         form.querySelectorAll('[name=party_type]').forEach(r => r.addEventListener('change', drawParty));
         drawParty();
 
+        // 7.0.0 stage 3 (#533): the actual cost - issued POs only.
+        if ($('poActualBox')) {
+            const showActual = () => { $('poActualBox').hidden = (form.querySelector('[name=direction]:checked') || {}).value !== 'issued'; };
+            form.querySelectorAll('[name=direction]').forEach(r => r.addEventListener('change', showActual));
+            showActual();
+        }
         // 7.0.0 stage 3 (#533): the budget - issued POs only; the open budgets of this company
         // and currency for the budget year of the PO date. A new PO picks its cost centre's
         // budget when that cost centre has exactly one (the server does the same for REST).
@@ -589,6 +602,8 @@
                 const el = form.querySelector('[name="' + n + '"]');
                 if (el && !el.disabled) data[n] = el.value;   // a locked field is left out: the server keeps it
             });
+            const act = form.querySelector('[name=actual_cost]');
+            if (act && !$('poActualBox').hidden) data.actual_cost = act.value;   // 7.0.0 stage 3
             const bsel = form.querySelector('[name=budget_id]');
             if (bsel && !bsel.disabled) data.budget_id = $('poBudgetBox').hidden ? '' : bsel.value;   // 7.0.0 stage 3: received = no budget
             const dir = form.querySelector('[name=direction]:checked'), pt = form.querySelector('[name=party_type]:checked');
