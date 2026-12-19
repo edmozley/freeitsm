@@ -102,6 +102,7 @@ return [
         'get_purchase_order' => 'le bon de commande',
         'purchase_order_spend' => 'les dépenses en bons de commande',
         'purchase_orders_waiting_for_me' => 'bons de commande en attente de votre approbation',
+        'purchase_order_budgets' => 'budgets des bons de commande',
         'find_file' => 'Fichiers',
         'search_wiki' => 'le wiki d\'ingénierie',
         'job_run' => 'exécutions des travaux d\'arrière-plan',
