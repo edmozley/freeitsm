@@ -159,12 +159,26 @@
 
         if (po.lines.length) {
             const lt = po.lines.some(l => l.tax_percent != null);   // 7.0.0 stage 3: a Tax column when any line has tax
-            html += '<div class="po-card"><div class="po-card-head"><h2>' + esc(T('view.lines')) + '</h2></div><table class="po-table"><thead><tr><th>' + esc(T('field.line_description'))
+            // 7.0.0 stage 3: an issued PO's lines into assets and stock, and what has arrived.
+            const make = po.direction === 'issued' && d.can_register && d.lines_make;
+            const recv = po.direction === 'issued' && d.received_qty;
+            const got = po.lines.reduce((a, l) => a + (l.received_qty || 0), 0), of = po.lines.reduce((a, l) => a + l.quantity, 0);
+            html += '<div class="po-card" id="poLinesCard"><div class="po-card-head"><h2>' + esc(T('view.lines')) + '</h2>'
+                + (recv && got > 0 && got + 0.001 < of ? '<span class="po-badge">' + esc(T('lines.part', { got: got, of: of })) + '</span>' : '')
+                + (recv && d.can_register ? '<button type="button" class="btn btn-secondary" id="poReceive">' + esc(T('lines.receive')) + '</button>' : '') + '</div><table class="po-table"><thead><tr><th>' + esc(T('field.line_description'))
                 + '</th><th class="num">' + esc(T('field.line_quantity')) + '</th><th class="num">' + esc(T(lt ? (po.prices_include_tax ? 'field.price_gross' : 'field.price_net') : 'field.line_price')) + '</th>'
-                + (lt ? '<th class="num">' + esc(T('field.tax')) + '</th>' : '') + '<th class="num">' + esc(T('field.line_total')) + '</th></tr></thead><tbody>'
-                + po.lines.map(l => '<tr><td>' + esc(l.description) + '</td><td class="num">' + esc(l.quantity) + '</td><td class="num">' + esc(money(l.unit_price, po.currency))
+                + (lt ? '<th class="num">' + esc(T('field.tax')) + '</th>' : '') + '<th class="num">' + esc(T('field.line_total')) + '</th>'
+                + (recv ? '<th class="num">' + esc(T('lines.received')) + '</th>' : '') + (make ? '<th></th>' : '') + '</tr></thead><tbody>'
+                + po.lines.map(l => '<tr><td>' + esc(l.description)
+                    + (l.assets_made ? '<div class="po-dim">' + esc(l.assets_made === 1 ? T('lines.made_one') : T('lines.made', { n: l.assets_made })) + '</div>' : '')
+                    + (l.stock_booked ? '<div class="po-dim">' + esc(T('lines.booked', { n: l.stock_booked })) + '</div>' : '')
+                    + '</td><td class="num">' + esc(l.quantity) + '</td><td class="num">' + esc(money(l.unit_price, po.currency))
                     + '</td>' + (lt ? '<td class="num">' + (l.tax_percent != null ? esc(money(l.line_tax, po.currency)) + ' <span class="po-dim">' + esc(pctText(l.tax_percent)) + '</span>' : '') + '</td>' : '')
-                    + '<td class="num">' + esc(money(l.line_total, po.currency)) + '</td></tr>').join('') + '</tbody></table></div>';
+                    + '<td class="num">' + esc(money(l.line_total, po.currency)) + '</td>'
+                    + (recv ? '<td class="num">' + esc((l.received_qty || 0) + ' / ' + l.quantity) + '</td>' : '')
+                    + (make ? '<td class="num po-line-btns"><button type="button" class="btn btn-secondary" data-line-assets="' + l.id + '">' + esc(T('lines.assets')) + '</button>'
+                        + '<button type="button" class="btn btn-secondary" data-line-stock="' + l.id + '">' + esc(T('lines.stock')) + '</button></td>' : '')
+                    + '</tr>').join('') + '</tbody></table></div>';
         }
 
         const hasOriginal = po.documents.some(x => x.original);
@@ -205,7 +219,7 @@
         async function history() {
             const h = await get({ action: 'history', id: po.id });
             if (!h.success) return;
-            const special = ['registered', 'number', 'original', 'document_added', 'link_added', 'link_removed', 'lines', 'approval', 'approval_record', 'approval_pdf', 'sent_to_supplier'];
+            const special = ['registered', 'number', 'original', 'document_added', 'link_added', 'link_removed', 'lines', 'approval', 'approval_record', 'approval_pdf', 'sent_to_supplier', 'assets_made', 'stock_booked', 'received'];
             $('poHistory').innerHTML = h.history.length ? h.history.map(x => {
                 const field = special.includes(x.field) ? T('history.' + x.field) : T('history.changed', { field: T('field.' + x.field.replace(/_id$/, '').replace('customer_tenant', 'company').replace('customer_user', 'person')) });
                 const val = x.old != null && x.new != null ? T('history.from_to', { old: x.old, new: x.new }) : (x.new != null ? x.new : (x.old || ''));
@@ -230,6 +244,7 @@
         });
         wireApproval(d.approval, po);
         if (d.send) wireSend(d);   // 7.0.0 stage 3
+        wireLines(d);              // 7.0.0 stage 3: lines into assets and stock, what arrived
         if ($('poDelete')) $('poDelete').addEventListener('click', async () => {
             const okd = await window.showConfirm({ title: T('view.delete_title', { number: po.number }), message: T('view.delete_body'), okLabel: T('view.delete'), okClass: 'danger' });
             if (!okd) return;
@@ -515,6 +530,98 @@
         });
     }
 
+    // ------------------------------------------------------------------ lines into assets and stock (7.0.0 stage 3)
+    /** A small dialog in the house look; returns its root. Buttons with data-x close it. */
+    function dialogBox(title, bodyHtml, okLabel) {
+        const box = document.createElement('div');
+        box.className = 'modal active';
+        box.setAttribute('aria-hidden', 'false');
+        box.innerHTML = '<div class="modal-content po-set-modal"><div class="modal-header">' + esc(title) + '</div><div class="modal-body">' + bodyHtml + '</div>'
+            + '<div class="modal-footer"><button type="button" class="btn btn-secondary" data-x="1">' + esc(window.t('common.cancel')) + '</button><button type="button" class="btn btn-primary" data-ok="1">' + esc(okLabel) + '</button></div></div>';
+        document.body.appendChild(box);
+        box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[data-x]')) box.remove(); });
+        return box;
+    }
+
+    function wireLines(d) {
+        const po = d.po;
+        const lineOf = (id) => po.lines.find(l => l.id === Number(id));
+        const card = $('poLinesCard');
+        if (!card) return;
+        card.addEventListener('click', async (e) => {
+            const a = e.target.closest('[data-line-assets]'), s = e.target.closest('[data-line-stock]');
+            if (a) assetsDialog(lineOf(a.dataset.lineAssets));
+            if (s) stockDialog(lineOf(s.dataset.lineStock));
+        });
+        if ($('poReceive')) $('poReceive').addEventListener('click', () => {
+            const box = dialogBox(T('lines.receive_title'), '<table class="po-table"><thead><tr><th>' + esc(T('field.line_description')) + '</th><th class="num">' + esc(T('field.line_quantity')) + '</th><th class="num">' + esc(T('lines.received')) + '</th></tr></thead><tbody>'
+                + po.lines.map(l => '<tr><td>' + esc(l.description) + '</td><td class="num">' + esc(l.quantity) + '</td><td class="num"><input type="number" min="0" max="' + esc(l.quantity) + '" step="1" data-recv="' + l.id + '" value="' + esc(l.received_qty == null ? '' : l.received_qty) + '" aria-label="' + esc(T('lines.received')) + '"></td></tr>').join('')
+                + '</tbody></table><label class="po-set-check"><input type="checkbox" id="poMarkDel" checked> ' + esc(T('lines.mark_delivered')) + '</label>', T('lines.receive'));
+            box.querySelector('[data-ok]').addEventListener('click', async () => {
+                const received = {};
+                box.querySelectorAll('[data-recv]').forEach(i => { received[i.dataset.recv] = i.value; });
+                const r = await post({ action: 'receive_lines', id: po.id, received: received, mark_delivered: box.querySelector('#poMarkDel').checked ? 1 : 0 });
+                if (!r.success) { toast(r.error, 'error'); return; }
+                toast(T('lines.received_toast'));
+                location.reload();
+            });
+        });
+
+        async function assetsDialog(l) {
+            const ch = await get({ action: 'asset_choices', id: po.id });
+            if (!ch.success) { toast(ch.error, 'error'); return; }
+            const left = Math.max(1, Math.round(l.quantity) - (l.assets_made || 0));
+            const opts = (list) => '<option value="">' + esc(T('lines.none')) + '</option>' + list.map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('');
+            const box = dialogBox(T('lines.assets_title', { line: l.description }), '<p class="po-set-hint">' + esc(T('lines.assets_intro')) + '</p>'
+                + '<div class="po-bd-grid"><div class="form-group"><label>' + esc(T('lines.how_many')) + '</label><input type="number" min="1" max="200" id="poAstN" value="' + left + '"></div>'
+                + '<div class="form-group"><label>' + esc(T('lines.type')) + '</label><select id="poAstType">' + opts(ch.types) + '</select></div>'
+                + '<div class="form-group"><label>' + esc(T('lines.status')) + '</label><select id="poAstStatus">' + opts(ch.statuses) + '</select></div></div>'
+                + '<table class="po-table"><thead><tr><th>' + esc(T('lines.hostname')) + '</th><th>' + esc(T('lines.serial')) + '</th></tr></thead><tbody id="poAstRows"></tbody></table>', T('lines.make'));
+            const draw = () => {
+                const n = Math.max(1, Math.min(200, Number(box.querySelector('#poAstN').value) || 1));
+                const rows = box.querySelector('#poAstRows');
+                const kept = Array.from(rows.querySelectorAll('tr')).map(tr => [tr.querySelector('[data-h]').value, tr.querySelector('[data-s]').value]);
+                rows.innerHTML = Array.from({ length: n }, (_, i) => '<tr><td><input data-h value="' + esc(kept[i] ? kept[i][0] : po.number + '-' + l.line_no + '-' + ((l.assets_made || 0) + i + 1)) + '" maxlength="50" aria-label="' + esc(T('lines.hostname')) + '"></td>'
+                    + '<td><input data-s value="' + esc(kept[i] ? kept[i][1] : '') + '" maxlength="50" aria-label="' + esc(T('lines.serial')) + '"></td></tr>').join('');
+            };
+            box.querySelector('#poAstN').addEventListener('input', draw);
+            draw();
+            box.querySelector('[data-ok]').addEventListener('click', async (ev) => {
+                ev.target.disabled = true;
+                const units = Array.from(box.querySelectorAll('#poAstRows tr')).map(tr => ({ hostname: tr.querySelector('[data-h]').value, serial: tr.querySelector('[data-s]').value }));
+                const r = await post({ action: 'assets_from_line', id: po.id, line_id: l.id, units: units, asset_type_id: box.querySelector('#poAstType').value, asset_status_id: box.querySelector('#poAstStatus').value });
+                if (!r.success) { toast(r.error, 'error'); ev.target.disabled = false; return; }
+                toast(T('lines.made_toast', { n: r.assets.length }));
+                location.reload();
+            });
+        }
+
+        function stockDialog(l) {
+            const left = Math.max(1, Math.round(l.quantity - (l.stock_booked || 0)));
+            const box = dialogBox(T('lines.stock_title', { line: l.description }), '<p class="po-set-hint">' + esc(T('lines.stock_intro')) + '</p>'
+                + '<div class="form-group po-pick"><label>' + esc(T('lines.item')) + '</label><input id="poStkQ" placeholder="' + esc(T('lines.item_search')) + '" autocomplete="off" value="' + esc(l.description) + '"><input type="hidden" id="poStkId"><div class="po-pick-list" id="poStkList" hidden></div></div>'
+                + '<div class="form-group"><label>' + esc(T('lines.quantity')) + '</label><input type="number" min="1" step="1" id="poStkN" value="' + left + '"></div>', T('lines.book'));
+            let t2;
+            const find = async () => {
+                const r = await get({ action: 'consumable_items', id: po.id, q: box.querySelector('#poStkQ').value.trim() });
+                const items = r.success ? r.items : [];
+                const list = box.querySelector('#poStkList');
+                list.innerHTML = items.map(i => '<button type="button" data-id="' + i.id + '" data-name="' + esc(i.name) + '">' + esc(i.name + (i.part_number ? ' (' + i.part_number + ')' : '')) + '</button>').join('');
+                list.hidden = !items.length;
+                list.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { box.querySelector('#poStkId').value = b.dataset.id; box.querySelector('#poStkQ').value = b.dataset.name; list.hidden = true; }));
+            };
+            box.querySelector('#poStkQ').addEventListener('input', () => { box.querySelector('#poStkId').value = ''; clearTimeout(t2); t2 = setTimeout(find, 200); });
+            find();
+            box.querySelector('[data-ok]').addEventListener('click', async (ev) => {
+                ev.target.disabled = true;
+                const r = await post({ action: 'stock_from_line', id: po.id, line_id: l.id, item_id: box.querySelector('#poStkId').value, quantity: box.querySelector('#poStkN').value });
+                if (!r.success) { toast(r.error, 'error'); ev.target.disabled = false; return; }
+                toast(T('lines.booked_toast'));
+                location.reload();
+            });
+        }
+    }
+
     // ------------------------------------------------------------------ register / edit
     async function initEdit() {
         const look = await get({ action: 'lookups' });
@@ -676,7 +783,7 @@
 
         if (lines) {
             const addLine = (l) => {
-                $('poLines').insertAdjacentHTML('beforeend', '<tr><td><input data-k="description" value="' + esc(l.description) + '"></td><td class="num"><input type="number" step="0.01" min="0" data-k="quantity" value="' + esc(l.quantity == null ? 1 : l.quantity) + '"></td><td class="num"><input type="number" step="0.01" min="0" data-k="unit_price" value="' + esc(l.unit_price) + '"></td>'
+                $('poLines').insertAdjacentHTML('beforeend', '<tr data-line-id="' + esc(l.id || '') + '"><td><input data-k="description" value="' + esc(l.description) + '"></td><td class="num"><input type="number" step="0.01" min="0" data-k="quantity" value="' + esc(l.quantity == null ? 1 : l.quantity) + '"></td><td class="num"><input type="number" step="0.01" min="0" data-k="unit_price" value="' + esc(l.unit_price) + '"></td>'
                     + (taxOn ? '<td>' + rateSel('data-k="tax_rate_id" aria-label="' + esc(T('field.tax_rate')) + '"', l.description !== undefined ? l.tax_rate_id : startRate) + '</td>' : '')
                     + '<td class="num"><button type="button" class="btn btn-secondary" data-rm="1">&times;</button></td></tr>');
                 const tr = $('poLines').lastElementChild;
@@ -724,7 +831,8 @@
             if (pt && !pt.disabled) data.party_type = pt.value;
             if (lines) data.lines = Array.from($('poLines').querySelectorAll('tr')).map(tr => {
                 const sel = tr.querySelector('[data-k=tax_rate_id]');
-                return { description: tr.querySelector('[data-k=description]').value, quantity: tr.querySelector('[data-k=quantity]').value, unit_price: tr.querySelector('[data-k=unit_price]').value, tax_rate_id: sel ? sel.value : null };
+                // 7.0.0 stage 3: the line's id, so what was made from it stays attached
+                return { id: tr.dataset.lineId || null, description: tr.querySelector('[data-k=description]').value, quantity: tr.querySelector('[data-k=quantity]').value, unit_price: tr.querySelector('[data-k=unit_price]').value, tax_rate_id: sel ? sel.value : null };
             });
             if (numLists.length) { data.numbering = {}; numLists.forEach(l => { data.numbering[l.id] = val('num_' + l.id) || null; }); }
             const r = await post(data);

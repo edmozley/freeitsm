@@ -48,7 +48,9 @@ try {
                  'can_register' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_REGISTER),
                  'can_delete' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_DELETE),
                  'approval' => PurchaseOrdersService::approval($conn, $ctx, (int)($_GET['id'] ?? 0)),
-                 'send' => PurchaseOrdersService::supplierSendInfo($conn, (int)($_GET['id'] ?? 0))]);   // 7.0.0 stage 3
+                 'send' => PurchaseOrdersService::supplierSendInfo($conn, (int)($_GET['id'] ?? 0)),   // 7.0.0 stage 3
+                 'lines_make' => PurchaseOrdersService::linesReady($conn) && analystCanAccessModule($conn, $analystId, 'assets'),
+                 'received_qty' => PurchaseOrdersService::linesReady($conn) && PurchaseOrdersService::settings($conn)['received_qty']]);
         case 'history':
             $ok(['history' => PurchaseOrdersService::history($conn, $ctx, (int)($_GET['id'] ?? 0))]);
         case 'linked':
@@ -75,6 +77,13 @@ try {
                 'actual_ready' => PurchaseOrdersService::deliveryCostReady($conn), // 7.0.0 stage 3 - Actual cost on issued POs
                 'stage2' => PurchaseOrdersService::stage2Ready($conn),
             ]);
+        // 7.0.0 stage 3: a line into assets or stock - what the dialogs offer.
+        case 'asset_choices':
+            $p = PurchaseOrdersService::get($conn, $ctx, (int)($_GET['id'] ?? 0));
+            $ok(PurchaseOrdersService::assetChoices($conn, $p['tenant_id']));
+        case 'consumable_items':
+            require_once '../../includes/services/consumables.php';
+            $ok(['items' => ConsumablesService::listItems($conn, $ctx, ['q' => (string)($_GET['q'] ?? '')])]);
         case 'requesters':
             // 7.0.0 stage 2: who asked for it - a person this analyst can see, in any of their companies.
             $q = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string)($_GET['q'] ?? ''))) . '%';
@@ -173,6 +182,13 @@ try {
         case 'send_to_supplier':   // 7.0.0 stage 3: the issued PO's PDF, made by the browser from the PO's own data
             $bytes = base64_decode(preg_replace('/\s+/', '', (string)($in['pdf_base64'] ?? '')), true);
             $ok(PurchaseOrdersService::sendToSupplier($conn, $ctx, $id, $bytes === false ? '' : $bytes, (string)($in['to'] ?? ''), (string)($in['message'] ?? '')));
+        case 'assets_from_line':   // 7.0.0 stage 3
+            $ok(['assets' => PurchaseOrdersService::assetsFromLine($conn, $ctx, $id, (int)($in['line_id'] ?? 0), (array)($in['units'] ?? []),
+                                                                    (int)($in['asset_type_id'] ?? 0) ?: null, (int)($in['asset_status_id'] ?? 0) ?: null)]);
+        case 'stock_from_line':
+            $ok(PurchaseOrdersService::stockFromLine($conn, $ctx, $id, (int)($in['line_id'] ?? 0), (int)($in['item_id'] ?? 0), $in['quantity'] ?? 0));
+        case 'receive_lines':
+            $ok(PurchaseOrdersService::receiveLines($conn, $ctx, $id, (array)($in['received'] ?? []), !empty($in['mark_delivered'])));
         case 'remind_approval':
             $ok(['told' => PurchaseOrdersService::remindApproval($conn, $ctx, $id)]);
         case 'withdraw_approval':

@@ -53,6 +53,8 @@ final class PurchaseOrdersService
         'change'           => ['module' => 'changes',  'table' => 'changes',           'label' => "CONCAT('CHG-', id, ' - ', title)",                     'tenant' => 'tenant_id', 'find' => null],
         'project'          => ['module' => 'projects', 'table' => 'projects',          'label' => 'name',                                                 'tenant' => 'tenant_id', 'find' => 'number'],
         'asset'            => ['module' => 'assets',   'table' => 'assets',            'label' => "COALESCE(NULLIF(asset_tag, ''), hostname)",            'tenant' => 'tenant_id', 'find' => 'asset_tag'],
+        // 7.0.0 stage 3: a delivery into consumable stock made from a line (Stock on the line).
+        'consumable_delivery' => ['module' => 'assets', 'table' => 'consumable_deliveries', 'label' => "CONCAT('Delivery ', id, IF(order_ref IS NULL OR order_ref = '', '', CONCAT(' - ', order_ref)))", 'tenant' => 'tenant_id', 'find' => null],
         'software_licence' => ['module' => 'software', 'table' => 'software_licences', 'label' => "(SELECT display_name FROM software_inventory_apps a WHERE a.id = software_licences.app_id)", 'tenant' => null, 'find' => null],
     ];
 
@@ -104,6 +106,7 @@ final class PurchaseOrdersService
             'po_send_mailbox_id'   => '0',     // the mailbox it is sent from (0 = none chosen: Send explains what to set up)
             'po_send_logo'         => '1',     // your own logo on it (System -> Branding), or none
             'po_send_terms'        => '',      // your terms, printed under the totals
+            'po_received_qty'      => '0',     // 7.0.0 stage 3: record how many of each line arrived (off: delivered or not)
         ];
     }
 
@@ -137,6 +140,7 @@ final class PurchaseOrdersService
             'send_mailbox_id'   => max(0, (int)$raw['po_send_mailbox_id']),
             'send_logo'         => $raw['po_send_logo'] !== '0',
             'send_terms'        => (string)$raw['po_send_terms'],
+            'received_qty'      => $raw['po_received_qty'] === '1',
         ];
     }
 
@@ -189,6 +193,7 @@ final class PurchaseOrdersService
             $vals['po_send_mailbox_id'] = (string)$mb;
         }
         if (array_key_exists('send_logo', $in)) $vals['po_send_logo'] = !empty($in['send_logo']) ? '1' : '0';
+        if (array_key_exists('received_qty', $in)) $vals['po_received_qty'] = !empty($in['received_qty']) ? '1' : '0';
         if (array_key_exists('send_terms', $in)) {
             // Plain text - printed into the PDF as text, never read as HTML.
             $terms = str_replace("\r\n", "\n", trim((string)$in['send_terms']));
@@ -588,11 +593,21 @@ final class PurchaseOrdersService
     public static function lines(PDO $conn, int $id): array
     {
         $tax = PurchaseOrderTax::ready($conn);
-        $st = $conn->prepare("SELECT line_no, description, quantity, unit_price, line_total"
-            . ($tax ? ", tax_rate_id, tax_percent, line_net, line_tax" : "") . " FROM purchase_order_lines WHERE purchase_order_id = ? ORDER BY line_no, id");
+        $s5 = self::linesReady($conn);
+        $st = $conn->prepare("SELECT id, line_no, description, quantity, unit_price, line_total"
+            . ($tax ? ", tax_rate_id, tax_percent, line_net, line_tax" : "") . ($s5 ? ", received_qty" : "") . " FROM purchase_order_lines WHERE purchase_order_id = ? ORDER BY line_no, id");
         $st->execute([$id]);
-        return array_map(function ($l) {
-            return ['line_no' => (int)$l['line_no'], 'description' => $l['description'], 'quantity' => (float)$l['quantity'],
+        // 7.0.0 stage 3: what was made from each line - assets, and quantities booked into stock.
+        $made = [];
+        if ($s5) {
+            $m = $conn->prepare("SELECT line_id, entity_type, COUNT(*) AS n, COALESCE(SUM(quantity), 0) AS q FROM purchase_order_links WHERE purchase_order_id = ? AND line_id IS NOT NULL GROUP BY line_id, entity_type");
+            $m->execute([$id]);
+            foreach ($m->fetchAll(PDO::FETCH_ASSOC) as $r) $made[(int)$r['line_id']][$r['entity_type']] = $r['entity_type'] === 'asset' ? (int)$r['n'] : (float)$r['q'];
+        }
+        return array_map(function ($l) use ($made) {
+            return ['id' => (int)$l['id'], 'line_no' => (int)$l['line_no'], 'description' => $l['description'], 'quantity' => (float)$l['quantity'],
+                    'received_qty' => isset($l['received_qty']) ? (float)$l['received_qty'] : null,
+                    'assets_made' => $made[(int)$l['id']]['asset'] ?? 0, 'stock_booked' => $made[(int)$l['id']]['consumable_delivery'] ?? 0,
                     'unit_price' => (float)$l['unit_price'], 'line_total' => (float)$l['line_total'],
                     // 7.0.0 stage 3 - NULLs when the line has no tax
                     'tax_rate_id' => isset($l['tax_rate_id']) ? (int)$l['tax_rate_id'] : null,
@@ -711,7 +726,8 @@ final class PurchaseOrdersService
                 $price = round((float)($l['unit_price'] ?? 0), 2);
                 if ($qty < 0 || $price < 0) throw new ServiceError('validation', 'invalid_field', 'Quantities and prices cannot be negative.');
                 $lines[] = ['line_no' => $i + 1, 'description' => $desc, 'quantity' => $qty, 'unit_price' => $price, 'line_total' => round($qty * $price, 2),
-                            'tax_rate_id' => (int)($l['tax_rate_id'] ?? 0) ?: null];
+                            'tax_rate_id' => (int)($l['tax_rate_id'] ?? 0) ?: null,
+                            'id' => (int)($l['id'] ?? 0) ?: null];   // 7.0.0 stage 3: kept, so what was made from it stays attached
             }
         }
         $total = $get('total');
@@ -831,7 +847,29 @@ final class PurchaseOrdersService
                      ->execute(array_values($row));
                 $id = (int)$conn->lastInsertId();
             }
-            if ($lines !== null) {
+            if ($lines !== null && self::linesReady($conn)) {
+                // 7.0.0 stage 3: lines are UPDATED in place by id, so the assets and stock made
+                // from a line - and how many arrived - stay attached to it. A line sent without an
+                // id is new; one not sent any more is deleted (what was made from it stays linked
+                // to the PO, just not to a line).
+                $keep = $conn->prepare("SELECT id FROM purchase_order_lines WHERE purchase_order_id = ?");
+                $keep->execute([$id]);
+                $existing = array_map('intval', $keep->fetchAll(PDO::FETCH_COLUMN));
+                $sent = array_values(array_filter(array_map(function ($l) { return $l['id']; }, $lines), function ($x) use ($existing) { return $x && in_array($x, $existing, true); }));
+                $gone = array_diff($existing, $sent);
+                if ($gone) {
+                    $in2 = implode(',', array_map('intval', $gone));
+                    $conn->exec("UPDATE purchase_order_links SET line_id = NULL WHERE line_id IN ($in2)");
+                    $conn->exec("DELETE FROM purchase_order_lines WHERE id IN ($in2)");
+                }
+                $upd = $conn->prepare("UPDATE purchase_order_lines SET line_no = ?, description = ?, quantity = ?, unit_price = ?, line_total = ?, tax_rate_id = ?, tax_percent = ?, line_net = ?, line_tax = ? WHERE id = ? AND purchase_order_id = ?");
+                $ins = $conn->prepare("INSERT INTO purchase_order_lines (purchase_order_id, line_no, description, quantity, unit_price, line_total, tax_rate_id, tax_percent, line_net, line_tax) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                foreach ($lines as $l) {
+                    $rate = $l['tax_percent'] !== null ? $l['tax_rate_id'] : null;
+                    if ($l['id'] && in_array($l['id'], $sent, true)) $upd->execute([$l['line_no'], $l['description'], $l['quantity'], $l['unit_price'], $l['line_total'], $rate, $l['tax_percent'], $l['line_net'], $l['line_tax'], $l['id'], $id]);
+                    else $ins->execute([$id, $l['line_no'], $l['description'], $l['quantity'], $l['unit_price'], $l['line_total'], $rate, $l['tax_percent'], $l['line_net'], $l['line_tax']]);
+                }
+            } elseif ($lines !== null) {
                 $conn->prepare("DELETE FROM purchase_order_lines WHERE purchase_order_id = ?")->execute([$id]);
                 if (PurchaseOrderTax::ready($conn)) {
                     $ins = $conn->prepare("INSERT INTO purchase_order_lines (purchase_order_id, line_no, description, quantity, unit_price, line_total, tax_rate_id, tax_percent, line_net, line_tax) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
@@ -1104,6 +1142,158 @@ final class PurchaseOrdersService
         }
         self::audit($conn, $id, $ctx, 'sent_to_supplier', null, implode(', ', $addresses));
         return ['to' => $addresses, 'item_id' => $itemId];
+    }
+
+    // ---------------------------------------------------------------- lines into assets and stock (7.0.0 stage 3 slice 5)
+    //
+    // An issued PO's line can be turned into ASSETS (one per unit, each linked back to the PO
+    // and its line, carrying the supplier, the PO number, the cost and the cost centre) or
+    // BOOKED INTO CONSUMABLE STOCK (a delivery naming the PO, through ConsumablesService - the
+    // same code as Assets -> Consumables). With Settings -> General "Received quantity per
+    // line" on, each line also records how many arrived.
+    //
+    // TRAP: an asset needs a unique hostname, and inventory agents match a machine by its
+    // SERIAL first. A placeholder hostname plus the real serial means the agent finds this
+    // asset later; with neither it would report a second one. The dialog asks for serials.
+
+    /** Are the stage 3 line columns there (received quantity, links per line)? */
+    public static function linesReady(PDO $conn): bool
+    {
+        static $known = null;
+        if ($known !== null) return $known;
+        try {
+            $conn->query("SELECT received_qty, tax_rate_id FROM purchase_order_lines LIMIT 0");
+            $conn->query("SELECT line_id, quantity FROM purchase_order_links LIMIT 0");
+            return $known = true;
+        } catch (Throwable $e) { return $known = false; }
+    }
+
+    /** The PO and one of its lines, for making things from it - an issued PO someone may register. */
+    private static function lineFor(PDO $conn, ActorContext $ctx, int $id, int $lineId): array
+    {
+        self::mustRegister($conn, $ctx, $id);
+        if (!self::linesReady($conn)) throw new ServiceError('validation', 'not_ready', 'Run System -> Database Verification first.');
+        if (!analystCanAccessModule($conn, $ctx->actorId, 'assets')) throw new ServiceError('forbidden', 'forbidden', 'You need the Assets module for that.');
+        $po = self::summaryRow($conn, $id);
+        if ($po['direction'] !== 'issued') throw new ServiceError('validation', 'invalid_field', 'Only the lines of an issued purchase order become assets or stock.');
+        $st = $conn->prepare("SELECT * FROM purchase_order_lines WHERE id = ? AND purchase_order_id = ?");
+        $st->execute([$lineId, $id]);
+        $line = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$line) throw new ServiceError('not_found', 'not_found', 'That line is not on this purchase order.');
+        return [$po, $line];
+    }
+
+    /** What one unit of a line cost, as typed (net or including tax), and which that is. */
+    private static function unitCost(array $po, array $line): array
+    {
+        return [(float)$line['unit_price'], $po['prices_include_tax'] ? 'gross' : 'net'];
+    }
+
+    /**
+     * Makes assets from a line: one per item in $units [{hostname, serial}], of $typeId in
+     * $statusId. Stops at the first refusal (a hostname in use) and says how many were made.
+     * Returns the new asset ids.
+     */
+    public static function assetsFromLine(PDO $conn, ActorContext $ctx, int $id, int $lineId, array $units, ?int $typeId, ?int $statusId): array
+    {
+        [$po, $line] = self::lineFor($conn, $ctx, $id, $lineId);
+        $units = array_values(array_filter($units, function ($u) { return is_array($u) && trim((string)($u['hostname'] ?? '')) !== ''; }));
+        if (!$units) throw new ServiceError('validation', 'missing_field', 'Give each asset a hostname (a placeholder is fine - the serial number is what an inventory agent matches).');
+        if (count($units) > 200) throw new ServiceError('validation', 'invalid_field', 'At most 200 assets at a time.');
+        $names = array_map(function ($u) { return mb_strtolower(trim((string)$u['hostname'])); }, $units);
+        if (count(array_unique($names)) !== count($names)) throw new ServiceError('validation', 'invalid_field', 'Two of the assets have the same hostname.');
+        require_once __DIR__ . '/assets.php';
+        [$cost, $basis] = self::unitCost($po, $line);
+        $tenantId = $po['tenant_id'];
+        $made = [];
+        foreach ($units as $u) {
+            $in = ['hostname' => trim((string)$u['hostname']), 'order_number' => $po['number'], 'purchase_cost' => $cost, 'purchase_cost_basis' => $basis,
+                   'purchase_date' => $po['delivered_date'] ?: ($po['po_date'] ?: null)];
+            if (trim((string)($u['serial'] ?? '')) !== '') $in['service_tag'] = trim((string)$u['serial']);
+            if ($typeId) $in['asset_type_id'] = $typeId;
+            if ($statusId) $in['asset_status_id'] = $statusId;
+            if ($po['party_type'] === 'supplier' && $po['supplier_id']) $in['supplier_id'] = $po['supplier_id'];
+            if ($po['cost_centre_id']) $in['cost_centre_id'] = $po['cost_centre_id'];
+            try {
+                $aid = AssetsService::createAsset($conn, $ctx, $in, 'From purchase order ' . $po['number'], $tenantId);
+            } catch (ServiceError $e) {
+                if ($made) self::audit($conn, $id, $ctx, 'assets_made', null, count($made) . ' - ' . $line['description']);
+                throw new ServiceError($e->kind, $e->errorCode, ($made ? count($made) . ' made, then: ' : '') . '"' . $in['hostname'] . '" - ' . $e->getMessage());
+            }
+            $conn->prepare("INSERT IGNORE INTO purchase_order_links (purchase_order_id, entity_type, entity_id, linked_by, line_id) VALUES (?, 'asset', ?, ?, ?)")
+                 ->execute([$id, $aid, $ctx->actorId ?: null, $lineId]);
+            $made[] = $aid;
+        }
+        self::audit($conn, $id, $ctx, 'assets_made', null, count($made) . ' - ' . $line['description']);
+        return $made;
+    }
+
+    /** Books $quantity of a line into consumable stock as $itemId - a delivery naming the PO. */
+    public static function stockFromLine(PDO $conn, ActorContext $ctx, int $id, int $lineId, int $itemId, $quantity): array
+    {
+        [$po, $line] = self::lineFor($conn, $ctx, $id, $lineId);
+        require_once __DIR__ . '/consumables.php';
+        $it = $conn->prepare("SELECT tenant_id FROM consumable_items WHERE id = ?");
+        $it->execute([$itemId]);
+        $itemTenant = $it->fetchColumn();
+        $poTenant = $po['tenant_id'] ?: getDefaultTenantId($conn);
+        if ($itemTenant === false || ((int)$itemTenant ?: getDefaultTenantId($conn)) !== (int)$poTenant) throw new ServiceError('validation', 'invalid_field', 'Choose a consumable of the purchase order\'s own company.');
+        [$cost] = self::unitCost($po, $line);
+        $r = ConsumablesService::receiveDelivery($conn, $ctx, [
+            'supplier_id' => $po['party_type'] === 'supplier' ? $po['supplier_id'] : null,
+            'order_ref' => $po['number'], 'received_date' => gmdate('Y-m-d'),
+            'note' => 'From purchase order ' . $po['number'] . ': ' . $line['description'],
+            'lines' => [['item_id' => $itemId, 'quantity' => $quantity, 'unit_cost' => $cost]],
+        ]);
+        $conn->prepare("INSERT IGNORE INTO purchase_order_links (purchase_order_id, entity_type, entity_id, linked_by, line_id, quantity) VALUES (?, 'consumable_delivery', ?, ?, ?, ?)")
+             ->execute([$id, (int)$r['delivery_id'], $ctx->actorId ?: null, $lineId, (int)$quantity]);
+        self::audit($conn, $id, $ctx, 'stock_booked', null, (int)$quantity . ' - ' . $line['description']);
+        return $r;
+    }
+
+    /**
+     * How many of each line arrived (Settings -> General, "Received quantity per line").
+     * $received = [line_id => quantity]; with $markDelivered, a PO whose every line has fully
+     * arrived moves to Delivered.
+     */
+    public static function receiveLines(PDO $conn, ActorContext $ctx, int $id, array $received, bool $markDelivered = false): array
+    {
+        self::mustRegister($conn, $ctx, $id);
+        if (!self::linesReady($conn) || !self::settings($conn)['received_qty']) throw new ServiceError('validation', 'not_ready', 'Switch on "Received quantity per line" in Settings -> General first.');
+        $lines = [];
+        foreach (self::lines($conn, $id) as $l) $lines[$l['id']] = $l;
+        $upd = $conn->prepare("UPDATE purchase_order_lines SET received_qty = ? WHERE id = ? AND purchase_order_id = ?");
+        foreach ($received as $lineId => $q) {
+            $lineId = (int)$lineId;
+            if (!isset($lines[$lineId])) throw new ServiceError('validation', 'invalid_field', 'That line is not on this purchase order.');
+            $q = ($q === '' || $q === null) ? null : round((float)$q, 2);
+            if ($q !== null && ($q < 0 || $q > $lines[$lineId]['quantity'])) throw new ServiceError('validation', 'invalid_field', 'Received is between 0 and the quantity ordered (' . $lines[$lineId]['quantity'] . ') for "' . $lines[$lineId]['description'] . '".');
+            $old = $lines[$lineId]['received_qty'];
+            if ($old === $q || ($old !== null && $q !== null && abs($old - $q) < 0.001)) continue;
+            $upd->execute([$q, $lineId, $id]);
+            self::audit($conn, $id, $ctx, 'received', $old !== null ? (string)$old : null, ($q !== null ? (string)$q : '0') . ' of ' . $lines[$lineId]['quantity'] . ' - ' . $lines[$lineId]['description']);
+            $lines[$lineId]['received_qty'] = $q;
+        }
+        $all = $lines && !array_filter($lines, function ($l) { return ($l['received_qty'] ?? 0) + 0.001 < $l['quantity']; });
+        if ($all && $markDelivered) {
+            $po = self::summaryRow($conn, $id);
+            if (!in_array($po['stage'], ['delivered', 'archived'], true)) {
+                $del = (int)$conn->query("SELECT id FROM purchase_order_statuses WHERE stage = 'delivered' AND is_active = 1 ORDER BY display_order LIMIT 1")->fetchColumn();
+                if ($del) self::save($conn, $ctx, ['status_id' => $del], $id);
+            }
+        }
+        return ['all_received' => $all, 'lines' => self::lines($conn, $id)];
+    }
+
+    /** The asset types and statuses (for a PO's company) the Assets dialog offers. */
+    public static function assetChoices(PDO $conn, ?int $tenantId): array
+    {
+        $types = $conn->query("SELECT id, name FROM asset_types WHERE is_active = 1 ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC);
+        $st = $conn->prepare("SELECT id, name FROM asset_status_types WHERE is_active = 1 AND is_retired = 0 AND (tenant_id IS NULL OR tenant_id = ?) ORDER BY display_order, name");
+        try { $st->execute([$tenantId]); $statuses = $st->fetchAll(PDO::FETCH_ASSOC); }
+        catch (Throwable $e) { $statuses = $conn->query("SELECT id, name FROM asset_status_types WHERE is_active = 1 ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC); }
+        $cast = function ($r) { return ['id' => (int)$r['id'], 'name' => $r['name']]; };
+        return ['types' => array_map($cast, $types), 'statuses' => array_map($cast, $statuses)];
     }
 
     /** Are the stage 3 actual cost and delivered columns there? */

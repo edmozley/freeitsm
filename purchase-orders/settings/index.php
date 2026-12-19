@@ -58,7 +58,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders', t('purchase-orders.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=10">
+    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=11">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -87,6 +87,10 @@ $panel = function (string $id) use ($activeTabId) {
                 . '<label>' . htmlspecialchars(t('purchase-orders.direction.issued')) . ' <input type="text" id="gIss" maxlength="8"></label></div>'
                 . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.dir_codes_default')]) . '</div>');
             // 7.0.0: off - the Calendar is open to people without Purchase orders (Ed, 19 Dec 2026).
+            // 7.0.0 stage 3: how many of each line arrived - off: a PO is delivered or it is not.
+            $row($S('received_qty'), $S('received_qty_desc'),
+                '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="gRecv" aria-label="' . $S('received_qty') . '"><span class="toggle-slider"></span></span></label>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.off')]) . '</div>');
             $row($S('calendar_deliveries'), $S('calendar_deliveries_desc'),
                 '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="gCal" aria-label="' . $S('calendar_deliveries') . '"><span class="toggle-slider"></span></span></label>'
                 . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.off')]) . '</div>');
@@ -388,7 +392,7 @@ $panel = function (string $id) use ($activeTabId) {
         </div>
     </div>
 
-    <script src="../../assets/js/purchase-orders-settings.js?v=11"></script>
+    <script src="../../assets/js/purchase-orders-settings.js?v=12"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

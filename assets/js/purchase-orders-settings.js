@@ -51,6 +51,7 @@
         const s = d.settings;
         $('gLines').checked = !!s.lines_enabled;
         $('gCal').checked = !!s.calendar_deliveries;   // 7.0.0
+        $('gRecv').checked = !!s.received_qty;         // 7.0.0 stage 3
         $('gCur').insertAdjacentHTML('beforeend', (Array.isArray(d.currencies) ? d.currencies : Object.keys(d.currencies || {})).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join(''));
         $('gCur').value = s.default_currency || '';
         $('gRcv').value = s.dir_code_received;
@@ -64,7 +65,7 @@
         $('gSave').addEventListener('click', async () => {
             const r = await post({ action: 'save_general', lines_enabled: $('gLines').checked ? 1 : 0, calendar_deliveries: $('gCal').checked ? 1 : 0, default_currency: $('gCur').value,
                 dir_code_received: $('gRcv').value, dir_code_issued: $('gIss').value, overdue_days: $('gDays').value,
-                send_mailbox_id: $('gSendMb').value, send_logo: $('gSendLogo').checked ? 1 : 0, send_terms: $('gSendTerms').value });
+                send_mailbox_id: $('gSendMb').value, received_qty: $('gRecv').checked ? 1 : 0, send_logo: $('gSendLogo').checked ? 1 : 0, send_terms: $('gSendTerms').value });
             if (r.success) toast(T('saved')); else toast(r.error, 'error');
         });
     }

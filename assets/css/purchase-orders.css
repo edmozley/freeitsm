@@ -135,6 +135,11 @@
 .po-bd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4, 16px); }
 .po-bd-barwrap { clear: both; padding: var(--space-3, 12px) 0 var(--space-1, 4px); }
 @media (max-width: 640px) { .po-bd-grid { grid-template-columns: 1fr; } }
+/* 7.0.0 stage 3: a line's Assets / Stock buttons; Receive at the right of the lines card */
+.po-line-btns { white-space: nowrap; }
+.po-line-btns .btn + .btn { margin-left: var(--space-1, 4px); }
+#poLinesCard .po-card-head { display: flex; align-items: center; gap: var(--space-3, 12px); }
+#poLinesCard .po-card-head #poReceive { margin-left: auto; }
 /* 7.0.0 stage 3: the budget year's day and month side by side */
 .po-settings .set-row .po-set-pair select { width: auto; flex: 1 1 0; min-width: 0; }
 .po-set-hint { margin: var(--space-1, 4px) 0 0; font-size: var(--font-size-md, 13px); color: var(--text-dim); line-height: 1.5; }

@@ -11708,6 +11708,7 @@ CREATE TABLE IF NOT EXISTS `purchase_order_lines` (
     `tax_percent`       DECIMAL(7,3) NULL,
     `line_net`          DECIMAL(18,2) NULL,
     `line_tax`          DECIMAL(18,2) NULL,
+    `received_qty`      DECIMAL(12,2) NULL,   -- 7.0.0 stage 3: how many arrived (Settings -> General, "Received quantity per line")
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_po_lines_po` (`purchase_order_id`, `line_no`),
@@ -11738,6 +11739,8 @@ CREATE TABLE IF NOT EXISTS `purchase_order_links` (
     `entity_type`       VARCHAR(30) NOT NULL,
     `entity_id`         INT NOT NULL,
     `linked_by`         INT NULL,
+    `line_id`           INT NULL,             -- 7.0.0 stage 3: the line an asset or a stock delivery was made from
+    `quantity`          DECIMAL(12,2) NULL,   --   ...and how many of it (a stock delivery)
     `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),

@@ -10,6 +10,37 @@ return [
         'help'     => 'Help',
         'budgets'  => 'Budgets',   // 7.0.0 stage 3
     ],
+    // 7.0.0 stage 3: an issued PO's lines into assets and consumable stock, and what arrived
+    'lines' => [
+        'assets'         => 'Assets',
+        'stock'          => 'Stock',
+        'receive'        => 'Receive',
+        'received'       => 'Received',
+        'made'           => '{n} assets made',
+        'made_one'       => '1 asset made',
+        'booked'         => '{n} into stock',
+        'part'           => 'Part delivered: {got} of {of} items',
+        'assets_title'   => 'Assets from "{line}"',
+        'assets_intro'   => 'One asset per item, each linked to this purchase order and carrying its supplier, PO number, cost and cost centre. Type the serial numbers if you have them - an inventory agent then finds the same asset instead of reporting a second one.',
+        'how_many'       => 'How many',
+        'type'           => 'Asset type',
+        'status'         => 'Status',
+        'none'           => 'Not set',
+        'hostname'       => 'Hostname',
+        'serial'         => 'Serial number',
+        'make'           => 'Make',
+        'made_toast'     => '{n} assets made',
+        'stock_title'    => 'Book "{line}" into stock',
+        'stock_intro'    => 'A delivery into consumable stock naming this purchase order, at its unit price - the same as receiving one in Assets -> Consumables.',
+        'item'           => 'Consumable',
+        'item_search'    => 'Type to find a consumable...',
+        'quantity'       => 'Quantity',
+        'book'           => 'Book',
+        'booked_toast'   => 'Booked into stock',
+        'receive_title'  => 'What has arrived',
+        'mark_delivered' => 'Mark it delivered once everything has arrived',
+        'received_toast' => 'Saved',
+    ],
     // 7.0.0 stage 3: an issued PO sent to its supplier
     'send' => [
         'button'         => 'Send',
@@ -346,6 +377,9 @@ return [
         'approval_record' => 'Signed record written',
         'approval_pdf'   => 'PDF copy of the signed record kept',
         'sent_to_supplier' => 'Sent to the supplier',   // 7.0.0 stage 3
+        'assets_made'    => 'Assets made from a line',
+        'stock_booked'   => 'Booked into stock',
+        'received'       => 'Received',
         'changed'        => '{field} changed',
         'from_to'        => '{old} -> {new}',
     ],
@@ -354,6 +388,9 @@ return [
         // 7.0.0 stage 2: Approvals and Categories tabs
         'tab_approvals'  => 'Approvals',
         'tab_categories' => 'Categories',
+        // 7.0.0 stage 3: received quantity per line (General tab)
+        'received_qty'   => 'Received quantity per line',
+        'received_qty_desc' => 'Record how many of each line item arrived, so a purchase order can be part delivered. Off: it is delivered or it is not. Needs line items.',
         // 7.0.0 stage 3: sending an issued PO to its supplier (General tab)
         'send_mailbox'   => 'Send purchase orders from',
         'send_mailbox_desc' => 'The mailbox an issued purchase order is emailed to its supplier from, as a PDF. Until one is chosen, Send explains what to set up.',

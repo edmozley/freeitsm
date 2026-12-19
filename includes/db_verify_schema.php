@@ -7695,6 +7695,7 @@ return [
         'tax_percent'       => 'DECIMAL(7,3) NULL',
         'line_net'          => 'DECIMAL(18,2) NULL',
         'line_tax'          => 'DECIMAL(18,2) NULL',
+        'received_qty'      => 'DECIMAL(12,2) NULL',   // 7.0.0 stage 3: Settings -> General, received quantity per line
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     'purchase_order_audit' => [
@@ -7714,6 +7715,8 @@ return [
         'entity_type'       => 'VARCHAR(30) NOT NULL',
         'entity_id'         => 'INT NOT NULL',
         'linked_by'         => 'INT NULL',
+        'line_id'           => 'INT NULL',             // 7.0.0 stage 3: the line an asset / a stock delivery came from
+        'quantity'          => 'DECIMAL(12,2) NULL',
         'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
