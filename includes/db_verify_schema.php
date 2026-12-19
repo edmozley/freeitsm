@@ -7767,6 +7767,11 @@ return [
         'reminded_datetime'   => 'DATETIME NULL',
         'started_datetime'    => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'finished_datetime'   => 'DATETIME NULL',
+        'record_data'         => 'MEDIUMTEXT NULL',   // slice 6: the signed record, written by the server, never changed
+        'record_item_id'      => 'INT NULL',
+        'record_sha256'       => 'CHAR(64) NULL',
+        'pdf_item_id'         => 'INT NULL',
+        'subject_snapshot'    => 'TEXT NULL',
         'is_demo'             => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     'approval_signoffs' => [

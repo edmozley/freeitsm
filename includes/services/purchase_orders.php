@@ -85,6 +85,8 @@ final class PurchaseOrdersService
             'po_dir_code_issued'   => 'ISS',
             'po_overdue_days'      => '5',     // working days in a waiting status
             'po_approval_restart'  => '0',     // 7.0.0 stage 2: a returned PO carries on from the step that returned it; '1' = from step 1
+            'po_after_approval'    => 'lock',  // 7.0.0 slice 6: lock what it was approved on ('lock'), or allow changes with a warning ('warn') - Ed: a setting
+            'po_record_on_reject'  => '1',     // 7.0.0 slice 6: write a signed record when a PO is rejected too - Ed: a setting
             'po_portal_documents'  => '0',     // 7.0.0 stage 2: people approving on the portal may download the PO's documents (Ed: a setting, off)
         ];
     }
@@ -107,6 +109,8 @@ final class PurchaseOrdersService
             'overdue_days'      => max(1, min(90, (int)$raw['po_overdue_days'])),
             'approval_restart'  => $raw['po_approval_restart'] === '1',
             'portal_documents'  => $raw['po_portal_documents'] === '1',
+            'after_approval'    => $raw['po_after_approval'] === 'warn' ? 'warn' : 'lock',
+            'record_on_reject'  => $raw['po_record_on_reject'] !== '0',
         ];
     }
 
@@ -137,6 +141,8 @@ final class PurchaseOrdersService
         }
         if (array_key_exists('approval_restart', $in)) $vals['po_approval_restart'] = !empty($in['approval_restart']) ? '1' : '0';
         if (array_key_exists('portal_documents', $in)) $vals['po_portal_documents'] = !empty($in['portal_documents']) ? '1' : '0';
+        if (array_key_exists('after_approval', $in)) $vals['po_after_approval'] = $in['after_approval'] === 'warn' ? 'warn' : 'lock';
+        if (array_key_exists('record_on_reject', $in)) $vals['po_record_on_reject'] = !empty($in['record_on_reject']) ? '1' : '0';
         self::writeSettings($conn, $vals);
         return self::settings($conn);
     }
@@ -636,6 +642,17 @@ final class PurchaseOrdersService
         // for corrections, or withdraw it, first. (wiki Purchase-Orders-Design, stage 2.)
         if ($before && self::stage2Ready($conn) && approvalsReady($conn)) {
             $open = approvalLatest($conn, 'purchase_order', $id);
+            // 7.0.0 slice 6 (a setting, Ed): once fully approved, the same fields stay locked -
+            // a changed approved purchase is a new decision - unless the team chose "allow
+            // changes, with a warning". The status is not locked then: Archived still works.
+            if ($open && $open['status'] === 'approved' && self::settings($conn)['after_approval'] === 'lock') {
+                foreach (['total', 'currency', 'category_id', 'cost_centre_id', 'requested_by_user_id', 'direction', 'party_type', 'supplier_id', 'customer_tenant_id', 'party_name'] as $k) {
+                    if (!array_key_exists($k, $row)) continue;
+                    $o = $before[$k] ?? null; $n = $row[$k];
+                    $same = $k === 'total' ? (($o === null) === ($n === null) && (float)$o === (float)$n) : ((string)$o === (string)$n);
+                    if (!$same) throw new ServiceError('validation', 'approved_locked', 'It has been approved. Reopen it (on its Approval card) to change that, then send it for approval again.');
+                }
+            }
             if ($open && $open['status'] === 'pending') {
                 foreach (['total', 'currency', 'category_id', 'cost_centre_id', 'requested_by_user_id', 'direction', 'party_type', 'supplier_id', 'customer_tenant_id', 'party_name', 'status_id'] as $k) {
                     if (!array_key_exists($k, $row)) continue;
@@ -874,7 +891,7 @@ final class PurchaseOrdersService
         $stage = ['started' => 'approval', 'step_passed' => 'approval', 'resubmitted' => 'approval',
                   'returned' => 'returned', 'rejected' => 'rejected', 'approved' => 'approved'][$event] ?? null;
         $target = null;
-        if ($event === 'withdrawn') {
+        if ($event === 'withdrawn' || $event === 'reopened') {
             $target = (int)($a['before_state'] ?? 0) ?: self::defaultStatusId($conn);
         } elseif ($stage === 'approval') {
             $steps = json_decode((string)$a['steps'], true) ?: [];
@@ -902,7 +919,7 @@ final class PurchaseOrdersService
             self::audit($conn, $id, $actor, 'status_id', self::auditValue($conn, 'status_id', $old), self::auditValue($conn, 'status_id', $target));
         }
         $words = ['started' => 'Sent for approval', 'step_passed' => 'Step approved', 'resubmitted' => 'Sent back into approval',
-                  'returned' => 'Returned for corrections', 'rejected' => 'Rejected', 'approved' => 'Fully approved', 'withdrawn' => 'Withdrawn from approval'];
+                  'returned' => 'Returned for corrections', 'rejected' => 'Rejected', 'approved' => 'Fully approved', 'withdrawn' => 'Withdrawn from approval', 'reopened' => 'Reopened after approval, to change it'];
         self::audit($conn, $id, $actor, 'approval', null, ($words[$event] ?? $event) . ($a['chain_name'] && $event === 'started' ? ' (' . $a['chain_name'] . ')' : ''));
     }
 
@@ -931,6 +948,14 @@ final class PurchaseOrdersService
             'can_remind'   => $register && $a && $a['status'] === 'pending'
                               && (empty($a['reminded_datetime']) || strtotime($a['reminded_datetime'] . ' UTC') <= time() - 86400),
             'can_override' => $admin && $a && $a['status'] === 'pending',
+            'can_reopen'   => $register && $a && $a['status'] === 'approved',
+            // slice 6: the signed record, the PDF copy, and what changed since it was approved
+            'record'       => $a && !empty($a['record_item_id']) ? [
+                'item_id' => (int)$a['record_item_id'], 'sha256' => $a['record_sha256'],
+                'pdf_item_id' => $a['pdf_item_id'] ? (int)$a['pdf_item_id'] : null,
+                'data' => json_decode((string)$a['record_data'], true)] : null,
+            'can_save_pdf' => $register && $a && !empty($a['record_item_id']) && empty($a['pdf_item_id']),
+            'changed'      => $a && $a['status'] === 'approved' ? self::changedSinceApproval($conn, $a) : [],
         ];
     }
 
@@ -939,7 +964,7 @@ final class PurchaseOrdersService
         self::mustRegister($conn, $ctx, $id);
         try {
             $a = approvalStart($conn, 'purchase_order', $id, $ctx->actorId, $chainId ?: null);
-            self::tellApproval($conn, $id);
+            self::afterApprovalChange($conn, $id);
             return $a;
         } catch (InvalidArgumentException | RuntimeException $e) {
             throw new ServiceError('validation', 'approval', $e->getMessage());
@@ -954,7 +979,7 @@ final class PurchaseOrdersService
         if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
         try {
             $r = approvalDecide($conn, (int)$a['id'], ['analyst_id' => $ctx->actorId], $decision, $typedName, $comment, $ip);
-            if ($r['result'] !== 'recorded') self::tellApproval($conn, $id);   // a vote that decided nothing tells nobody
+            if ($r['result'] !== 'recorded') self::afterApprovalChange($conn, $id);   // a vote that decided nothing tells nobody
             return $r;
         } catch (InvalidArgumentException $e) {
             throw new ServiceError('validation', 'approval', $e->getMessage());
@@ -968,7 +993,7 @@ final class PurchaseOrdersService
         if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
         try {
             $r = approvalResubmit($conn, (int)$a['id'], $ctx->actorId, self::settings($conn)['approval_restart'], $note);
-            self::tellApproval($conn, $id);
+            self::afterApprovalChange($conn, $id);
             return $r;
         } catch (InvalidArgumentException $e) {
             throw new ServiceError('validation', 'approval', $e->getMessage());
@@ -999,7 +1024,7 @@ final class PurchaseOrdersService
         if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
         try {
             $r = approvalOverride($conn, (int)$a['id'], $ctx->actorId, $decision, $typedName, $reason, $ip);
-            self::tellApproval($conn, $id);
+            self::afterApprovalChange($conn, $id);
             return $r;
         } catch (InvalidArgumentException $e) {
             throw new ServiceError('validation', 'approval', $e->getMessage());
@@ -1101,7 +1126,7 @@ final class PurchaseOrdersService
         if (!$a || !approvalMayDecide($conn, $a, 0, $userId)) throw new ServiceError('validation', 'approval', 'It is not waiting on you.');
         try {
             $r = approvalDecide($conn, (int)$a['id'], ['user_id' => $userId], $decision, $typedName, $comment, $ip);
-            if ($r['result'] !== 'recorded') self::tellApproval($conn, $id);
+            if ($r['result'] !== 'recorded') self::afterApprovalChange($conn, $id);
             return $r;
         } catch (InvalidArgumentException $e) {
             throw new ServiceError('validation', 'approval', $e->getMessage());
@@ -1237,6 +1262,171 @@ final class PurchaseOrdersService
         $conn->prepare("UPDATE approvals SET reminded_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([(int)$a['id']]);
         approvalEvent($conn, (int)$a['id'], 'reminded', null, null, $ctx->actorId);
         return self::tellApproval($conn, $id, true);
+    }
+
+    /**
+     * After any approval change is committed (7.0.0 stage 2): tell people, and - when the
+     * approval has just finished - write its signed record (slice 6). One place, so the
+     * screens, the portal and the REST API all do the same.
+     */
+    public static function afterApprovalChange(PDO $conn, int $id): void
+    {
+        self::tellApproval($conn, $id);
+        try {
+            $a = approvalLatest($conn, 'purchase_order', $id);
+            if (!$a || !empty($a['record_item_id'])) return;
+            if ($a['status'] === 'approved' || ($a['status'] === 'rejected' && self::settings($conn)['record_on_reject'])) {
+                self::writeApprovalRecord($conn, $a);
+            }
+        } catch (Throwable $e) {
+            // The decision stands; a record that could not be written is logged and shown as missing.
+            error_log('purchase order signed record: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * The signed record (slice 6, decided with Ed on 19 Dec 2026): written by the SERVER the
+     * moment an approval finishes, whatever finished it (screen, portal, REST, AI), so it
+     * never waits for a browser. The data is kept on the approval (record_data, never
+     * changed) and written as a page into the PO's Files folder - a new file ('rename'),
+     * never a version of another, in a module-managed folder nobody can change in Files -
+     * with its SHA-256 beside it. The PDF is made from the same data in the browser
+     * (pdf-writer.js, every language), and may be saved back as a copy.
+     *
+     * TRAP: every value in the page is escaped and the page has no script. It is a stored
+     * web page someone may open years later - it must never run anything.
+     */
+    public static function writeApprovalRecord(PDO $conn, array $a): void
+    {
+        $id = (int)$a['subject_id'];
+        $po = self::summaryRow($conn, $id);
+        if (!$po) return;
+        $view = approvalView($conn, 'purchase_order', $id);
+        $reg = $conn->prepare("SELECT registered_by_analyst_id FROM purchase_orders WHERE id = ?");
+        $reg->execute([$id]);
+        $actor = (int)$a['sent_by_analyst_id'] ?: (int)$reg->fetchColumn();
+        $data = [
+            'kind' => 'purchase_order', 'outcome' => $a['status'],
+            'number' => $po['number'], 'title' => $po['title'], 'direction' => $po['direction'], 'party' => $po['party'],
+            'their_reference' => $po['their_reference'], 'po_date' => $po['po_date'], 'currency' => $po['currency'], 'total' => $po['total'],
+            'category' => $po['category'], 'cost_centre' => $po['cost_centre'], 'requested_by' => $po['requested_by'], 'registered_by' => $po['registered_by'],
+            'chain' => $a['chain_name'], 'started_utc' => $a['started_datetime'], 'finished_utc' => $a['finished_datetime'] ?: gmdate('Y-m-d H:i:s'),
+            'steps' => $view ? array_map(function ($s) { return ['no' => $s['no'], 'name' => $s['name'], 'state' => $s['state'], 'skip_detail' => $s['skip_detail']]; }, $view['steps']) : [],
+            'signoffs' => $view ? array_map(function ($x) {
+                return ['step_no' => (int)$x['step_no'], 'step' => (string)$x['step_name'], 'round' => (int)$x['round'], 'decision' => $x['decision'],
+                        'who' => $x['analyst_name'] ?: ($x['user_name'] ? $x['user_name'] . ' (portal)' : ((int)$x['is_override'] ? 'Administrator override' : '')),
+                        'typed_name' => $x['typed_name'], 'when_utc' => $x['decided_datetime'], 'ip' => $x['ip_address'],
+                        'comment' => $x['comment'], 'override' => (bool)(int)$x['is_override']];
+            }, $view['signoffs']) : [],
+            'written_utc' => gmdate('Y-m-d H:i:s'),
+        ];
+        $html = self::approvalRecordHtml($data);
+        $sha = hash('sha256', $html);
+        $tmp = tempnam(sys_get_temp_dir(), 'porec');
+        file_put_contents($tmp, $html);
+        try {
+            require_once __DIR__ . '/files_save.php';
+            $ctx = new ActorContext($actor, null, 'app', 'en', '');
+            $folder = self::ensureFolder($conn, $ctx, $id);
+            $name = ($a['status'] === 'approved' ? 'Signed approval - ' : 'Rejected - ') . $po['number'] . '.html';
+            $res = filesStoreLocalFile($conn, $actor, $folder, $tmp, $name, 'rename');
+        } finally {
+            @unlink($tmp);
+        }
+        if (empty($res['item_id'])) throw new RuntimeException('the record could not be stored');
+        $snap = $a['status'] === 'approved' ? json_encode(self::approvalFields($conn, $id)[0], JSON_UNESCAPED_UNICODE) : null;
+        // Only the first writer wins - two finishing requests can never record twice.
+        $u = $conn->prepare("UPDATE approvals SET record_data = ?, record_item_id = ?, record_sha256 = ?, subject_snapshot = ? WHERE id = ? AND record_item_id IS NULL");
+        $u->execute([json_encode($data, JSON_UNESCAPED_UNICODE), (int)$res['item_id'], $sha, $snap, (int)$a['id']]);
+        self::audit($conn, $id, new ActorContext($actor, null, 'app', 'en', ''), 'approval_record', null, (string)$res['name']);
+    }
+
+    /** The record as a page: plain, printable, every value escaped, no script. Times are UTC. */
+    public static function approvalRecordHtml(array $d): string
+    {
+        $e = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+        $row = function ($k, $v) use ($e) { return $v === null || $v === '' ? '' : '<tr><th>' . $e($k) . '</th><td>' . $e($v) . '</td></tr>'; };
+        $outcome = $d['outcome'] === 'approved' ? 'Approved' : 'Rejected';
+        $h = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' . $e(($d['outcome'] === 'approved' ? 'Signed approval - ' : 'Rejected - ') . $d['number']) . '</title>'
+           . '<style>body{font-family:Arial,Helvetica,sans-serif;color:#222;max-width:820px;margin:24px auto;padding:0 16px}h1{font-size:20px}'
+           . 'table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top;font-size:13px}'
+           . 'th{color:#555;width:30%}.so th{width:auto;background:#f3f3f3}.foot{color:#666;font-size:12px;margin-top:24px}</style></head><body>'
+           . '<h1>' . $e($outcome . ': purchase order ' . $d['number']) . '</h1>'
+           . '<table>' . $row('Title', $d['title']) . $row('Direction', $d['direction']) . $row('From / to', $d['party'])
+           . $row('Their reference', $d['their_reference']) . $row('PO date', $d['po_date'])
+           . $row('Total', $d['total'] !== null ? number_format((float)$d['total'], 2) . ' ' . $d['currency'] : '')
+           . $row('Category', $d['category']) . $row('Cost centre', $d['cost_centre']) . $row('Requested by', $d['requested_by'])
+           . $row('Registered by', $d['registered_by']) . $row('Approval chain', $d['chain'])
+           . $row('Sent for approval (UTC)', $d['started_utc']) . $row($outcome . ' (UTC)', $d['finished_utc']) . '</table>'
+           . '<h2>Steps</h2><table>';
+        foreach ($d['steps'] as $s) $h .= $row('Step ' . $s['no'] . ($s['name'] !== '' ? ': ' . $s['name'] : ''), $s['state'] . ($s['skip_detail'] ? ' - ' . $s['skip_detail'] : ''));
+        $h .= '</table><h2>Sign-offs</h2><table class="so"><tr><th>When (UTC)</th><th>Step</th><th>Decision</th><th>By</th><th>Signed as</th><th>IP address</th><th>Note</th></tr>';
+        foreach ($d['signoffs'] as $x) {
+            $h .= '<tr><td>' . $e($x['when_utc']) . '</td><td>' . $e('Step ' . $x['step_no'] . ($x['step'] !== '' ? ': ' . $x['step'] : '') . ' (round ' . $x['round'] . ')')
+                . '</td><td>' . $e(ucfirst($x['decision']) . ($x['override'] ? ' (override)' : '')) . '</td><td>' . $e($x['who']) . '</td><td>' . $e($x['typed_name'])
+                . '</td><td>' . $e($x['ip']) . '</td><td>' . $e($x['comment']) . '</td></tr>';
+        }
+        $h .= '</table><p class="foot">Written by FreeITSM at ' . $e($d['written_utc']) . ' UTC, when the approval ended. Each sign-off is a recorded sign-off '
+            . '(the name typed, the date and time and the IP address), not a legally qualified electronic signature. This page is kept, unchanged, in the '
+            . 'purchase order\'s documents; its SHA-256 fingerprint is shown on the purchase order.</p></body></html>';
+        return $h;
+    }
+
+    /** What has changed since the approval, by field: [[label, approved, now], ...] (the "warn" setting). */
+    public static function changedSinceApproval(PDO $conn, array $a): array
+    {
+        $snap = json_decode((string)($a['subject_snapshot'] ?? ''), true);
+        if (!is_array($snap)) return [];
+        [$now, $labels] = self::approvalFields($conn, (int)$a['subject_id']);
+        $out = [];
+        foreach ($snap as $k => $v) {
+            $n = $now[$k] ?? '';
+            $same = $k === 'total' ? ((string)$v === '' ? (string)$n === '' : (float)$v === (float)$n) : (string)$v === (string)$n;
+            if (!$same) $out[] = [$labels[$k] ?? $k, (string)$v, (string)$n];
+        }
+        return $out;
+    }
+
+    /** Reopen an approved PO, with a reason, so it can be changed and sent again (slice 6). */
+    public static function reopenApproval(PDO $conn, ActorContext $ctx, int $id, string $reason): array
+    {
+        self::mustRegister($conn, $ctx, $id);
+        $a = approvalLatest($conn, 'purchase_order', $id);
+        if (!$a) throw new ServiceError('validation', 'approval', 'It has not been approved.');
+        try {
+            return approvalReopen($conn, (int)$a['id'], $ctx->actorId, $reason);
+        } catch (InvalidArgumentException $e) {
+            throw new ServiceError('validation', 'approval', $e->getMessage());
+        }
+    }
+
+    /**
+     * Keep the PDF copy of the signed record that the browser made from the record's own
+     * data (slice 6). Register only: the server cannot read a PDF's text to check it, so
+     * this is no more trust than adding any document to the PO - the HTML record, written
+     * by the server with its fingerprint, stays the authoritative one. Once only.
+     */
+    public static function saveApprovalPdf(PDO $conn, ActorContext $ctx, int $id, string $bytes): int
+    {
+        self::mustRegister($conn, $ctx, $id);
+        $a = approvalLatest($conn, 'purchase_order', $id);
+        if (!$a || empty($a['record_item_id'])) throw new ServiceError('validation', 'approval', 'There is no signed record yet.');
+        if (!empty($a['pdf_item_id'])) return (int)$a['pdf_item_id'];
+        if (strncmp($bytes, '%PDF-', 5) !== 0 || strlen($bytes) > 10 * 1024 * 1024) throw new ServiceError('validation', 'not_pdf', 'That is not a PDF.');
+        $po = self::summaryRow($conn, $id);
+        $tmp = tempnam(sys_get_temp_dir(), 'popdf');
+        file_put_contents($tmp, $bytes);
+        try {
+            require_once __DIR__ . '/files_save.php';
+            $folder = self::ensureFolder($conn, $ctx, $id);
+            $res = filesStoreLocalFile($conn, $ctx->actorId, $folder, $tmp, ($a['status'] === 'rejected' ? 'Rejected - ' : 'Signed approval - ') . $po['number'] . '.pdf', 'rename');
+        } finally {
+            @unlink($tmp);
+        }
+        $u = $conn->prepare("UPDATE approvals SET pdf_item_id = ? WHERE id = ? AND pdf_item_id IS NULL");
+        $u->execute([(int)$res['item_id'], (int)$a['id']]);
+        if ($u->rowCount()) self::audit($conn, $id, $ctx, 'approval_pdf', null, (string)$res['name']);
+        return (int)$res['item_id'];
     }
 
     private static function mustRegister(PDO $conn, ActorContext $ctx, int $id): void

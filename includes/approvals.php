@@ -654,6 +654,32 @@ function approvalWithdraw(PDO $conn, int $approvalId, int $analystId, string $re
 }
 
 /**
+ * Reopen an APPROVED record so what it was approved on can change (slice 6, a module
+ * setting decides whether that is locked at all). The approval ends as 'reopened', its
+ * signed record stays as the record of what WAS approved, and the record goes back to
+ * the status it had before it was sent - to change it, then send it for approval again.
+ * A reason is required.
+ */
+function approvalReopen(PDO $conn, int $approvalId, int $analystId, string $reason): array {
+    $reason = trim($reason);
+    if ($reason === '') throw new InvalidArgumentException('Say why it is being reopened.');
+    $conn->beginTransaction();
+    try {
+        $a = approvalLock($conn, $approvalId);
+        if ($a['status'] !== 'approved') throw new InvalidArgumentException('Only an approved one can be reopened.');
+        $conn->prepare("UPDATE approvals SET status = 'reopened' WHERE id = ?")->execute([(int)$a['id']]);
+        $a['status'] = 'reopened';
+        approvalEvent($conn, (int)$a['id'], 'reopened', null, $reason, $analystId);
+        approvalSubject($a['subject_type'])::approvalChanged($conn, (int)$a['subject_id'], $a, 'reopened');   // back to its old status
+        $conn->commit();
+    } catch (Throwable $e) {
+        if ($conn->inTransaction()) $conn->rollBack();
+        throw $e;
+    }
+    return $a;
+}
+
+/**
  * An administrator decides the current step without the votes - for a step that is
  * stuck, or urgent. A reason and a typed name are required; it is recorded as an
  * override sign-off, never as a vote, and then does exactly what the decision would.

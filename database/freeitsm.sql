@@ -11822,6 +11822,17 @@ CREATE TABLE IF NOT EXISTS `approvals` (
     `reminded_datetime`     DATETIME NULL,
     `started_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `finished_datetime`     DATETIME NULL,
+    -- The signed record (slice 6): written by the SERVER when the approval is finished
+    -- (approved, or rejected when the module's setting says so) - the data it was made
+    -- from (never changed), the locked file in the record's Files folder and its SHA-256,
+    -- and the PDF copy a browser saved from the same data (Register only; the record is
+    -- the authoritative one). subject_snapshot = the fields it was approved on, for
+    -- "changed since it was approved".
+    `record_data`           MEDIUMTEXT NULL,
+    `record_item_id`        INT NULL,
+    `record_sha256`         CHAR(64) NULL,
+    `pdf_item_id`           INT NULL,
+    `subject_snapshot`      TEXT NULL,
     `is_demo`               TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_approvals_subject` (`subject_type`, `subject_id`),

@@ -48,6 +48,12 @@ $made = ['po' => [], 'supplier' => [], 'analysts' => [], 'users' => [], 'team' =
 $tenant = (int)$conn->query("SELECT id FROM tenants ORDER BY id LIMIT 1")->fetchColumn() ?: null;
 $restartBefore = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'po_approval_restart'")->fetchColumn();
 $docsBefore = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'po_portal_documents'")->fetchColumn();
+$s6Before = [];
+foreach (['po_after_approval', 'po_record_on_reject'] as $k) {
+    $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
+    $st->execute([$k]);
+    $s6Before[$k] = $st->fetchColumn();
+}
 $ip = '203.0.113.7';
 
 $status = function (int $id) use ($conn): array {
@@ -185,7 +191,39 @@ try {
     ok('the manager approves on the portal: fully approved', $r['result'] === 'approved' && $r['approval']['status'] === 'approved');
     ok('once decided it leaves their list, but the tab stays (they have signed one)', PurchaseOrdersService::portalApprovals($conn, $boss) === [] && PurchaseOrdersService::userIsApprover($conn, $boss));
     ok('once decided, its documents are closed to them again', threw(fn() => PurchaseOrdersService::portalDocumentVersion($conn, $boss, $p1, $item)) !== null);
-    ok('the PO shows Fully approved', $status($p1)['stage'] === 'approved', $status($p1)['name']);
+
+    echo "\nThe signed record (slice 6)\n" . str_repeat('=', 72) . "\n";
+    PurchaseOrdersService::writeSettings($conn, ['po_after_approval' => 'lock', 'po_record_on_reject' => '1']);
+    $ap1 = $latest($p1);
+    ok('the signed record is written the moment it is approved - here by a person on the portal', !empty($ap1['record_item_id']) && strlen((string)$ap1['record_sha256']) === 64);
+    $fileSha = (string)$conn->query("SELECT v.sha256 FROM files_items i JOIN files_versions v ON v.id = i.current_version_id WHERE i.id = " . (int)$ap1['record_item_id'])->fetchColumn();
+    ok('its fingerprint is the fingerprint Files holds for the stored file', $fileSha === $ap1['record_sha256'], "$fileSha vs {$ap1['record_sha256']}");
+    $data = json_decode($ap1['record_data'], true);
+    ok('the record holds every sign-off, with typed name, time and IP', count($data['signoffs']) === 5 && $data['signoffs'][4]['typed_name'] === 'ZZ Boss' && $data['signoffs'][4]['ip'] === $ip);
+    ok('the page is made from exactly that data', hash('sha256', PurchaseOrdersService::approvalRecordHtml($data)) === $ap1['record_sha256']);
+    $evil = $data; $evil['title'] = '<script>alert(1)</script>'; $evil['signoffs'][0]['comment'] = '<img src=x onerror=alert(1)>';
+    $html = PurchaseOrdersService::approvalRecordHtml($evil);
+    ok('the page never carries script, whatever was typed', stripos($html, '<script') === false && stripos($html, '<img') === false);
+    $recName = (string)$conn->query("SELECT name FROM files_items WHERE id = " . (int)$ap1['record_item_id'])->fetchColumn();
+    ok('it is in the PO\'s folder as "Signed approval - <number>.html"', strpos($recName, 'Signed approval - ') === 0 && substr($recName, -5) === '.html', $recName);
+
+    ok('approved and set to lock: the total cannot change', threw(fn() => PurchaseOrdersService::save($conn, $ctx, ['total' => '999'], $p1)) !== null);
+    ok('...but the notes, and the status (to archive it), can', threw(fn() => PurchaseOrdersService::save($conn, $ctx, ['notes' => 'ZZ after approval'], $p1)) === null);
+    PurchaseOrdersService::writeSettings($conn, ['po_after_approval' => 'warn']);
+    ok('set to warn: the total can change', threw(fn() => PurchaseOrdersService::save($conn, $ctx, ['total' => '1150'], $p1)) === null);
+    $chg = PurchaseOrdersService::changedSinceApproval($conn, $latest($p1));
+    ok('...and the change since approval is shown, approved value and now', count($chg) === 1 && $chg[0][0] === 'Total' && (float)$chg[0][1] === 1100.0 && (float)$chg[0][2] === 1150.0, json_encode($chg));
+    PurchaseOrdersService::writeSettings($conn, ['po_after_approval' => 'lock']);
+    ok('reopening needs a reason', threw(fn() => PurchaseOrdersService::reopenApproval($conn, $ctx, $p1, '')) !== null);
+    PurchaseOrdersService::reopenApproval($conn, $ctx, $p1, 'ZZ supplier changed the price');
+    ok('reopened: out of the approved state, back to its old status', $latest($p1)['status'] === 'reopened' && $status($p1)['stage'] !== 'approved');
+    ok('...and it can be changed again', threw(fn() => PurchaseOrdersService::save($conn, $ctx, ['total' => '1200'], $p1)) === null);
+    ok('...while the signed record of what WAS approved stays', !empty($latest($p1)['record_item_id']));
+
+    ok('the PDF copy is refused when it is not a PDF', threw(fn() => PurchaseOrdersService::saveApprovalPdf($conn, $ctx, $p1, 'hello')) !== null);
+    $pdfId = PurchaseOrdersService::saveApprovalPdf($conn, $ctx, $p1, "%PDF-1.4 ZZ signed copy\n%%EOF");
+    ok('a PDF copy is kept beside the record, once', $pdfId > 0 && PurchaseOrdersService::saveApprovalPdf($conn, $ctx, $p1, "%PDF-1.4 ZZ again\n%%EOF") === $pdfId);
+    ok('the PO was marked Fully approved (its history says so - later checks reopen it)', (bool)$conn->query("SELECT 1 FROM purchase_order_audit WHERE purchase_order_id = $p1 AND field_name = 'approval' AND new_value = 'Fully approved'")->fetchColumn());
 
     $so = approvalSignoffs($conn, (int)$a['id']);
     $last = end($so);
@@ -225,6 +263,9 @@ try {
 
     $r = approvalDecide($conn, (int)$a2['id'], ['analyst_id' => $fb], 'rejected', 'ZZ Fallback', 'ZZ too dear', $ip);
     ok('a rejection ends it', $r['result'] === 'rejected' && $status($p2)['stage'] === 'rejected');
+    PurchaseOrdersService::afterApprovalChange($conn, $p2);
+    $rn = (string)$conn->query("SELECT i.name FROM approvals a JOIN files_items i ON i.id = a.record_item_id WHERE a.id = " . (int)$latest($p2)['id'])->fetchColumn();
+    ok('a rejection writes a "Rejected - <number>" record too (the setting is on)', strpos($rn, 'Rejected - ') === 0, $rn);
 
     $p3 = $po(['requested_by_user_id' => $loner]);
     $a3 = PurchaseOrdersService::sendForApproval($conn, $ctx, $p3);
@@ -303,6 +344,10 @@ try {
     ok('no exception', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
     echo "\nCleaning up\n" . str_repeat('=', 72) . "\n";
+    foreach ($s6Before as $k => $v) {
+        if ($v === false) $conn->prepare("DELETE FROM system_settings WHERE setting_key = ?")->execute([$k]);
+        else $conn->prepare("UPDATE system_settings SET setting_value = ? WHERE setting_key = ?")->execute([$v, $k]);
+    }
     if ($docsBefore === false) $conn->exec("DELETE FROM system_settings WHERE setting_key = 'po_portal_documents'");
     else $conn->prepare("UPDATE system_settings SET setting_value = ? WHERE setting_key = 'po_portal_documents'")->execute([$docsBefore]);
     if ($restartBefore === false) $conn->exec("DELETE FROM system_settings WHERE setting_key = 'po_approval_restart'");

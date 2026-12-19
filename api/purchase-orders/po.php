@@ -160,6 +160,12 @@ try {
         case 'resubmit_approval':
             PurchaseOrdersService::resubmitApproval($conn, $ctx, $id, (string)($in['note'] ?? ''));
             $ok();
+        case 'reopen_approval':   // slice 6: an approved PO, unlocked to change and send again
+            PurchaseOrdersService::reopenApproval($conn, $ctx, $id, (string)($in['reason'] ?? ''));
+            $ok();
+        case 'save_approval_pdf':  // slice 6: the PDF copy the browser made from the signed record's own data
+            $bytes = base64_decode(preg_replace('/\s+/', '', (string)($in['pdf_base64'] ?? '')), true);
+            $ok(['item_id' => PurchaseOrdersService::saveApprovalPdf($conn, $ctx, $id, $bytes === false ? '' : $bytes)]);
         case 'remind_approval':
             $ok(['told' => PurchaseOrdersService::remindApproval($conn, $ctx, $id)]);
         case 'withdraw_approval':
