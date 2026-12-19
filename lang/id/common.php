@@ -713,6 +713,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Ada permintaan yang menunggu persetujuan Anda',
             ],
+            'purchase_order' => [
+                'awaiting' => 'Pesanan pembelian menunggu persetujuan Anda',
+                'decided'  => 'Pesanan pembelian yang Anda kirim telah diputuskan',
+            ],
             'storage' => [
                 'changed' => 'Tempat penyimpanan berkas telah berubah',
             ],
@@ -799,6 +803,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Permintaan katalog mencapai langkah persetujuan yang saya putuskan (sebagai penyetuju, atau anggota tim penyetuju)',
+            ],
+            'purchase_order' => [
+                'awaiting' => 'Pesanan pembelian mencapai langkah persetujuan yang saya putuskan',
+                'decided'  => 'Pesanan pembelian yang saya kirim untuk persetujuan atau saya daftarkan disetujui, dikembalikan untuk diperbaiki, atau ditolak',
             ],
             'storage' => [
                 'changed' => 'Tempat penyimpanan berkas berubah, atau pemindahan antar lokasi penyimpanan dimulai atau selesai (administrator)',

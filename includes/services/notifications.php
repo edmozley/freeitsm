@@ -261,6 +261,12 @@ class NotificationsService
             // person decides - the named approver, or each member of the approving team who
             // may vote. On: a chain waits silently otherwise. catalogueTellStepApprovers().
             'catalogue_request.awaiting' => ['default' => true,  'entity' => 'catalogue_request'],
+            // 7.0.0 PO stage 2: a purchase order reached an approval step this person decides
+            // (staff bell, or the portal for a manager / cost centre owner); and a PO you sent
+            // or registered was approved, returned or rejected. On: an approval chain waits
+            // silently otherwise. PurchaseOrdersService::tellApproval().
+            'purchase_order.awaiting'    => ['default' => true,  'entity' => 'purchase_order'],
+            'purchase_order.decided'     => ['default' => true,  'entity' => 'purchase_order'],
             // GH #505: adding somebody to (or taking them out of) a group for an access
             // service failed - to the analysts who manage access services, and to whoever
             // asked for it. On: a failed change is never silent (access_services.php).
@@ -548,6 +554,7 @@ class NotificationsService
         'supplier' => 'contracts', 'supplier_contact' => 'contracts', 'domain' => 'domains',
         'project' => 'projects', 'person' => 'people', 'virt_connection' => 'assets',
         'catalogue_request' => 'forms',   // GH #160
+        'purchase_order' => 'purchase-orders',   // 7.0.0 PO stage 2
         'access_grant' => 'access',   // GH #572
         'access_service_owned' => 'access',   // GH #574
     ];
@@ -635,6 +642,7 @@ class NotificationsService
      */
     public static function portalLinkFor(string $entityType, int $entityId): ?string
     {
+        if ($entityType === 'purchase_order') return 'self-service/approvals.php';   // 7.0.0: a person approves POs there
         if ($entityType === 'catalogue_request') return 'self-service/approvals.php?id=' . $entityId;   // GH #160 C2: an approver's
         if ($entityType === 'access_grant') return 'self-service/my-access.php';   // GH #572: the page lists only their own
         if ($entityType === 'access_service_owned') return 'self-service/services-i-own.php';   // GH #574: the owner's own page

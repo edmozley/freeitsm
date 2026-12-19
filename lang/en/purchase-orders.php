@@ -160,6 +160,8 @@ return [
         'reject'         => 'Reject',
         'resubmit'       => 'Resubmit',
         'withdraw'       => 'Withdraw',
+        'remind'         => 'Remind',
+        'reminded'       => 'Reminder sent ({n})',
         'override'       => 'Override',
         'decide_title_approved' => 'Approve {number}?',
         'decide_title_returned' => 'Return {number} for corrections?',
@@ -193,6 +195,16 @@ return [
         'decision_returned' => 'Returned',
         'decision_rejected' => 'Rejected',
         'no_signoffs'    => 'No sign-offs yet.',
+    ],
+    // The email to an approver (7.0.0 stage 2), sent from the approvals mailbox chosen in
+    // Forms -> Settings -> Approvals.
+    'approval_mail' => [
+        'subject'          => '{number} is waiting for your approval',
+        'subject_reminder' => 'Reminder: {number} is waiting for your approval',
+        'hello'            => 'Hello {name},',
+        'intro'            => 'Purchase order {number} is waiting for your approval.',
+        'intro_reminder'   => 'A reminder: purchase order {number} is still waiting for your approval.',
+        'open'             => 'Open it to approve, return or reject',
     ],
     'link_types' => [
         'ticket'           => 'Ticket',

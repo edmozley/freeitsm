@@ -713,6 +713,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Une demande attend votre approbation',
             ],
+            'purchase_order' => [
+                'awaiting' => 'Un bon de commande attend votre approbation',
+                'decided'  => 'Un bon de commande que vous avez envoyé a été tranché',
+            ],
             'storage' => [
                 'changed' => 'L\'emplacement des fichiers stockés a changé',
             ],
@@ -799,6 +803,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Une demande du catalogue atteint une étape d\'approbation que je tranche (comme approbateur, ou membre de l\'équipe qui approuve)',
+            ],
+            'purchase_order' => [
+                'awaiting' => 'Un bon de commande atteint une étape d\'approbation que je décide',
+                'decided'  => 'Un bon de commande que j\'ai envoyé pour approbation ou enregistré est approuvé, renvoyé pour corrections ou refusé',
             ],
             'storage' => [
                 'changed' => 'L\'emplacement des fichiers stockés change, ou un déplacement entre emplacements de stockage commence ou se termine (administrateurs)',

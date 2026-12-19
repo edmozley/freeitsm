@@ -160,6 +160,8 @@ try {
         case 'resubmit_approval':
             PurchaseOrdersService::resubmitApproval($conn, $ctx, $id, (string)($in['note'] ?? ''));
             $ok();
+        case 'remind_approval':
+            $ok(['told' => PurchaseOrdersService::remindApproval($conn, $ctx, $id)]);
         case 'withdraw_approval':
             PurchaseOrdersService::withdrawApproval($conn, $ctx, $id, (string)($in['reason'] ?? ''));
             $ok();

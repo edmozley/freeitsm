@@ -713,6 +713,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Wniosek czeka na Twoje zatwierdzenie',
             ],
+            'purchase_order' => [
+                'awaiting' => 'Zamówienie zakupu czeka na Twoją akceptację',
+                'decided'  => 'Podjęto decyzję w sprawie wysłanego przez Ciebie zamówienia zakupu',
+            ],
             'storage' => [
                 'changed' => 'Zmieniło się miejsce przechowywania zapisanych plików',
             ],
@@ -799,6 +803,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Wniosek katalogowy dociera do kroku zatwierdzania, o którym decyduję (jako zatwierdzający lub członek zatwierdzającego zespołu)',
+            ],
+            'purchase_order' => [
+                'awaiting' => 'Zamówienie zakupu dociera do etapu akceptacji, o którym decyduję',
+                'decided'  => 'Zamówienie zakupu, które wysłałem do akceptacji lub zarejestrowałem, zostało zaakceptowane, zwrócone do poprawy lub odrzucone',
             ],
             'storage' => [
                 'changed' => 'Zmienia się miejsce przechowywania zapisanych plików albo zaczyna się lub kończy przenoszenie między lokalizacjami (administratorzy)',

@@ -713,6 +713,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Eine Anfrage wartet auf Ihre Genehmigung',
             ],
+            'purchase_order' => [
+                'awaiting' => 'Eine Bestellung wartet auf Ihre Genehmigung',
+                'decided'  => 'Über eine von Ihnen gesendete Bestellung wurde entschieden',
+            ],
             'storage' => [
                 'changed' => 'Der Speicherort gespeicherter Dateien hat sich geändert',
             ],
@@ -799,6 +803,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Eine Kataloganfrage erreicht einen Genehmigungsschritt, den ich entscheide (als Genehmiger oder als Mitglied des genehmigenden Teams)',
+            ],
+            'purchase_order' => [
+                'awaiting' => 'Eine Bestellung erreicht einen Genehmigungsschritt, über den ich entscheide',
+                'decided'  => 'Eine Bestellung, die ich zur Genehmigung gesendet oder erfasst habe, wurde genehmigt, zur Korrektur zurückgegeben oder abgelehnt',
             ],
             'storage' => [
                 'changed' => 'Der Speicherort gespeicherter Dateien ändert sich, oder ein Umzug zwischen Speicherorten beginnt oder endet (Administratoren)',

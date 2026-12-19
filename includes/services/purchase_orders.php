@@ -928,6 +928,8 @@ final class PurchaseOrdersService
             'can_decide'   => $a && approvalMayDecide($conn, $a, $ctx->actorId),
             'can_resubmit' => $register && $a && $a['status'] === 'returned',
             'can_withdraw' => $register && $open,
+            'can_remind'   => $register && $a && $a['status'] === 'pending'
+                              && (empty($a['reminded_datetime']) || strtotime($a['reminded_datetime'] . ' UTC') <= time() - 86400),
             'can_override' => $admin && $a && $a['status'] === 'pending',
         ];
     }
@@ -936,7 +938,9 @@ final class PurchaseOrdersService
     {
         self::mustRegister($conn, $ctx, $id);
         try {
-            return approvalStart($conn, 'purchase_order', $id, $ctx->actorId, $chainId ?: null);
+            $a = approvalStart($conn, 'purchase_order', $id, $ctx->actorId, $chainId ?: null);
+            self::tellApproval($conn, $id);
+            return $a;
         } catch (InvalidArgumentException | RuntimeException $e) {
             throw new ServiceError('validation', 'approval', $e->getMessage());
         }
@@ -949,7 +953,9 @@ final class PurchaseOrdersService
         $a = approvalLatest($conn, 'purchase_order', $id);
         if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
         try {
-            return approvalDecide($conn, (int)$a['id'], ['analyst_id' => $ctx->actorId], $decision, $typedName, $comment, $ip);
+            $r = approvalDecide($conn, (int)$a['id'], ['analyst_id' => $ctx->actorId], $decision, $typedName, $comment, $ip);
+            if ($r['result'] !== 'recorded') self::tellApproval($conn, $id);   // a vote that decided nothing tells nobody
+            return $r;
         } catch (InvalidArgumentException $e) {
             throw new ServiceError('validation', 'approval', $e->getMessage());
         }
@@ -961,7 +967,9 @@ final class PurchaseOrdersService
         $a = approvalLatest($conn, 'purchase_order', $id);
         if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
         try {
-            return approvalResubmit($conn, (int)$a['id'], $ctx->actorId, self::settings($conn)['approval_restart'], $note);
+            $r = approvalResubmit($conn, (int)$a['id'], $ctx->actorId, self::settings($conn)['approval_restart'], $note);
+            self::tellApproval($conn, $id);
+            return $r;
         } catch (InvalidArgumentException $e) {
             throw new ServiceError('validation', 'approval', $e->getMessage());
         }
@@ -990,7 +998,9 @@ final class PurchaseOrdersService
         $a = approvalLatest($conn, 'purchase_order', $id);
         if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
         try {
-            return approvalOverride($conn, (int)$a['id'], $ctx->actorId, $decision, $typedName, $reason, $ip);
+            $r = approvalOverride($conn, (int)$a['id'], $ctx->actorId, $decision, $typedName, $reason, $ip);
+            self::tellApproval($conn, $id);
+            return $r;
         } catch (InvalidArgumentException $e) {
             throw new ServiceError('validation', 'approval', $e->getMessage());
         }
@@ -1090,10 +1100,143 @@ final class PurchaseOrdersService
         $a = approvalLatest($conn, 'purchase_order', $id);
         if (!$a || !approvalMayDecide($conn, $a, 0, $userId)) throw new ServiceError('validation', 'approval', 'It is not waiting on you.');
         try {
-            return approvalDecide($conn, (int)$a['id'], ['user_id' => $userId], $decision, $typedName, $comment, $ip);
+            $r = approvalDecide($conn, (int)$a['id'], ['user_id' => $userId], $decision, $typedName, $comment, $ip);
+            if ($r['result'] !== 'recorded') self::tellApproval($conn, $id);
+            return $r;
         } catch (InvalidArgumentException $e) {
             throw new ServiceError('validation', 'approval', $e->getMessage());
         }
+    }
+
+    /**
+     * Tell people about a PO's approval, AFTER the change is committed (7.0.0 stage 2).
+     *
+     *   waiting at a step  -> whoever may decide it now: staff in the bell
+     *                         (purchase_order.awaiting, each person's own switch), people on
+     *                         the portal bell, and email when Forms -> Settings -> Approvals
+     *                         names a mailbox (the same mailbox catalogue approvals use);
+     *   approved / returned / rejected -> who sent it and who registered it
+     *                         (purchase_order.decided), never the person who just decided.
+     *
+     * Best-effort by design: the decision is already saved, so a failure here is logged and
+     * never undoes it. Lives in the service so the screens, the portal and the REST API all
+     * tell people the same way (wiki Service-Layer-Architecture, "side effects in the service").
+     *
+     * @param bool $reminder  a Remind: only the current step's deciders, worded as a reminder
+     * @return int how many were told
+     */
+    public static function tellApproval(PDO $conn, int $id, bool $reminder = false): int
+    {
+        try {
+            if (!approvalsReady($conn)) return 0;
+            require_once __DIR__ . '/notifications.php';
+            $a = approvalLatest($conn, 'purchase_order', $id);
+            $po = self::summaryRow($conn, $id);
+            if (!$a || !$po) return 0;
+            $steps = approvalSteps($a);
+            $no = (int)$a['step_no'];
+            $stepText = approvalStepLabel($steps[$no - 1] ?? [], $no, count($steps));
+            $title = $po['number'] . ' - ' . $po['title'];
+            $told = 0;
+
+            if ($a['status'] === 'pending') {
+                $pr = approvalProgress($conn, $a);
+                $body = ($reminder ? 'Reminder. ' : '') . $stepText;
+                foreach (array_unique($pr['waiting_on']) as $aid) {
+                    if (!NotificationsService::typeEnabled($conn, $aid, 'purchase_order.awaiting')) continue;
+                    if (NotificationsService::notify($conn, ['analyst_id' => $aid, 'event_type' => 'purchase_order.awaiting', 'entity_type' => 'purchase_order',
+                        'entity_id' => $id, 'entity_ref' => $po['number'], 'title' => $title, 'body' => $body, 'actor_id' => null, 'actor_name' => null])) $told++;
+                }
+                foreach (array_unique($pr['waiting_on_users']) as $uid) {
+                    if (NotificationsService::notify($conn, ['portal_user_id' => $uid, 'event_type' => 'purchase_order.awaiting', 'entity_type' => 'purchase_order',
+                        'entity_id' => $id, 'entity_ref' => $po['number'], 'title' => $title, 'body' => $body, 'actor_name' => null])) $told++;
+                }
+                $told += self::emailApprovers($conn, $po, $pr['waiting_on'], $pr['waiting_on_users'], $stepText, $reminder);
+                return $told;
+            }
+            if (!in_array($a['status'], ['approved', 'returned', 'rejected'], true) || $reminder) return 0;
+            // Who decided it is told nothing - they know. The latest event names them.
+            $by = $conn->prepare("SELECT analyst_id, reason FROM approval_events WHERE approval_id = ? ORDER BY id DESC LIMIT 1");
+            $by->execute([(int)$a['id']]);
+            $last = $by->fetch(PDO::FETCH_ASSOC) ?: [];
+            $reg = $conn->prepare("SELECT registered_by_analyst_id FROM purchase_orders WHERE id = ?");
+            $reg->execute([$id]);
+            $to = array_unique(array_filter([(int)$a['sent_by_analyst_id'], (int)$reg->fetchColumn()]));
+            $words = ['approved' => 'Fully approved', 'returned' => 'Returned for corrections', 'rejected' => 'Rejected'][$a['status']];
+            $body = $words . (!empty($last['reason']) ? ': ' . mb_substr((string)$last['reason'], 0, 300) : '');
+            foreach ($to as $aid) {
+                if ((int)($last['analyst_id'] ?? 0) === $aid) continue;
+                if (!NotificationsService::typeEnabled($conn, $aid, 'purchase_order.decided')) continue;
+                if (NotificationsService::notify($conn, ['analyst_id' => $aid, 'event_type' => 'purchase_order.decided', 'entity_type' => 'purchase_order',
+                    'entity_id' => $id, 'entity_ref' => $po['number'], 'title' => $title, 'body' => $body, 'actor_id' => null, 'actor_name' => null])) $told++;
+            }
+            return $told;
+        } catch (Throwable $e) {
+            error_log('purchase order approval notice: ' . $e->getMessage());   // never undoes the decision
+            return 0;
+        }
+    }
+
+    /** Email the deciders, when an approvals mailbox is set (Forms -> Settings -> Approvals). */
+    private static function emailApprovers(PDO $conn, array $po, array $staff, array $people, string $stepText, bool $reminder): int
+    {
+        require_once __DIR__ . '/../catalogue_approval_people.php';
+        $mailboxId = cataloguePeopleAvailable($conn) ? catalogueApprovalOptions($conn)['mailbox_id'] : 0;
+        if ($mailboxId <= 0 || (!$staff && !$people)) return 0;
+        try {
+            require_once __DIR__ . '/../mailbox_send.php';
+            require_once __DIR__ . '/../mailbox_graph.php';
+            require_once __DIR__ . '/../public_url.php';
+            require_once __DIR__ . '/../i18n.php';
+            $mb = $conn->prepare('SELECT * FROM target_mailboxes WHERE id = ? AND is_active = 1');
+            $mb->execute([$mailboxId]);
+            $row = $mb->fetch(PDO::FETCH_ASSOC);
+            $mailbox = $row ? decryptMailboxRow($row) : null;
+            if (!$mailbox || !mailboxCanSend($mailbox)) return 0;
+            $root = rtrim(publicBaseUrl($conn), '/');
+            $to = [];
+            if ($staff) {
+                foreach ($conn->query('SELECT full_name, email FROM analysts WHERE id IN (' . implode(',', array_map('intval', $staff)) . ')')->fetchAll(PDO::FETCH_ASSOC) as $x)
+                    $to[] = [$x['email'], $x['full_name'], $root . '/purchase-orders/view.php?id=' . (int)$po['id']];
+            }
+            if ($people) {
+                foreach ($conn->query('SELECT COALESCE(NULLIF(display_name, \'\'), username) AS n, email FROM users WHERE id IN (' . implode(',', array_map('intval', $people)) . ')')->fetchAll(PDO::FETCH_ASSOC) as $x)
+                    $to[] = [$x['email'], $x['n'], $root . '/self-service/approvals.php'];
+            }
+            $e = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+            $sent = 0;
+            foreach ($to as [$email, $name, $link]) {
+                if (!filter_var((string)$email, FILTER_VALIDATE_EMAIL)) continue;
+                $subject = t($reminder ? 'purchase-orders.approval_mail.subject_reminder' : 'purchase-orders.approval_mail.subject', ['number' => $po['number']]);
+                $html = '<p>' . $e(t('purchase-orders.approval_mail.hello', ['name' => $name])) . '</p>'
+                      . '<p>' . $e(t($reminder ? 'purchase-orders.approval_mail.intro_reminder' : 'purchase-orders.approval_mail.intro', ['number' => $po['number']])) . '</p>'
+                      . '<p><strong>' . $e($po['title']) . '</strong><br>' . $e($po['party']) . ($po['total'] !== null ? ' - ' . $e(Money::format($po['total'], $po['currency'])) : '') . '</p>'
+                      . '<p>' . $e($stepText) . '</p>'
+                      . '<p><a href="' . $e($link) . '">' . $e(t('purchase-orders.approval_mail.open')) . '</a></p>';
+                if (mailboxSendSimple($conn, $mailbox, (string)$email, $subject, $html, 'po_approval') === null) $sent++;
+            }
+            return $sent;
+        } catch (Throwable $e) {
+            error_log('purchase order approval email: ' . $e->getMessage());
+            return 0;
+        }
+    }
+
+    /**
+     * Remind whoever the current step waits on - at most once a day per PO, so a button
+     * pressed twice does not nag (approvals.reminded_datetime).
+     */
+    public static function remindApproval(PDO $conn, ActorContext $ctx, int $id): int
+    {
+        self::mustRegister($conn, $ctx, $id);
+        $a = approvalLatest($conn, 'purchase_order', $id);
+        if (!$a || $a['status'] !== 'pending') throw new ServiceError('validation', 'approval', 'It is not waiting for a decision.');
+        if (!empty($a['reminded_datetime']) && strtotime($a['reminded_datetime'] . ' UTC') > time() - 86400) {
+            throw new ServiceError('validation', 'approval', 'A reminder was sent in the last day.');
+        }
+        $conn->prepare("UPDATE approvals SET reminded_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([(int)$a['id']]);
+        approvalEvent($conn, (int)$a['id'], 'reminded', null, null, $ctx->actorId);
+        return self::tellApproval($conn, $id, true);
     }
 
     private static function mustRegister(PDO $conn, ActorContext $ctx, int $id): void

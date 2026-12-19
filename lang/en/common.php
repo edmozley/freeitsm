@@ -737,6 +737,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'A request is waiting for your approval',   // GH #160
             ],
+            'purchase_order' => [   // 7.0.0 PO stage 2
+                'awaiting' => 'A purchase order is waiting for your approval',
+                'decided'  => 'A purchase order you sent has been decided',
+            ],
             // Storage series N1 - administrators only.
             'storage' => [
                 'changed' => 'Where stored files are kept has changed',
@@ -830,6 +834,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'A catalogue request reaches an approval step I decide (as its approver, or a member of the approving team)',   // GH #160
+            ],
+            'purchase_order' => [   // 7.0.0 PO stage 2
+                'awaiting' => 'A purchase order reaches an approval step I decide',
+                'decided'  => 'A purchase order I sent for approval, or registered, is approved, returned for corrections or rejected',
             ],
             'storage' => [
                 'changed' => 'Where stored files are kept changes, or a move between storage locations starts or ends (administrators)',

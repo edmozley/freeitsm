@@ -242,6 +242,40 @@ try {
     $pr5 = approvalProgress($conn, $a5);
     ok('...so the step is Stuck or gone to a fallback - never waved through', $pr5['stuck'] || (int)$a5['approver_id'] !== $sup);
 
+    echo "\nNotifications (slice 5)\n" . str_repeat('=', 72) . "\n";
+    $cnt = function (string $table, string $col, int $who, string $type, int $poId) use ($conn): int {
+        // The bell folds repeat unread notices about one record into one row (event_count) -
+        // so count the events. (Each person here only ever gets one type, so the type holds.)
+        $st = $conn->prepare("SELECT COALESCE(SUM(event_count), 0) FROM $table WHERE $col = ? AND entity_type = 'purchase_order' AND entity_id = ?
+                                  AND event_type = ?");
+        $st->execute([$who, $poId, $type]);
+        return (int)$st->fetchColumn();
+    };
+    $p6 = $po(['requested_by_user_id' => $asker]);
+    PurchaseOrdersService::sendForApproval($conn, $ctx, $p6);
+    ok('sending it tells the supervisor in the bell', $cnt('notifications', 'analyst_id', $sup, 'purchase_order.awaiting', $p6) === 1);
+    $a6 = $latest($p6);
+    approvalDecide($conn, (int)$a6['id'], ['analyst_id' => $sup], 'returned', 'ZZ Supervisor', 'ZZ add the quote', $ip);
+    PurchaseOrdersService::tellApproval($conn, $p6);
+    ok('returning it tells whoever sent it, with the reason', $cnt('notifications', 'analyst_id', $admin, 'purchase_order.decided', $p6) === 1
+        && (string)$conn->query("SELECT body FROM notifications WHERE event_type = 'purchase_order.decided' AND entity_id = $p6 ORDER BY id DESC LIMIT 1")->fetchColumn() === 'Returned for corrections: ZZ add the quote');
+    ok('...and not the person who returned it', $cnt('notifications', 'analyst_id', $sup, 'purchase_order.decided', $p6) === 0);
+    PurchaseOrdersService::resubmitApproval($conn, $ctx, $p6, 'ZZ added');
+    ok('resubmitting tells the step again', $cnt('notifications', 'analyst_id', $sup, 'purchase_order.awaiting', $p6) === 2);
+    $t = PurchaseOrdersService::remindApproval($conn, $ctx, $p6);
+    ok('Remind tells them again', $t >= 1 && $cnt('notifications', 'analyst_id', $sup, 'purchase_order.awaiting', $p6) === 3);
+    ok('a second Remind the same day is refused', threw(fn() => PurchaseOrdersService::remindApproval($conn, $ctx, $p6)) !== null);
+    $a6 = approvalDecide($conn, (int)$latest($p6)['id'], ['analyst_id' => $sup], 'approved', 'ZZ Supervisor', '', $ip)['approval'];
+    PurchaseOrdersService::tellApproval($conn, $p6);
+    ok('reaching the team step tells each member who may vote', $cnt('notifications', 'analyst_id', $m1, 'purchase_order.awaiting', $p6) === 1
+        && $cnt('notifications', 'analyst_id', $m2, 'purchase_order.awaiting', $p6) === 1 && $cnt('notifications', 'analyst_id', $m3, 'purchase_order.awaiting', $p6) === 1);
+    approvalDecide($conn, (int)$a6['id'], ['analyst_id' => $m1], 'approved', 'ZZ M1', '', $ip);
+    approvalDecide($conn, (int)$a6['id'], ['analyst_id' => $m2], 'approved', 'ZZ M2', '', $ip);
+    PurchaseOrdersService::tellApproval($conn, $p6);
+    ok('reaching the manager step tells the manager on the portal bell', $cnt('portal_notifications', 'user_id', $boss, 'purchase_order.awaiting', $p6) === 1);
+    PurchaseOrdersService::decideApprovalAsPerson($conn, $boss, $p6, 'approved', 'ZZ Boss', '', $ip);
+    ok('fully approved tells whoever sent it', $cnt('notifications', 'analyst_id', $admin, 'purchase_order.decided', $p6) === 2);
+
     echo "\nWaiting for me, restart setting, delete\n" . str_repeat('=', 72) . "\n";
     $mine = approvalWaitingFor($conn, $m2);
     ok('a team member sees it in Waiting for me', in_array($p3, array_column($mine, 'subject_id'), true));
@@ -274,6 +308,9 @@ try {
     if ($restartBefore === false) $conn->exec("DELETE FROM system_settings WHERE setting_key = 'po_approval_restart'");
     else $conn->prepare("UPDATE system_settings SET setting_value = ? WHERE setting_key = 'po_approval_restart'")->execute([$restartBefore]);
     foreach ($made['po'] as $id) {
+        foreach (['notifications', 'portal_notifications'] as $nt) {
+            try { $conn->prepare("DELETE FROM $nt WHERE entity_type = 'purchase_order' AND entity_id = ?")->execute([$id]); } catch (Throwable $e) {}
+        }
         try { PurchaseOrdersService::delete($conn, $ctx, $id); } catch (Throwable $e) { echo "  (po $id: " . $e->getMessage() . ")\n"; }
     }
     foreach ($made['chains'] as $id) approvalDeleteChain($conn, 'purchase_order', $id);

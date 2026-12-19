@@ -239,6 +239,7 @@
             if (ap.can_decide) btns.push(['approved', 'btn-primary', A('approve')], ['returned', 'btn-secondary', A('return')], ['rejected', 'btn-secondary', A('reject')]);
             let row = btns.map(b => '<button type="button" class="btn ' + b[1] + '" data-decide="' + b[0] + '">' + esc(b[2]) + '</button>').join('');
             if (ap.can_resubmit) row += '<button type="button" class="btn btn-primary" id="poResubmit">' + esc(A('resubmit')) + '</button>';
+            if (ap.can_remind) row += '<button type="button" class="btn btn-secondary" id="poRemind">' + esc(A('remind')) + '</button>';
             if (ap.can_withdraw) row += '<button type="button" class="btn btn-secondary" id="poWithdraw">' + esc(A('withdraw')) + '</button>';
             if (ap.can_override) row += '<button type="button" class="btn btn-secondary" id="poOverride">' + esc(A('override')) + '</button>';
             if (row) h += '<div class="po-inline po-approval-actions">' + row + '</div>';
@@ -282,6 +283,10 @@
             title: A('resubmit_title', { number: po.number }), message: A('resubmit_body'), textarea: { label: A('note') }, okLabel: A('resubmit'),
             onConfirm: async (res) => done(await post({ action: 'resubmit_approval', id: po.id, note: res.text || '' }), A('sent')),
         }));
+        if ($('poRemind')) $('poRemind').addEventListener('click', async () => {
+            const r = await post({ action: 'remind_approval', id: po.id });
+            done(r, A('reminded', { n: r.told || 0 }));
+        });
         if ($('poWithdraw')) $('poWithdraw').addEventListener('click', () => window.showConfirm({
             title: A('withdraw_title', { number: po.number }), message: A('withdraw_body'), textarea: { label: A('reason') }, okLabel: A('withdraw'), okClass: 'danger',
             onConfirm: async (res) => done(await post({ action: 'withdraw_approval', id: po.id, reason: res.text || '' }), A('status_withdrawn')),
