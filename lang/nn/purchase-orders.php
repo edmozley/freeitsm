@@ -249,6 +249,8 @@ return [
         'person' => 'Person (valfritt)',
         'person_search' => 'Skriv for å finne nokon...',
         'party_name' => 'Organisasjonsnamn',
+        'party_match' => '"{name}" er alt ein av leverandørane dine - bruke leverandøren i staden?',
+        'party_match_use' => 'Bruk',
         'their_reference' => 'PO-nummeret deira',
         'po_date' => 'PO-dato',
         'title' => 'Tittel',
@@ -860,7 +862,7 @@ return [
             'd2t' => 'Ein kunde',
             'd2d' => 'Eitt av kundeselskapa dine, og valfritt ein person der - som regel for ein <em>motteken</em> PO ein kunde har sendt deg.',
             'd3t' => 'Ein eingongsorganisasjon',
-            'd3d' => 'Berre eit namn skrive på PO-en, for ein organisasjon du ikkje skal handle med att og ikkje vil ha i leverandørlista.',
+            'd3d' => 'Berre eit namn skrive på PO-en, for ein organisasjon du ikkje skal handle med att og ikkje vil ha i leverandørlista. Viss namnet du skriv alt er ein av leverandørane dine, seier skjemaet frå, og <strong>Bruk</strong> byter PO-en til den leverandøren - så forbruk, godkjenningsvilkår og kontaktar verkar.',
         ],
         'lines' => [
             'title' => 'Linjeelement eller ein total',
