@@ -704,6 +704,7 @@ final class PurchaseOrdersService
             self::audit($conn, $id, $ctx, 'registered', null, $title);
         }
         if ($number) self::audit($conn, $id, $ctx, 'number', null, $number);
+        if (!$before) self::fireWorkflow($conn, 'purchase_order.registered', $id);   // 7.0.0 stage 2
         return $id;
     }
 
@@ -1279,6 +1280,28 @@ final class PurchaseOrdersService
     public static function afterApprovalChange(PDO $conn, int $id): void
     {
         self::tellApproval($conn, $id);
+        // Workflow triggers: what just happened, read from the approval's own latest event.
+        try {
+            $a = approvalLatest($conn, 'purchase_order', $id);
+            if ($a) {
+                $ev = $conn->prepare("SELECT action, reason FROM approval_events WHERE approval_id = ? AND action IN ('started', 'resubmitted', 'approved', 'returned', 'rejected') ORDER BY id DESC LIMIT 1");
+                $ev->execute([(int)$a['id']]);
+                $e = $ev->fetch(PDO::FETCH_ASSOC) ?: [];
+                $map = ['started' => 'sent_for_approval', 'resubmitted' => 'sent_for_approval', 'approved' => 'approved', 'returned' => 'returned', 'rejected' => 'rejected'];
+                $want = ['pending' => ['sent_for_approval'], 'approved' => ['approved'], 'returned' => ['returned'], 'rejected' => ['rejected']][$a['status']] ?? [];
+                $what = $map[$e['action'] ?? ''] ?? null;
+                if ($what && in_array($what, $want, true)) {
+                    $steps = approvalSteps($a);
+                    self::fireWorkflow($conn, 'purchase_order.' . $what, $id, ['approval' => [
+                        'chain' => (string)$a['chain_name'],
+                        'step' => approvalStepLabel($steps[(int)$a['step_no'] - 1] ?? [], (int)$a['step_no'], count($steps)),
+                        'comment' => (string)($e['reason'] ?? ''),
+                    ]]);
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('purchase order workflow: ' . $e->getMessage());
+        }
         try {
             $a = approvalLatest($conn, 'purchase_order', $id);
             if (!$a || !empty($a['record_item_id'])) return;
@@ -1392,6 +1415,39 @@ final class PurchaseOrdersService
             if (!$same) $out[] = [$labels[$k] ?? $k, (string)$v, (string)$n];
         }
         return $out;
+    }
+
+    /**
+     * Fire a purchase_order.* workflow trigger (7.0.0 stage 2), after the change is saved.
+     * Best-effort: a workflow that fails never undoes the change - the engine records its
+     * own failed runs (Workflows -> History, and Watchtower).
+     */
+    private static function fireWorkflow(PDO $conn, string $event, int $id, array $extra = []): void
+    {
+        try {
+            $po = self::summaryRow($conn, $id);
+            if (!$po) return;
+            $email = null;
+            if (!empty($po['requested_by_user_id'])) {
+                $st = $conn->prepare("SELECT email FROM users WHERE id = ?");
+                $st->execute([(int)$po['requested_by_user_id']]);
+                $email = $st->fetchColumn() ?: null;
+            }
+            $payload = [
+                'purchase_order' => [
+                    'id' => $po['id'], 'number' => $po['number'], 'title' => $po['title'], 'direction' => $po['direction'], 'party' => $po['party'],
+                    'their_reference' => $po['their_reference'], 'total' => $po['total'], 'currency' => $po['currency'], 'status' => $po['status'],
+                    'category' => $po['category'], 'cost_centre' => $po['cost_centre'], 'registered_by' => $po['registered_by'],
+                    'requested_by' => ['id' => $po['requested_by_user_id'], 'name' => $po['requested_by'], 'email' => $email],
+                    'url' => 'purchase-orders/view.php?id=' . $po['id'],
+                ],
+                'tenant_id' => $po['tenant_id'],
+            ] + $extra;
+            require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
+            WorkflowEngine::dispatch($event, $payload);
+        } catch (Throwable $e) {
+            error_log('purchase order workflow ' . $event . ' #' . $id . ': ' . $e->getMessage());
+        }
     }
 
     /** Reopen an approved PO, with a reason, so it can be changed and sent again (slice 6). */

@@ -165,6 +165,13 @@ class WorkflowEngine
             // - any system FreeITSM has no connection for. The workflow sends it on
             // (send_webhook); the other system reports back on POST /access-changes/{id}/result.
             'access.change_approved'      => 'An access change is approved for another system (an access service set to Workflow)',
+            // 7.0.0 PO stage 2 (discussion #559): fired by PurchaseOrdersService after each change
+            // is saved - from the screens, the portal, REST and the AI alike.
+            'purchase_order.registered'        => 'A purchase order is registered',
+            'purchase_order.sent_for_approval' => 'A purchase order is sent for approval (or resubmitted after corrections)',
+            'purchase_order.approved'          => 'A purchase order is fully approved',
+            'purchase_order.returned'          => 'A purchase order is returned for corrections',
+            'purchase_order.rejected'          => 'A purchase order is rejected',
             // GH #348: the requester withdrew it while it waited for approval.
             'catalogue_request.cancelled' => 'A catalogue request is cancelled by the requester',
             // GH #160 Part C1: one approval step passed and the request moved on to the next.
@@ -304,6 +311,7 @@ class WorkflowEngine
         'contract_status' => 'contracts', 'contract_term_tab' => 'contracts', 'payment_schedule' => 'contracts',
         'supplier_status' => 'contracts', 'supplier_type' => 'contracts',
         'domain' => 'domains', 'domain_status' => 'domains',
+        'purchase_order' => 'purchase-orders',   // 7.0.0 PO stage 2
         'project' => 'projects',
         'jml' => 'starters',   // jml.* - Starters & leavers
         'calendar_event' => 'calendar', 'calendar_category' => 'calendar',
@@ -498,6 +506,28 @@ class WorkflowEngine
             ],
             // GH #505 stage 2. access_change.report_to is the REST path the other system
             // posts its result to; person.directory_ids holds each connection's id for them.
+            // 7.0.0 PO stage 2: the PO as it is now; approval.* says what happened (approval.comment
+            // = the approver's note, or the reason for a return or a rejection).
+            'purchase_order.registered' => ['purchase_order.id', 'purchase_order.number', 'purchase_order.title', 'purchase_order.direction', 'purchase_order.party',
+                'purchase_order.their_reference', 'purchase_order.total', 'purchase_order.currency', 'purchase_order.status',
+                'purchase_order.category', 'purchase_order.cost_centre', 'purchase_order.requested_by.id', 'purchase_order.requested_by.name',
+                'purchase_order.requested_by.email', 'purchase_order.registered_by', 'purchase_order.url', 'tenant_id'],
+            'purchase_order.sent_for_approval' => ['purchase_order.id', 'purchase_order.number', 'purchase_order.title', 'purchase_order.direction', 'purchase_order.party',
+                'purchase_order.their_reference', 'purchase_order.total', 'purchase_order.currency', 'purchase_order.status',
+                'purchase_order.category', 'purchase_order.cost_centre', 'purchase_order.requested_by.id', 'purchase_order.requested_by.name',
+                'purchase_order.requested_by.email', 'purchase_order.registered_by', 'purchase_order.url', 'tenant_id', 'approval.chain', 'approval.step'],
+            'purchase_order.approved' => ['purchase_order.id', 'purchase_order.number', 'purchase_order.title', 'purchase_order.direction', 'purchase_order.party',
+                'purchase_order.their_reference', 'purchase_order.total', 'purchase_order.currency', 'purchase_order.status',
+                'purchase_order.category', 'purchase_order.cost_centre', 'purchase_order.requested_by.id', 'purchase_order.requested_by.name',
+                'purchase_order.requested_by.email', 'purchase_order.registered_by', 'purchase_order.url', 'tenant_id', 'approval.chain', 'approval.comment'],
+            'purchase_order.returned' => ['purchase_order.id', 'purchase_order.number', 'purchase_order.title', 'purchase_order.direction', 'purchase_order.party',
+                'purchase_order.their_reference', 'purchase_order.total', 'purchase_order.currency', 'purchase_order.status',
+                'purchase_order.category', 'purchase_order.cost_centre', 'purchase_order.requested_by.id', 'purchase_order.requested_by.name',
+                'purchase_order.requested_by.email', 'purchase_order.registered_by', 'purchase_order.url', 'tenant_id', 'approval.chain', 'approval.step', 'approval.comment'],
+            'purchase_order.rejected' => ['purchase_order.id', 'purchase_order.number', 'purchase_order.title', 'purchase_order.direction', 'purchase_order.party',
+                'purchase_order.their_reference', 'purchase_order.total', 'purchase_order.currency', 'purchase_order.status',
+                'purchase_order.category', 'purchase_order.cost_centre', 'purchase_order.requested_by.id', 'purchase_order.requested_by.name',
+                'purchase_order.requested_by.email', 'purchase_order.registered_by', 'purchase_order.url', 'tenant_id', 'approval.chain', 'approval.step', 'approval.comment'],
             'access.change_approved' => [
                 'access_change.id', 'access_change.action', 'access_change.service.id', 'access_change.service.name',
                 'access_change.group.name', 'access_change.group.external_id', 'access_change.request_id', 'access_change.report_to',

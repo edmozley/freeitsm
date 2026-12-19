@@ -44,7 +44,7 @@ if (!PurchaseOrdersService::ready($conn) || !PurchaseOrdersService::stage2Ready(
 
 $admin = (int)$conn->query("SELECT id FROM analysts WHERE is_admin = 1 AND is_active = 1 ORDER BY id LIMIT 1")->fetchColumn();
 $ctx = new ActorContext($admin, null, 'ui', 'en', 'ZZ tester');
-$made = ['po' => [], 'supplier' => [], 'analysts' => [], 'users' => [], 'team' => null, 'chains' => [], 'ccs' => []];
+$made = ['po' => [], 'supplier' => [], 'analysts' => [], 'users' => [], 'team' => null, 'chains' => [], 'ccs' => [], 'workflows' => []];
 $tenant = (int)$conn->query("SELECT id FROM tenants ORDER BY id LIMIT 1")->fetchColumn() ?: null;
 $restartBefore = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'po_approval_restart'")->fetchColumn();
 $docsBefore = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'po_portal_documents'")->fetchColumn();
@@ -113,6 +113,14 @@ try {
     ok('a chain is saved with its steps', count(approvalChains($conn, 'purchase_order'))  >= 1);
     $bad = threw(fn() => approvalSaveChain($conn, 'purchase_order', ['name' => 'ZZ bad', 'steps' => [['who' => 'person']]]));
     ok('a step with nobody chosen is refused', $bad !== null, (string)$bad);
+
+    // Slice 7: a ZZ workflow on each purchase_order.* trigger, only for the test's POs, doing nothing.
+    $wfByEvent = [];
+    foreach (['registered', 'sent_for_approval', 'approved', 'returned', 'rejected'] as $ev) {
+        $conn->prepare("INSERT INTO workflows (name, trigger_event, conditions, actions, is_active) VALUES (?, ?, ?, '[]', 1)")
+             ->execute(['ZZ poa ' . $ev, 'purchase_order.' . $ev, json_encode([['field' => 'purchase_order.title', 'op' => 'equals', 'value' => 'ZZ approval PO']])]);
+        $wfByEvent[$ev] = $made['workflows'][] = (int)$conn->lastInsertId();
+    }
 
     $po = function (array $extra = []) use ($conn, $ctx, $supplier, &$made): int {
         $id = PurchaseOrdersService::save($conn, $ctx, $extra + ['title' => 'ZZ approval PO', 'direction' => 'issued', 'party_type' => 'supplier',
@@ -297,7 +305,7 @@ try {
     ok('sending it tells the supervisor in the bell', $cnt('notifications', 'analyst_id', $sup, 'purchase_order.awaiting', $p6) === 1);
     $a6 = $latest($p6);
     approvalDecide($conn, (int)$a6['id'], ['analyst_id' => $sup], 'returned', 'ZZ Supervisor', 'ZZ add the quote', $ip);
-    PurchaseOrdersService::tellApproval($conn, $p6);
+    PurchaseOrdersService::afterApprovalChange($conn, $p6);   // what the service runs after a decision
     ok('returning it tells whoever sent it, with the reason', $cnt('notifications', 'analyst_id', $admin, 'purchase_order.decided', $p6) === 1
         && (string)$conn->query("SELECT body FROM notifications WHERE event_type = 'purchase_order.decided' AND entity_id = $p6 ORDER BY id DESC LIMIT 1")->fetchColumn() === 'Returned for corrections: ZZ add the quote');
     ok('...and not the person who returned it', $cnt('notifications', 'analyst_id', $sup, 'purchase_order.decided', $p6) === 0);
@@ -316,6 +324,18 @@ try {
     ok('reaching the manager step tells the manager on the portal bell', $cnt('portal_notifications', 'user_id', $boss, 'purchase_order.awaiting', $p6) === 1);
     PurchaseOrdersService::decideApprovalAsPerson($conn, $boss, $p6, 'approved', 'ZZ Boss', '', $ip);
     ok('fully approved tells whoever sent it', $cnt('notifications', 'analyst_id', $admin, 'purchase_order.decided', $p6) === 2);
+
+    echo "\nWorkflow triggers (slice 7)\n" . str_repeat('=', 72) . "\n";
+    $runs = function (string $ev) use ($conn, $wfByEvent): array {
+        return $conn->query("SELECT trigger_payload FROM workflow_executions WHERE workflow_id = " . (int)$wfByEvent[$ev] . " ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+    };
+    foreach (['registered' => 'registering a PO', 'sent_for_approval' => 'sending one for approval', 'approved' => 'full approval',
+              'returned' => 'a return for corrections', 'rejected' => 'a rejection'] as $ev => $what) {
+        ok("purchase_order.$ev fires on $what", count($runs($ev)) > 0);
+    }
+    $ret = json_decode((string)(($runs('returned'))[0] ?? ''), true);
+    ok('the returned run carries the PO and the reason', ($ret['purchase_order']['number'] ?? '') !== '' && ($ret['approval']['comment'] ?? '') === 'ZZ add the quote');
+    ok('...and its company, for company-scoped workflows', array_key_exists('tenant_id', (array)$ret));
 
     echo "\nWaiting for me, restart setting, delete\n" . str_repeat('=', 72) . "\n";
     $mine = approvalWaitingFor($conn, $m2);
@@ -359,6 +379,11 @@ try {
         try { PurchaseOrdersService::delete($conn, $ctx, $id); } catch (Throwable $e) { echo "  (po $id: " . $e->getMessage() . ")\n"; }
     }
     foreach ($made['chains'] as $id) approvalDeleteChain($conn, 'purchase_order', $id);
+    if ($made['workflows']) {
+        $in = implode(',', array_map('intval', $made['workflows']));
+        $conn->exec("DELETE FROM workflow_executions WHERE workflow_id IN ($in)");
+        $conn->exec("DELETE FROM workflows WHERE id IN ($in)");
+    }
     foreach ($made['supplier'] as $id) $conn->prepare("DELETE FROM suppliers WHERE id = ?")->execute([$id]);
     if ($made['team']) { $conn->prepare("DELETE FROM analyst_teams WHERE team_id = ?")->execute([$made['team']]); $conn->prepare("DELETE FROM teams WHERE id = ?")->execute([$made['team']]); }
     foreach (array_reverse($made['users']) as $id) { try { $conn->prepare("DELETE FROM users WHERE id = ?")->execute([$id]); } catch (Throwable $e) { echo "  (user $id: " . $e->getMessage() . ")\n"; } }
