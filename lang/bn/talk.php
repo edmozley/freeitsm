@@ -102,6 +102,7 @@ return [
         'get_purchase_order' => 'পারচেজ অর্ডারটি',
         'purchase_order_spend' => 'পারচেজ অর্ডারের খরচ',
         'purchase_orders_waiting_for_me' => 'আপনার অনুমোদনের অপেক্ষায় থাকা পারচেজ অর্ডার',
+        'purchase_order_budgets' => 'পারচেজ অর্ডারের বাজেট',
         'find_file' => 'ফাইল',
         'search_wiki' => 'ইঞ্জিনিয়ারিং উইকি',
         'job_run' => 'ব্যাকগ্রাউন্ড জবের রান',
