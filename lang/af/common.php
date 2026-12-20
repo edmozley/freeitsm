@@ -255,6 +255,8 @@ return [
         'tab_modules' => 'Modules',
         'form_approvals' => 'Vormgoedkeurings',
         'tab_recent' => 'Onlangs',
+        'tab_links' => 'Skakels',
+        'link_opens' => '{name} - maak oop in \'n nuwe oortjie',
         'trail_search' => 'Soek jou spoor',
         'trail_loading' => 'Laai tans…',
         'trail_empty' => 'Rekords wat jy oopmaak sal hier verskyn, gegroepeer volgens die module waarin jy was.',

@@ -26,6 +26,9 @@ return [
         'load_failed' => 'Die sake kon nie gelaai word nie. Probeer asseblief weer.',
         'progress' => '{done} van {total} stappe klaar',
         'no_steps' => 'Nog geen stappe nie',
+        'steps' => 'Stappe',
+        'step_done' => 'klaar',
+        'step_open' => 'te doen',
         'owner' => 'Eienaar',
     ],
     'approvals' => [
