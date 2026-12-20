@@ -225,6 +225,8 @@ return [
         'clear' => 'Alles tonen',
         'showing' => 'Weergave: {name}',
         'party_tip' => 'Alle inkooporders met {name}',
+        'all_cost_centres' => 'Alle kostenplaatsen',
+        'no_cost_centre' => 'Geen kostenplaats',
         'party_people' => 'Openen in People',
         'party_count' => 'Inkooporders',
         'party_open' => 'Nog open',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Een inkooporder vinden (zoeken en filters)',
-            'lead' => 'Vier manieren om een PO te vinden.',
+            'lead' => 'Vijf manieren om een PO te vinden.',
             'u1' => '<strong>De lijst</strong> op de pagina Inkooporders: typ in het zoekvak (nummer, hun nummer, leverancier, titel) en verfijn met de status en het filter <em>Ontvangen en verzonden</em>. Klik op een rij om de PO te openen.',
             'u2' => '<strong>Ctrl+K</strong> vanaf elke pagina: typ een PO-nummer, hun PO-nummer, een leverancier of een woord uit de titel, notities of regels. PO\'s die je onlangs hebt geopend staan onder <strong>Recent bekeken</strong>; de (i) ernaast toont een voorbeeld zonder de PO te openen.',
             'u3' => '<strong>Vraag</strong> het Talk of de AI: "laat PO-2026-0042 zien" of "hebben we openstaande inkooporders?".',
             'u4' => '<strong>Eén organisatie</strong>: klik op de naam in de kolom Van / naar van de lijst (of bij de drukste organisaties op het dashboard). De lijst toont alleen haar PO\'s, met bovenaan haar totalen, een grafiek per maand en een per status, en een link naar haar record in People.',
+            'u5' => '<strong>Op kostenplaats</strong>: het filter <strong>Kostenplaats</strong> in de lijst toont de inkooporders van één kostenplaats - of <strong>Geen kostenplaats</strong>, de orders die er nog een moeten krijgen, zodat je ze kunt vinden en herstellen.',
             'p1' => 'Je vindt alleen PO\'s van de bedrijven die je kunt zien.',
         ],
         'register' => [

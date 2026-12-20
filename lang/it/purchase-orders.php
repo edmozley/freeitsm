@@ -225,6 +225,8 @@ return [
         'clear' => 'Mostra tutti',
         'showing' => 'In mostra: {name}',
         'party_tip' => 'Tutti gli ordini d\'acquisto con {name}',
+        'all_cost_centres' => 'Tutti i centri di costo',
+        'no_cost_centre' => 'Nessun centro di costo',
         'party_people' => 'Apri in Persone',
         'party_count' => 'Ordini d\'acquisto',
         'party_open' => 'Ancora aperti',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Trovare un ordine d\'acquisto (ricerca e filtri)',
-            'lead' => 'Quattro modi per trovare un ordine.',
+            'lead' => 'Cinque modi per trovare un OdA.',
             'u1' => '<strong>L\'elenco</strong> nella pagina Ordini d\'acquisto: scrivi nella casella di ricerca (numero, loro numero, fornitore, titolo) e restringi con i filtri di stato e <em>Ricevuti ed emessi</em>. Fai clic su una riga per aprire l\'OdA.',
             'u2' => '<strong>Ctrl+K</strong> da qualsiasi pagina: scrivi un numero di OdA, il loro numero d\'ordine, un fornitore o una qualsiasi parola del titolo, delle note o delle righe. Gli OdA aperti di recente sono in <strong>Visti di recente</strong>; la (i) accanto a uno mostra un\'anteprima senza aprirlo.',
             'u3' => '<strong>Chiedi</strong> a Talk o all\'IA: "mostrami PO-2026-0042" o "abbiamo ordini d\'acquisto aperti?".',
             'u4' => '<strong>Una organizzazione</strong>: fai clic sul suo nome nella colonna Da / a dell\'elenco (o tra le organizzazioni più attive della Dashboard). L\'elenco mostra solo i suoi ordini, con i suoi totali, un grafico per mese e uno per stato sopra di essi, e un collegamento alla sua scheda in Persone.',
+            'u5' => '<strong>Per centro di costo</strong>: il filtro <strong>Centro di costo</strong> dell\'elenco mostra gli OdA di un centro di costo - oppure <strong>Nessun centro di costo</strong>, quelli che ne aspettano ancora uno, così si possono trovare e correggere.',
             'p1' => 'Trovi solo gli OdA delle aziende che puoi vedere.',
         ],
         'register' => [

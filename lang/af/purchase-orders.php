@@ -225,6 +225,8 @@ return [
         'clear' => 'Wys alles',
         'showing' => 'Wys: {name}',
         'party_tip' => 'Alle aankoopbestellings met {name}',
+        'all_cost_centres' => 'Alle kostesentrums',
+        'no_cost_centre' => 'Geen kostesentrum',
         'party_people' => 'Maak oop in Mense',
         'party_count' => 'Aankoopbestellings',
         'party_open' => 'Nog oop',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => '\'n Aankoopbestelling vind (soek en filters)',
-            'lead' => 'Vier maniere om \'n PO te vind.',
+            'lead' => 'Vyf maniere om \'n PO te vind.',
             'u1' => '<strong>Die lys</strong> op die Aankoopbestellings-bladsy: tik in die soekblokkie (nommer, hul nommer, verskaffer, titel), en verfyn dit met die status- en <em>Ontvang en uitgereik</em>-filters. Klik op \'n ry om die PO oop te maak.',
             'u2' => '<strong>Ctrl+K</strong> vanaf enige bladsy: tik \'n PO-nommer, hul PO-nommer, \'n verskaffer of enige woord uit die titel, notas of reëls. PO\'s wat jy onlangs oopgemaak het, is onder <strong>Onlangs bekyk</strong>; die (i) langs een wys \'n voorskou sonder om dit oop te maak.',
             'u3' => '<strong>Vra</strong> Praat of die KI: "wys my PO-2026-0042" of "het ons enige oop aankoopbestellings?".',
             'u4' => '<strong>Een organisasie</strong>: klik op sy naam in die kolom Van / aan van die lys (of onder die besigste organisasies op die Paneelbord). Die lys wys net sy PO\'s, met sy totale, \'n grafiek per maand en een per status daarbo, en \'n skakel na sy rekord in Mense.',
+            'u5' => '<strong>Volgens kostesentrum</strong>: die <strong>Kostesentrum</strong>-filter op die lys wys een kostesentrum se PO\'s - of <strong>Geen kostesentrum</strong>, dié wat nog een moet kry, sodat hulle gevind en reggemaak kan word.',
             'p1' => 'Jy vind altyd net PO\'s van die maatskappye wat jy kan sien.',
         ],
         'register' => [

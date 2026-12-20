@@ -225,6 +225,8 @@ return [
         'clear' => 'Mostrar todas',
         'showing' => 'Mostrando: {name}',
         'party_tip' => 'Todas las órdenes de compra con {name}',
+        'all_cost_centres' => 'Todos los centros de coste',
+        'no_cost_centre' => 'Sin centro de coste',
         'party_people' => 'Abrir en Personas',
         'party_count' => 'Órdenes de compra',
         'party_open' => 'Aún abiertas',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Encontrar una orden de compra (búsqueda y filtros)',
-            'lead' => 'Cuatro formas de encontrar una OC.',
+            'lead' => 'Cinco formas de encontrar una OC.',
             'u1' => '<strong>La lista</strong> de la página Órdenes de compra: escriba en el cuadro de búsqueda (número, su número, proveedor, título) y acote con los filtros de estado y de <em>Recibidas y emitidas</em>. Haga clic en una fila para abrir la OC.',
             'u2' => '<strong>Ctrl+K</strong> desde cualquier página: escriba un número de OC, el número de OC de la otra parte, un proveedor o cualquier palabra del título, las notas o las líneas. Las OC que ha abierto hace poco aparecen en <strong>Vistas recientemente</strong>; la (i) junto a una muestra una vista previa sin abrirla.',
             'u3' => '<strong>Pregunte</strong> a Talk o a la IA: "muéstrame PO-2026-0042" o "¿tenemos alguna orden de compra abierta?".',
             'u4' => '<strong>Una organización</strong>: haga clic en su nombre en la columna De / para de la lista (o entre las organizaciones con más actividad del Panel). La lista muestra solo sus OC, con sus totales, un gráfico por mes y otro por estado encima, y un enlace a su ficha en Personas.',
+            'u5' => '<strong>Por centro de coste</strong>: el filtro <strong>Centro de coste</strong> de la lista muestra las OC de un centro de coste - o <strong>Sin centro de coste</strong>, las que aún esperan que se les asigne uno, para poder encontrarlas y corregirlas.',
             'p1' => 'Solo encontrará OC de las empresas que puede ver.',
         ],
         'register' => [

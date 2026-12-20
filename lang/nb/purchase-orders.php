@@ -225,6 +225,8 @@ return [
         'clear' => 'Vis alle',
         'showing' => 'Viser: {name}',
         'party_tip' => 'Alle innkjøpsordrer med {name}',
+        'all_cost_centres' => 'Alle kostnadssteder',
+        'no_cost_centre' => 'Ingen kostnadssted',
         'party_people' => 'Åpne i People',
         'party_count' => 'Innkjøpsordrer',
         'party_open' => 'Fortsatt åpne',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Finne en innkjøpsordre (søk og filtre)',
-            'lead' => 'Fire måter å finne en PO på.',
+            'lead' => 'Fem måter å finne en PO på.',
             'u1' => '<strong>Listen</strong> på siden Innkjøpsordrer: skriv i søkefeltet (nummer, deres nummer, leverandør, tittel), og snevre inn med filtrene for status og <em>Mottatt og utstedt</em>. Klikk på en rad for å åpne PO-en.',
             'u2' => '<strong>Ctrl+K</strong> fra hvilken som helst side: skriv et PO-nummer, deres PO-nummer, en leverandør eller et ord fra tittelen, notatene eller ordrelinjene. PO-er du har åpnet nylig, står under <strong>Nylig vist</strong>; (i) ved siden av en viser en forhåndsvisning uten å åpne den.',
             'u3' => '<strong>Spør</strong> Prat eller AI: «vis meg PO-2026-0042» eller «har vi noen åpne innkjøpsordrer?».',
             'u4' => '<strong>Én organisasjon</strong>: klikk på navnet i kolonnen Fra / til i listen (eller blant de travleste organisasjonene på Dashbordet). Listen viser bare PO-ene, med totalene, et diagram per måned og ett per status over seg, og en lenke til posten i People.',
+            'u5' => '<strong>Etter kostnadssted</strong>: filteret <strong>Kostnadssted</strong> i listen viser PO-ene til ett kostnadssted - eller <strong>Ingen kostnadssted</strong>, de som fortsatt venter på å få et, slik at de kan finnes og rettes.',
             'p1' => 'Du finner bare PO-er for selskapene du kan se.',
         ],
         'register' => [

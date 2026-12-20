@@ -225,6 +225,8 @@ return [
         'clear' => 'Tampilkan semua',
         'showing' => 'Menampilkan: {name}',
         'party_tip' => 'Semua pesanan pembelian dengan {name}',
+        'all_cost_centres' => 'Semua pusat biaya',
+        'no_cost_centre' => 'Tanpa pusat biaya',
         'party_people' => 'Buka di Orang',
         'party_count' => 'Pesanan pembelian',
         'party_open' => 'Masih terbuka',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Menemukan pesanan pembelian (pencarian dan filter)',
-            'lead' => 'Empat cara menemukan PO.',
+            'lead' => 'Lima cara menemukan PO.',
             'u1' => '<strong>Daftar</strong> di halaman Pesanan pembelian: ketik di kotak pencarian (nomor, nomor mereka, pemasok, judul), dan persempit dengan filter status dan <em>Diterima dan diterbitkan</em>. Klik baris untuk membuka PO.',
             'u2' => '<strong>Ctrl+K</strong> dari halaman mana pun: ketik nomor PO, nomor PO mereka, pemasok, atau kata apa pun dari judul, catatan, atau baris. PO yang baru-baru ini Anda buka ada di bawah <strong>Baru dilihat</strong>; (i) di sebelahnya menampilkan pratinjau tanpa membukanya.',
             'u3' => '<strong>Tanyakan</strong> ke Percakapan atau AI: "tampilkan PO-2026-0042" atau "apakah ada pesanan pembelian yang masih terbuka?".',
             'u4' => '<strong>Satu organisasi</strong>: klik namanya di kolom Dari / kepada pada daftar (atau di antara organisasi tersibuk di Dasbor). Daftar hanya menampilkan PO miliknya, dengan total, grafik per bulan, dan grafik per status di atasnya, serta tautan ke catatannya di Orang.',
+            'u5' => '<strong>Menurut pusat biaya</strong>: filter <strong>Pusat biaya</strong> pada daftar menampilkan PO milik satu pusat biaya - atau <strong>Tanpa pusat biaya</strong>, yaitu PO yang belum diberi pusat biaya, sehingga bisa ditemukan dan diperbaiki.',
             'p1' => 'Anda hanya akan menemukan PO dari perusahaan yang dapat Anda lihat.',
         ],
         'register' => [

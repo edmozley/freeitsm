@@ -225,6 +225,8 @@ return [
         'clear' => 'Mostrar todos',
         'showing' => 'Mostrando: {name}',
         'party_tip' => 'Todos os pedidos de compra com {name}',
+        'all_cost_centres' => 'Todos os centros de custo',
+        'no_cost_centre' => 'Sem centro de custo',
         'party_people' => 'Abrir em Pessoas',
         'party_count' => 'Pedidos de compra',
         'party_open' => 'Ainda em aberto',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Encontrar um pedido de compra (pesquisa e filtros)',
-            'lead' => 'Quatro formas de encontrar um PO.',
+            'lead' => 'Cinco maneiras de encontrar um PO.',
             'u1' => '<strong>A lista</strong> na página Pedidos de compra: digite na caixa de pesquisa (número, número deles, fornecedor, título) e restrinja com os filtros de status e <em>Recebidos e emitidos</em>. Clique em uma linha para abrir o PO.',
             'u2' => '<strong>Ctrl+K</strong> em qualquer página: digite o número de um PO, o número do PO deles, um fornecedor ou qualquer palavra do título, das notas ou das linhas. Os POs que você abriu recentemente ficam em <strong>Vistos recentemente</strong>; o (i) ao lado de um mostra uma prévia sem abri-lo.',
             'u3' => '<strong>Pergunte</strong> ao Talk ou à IA: "mostre o PO-2026-0042" ou "temos algum pedido de compra em aberto?".',
             'u4' => '<strong>Uma organização</strong>: clique no nome dela na coluna De / para da lista (ou entre as organizações mais ativas no Painel). A lista mostra só os POs dela, com os totais, um gráfico por mês e outro por status acima, e um link para o registro dela em Pessoas.',
+            'u5' => '<strong>Por centro de custo</strong>: o filtro <strong>Centro de custo</strong> na lista mostra os POs de um centro de custo - ou <strong>Sem centro de custo</strong>, os que ainda esperam receber um, para que possam ser encontrados e corrigidos.',
             'p1' => 'Você só encontra POs das empresas que pode ver.',
         ],
         'register' => [

@@ -225,6 +225,8 @@ return [
         'clear' => 'Pokaż wszystkie',
         'showing' => 'Pokazano: {name}',
         'party_tip' => 'Wszystkie zamówienia zakupu z: {name}',
+        'all_cost_centres' => 'Wszystkie centra kosztów',
+        'no_cost_centre' => 'Bez centrum kosztów',
         'party_people' => 'Otwórz w Osobach',
         'party_count' => 'Zamówienia zakupu',
         'party_open' => 'Nadal otwarte',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Wyszukiwanie zamówienia zakupu (wyszukiwanie i filtry)',
-            'lead' => 'Cztery sposoby na znalezienie PO.',
+            'lead' => 'Pięć sposobów na znalezienie PO.',
             'u1' => '<strong>Lista</strong> na stronie Zamówienia zakupu: wpisz coś w polu wyszukiwania (numer, ich numer, dostawca, tytuł) i zawęź wyniki filtrem statusu oraz filtrem <em>Otrzymane i wystawione</em>. Kliknij wiersz, aby otworzyć PO.',
             'u2' => '<strong>Ctrl+K</strong> z dowolnej strony: wpisz numer PO, ich numer PO, dostawcę lub dowolne słowo z tytułu, notatek lub pozycji. Ostatnio otwierane PO są w sekcji <strong>Ostatnio oglądane</strong>; ikona (i) obok pokazuje podgląd bez otwierania.',
             'u3' => '<strong>Zapytaj</strong> Rozmowę lub AI: „pokaż PO-2026-0042” albo „czy mamy jakieś otwarte zamówienia zakupu?”.',
             'u4' => '<strong>Jedna organizacja</strong>: kliknij jej nazwę w kolumnie Od / do na liście (lub wśród najaktywniejszych organizacji na Pulpicie). Lista pokaże tylko jej PO, a nad nimi jej sumy, wykres wg miesięcy i wykres wg statusu oraz link do jej rekordu w Osobach.',
+            'u5' => '<strong>Według centrum kosztów</strong>: filtr <strong>Centrum kosztów</strong> na liście pokazuje zamówienia zakupu jednego centrum kosztów - albo <strong>Bez centrum kosztów</strong>, czyli te, które wciąż czekają na jego przypisanie, aby można je było znaleźć i poprawić.',
             'p1' => 'Zawsze znajdziesz tylko PO firm, które widzisz.',
         ],
         'register' => [

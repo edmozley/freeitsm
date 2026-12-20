@@ -225,6 +225,8 @@ return [
         'clear' => 'Tout afficher',
         'showing' => 'Affichage : {name}',
         'party_tip' => 'Tous les bons de commande avec {name}',
+        'all_cost_centres' => 'Tous les centres de coûts',
+        'no_cost_centre' => 'Sans centre de coûts',
         'party_people' => 'Ouvrir dans Personnes',
         'party_count' => 'Bons de commande',
         'party_open' => 'Encore ouverts',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Retrouver un bon de commande (recherche et filtres)',
-            'lead' => 'Quatre façons de retrouver un BC.',
+            'lead' => 'Cinq façons de retrouver un BC.',
             'u1' => '<strong>La liste</strong> sur la page Bons de commande : saisissez dans le champ de recherche (numéro, leur numéro, fournisseur, titre), et affinez avec les filtres de statut et <em>Reçus et émis</em>. Cliquez sur une ligne pour ouvrir le BC.',
             'u2' => '<strong>Ctrl+K</strong> depuis n\'importe quelle page : saisissez un numéro de BC, leur numéro de BC, un fournisseur ou n\'importe quel mot du titre, des notes ou des lignes. Les BC ouverts récemment sont sous <strong>Consultés récemment</strong> ; le (i) à côté de l\'un d\'eux affiche un aperçu sans l\'ouvrir.',
             'u3' => '<strong>Demandez</strong> à Dialogue ou à l\'IA : « montre-moi PO-2026-0042 » ou « avons-nous des bons de commande ouverts ? ».',
             'u4' => '<strong>Une organisation</strong> : cliquez sur son nom dans la colonne De / à de la liste (ou parmi les organisations les plus actives du tableau de bord). La liste n\'affiche que ses BC, avec ses totaux, un graphique par mois et un autre par statut au-dessus, ainsi qu\'un lien vers sa fiche dans Personnes.',
+            'u5' => '<strong>Par centre de coûts</strong> : le filtre <strong>Centre de coûts</strong> de la liste affiche les BC d\'un centre de coûts - ou <strong>Sans centre de coûts</strong>, ceux qui attendent encore d\'en recevoir un, pour pouvoir les retrouver et les corriger.',
             'p1' => 'Vous ne trouvez jamais que les BC des entreprises que vous pouvez voir.',
         ],
         'register' => [

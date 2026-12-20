@@ -225,6 +225,8 @@ return [
         'clear' => 'Vis alle',
         'showing' => 'Viser: {name}',
         'party_tip' => 'Alle indkøbsordrer med {name}',
+        'all_cost_centres' => 'Alle omkostningssteder',
+        'no_cost_centre' => 'Intet omkostningssted',
         'party_people' => 'Åbn i Personer',
         'party_count' => 'Indkøbsordrer',
         'party_open' => 'Stadig åbne',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Find en indkøbsordre (søgning og filtre)',
-            'lead' => 'Fire måder at finde en PO på.',
+            'lead' => 'Fem måder at finde en PO på.',
             'u1' => '<strong>Listen</strong> på siden Indkøbsordrer: skriv i søgefeltet (nummer, deres nummer, leverandør, titel), og indsnævr med filtrene for status og <em>Modtaget og udstedt</em>. Klik på en række for at åbne PO\'en.',
             'u2' => '<strong>Ctrl+K</strong> fra enhver side: skriv et PO-nummer, deres PO-nummer, en leverandør eller et ord fra titlen, noterne eller linjerne. PO\'er, du har åbnet for nylig, står under <strong>Senest vist</strong>; (i) ved siden af en viser en forhåndsvisning uden at åbne den.',
             'u3' => '<strong>Spørg</strong> Samtale eller AI: "vis mig PO-2026-0042" eller "har vi nogen åbne indkøbsordrer?".',
             'u4' => '<strong>Én organisation</strong>: klik på dens navn i kolonnen Fra / til på listen (eller blandt de travleste organisationer på Dashboardet). Listen viser kun dens PO\'er, med dens totaler, et diagram pr. måned og et pr. status ovenover samt et link til dens post i Personer.',
+            'u5' => '<strong>Efter omkostningssted</strong>: filteret <strong>Omkostningssted</strong> på listen viser ét omkostningssteds PO\'er - eller <strong>Intet omkostningssted</strong>, dem der endnu ikke har fået et, så de kan findes og rettes.',
             'p1' => 'Du finder kun PO\'er for de virksomheder, du kan se.',
         ],
         'register' => [

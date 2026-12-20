@@ -225,6 +225,8 @@ return [
         'clear' => 'Vis alle',
         'showing' => 'Viser: {name}',
         'party_tip' => 'Alle innkjøpsordrar med {name}',
+        'all_cost_centres' => 'Alle kostnadsstader',
+        'no_cost_centre' => 'Ingen kostnadsstad',
         'party_people' => 'Opne i People',
         'party_count' => 'Innkjøpsordrar',
         'party_open' => 'Framleis opne',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Finne ein innkjøpsordre (søk og filter)',
-            'lead' => 'Fire måtar å finne ein PO på.',
+            'lead' => 'Fem måtar å finne ein PO på.',
             'u1' => '<strong>Lista</strong> på sida Innkjøpsordrar: skriv i søkjefeltet (nummer, nummeret deira, leverandør, tittel), og avgrens med status-filteret og <em>Mottekne og utstedde</em>-filteret. Klikk på ei rad for å opne PO-en.',
             'u2' => '<strong>Ctrl+K</strong> frå kva side som helst: skriv eit PO-nummer, PO-nummeret deira, ein leverandør eller eit ord frå tittelen, notata eller linjene. PO-ar du nyleg har opna, ligg under <strong>Nyleg vist</strong>; (i) ved sida av ein viser ei førehandsvising utan å opne han.',
             'u3' => '<strong>Spør</strong> Prat eller KI-en: «vis meg PO-2026-0042» eller «har vi nokon opne innkjøpsordrar?».',
             'u4' => '<strong>Éin organisasjon</strong>: klikk på namnet i kolonnen Frå / til i lista (eller blant dei travlaste organisasjonane på Dashbordet). Lista viser berre PO-ane, med totalane, eit diagram per månad og eitt per status over seg, og ei lenke til posten i People.',
+            'u5' => '<strong>Etter kostnadsstad</strong>: filteret <strong>Kostnadsstad</strong> i lista viser innkjøpsordrane til éin kostnadsstad - eller <strong>Ingen kostnadsstad</strong>, dei som framleis ventar på å få ein, så dei kan finnast og rettast.',
             'p1' => 'Du finn berre PO-ar frå selskapa du kan sjå.',
         ],
         'register' => [

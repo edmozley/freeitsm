@@ -225,6 +225,8 @@ return [
         'clear' => 'Tunjuk semua',
         'showing' => 'Dipaparkan: {name}',
         'party_tip' => 'Semua pesanan belian bersama {name}',
+        'all_cost_centres' => 'Semua pusat kos',
+        'no_cost_centre' => 'Tiada pusat kos',
         'party_people' => 'Buka dalam People',
         'party_count' => 'Pesanan belian',
         'party_open' => 'Masih terbuka',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Mencari pesanan belian (carian dan penapis)',
-            'lead' => 'Empat cara untuk mencari PO.',
+            'lead' => 'Lima cara untuk mencari PO.',
             'u1' => '<strong>Senarai</strong> di halaman Pesanan belian: taip dalam kotak carian (nombor, nombor mereka, pembekal, tajuk), dan kecilkan dengan penapis status dan <em>Diterima dan dikeluarkan</em>. Klik satu baris untuk membuka PO.',
             'u2' => '<strong>Ctrl+K</strong> dari mana-mana halaman: taip nombor PO, nombor PO mereka, pembekal atau mana-mana perkataan daripada tajuk, nota atau baris. PO yang anda buka baru-baru ini berada di bawah <strong>Dilihat baru-baru ini</strong>; (i) di sebelahnya menunjukkan pratonton tanpa membukanya.',
             'u3' => '<strong>Tanya</strong> Bual atau AI: "tunjukkan PO-2026-0042" atau "adakah kita ada pesanan belian yang masih terbuka?".',
             'u4' => '<strong>Satu organisasi</strong>: klik namanya dalam lajur Daripada / kepada pada senarai (atau antara organisasi tersibuk pada Papan Pemuka). Senarai hanya menunjukkan PO-nya, dengan jumlahnya, carta mengikut bulan dan satu lagi mengikut status di atasnya, serta pautan ke rekodnya dalam People.',
+            'u5' => '<strong>Mengikut pusat kos</strong>: penapis <strong>Pusat kos</strong> pada senarai menunjukkan PO bagi satu pusat kos - atau <strong>Tiada pusat kos</strong>, iaitu PO yang masih belum diberi satu, supaya ia dapat dikesan dan dibetulkan.',
             'p1' => 'Anda hanya akan menemui PO bagi syarikat yang boleh anda lihat.',
         ],
         'register' => [
