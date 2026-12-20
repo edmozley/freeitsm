@@ -574,6 +574,15 @@
         renderAll();
     }
 
+    // GH #556: a task on the plan, the timeline or any list here opens in the shared
+    // task panel, on this page; each save re-reads the project so its progress and
+    // status move without a reload. Only when the analyst has Tasks (GH #217).
+    const panelOpts = { onChanged: () => refresh(), onClosed: (id, changed) => { if (changed) refresh(); } };
+    if (window.TaskSidePanel && window.PRJ_TASKS) {
+        TaskSidePanel.attach(document.getElementById('prjPage'), panelOpts);
+        window.PrjOpenTask = id => TaskSidePanel.open(id, panelOpts);   // the timeline's row click
+    }
+
     // ---- Connections ------------------------------------------------------------------
     const LINK_ICONS = {
         asset: 'laptop', change: 'wrench', ticket: 'mail', contract: 'box', cmdb: 'network', article: 'star', problem: 'shield',

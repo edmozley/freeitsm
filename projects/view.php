@@ -47,6 +47,7 @@ $projectId = (int)($_GET['id'] ?? 0);
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/projects.css?v=66">
+    <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=197">
 </head>
 <body data-mobile-module="projects" data-mobile-page="projects-view">
@@ -819,8 +820,9 @@ $projectId = (int)($_GET['id'] ?? 0);
     <script src="../assets/js/projects-reports.js?v=3"></script>
     <script src="../assets/js/projects-charts.js?v=9"></script>
     <script src="../assets/js/projects-milestones.js?v=1"></script>
-    <script src="../assets/js/projects-timeline.js?v=4"></script>
-    <script src="../assets/js/projects-view.js?v=38"></script>
+    <script src="../assets/js/projects-timeline.js?v=5"></script>
+    <script src="../assets/js/task-side-panel.js?v=1"></script>
+    <script src="../assets/js/projects-view.js?v=39"></script>
     <script src="../assets/js/projects-templates.js?v=2"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

@@ -409,7 +409,12 @@
 
     /** A tap or a click without a drag: open the thing. */
     function click(el) {
-        if (el.dataset.tlTask) { if (window.PRJ_TASKS) window.location.href = window.PRJ_BASE + 'tasks/?task=' + el.dataset.tlTask; return; }   // GH #217: not while Tasks is off
+        if (el.dataset.tlTask) {   // GH #217: not while Tasks is off
+            if (!window.PRJ_TASKS) return;
+            if (window.PrjOpenTask) { window.PrjOpenTask(el.dataset.tlTask); return; }   // GH #556: in place
+            window.location.href = window.PRJ_BASE + 'tasks/?task=' + el.dataset.tlTask;
+            return;
+        }
         if (el.dataset.tlMs) { window.PrjMilestones.open((ctx.data.milestones || []).find(m => String(m.id) === el.dataset.tlMs)); return; }
         if (el.dataset.tlStage) {
             const b = document.querySelector('#pvPlan [data-stage-edit="' + el.dataset.tlStage + '"]');
