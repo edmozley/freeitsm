@@ -14,6 +14,9 @@
  *     leaver, job title, the date, how many steps are done, the status and who owns
  *     it. Not the notes, not the steps, not the kit, not the history - those are the
  *     IT team's working record.
+ *   - GH #590: two settings beside the groups - every case in their company (default)
+ *     or only the ones they raised from a portal form; and the steps' names with done /
+ *     not done (default off: progress only). Never a step's notes or who it is with.
  *   - Opening a case from the portal is already possible: a form in the request
  *     catalogue with the "Open a Starters & leavers case" action.
  *
@@ -74,6 +77,12 @@ function portalStartersCases(PDO $conn, int $userId, string $view): array
     $doneSince = gmdate('Y-m-d H:i:s', time() - PORTAL_STARTERS_DONE_DAYS * 86400);
     $openWhere = "c.status = 'open'";
     $doneWhere = "c.status = 'done' AND c.completed_datetime >= ?";
+    // GH #590: only the cases this person raised - opened from a form they submitted on the portal.
+    $settings = selfServicePortalSettings($conn);
+    if ($settings['jml_cases_scope'] === 'raised') {
+        $scope .= ' AND EXISTS (SELECT 1 FROM form_submissions fs WHERE fs.id = c.form_submission_id AND fs.submitted_by_user_id = ?)';
+        $args[] = $userId;
+    }
 
     $counts = [];
     foreach (['open' => [$openWhere, []], 'done' => [$doneWhere, [$doneSince]]] as $k => [$w, $a]) {
@@ -84,7 +93,7 @@ function portalStartersCases(PDO $conn, int $userId, string $view): array
 
     $done = $view === 'done';
     $st = $conn->prepare(
-        "SELECT c.id, c.kind, c.person_name, c.job_title, c.effective_date, c.status, c.completed_datetime,
+        "SELECT c.id, c.kind, c.person_name, c.job_title, c.effective_date, c.status, c.completed_datetime, c.parent_task_id,
                 a.full_name AS owner_name, " . StartersService::progressSql($conn) . "
            FROM jml_cases c
       LEFT JOIN analysts a ON a.id = c.owner_analyst_id
@@ -102,6 +111,40 @@ function portalStartersCases(PDO $conn, int $userId, string $view): array
         'owner_name'     => $r['owner_name'] !== null ? (string)$r['owner_name'] : null,
         'steps_total'    => (int)$r['steps_total'],
         'steps_done'     => (int)$r['steps_done'],
+        '_task'          => $r['parent_task_id'] !== null ? (int)$r['parent_task_id'] : 0,
     ], $st->fetchAll(PDO::FETCH_ASSOC));
-    return ['cases' => $cases, 'counts' => $counts];
+    foreach ($cases as &$c) {
+        if ($settings['jml_cases_steps']) $c['steps'] = portalStartersSteps($conn, $c['id'], $c['_task']);
+        unset($c['_task']);
+    }
+    unset($c);
+    return ['cases' => $cases, 'counts' => $counts, 'show_steps' => $settings['jml_cases_steps']];
+}
+
+/**
+ * GH #590: a case's steps for the portal - each one's name and whether it is done, and
+ * nothing else (not its notes, its owner, its team or its ticket number). Task steps
+ * first, by due date; then ticket steps (#316), a ticket in the trash left out - the
+ * same steps the progress count is made of.
+ *
+ * @return array<int, array{name:string, done:bool}>
+ */
+function portalStartersSteps(PDO $conn, int $caseId, int $parentTaskId): array
+{
+    $out = [];
+    if ($parentTaskId > 0) {
+        $st = $conn->prepare("SELECT t.title, COALESCE(s.is_closed, 0) AS done FROM tasks t LEFT JOIN task_statuses s ON s.id = t.status_id
+                               WHERE t.parent_task_id = ? ORDER BY t.due_date IS NULL, t.due_date, t.id");
+        $st->execute([$parentTaskId]);
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[] = ['name' => (string)$r['title'], 'done' => (bool)(int)$r['done']];
+    }
+    if (StartersService::ticketsReady($conn)) {
+        $st = $conn->prepare("SELECT COALESCE(NULLIF(ct.ticket_name, ''), tk.subject) AS name, COALESCE(ts.is_closed, 0) AS done
+                                FROM jml_case_tickets ct JOIN tickets tk ON tk.id = ct.ticket_id
+                           LEFT JOIN ticket_statuses ts ON ts.id = tk.status_id
+                               WHERE ct.case_id = ? AND tk.deleted_datetime IS NULL ORDER BY ct.id");
+        $st->execute([$caseId]);
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[] = ['name' => (string)$r['name'], 'done' => (bool)(int)$r['done']];
+    }
+    return $out;
 }

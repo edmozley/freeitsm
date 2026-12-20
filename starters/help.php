@@ -38,6 +38,7 @@ $sections = [
     'leaving'     => 2,
     'workflows'   => 2,
     'people'      => 1,
+    'portal'      => 2,   // GH #590: the portal page for HR
     'companies'   => 1,
     'permissions' => 1,
 ];

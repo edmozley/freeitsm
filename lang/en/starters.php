@@ -374,6 +374,12 @@ return [
             'nav' => 'People', 'title' => 'On the person\'s page', 'intro' => 'Their history in one place.',
             'p1' => 'A person\'s page in People lists their cases - when they joined, each move, and when they left - with how far each one got.',
         ],
+        // GH #590 (the page itself is 5.11.0)
+        'portal' => [
+            'nav' => 'On the portal', 'title' => 'HR following cases on the portal', 'intro' => 'Read-only, for the groups you choose.',
+            'p1' => 'HR are usually portal users, not analysts. **System -> Self-service portal -> Starters & leavers cases** gives them a read-only **Starters & leavers** page: who is joining, moving and leaving, the date, how many steps are done and who owns each case. It is off until you choose **Only members of chosen People groups** and tick the groups - there is no everyone, because a leaver\'s case can be sensitive - and they only ever see their own company\'s cases. Never the notes or the kit.',
+            'p2' => 'Two choices beside the groups. **Which cases they see**: **every case in their company** (the default), or **only the cases they raised** - opened from a form they submitted on the portal. And **Show each step and whether it is done**: off, they see the count (3 of 5 steps done); on, they also see each step\'s name marked done or to do - never its notes or who it is with.',
+        ],
         'companies' => [
             'nav' => 'Companies', 'title' => 'More than one company', 'intro' => 'Each case belongs to the person\'s company.',
             'p1' => 'A case belongs to the person\'s company, or for a starter not yet in Users, the company you are working in. Analysts see the cases of the companies they can see. Templates are shared by every company.',

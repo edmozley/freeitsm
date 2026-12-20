@@ -37,6 +37,10 @@ return [
         'load_failed' => 'The cases could not be loaded. Please try again.',
         'progress'    => '{done} of {total} steps done',
         'no_steps'    => 'No steps yet',
+        // GH #590: each step, when the portal settings show them
+        'steps'       => 'Steps',
+        'step_done'   => 'done',
+        'step_open'   => 'to do',
         'owner'       => 'Owner',
     ],
     // ── Approvals (GH #160 Part C2): managers and cost centre owners ─────

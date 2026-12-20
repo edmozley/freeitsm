@@ -26,6 +26,8 @@ const SELF_SERVICE_PATTERNS = ['dots', 'grid', 'diagonal', 'flow', 'mesh'];
 const SELF_SERVICE_ORG_CHART_MODES = ['off', 'all', 'groups'];
 /** Who sees Starters & leavers cases on the portal (5.11.0): nobody, or chosen People groups - never everyone. */
 const SELF_SERVICE_JML_MODES = ['off', 'groups'];
+/** GH #590: which of their company's cases those people see - every one, or only the ones they raised from a portal form. */
+const SELF_SERVICE_JML_SCOPES = ['all', 'raised'];
 
 /** Where the portal logo sits. 'header' is the nav bar, and the default. */
 const SELF_SERVICE_LOGO_POSITIONS = ['header', 'page'];
@@ -67,6 +69,11 @@ function selfServicePortalSettings(PDO $conn, bool $fresh = false): array
         // See includes/portal_starters.php.
         'self_service_jml_cases'           => 'off',
         'self_service_jml_cases_groups'    => '',
+        // GH #590: 'all' their company's cases (as 5.11.0 did) or only those they 'raised'
+        // from a portal form; and whether each step's name and done / not done shows (off:
+        // progress only, as 5.11.0 did). Both defaults are today's behaviour.
+        'self_service_jml_cases_scope'     => 'all',
+        'self_service_jml_cases_steps'     => '0',
     ];
 
     $rows = [];
@@ -117,6 +124,9 @@ function selfServicePortalSettings(PDO $conn, bool $fresh = false): array
         'jml_cases'           => in_array($get('self_service_jml_cases'), SELF_SERVICE_JML_MODES, true)
                                  ? $get('self_service_jml_cases') : 'off',
         'jml_cases_groups'    => array_values(array_filter(array_map('intval', explode(',', $get('self_service_jml_cases_groups'))))),
+        'jml_cases_scope'     => in_array($get('self_service_jml_cases_scope'), SELF_SERVICE_JML_SCOPES, true)
+                                 ? $get('self_service_jml_cases_scope') : 'all',
+        'jml_cases_steps'     => $get('self_service_jml_cases_steps') === '1',
     ];
 }
 

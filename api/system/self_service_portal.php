@@ -180,6 +180,17 @@ try {
         }
         $clean['self_service_jml_cases_groups'] = implode(',', $ids);
     }
+    // GH #590: which cases, and whether the steps show.
+    if (array_key_exists('jml_cases_scope', $in)) {
+        if (!in_array($in['jml_cases_scope'], SELF_SERVICE_JML_SCOPES, true)) {
+            echo json_encode(['success' => false, 'error' => 'Unknown choice of Starters & leavers cases']);
+            exit;
+        }
+        $clean['self_service_jml_cases_scope'] = $in['jml_cases_scope'];
+    }
+    if (array_key_exists('jml_cases_steps', $in)) {
+        $clean['self_service_jml_cases_steps'] = !empty($in['jml_cases_steps']) ? '1' : '0';
+    }
 
     if (!$clean) {
         echo json_encode(['success' => false, 'error' => 'Nothing to save']);

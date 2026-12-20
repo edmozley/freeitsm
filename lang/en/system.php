@@ -3714,7 +3714,14 @@ return [
         'org_chart_no_groups' => 'There are no People groups yet. They come from a directory sync (System → Single sign-on).',
         // 5.11.0: Starters & leavers cases on the portal
         'jml_label' => 'Starters & leavers cases',
-        'jml_desc'  => 'Adds a <strong>Starters & leavers</strong> page for HR: the open cases of the person\'s own company and those finished in the last 60 days - who, starter, mover or leaver, the date, how many steps are done and who owns it. Read-only, and not the notes, the steps or the kit. Only for People groups you choose: a leaver\'s case can be sensitive.',
+        'jml_desc'  => 'Adds a <strong>Starters & leavers</strong> page for HR: the open cases of the person\'s own company and those finished in the last 60 days - who, starter, mover or leaver, the date, how many steps are done and who owns it. Read-only, and never the notes or the kit; the steps only if you choose below. Only for People groups you choose: a leaver\'s case can be sensitive.',
+        // GH #590: which cases those groups see, and whether each step shows
+        'jml_scope_label'  => 'Which cases they see',
+        'jml_scope_all'    => 'Every case in their company',
+        'jml_scope_raised' => 'Only the cases they raised',
+        'jml_scope_desc'   => 'Raised means opened from a form they submitted on the portal. A case IT opened on the staff side is not anyone\'s on the portal.',
+        'jml_steps_label'  => 'Show each step and whether it is done',
+        'jml_steps_desc'   => 'The name of each step - Create mailbox, Issue laptop - marked done or to do. Never a step\'s notes, or who it is with.',
 
         'load_failed' => 'Could not load the settings. Nothing has been changed.',
         'save_failed' => 'Could not save the settings.',

@@ -56,6 +56,18 @@ return [
         'check'    => ['rows', 'jml_audit', "field_name = 'effective_date'"],
     ],
     [
+        'id'       => 'starters.portal',   // 5.11.0, GH #590
+        'module'   => 'starters',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'HR follow cases on the portal',
+        'what'     => 'System -> Self-service portal gives chosen People groups a read-only Starters & leavers page - every case in their company or only the ones they raised, with progress and, if you choose, each step done or to do.',
+        'why'      => 'HR stop asking IT whether a starter\'s laptop and account are ready - they can see it.',
+        'done'     => 'The Starters & leavers page is switched on for a People group.',
+        'link'     => 'system/self-service/',
+        'check'    => ['rows', 'system_settings', "setting_key = 'self_service_jml_cases' AND setting_value = 'groups'"],
+    ],
+    [
         'id'       => 'starters.checklists',
         'module'   => 'starters',
         'tier'     => 'extra',

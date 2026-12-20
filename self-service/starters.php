@@ -54,6 +54,12 @@ $pageStyles = <<<'CSS'
 .jp-progress { min-width: 180px; text-align: right; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
 .jp-bar { height: 6px; background: var(--surface-2, #eef0f3); border-radius: 3px; overflow: hidden; margin-top: var(--space-1, 4px); }
 .jp-bar > span { display: block; height: 100%; background: var(--ss-accent, #0078d4); }
+/* GH #590: each step's name and whether it is done, when System -> Self-service portal says so */
+.jp-steps { grid-column: 1 / -1; list-style: none; margin: var(--space-1, 4px) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1, 4px); font-size: var(--font-size-md, 13px); }
+.jp-steps li { display: flex; gap: var(--space-2, 8px); align-items: baseline; color: var(--text, #333); }
+.jp-steps li.done { color: var(--text-muted, #666); }
+.jp-steps .mark { flex: 0 0 auto; font-weight: 600; color: var(--text-dim, #888); }
+.jp-steps li.done .mark { color: var(--success-text, var(--text-muted, #666)); }
 .jp-empty { background: var(--surface, #fff); border: 1px dashed var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: 28px;
             text-align: center; color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); line-height: 1.6; }
 @media (max-width: 600px) {
@@ -112,7 +118,10 @@ async function jpLoad() {
                  +   '<span class="jp-kind">' + jpEsc(window.t('starters.kind.' + c.kind)) + '</span>'
                  +   '<span><span class="lbl">' + jpEsc(window.t('starters.date_label.' + c.kind)) + '</span>' + jpEsc(jpDate(c.effective_date)) + '</span>'
                  +   (c.owner_name ? '<span><span class="lbl">' + jpEsc(jpT('owner')) + '</span>' + jpEsc(c.owner_name) + '</span>' : '')
-                 + '</div></div>';
+                 + '</div>'
+                 // GH #590: the steps, when the portal settings show them - a mark and the words, never colour alone
+                 + (c.steps && c.steps.length ? '<ul class="jp-steps" aria-label="' + jpEsc(jpT('steps')) + '">' + c.steps.map(s => '<li class="' + (s.done ? 'done' : '') + '"><span class="mark" aria-hidden="true">' + (s.done ? '&#10003;' : '&#9675;') + '</span><span>' + jpEsc(s.name) + ' <span class="lbl">(' + jpEsc(jpT(s.done ? 'step_done' : 'step_open')) + ')</span></span></li>').join('') + '</ul>' : '')
+                 + '</div>';
         }).join('');
     } catch (e) {
         jpEmpty(jpT('load_failed'));

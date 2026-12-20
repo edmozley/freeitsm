@@ -160,6 +160,27 @@ try {
     ok('recently done: the recent one only - not the old one, not the cancelled one', $names($r2) === ['ZZ Acme done recently'], json_encode($r2));
     ok('the tab counts', ($r['counts'] ?? null) === ['open' => 1, 'done' => 1], json_encode($r['counts'] ?? null));
     ok('no notes go to the portal', !str_contains($raw, 'ZZ secret note') && !str_contains(json_encode($r), 'ZZ secret note'));
+    ok('GH #590: by default no steps go to the portal, only the count', !array_key_exists('steps', $r['cases'][0] ?? []) && ($r['show_steps'] ?? null) === false, json_encode($r['cases'][0] ?? null));
+
+    echo "\n2a. GH #590: the steps, and only the cases they raised\n";
+    $set('self_service_jml_cases_steps', '1');
+    [$r] = run($db, 'portal', $hrA, $api);
+    ok('steps on: each step\'s name and done / not done, in order', ($r['cases'][0]['steps'] ?? null) === [['name' => 'ZZ step 0 of ZZ Acme open', 'done' => true], ['name' => 'ZZ step 1 of ZZ Acme open', 'done' => false]], json_encode($r['cases'][0]['steps'] ?? null));
+    ok('...and still never the notes', !str_contains(json_encode($r), 'ZZ secret note'));
+    $set('self_service_jml_cases_steps', '0');
+    // A case HR raised from a portal form: the submission names them.
+    $c->exec("INSERT INTO forms (title) VALUES ('ZZ Leaver form')"); $form = $id();
+    $c->prepare("INSERT INTO form_submissions (form_id, submitted_by_user_id) VALUES (?, ?)")->execute([$form, $hrA]); $sub = $id();
+    $raisedCase = $case('ZZ Acme raised by HR', $A, 'open', null);
+    $c->prepare("UPDATE jml_cases SET form_submission_id = ? WHERE id = ?")->execute([$sub, $raisedCase]);
+    [$r] = run($db, 'portal', $hrA, $api);
+    ok('every case in their company is the default (the raised one and IT\'s)', $names($r) === ['ZZ Acme open', 'ZZ Acme raised by HR'] || $names($r) === ['ZZ Acme raised by HR', 'ZZ Acme open'], json_encode($names($r)));
+    $set('self_service_jml_cases_scope', 'raised');
+    [$r] = run($db, 'portal', $hrA, $api);
+    ok('"only the cases they raised": just the one from their own form', $names($r) === ['ZZ Acme raised by HR'] && ($r['counts']['open'] ?? 0) === 1, json_encode([$names($r), $r['counts'] ?? null]));
+    [$r] = run($db, 'portal', $hrB, $api);
+    ok('...someone who raised nothing sees nothing', $names($r) === [], json_encode($names($r)));
+    $set('self_service_jml_cases_scope', 'all');
     [$r] = run($db, 'portal', $hrB, $api);
     ok('another company\'s member sees only theirs', $names($r) === ['ZZ Globex open'], json_encode($r));
     [$r] = run($db, 'portal', $hrD, $api);
@@ -200,6 +221,11 @@ try {
        && $saved['self_service_jml_cases_groups'] === (string)$hr, json_encode([$r, $saved]));
     [$r] = run($db, 'portal', $hrA, $api);
     ok('...and off means off', ($r['success'] ?? null) === false);
+    [$r] = run($db, 'analyst', $owner, $s, [], ['jml_cases_scope' => 'everyone']);
+    ok('GH #590: an unknown "which cases" is refused', ($r['success'] ?? null) === false, json_encode($r));
+    [$r] = run($db, 'analyst', $owner, $s, [], ['jml_cases_scope' => 'raised', 'jml_cases_steps' => true]);
+    $saved = $c->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('self_service_jml_cases_scope', 'self_service_jml_cases_steps')")->fetchAll(PDO::FETCH_KEY_PAIR);
+    ok('..."only the cases they raised" and the steps saved', ($r['success'] ?? null) === true && ($saved['self_service_jml_cases_scope'] ?? '') === 'raised' && ($saved['self_service_jml_cases_steps'] ?? '') === '1', json_encode([$r, $saved]));
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$db`");
     foreach (glob(rtrim(preg_replace('/^\d+;/', '', session_save_path() ?: sys_get_temp_dir()), '/\\') . '/sess_zzportaljml*') ?: [] as $f) @unlink($f);

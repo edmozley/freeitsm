@@ -278,6 +278,15 @@ requireModuleAccess('system');
                         <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
+                    <?php /* GH #590: which cases those groups see, and how much of each */ ?>
+                    <div class="ssp-label" style="margin-top: var(--space-3, 12px);"><label for="sspJmlScope"><?php echo htmlspecialchars(t('system.self_service.jml_scope_label')); ?></label></div>
+                    <select class="ssp-input" id="sspJmlScope" style="max-width: 420px;">
+                        <option value="all"><?php echo htmlspecialchars(t('system.self_service.jml_scope_all')); ?></option>
+                        <option value="raised"><?php echo htmlspecialchars(t('system.self_service.jml_scope_raised')); ?></option>
+                    </select>
+                    <div class="ssp-desc"><?php echo htmlspecialchars(t('system.self_service.jml_scope_desc')); ?></div>
+                    <label class="ssp-label" style="margin-top: var(--space-3, 12px); display: flex; gap: var(--space-2, 8px); align-items: center; font-weight: 400;"><input type="checkbox" id="sspJmlSteps"> <?php echo htmlspecialchars(t('system.self_service.jml_steps_label')); ?></label>
+                    <div class="ssp-desc"><?php echo htmlspecialchars(t('system.self_service.jml_steps_desc')); ?></div>
                 </div>
             </div>
         </div>
@@ -428,6 +437,8 @@ requireModuleAccess('system');
         document.getElementById('sspJmlCases').value = s.jml_cases || 'off';
         const jmlGroups = (s.jml_cases_groups || []).map(Number);
         document.querySelectorAll('input[name=sspJmlGroup]').forEach(b => { b.checked = jmlGroups.includes(Number(b.value)); });
+        document.getElementById('sspJmlScope').value = s.jml_cases_scope || 'all';   // GH #590
+        document.getElementById('sspJmlSteps').checked = !!s.jml_cases_steps;
         sspJmlGroupsShow();
         sspPattern = s.background_pattern || '';
         sspRenderPatterns();
@@ -476,7 +487,9 @@ requireModuleAccess('system');
                     org_chart:           document.getElementById('sspOrgChart').value,
                     org_chart_groups:    Array.from(document.querySelectorAll('input[name=sspOrgGroup]:checked')).map(b => Number(b.value)),
                     jml_cases:           document.getElementById('sspJmlCases').value,
-                    jml_cases_groups:    Array.from(document.querySelectorAll('input[name=sspJmlGroup]:checked')).map(b => Number(b.value))
+                    jml_cases_groups:    Array.from(document.querySelectorAll('input[name=sspJmlGroup]:checked')).map(b => Number(b.value)),
+                    jml_cases_scope:     document.getElementById('sspJmlScope').value,   // GH #590
+                    jml_cases_steps:     document.getElementById('sspJmlSteps').checked
                 })
             })).json();
             if (!d.success) {
