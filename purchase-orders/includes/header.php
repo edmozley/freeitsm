@@ -41,6 +41,16 @@ require_once $path_prefix . 'includes/waffle-menu.php';
         <span class="module-title"><?php echo htmlspecialchars($module_title); ?></span>
     </div>
     <nav class="header-nav">
+        <?php /* 7.0.0: the Dashboard - the tiles and every PO at a glance (dashboard.php); the list stays the module's front page */ ?>
+        <a href="<?php echo BASE_URL; ?>purchase-orders/dashboard.php" class="nav-btn <?php echo $current_page === 'dashboard' ? 'active' : ''; ?>" title="<?php echo htmlspecialchars(t('purchase-orders.nav.dashboard')); ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9"></rect>
+                <rect x="14" y="3" width="7" height="5"></rect>
+                <rect x="14" y="12" width="7" height="9"></rect>
+                <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+            <span><?php echo htmlspecialchars(t('purchase-orders.nav.dashboard')); ?></span>
+        </a>
         <a href="<?php echo BASE_URL; ?>purchase-orders/" class="nav-btn <?php echo $current_page === 'list' ? 'active' : ''; ?>" title="<?php echo htmlspecialchars(t('purchase-orders.nav.list')); ?>">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path>

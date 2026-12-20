@@ -9,6 +9,18 @@ return [
         'settings' => 'Settings',
         'help'     => 'Help',
         'budgets'  => 'Budgets',   // 7.0.0 stage 3
+        'dashboard' => 'Dashboard',   // 7.0.0
+    ],
+    // 7.0.0: the Dashboard page - every PO at a glance (the organisation panel's list.party_* strings, plus these)
+    'dashboard' => [
+        'all'      => 'All purchase orders',
+        'issued'   => 'Issued',
+        'received' => 'Received',
+        'top'      => 'Busiest organisations, last 12 months',
+        'top_bar'  => '{name}: {amount} ({n} purchase orders)',
+        'top_tip'  => 'All purchase orders with {name}',
+        'capped'   => 'Only the latest {n} purchase orders are counted here.',
+        'tile_tip' => 'Open the list of these',
     ],
     // 7.0.0 stage 4: the PO assistant
     'assist' => [
@@ -856,8 +868,8 @@ return [
         ],
 
         'dashboard' => [
-            'title' => 'The dashboard and its tiles',
-            'lead'  => 'The first page of the module. Each tile counts POs; click one to list them underneath.',
+            'title' => 'The Dashboard and its tiles',
+            'lead'  => 'The <strong>Dashboard</strong> button in the menu bar. Each tile counts POs; click one to open the list showing just those.',
             'd1t'   => 'Waiting for me',
             'd1d'   => 'POs whose approval step you can decide now.',
             'd2t'   => 'Received',
@@ -874,15 +886,17 @@ return [
             'd7d'   => 'Approved and not yet moved on.',
             'd8t'   => 'Ordered, awaiting delivery',
             'd8d'   => 'Sent to the supplier, not yet delivered.',
-            'p1'    => 'Press <strong>Show all</strong> under the tiles to go back to every PO.',
+            'p1'    => 'On the list, press <strong>Show all</strong> beside "Showing:" to go back to every PO.',
+            'p2'    => 'Under the tiles, every PO at a glance: how many there are, how many are still open and how many are waiting; the value issued and received this year, with last year underneath; a chart by month for the last 12 months; one by status; and the busiest organisations of the last 12 months - click one to see its purchase orders. Rejected POs never count as value, and each currency is shown on its own (pick it from Currency).',
         ],
 
         'finding' => [
             'title' => 'Finding a purchase order (search and filters)',
-            'lead'  => 'Three ways to find a PO.',
+            'lead'  => 'Four ways to find a PO.',
             'u1'    => '<strong>The list</strong> on the Purchase orders page: type in the search box (number, their number, supplier, title), and narrow it with the status and the <em>Received and issued</em> filters. Click a row to open the PO.',
             'u2'    => '<strong>Ctrl+K</strong> from any page: type a PO number, their PO number, a supplier or any word from the title, notes or lines. POs you opened recently are under <strong>Recently viewed</strong>; the (i) beside one shows a preview without opening it.',
             'u3'    => '<strong>Ask</strong> Talk or the AI: "show me PO-2026-0042" or "have we got any open purchase orders?".',
+            'u4'    => '<strong>One organisation</strong>: click its name in the From / to column of the list (or among the busiest organisations on the Dashboard). The list shows only its POs, with its totals, a chart by month and one by status above them, and a link to its record in People.',
             'p1'    => 'You only ever find POs of the companies you can see.',
         ],
 

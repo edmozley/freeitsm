@@ -11,6 +11,7 @@
 .po-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: var(--space-3, 12px); margin-bottom: var(--space-5, 20px); }
 .po-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl, 10px); padding: var(--space-3, 12px) var(--space-4, 16px);
            cursor: pointer; text-align: left; font: inherit; color: var(--text); display: flex; flex-direction: column; gap: var(--space-1, 4px); }
+a.po-tile { color: var(--text); text-decoration: none; }   /* 7.0.0: on the Dashboard a tile is a link to the filtered list */
 .po-tile:hover { border-color: var(--accent); }
 .po-tile.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft, var(--border)); }
 .po-tile .po-tile-n { font-size: var(--font-size-4xl, 24px); font-weight: 700; line-height: 1; }
@@ -133,6 +134,8 @@
 .po-hbars { display: grid; gap: var(--space-2, 8px); }
 .po-hbar { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr) auto; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); color: var(--text); }
 .po-hbar .po-status { font-size: var(--font-size-sm, 12px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.po-top-orgs .po-hbar > a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); text-decoration: none; }   /* the busiest organisations (Dashboard) */
+.po-top-orgs .po-hbar > a:hover { text-decoration: underline; }
 .po-hbar-track { height: 10px; background: var(--surface-2, var(--surface-hover)); border-radius: var(--radius-sm, 4px); }
 .po-hbar-track i { display: block; height: 100%; background: var(--chart-series-1); border-radius: var(--radius-sm, 4px); }
 .po-party details summary { cursor: pointer; font-size: var(--font-size-sm, 12px); color: var(--accent); }

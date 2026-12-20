@@ -535,7 +535,7 @@ final class PurchaseOrdersService
      */
     public static function dashboard(PDO $conn, ActorContext $ctx): array
     {
-        $rows = self::list($conn, $ctx, ['limit' => 500]);
+        [$rows] = self::allRows($conn, $ctx, []);   // every PO, not just the latest 500
         $tiles = [];
         if (self::stage2Ready($conn) && approvalsReady($conn)) {
             // 7.0.0 stage 2: the POs whose current step this person may decide, first.
@@ -2661,7 +2661,7 @@ final class PurchaseOrdersService
         $f = array_intersect_key($party, array_flip(['supplier_id', 'customer_tenant_id', 'party_name']));
         if (!$f) throw new ServiceError('validation', 'invalid_field', 'Say which organisation.');
         if (!analystCanAccessModule($conn, $ctx->actorId, 'purchase-orders')) throw new ServiceError('forbidden', 'forbidden', 'You need the Purchase orders module for that.');
-        $rows = self::list($conn, $ctx, $f + ['limit' => 500]);
+        [$rows] = self::allRows($conn, $ctx, $f);
         $kind = isset($f['supplier_id']) ? 'supplier' : (isset($f['customer_tenant_id']) ? 'customer' : 'other');
         $name = $rows ? (string)$rows[0]['party'] : '';
         if ($name === '' && $kind === 'supplier') {
@@ -2676,13 +2676,51 @@ final class PurchaseOrdersService
             $link = $kind === 'supplier' ? entityLink('supplier', (int)$f['supplier_id']) : entityLink('company', (int)$f['customer_tenant_id']);
         }
 
+        return ['name' => $name, 'kind' => $kind, 'link' => $link] + self::summarise($conn, $rows);
+    }
+
+    /**
+     * Every purchase order at a glance - the Dashboard page (7.0.0). The same figures as one
+     * organisation's panel (partySummary), over every PO this reader can see, plus the busiest
+     * organisations of the last 12 months in each currency.
+     */
+    public static function overview(PDO $conn, ActorContext $ctx): array
+    {
+        if (!analystCanAccessModule($conn, $ctx->actorId, 'purchase-orders')) throw new ServiceError('forbidden', 'forbidden', 'You need the Purchase orders module for that.');
+        [$rows, $capped] = self::allRows($conn, $ctx, []);
+        return ['name' => '', 'kind' => 'all', 'link' => null, 'capped' => $capped] + self::summarise($conn, $rows, true);
+    }
+
+    /**
+     * All the rows list() gives for $f, a page at a time - list() alone stops at 500, which
+     * would make a dashboard quietly wrong on a busy install. Stops at ROWS_CAP and says so.
+     */
+    private const ROWS_CAP = 20000;
+    private static function allRows(PDO $conn, ActorContext $ctx, array $f): array
+    {
+        $rows = [];
+        for ($offset = 0; $offset < self::ROWS_CAP; $offset += 500) {
+            $page = self::list($conn, $ctx, $f + ['limit' => 500, 'offset' => $offset]);
+            $rows = array_merge($rows, $page);
+            if (count($page) < 500) return [$rows, false];
+        }
+        return [$rows, true];
+    }
+
+    /**
+     * The figures behind the organisation panel and the Dashboard: counts, value issued and
+     * received this year and last, the last 12 months, the statuses - and, with $top, the
+     * busiest organisations of the last 12 months in each currency.
+     */
+    private static function summarise(PDO $conn, array $rows, bool $top = false): array
+    {
         $thisYear = (int)gmdate('Y');
         $months = [];
         // TRAP: plain month arithmetic - strtotime("-2 months") is local time and gmdate() UTC, so across the clock change
         // "1 October, midnight" is 30 September in UTC: one month came out twice and October vanished (caught by the test).
         [$cy, $cm] = [(int)gmdate('Y'), (int)gmdate('n')];
         for ($i = 11; $i >= 0; $i--) { $k = $cy * 12 + ($cm - 1) - $i; $months[] = sprintf('%04d-%02d', intdiv($k, 12), $k % 12 + 1); }
-        $money = []; $statuses = []; $open = 0; $waiting = 0;
+        $money = []; $statuses = []; $open = 0; $waiting = 0; $orgs = []; $customerIds = [];
         foreach ($rows as $r) {
             if (!in_array($r['stage'], ['rejected', 'archived', 'delivered'], true)) $open++;
             if (in_array($r['stage'], self::WAITING_STAGES, true)) $waiting++;
@@ -2698,18 +2736,44 @@ final class PurchaseOrdersService
             if ($y === $thisYear) $money[$cur][$dir][0] += (float)$r['total'];
             if ($y === $thisYear - 1) $money[$cur][$dir][1] += (float)$r['total'];
             $ym = substr($day, 0, 7);
-            if (isset($money[$cur]['months'][$ym])) $money[$cur]['months'][$ym][$dir] += (float)$r['total'];
+            if (!isset($money[$cur]['months'][$ym])) continue;
+            $money[$cur]['months'][$ym][$dir] += (float)$r['total'];
+            if (!$top) continue;
+            // The organisation, keyed the way the list filters it (its record's id, or a one-off's name).
+            if ($r['party_type'] === 'supplier' && $r['supplier_id']) $party = ['supplier_id' => $r['supplier_id']];
+            elseif ($r['party_type'] === 'customer' && $r['customer_tenant_id']) { $party = ['customer_tenant_id' => $r['customer_tenant_id']]; $customerIds[$r['customer_tenant_id']] = true; }
+            elseif ($r['party_type'] === 'other' && trim((string)$r['party_name']) !== '') $party = ['party_name' => trim((string)$r['party_name'])];
+            else continue;
+            $ok = $cur . '|' . json_encode($party);
+            if (!isset($orgs[$ok])) $orgs[$ok] = ['currency' => $cur, 'party' => $party, 'name' => (string)$r['party'], 'count' => 0, 'issued' => 0.0, 'received' => 0.0];
+            $orgs[$ok]['count']++;
+            $orgs[$ok][$dir] += (float)$r['total'];
+        }
+        // A customer's name, not "Company - the person on this PO".
+        if ($customerIds) {
+            $ids = array_map('intval', array_keys($customerIds));
+            $st = $conn->prepare('SELECT id, name FROM tenants WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')');
+            $st->execute($ids);
+            $names = $st->fetchAll(PDO::FETCH_KEY_PAIR);
+            foreach ($orgs as &$o) if (isset($o['party']['customer_tenant_id'], $names[$o['party']['customer_tenant_id']])) $o['name'] = (string)$names[$o['party']['customer_tenant_id']];
+            unset($o);
         }
         // The busiest currency first; each block's figures rounded, its months as a list.
-        $money = array_values(array_map(function ($m) {
+        $money = array_values(array_map(function ($m) use ($orgs, $top) {
             foreach (['issued', 'received'] as $d) $m[$d] = [round($m[$d][0], 2), round($m[$d][1], 2)];
             $m['months'] = array_map(function ($ym, $v) { return ['month' => $ym, 'issued' => round($v['issued'], 2), 'received' => round($v['received'], 2)]; }, array_keys($m['months']), $m['months']);
+            if ($top) {
+                $mine = array_values(array_filter($orgs, function ($o) use ($m) { return $o['currency'] === $m['currency']; }));
+                usort($mine, function ($a, $b) { return ($b['issued'] + $b['received']) <=> ($a['issued'] + $a['received']); });
+                $m['top'] = array_map(function ($o) { return ['name' => $o['name'], 'party' => $o['party'], 'count' => $o['count'],
+                    'issued' => round($o['issued'], 2), 'received' => round($o['received'], 2)]; }, array_slice($mine, 0, 8));
+            }
             return $m;
         }, $money));
         usort($money, function ($a, $b) { return ($b['issued'][0] + $b['received'][0] + $b['issued'][1] + $b['received'][1]) <=> ($a['issued'][0] + $a['received'][0] + $a['issued'][1] + $a['received'][1]); });
         $statuses = array_values($statuses);
         usort($statuses, function ($a, $b) { return $b['count'] <=> $a['count']; });
-        return ['name' => $name, 'kind' => $kind, 'link' => $link, 'count' => count($rows), 'open' => $open, 'waiting' => $waiting,
+        return ['count' => count($rows), 'open' => $open, 'waiting' => $waiting,
                 'years' => [$thisYear, $thisYear - 1], 'months' => $months, 'money' => $money, 'statuses' => $statuses];
     }
 

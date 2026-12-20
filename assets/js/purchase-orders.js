@@ -61,6 +61,7 @@
             party = p; partyName = name || '';
             const u = new URL(location.href);
             ['supplier_id', 'customer_tenant_id', 'party_name'].forEach(k => u.searchParams.delete(k));
+            if (!tile) u.searchParams.delete('tile');
             if (p) Object.keys(p).forEach(k => u.searchParams.set(k, p[k]));
             history.replaceState(null, '', u.pathname + u.search);
             partyPanel();
@@ -82,24 +83,13 @@
             $('poStatus').insertAdjacentHTML('beforeend', look.statuses.map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join(''));
             if (look.can_register) $('poRegister').hidden = false;
         }
+        // 7.0.0: the tiles moved to the Dashboard (dashboard.php); a tile there opens this list
+        // as index.php?tile=..., and this only finds that tile's name for the "Showing:" line.
         async function tiles() {
+            if (!tile) return;
             const d = await get({ action: 'dashboard' });
-            if (!d.success) return;
-            $('poTiles').innerHTML = d.tiles.map(x => {
-                const label = x.label || T('tiles.' + x.key);
-                const cls = (x.key === 'overdue' || x.key === 'mine') && x.count ? ' warn' : (x.key === 'approved' ? ' good' : '');
-                const title = x.key === 'overdue' ? ' title="' + esc(T('tiles.overdue_hint', { n: d.overdue_days })) + '"' : '';
-                return '<button type="button" class="po-tile' + cls + (tile === x.key ? ' active' : '') + '" data-tile="' + esc(x.key) + '" data-label="' + esc(label) + '"' + title + '>'
-                     + '<span class="po-tile-n">' + x.count + '</span><span class="po-tile-l">' + esc(label) + '</span></button>';
-            }).join('');
-            $('poTiles').querySelectorAll('.po-tile').forEach(b => b.addEventListener('click', () => {
-                tile = tile === b.dataset.tile ? '' : b.dataset.tile;
-                tileLabel = b.dataset.label;
-                $('poTiles').querySelectorAll('.po-tile').forEach(x => x.classList.toggle('active', x.dataset.tile === tile));
-                load();
-            }));
-            const cur = d.tiles.find(x => x.key === tile);
-            if (cur) tileLabel = cur.label || T('tiles.' + cur.key);
+            const cur = d.success ? d.tiles.find(x => x.key === tile) : null;
+            tileLabel = cur ? (cur.label || T('tiles.' + cur.key)) : tile;
         }
         async function load() {
             const p = { action: 'list', q: $('poSearch').value, status_id: $('poStatus').value, direction: $('poDirection').value };
@@ -107,7 +97,7 @@
             if (party) Object.assign(p, party);
             const showing = [party ? partyName : '', tile ? tileLabel : ''].filter(Boolean).join(' - ');
             $('poShowing').innerHTML = (party || tile) ? '<span>' + esc(T('list.showing', { name: showing || '...' })) + '</span><button type="button" id="poClear">' + esc(T('list.clear')) + '</button>' : '';
-            if (party || tile) $('poClear').addEventListener('click', () => { tile = ''; $('poTiles').querySelectorAll('.po-tile').forEach(x => x.classList.remove('active')); setParty(null); });
+            if (party || tile) $('poClear').addEventListener('click', () => { tile = ''; setParty(null); });
             const d = await get(p);
             const box = $('poList');
             if (!d.success) { box.innerHTML = '<div class="po-empty small">' + esc(d.error) + '</div>'; return; }
@@ -151,9 +141,11 @@
      * (with a picker when they have more than one). Chart colours: --chart-series-1/2 (theme.css,
      * a colour-blind-safe pair); each status keeps its own colour as a dot beside its name.
      */
+    /** "Issued to them" for one organisation, plain "Issued" on the Dashboard (s.kind 'all'). */
+    const dirLabel = (s, d) => s.kind === 'all' ? T('dashboard.' + d) : T('list.party_' + d);
     function partySummaryHtml(s) {
         const L = (k, p) => T('list.' + k, p);
-        let html = '<div class="po-card po-party"><div class="po-card-head"><h2>' + esc(s.name) + '</h2>'
+        let html = '<div class="po-card po-party"><div class="po-card-head"><h2>' + esc(s.kind === 'all' ? T('dashboard.all') : s.name) + '</h2>'
             + (s.link ? '<a href="' + esc(window.PO_ROOT + s.link) + '">' + esc(L('party_people')) + ' &rarr;</a>' : '') + '</div><div class="po-party-body">'
             + '<div class="po-party-stats">'
             + '<div class="po-party-stat"><b>' + s.count + '</b><span>' + esc(L('party_count')) + '</span></div>'
@@ -163,7 +155,9 @@
             + (s.money.length > 1 ? '<label class="po-dim">' + esc(L('party_currency')) + ' <select id="poPartyCur">' + s.money.map((m, i) => '<option value="' + i + '">' + esc(m.currency) + '</option>').join('') + '</select></label>' : '')
             + '<div class="po-party-charts"><div><h3>' + esc(L('party_by_month')) + '</h3><div id="poPartyMonths"></div></div>'
             + '<div><h3>' + esc(L('party_by_status')) + '</h3>' + partyStatusHtml(s) + '</div></div>'
+            + (s.kind === 'all' ? '<div class="po-party-charts"><div><h3>' + esc(T('dashboard.top')) + '</h3><div id="poPartyTop"></div></div></div>' : '')
             + '<details><summary>' + esc(L('party_figures')) + '</summary><div id="poPartyTable"></div></details>'
+            + (s.capped ? '<div class="po-dim">' + esc(T('dashboard.capped', { n: s.count })) + '</div>' : '')
             + '</div></div>';
         return html;
     }
@@ -182,22 +176,52 @@
             // Only the directions this organisation has any value in; a legend only when both are there.
             const series = [['issued', 1], ['received', 2]].filter(([d]) => m[d][0] || m[d][1] || m.months.some(x => x[d]));
             $('poPartyMoney').outerHTML = '<span id="poPartyMoney" style="display:contents">' + series.map(([d]) => '<div class="po-party-stat"><b>' + esc(money(m[d][0], m.currency)) + '</b><span>'
-                + esc(L('party_' + d)) + ', ' + esc(L('party_this_year')) + '</span><small>' + esc(L('party_last_year', { amount: money(m[d][1], m.currency), year: s.years[1] })) + '</small></div>').join('') + '</span>';
+                + esc(dirLabel(s, d)) + ', ' + esc(L('party_this_year')) + '</span><small>' + esc(L('party_last_year', { amount: money(m[d][1], m.currency), year: s.years[1] })) + '</small></div>').join('') + '</span>';
             const max = Math.max(0, ...m.months.flatMap(x => series.map(([d]) => x[d])));
             if (!max) { $('poPartyMonths').innerHTML = '<div class="po-dim">' + esc(L('party_no_value')) + '</div>'; }
             else {
-                $('poPartyMonths').innerHTML = (series.length > 1 ? '<div class="po-legend">' + series.map(([d, n]) => '<span><i class="po-sw-' + n + '"></i>' + esc(L('party_' + d)) + '</span>').join('') + '</div>' : '')
+                $('poPartyMonths').innerHTML = (series.length > 1 ? '<div class="po-legend">' + series.map(([d, n]) => '<span><i class="po-sw-' + n + '"></i>' + esc(dirLabel(s, d)) + '</span>').join('') + '</div>' : '')
                     + '<div class="po-bars" role="img" aria-label="' + esc(L('party_by_month')) + '">' + m.months.map(x => '<div class="po-bars-m" tabindex="0" title="'
-                        + esc(series.map(([d]) => L('party_bar', { month: monthName(x.month) + ' ' + x.month.slice(0, 4), series: L('party_' + d), amount: money(x[d], m.currency) })).join('\n')) + '">'
+                        + esc(series.map(([d]) => L('party_bar', { month: monthName(x.month) + ' ' + x.month.slice(0, 4), series: dirLabel(s, d), amount: money(x[d], m.currency) })).join('\n')) + '">'
                         + series.map(([d, n]) => '<i class="po-sw-' + n + '" style="height:' + (x[d] ? Math.max(2, Math.round(x[d] / max * 100)) : 0) + '%"></i>').join('') + '</div>').join('') + '</div>'
                     + '<div class="po-bars-x">' + m.months.map(x => '<span>' + esc(monthName(x.month)) + '</span>').join('') + '</div>';
             }
-            $('poPartyTable').innerHTML = '<table class="po-table"><thead><tr><th>' + esc(L('party_month')) + '</th>' + series.map(([d]) => '<th class="num">' + esc(L('party_' + d)) + '</th>').join('') + '</tr></thead><tbody>'
+            if ($('poPartyTop')) {
+                const top = m.top || [];
+                const tmax = Math.max(1, ...top.map(o => o.issued + o.received));
+                $('poPartyTop').innerHTML = !top.length ? '<div class="po-dim">' + esc(L('party_no_value')) + '</div>'
+                    : '<div class="po-hbars po-top-orgs">' + top.map(o => {
+                        const amount = money(o.issued + o.received, m.currency);
+                        return '<div class="po-hbar" title="' + esc(T('dashboard.top_bar', { name: o.name, amount: amount, n: o.count })) + '">'
+                            + '<a href="index.php?' + esc(new URLSearchParams(o.party).toString()) + '" title="' + esc(T('dashboard.top_tip', { name: o.name })) + '">' + esc(o.name) + '</a>'
+                            + '<span class="po-hbar-track"><i style="width:' + Math.round((o.issued + o.received) / tmax * 100) + '%"></i></span><b>' + esc(amount) + '</b></div>';
+                    }).join('') + '</div>';
+            }
+            $('poPartyTable').innerHTML = '<table class="po-table"><thead><tr><th>' + esc(L('party_month')) + '</th>' + series.map(([d]) => '<th class="num">' + esc(dirLabel(s, d)) + '</th>').join('') + '</tr></thead><tbody>'
                 + m.months.map(x => '<tr><td>' + esc(monthName(x.month) + ' ' + x.month.slice(0, 4)) + '</td>' + series.map(([d]) => '<td class="num">' + esc(money(x[d], m.currency)) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
         };
         draw(0);
         const sel = box.querySelector('#poPartyCur');
         if (sel) sel.addEventListener('change', () => draw(+sel.value));
+    }
+
+    // ------------------------------------------------------------------ the Dashboard (7.0.0)
+    async function initDashboard() {
+        const [d, o] = await Promise.all([get({ action: 'dashboard' }), get({ action: 'overview' })]);
+        // The tiles: each one opens the list filtered to it (the list reads ?tile=).
+        if (d.success) {
+            $('poTiles').innerHTML = d.tiles.map(x => {
+                const label = x.label || T('tiles.' + x.key);
+                const cls = (x.key === 'overdue' || x.key === 'mine') && x.count ? ' warn' : (x.key === 'approved' ? ' good' : '');
+                const title = x.key === 'overdue' ? T('tiles.overdue_hint', { n: d.overdue_days }) : T('dashboard.tile_tip');
+                return '<a class="po-tile' + cls + '" href="index.php?tile=' + encodeURIComponent(x.key) + '" title="' + esc(title) + '">'
+                     + '<span class="po-tile-n">' + x.count + '</span><span class="po-tile-l">' + esc(label) + '</span></a>';
+            }).join('');
+        }
+        const box = $('poParty');
+        if (!o.success) { box.innerHTML = '<div class="po-card"><div class="po-empty small">' + esc(o.error || '') + '</div></div>'; return; }
+        box.innerHTML = partySummaryHtml(o.summary);
+        wirePartySummary(box, o.summary);
     }
 
     // 7.0.0 stage 3: the browser's copy of PurchaseOrderTax::split() - a PREVIEW only; the
@@ -1201,6 +1225,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         if (window.PO_PAGE === 'list') initList();
+        else if (window.PO_PAGE === 'dashboard') initDashboard();
         else if (window.PO_PAGE === 'view') initView();
         else if (window.PO_PAGE === 'edit') initEdit();
     });

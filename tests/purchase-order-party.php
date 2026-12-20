@@ -89,6 +89,17 @@ try {
     try { PurchaseOrdersService::partySummary($conn, $ctx, []); } catch (ServiceError $e) { $refused = $e->errorCode; }
     ok('no organisation named: refused', $refused === 'invalid_field');
 
+    echo "\nThe Dashboard: every PO at a glance (overview)\n" . str_repeat('=', 72) . "\n";
+    $all = PurchaseOrdersService::overview($conn, $ctx);
+    ok('every PO this person can see, not just one organisation', $all['kind'] === 'all' && $all['capped'] === false && $all['count'] === count(PurchaseOrdersService::list($conn, $ctx, ['limit' => 500])), (string)$all['count']);
+    $agbp = array_values(array_filter($all['money'], function ($m) { return $m['currency'] === 'GBP'; }))[0] ?? ['top' => []];
+    $mine = array_values(array_filter($agbp['top'], function ($o) use ($sup) { return ($o['party']['supplier_id'] ?? null) === $sup; }))[0] ?? null;
+    ok('the busiest organisations: ours, last 12 months only - 1000 + 250 + 50 issued, 400 received (last year and the rejected left out)',
+        $mine && $mine['name'] === 'ZZPP Harbour Supplies' && $mine['issued'] == 1300 && $mine['received'] == 400 && $mine['count'] === 4, json_encode($mine));
+    $tops = array_map(function ($o) { return $o['issued'] + $o['received']; }, $agbp['top']);
+    $sorted = $tops; rsort($sorted);
+    ok('...busiest first, at most 8, each currency its own list', $tops === $sorted && count($tops) <= 8 && !array_filter($agbp['top'], function ($o) { return !isset($o['party']); }));
+
     echo "\nOnly what the person can see\n" . str_repeat('=', 72) . "\n";
     $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, is_admin, can_access_all_modules) VALUES ('zz_pp_none', 'x', 'ZZPP None', 'zzpp@example.invalid', 1, 0, 0)")->execute();
     $none = (int)$conn->lastInsertId(); $made['analyst'][] = $none;
@@ -96,6 +107,9 @@ try {
     $err = null;
     try { PurchaseOrdersService::partySummary($conn, $nctx, ['supplier_id' => $sup]); } catch (Throwable $e) { $err = get_class($e); }
     ok('someone without Purchase orders gets nothing', $err !== null, (string)$err);
+    $err = null;
+    try { PurchaseOrdersService::overview($conn, $nctx); } catch (Throwable $e) { $err = get_class($e); }
+    ok('...and no Dashboard figures either', $err !== null, (string)$err);
 } finally {
     foreach ($made['po'] as $id) $conn->exec("DELETE FROM purchase_orders WHERE id = " . (int)$id);
     foreach ($made['supplier'] as $id) $conn->exec("DELETE FROM suppliers WHERE id = " . (int)$id);

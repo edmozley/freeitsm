@@ -43,6 +43,8 @@ try {
             $ok(['items' => PurchaseOrdersService::list($conn, $ctx, $_GET)]);
         case 'party_summary':   // one organisation at a glance - the summary above the list when its name is clicked
             $ok(['summary' => PurchaseOrdersService::partySummary($conn, $ctx, array_filter(['supplier_id' => (int)($_GET['supplier_id'] ?? 0), 'customer_tenant_id' => (int)($_GET['customer_tenant_id'] ?? 0), 'party_name' => trim((string)($_GET['party_name'] ?? ''))]))]);
+        case 'overview':        // 7.0.0: the Dashboard page - every PO at a glance
+            $ok(['summary' => PurchaseOrdersService::overview($conn, $ctx)]);
         case 'dashboard':
             $ok(PurchaseOrdersService::dashboard($conn, $ctx));
         case 'get':

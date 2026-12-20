@@ -1,6 +1,6 @@
 <?php
 /**
- * Purchase orders - the dashboard and the list (7.0.0, discussion #559).
+ * Purchase orders - the list (7.0.0, discussion #559). The tiles are on the Dashboard (dashboard.php).
  *
  * Tiles (@acelr22): received, awaiting registration or documents, each approval status,
  * returned, overdue, fully approved - each one filters the list below. Drawn by
@@ -31,7 +31,7 @@ $translationNamespaces = ['common', 'purchase-orders'];
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=27">
+    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=28">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -47,7 +47,7 @@ $translationNamespaces = ['common', 'purchase-orders'];
           require_once __DIR__ . '/../includes/action_row.php';
           renderActionRow(t('purchase-orders.title'), [actionRowNew('edit.php', t('purchase-orders.form.register_title'), true, 'poRegister') + ['hidden' => true]]); ?>
     <div class="po-wrap page-shell-main">
-        <div class="po-tiles" id="poTiles"></div>
+        <?php /* 7.0.0: the tiles moved to the Dashboard (dashboard.php); a tile there opens this list as ?tile=... */ ?>
         <div class="po-top">
             <input type="search" id="poSearch" placeholder="<?php echo htmlspecialchars(t('purchase-orders.list.search')); ?>" aria-label="<?php echo htmlspecialchars(t('purchase-orders.list.search')); ?>">
             <select id="poStatus" aria-label="<?php echo htmlspecialchars(t('purchase-orders.field.status')); ?>"><option value=""><?php echo htmlspecialchars(t('purchase-orders.list.all_statuses')); ?></option></select>
@@ -61,7 +61,7 @@ $translationNamespaces = ['common', 'purchase-orders'];
         <div id="poParty"></div><?php /* 7.0.0: one organisation at a glance, when its name in From / to is clicked */ ?>
         <div class="po-card" id="poList"><div class="po-empty small">...</div></div>
     </div>
-    <script src="../assets/js/purchase-orders.js?v=31"></script>
+    <script src="../assets/js/purchase-orders.js?v=32"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
