@@ -44,6 +44,11 @@ try {
     $limit = $q === '' ? 20 : 10;
 
     [$tSql, $tArgs] = activeTenantFilter($conn, $analystId, 'tk');
+    // GH #585: a members-only project's tasks, when Projects -> Settings limits them to its team.
+    require_once '../../includes/projects/task_visibility.php';
+    [$visSql, $visArgs] = taskVisibleSql($conn, (int)$analystId, 'tk');
+    $tSql .= $visSql;
+    $tArgs = array_merge($tArgs, $visArgs);
 
     // Subtasks are excluded: a subtask belongs to its parent's work, not directly
     // to a ticket, and linking one would put a pill on the strip whose parent is

@@ -592,6 +592,17 @@ function analystCanAccessAsset(PDO $conn, int $analystId, $assetId): bool {
  * @param mixed $taskId  the task id, any form; cast to int, and 0 or less is false
  */
 function analystCanAccessTask(PDO $conn, int $analystId, $taskId): bool {
+    // GH #585: a members-only project's tasks, when Projects -> Settings limits them to its
+    // team (plus the task's assignee and collaborators). Checked before the company rule and
+    // on single-company installs too - every task read and write that asks this gate (26
+    // files: previews, the recent trail, the task endpoints) gets it. Not found, as a hidden
+    // project is. Off by default: taskVisibleTo() is then true and nothing changes.
+    if ((int) $taskId > 0 && $analystId > 0) {
+        require_once __DIR__ . '/projects/task_visibility.php';
+        if (!taskVisibleTo($conn, $analystId, (int) $taskId)) {
+            return false;
+        }
+    }
     if (!isMultiTenant($conn)) {
         return true;
     }

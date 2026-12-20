@@ -181,6 +181,11 @@ function apiLoadTask(PDO $conn, int $taskId, ?array $apiKey = null): array {
     if ($apiKey !== null && !apiKeyCanAccessTenantRow($conn, $apiKey, 'tasks', $taskId)) {
         apiError(404, 'not_found', 'Task not found.');
     }
+    // GH #585: a members-only project's tasks, when Projects -> Settings limits them to its team. Not found, as another company's.
+    require_once dirname(__DIR__, 3) . '/includes/projects/task_visibility.php';
+    if ($apiKey !== null && !taskVisibleTo($conn, (int)($apiKey['analyst_id'] ?? 0), $taskId)) {
+        apiError(404, 'not_found', 'Task not found.');
+    }
     return $row;
 }
 
@@ -317,8 +322,11 @@ function apiTasksList(PDO $conn, array $apiKey, array $params, array $body): voi
     // Applied to the COUNT as well as the page: a correct page beside a total that
     // counts the whole install still tells a client how much it cannot see.
     [$scopeSql, $scopeArgs] = apiKeyTenantFilter($conn, $apiKey, 't');
-    $whereSql = implode(' AND ', $where) . $scopeSql;
-    $args     = array_merge($args, $scopeArgs);
+    // GH #585: a members-only project's tasks, when Projects -> Settings limits them to its team.
+    require_once dirname(__DIR__, 3) . '/includes/projects/task_visibility.php';
+    [$visSql, $visArgs] = taskVisibleSql($conn, (int)($apiKey['analyst_id'] ?? 0), 't');
+    $whereSql = implode(' AND ', $where) . $scopeSql . $visSql;
+    $args     = array_merge($args, $scopeArgs, $visArgs);
 
     $countStmt = $conn->prepare(
         "SELECT COUNT(*) FROM tasks t

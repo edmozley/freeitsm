@@ -41,6 +41,11 @@ try {
     // straddle two companies — so scope the task too rather than trusting that
     // the two always agree. Same reasoning as get_ticket_assets.php.
     [$tSql, $tArgs] = activeTenantFilter($conn, $analystId, 'tk');
+    // GH #585: a members-only project's tasks, when Projects -> Settings limits them to its team.
+    require_once '../../includes/projects/task_visibility.php';
+    [$visSql, $visArgs] = taskVisibleSql($conn, (int)$analystId, 'tk');
+    $tSql .= $visSql;
+    $tArgs = array_merge($tArgs, $visArgs);
 
     $stmt = $conn->prepare(
         "SELECT tk.id, tk.title, tk.due_date, tk.completed_datetime,

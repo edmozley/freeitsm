@@ -67,6 +67,11 @@ try {
         $exclude = (int)($_GET['exclude'] ?? 0);
         $num = preg_match('/^(?:task-?)?(\d+)$/i', $q, $m) ? (int)$m[1] : 0;
         [$tenantSql, $tenantParams] = activeTenantReadFilter($conn, $analystId, 't');
+        // GH #585: a members-only project's tasks, when Projects -> Settings limits them to its team.
+        require_once '../../includes/projects/task_visibility.php';
+        [$visSql, $visParams] = taskVisibleSql($conn, (int)$analystId, 't');
+        $tenantSql .= $visSql;
+        $tenantParams = array_merge($tenantParams, $visParams);
         $stmt = $conn->prepare(
             "SELECT t.id, t.title, ts.name AS status
              FROM tasks t

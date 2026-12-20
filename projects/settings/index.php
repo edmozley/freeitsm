@@ -93,6 +93,8 @@ $row = function (string $label, string $desc, string $control) {
             $row($tt('nudge_days'), $tt('nudge_days_desc'), '<input type="number" min="0" max="30" data-k="project_nudge_days"><div class="dflt" data-d="project_nudge_days"></div>');
             // 3.3.0 members-only projects.
             $row($tt('default_visibility'), $tt('default_visibility_desc'), '<select data-k="project_default_visibility"><option value="everyone">' . htmlspecialchars(t('projects.visibility.everyone')) . '</option><option value="members">' . htmlspecialchars(t('projects.visibility.members')) . '</option></select><div class="dflt" data-d="project_default_visibility"></div>');
+            // GH #585: who sees the tasks of a members-only project.
+            $row($tt('task_visibility'), $tt('task_visibility_desc'), '<select data-k="project_task_visibility"><option value="tasks">' . $tt('task_visibility_tasks') . '</option><option value="project">' . $tt('task_visibility_project') . '</option></select><div class="dflt" data-d="project_task_visibility"></div>');
             // 3.3.0 gate checklists.
             $row($tt('gate_checklist'), $tt('gate_checklist_desc'), '<select data-k="project_gate_checklist"><option value="block">' . $tt('gatecheck_block') . '</option><option value="warn">' . $tt('gatecheck_warn') . '</option></select><div class="dflt" data-d="project_gate_checklist"></div>');
             // 3.3.0 benefits.
@@ -353,7 +355,7 @@ $row = function (string $label, string $desc, string $control) {
     </div>
 
     <script src="../../assets/js/projects.js?v=14"></script>
-    <script src="../../assets/js/projects-settings.js?v=19"></script>
+    <script src="../../assets/js/projects-settings.js?v=20"></script>
     <script src="../../assets/js/projects-numbering.js?v=3"></script>
     <script src="../../assets/js/ai-settings.js?v=5"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>

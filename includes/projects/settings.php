@@ -91,6 +91,11 @@ if (!defined('PROJECT_SETTINGS_LOADED')) {
             // can see a NEW project: everyone with Projects, or its members only.
             // Each project can be changed on its own form.
             'project_default_visibility'    => ['everyone', 'visibility', 'general'],
+            // GH #585: who sees the TASKS of a members-only project. 'tasks' (default,
+            // as always): whoever the Tasks module lets see them. 'project': only those
+            // who may see the project, plus the task's assignee and collaborators -
+            // includes/projects/task_visibility.php.
+            'project_task_visibility'       => ['tasks',    'taskvis',    'general'],
             // Reminders (3.3.0) - includes/projects/nudges.php. How often the project
             // manager gets a list of the project's overdue tasks (weekly / daily /
             // off), and after how many days something waiting for a decision - a
@@ -249,6 +254,10 @@ if (!defined('PROJECT_SETTINGS_LOADED')) {
         }
         if ($rule === 'disruption') {
             if (!in_array($v, ['off', 'now', 'planned'], true)) throw new InvalidArgumentException('Choose how disruption is announced.');
+            return $v;
+        }
+        if ($rule === 'taskvis') {   // GH #585
+            if (!in_array($v, ['tasks', 'project'], true)) throw new InvalidArgumentException('Choose who sees the tasks of a members-only project.');
             return $v;
         }
         if ($rule === 'calendar') {

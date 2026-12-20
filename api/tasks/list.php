@@ -137,6 +137,11 @@ try {
     // the SELECT, so the move-to-company menu still ticks the right one.
     [$tenantSql, $tenantParams] = activeTenantReadFilter($conn, (int) $analystId, 't');
     $params = array_merge($params, $tenantParams);
+    // GH #585: tasks of a members-only project, when Projects -> Settings limits them to its team.
+    require_once '../../includes/projects/task_visibility.php';
+    [$visSql, $visParams] = taskVisibleSql($conn, (int) $analystId, 't');
+    $tenantSql .= $visSql;
+    $params = array_merge($params, $visParams);
 
     $sql = "SELECT t.id, t.title, t.description,
                    ts.name AS status, ts.is_closed AS status_is_closed, ts.colour AS status_colour,

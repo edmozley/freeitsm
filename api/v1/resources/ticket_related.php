@@ -75,7 +75,20 @@ function apiTicketRelated(PDO $conn, int $ticketId, ?array $apiKey): array
     // ── links: what the ticket is linked to, each under its record's permission ──
     $links = [];
     $inScope = function (string $table, int $id) use ($conn, $apiKey): bool {
-        return $apiKey === null || apiKeyCanAccessTenantRow($conn, $apiKey, $table, $id);
+        if ($apiKey === null) return true;
+        if (!apiKeyCanAccessTenantRow($conn, $apiKey, $table, $id)) return false;
+        $who = (int)($apiKey['analyst_id'] ?? 0);
+        // A members-only project is not found to someone outside its team, and (GH #585)
+        // neither are its tasks when Projects -> Settings says so - here as everywhere else.
+        if ($table === 'projects') {
+            require_once dirname(__DIR__, 3) . '/includes/projects/visibility.php';
+            return projectIdVisibleTo($conn, $who, $id);
+        }
+        if ($table === 'tasks') {
+            require_once dirname(__DIR__, 3) . '/includes/projects/task_visibility.php';
+            return taskVisibleTo($conn, $who, $id);
+        }
+        return true;
     };
     // [type, permission, table, SQL giving id + reference + name for this ticket]
     $kinds = [

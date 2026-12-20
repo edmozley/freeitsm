@@ -2462,10 +2462,10 @@ class TasksService
     // NARROWS (an API key limited to some companies), never widens
     // (readerCompanySql() / readerCompanyScope() in includes/tenancy.php).
     //
-    // TRAP: a task is seen by whoever Tasks lets see it - its company. A task on a
-    // members-only project is NOT hidden by the project (Projects-Internals §8:
-    // "tasks stay Tasks records"), and these reads must not start hiding it either,
-    // or the AI would disagree with the board.
+    // TRAP: a task is seen by whoever Tasks lets see it - its company - and, when
+    // Projects -> Settings says so (GH #585), only by the team of a members-only
+    // project it belongs to plus the people on it: taskVisibleSql(). These reads use
+    // the same rule as the board, or the AI would disagree with it.
 
     /**
      * May this reader see this task? The rule get.php and task_summary share.
@@ -2476,8 +2476,10 @@ class TasksService
     {
         if ($taskId <= 0) return false;
         [$cSql, $cArgs] = readerCompanySql($conn, $reader, 't.tenant_id');
-        $st = $conn->prepare("SELECT 1 FROM tasks t WHERE t.id = ? $cSql");
-        $st->execute(array_merge([$taskId], $cArgs));
+        require_once __DIR__ . '/../projects/task_visibility.php';   // GH #585
+        [$vSql, $vArgs] = taskVisibleSql($conn, (int)($reader['analyst_id'] ?? 0), 't');
+        $st = $conn->prepare("SELECT 1 FROM tasks t WHERE t.id = ? $cSql $vSql");
+        $st->execute(array_merge([$taskId], $cArgs, $vArgs));
         return (bool)$st->fetchColumn();
     }
 
@@ -2524,8 +2526,10 @@ class TasksService
         $arch = taskArchivedSql($conn, 't', 'ts');
         if ($arch !== '0') $where[] = "NOT $arch";
         [$cSql, $cArgs] = readerCompanySql($conn, $reader, 't.tenant_id');
-        $whereSql = ($where ? implode(' AND ', $where) : '1=1') . $cSql;
-        $args = array_merge($args, $cArgs);
+        require_once __DIR__ . '/../projects/task_visibility.php';   // GH #585
+        [$vSql, $vArgs] = taskVisibleSql($conn, $me, 't');
+        $whereSql = ($where ? implode(' AND ', $where) : '1=1') . $cSql . $vSql;
+        $args = array_merge($args, $cArgs, $vArgs);
 
         $from = "FROM tasks t
                  LEFT JOIN task_statuses ts ON ts.id = t.status_id

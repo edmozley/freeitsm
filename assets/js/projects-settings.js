@@ -36,6 +36,7 @@
         if (key === 'project_cost_basis') return T('settings.basis_' + value);
         if (key === 'project_gate_checklist') return T('settings.gatecheck_' + value);
         if (key === 'project_default_visibility') return T('visibility.' + value);
+        if (key === 'project_task_visibility') return T('settings.task_visibility_' + value);   // GH #585
         if (key === 'project_overdue_digest') return T('settings.digest_' + value);
         if (key === 'project_assistant_memory') return T('settings.memory_' + value);
         if (key === 'project_contractor_email') return T('settings.contractor_email_' + value);

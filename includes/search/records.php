@@ -99,6 +99,10 @@ function searchRecordVisibilityClause(PDO $conn, int $analystId, array $scope, s
             if ($type === SEARCH_SOURCE_PROJECT) {
                 require_once __DIR__ . '/../projects/visibility.php';
                 [$extra, $extraParams] = projectVisibleSql($conn, $analystId, 'x', false);   // no analyst: members-only hidden (fail closed)
+            } elseif ($type === SEARCH_SOURCE_TASK) {
+                // GH #585: a members-only project's tasks, when Projects -> Settings limits them to its team.
+                require_once __DIR__ . '/../projects/task_visibility.php';
+                [$extra, $extraParams] = taskVisibleSql($conn, $analystId, 'x', false);
             }
             [$dSql, $dParams] = searchScopeDateSql($scope, 'x.created_datetime');
             $sql .= " AND ($alias.source_type <> ? OR EXISTS (SELECT 1 FROM `{$def['table']}` x"
