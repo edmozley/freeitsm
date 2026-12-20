@@ -26,6 +26,9 @@ return [
         'load_failed' => 'केस लोड नहीं हो सके। कृपया फिर से प्रयास करें।',
         'progress' => '{total} में से {done} स्टेप पूर्ण',
         'no_steps' => 'अभी कोई स्टेप नहीं',
+        'steps' => 'स्टेप',
+        'step_done' => 'पूर्ण',
+        'step_open' => 'बाकी',
         'owner' => 'स्वामी',
     ],
     'approvals' => [
