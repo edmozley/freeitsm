@@ -64,6 +64,11 @@
 
 :root,
 [data-theme="default"] {
+    /* Chart series (7.0.0) - the first two slots of a colour-blind-safe categorical palette, validated
+       on light and dark surfaces. Slot order matters: series 1 then 2, never swapped by rank. */
+    --chart-series-1: #257de0;   /* blue */
+    --chart-series-2: #f47230;   /* orange */
+
     color-scheme: light;
 
     /* Surfaces */
@@ -236,6 +241,10 @@
 
 [data-theme="dark"] {
     color-scheme: dark;
+
+    /* Chart series - the dark steps of the same two slots */
+    --chart-series-1: #338ced;
+    --chart-series-2: #e76624;
 
     /* Surfaces */
     --app-bg:        #14171c;

@@ -505,6 +505,9 @@ final class PurchaseOrdersService
         if (!empty($f['direction']) && in_array($f['direction'], self::DIRECTIONS, true)) { $where .= " AND po.direction = ?"; $args[] = $f['direction']; }
         // 7.0.0 stage 4: one supplier's POs - the assistant's duplicate check and supplier history.
         if (!empty($f['supplier_id'])) { $where .= " AND po.supplier_id = ?"; $args[] = (int)$f['supplier_id']; }
+        // 7.0.0: one organisation's POs (the list's From / to links) - a customer company, or a one-off by its name.
+        if (!empty($f['customer_tenant_id'])) { $where .= " AND po.party_type = 'customer' AND po.customer_tenant_id = ?"; $args[] = (int)$f['customer_tenant_id']; }
+        if (isset($f['party_name']) && trim((string)$f['party_name']) !== '') { $where .= " AND po.party_type = 'other' AND po.party_name = ?"; $args[] = trim((string)$f['party_name']); }
         if (!empty($f['from'])) { $where .= " AND po.po_date >= ?"; $args[] = substr((string)$f['from'], 0, 10); }
         if (!empty($f['to'])) { $where .= " AND po.po_date <= ?"; $args[] = substr((string)$f['to'], 0, 10); }
         $limit = max(1, min(500, (int)($f['limit'] ?? 200)));
@@ -2641,6 +2644,75 @@ final class PurchaseOrdersService
      * or status - for the AI tool purchase_order_spend and, later, Report Packs.
      * Separate totals per currency: amounts in different currencies are never added together.
      */
+    /**
+     * One organisation at a glance, for the summary above the list when its name is clicked:
+     * how many POs, how many are open and waiting, the value issued to them and received from
+     * them this year and last, by month for the last 12 months, and the POs by status.
+     *
+     * Built from the scoped list(), so it counts only the POs this reader can see. Two rules from
+     * spend() and totals(): rejected POs are never counted as value, and currencies are never
+     * added together - the money figures come one block per currency.
+     *
+     * @param array $party  one of ['supplier_id' => int], ['customer_tenant_id' => int], ['party_name' => string]
+     * @return array{name:string, kind:string, link:?string, count:int, open:int, waiting:int, years:array{0:int,1:int}, months:string[], money:array, statuses:array}
+     */
+    public static function partySummary(PDO $conn, ActorContext $ctx, array $party): array
+    {
+        $f = array_intersect_key($party, array_flip(['supplier_id', 'customer_tenant_id', 'party_name']));
+        if (!$f) throw new ServiceError('validation', 'invalid_field', 'Say which organisation.');
+        if (!analystCanAccessModule($conn, $ctx->actorId, 'purchase-orders')) throw new ServiceError('forbidden', 'forbidden', 'You need the Purchase orders module for that.');
+        $rows = self::list($conn, $ctx, $f + ['limit' => 500]);
+        $kind = isset($f['supplier_id']) ? 'supplier' : (isset($f['customer_tenant_id']) ? 'customer' : 'other');
+        $name = $rows ? (string)$rows[0]['party'] : '';
+        if ($name === '' && $kind === 'supplier') {
+            $st = $conn->prepare("SELECT COALESCE(NULLIF(trading_name, ''), legal_name) FROM suppliers WHERE id = ?");
+            $st->execute([(int)$f['supplier_id']]);
+            $name = (string)$st->fetchColumn();
+        }
+        if ($name === '' && $kind === 'other') $name = trim((string)$f['party_name']);
+        // A link to the organisation's own page in People - only for someone who can open People.
+        $link = null;
+        if ($kind !== 'other' && analystCanAccessModule($conn, $ctx->actorId, 'people')) {
+            $link = $kind === 'supplier' ? entityLink('supplier', (int)$f['supplier_id']) : entityLink('company', (int)$f['customer_tenant_id']);
+        }
+
+        $thisYear = (int)gmdate('Y');
+        $months = [];
+        // TRAP: plain month arithmetic - strtotime("-2 months") is local time and gmdate() UTC, so across the clock change
+        // "1 October, midnight" is 30 September in UTC: one month came out twice and October vanished (caught by the test).
+        [$cy, $cm] = [(int)gmdate('Y'), (int)gmdate('n')];
+        for ($i = 11; $i >= 0; $i--) { $k = $cy * 12 + ($cm - 1) - $i; $months[] = sprintf('%04d-%02d', intdiv($k, 12), $k % 12 + 1); }
+        $money = []; $statuses = []; $open = 0; $waiting = 0;
+        foreach ($rows as $r) {
+            if (!in_array($r['stage'], ['rejected', 'archived', 'delivered'], true)) $open++;
+            if (in_array($r['stage'], self::WAITING_STAGES, true)) $waiting++;
+            $sk = (string)($r['status'] ?? '');
+            if (!isset($statuses[$sk])) $statuses[$sk] = ['status' => $sk, 'stage' => $r['stage'], 'colour' => $r['status_colour'], 'count' => 0];
+            $statuses[$sk]['count']++;
+            if ($r['stage'] === 'rejected' || $r['total'] === null) continue;   // never value (spend()'s rule)
+            $cur = (string)$r['currency'];
+            if (!isset($money[$cur])) $money[$cur] = ['currency' => $cur, 'issued' => [0.0, 0.0], 'received' => [0.0, 0.0], 'months' => array_fill_keys($months, ['issued' => 0.0, 'received' => 0.0])];
+            $day = $r['po_date'] ?: substr((string)$r['created'], 0, 10);
+            $y = (int)substr($day, 0, 4);
+            $dir = $r['direction'] === 'issued' ? 'issued' : 'received';
+            if ($y === $thisYear) $money[$cur][$dir][0] += (float)$r['total'];
+            if ($y === $thisYear - 1) $money[$cur][$dir][1] += (float)$r['total'];
+            $ym = substr($day, 0, 7);
+            if (isset($money[$cur]['months'][$ym])) $money[$cur]['months'][$ym][$dir] += (float)$r['total'];
+        }
+        // The busiest currency first; each block's figures rounded, its months as a list.
+        $money = array_values(array_map(function ($m) {
+            foreach (['issued', 'received'] as $d) $m[$d] = [round($m[$d][0], 2), round($m[$d][1], 2)];
+            $m['months'] = array_map(function ($ym, $v) { return ['month' => $ym, 'issued' => round($v['issued'], 2), 'received' => round($v['received'], 2)]; }, array_keys($m['months']), $m['months']);
+            return $m;
+        }, $money));
+        usort($money, function ($a, $b) { return ($b['issued'][0] + $b['received'][0] + $b['issued'][1] + $b['received'][1]) <=> ($a['issued'][0] + $a['received'][0] + $a['issued'][1] + $a['received'][1]); });
+        $statuses = array_values($statuses);
+        usort($statuses, function ($a, $b) { return $b['count'] <=> $a['count']; });
+        return ['name' => $name, 'kind' => $kind, 'link' => $link, 'count' => count($rows), 'open' => $open, 'waiting' => $waiting,
+                'years' => [$thisYear, $thisYear - 1], 'months' => $months, 'money' => $money, 'statuses' => $statuses];
+    }
+
     public static function spend(PDO $conn, ActorContext $ctx, string $by, array $f = []): array
     {
         $rows = self::list($conn, $ctx, $f + ['limit' => 500]);

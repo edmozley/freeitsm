@@ -79,7 +79,7 @@ $returnHost = $req ? (parse_url($req['redirect_uri'], PHP_URL_HOST) ?: $req['red
     <meta name="referrer" content="no-referrer">
     <title><?php echo $M('title'); ?></title>
     <link rel="icon" type="image/svg+xml" href="<?php echo BASE_URL; ?>favicon.svg">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=31">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=32">
     <style>
         body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--text);
                font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; font-size: var(--font-size-lg, 14px); }

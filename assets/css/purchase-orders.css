@@ -106,6 +106,37 @@
 .po-pick-list button:hover { background: var(--surface-hover); }
 .po-pick-list .po-pick-add { color: var(--accent); font-weight: 600; }
 .po-pick-list.up { top: auto; margin-top: 0; }
+
+/* 7.0.0: one organisation at a glance, above the list (purchase-orders.js partyPanel()) */
+.po-party-link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-align: left; }
+.po-party-link:hover { text-decoration: underline; }
+.po-party .po-card-head a { font-size: var(--font-size-md, 13px); color: var(--text-muted); text-decoration: underline; }   /* the module accent is too dark to read on a dark card */
+.po-party .po-card-head a:hover { color: var(--accent); }
+.po-party-body { padding: var(--space-3, 12px) var(--space-4, 16px) var(--space-4, 16px); display: grid; gap: var(--space-4, 16px); }
+.po-party-stats { display: flex; flex-wrap: wrap; gap: var(--space-3, 12px); }
+.po-party-stat { min-width: 140px; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface-2, var(--surface)); }
+.po-party-stat b { display: block; font-size: var(--font-size-xl, 16px); color: var(--text); }
+.po-party-stat span, .po-party-stat small { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted); }
+.po-party-charts { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-4, 16px); }
+@media (max-width: 900px) { .po-party-charts { grid-template-columns: minmax(0, 1fr); } }
+.po-party-charts h3 { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-md, 13px); color: var(--text-muted); font-weight: 600; }
+.po-legend { display: flex; gap: var(--space-3, 12px); font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin-bottom: var(--space-2, 8px); }
+.po-legend i { display: inline-block; width: 10px; height: 10px; border-radius: var(--radius-sm, 2px); margin-right: var(--space-1, 4px); vertical-align: -1px; }
+.po-sw-1 { background: var(--chart-series-1); }
+.po-sw-2 { background: var(--chart-series-2); }
+.po-bars { display: flex; align-items: flex-end; gap: var(--space-1, 4px); height: 140px; border-bottom: 1px solid var(--border); }
+.po-bars-m { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--space-1, 4px) / 2); cursor: default; }
+.po-bars-m i { flex: 0 1 14px; min-height: 0; border-radius: var(--radius-sm, 4px) var(--radius-sm, 4px) 0 0; }
+.po-bars-m:hover i, .po-bars-m:focus i { filter: brightness(1.15); }
+.po-bars-x { display: flex; gap: var(--space-1, 4px); margin-top: var(--space-1, 4px); }
+.po-bars-x span { flex: 1 1 0; min-width: 0; text-align: center; font-size: var(--font-size-xs, 11px); color: var(--text-muted); overflow: hidden; white-space: nowrap; }
+.po-hbars { display: grid; gap: var(--space-2, 8px); }
+.po-hbar { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr) auto; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); color: var(--text); }
+.po-hbar .po-status { font-size: var(--font-size-sm, 12px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.po-hbar-track { height: 10px; background: var(--surface-2, var(--surface-hover)); border-radius: var(--radius-sm, 4px); }
+.po-hbar-track i { display: block; height: 100%; background: var(--chart-series-1); border-radius: var(--radius-sm, 4px); }
+.po-party details summary { cursor: pointer; font-size: var(--font-size-sm, 12px); color: var(--accent); }
+.po-party details table { margin-top: var(--space-2, 8px); }
 /* The nudge under a one-off organisation's name that is already a supplier */
 .po-party-match { display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; margin-top: var(--space-1, 4px); padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-md, 6px); background: var(--info-bg); color: var(--info-text); border: 1px solid var(--info-border); font-size: var(--font-size-md, 13px); }
 .po-party-match[hidden] { display: none; }

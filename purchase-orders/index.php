@@ -29,9 +29,9 @@ $translationNamespaces = ['common', 'purchase-orders'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders')); ?></title>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=31">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=25">
+    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=27">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -58,9 +58,10 @@ $translationNamespaces = ['common', 'purchase-orders'];
             </select>
             <span class="po-showing" id="poShowing"></span>
         </div>
+        <div id="poParty"></div><?php /* 7.0.0: one organisation at a glance, when its name in From / to is clicked */ ?>
         <div class="po-card" id="poList"><div class="po-empty small">...</div></div>
     </div>
-    <script src="../assets/js/purchase-orders.js?v=29"></script>
+    <script src="../assets/js/purchase-orders.js?v=31"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
