@@ -4082,6 +4082,7 @@ return [
         'import_title'      => 'Import cost centres',
         'import_help_html'  => 'Use an Excel workbook (.xlsx) or a CSV file whose first row is headings. Only <strong>Code</strong> is required; <strong>Name</strong>, <strong>Description</strong>, <strong>Parent code</strong> and <strong>Active</strong> (Yes or No) are used when they are there, and any other columns are ignored. Codes already in the list are updated, new ones are added, and nothing is ever deleted. The easiest way to get the layout right is to export first and edit that file.',
         'import_zeros_html' => '<strong>Leading zeros:</strong> if you open a CSV in Excel and save it again, Excel turns 0010 into 10 before the file ever reaches FreeITSM. Use the Excel export (.xlsx) to edit your list - its codes are stored as text, so the zeros stay.',
+        'import_sheets_html' => '<strong>A workbook with several sheets:</strong> the import reads the tab that was showing when the file was last saved, never a hidden one, and the preview names it. Open the right tab in Excel and save before choosing the file.',
         'col_owner' => 'Owner',   // GH #160 Part B
         'field_owner' => 'Owner',   // GH #160 Part B
         'owner_none' => 'Nobody',   // GH #160 Part B
@@ -4113,6 +4114,10 @@ return [
         'import_errors'     => '{count} problems - fix them in the file and preview again. Nothing has been imported.',
         'import_errors_one' => '1 problem - fix it in the file and preview again. Nothing has been imported.',
         'import_nothing'    => 'Everything in the file already matches - there is nothing to change.',
+        // GH #557: which sheet of a workbook an import read.
+        'sheet_read_active'        => 'Read the sheet "{name}" - the one showing when the file was last saved (the workbook has {count} sheets). If that is the wrong one, open the right tab in Excel, save, and choose the file again.',
+        'sheet_read_first_visible' => 'Read the sheet "{name}" - the first visible one (the workbook has {count} sheets). If that is the wrong one, open the right tab in Excel, save, and choose the file again.',
+        'sheet_hidden'             => '{count} hidden sheet(s) were not read.',
         'import_more'       => 'And {count} more.',
         'import_done'       => 'Import finished.',
         'preview'           => 'Preview',
@@ -4196,6 +4201,7 @@ return [
         'import_title'      => 'Import accounts',
         'import_help_html'  => 'Use an Excel workbook (.xlsx) or a CSV file whose first row is headings. Only <strong>Code</strong> is required; <strong>Name</strong>, <strong>Kind</strong> (Expense, Fixed asset, Payroll or Income), <strong>Description</strong>, <strong>Parent code</strong> and <strong>Active</strong> (Yes or No) are used when they are there, and any other columns are ignored. A new account needs a name and a kind - or a parent, whose kind it then takes. Codes already in the list are updated, new ones are added, and nothing is ever deleted. The easiest way to get the layout right is to export first and edit that file.',
         'import_zeros_html' => '<strong>Leading zeros:</strong> if you open a CSV in Excel and save it again, Excel turns 0010 into 10 before the file ever reaches FreeITSM. Use the Excel export (.xlsx) to edit your list - its codes are stored as text, so the zeros stay.',
+        'import_sheets_html' => '<strong>A workbook with several sheets:</strong> the import reads the tab that was showing when the file was last saved, never a hidden one, and the preview names it. Open the right tab in Excel and save before choosing the file.',
         'import_file'       => 'File',
         'import_deactivate'      => 'Make accounts that are not in the file inactive',
         'import_deactivate_hint' => 'For a complete chart exported from your finance system. Nothing is deleted - anything left out is just made inactive.',
@@ -4205,6 +4211,10 @@ return [
         'import_errors'     => '{count} problems - fix them in the file and preview again. Nothing has been imported.',
         'import_errors_one' => '1 problem - fix it in the file and preview again. Nothing has been imported.',
         'import_nothing'    => 'Everything in the file already matches - there is nothing to change.',
+        // GH #557: which sheet of a workbook an import read.
+        'sheet_read_active'        => 'Read the sheet "{name}" - the one showing when the file was last saved (the workbook has {count} sheets). If that is the wrong one, open the right tab in Excel, save, and choose the file again.',
+        'sheet_read_first_visible' => 'Read the sheet "{name}" - the first visible one (the workbook has {count} sheets). If that is the wrong one, open the right tab in Excel, save, and choose the file again.',
+        'sheet_hidden'             => '{count} hidden sheet(s) were not read.',
         'import_more'       => 'And {count} more.',
         'import_done'       => 'Import finished.',
         'preview'           => 'Preview',

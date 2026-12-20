@@ -294,6 +294,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
                 <div id="ccImportStep1">
                     <div class="cc-note"><?php echo $ccT('import_help_html'); ?></div>
                     <div class="cc-note"><?php echo $ccT('import_zeros_html'); ?></div>
+                    <div class="cc-note"><?php echo $ccT('import_sheets_html'); /* GH #557 */ ?></div>
                     <div class="cc-note"><?php echo $ccT('import_owner_html'); ?></div>
                     <div class="cc-field" id="ccImportCompanyField" hidden>
                         <label for="ccImportCompany"><?php echo htmlspecialchars($ccT('company')); ?></label>
@@ -725,6 +726,8 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
             fd.append('file_modified', String(f.lastModified || ''));   // GH #557: when it was last saved, for the import log
             const d = await (await fetch(API, { method: 'POST', credentials: 'same-origin', body: fd })).json();
             if (!d.success) { toast(d.error || T('import_failed'), 'error'); return null; }
+            // GH #557: which sheet of a workbook was read, shown on the preview.
+            d.report.sheet = d.sheet || null;
             return d.report;
         }
 
@@ -732,6 +735,12 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
             const c = r.counts;
             const chip = (n, k) => '<span class="cc-count"><strong>' + n + '</strong>' + esc(T('count_' + k)) + '</span>';
             let html = '';
+            // GH #557: a workbook with several sheets says which one was read - the tab showing
+            // when it was last saved, or the first visible one - so a wrong tab is seen at once.
+            if (r.sheet && r.sheet.sheets > 1) {
+                html += '<p class="cc-summary">' + esc(T(r.sheet.why === 'active' ? 'sheet_read_active' : 'sheet_read_first_visible', { name: r.sheet.name, count: r.sheet.sheets }))
+                     + (r.sheet.hidden ? ' ' + esc(T('sheet_hidden', { count: r.sheet.hidden })) : '') + '</p>';
+            }
             if (r.applied) html += '<div class="cc-done">' + esc(T('import_done')) + '</div>';
             html += '<div class="cc-counts">' + chip(c.create, 'create') + chip(c.update, 'update') + chip(c.unchanged, 'unchanged')
                  + (c.deactivate ? chip(c.deactivate, 'deactivate') : '') + '</div>';

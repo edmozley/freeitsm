@@ -173,10 +173,11 @@ class ImportLog
             try {
                 $zip = spreadsheetZipOpen($path);
                 $wb = spreadsheetXml(spreadsheetZipGet($zip, 'xl/workbook.xml'));
-                $sheets = [];
-                if ($wb && isset($wb->sheets->sheet)) foreach ($wb->sheets->sheet as $s) $sheets[] = (string)$s['name'];
-                $detail['sheets'] = $sheets;
-                $detail['sheet_read'] = $sheets[0] ?? 'sheet1';
+                // GH #557: the same choice the import made - spreadsheetChooseSheet().
+                $pick = spreadsheetChooseSheet($wb);
+                $detail['sheets'] = array_map(fn($x) => $x['name'] . ($x['hidden'] ? ' (hidden)' : ''), $pick['sheets']);
+                $detail['sheet_read'] = $pick['name'] !== '' ? $pick['name'] : 'sheet1';
+                $detail['sheet_chosen_because'] = $pick['why'];
                 $core = spreadsheetZipGet($zip, 'docProps/core.xml');
                 if ($core && preg_match('#<dcterms:modified[^>]*>([^<]+)<#', $core, $m)) $detail['saved_by_excel_at'] = $m[1];
                 if ($core && preg_match('#<cp:lastModifiedBy>([^<]*)<#', $core, $m)) $detail['last_saved_by'] = $m[1];

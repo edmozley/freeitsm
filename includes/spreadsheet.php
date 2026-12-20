@@ -28,8 +28,8 @@ const SPREADSHEET_MAX_UNZIPPED  = 60 * 1024 * 1024;   // all the XML we will inf
 const SPREADSHEET_MAX_ROWS      = 50000;
 
 /**
- * Read an uploaded CSV or .xlsx into rows of strings (the first sheet of a
- * workbook). Every value is a string exactly as the person sees it, trimmed.
+ * Read an uploaded CSV or .xlsx into rows of strings (for a workbook, the sheet
+ * spreadsheetChooseSheet() picks - GH #557; $sheetInfo says which). Every value is a string exactly as the person sees it, trimmed.
  * Blank rows are dropped.
  *
  * @param string $path  the uploaded file on disk (the upload's tmp_name) - untrusted content
@@ -37,7 +37,7 @@ const SPREADSHEET_MAX_ROWS      = 50000;
  * @throws RuntimeException with a message fit to show a person
  * @return array<int, array<int, string>>
  */
-function spreadsheetRead(string $path, string $originalName): array
+function spreadsheetRead(string $path, string $originalName, ?array &$sheetInfo = null): array
 {
     $size = @filesize($path);
     if ($size === false) throw new RuntimeException('The file could not be read.');
@@ -46,10 +46,11 @@ function spreadsheetRead(string $path, string $originalName): array
     $head = (string)@file_get_contents($path, false, null, 0, 4);
     $ext  = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
     if (strncmp($head, "PK\x03\x04", 4) === 0) {
-        $rows = spreadsheetReadXlsx($path);
+        $rows = spreadsheetReadXlsx($path, $sheetInfo);   // GH #557: which sheet, and why
     } elseif ($ext === 'xls') {
         throw new RuntimeException('Old .xls workbooks cannot be read. In Excel use File > Save As and choose "Excel Workbook (.xlsx)" or CSV.');
     } else {
+        $sheetInfo = null;   // a CSV has no sheets
         $rows = spreadsheetReadCsv($path);
     }
 
@@ -256,17 +257,19 @@ function spreadsheetZipStore(array $files): string
  *
  * @param string $path  the .xlsx file on disk - untrusted content
  */
-function spreadsheetReadXlsx(string $path): array
+function spreadsheetReadXlsx(string $path, ?array &$info = null): array
 {
     $zip = spreadsheetZipOpen($path);
 
-    // Which part is the first sheet: workbook.xml names it, its rels file maps
-    // the id to a path. Fall back to sheet1.xml, which is right nearly always.
+    // Which sheet: the one spreadsheetChooseSheet() picks (GH #557 - the tab showing
+    // when the file was saved, never a hidden one). workbook.xml names it, its rels
+    // file maps the id to a path. Fall back to sheet1.xml when the workbook is odd.
     $sheetPath = 'xl/worksheets/sheet1.xml';
     $wb = spreadsheetXml(spreadsheetZipGet($zip, 'xl/workbook.xml'));
     $rels = spreadsheetXml(spreadsheetZipGet($zip, 'xl/_rels/workbook.xml.rels'));
-    if ($wb && $rels && isset($wb->sheets->sheet[0])) {
-        $rid = (string)$wb->sheets->sheet[0]->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships')['id'];
+    $info = spreadsheetChooseSheet($wb);
+    if ($wb && $rels && isset($wb->sheets->sheet[$info['index']])) {
+        $rid = (string)$wb->sheets->sheet[$info['index']]->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships')['id'];
         foreach ($rels->Relationship as $rel) {
             if ((string)$rel['Id'] === $rid) {
                 $t = ltrim((string)$rel['Target'], '/');
@@ -299,7 +302,7 @@ function spreadsheetReadXlsx(string $path): array
     }
 
     $sheet = spreadsheetXml(spreadsheetZipGet($zip, $sheetPath));
-    if (!$sheet) throw new RuntimeException('The workbook has no readable first sheet.');
+    if (!$sheet) throw new RuntimeException('The workbook has no readable sheet.');
 
     $rows = [];
     foreach ($sheet->sheetData->row as $row) {
@@ -335,6 +338,59 @@ function spreadsheetReadXlsx(string $path): array
         if (count($rows) > SPREADSHEET_MAX_ROWS + 1) break;
     }
     return $rows;
+}
+
+/**
+ * Which worksheet of a workbook an import reads (GH #557).
+ *
+ * The tab that was showing when the file was last saved (workbook.xml
+ * bookViews/workbookView@activeTab) - what the person was looking at - unless that tab
+ * is hidden; then the first visible sheet; only when every sheet is hidden, the first.
+ * It used to be simply the first sheet, so a workbook whose first tab was an old copy
+ * (or a hidden sheet) imported data the person had never seen. The import log uses the
+ * same function, so the two can never disagree about which sheet was read.
+ *
+ * @param SimpleXMLElement|false|null $wb  the parsed xl/workbook.xml
+ * @return array{index:int, name:string, sheets:array<int,array{name:string,hidden:bool}>, why:string}
+ *         why: only | active | first_visible | first
+ */
+function spreadsheetChooseSheet($wb): array
+{
+    $sheets = [];
+    if ($wb && isset($wb->sheets->sheet)) {
+        foreach ($wb->sheets->sheet as $s) {
+            $state = (string)$s['state'];
+            $sheets[] = ['name' => (string)$s['name'], 'hidden' => $state === 'hidden' || $state === 'veryHidden'];
+        }
+    }
+    $pick = function (int $i, string $why) use ($sheets) {
+        return ['index' => $i, 'name' => $sheets[$i]['name'] ?? '', 'sheets' => $sheets, 'why' => $why];
+    };
+    if (!$sheets) return $pick(0, 'first');
+    if (count($sheets) === 1) return $pick(0, 'only');
+    $active = ($wb && isset($wb->bookViews->workbookView[0])) ? (int)$wb->bookViews->workbookView[0]['activeTab'] : 0;
+    if (isset($sheets[$active]) && !$sheets[$active]['hidden']) return $pick($active, 'active');
+    foreach ($sheets as $i => $s) if (!$s['hidden']) return $pick($i, 'first_visible');
+    return $pick(0, 'first');
+}
+
+/**
+ * What an import screen says about the sheet it read (GH #557): null for a CSV,
+ * otherwise its name, why it was chosen, and how many sheets (and hidden ones) the
+ * workbook has - so "read the sheet 'Export' (1 of 3)" can be shown on the preview.
+ *
+ * @param array|null $info  from spreadsheetRead()'s $sheetInfo
+ * @return array{name:string, why:string, sheets:int, hidden:int}|null
+ */
+function spreadsheetSheetSummary(?array $info): ?array
+{
+    if (!$info) return null;
+    return [
+        'name'   => (string)$info['name'],
+        'why'    => (string)$info['why'],
+        'sheets' => count($info['sheets']),
+        'hidden' => count(array_filter($info['sheets'], fn($s) => $s['hidden'])),
+    ];
 }
 
 /**

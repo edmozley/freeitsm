@@ -208,7 +208,8 @@ try {
             if (!in_array($ext, ['csv', 'txt', 'xlsx', 'xls'], true)) $fail('Use an Excel workbook (.xlsx) or a CSV file.');
 
             try {
-                $sheet = spreadsheetRead($f['tmp_name'], (string)$f['name']);
+                $sheetInfo = null;
+                $sheet = spreadsheetRead($f['tmp_name'], (string)$f['name'], $sheetInfo);   // GH #557: which sheet was read
             } catch (RuntimeException $e) {
                 $fail($e->getMessage());
             }
@@ -246,7 +247,7 @@ try {
             importLogDone($log, $tmp, 'failed', $e->getMessage());
             throw $e;
         }
-        echo json_encode(['success' => true, 'columns' => array_keys($map), 'report' => $report]);
+        echo json_encode(['success' => true, 'columns' => array_keys($map), 'report' => $report, 'sheet' => spreadsheetSheetSummary($sheetInfo)]);   // GH #557
         exit;
     }
 
