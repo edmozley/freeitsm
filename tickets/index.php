@@ -65,6 +65,7 @@ $translationNamespaces = ['common', 'tickets'];
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=112">
+    <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
     <link rel="stylesheet" href="../assets/css/files-picker.css?v=1">
@@ -1339,7 +1340,8 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script>window.TICKET_LINK_STATUS = <?php echo json_encode($__linkStatus, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=244"></script>
+    <script src="../assets/js/task-side-panel.js?v=1"></script>
+    <script src="../assets/js/inbox.js?v=245"></script>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>

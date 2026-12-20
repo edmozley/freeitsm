@@ -70,6 +70,8 @@ return [
         'failed'           => 'The configuration item could not be linked.',
     ],
     'detail' => [
+        'tasks_heading'  => 'Tasks ({count})',   // GH #556
+        'task_progress'  => '{done} of {total} subtasks done',
         'back'      => 'Back',
         'share'     => 'Share',
         'copy_link' => 'Copy Link',

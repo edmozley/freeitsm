@@ -4465,6 +4465,31 @@ function taskPillHosts() {
 /**
  * Draws tasksForTicket as task pills (done box, subtask progress, unlink cross) and hides the strip's empty note when there are any.
  */
+/**
+ * GH #556: a task pill opens the task without leaving the ticket - in the workspace's
+ * Work tab when the workspace is on (as before), otherwise in the shared task panel
+ * (assets/js/task-side-panel.js), whose saves redraw the pills (status, 3/7).
+ * A modified click still opens a new tab (the pill's href).
+ */
+function openTicketTaskInPlace(ticketId, taskId) {
+    if (window.TicketWorkspace?.isActive()) { TicketWorkspace.openTask(ticketId, taskId); return; }
+    if (window.TaskSidePanel) {
+        const reload = () => { if (currentTicketIdForTasks() === ticketId) loadTicketTasks(ticketId); };
+        TaskSidePanel.open(taskId, { onChanged: reload, onClosed: (id, changed) => { if (changed) reload(); } });
+        return;
+    }
+    window.open('../tasks/index.php?task=' + taskId, '_blank');
+}
+
+/**
+ * The ticket on screen, if any. TRAP: loadTicketTasks() empties the pills before it
+ * fetches, so it must only run for the ticket still open - a panel saved after the
+ * analyst moved to another ticket would otherwise blank that ticket's pills.
+ */
+function currentTicketIdForTasks() {
+    return currentEmail && currentEmail.ticket_id ? Number(currentEmail.ticket_id) : null;
+}
+
 function renderTicketTasks(ticketId) {
     const hosts = taskPillHosts();
     if (!hosts.length) return;
@@ -4485,7 +4510,7 @@ function renderTicketTasks(ticketId) {
         // deep-links document for `?ticket_id=`.
         return `<a class="${cls}" href="../tasks/index.php?task=${tk.id}" target="_blank"
                    title="${escapeHtml(bits.join(' · '))}"
-                   ${window.TicketWorkspace?.isActive() ? `onclick="if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); TicketWorkspace.openTask(${ticketId}, ${tk.id}); }"` : ''}>
+                   ${window.TicketWorkspace?.isActive() || window.TaskSidePanel ? `onclick="if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); openTicketTaskInPlace(${ticketId}, ${tk.id}); }"` : ''}>
             ${box} <span class="pill-text">${escapeHtml(tk.title)}${prog}</span>
             ${rpBadge('task', tk.id)}
             <span class="pm-ticket-unlink" title="${escapeHtml(t('tickets.tasks.unlink_title'))}"

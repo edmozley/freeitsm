@@ -823,6 +823,8 @@ function renderChangeDetail() {
     html += renderLinkedIncidents(c);
     // GH #509: the CIs it touches - filled in by loadChangeCis() once the view is drawn.
     if (window.CHG_SHOW_CMDB) html += '<div class="linked-incidents-section" id="cmCisSection"></div>';
+    // GH #556: the tasks linked to the change - drawn by loadChangeTasks(), hidden when there are none.
+    if (window.CHG_SHOW_TASKS) html += '<div class="linked-incidents-section" id="chgTasks" hidden></div>';
     html += renderChangeAnnouncements(c);
 
     // Activity section (comments + audit trail)
@@ -845,6 +847,7 @@ function renderChangeDetail() {
     if (window.CHG_SHOW_PROJECTS && window.ProjectLinks) ProjectLinks.mount(document.getElementById('changeProjects'), { kind: 'change', id: c.id, base: window.CHG_BASE });
     if (window.CHG_SHOW_POS && window.PoLinks) PoLinks.mount(document.getElementById('changePurchaseOrders'), { kind: 'change', id: c.id, base: window.CHG_BASE, hideEmpty: true });
     if (window.CHG_SHOW_CMDB) loadChangeCis();   // GH #509
+    if (window.CHG_SHOW_TASKS) loadChangeTasks(c.id);   // GH #556
     if (window.ChangeChecklists) ChangeChecklists.mount(document.getElementById('chgChecklists'), { changeId: c.id });   // GH #558
 
     // Attached documents (discussion #76). Mounted, not re-pointed: this content
@@ -905,6 +908,42 @@ function renderLinkedIncidents(c) {
             </table>
         </div>
     `;
+}
+
+/* ---------- Tasks linked to the change (GH #556) ---------- */
+
+/**
+ * The tasks linked to the change (tasks.change_id) - each opens in the shared task
+ * panel (assets/js/task-side-panel.js), on this page; a save there redraws this list,
+ * so a task's status and its subtask progress move without a reload. Hidden when the
+ * change has no tasks; only for analysts with Tasks (CHG_SHOW_TASKS).
+ */
+async function loadChangeTasks(changeId) {
+    const box = document.getElementById('chgTasks');
+    if (!box) return;
+    let tasks = [];
+    try {
+        const d = await fetch(window.CHG_BASE + 'api/tasks/list.php?filter=change&change_id=' + encodeURIComponent(changeId) + '&archived=include').then(r => r.json());
+        tasks = d.success ? (d.tasks || []) : [];
+    } catch (e) { tasks = []; }
+    if (!currentChange || currentChange.id !== changeId || !document.getElementById('chgTasks')) return;   // moved on meanwhile
+    box.hidden = !tasks.length;
+    if (!tasks.length) { box.innerHTML = ''; return; }
+    const rows = tasks.map(t => {
+        const sub = t.subtasks && t.subtasks.total ? window.t('change-management.detail.task_progress', { done: t.subtasks.done, total: t.subtasks.total }) : '';
+        return `<tr class="${Number(t.status_is_closed) ? 'chg-task-done' : ''}">
+            <td><a href="${escapeHtml(window.CHG_BASE + 'tasks/?task=' + t.id)}">${escapeHtml(t.title)}</a></td>
+            <td>${t.status ? `<span class="chg-task-status"${t.status_colour ? ` style="border-color:${escapeHtml(t.status_colour)}"` : ''}>${escapeHtml(t.status)}</span>` : ''}</td>
+            <td>${escapeHtml(sub)}</td>
+            <td>${escapeHtml(t.analyst_name || t.team_name || '')}</td>
+        </tr>`;
+    }).join('');
+    box.innerHTML = `<div class="linked-incidents-head"><h3>${escapeHtml(window.t('change-management.detail.tasks_heading', { count: tasks.length }))}</h3></div>
+        <table class="linked-incidents-table"><tbody>${rows}</tbody></table>`;
+    if (window.TaskSidePanel) {
+        const reload = () => loadChangeTasks(changeId);
+        TaskSidePanel.attach(box, { onChanged: reload, onClosed: (id, changed) => { if (changed) reload(); } });
+    }
 }
 
 /* ---------- Configuration items (GH #509) ---------- */

@@ -95,6 +95,11 @@ try {
     } elseif ($filter === 'contract' && isset($_GET['contract_id'])) {
         $where[] = 't.contract_id = ?';
         $params[] = (int)$_GET['contract_id'];
+    } elseif ($filter === 'change' && isset($_GET['change_id'])) {
+        // GH #556: the tasks linked to a change, for its Tasks section. Still only the
+        // ones this analyst may see - the company and visibility rules below apply.
+        $where[] = 't.change_id = ?';
+        $params[] = (int)$_GET['change_id'];
     }
     // filter === 'all' has no extra conditions
 

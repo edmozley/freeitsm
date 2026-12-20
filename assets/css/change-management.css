@@ -2125,6 +2125,10 @@ body.chg-plain-labels #changeList .change-card-badges :is(.risk-badge, .priority
 /* The details grid, now below the sticky header so it scrolls away (Ed, 2026-11-20). */
 .detail-meta-grid.chg-meta-below { margin-top: 0; }
 
+/* ============ Tasks linked to a change (GH #556) ============ */
+.chg-task-status { display: inline-block; padding: 0 var(--space-2, 8px); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-pill, 999px); font-size: var(--font-size-sm, 12px); }
+.chg-task-done a { text-decoration: line-through; color: var(--text-muted, #666); }
+
 /* ============ Checklists on a change (GH #558) ============
    Drawn by assets/js/change-checklists.js. A failed step is shown loudly (the
    requester's wish): a red edge and badge, with the comment beside it. */
