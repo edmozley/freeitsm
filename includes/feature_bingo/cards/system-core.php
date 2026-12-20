@@ -924,6 +924,19 @@ return [
         'link'     => 'system/help/cost-centres.php#owner',
         'check'    => ['rows', 'cost_centres', 'owner_user_id IS NOT NULL OR owner_group_id IS NOT NULL'],
     ],
+    [
+        // Observers on a cost centre (requested by a client, 20 Dec 2026)
+        'id'       => 'system.cost_centre_observers',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Teams that follow a budget',
+        'what'     => 'People groups who may see what is charged to a cost centre without owning it - a research office, a funding team - and the groups who see every cost centre, such as Controlling.',
+        'why'      => 'The teams who follow the money know whose orders are whose, and every order with no cost centre has someone to notice it.',
+        'done'     => 'At least one cost centre has an observer group.',
+        'link'     => 'system/help/cost-centres.php#observers',
+        'check'    => ['rows', 'cost_centre_observers'],
+    ],
 
     // ───────────────────────── Preference templates (discussion #124) ─────────────────────────
     [
