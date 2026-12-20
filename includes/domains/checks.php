@@ -270,11 +270,24 @@ function domainRunChecks(array $d, array $settings): array
         $configured = array_values(array_filter(array_map('trim', preg_split('/[\s,;]+/', (string)($d['dkim_selectors'] ?? '')))));
         if ($configured) {
             foreach ($configured as $sel) {
-                $key = $txt(strtolower($sel) . '._domainkey.' . $name, '');
+                // GH #551: "selector@subdomain" checks a sending subdomain's key -
+                // s1@mail is s1._domainkey.mail.<domain>.
+                $host = domainDkimHost($sel, $name);
+                if ($host === null) continue;   // not a selector at all - nothing to ask
+                $key = $txt($host, '');
                 if ($key === null) continue;   // could not look it up - said once, below
                 $key = array_filter($key, fn($t) => preg_match('/^\s*(v=DKIM1|k=|p=)/i', $t));
-                if ($key) $add('dkim_found', 'email', 'pass', 0, ['selector' => $sel]);
-                else      $add('dkim_selector_missing', 'email', 'warn', 5, ['selector' => $sel]);
+                if ($key) { $add('dkim_found', 'email', 'pass', 0, ['selector' => $sel]); continue; }
+                // GH #551: no key - but is the selector published? A CNAME whose target has
+                // no key yet is the provider's key lifecycle (Microsoft 365 publishes it only
+                // once DKIM is on, or after a rotation), not a configuration mistake: told,
+                // with what to do, and no deduction. No CNAME either: the old warning.
+                $cname = $ask($host, 'CNAME');
+                if ($cname['ok'] && $cname['records']) {
+                    $add('dkim_key_pending', 'email', 'info', 0, ['selector' => $sel, 'target' => (string)$cname['records'][0]]);
+                } else {
+                    $add('dkim_selector_missing', 'email', 'warn', 5, ['selector' => $sel]);
+                }
             }
         } elseif ($mxHosts || $spfs) {
             $found = null;
@@ -454,4 +467,20 @@ function domainSpfLookupCount(string $spf, string $resolver, int $depth, array &
         }
     }
     return $count;
+}
+
+/**
+ * The DNS name a DKIM selector on a domain is published at (GH #551). "s1" is
+ * s1._domainkey.<domain>; "s1@mail" - a selector on a sending subdomain - is
+ * s1._domainkey.mail.<domain>. Null for anything that is not a selector, so a
+ * stray word in the field never turns into a DNS question.
+ */
+function domainDkimHost(string $selector, string $domain): ?string
+{
+    $label = '[a-z0-9_]([a-z0-9_-]*[a-z0-9_])?';
+    $parts = explode('@', strtolower(trim($selector)), 2);
+    if (!preg_match('/^' . $label . '$/', $parts[0])) return null;
+    $sub = $parts[1] ?? '';
+    if ($sub !== '' && !preg_match('/^' . $label . '(\.' . $label . ')*$/', $sub)) return null;
+    return $parts[0] . '._domainkey.' . ($sub !== '' ? $sub . '.' : '') . strtolower($domain);
 }

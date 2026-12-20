@@ -249,7 +249,7 @@ return [
         'parent_none'        => 'Not a subdomain',
         'parent_hint'        => 'Its registration, expiry and renewal are the parent\'s, and are not looked up or reminded here. Found for you when the parent is in the register.',
         'dkim_selectors'     => 'DKIM selectors',
-        'dkim_selectors_hint'=> 'Ask your email provider, e.g. selector1, selector2 for Microsoft 365, google for Google Workspace.',
+        'dkim_selectors_hint'=> 'Ask your email provider, e.g. selector1, selector2 for Microsoft 365, google for Google Workspace. A selector on a sending subdomain is written selector@subdomain - s1@mail is checked at s1._domainkey.mail.<this domain>.',
         'cost'               => 'Renewal cost',
         'currency'           => 'Currency',
         'billing_years'      => 'Renewal period (years)',
@@ -536,7 +536,8 @@ return [
         'dmarc_no_reports' => ['title' => 'DMARC collects no reports', 'advice' => 'Add rua=mailto:… so you can see who is sending as your domain.'],
 
         'dkim_found'            => ['title' => 'DKIM key found ({selector})', 'advice' => ''],
-        'dkim_selector_missing' => ['title' => 'No DKIM key for selector "{selector}"', 'advice' => 'Check the selector with your email provider, or remove it from the domain\'s DKIM selectors.'],
+        'dkim_selector_missing' => ['title' => 'DKIM selector "{selector}" is not published', 'advice' => 'There is no record at this selector at all. Check the selector with your email provider and add the record they give you, or remove it from the domain\'s DKIM selectors.'],
+        'dkim_key_pending'      => ['title' => 'DKIM selector "{selector}" is waiting for its key', 'advice' => 'The selector is published (it points to {target}), but that name does not publish a key yet - usually the provider\'s key lifecycle, not a mistake here. Microsoft 365 publishes the key only once DKIM signing is switched on for the domain, or after a key rotation: check Microsoft Defender -> Email authentication settings -> DKIM. Not counted against the grade.'],
         'dkim_unknown'          => ['title' => 'DKIM could not be checked', 'advice' => 'DKIM keys cannot be listed, only asked for by name. Add the selectors your email provider uses to this domain and the check will confirm them.'],
         'mta_sts_on'  => ['title' => 'MTA-STS forces encrypted mail delivery', 'advice' => ''],
         'mta_sts_off' => ['title' => 'No MTA-STS', 'advice' => 'MTA-STS stops mail to you being downgraded to unencrypted delivery. Worth adding once SPF, DKIM and DMARC are in place.'],
