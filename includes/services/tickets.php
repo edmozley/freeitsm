@@ -51,6 +51,13 @@ require_once __DIR__ . '/../ticket_workspace.php';
 class TicketsService
 {
     /**
+     * GH #595: the pasted pictures of the last createTicket() - stored, and skipped
+     * (too large, too many, or refused by the attachment rules) - so the New ticket
+     * view can say when one was left out instead of losing it silently.
+     */
+    public static array $lastInlineImages = ['stored' => 0, 'skipped' => 0];
+
+    /**
      * How long a scheduled ticket lasts when nobody said.
      *
      * Applies to rows written before work_end_datetime existed, which are NOT
@@ -304,8 +311,23 @@ class TicketsService
                 ticketApplyRequesterLocation($conn, (int)$ticketId);
             }
 
-            $bodyHtml    = nl2br(htmlspecialchars($description));
-            $bodyPreview = mb_substr(html_entity_decode(strip_tags($description), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 0, 200);
+            // GH #595: the New ticket view sends its editor's HTML as description_html.
+            // Cleaned through the same allow-list as the portal's editor; its pasted
+            // pictures are taken out first and stored once the email row exists
+            // (includes/ticket_inline_images.php). Every other caller sends plain text.
+            $richHtml = trim((string)($in['description_html'] ?? ''));
+            $richImages = []; $richNonce = ''; $richDropped = 0;
+            if ($richHtml !== '') {
+                require_once dirname(__DIR__) . '/html_sanitise.php';
+                require_once dirname(__DIR__) . '/ticket_inline_images.php';
+                [$richHtml, $richImages, $richNonce, $richDropped] = ticketHtmlTakeImages($richHtml);
+                $bodyHtml = sanitiseUserHtml($richHtml);
+                $plain = trim(html_entity_decode(strip_tags(preg_replace('~\[\[fitsm-img-[0-9a-f]+:\d+\]\]~', ' ', str_replace(['</p>', '<br>', '<br/>', '<br />', '</li>', '</div>'], ["\n", "\n", "\n", "\n", "\n", "\n"], $bodyHtml))), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                $bodyPreview = mb_substr(preg_replace('/\s+/', ' ', $plain), 0, 200);
+            } else {
+                $bodyHtml    = nl2br(htmlspecialchars($description));
+                $bodyPreview = mb_substr(html_entity_decode(strip_tags($description), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 0, 200);
+            }
             $conn->prepare(
                 "INSERT INTO emails (
                     mailbox_id, subject, from_address, from_name, to_recipients, received_datetime,
@@ -313,6 +335,7 @@ class TicketsService
                     is_read, ticket_id, is_initial, direction
                 ) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(), ?, ?, 'html', 0, 'normal', 1, ?, 1, 'Manual')"
             )->execute([$mailboxId, $subject, $requesterEmail, $requesterName, $requesterEmail, $bodyPreview, $bodyHtml, $ticketId]);
+            $initialEmailId = (int)$conn->lastInsertId();
 
             self::auditWrite($conn, $ticketId, $ctx->actorId, 'Ticket Created', null, $creationNote);
             ticketDepartmentNote($conn, $ticketId, $departmentNote);
@@ -326,6 +349,19 @@ class TicketsService
         } catch (Exception $e) {
             if ($conn->inTransaction()) $conn->rollBack();
             throw $e;
+        }
+
+        // GH #595: the pasted pictures, now that the email row has its id. After the
+        // commit so a file is never written for a ticket that was rolled back; before
+        // the announcement so a notification reads the finished body. A picture that
+        // cannot be stored is left out and counted - the ticket itself stands.
+        self::$lastInlineImages = ['stored' => 0, 'skipped' => $richDropped];
+        if ($richHtml !== '') {
+            $done = ticketStoreInlineImages($conn, $initialEmailId, $bodyHtml, $richImages, $richNonce);
+            if ($done['html'] !== $bodyHtml) {
+                $conn->prepare('UPDATE emails SET body_content = ? WHERE id = ?')->execute([$done['html'], $initialEmailId]);
+            }
+            self::$lastInlineImages = ['stored' => $done['stored'], 'skipped' => $done['skipped'] + $richDropped];
         }
 
         // Announced through the shared helper, which is also what the portal and

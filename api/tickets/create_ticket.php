@@ -110,6 +110,9 @@ try {
     $in = [
         'subject'             => $subject,
         'description'         => $input['body'] ?? '',
+        // GH #595: the New ticket view's editor HTML (pasted pictures included);
+        // cleaned and stored by the service. Absent = the plain body above.
+        'description_html'    => is_string($input['body_html'] ?? null) ? $input['body_html'] : '',
         'user_id'             => $userId,
         'requester_email'     => $fromEmail,
         'requester_name'      => $fromName,
@@ -140,7 +143,8 @@ try {
     $ticketId = TicketsService::createTicket($conn, $ctx, $tenantId, $in, $analystId, 'Manual ticket created by ' . $analystName);
     $ticketNumber = $conn->query("SELECT ticket_number FROM tickets WHERE id = " . (int)$ticketId)->fetchColumn();
 
-    echo json_encode(['success' => true, 'message' => 'Ticket created successfully', 'ticket_id' => $ticketId, 'ticket_number' => $ticketNumber]);
+    echo json_encode(['success' => true, 'message' => 'Ticket created successfully', 'ticket_id' => $ticketId, 'ticket_number' => $ticketNumber,
+                      'pictures' => TicketsService::$lastInlineImages]);
 } catch (ServiceError $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);
 } catch (Exception $e) {

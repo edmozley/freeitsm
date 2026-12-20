@@ -5346,3 +5346,73 @@ body .tox-tinymce-aux {
 /* GH #562: the extra rows under "Snooze tickets in this status" (Tickets -> Settings -> Statuses). */
 .status-snooze-row { display: flex; align-items: center; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); }
 .status-snooze-row label { margin: 0; font-weight: 400; }
+
+/* ---- New ticket, full screen (GH #595) ----------------------------------
+ * The New ticket form fills the window like the full-screen ticket view: the
+ * writing on the left (requester, subject, a rich editor that takes pasted
+ * pictures), the ticket's details in a 340px panel down the right - the same
+ * width as body.ticket-popout's properties panel. The element is still a
+ * .modal-content, so it keeps the open animation and mobile.css's phone sheet;
+ * below 900px the details panel drops under the writing. */
+.modal.nt-full .modal-content.nt-shell {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    overflow: hidden;
+}
+.nt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3, 12px);
+    padding: var(--space-3, 12px) var(--space-5, 20px);
+    border-bottom: 1px solid var(--border, #e0e0e0);
+    background: var(--surface-2, #f8f8f8);
+}
+.nt-title { font-size: var(--font-size-3xl, 20px); font-weight: 600; color: var(--text, #333); }
+.nt-head-actions { display: flex; gap: var(--space-2, 8px); }
+.nt-body { flex: 1; min-height: 0; display: flex; }
+.nt-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5, 20px) var(--space-6, 24px);
+    overflow-y: auto;
+}
+/* The description takes the height that is left, so the editor is a page, not a box. */
+.nt-main .nt-description { flex: 1; display: flex; flex-direction: column; min-height: 320px; margin-bottom: 0; }
+.nt-main .nt-description .tox-tinymce,
+.nt-main .nt-description textarea { flex: 1; min-height: 280px; }
+.nt-hint { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: var(--space-1, 4px); }
+.nt-label-note { color: var(--text-muted, #666); font-weight: normal; }
+.nt-side {
+    width: 340px;
+    flex: 0 0 340px;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border, #e0e0e0);
+    background: var(--surface, #fff);
+    min-height: 0;
+}
+.nt-side-head {
+    padding: var(--space-3, 12px) var(--space-5, 20px);
+    font-weight: 600;
+    font-size: var(--font-size-lg, 14px);
+    border-bottom: 1px solid var(--border, #e0e0e0);
+    background: linear-gradient(to bottom, var(--surface-2, #f8f8f8), var(--surface-hover, #f0f0f0));
+}
+.nt-side-body { flex: 1; overflow-y: auto; padding: var(--space-4, 16px) var(--space-5, 20px); }
+.nt-side-body .form-row { margin-bottom: 0; }
+/* One column of fields, like the full-screen ticket's properties. A flex column on
+ * purpose: syncNewTicketDepartment() writes grid-template-columns here, ignored by flex. */
+.nt-side-body .nt-props { display: flex; flex-direction: column; gap: 0; }
+.nt-side-body .tf-form-grid { grid-template-columns: 1fr; }
+@media (max-width: 900px) {
+    .nt-body { flex-direction: column; overflow-y: auto; }
+    .nt-main { overflow: visible; flex: none; }
+    .nt-side { width: auto; flex: none; border-left: 0; border-top: 1px solid var(--border, #e0e0e0); }
+    .nt-side-body { overflow: visible; }
+}

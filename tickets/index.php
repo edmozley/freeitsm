@@ -64,7 +64,7 @@ $translationNamespaces = ['common', 'tickets'];
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.inbox'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=110">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=111">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
     <link rel="stylesheet" href="../assets/css/files-picker.css?v=1">
@@ -568,11 +568,24 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
         </div>
     </div>
 
-    <!-- New Ticket Modal -->
-    <div class="modal" id="newTicketModal">
-        <div class="modal-content" style="max-width: 700px;">
-            <div class="modal-header"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.title')); ?></div>
-            <div class="modal-body">
+    <!-- New Ticket - full screen (GH #595). Laid out like the full-screen ticket (a
+         double-click on the list): the writing on the left - requester, subject and a
+         rich editor that takes pasted pictures - and the ticket's details down the
+         right. Every id is the one the old dialog had, so the requester picker, the
+         company, type and custom field code in inbox.js work unchanged. Still a
+         .modal-content, so it keeps the open animation and mobile.css's phone sheet;
+         .nt-full in inbox.css makes it fill the window. -->
+    <div class="modal nt-full" id="newTicketModal" role="dialog" aria-modal="true" aria-labelledby="newTicketTitle">
+        <div class="modal-content nt-shell">
+            <div class="nt-head">
+                <div class="nt-title" id="newTicketTitle"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.title')); ?></div>
+                <div class="nt-head-actions">
+                    <button class="btn btn-secondary" onclick="closeNewTicketModal()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                    <button class="btn btn-primary" onclick="createNewTicket()"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.create_btn')); ?></button>
+                </div>
+            </div>
+            <div class="nt-body">
+            <div class="nt-main">
                 <!-- Requester picker (discussion #54). One field replacing the old
                      name + email pair: the email was already the identity, and the
                      name box silently did nothing whenever the person existed. -->
@@ -624,17 +637,20 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">
-                        <?php echo htmlspecialchars(t('tickets.new_ticket_modal.mailbox')); ?>
-                        <span id="newTicketCompanyLabel" style="color:#888;font-weight:normal;"></span>
-                    </label>
-                    <select class="form-select" id="newTicketMailbox"></select>
-                    <div id="newTicketMailboxHint" style="font-size:var(--font-size-sm, 12px);color:#999;margin-top:var(--space-1, 4px);"></div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.subject')); ?> *</label>
+                    <label class="form-label" for="newTicketSubject"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.subject')); ?> *</label>
                     <input type="text" class="form-input" id="newTicketSubject" placeholder="<?php echo htmlspecialchars(t('tickets.new_ticket_modal.subject_placeholder')); ?>" required>
                 </div>
+                <div class="form-group nt-description">
+                    <label class="form-label" for="newTicketBody"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.description')); ?></label>
+                    <?php /* A TinyMCE editor once the view opens (initNewTicketEditor); stays a
+                             plain textarea if the editor cannot load, and the form still works. */ ?>
+                    <textarea class="form-textarea" id="newTicketBody" rows="14" placeholder="<?php echo htmlspecialchars(t('tickets.new_ticket_modal.description_placeholder')); ?>"></textarea>
+                    <div class="nt-hint"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.description_hint')); ?></div>
+                </div>
+            </div>
+            <aside class="nt-side" aria-label="<?php echo htmlspecialchars(t('tickets.new_ticket_modal.side_title')); ?>">
+                <div class="nt-side-head"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.side_title')); ?></div>
+                <div class="nt-side-body">
                 <?php /* The consolidated view (#1554). Hidden unless the analyst
                          is looking at every company at once — in a single-company
                          context the answer is already known and asking again is
@@ -643,16 +659,27 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
                          default when the board holds three of them, and the
                          company decides the ticket number, the mailbox and the
                          SLA the ticket will live under. */ ?>
-                <div class="form-row" id="newTicketCompanyRow" hidden style="margin-bottom: 15px;">
+                <div class="form-row" id="newTicketCompanyRow" hidden>
                     <div class="form-group">
-                        <label class="form-label"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.company')); ?></label>
+                        <label class="form-label" for="newTicketCompany"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.company')); ?></label>
                         <select class="form-select" id="newTicketCompany" required onchange="onNewTicketCompanyChange()">
                             <option value=""><?php echo htmlspecialchars(t('tickets.new_ticket_modal.select_company')); ?></option>
                         </select>
-                        <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.company_hint')); ?></small>
+                        <small class="nt-hint"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.company_hint')); ?></small>
                     </div>
                 </div>
-                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label class="form-label" for="newTicketMailbox">
+                        <?php echo htmlspecialchars(t('tickets.new_ticket_modal.mailbox')); ?>
+                        <span id="newTicketCompanyLabel" class="nt-label-note"></span>
+                    </label>
+                    <select class="form-select" id="newTicketMailbox"></select>
+                    <div id="newTicketMailboxHint" class="nt-hint"></div>
+                </div>
+                <?php /* A flex column, not a grid: syncNewTicketDepartment() still writes a
+                         grid-template-columns on this row when it hides Department, which a
+                         flex box simply ignores. */ ?>
+                <div class="form-row nt-props">
                     <div class="form-group">
                         <label class="form-label"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.department')); ?></label>
                         <select class="form-select" id="newTicketDepartment">
@@ -684,14 +711,8 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
                          loadNewTicketCustomFields(). Empty - and taking no room -
                          when the type has none. */ ?>
                 <div class="tf-form-grid" id="newTicketCustomFields"></div>
-                <div class="form-group">
-                    <label class="form-label"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.description')); ?></label>
-                    <textarea class="form-textarea" id="newTicketBody" rows="8" placeholder="<?php echo htmlspecialchars(t('tickets.new_ticket_modal.description_placeholder')); ?>"></textarea>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeNewTicketModal()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
-                <button class="btn btn-primary" onclick="createNewTicket()"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.create_btn')); ?></button>
+            </aside>
             </div>
         </div>
     </div>
@@ -1299,7 +1320,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script>window.TICKET_LINK_STATUS = <?php echo json_encode($__linkStatus, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=240"></script>
+    <script src="../assets/js/inbox.js?v=242"></script>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>

@@ -10349,6 +10349,7 @@ function openNewTicketModal() {
     reqReset();
     document.getElementById('newTicketSubject').value = '';
     document.getElementById('newTicketBody').value = '';
+    if (newTicketEditor) newTicketEditor.setContent('');
     const sensEl = document.getElementById('newTicketSensitivity');
     if (sensEl) sensEl.value = 'normal';
 
@@ -10392,6 +10393,84 @@ function openNewTicketModal() {
     syncNewTicketDepartment();   // GH #218
 
     document.getElementById('newTicketModal').classList.add('active');
+    initNewTicketEditor();
+    // TRAP: do not focus the Requester box here - focusing it opens the list of
+    // people, which then covers the subject and the editor's toolbar (Ed, #595).
+}
+
+/*
+ * GH #595: the New ticket description as a rich editor that takes pasted and
+ * dropped pictures. Made once, the first time the view opens, and emptied on every
+ * opening after that. The toolbar offers only what the server keeps
+ * (includes/html_sanitise.php: paragraphs, emphasis, lists, links, tables,
+ * headings) - a colour or font picked here would vanish on save. If TinyMCE is not
+ * there the textarea stays a textarea and the form sends plain text as before.
+ */
+let newTicketEditor = null;
+const NT_IMAGE_MAX_SIDE = 1600;            // px - a full-screen screenshot stays readable
+const NT_IMAGE_MAX_BYTES = 6 * 1024 * 1024; // after scaling; the server's own limit is 10 MB
+
+function initNewTicketEditor() {
+    if (newTicketEditor || typeof tinymce === 'undefined' || initNewTicketEditor.busy) return;
+    initNewTicketEditor.busy = true;
+    const isDark = (document.documentElement.getAttribute('data-theme-mode') || 'light') === 'dark';
+    tinymce.init({
+        cache_suffix: '?v=' + tinymce.majorVersion + '.' + tinymce.minorVersion,
+        selector: '#newTicketBody',
+        license_key: 'gpl',
+        height: 360,
+        menubar: false,
+        branding: false,
+        promotion: false,
+        skin: isDark ? 'oxide-dark' : 'oxide',
+        content_css: isDark ? 'dark' : 'default',
+        plugins: ['autolink', 'lists', 'link', 'image', 'table'],
+        toolbar: 'undo redo | blocks | bold italic underline strikethrough | bullist numlist | link image table | removeformat',
+        block_formats: 'Paragraph=p; Heading 1=h1; Heading 2=h2; Heading 3=h3',
+        placeholder: document.getElementById('newTicketBody').getAttribute('placeholder') || '',
+        // Pasted, dropped and uploaded pictures all come through here and go into
+        // the HTML as data: images; the server stores them as the ticket's
+        // inline pictures (includes/ticket_inline_images.php).
+        paste_data_images: true,
+        automatic_uploads: true,
+        images_file_types: 'png,jpg,jpeg,gif,webp',
+        image_dimensions: false,
+        images_upload_handler: blobInfo => newTicketImageDataUrl(blobInfo.blob()),
+        content_style: 'body { font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; } img { max-width: 100%; height: auto; } @media (pointer: coarse) { body { font-size: 16px; } }',
+        setup: editor => {
+            editor.on('init', () => { newTicketEditor = editor; initNewTicketEditor.busy = false; });
+        }
+    }).catch(() => { initNewTicketEditor.busy = false; });
+}
+
+/**
+ * A pasted picture as a data URL, scaled so its longest side is at most
+ * NT_IMAGE_MAX_SIDE. A PNG stays PNG (a screenshot of a window may be transparent
+ * and is sharper lossless); a photo becomes a JPEG. A GIF is kept as it is so an
+ * animation survives. The same approach as the Knowledge editor (kbEmbedImage).
+ */
+function newTicketImageDataUrl(blob) {
+    const msg = (k, fallback) => tf('tickets.new_ticket_modal.' + k, fallback);
+    const read = b => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => bad(msg('picture_unreadable', 'That picture could not be read.')); r.readAsDataURL(b); });
+    const fits = url => url.length <= NT_IMAGE_MAX_BYTES * 4 / 3 ? url : Promise.reject(msg('picture_too_big', 'That picture is too large to add, even scaled down. Try a smaller one.'));
+    if (!/^image\/(png|jpe?g|gif|webp)$/.test(blob.type)) {
+        return Promise.reject(msg('picture_type', 'Choose a PNG, JPEG, GIF or WebP picture.'));
+    }
+    if (blob.type === 'image/gif') return read(blob).then(fits);
+    return read(blob).then(url => new Promise((ok, bad) => {
+        const img = new Image();
+        img.onload = () => {
+            const scale = Math.min(1, NT_IMAGE_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+            if (scale === 1) { ok(url); return; }
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.naturalWidth * scale);
+            c.height = Math.round(img.naturalHeight * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            ok(blob.type === 'image/png' ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85));
+        };
+        img.onerror = () => bad(msg('picture_unreadable', 'That picture could not be read.'));
+        img.src = url;
+    })).then(fits);
 }
 
 /**
@@ -10572,7 +10651,16 @@ async function createNewTicket() {
     const fromName = document.getElementById('newTicketFromName').value.trim();
     const fromEmail = document.getElementById('newTicketFromEmail').value.trim();
     const subject = document.getElementById('newTicketSubject').value.trim();
-    const body = document.getElementById('newTicketBody').value.trim();
+    // GH #595: from the editor, its HTML (pictures included) plus a plain-text copy;
+    // without one, the textarea's text as before.
+    let body = document.getElementById('newTicketBody').value.trim();
+    let bodyHtml = '';
+    if (newTicketEditor) {
+        try { await newTicketEditor.uploadImages(); } catch (e) { /* a picture that failed was already reported by the editor */ }
+        body = newTicketEditor.getContent({ format: 'text' }).trim();
+        const html = newTicketEditor.getContent();
+        bodyHtml = (body !== '' || /<img\b/i.test(html)) ? html : '';
+    }
     const departmentId = document.getElementById('newTicketDepartment').value;
     const ticketTypeId = document.getElementById('newTicketType').value;
     const priority = document.getElementById('newTicketPriority').value;
@@ -10632,6 +10720,7 @@ async function createNewTicket() {
                 from_email: reqChosenUser ? '' : fromEmail,
                 subject: subject,
                 body: body,
+                body_html: bodyHtml,
                 department_id: departmentId || null,
                 ticket_type_id: ticketTypeId || null,
                 priority: priority,
@@ -10654,6 +10743,11 @@ async function createNewTicket() {
             loadFolderCounts();
             loadEmails();
             showToast('Ticket created successfully: ' + data.ticket_number, 'success');
+            // GH #595: a picture the server could not keep is said, never lost silently.
+            const skipped = data.pictures ? Number(data.pictures.skipped || 0) : 0;
+            if (skipped > 0) {
+                showToast(tf('tickets.new_ticket_modal.pictures_skipped', 'The ticket was created, but {count} picture(s) could not be added.', { count: skipped }), 'error');
+            }
         } else {
             showToast('Error creating ticket: ' + data.error, 'error');
         }

@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3648 | Tickets | Feature | New ticket is a full-screen view laid out like a ticket opened full screen - requester, subject and a rich text editor on the left, the details down the right - and a screenshot pasted or dragged into the description is stored as an inline picture of the ticket, shown and replied with like a picture in an email (#595). |
 | 3647 | System | Feature | Observers on a cost centre: beside Owner and Deputy, one or more People groups (analysts or portal users) who may see what is charged to it but not approve or change it, a parent observed with its children; and the groups who observe every cost centre (System -> Cost centres); CostCentresService::observedCostCentreIds() is the rule the observers' view will use. |
 | 3646 | Purchase orders | Feature | The purchase order list filters by cost centre, including No cost centre, so orders without one can be found and fixed; the choice is kept in the address. |
 | 3645 | Reporting | Feature | Report Packs: every Purchase orders block (figures, spend, approval times, list) can be limited to chosen cost centres (and those beneath them) or to orders with no cost centre; with nothing ticked it shows nothing, never everything. |
