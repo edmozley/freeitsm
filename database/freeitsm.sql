@@ -10789,8 +10789,14 @@ CREATE TABLE IF NOT EXISTS `domain_certificates` (
     `not_after`           DATETIME NULL,
     `first_seen_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `acknowledged`        TINYINT(1) NOT NULL DEFAULT 0,
+    -- GH #551: a precertificate and its final certificate are two log entries with one
+    -- serial number - shown as one row. ct_kind: first (the first scan), renewal, new_name,
+    -- new_issuer, or same (another log entry of a certificate already seen).
+    `serial_number`       VARCHAR(100) NULL,
+    `ct_kind`             VARCHAR(12) NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_domain_certificate` (`domain_id`, `crtsh_id`),
+    KEY `idx_domain_cert_serial` (`domain_id`, `serial_number`),
     CONSTRAINT `fk_domain_certificates_domain` FOREIGN KEY (`domain_id`) REFERENCES `domains` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

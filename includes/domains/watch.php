@@ -66,36 +66,133 @@ function domainCtScan(PDO $conn, int $domainId, string $name): array
     $rows = json_decode($body, true);
     if (!is_array($rows)) return ['ok' => false, 'new' => 0, 'total' => 0, 'first_scan' => false, 'error' => 'crt.sh sent an answer that could not be read'];
 
-    $st = $conn->prepare("SELECT COUNT(*) FROM domain_certificates WHERE domain_id = ?");
-    $st->execute([$domainId]);
-    $firstScan = (int)$st->fetchColumn() === 0;
+    return domainCtStore($conn, $domainId, $name, $rows);
+}
 
-    $ins = $conn->prepare(
-        "INSERT IGNORE INTO domain_certificates (domain_id, crtsh_id, common_name, name_value, issuer, not_before, not_after, first_seen_datetime, acknowledged)
-         VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), ?)"
-    );
-    $new = 0; $newRows = [];
+/**
+ * Stores crt.sh's entries for a domain and says which are new (GH #551). Split from the
+ * scan so it can be tested without crt.sh.
+ *
+ * One certificate can be several log entries - a precertificate and its final certificate
+ * share a serial number - so an entry whose serial is already stored is kept as 'same'
+ * (seen, never "new", shown as one row). Every other new certificate is labelled against
+ * everything stored before it, oldest first:
+ *   new_name   - a host name never seen on this domain (the case worth a bell)
+ *   new_issuer - names seen before, but an issuer (organisation) never seen
+ *   renewal    - same names, same issuer: routine, no bell
+ * The first scan stores everything as 'first', already seen.
+ *
+ * @param array $rows  crt.sh JSON rows: id, serial_number, common_name, name_value, issuer_name, not_before, not_after
+ * @return array{ok:bool, new:int, total:int, error:?string, first_scan:bool, kinds:array}
+ */
+function domainCtStore(PDO $conn, int $domainId, string $name, array $rows): array
+{
+    $hasKind = domainCtKindReady($conn);
+    $st = $conn->prepare("SELECT crtsh_id, name_value, issuer" . ($hasKind ? ", serial_number" : ", NULL AS serial_number") . " FROM domain_certificates WHERE domain_id = ?");
+    $st->execute([$domainId]);
+    $stored = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    $firstScan = !$stored;
+    $seenNames = []; $seenFamilies = []; $seenSerials = []; $seenIds = [];
+    foreach ($stored as $s) {
+        foreach (domainCtNames((string)$s['name_value']) as $n) $seenNames[$n] = true;
+        $seenFamilies[domainCtIssuerFamily((string)$s['issuer'])] = true;
+        if ((string)$s['serial_number'] !== '') $seenSerials[strtolower((string)$s['serial_number'])] = true;
+        $seenIds[(string)$s['crtsh_id']] = true;
+    }
+
+    $ins = $conn->prepare($hasKind
+        ? "INSERT IGNORE INTO domain_certificates (domain_id, crtsh_id, common_name, name_value, issuer, not_before, not_after, first_seen_datetime, acknowledged, serial_number, ct_kind)
+           VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), ?, ?, ?)"
+        : "INSERT IGNORE INTO domain_certificates (domain_id, crtsh_id, common_name, name_value, issuer, not_before, not_after, first_seen_datetime, acknowledged)
+           VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), ?)");
+    // Entries stored before #551 get their serial on the next scan, so they group too.
+    $fill = $hasKind ? $conn->prepare("UPDATE domain_certificates SET serial_number = ? WHERE domain_id = ? AND crtsh_id = ? AND serial_number IS NULL") : null;
+
+    usort($rows, fn($a, $b) => (int)($a['id'] ?? 0) <=> (int)($b['id'] ?? 0));   // oldest first: a precert before its certificate
+    $new = 0; $newRows = []; $kinds = [];
     foreach ($rows as $r) {
         if (empty($r['id'])) continue;
-        $ins->execute([
+        $serial = strtolower(trim((string)($r['serial_number'] ?? '')));
+        $issuer = domainCtIssuer((string)($r['issuer_name'] ?? ''));
+        $names  = domainCtNames((string)($r['name_value'] ?? ''));
+        $family = domainCtIssuerFamily($issuer);
+        if (isset($seenIds[(string)$r['id']])) {
+            if ($fill && $serial !== '') $fill->execute([mb_substr($serial, 0, 100), $domainId, (int)$r['id']]);
+            if ($serial !== '') $seenSerials[$serial] = true;
+            continue;
+        }
+        if ($firstScan)                                          $kind = 'first';
+        elseif ($serial !== '' && isset($seenSerials[$serial]))  $kind = 'same';
+        elseif (array_diff($names, array_keys($seenNames)))      $kind = 'new_name';
+        elseif (!isset($seenFamilies[$family]))                  $kind = 'new_issuer';
+        else                                                     $kind = 'renewal';
+        // A routine renewal is history, not news: stored as seen, so only a new name or issuer is "New".
+        $ack = ($firstScan || $kind === 'same' || $kind === 'renewal') ? 1 : 0;
+        $args = [
             $domainId, (int)$r['id'],
             mb_substr((string)($r['common_name'] ?? ''), 0, 255),
             mb_substr((string)($r['name_value'] ?? ''), 0, 5000),
-            mb_substr(domainCtIssuer((string)($r['issuer_name'] ?? '')), 0, 500),
+            mb_substr($issuer, 0, 500),
             domainCtDate($r['not_before'] ?? null), domainCtDate($r['not_after'] ?? null),
-            $firstScan ? 1 : 0,
-        ]);
-        if ($ins->rowCount() === 1 && !$firstScan) { $new++; $newRows[] = $r; }
+            $ack,
+        ];
+        if ($hasKind) { $args[] = $serial !== '' ? mb_substr($serial, 0, 100) : null; $args[] = $kind; }
+        $ins->execute($args);
+        if ($ins->rowCount() !== 1) continue;
+        $seenIds[(string)$r['id']] = true;
+        if (!$firstScan && $kind !== 'same') {
+            $new++;
+            $r['_kind'] = $kind;
+            $r['_new_names'] = array_values(array_diff($names, array_keys($seenNames)));
+            $newRows[] = $r;
+            $kinds[$kind] = ($kinds[$kind] ?? 0) + 1;
+        }
+        foreach ($names as $n) $seenNames[$n] = true;
+        $seenFamilies[$family] = true;
+        if ($serial !== '') $seenSerials[$serial] = true;
     }
     if ($new) {
+        $kind = isset($kinds['new_name']) ? 'new_name' : (isset($kinds['new_issuer']) ? 'new_issuer' : 'renewal');
+        $o = $conn->prepare("SELECT owner_analyst_id FROM domains WHERE id = ?");
+        $o->execute([$domainId]);
+        $owner = $o->fetchColumn();
         WorkflowEngine::dispatch('domain.certificate_issued', [
-            'domain' => ['id' => $domainId, 'name' => $name],
+            'domain' => ['id' => $domainId, 'name' => $name, 'owner_analyst_id' => $owner !== false && $owner !== null ? (int)$owner : null],
             'count'  => $new,
+            // GH #551: the most notable kind among them - the bell rings for new_name / new_issuer only.
+            'kind'   => $kind,
+            'new_names' => implode(', ', array_slice(array_values(array_unique(array_merge(...array_map(fn($r) => $r['_new_names'], $newRows)))), 0, 10)),
             'issuers' => implode(', ', array_unique(array_map(fn($r) => domainCtIssuer((string)($r['issuer_name'] ?? '')), $newRows))),
             'names'  => implode(', ', array_slice(array_unique(array_map(fn($r) => (string)($r['common_name'] ?? ''), $newRows)), 0, 10)),
         ]);
     }
-    return ['ok' => true, 'new' => $new, 'total' => count($rows), 'first_scan' => $firstScan, 'error' => null];
+    return ['ok' => true, 'new' => $new, 'total' => count($rows), 'first_scan' => $firstScan, 'error' => null, 'kinds' => $kinds];
+}
+
+/** True once Database Verification has added serial_number and ct_kind (GH #551). */
+function domainCtKindReady(PDO $conn): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        try { $conn->query("SELECT serial_number, ct_kind FROM domain_certificates LIMIT 0"); $ready = true; }
+        catch (Throwable $e) { $ready = false; }
+    }
+    return $ready;
+}
+
+/** The host names of a crt.sh entry's name_value (one per line), lower case, unique. */
+function domainCtNames(string $nameValue): array
+{
+    return array_values(array_unique(array_filter(array_map(fn($n) => strtolower(trim($n)), preg_split('/[\r\n]+/', $nameValue)))));
+}
+
+/**
+ * An issuer's family - its organisation, without the intermediate's name: "Let's Encrypt (R11)"
+ * and "Let's Encrypt (R10)" are one family, so a rotation of intermediates is still a renewal.
+ */
+function domainCtIssuerFamily(string $issuer): string
+{
+    return strtolower(trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $issuer)));
 }
 
 /**

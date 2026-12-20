@@ -7298,6 +7298,8 @@ return [
         'not_after'           => 'DATETIME NULL',
         'first_seen_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'acknowledged'        => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'serial_number'       => 'VARCHAR(100) NULL',   // GH #551: one row per certificate, not per log entry
+        'ct_kind'             => 'VARCHAR(12) NULL',    // GH #551: first | renewal | new_name | new_issuer | same
     ],
 
     // Certificates recorded by hand, and their types - see freeitsm.sql.

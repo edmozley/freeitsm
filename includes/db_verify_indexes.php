@@ -683,6 +683,7 @@ return [
     ['domain_alerts_sent', 'uq_domain_alert', 'unique', '(`domain_id`,`alert_kind`,`fingerprint`)'],
     ['domain_lookalikes', 'uq_domain_lookalike', 'unique', '(`domain_id`,`lookalike`)'],
     ['domain_certificates', 'uq_domain_certificate', 'unique', '(`domain_id`,`crtsh_id`)'],
+    ['domain_certificates', 'idx_domain_cert_serial', 'key', '(`domain_id`,`serial_number`)'],
     ['domain_manual_certificates', 'idx_dmc_domain', 'key', '(`domain_id`)'],
     ['domain_manual_certificates', 'idx_dmc_expiry', 'key', '(`expiry_date`)'],
     ['domain_endpoints', 'uq_domain_endpoint', 'unique', '(`domain_id`,`host`,`port`)'],

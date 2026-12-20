@@ -160,6 +160,10 @@ body { --accent: var(--dom-accent, #4d7c0f); --accent-hover: var(--dom-accent-ho
 .dom-finding.warn .ic { background: #d97706; } .dom-finding.fail .ic { background: #dc2626; }
 .dom-finding .t { font-weight: 600; font-size: var(--font-size-md, 13px); color: var(--text, #222); }
 .dom-finding .a { font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); margin-top: 3px; line-height: 1.5; }
+/* GH #551: Current / All above the Certificate Transparency list. */
+.dom-ct-view { display: flex; gap: var(--space-1, 4px); align-items: center; margin: var(--space-3, 12px) 0 var(--space-2, 8px); }
+.dom-ct-view .dom-btn.active { background: var(--accent, #0078d4); border-color: var(--accent, #0078d4); color: var(--on-accent, #fff); }
+.dom-ct-view .dom-sub { margin-left: var(--space-2, 8px); }
 /* GH #551: a finding accepted on purpose - greyed, its points shown struck through. */
 .dom-finding.accepted { opacity: .72; }
 .dom-finding.accepted .ic { background: var(--text-muted, #64748b); }

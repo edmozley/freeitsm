@@ -463,19 +463,56 @@
             document.getElementById('certs').innerHTML = manualCertsHtml() + '<h3 style="margin:22px 0 10px;font-size:var(--font-size-xl, 16px)">' + esc(T('endpoint.certs_title')) + '</h3>' + liveHtml;
             return;
         }
-        const ct = data.ct || [];
-        const newOnes = ct.filter(c => c.acknowledged == 0).length;
+        // GH #551: one row per certificate (a precertificate and its certificate share a
+        // serial), labelled Renewal / New name / New issuer, and only the current ones unless
+        // All is chosen (remembered in this browser).
+        const groups = ctGroups(data.ct || []);
+        const showAll = ctShowAll();
+        const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+        const ct = showAll ? groups : groups.filter(c => !c.not_after || c.not_after >= now);
+        const hidden = groups.length - ct.length;
+        const newOnes = (data.ct || []).filter(c => c.acknowledged == 0).length;
         const last = (data.last_scans || {}).ct_scanned;
         const ctHtml = '<div style="display:flex;align-items:center;gap:var(--space-2, 8px);margin:22px 0 10px"><h3 style="margin:0;font-size:var(--font-size-xl, 16px)">' + esc(T('cert.ct_title')) + '</h3>'
             + '<span class="dom-sub">' + esc(last ? T('cert.last_scan', { date: fmtDate(last) }) : T('cert.never_scanned')) + '</span><span style="flex:1"></span>'
             + (newOnes ? '<button type="button" class="dom-btn" id="ctAck">' + esc(T('cert.ack_all')) + '</button>' : '')
             + '<button type="button" class="dom-btn" id="ctScan">' + esc(T('cert.scan_now')) + '</button></div>'
             + '<p class="dom-hint" style="font-size:var(--font-size-md, 13px)">' + esc(T('cert.ct_explain')) + '</p>'
+            + (groups.length ? '<div class="dom-ct-view"><button type="button" class="dom-btn' + (showAll ? '' : ' active') + '" data-ct-view="current">' + esc(T('cert.show_current')) + '</button>'
+                + '<button type="button" class="dom-btn' + (showAll ? ' active' : '') + '" data-ct-view="all">' + esc(T('cert.show_all')) + '</button>'
+                + (hidden ? '<span class="dom-sub">' + esc(T('cert.hidden_expired', { count: hidden })) + '</span>' : '') + '</div>' : '')
             + (ct.length ? '<table class="dom-table"><thead><tr><th class="nosort"></th><th class="nosort">' + esc(T('cert.names')) + '</th><th class="nosort">' + esc(T('cert.issuer')) + '</th><th class="nosort">' + esc(T('cert.issued')) + '</th><th class="nosort">' + esc(T('cert.expires')) + '</th></tr></thead><tbody>'
-                + ct.map(c => '<tr style="cursor:default"><td>' + (c.acknowledged == 0 ? '<span class="dom-pill red">' + esc(T('cert.new')) + '</span>' : '') + '</td><td>'
-                    + esc(String(c.name_value || c.common_name || '').split('\n').slice(0, 4).join(', ')) + '</td><td>' + esc(c.issuer) + '</td><td>' + esc(fmtDate(c.not_before)) + '</td><td>' + esc(fmtDate(c.not_after)) + '</td></tr>').join('')
+                + ct.map(c => '<tr style="cursor:default"><td>' + (c.acknowledged == 0 ? '<span class="dom-pill red">' + esc(T('cert.new')) + '</span> ' : '') + ctKindPill(c.ct_kind) + '</td><td>'
+                    + esc(String(c.name_value || c.common_name || '').split('\n').slice(0, 4).join(', '))
+                    + (c.entries > 1 ? '<div class="dom-sub">' + esc(T('cert.entries', { count: c.entries })) + '</div>' : '') + '</td><td>' + esc(c.issuer) + '</td><td>' + esc(fmtDate(c.not_before)) + '</td><td>' + esc(fmtDate(c.not_after)) + '</td></tr>').join('')
                 + '</tbody></table>' : '');
         document.getElementById('certs').innerHTML = manualCertsHtml() + '<h3 style="margin:22px 0 10px;font-size:var(--font-size-xl, 16px)">' + esc(T('cert.live_title')) + '</h3>' + liveHtml + ctHtml;
+    }
+
+    /**
+     * GH #551: crt.sh's log entries grouped into certificates - by serial number; entries
+     * stored before #551 have none yet and stand alone until the next scan fills it in.
+     * The group shows its first entry's kind (a later entry of it is 'same') and is "new"
+     * while any of its entries is.
+     */
+    function ctGroups(rows) {
+        const by = new Map();
+        rows.forEach(r => {
+            const k = r.serial_number ? 's:' + r.serial_number : 'i:' + r.id;
+            const g = by.get(k);
+            if (!g) { by.set(k, Object.assign({}, r, { entries: 1 })); return; }
+            g.entries++;
+            if (r.acknowledged == 0) g.acknowledged = 0;
+            if (g.ct_kind === 'same' && r.ct_kind && r.ct_kind !== 'same') g.ct_kind = r.ct_kind;
+        });
+        return [...by.values()];
+    }
+    /** Current (the default) or All - remembered in this browser. */
+    function ctShowAll() { try { return localStorage.getItem('freeitsm.domains.ctView') === 'all'; } catch (e) { return false; } }
+    /** The label for a certificate's kind; nothing for the first scan or an entry stored before #551. */
+    function ctKindPill(kind) {
+        const m = { new_name: 'red', new_issuer: 'amber', renewal: 'grey' };
+        return m[kind] ? '<span class="dom-pill ' + m[kind] + '">' + esc(T('cert.kind_' + kind)) + '</span>' : '';
     }
 
     /** The certificates recorded by hand: what each is for, its type, provider and expiry, with Edit and Delete. */
@@ -788,6 +825,13 @@
         wireConnections();
         document.getElementById('domTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) switchTab(b.dataset.tab); });
         document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => window.Dom.closeModal(b.dataset.close)));
+        // GH #551: Current / All on the Certificate Transparency list.
+        document.getElementById('certs').addEventListener('click', e => {
+            const v = e.target.closest('[data-ct-view]');
+            if (!v) return;
+            try { localStorage.setItem('freeitsm.domains.ctView', v.dataset.ctView); } catch (err) { /* private mode: not remembered */ }
+            renderCerts();
+        });
         // GH #551: accepting a finding on the Security tab.
         document.getElementById('security').addEventListener('click', e => {
             const a = e.target.closest('[data-acc-key]');

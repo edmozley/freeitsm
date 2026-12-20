@@ -207,6 +207,10 @@ class NotificationsService
             // GH #551: a finding accepted on purpose has reached its review date and counts
             // again - to the domain's owner, once (DomainsService::runChecks()).
             'domain.finding_review_due' => ['default' => true, 'entity' => 'domain'],
+            // GH #551: Certificate Transparency found a certificate with a host name or an issuer
+            // never seen on the domain - to its owner. Routine renewals ring no bell (the router
+            // drops kind 'renewal'); workflows still get every new certificate.
+            'domain.certificate_issued' => ['default' => true, 'entity' => 'domain'],
             // Projects (3.2.0) - to the PROJECT MANAGER (projects.owner_analyst_id).
             // Health and tolerances fire on a change only (includes/projects/alerts.php),
             // so a project that stays red is not a bell every hour. On by default:

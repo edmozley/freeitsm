@@ -25,8 +25,11 @@ domainApiRun(function () use ($conn, $analystId) {
                             FROM domain_lookalikes WHERE domain_id = ? ORDER BY dismissed, has_mx DESC, lookalike");
     $la->execute([$id]);
 
-    $ct = $conn->prepare("SELECT id, crtsh_id, common_name, name_value, issuer, not_before, not_after, first_seen_datetime, acknowledged
-                            FROM domain_certificates WHERE domain_id = ? ORDER BY acknowledged, not_before DESC LIMIT 300");
+    // GH #551: with its serial and kind, so a precertificate and its certificate show as one row.
+    require_once __DIR__ . '/../../includes/domains/watch.php';
+    $ctKind = domainCtKindReady($conn) ? ', serial_number, ct_kind' : ', NULL AS serial_number, NULL AS ct_kind';
+    $ct = $conn->prepare("SELECT id, crtsh_id, common_name, name_value, issuer, not_before, not_after, first_seen_datetime, acknowledged$ctKind
+                            FROM domain_certificates WHERE domain_id = ? ORDER BY acknowledged, not_before DESC LIMIT 500");
     $ct->execute([$id]);
 
     $scans = $conn->prepare("SELECT field_name, new_value FROM domain_audit WHERE domain_id = ? AND field_name IN ('ct_scanned', 'lookalikes_scanned')");

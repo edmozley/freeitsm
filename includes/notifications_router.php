@@ -341,6 +341,13 @@ function notificationsEntityFor(string $event, array $payload, string $entityTyp
         $name = (string)($payload['domain']['name'] ?? '');
         if ($event === 'domain.changed') {
             $title = $name . ': ' . mb_substr((string)($payload['summary'] ?? 'changed'), 0, 200);
+        } elseif ($event === 'domain.certificate_issued') {
+            // GH #551: a renewal is routine - no bell (workflows still see it).
+            $kind = (string)($payload['kind'] ?? 'renewal');
+            if ($kind !== 'new_name' && $kind !== 'new_issuer') return null;
+            $title = $kind === 'new_name'
+                ? $name . ': a certificate for a new host name (' . mb_substr((string)($payload['new_names'] ?? ''), 0, 150) . ')'
+                : $name . ': a certificate from a new issuer (' . mb_substr((string)($payload['issuers'] ?? ''), 0, 150) . ')';
         } elseif ($event === 'domain.finding_review_due') {
             // GH #551 - English, like the other domain titles: it is stored.
             $title = $name . ': an accepted finding (' . (string)($payload['finding_key'] ?? '') . ') is due for review';

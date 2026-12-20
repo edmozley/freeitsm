@@ -704,6 +704,7 @@ return [
                 'ssl_expiring' => 'A certificate on your domain is expiring',
                 'changed'      => 'Something changed on a domain you own',
                 'finding_review_due' => 'An accepted finding on your domain is due for review',
+                'certificate_issued' => 'A certificate with a new host name or issuer was issued for your domain',
             ],
             'api' => [
                 'security' => 'An API key needs your attention',
@@ -803,6 +804,7 @@ return [
                 'ssl_expiring' => 'A certificate on a domain I own is approaching expiry',
                 'changed'      => 'Name servers, registrar, locks or mail records change on a domain I own',
                 'finding_review_due' => 'A security finding accepted on a domain I own reaches its review date',
+                'certificate_issued' => 'Certificate Transparency finds a certificate for a new host name, or from a new issuer, on a domain I own (not routine renewals)',
             ],
             'api' => [
                 'security' => 'An API key downloads a lot of documents, reaches its limit, or is used from a new address or where or when it may not be (administrators)',
