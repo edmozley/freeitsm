@@ -26,6 +26,9 @@ return [
         'load_failed' => 'De dossiers konden niet worden geladen. Probeer het opnieuw.',
         'progress' => '{done} van {total} stappen klaar',
         'no_steps' => 'Nog geen stappen',
+        'steps' => 'Stappen',
+        'step_done' => 'klaar',
+        'step_open' => 'te doen',
         'owner' => 'Eigenaar',
     ],
     'approvals' => [

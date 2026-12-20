@@ -255,6 +255,8 @@ return [
         'tab_modules' => 'Modules',
         'form_approvals' => 'Formuliergoedkeuringen',
         'tab_recent' => 'Recent',
+        'tab_links' => 'Koppelingen',
+        'link_opens' => '{name} - opent in een nieuw tabblad',
         'trail_search' => 'Doorzoek je geschiedenis',
         'trail_loading' => 'Laden…',
         'trail_empty' => 'Records die je opent verschijnen hier, gegroepeerd per module waarin je zat.',
