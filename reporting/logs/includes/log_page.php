@@ -188,7 +188,7 @@ $translationNamespaces = ['common', 'reporting'];
 
         /* A portal sign-in in the login history (includes/portal_login_guard.php). */
         /* GH #586: why a sign-in was refused, under its status. */
-        .log-reason { margin-top: 4px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
+        .log-reason { margin-top: var(--space-1, 4px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
         .log-portal { white-space: nowrap; display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 3px; font-size: var(--font-size-xs, 11px); font-weight: 600;
                       background: var(--info-bg, #e8f0fe); color: var(--info-text, #1e3a8a); }
 
