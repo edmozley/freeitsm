@@ -225,6 +225,8 @@ return [
         'clear' => 'Alle anzeigen',
         'showing' => 'Angezeigt: {name}',
         'party_tip' => 'Alle Bestellungen mit {name}',
+        'all_cost_centres' => 'Alle Kostenstellen',
+        'no_cost_centre' => 'Keine Kostenstelle',
         'party_people' => 'In Personen öffnen',
         'party_count' => 'Bestellungen',
         'party_open' => 'Noch offen',
@@ -864,11 +866,12 @@ return [
         ],
         'finding' => [
             'title' => 'Eine Bestellung finden (Suche und Filter)',
-            'lead' => 'Vier Wege, eine Bestellung zu finden.',
+            'lead' => 'Fünf Wege, eine Bestellung zu finden.',
             'u1' => '<strong>Die Liste</strong> auf der Seite Bestellungen: Tippen Sie in das Suchfeld (Nummer, deren Nummer, Lieferant, Titel) und grenzen Sie mit den Filtern Status und <em>Eingegangen und ausgestellt</em> ein. Klicken Sie auf eine Zeile, um die Bestellung zu öffnen.',
             'u2' => '<strong>Strg+K</strong> auf jeder Seite: Tippen Sie eine Bestellnummer, deren Bestellnummer, einen Lieferanten oder ein beliebiges Wort aus Titel, Notizen oder Positionen. Kürzlich geöffnete Bestellungen stehen unter <strong>Zuletzt angesehen</strong>; das (i) daneben zeigt eine Vorschau, ohne sie zu öffnen.',
             'u3' => '<strong>Fragen</strong> Sie Gespräch oder die KI: „Zeig mir PO-2026-0042“ oder „Haben wir offene Bestellungen?“.',
             'u4' => '<strong>Eine Organisation</strong>: Klicken Sie in der Spalte Von / an der Liste auf ihren Namen (oder unter den aktivsten Organisationen im Dashboard). Die Liste zeigt nur ihre Bestellungen, darüber ihre Summen, ein Diagramm nach Monat und eines nach Status sowie einen Link zu ihrem Datensatz in Personen.',
+            'u5' => '<strong>Nach Kostenstelle</strong>: Der Filter <strong>Kostenstelle</strong> in der Liste zeigt die Bestellungen einer Kostenstelle - oder <strong>Keine Kostenstelle</strong>, die Bestellungen, denen noch keine zugeordnet ist, damit sie gefunden und ergänzt werden können.',
             'p1' => 'Sie finden immer nur Bestellungen der Unternehmen, die Sie sehen können.',
         ],
         'register' => [
