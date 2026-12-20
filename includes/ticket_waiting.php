@@ -35,6 +35,7 @@
 
 require_once __DIR__ . '/workflow_scheduled.php';
 require_once __DIR__ . '/ticket_status_since.php';
+require_once __DIR__ . '/timezone.php';   // fmt_datetime() for {{waiting.since}} (GH #581)
 
 /** The trigger key. */
 const TICKET_WAITING_EVENT = 'ticket.waiting';
@@ -140,7 +141,12 @@ function workflowEmitTicketsWaiting(PDO $conn): int
             'waiting' => [
                 'days'   => $latest,   // the step - what a Waiting · Days condition tests
                 'actual' => $days,     // how long it has really waited (more than days after a catch-up)
-                'since'  => $fp,
+                // GH #581: {{waiting.since}} goes into emails, so it is the install's date and time
+                // format in its time zone ("17 Dec 2026 08:55"), as {{last_message.sent}} is.
+                // TRAP: format the PAYLOAD only, never $fp. $fp is the raw UTC value (GREATEST() of a
+                // DATETIME and a text default gives "2026-12-17 07:55:42.000000") and it is also the
+                // once-per-wait fingerprint above - change it and every step already sent fires again.
+                'since'  => fmt_datetime($fp),
             ],
         ]) ? 1 : 0;
     }

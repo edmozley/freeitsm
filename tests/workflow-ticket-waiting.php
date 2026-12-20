@@ -77,7 +77,7 @@ try {
     // ---- which days fire, read from the workflows ----
     $workflow(['field' => 'waiting.days', 'op' => 'equals', 'value' => '3'], 'first reminder {{waiting.days}}');
     $workflow(['field' => 'waiting.days', 'op' => 'in', 'value' => '7'], 'second reminder {{waiting.days}}');
-    $workflow(['field' => 'waiting.days', 'op' => 'in', 'value' => ['14']], 'close {{waiting.days}} after {{waiting.actual}} :: {{last_message.text}} :: {{last_message.from_name}}');
+    $workflow(['field' => 'waiting.days', 'op' => 'in', 'value' => ['14']], 'close {{waiting.days}} after {{waiting.actual}} [{{waiting.since}}] :: {{last_message.text}} :: {{last_message.from_name}}');
     $steps = ticketWaitingThresholds($conn);
     ok('the days come from the workflows: equals 3, "one of 7", "one of 14"', array_values(array_intersect($steps, [3, 7, 14])) === [3, 7, 14], $steps);
     $gt = []; ticketWaitingCollect([['field' => 'waiting.days', 'op' => 'gt', 'value' => '6'], ['field' => 'waiting.days', 'op' => 'lt', 'value' => '9']], $gt);
@@ -104,6 +104,11 @@ try {
     ok('15 days: the 14-day step, with the real wait as waiting.actual', isset($gl[0]) && str_starts_with($gl[0], 'close 14 after 15'), $gl);
     ok('{{last_message.text}} is what the ANALYST last wrote, without the quoted email - not FreeITSM\'s own reminder', isset($gl[0]) && str_contains($gl[0], ':: Could you send the error log? ::') && !str_contains($gl[0], 'old text') && !str_contains($gl[0], 'Automatic'), $gl);
     ok('{{last_message.from_name}} is the analyst', isset($gl[0]) && str_ends_with($gl[0], ':: ' . $analystName), $gl);
+    // GH #581: {{waiting.since}} came out raw - "2026-12-17 07:55:42.000000", in UTC - in a reminder email.
+    $rawSince = (string)$conn->query("SELECT " . ticketWaitingSinceSql($conn) . " FROM tickets t WHERE t.id = " . (int)$g)->fetchColumn();
+    preg_match('/\[(.*?)\]/', $gl[0] ?? '', $sm);
+    ok('{{waiting.since}} is in the install date and time format and time zone, not the raw database value (#581)',
+        ($sm[1] ?? '') !== '' && ($sm[1] ?? '') === fmt_datetime($rawSince) && !str_contains($sm[1], '.000000') && !str_contains($sm[1], $rawSince), [$sm[1] ?? null, $rawSince]);
 
     workflowEmitTicketsWaiting($conn);
     ok('the next run fires nothing again - once per step', $logged($a) === ['first reminder 3'] && $logged($b) === ['second reminder 7'], [$logged($a), $logged($b)]);

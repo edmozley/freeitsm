@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3638 | Workflows | Fix | {{waiting.since}} on the "A ticket has waited a number of days" trigger went into emails as the raw database value ("2026-12-17 07:55:42.000000", in UTC); it is now in the install date and time format and time zone, and the once-per-wait fingerprint behind it is unchanged so no step fires twice (GH #581). |
 
 
 
