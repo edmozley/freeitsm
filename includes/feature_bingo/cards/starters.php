@@ -44,6 +44,18 @@ return [
         'check'    => ['rows', 'jml_cases', '1 = 1'],
     ],
     [
+        'id'       => 'starters.edit_case',   // GH #588
+        'module'   => 'starters',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'A case changed when the date moves',
+        'what'     => 'Edit on a case changes its details after it was opened - and when the first or last day moves, every step still open moves with it, keeping its gap. Finished steps stay put, and the history says what changed.',
+        'why'      => 'Start dates slip and notice periods are cut short; the case follows instead of being deleted and raised again, losing its history.',
+        'done'     => 'A case\'s date has been changed after it was opened.',
+        'link'     => 'starters/',
+        'check'    => ['rows', 'jml_audit', "field_name = 'effective_date'"],
+    ],
+    [
         'id'       => 'starters.checklists',
         'module'   => 'starters',
         'tier'     => 'extra',

@@ -185,6 +185,11 @@ a.jml-step-title:hover { color: var(--jml-accent, #a16207); text-decoration: und
 .jml-field textarea { min-height: 70px; resize: vertical; }
 .jml-hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 5px; line-height: 1.45; }
 .jml-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3, 12px); }
+/* GH #588: the Edit dialog's "move the steps too" tick - a checkbox beside its label and hint */
+.jml-check { display: flex; gap: var(--space-2, 8px); align-items: flex-start; margin: 0 0 var(--space-4, 16px); font-size: var(--font-size-md, 13px); color: var(--text); cursor: pointer; }
+.jml-check[hidden] { display: none; }
+.jml-check input { margin-top: calc(var(--space-1, 4px) / 2); accent-color: var(--accent); }
+.jml-check .jml-hint { display: block; }
 .jml-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .jml-kind-card {
     border: 2px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); padding: var(--space-3, 12px); cursor: pointer; background: var(--surface, #fff);

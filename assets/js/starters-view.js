@@ -30,6 +30,7 @@
         const buttons = [];
         if (links.task)   buttons.push(link(links.task, esc(T('view.open_task')), 'jml-btn', T('view.open_task_tip')));
         if (links.person) buttons.push(link(links.person, esc(T('view.open_person')), 'jml-btn', T('view.open_person_tip')));
+        if (can.change_status) buttons.push('<button type="button" class="jml-btn" data-act="edit">' + esc(T('view.edit')) + '</button>');   // GH #588
         if (c.status === 'open') {
             buttons.push('<button type="button" class="jml-btn primary" data-act="done">' + esc(T('view.done')) + '</button>');
             if (can.change_status) buttons.push('<button type="button" class="jml-btn danger" data-act="cancel">' + esc(T('view.cancel')) + '</button>');
@@ -157,6 +158,9 @@
         const line = h => {
             const p = { old: h.old_value || '', new: h.new_value || '', value: h.new_value || '', field: h.field_name };
             if (h.field_name === 'status') { p.old = T('status.' + p.old); p.new = T('status.' + p.new); }
+            if (h.field_name === 'effective_date') { p.old = p.old ? date(p.old) : ''; p.new = p.new ? date(p.new) : ''; }   // GH #588
+            if (!p.old) p.old = T('view.h_blank');
+            if (!p.new) p.new = T('view.h_blank');
             const key = 'view.h_' + h.field_name;
             const text = T(key, p);
             return text === 'starters.' + key || text === key ? T('view.h_other', p) : text;
@@ -252,10 +256,62 @@
             return act(() => api('status.php', { id, status: 'cancelled' }));
         }
         if (what === 'reopen') return act(() => api('status.php', { id, status: 'open' }));
+        if (what === 'edit') return editCase(c);
         if (what === 'left') {
             if (!await ask({ title: T('view.mark_left_title', { name: c.person_name }), message: T('view.mark_left_body'), okLabel: T('view.mark_left'), okClass: 'danger' })) return;
             return act(() => api('mark_left.php', { id }), T('view.mark_left_done'));
         }
+    }
+
+    // ---- GH #588: edit the case ------------------------------------------------
+    let editModal = null;
+    async function editCase(c) {
+        const $ = k => document.getElementById(k);
+        editModal = editModal || modal($('jmlEditModal'));
+        const linked = !!c.user_id;   // the name and email come from Users once it is linked
+        $('jmlEditPerson').hidden = linked;
+        $('jmlEditFromUsers').hidden = !linked;
+        $('jmlEditName').value = c.person_name || '';
+        $('jmlEditEmail').value = c.person_email || '';
+        $('jmlEditJob').value = c.job_title || '';
+        $('jmlEditDateLabel').textContent = T('date_label.' + c.kind);
+        $('jmlEditDate').value = c.effective_date || '';
+        $('jmlEditNotes').value = c.notes || '';
+        $('jmlEditError').hidden = true;
+        let analysts = [];
+        try { analysts = (await lookups()).analysts || []; } catch (e) { /* the owner list stays as it is */ }
+        const ownerOpts = [{ id: '', name: T('view.edit_no_owner') }].concat(analysts);
+        if (c.owner_analyst_id && !analysts.some(a => +a.id === c.owner_analyst_id)) ownerOpts.push({ id: c.owner_analyst_id, name: c.owner_name || ('#' + c.owner_analyst_id) });
+        $('jmlEditOwner').innerHTML = ownerOpts.map(a => '<option value="' + esc(a.id) + '"' + (String(a.id) === String(c.owner_analyst_id || '') ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('');
+        // The tick shows once the date changes and there is something still open to move.
+        const open = c.steps.filter(s => !s.is_closed && s.due_date).length + c.tickets.filter(t => !t.is_closed && !t.in_trash && t.due_date).length;
+        $('jmlEditMove').checked = true;
+        const syncMove = () => {
+            const changed = $('jmlEditDate').value && $('jmlEditDate').value !== c.effective_date;
+            $('jmlEditMoveRow').hidden = !(changed && open);
+            $('jmlEditMoveHint').textContent = T(open === 1 ? 'view.edit_move_hint_one' : 'view.edit_move_hint', { n: open });
+        };
+        $('jmlEditDate').oninput = syncMove;
+        syncMove();
+        $('jmlEditSave').onclick = async () => {
+            const body = { id, job_title: $('jmlEditJob').value, effective_date: $('jmlEditDate').value, notes: $('jmlEditNotes').value,
+                           owner_analyst_id: $('jmlEditOwner').value === '' ? null : +$('jmlEditOwner').value, move_steps: $('jmlEditMove').checked };
+            if (!linked) { body.person_name = $('jmlEditName').value; body.person_email = $('jmlEditEmail').value; }
+            $('jmlEditSave').disabled = true;
+            try {
+                const r = await api('update.php', body);
+                editModal.close();
+                toast(r.moved ? T(r.moved === 1 ? 'view.edit_saved_moved_one' : 'view.edit_saved_moved', { n: r.moved }) : T('view.edit_saved'));
+                await load();
+            } catch (e) {
+                $('jmlEditError').textContent = e.message;
+                $('jmlEditError').hidden = false;
+            } finally {
+                $('jmlEditSave').disabled = false;
+            }
+        };
+        editModal.open();
+        setTimeout(() => (linked ? $('jmlEditJob') : $('jmlEditName')).focus(), 50);
     }
 
     let recoverModal = null;

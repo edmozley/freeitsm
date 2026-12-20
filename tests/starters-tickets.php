@@ -121,6 +121,15 @@ try {
     TicketsService::updateTicket($conn, $ctx, (int)$it['id'], ['status_id' => $closed], false);
     $c = StartersService::getCase($conn, $ctx, $case);
     ok('a closed ticket is a done step: 1 of 3', $c['progress'] === ['done' => 1, 'total' => 3], json_encode($c['progress']));
+
+    // GH #588: the case's date moves three days - the open ticket step moves with it, the closed one does not.
+    $startOf = fn(int $tid) => substr((string)$conn->query("SELECT work_start_datetime FROM tickets WHERE id = $tid")->fetchColumn(), 0, 10);
+    $mfaBefore = $startOf((int)$tk['ZZ MFA token']['id']);
+    $itBefore = $startOf((int)$it['id']);
+    StartersService::updateCase($conn, $ctx, $case, ['effective_date' => date('Y-m-d', strtotime("$date +3 days"))]);
+    ok('editing the date moves an open ticket step\'s start by the same days (#588)', $startOf((int)$tk['ZZ MFA token']['id']) === date('Y-m-d', strtotime("$mfaBefore +3 days")), $mfaBefore . ' -> ' . $startOf((int)$tk['ZZ MFA token']['id']));
+    ok('...and leaves a closed ticket step where it was', $startOf((int)$it['id']) === $itBefore, $itBefore . ' -> ' . $startOf((int)$it['id']));
+    StartersService::updateCase($conn, $ctx, $case, ['effective_date' => $date]);
     $row = array_values(array_filter(StartersService::listCases($conn, $admin), fn($r) => $r['id'] === $case))[0] ?? [];
     ok('the case list counts the same', ($row['steps_done'] ?? -1) === 1 && ($row['steps_total'] ?? -1) === 3, json_encode([$row['steps_done'] ?? null, $row['steps_total'] ?? null]));
     $rp = $conn->query("SELECT " . rpStartersProgressCols($conn) . " FROM jml_cases c WHERE c.id = $case")->fetch(PDO::FETCH_ASSOC);

@@ -135,6 +135,47 @@ try {
         taskBoardCleanConfig(['jml' => 'hide'])['jml'] === 'hide' && taskBoardCleanConfig(['jml' => 'only'])['jml'] === 'only'
         && taskBoardCleanConfig(['jml' => 'x'])['jml'] === '' && taskBoardCleanConfig([])['jml'] === '');
 
+    // GH #588: edit a case after it is opened - the date slips a week.
+    $dueOf = function () use ($conn, $c) {
+        $out = [];
+        foreach ($conn->query("SELECT t.title, t.due_date, COALESCE(s.is_closed, 0) AS closed FROM tasks t LEFT JOIN task_statuses s ON s.id = t.status_id WHERE t.parent_task_id = " . (int)$c['parent_task_id'])->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $out[$r['title']] = [$r['due_date'], (int)$r['closed']];
+        }
+        return $out;
+    };
+    $before = $dueOf();
+    $newDate = date('Y-m-d', strtotime("$date +7 days"));
+    $r = StartersService::updateCase($conn, $ctx, $case, ['effective_date' => $newDate, 'job_title' => 'ZZ-JML Analyst', 'person_name' => "ZZ-JML Jo B $tag"]);
+    $after = $dueOf();
+    $openMoved = true; $closedKept = true;
+    foreach ($before as $title => [$due, $closedStep]) {
+        $want = $closedStep ? $due : ($due ? date('Y-m-d', strtotime("$due +7 days")) : null);
+        if ($closedStep && $after[$title][0] !== $due) $closedKept = false;
+        if (!$closedStep && $after[$title][0] !== $want) $openMoved = false;
+    }
+    $c2 = StartersService::getCase($conn, $ctx, $case);
+    ok('editing the date moves each open step by the same number of days (#588)', $openMoved, json_encode([$before, $after]));
+    ok('...a finished step stays where it was', $closedKept || !$closed, json_encode($after));
+    ok('...and says how many moved', $r['moved'] === count(array_filter($before, fn($x) => !$x[1] && $x[0])), json_encode($r));
+    $pt = $conn->query("SELECT title, due_date FROM tasks WHERE id = " . (int)$c['parent_task_id'])->fetch(PDO::FETCH_ASSOC);
+    ok('...the case\'s own task is due on the new date, its title has the new name', $pt['due_date'] === $newDate && str_contains($pt['title'], "ZZ-JML Jo B $tag"), json_encode($pt));
+    $fields = array_column($c2['history'], 'field_name');
+    ok('...each change is in the history, with the old and new value', in_array('effective_date', $fields, true) && in_array('job_title', $fields, true) && in_array('person_name', $fields, true) && in_array('steps_moved', $fields, true), json_encode($fields));
+    $dh = array_values(array_filter($c2['history'], fn($h) => $h['field_name'] === 'effective_date'))[0] ?? [];
+    ok('...the date line holds both dates', ($dh['old_value'] ?? '') === $date && ($dh['new_value'] ?? '') === $newDate, json_encode($dh));
+
+    $before = $dueOf();
+    $r = StartersService::updateCase($conn, $ctx, $case, ['effective_date' => $date, 'move_steps' => false]);
+    ok('with the tick off, the steps stay where they are', $dueOf() === $before && $r['moved'] === 0, json_encode($dueOf()));
+    $hBefore = count(StartersService::getCase($conn, $ctx, $case)['history']);
+    $r = StartersService::updateCase($conn, $ctx, $case, ['job_title' => 'ZZ-JML Analyst', 'effective_date' => $date]);
+    ok('saving without a change adds nothing to the history', count(StartersService::getCase($conn, $ctx, $case)['history']) === $hBefore && $r['moved'] === 0);
+    ok('a bad date is refused', refused(fn() => StartersService::updateCase($conn, $ctx, $case, ['effective_date' => '2026-02-31x'])) !== '');
+    ok('an empty name is refused', refused(fn() => StartersService::updateCase($conn, $ctx, $case, ['person_name' => '  '])) !== '');
+    ok('a bad email is refused', refused(fn() => StartersService::updateCase($conn, $ctx, $case, ['person_email' => 'not-an-email'])) !== '');
+    $er = jml($base, $sid, $csrf, 'update.php', ['id' => $case, 'job_title' => 'ZZ-JML Lead']);
+    ok('the endpoint saves for the owner', !empty($er['success']) && StartersService::getCase($conn, $ctx, $case)['job_title'] === 'ZZ-JML Lead', json_encode($er));
+
     // 5.11.0: a leaver (or mover) need not be in Users - someone who never had a record there.
     $nameLeaver = StartersService::createCase($conn, $ctx, ['kind' => 'leaver', 'person_name' => "ZZ-JML Gone $tag", 'person_email' => "zzjml-gone-$tag@example.test", 'effective_date' => $date]);
     $made['cases'][] = $nameLeaver;

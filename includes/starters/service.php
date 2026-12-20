@@ -1004,7 +1004,7 @@ final class StartersService
     {
         if ($parentTaskId <= 0) return [];
         $st = $conn->prepare(
-            "SELECT t.id, t.title, t.due_date, t.completed_datetime, ts.name AS status_name, ts.colour AS status_colour,
+            "SELECT t.id, t.title, t.start_date, t.due_date, t.completed_datetime, ts.name AS status_name, ts.colour AS status_colour,
                     COALESCE(ts.is_closed, 0) AS is_closed, a.full_name AS analyst_name, tm.name AS team_name
                FROM tasks t
           LEFT JOIN task_statuses ts ON ts.id = t.status_id
@@ -1111,6 +1111,95 @@ final class StartersService
         if ($to === JmlStatus::Done) {
             WorkflowEngine::dispatch('jml.case_completed', ['jml_case' => self::eventPayload($conn, $id)]);
         }
+    }
+
+    /**
+     * GH #588: change a case's details after it was opened - a start date that slips, a
+     * notice period cut short, a name typed wrong. Only the fields sent change; each
+     * change is a line in the case's history (old and new value).
+     *
+     * When the date moves and $in['move_steps'] is true (the Edit dialog's tick, on by
+     * default), every step still open moves with it, keeping the gap it had from the old
+     * date: a task step's start and due date, a ticket step's start (#316). A step that is
+     * done is left where it was - it happened when it happened. The case's own task is
+     * always due on the case's date, and its title (name and date) is rewritten.
+     *
+     * The name and email belong to Users once the case is linked to somebody there, so
+     * they can only be changed while it is not.
+     *
+     * @param array $in  any of person_name, person_email, job_title, effective_date (Y-m-d),
+     *                   owner_analyst_id (null for nobody), notes; move_steps (bool)
+     * @return array{moved:int}  how many steps moved
+     */
+    public static function updateCase(PDO $conn, ActorContext $ctx, int $id, array $in): array
+    {
+        $c = self::loadForActor($conn, $ctx, $id);
+        $set = [];
+        $text = function (string $key, int $max) use ($in, $c, &$set) {
+            if (!array_key_exists($key, $in)) return;
+            $v = trim((string)$in[$key]);
+            $v = $v === '' ? null : mb_substr($v, 0, $max);
+            if ($v !== ($c[$key] ?? null)) $set[$key] = $v;
+        };
+        if ($c['user_id'] === null) {
+            $text('person_name', 255);
+            $text('person_email', 255);
+            if (array_key_exists('person_name', $set) && $set['person_name'] === null) {
+                throw new ServiceError('validation', 'missing_field', 'Give the person\'s name.');
+            }
+            if (!empty($set['person_email']) && !filter_var($set['person_email'], FILTER_VALIDATE_EMAIL)) {
+                throw new ServiceError('validation', 'invalid_field', 'That email address does not look right.');
+            }
+        }
+        $text('job_title', 150);
+        $text('notes', 5000);
+
+        $oldDate = (string)$c['effective_date'];
+        $newDate = $oldDate;
+        if (array_key_exists('effective_date', $in)) {
+            $d = (string)$in['effective_date'];
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || !strtotime($d)) {
+                throw new ServiceError('validation', 'invalid_field', 'Choose the date - the first day, the move, or the last day.');
+            }
+            if ($d !== $oldDate) { $set['effective_date'] = $d; $newDate = $d; }
+        }
+
+        if ($set) {
+            $cols = implode(', ', array_map(fn($k) => "$k = ?", array_keys($set)));
+            $conn->prepare("UPDATE jml_cases SET $cols WHERE id = ?")->execute(array_merge(array_values($set), [$id]));
+            foreach ($set as $k => $v) self::audit($conn, $id, $ctx, $k, $c[$k] !== null ? (string)$c[$k] : null, $v);
+        }
+        if (array_key_exists('owner_analyst_id', $in)) {
+            $owner = $in['owner_analyst_id'] !== null && $in['owner_analyst_id'] !== '' ? (int)$in['owner_analyst_id'] : null;
+            self::setOwner($conn, $ctx, $id, $owner);
+        }
+
+        $moved = 0;
+        if ($newDate !== $oldDate && $c['parent_task_id']) {
+            // The case's own task is due on the case's date, whatever the tick says.
+            TasksService::saveTask($conn, $ctx, ['id' => (int)$c['parent_task_id'], 'due_date' => $newDate]);
+            if (!array_key_exists('move_steps', $in) || !empty($in['move_steps'])) {
+                $days = (int)round((strtotime($newDate) - strtotime($oldDate)) / 86400);
+                $shift = fn(?string $d) => $d ? (new DateTimeImmutable(substr($d, 0, 10)))->modify(sprintf('%+d days', $days))->format('Y-m-d') : null;
+                foreach (self::caseSteps($conn, (int)$c['parent_task_id']) as $s) {
+                    if ($s['is_closed'] || (!$s['due_date'] && empty($s['start_date']))) continue;
+                    $patch = ['id' => (int)$s['id']];
+                    if ($s['due_date']) $patch['due_date'] = $shift($s['due_date']);
+                    if (!empty($s['start_date'])) $patch['start_date'] = $shift($s['start_date']);
+                    TasksService::saveTask($conn, $ctx, $patch);
+                    $moved++;
+                }
+                require_once __DIR__ . '/../services/tickets.php';
+                foreach (self::caseTickets($conn, $id) as $t) {
+                    if ($t['is_closed'] || $t['in_trash'] || !$t['due_date']) continue;
+                    TicketsService::updateTicket($conn, $ctx, (int)$t['id'], ['work_start_at' => $shift($t['due_date']) . ' 00:00:00', 'work_all_day' => 1], true);
+                    $moved++;
+                }
+                if ($moved) self::audit($conn, $id, $ctx, 'steps_moved', null, (string)$moved);
+            }
+        }
+        if (array_key_exists('person_name', $set) || $newDate !== $oldDate) self::refreshTaskText($conn, $id);
+        return ['moved' => $moved];
     }
 
     /**

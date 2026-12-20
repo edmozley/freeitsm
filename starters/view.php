@@ -38,7 +38,7 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.' . $k));
     <script src="../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/starters.css?v=8">
+    <link rel="stylesheet" href="../assets/css/starters.css?v=9">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="starters" data-mobile-page="starters-case">
@@ -69,9 +69,40 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.' . $k));
         </div>
     </div>
 
+    <?php /* GH #588: change the case's details after it was opened */ ?>
+    <div class="modal jml-modal" id="jmlEditModal" role="dialog" aria-modal="true" aria-labelledby="jmlEditTitle">
+        <div class="modal-content" style="max-width:560px">
+            <div class="modal-header" id="jmlEditTitle"><?php echo $tt('view.edit_title'); ?></div>
+            <div class="modal-body">
+                <div id="jmlEditPerson">
+                    <div class="jml-row">
+                        <div class="jml-field"><label for="jmlEditName"><?php echo $tt('new.name'); ?></label><input type="text" id="jmlEditName" maxlength="255" autocomplete="off"></div>
+                        <div class="jml-field"><label for="jmlEditEmail"><?php echo $tt('new.email'); ?></label><input type="email" id="jmlEditEmail" maxlength="255" autocomplete="off"></div>
+                    </div>
+                </div>
+                <p class="jml-muted" id="jmlEditFromUsers" hidden style="margin-top:0"><?php echo $tt('view.edit_from_users'); ?></p>
+                <div class="jml-field"><label for="jmlEditJob"><?php echo $tt('new.job_title'); ?></label><input type="text" id="jmlEditJob" maxlength="150" autocomplete="off"></div>
+                <div class="jml-row">
+                    <div class="jml-field"><label for="jmlEditDate" id="jmlEditDateLabel"></label><input type="date" id="jmlEditDate"></div>
+                    <div class="jml-field"><label for="jmlEditOwner"><?php echo $tt('new.owner'); ?></label><select id="jmlEditOwner"></select></div>
+                </div>
+                <label class="jml-check" id="jmlEditMoveRow" hidden>
+                    <input type="checkbox" id="jmlEditMove" checked>
+                    <span><?php echo $tt('view.edit_move'); ?><span class="jml-hint" id="jmlEditMoveHint"></span></span>
+                </label>
+                <div class="jml-field"><label for="jmlEditNotes"><?php echo $tt('new.notes'); ?></label><textarea id="jmlEditNotes" maxlength="5000"></textarea></div>
+                <div class="jml-error" id="jmlEditError" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close><?php echo $tt('new.cancel'); ?></button>
+                <button type="button" class="btn btn-primary jml-btn primary" id="jmlEditSave"><?php echo $tt('view.edit_save'); ?></button>
+            </div>
+        </div>
+    </div>
+
     <script>window.JML_CASE_ID = <?php echo $caseId; ?>;</script>
     <script src="../assets/js/starters.js?v=3"></script>
-    <script src="../assets/js/starters-view.js?v=6"></script>
+    <script src="../assets/js/starters-view.js?v=7"></script>
     <?php documentsPanelAssets('../'); ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
