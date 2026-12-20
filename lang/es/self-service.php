@@ -26,6 +26,9 @@ return [
         'load_failed' => 'No se pudieron cargar los casos. Inténtelo de nuevo.',
         'progress' => '{done} de {total} pasos hechos',
         'no_steps' => 'Todavía sin pasos',
+        'steps' => 'Pasos',
+        'step_done' => 'hecho',
+        'step_open' => 'pendiente',
         'owner' => 'Responsable',
     ],
     'approvals' => [

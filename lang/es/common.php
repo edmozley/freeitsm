@@ -255,6 +255,8 @@ return [
         'tab_modules' => 'Módulos',
         'form_approvals' => 'Aprobaciones de formularios',
         'tab_recent' => 'Reciente',
+        'tab_links' => 'Enlaces',
+        'link_opens' => '{name} - se abre en una pestaña nueva',
         'trail_search' => 'Buscar en el historial',
         'trail_loading' => 'Cargando…',
         'trail_empty' => 'Los registros que abra aparecerán aquí, agrupados por el módulo en el que estaba.',
@@ -715,7 +717,7 @@ return [
             ],
             'purchase_order' => [
                 'awaiting' => 'Una orden de compra espera su aprobación',
-                'decided'  => 'Se ha decidido una orden de compra que usted envió',
+                'decided' => 'Se ha decidido una orden de compra que usted envió',
             ],
             'storage' => [
                 'changed' => 'Ha cambiado dónde se guardan los archivos almacenados',
@@ -806,7 +808,7 @@ return [
             ],
             'purchase_order' => [
                 'awaiting' => 'Una orden de compra llega a un paso de aprobación que decido yo',
-                'decided'  => 'Una orden de compra que envié a aprobación o registré se aprueba, se devuelve para correcciones o se rechaza',
+                'decided' => 'Una orden de compra que envié a aprobación o registré se aprueba, se devuelve para correcciones o se rechaza',
             ],
             'storage' => [
                 'changed' => 'Cambia dónde se guardan los archivos almacenados, o empieza o termina un traslado entre ubicaciones de almacenamiento (administradores)',
