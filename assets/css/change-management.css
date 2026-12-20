@@ -2124,3 +2124,41 @@ body.chg-plain-labels #changeList .change-card-badges :is(.risk-badge, .priority
 
 /* The details grid, now below the sticky header so it scrolls away (Ed, 2026-11-20). */
 .detail-meta-grid.chg-meta-below { margin-top: 0; }
+
+/* ============ Checklists on a change (GH #558) ============
+   Drawn by assets/js/change-checklists.js. A failed step is shown loudly (the
+   requester's wish): a red edge and badge, with the comment beside it. */
+.chg-chk-section h3 { margin-bottom: var(--space-3, 12px); }
+.chg-chk { border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-3, 12px); background: var(--surface, #fff); }
+.chg-chk-head { display: flex; align-items: center; gap: var(--space-3, 12px); padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--border, #e0e0e0); flex-wrap: wrap; }
+.chg-chk-head strong { font-size: var(--font-size-lg, 14px); }
+.chg-chk-meta { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); flex: 1; }
+.chg-chk-meta.has-failed { color: var(--danger-text, #991b1b); font-weight: 600; }
+.chg-chk-steps { list-style: none; margin: 0; padding: 0 var(--space-3, 12px); counter-reset: chgchk; }
+/* The step number: a flex <li> loses its list marker, so a counter draws it. */
+.chg-chk-step::before { counter-increment: chgchk; content: counter(chgchk) "."; color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); min-width: var(--space-5, 20px); }
+.chg-chk-step { display: flex; gap: var(--space-3, 12px); align-items: flex-start; justify-content: space-between; padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border-soft, #f0f0f0); flex-wrap: wrap; }
+.chg-chk-step:last-child { border-bottom: none; }
+.chg-chk-step.is-fail { border-left: 3px solid var(--danger-accent, #d13438); padding-left: var(--space-2, 8px); background: var(--danger-bg, #fee2e2); }
+.chg-chk-step-main { flex: 1; min-width: 200px; }
+.chg-chk-title { font-size: var(--font-size-md, 13px); }
+.chg-chk-opt { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+.chg-chk-desc { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); margin-top: var(--space-1, 4px); white-space: pre-wrap; }
+.chg-chk-answer { display: flex; gap: var(--space-2, 8px); align-items: baseline; flex-wrap: wrap; margin-top: var(--space-1, 4px); font-size: var(--font-size-sm, 12px); }
+.chg-chk-badge { border-radius: var(--radius-pill, 999px); padding: 0 var(--space-2, 8px); line-height: 1.6; font-weight: 600; border: 1px solid transparent; }
+.chg-chk-badge.is-pass { background: var(--success-bg, #dcfce7); color: var(--success-text, #166534); border-color: var(--success-border, #b7e1c4); }
+.chg-chk-badge.is-fail { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); border-color: var(--danger-border, #f0c2c2); }
+.chg-chk-badge.is-na { background: var(--surface-hover, #f5f5f5); color: var(--text-muted, #666); border-color: var(--border, #e0e0e0); }
+.chg-chk-comment { color: var(--text, #333); }
+.chg-chk-who { color: var(--text-muted, #666); }
+.chg-chk-actions { display: flex; gap: var(--space-1, 4px); flex-wrap: wrap; }
+.chg-chk-pick { border: 1px solid var(--border, #e0e0e0); background: var(--surface, #fff); color: var(--text, #333); border-radius: var(--radius-sm, 4px);
+    padding: var(--space-1, 4px) var(--space-2, 8px); font-size: var(--font-size-sm, 12px); cursor: pointer; }
+.chg-chk-pick:hover { background: var(--surface-hover, #f5f5f5); }
+.chg-chk-pick.is-on.is-pass { background: var(--success-accent, #16a34a); border-color: var(--success-accent, #16a34a); color: var(--on-accent, #fff); }
+.chg-chk-pick.is-on.is-fail { background: var(--danger-accent, #d13438); border-color: var(--danger-accent, #d13438); color: var(--on-accent, #fff); }
+.chg-chk-pick.is-on.is-na { background: var(--text-muted, #666); border-color: var(--text-muted, #666); color: var(--on-accent, #fff); }
+.chg-chk-attach { display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap; }
+.chg-chk-attach .form-select { max-width: 320px; }
+.chg-chk-note { font-size: var(--font-size-sm, 12px); color: var(--warning-text, #92400e); margin-bottom: var(--space-2, 8px); }
+.chg-chk-empty { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin-bottom: var(--space-2, 8px); }

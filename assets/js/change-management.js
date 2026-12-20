@@ -792,6 +792,10 @@ function renderChangeDetail() {
         html += renderPirDetail(c);
     }
 
+    // GH #558: checklists on the change - filled by ChangeChecklists.mount() below;
+    // it stays hidden until the tables exist (Database Verification).
+    if (window.ChangeChecklists) html += '<div class="detail-section chg-chk-section" id="chgChecklists" hidden></div>';
+
     // Attachments
     if (v('attachments') && c.attachments && c.attachments.length) {
         html += `
@@ -841,6 +845,7 @@ function renderChangeDetail() {
     if (window.CHG_SHOW_PROJECTS && window.ProjectLinks) ProjectLinks.mount(document.getElementById('changeProjects'), { kind: 'change', id: c.id, base: window.CHG_BASE });
     if (window.CHG_SHOW_POS && window.PoLinks) PoLinks.mount(document.getElementById('changePurchaseOrders'), { kind: 'change', id: c.id, base: window.CHG_BASE, hideEmpty: true });
     if (window.CHG_SHOW_CMDB) loadChangeCis();   // GH #509
+    if (window.ChangeChecklists) ChangeChecklists.mount(document.getElementById('chgChecklists'), { changeId: c.id });   // GH #558
 
     // Attached documents (discussion #76). Mounted, not re-pointed: this content
     // is rebuilt for every change, so the previous element is already gone.
@@ -1326,6 +1331,18 @@ function renderActivityTimeline(timeline, container) {
                     });
                 if (field && revId && currentChange) {
                     description += ` <button type="button" class="timeline-view-link" onclick="openRevisionViewer(${currentChange.id}, '${field}', ${revId})">${escapeHtml(window.t('change-management.revisions.view'))}</button>`;
+                }
+            } else if (entry.action_type === 'checklist') {
+                // GH #558: field_name is the checklist's title; new_value the step's answer.
+                const title = `<strong>${escapeHtml(entry.field_name || '')}</strong>`;
+                if (entry.new_value && entry.new_value.indexOf('Checklist attached') === 0) {
+                    description = window.t('change-management.checklists.timeline_attached', { title });
+                } else if (!entry.new_value && entry.old_value === 'Checklist') {
+                    description = window.t('change-management.checklists.timeline_removed', { title });
+                } else {
+                    description = window.t('change-management.checklists.timeline_answer', {
+                        title, answer: `<span class="new-val">${escapeHtml(entry.new_value || '')}</span>`
+                    });
                 }
             } else if (entry.action_type === 'evidence_export') {
                 description = escapeHtml(window.t('change-management.timeline.exported_evidence'));
@@ -3240,6 +3257,12 @@ function buildPdfContent() {
     if (c.attachments && c.attachments.length) {
         html += `<h3 style="color: #00897b; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-top: var(--space-5, 20px);">${escapeHtml(window.t('change-management.detail.attachments', { count: c.attachments.length }))}</h3>`
             + `<ul style="margin: 6px 0 0 18px; padding: 0;">${c.attachments.map(a => `<li>${escapeHtml(a.file_name || a.filename || a.name || '')}</li>`).join('')}</ul>`;
+    }
+    // GH #558: the checklists as they are on screen - every answer, comment and who answered
+    // (the buttons and the attach picker go with the cleanup below).
+    const chk = document.getElementById('chgChecklists');
+    if (chk && !chk.hidden && chk.querySelector('.chg-chk')) {
+        html += `<div class="chg-chk-section" style="margin-top: var(--space-5, 20px);">${chk.innerHTML}</div>`;
     }
     // The activity history as it is on screen (loaded with the change).
     const timeline = document.getElementById('activityTimeline');

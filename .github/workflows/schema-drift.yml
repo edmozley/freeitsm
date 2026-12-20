@@ -69,6 +69,12 @@ jobs:
       - name: Foreign-key names are unique
         run: php tests/constraint-names-unique.php
 
+      # 2c. A table is defined once. The schema is one PHP array, so a second key of the
+      #     same name silently replaces the first (GH #558 nearly reused
+      #     change_checklist_items, the older simple list's table).
+      - name: Table names are unique
+        run: php tests/schema-table-names-unique.php
+
       # 3. The hand-maintained pair: freeitsm.sql vs the Verification schema.
       #    Both are sources of truth and can disagree in either direction, each
       #    breaking a different install.

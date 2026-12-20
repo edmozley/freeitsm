@@ -170,6 +170,7 @@ const CHANGE_APPROVAL_DEFAULTS = [
     'change_approval_stale_vote'       => 'record',      // Record mode: record (and mark) | refuse
     'change_approval_delete_submitted' => 'allowed',     // Record mode: allowed | refuse
     'change_templates_enabled'         => '0',           // standard changes from approved templates
+    'change_checklist_require_answers' => '0',           // GH #558: completing needs every checklist step answered
 ];
 
 /** Who can be "the change's own people", in the order Settings shows them. */
@@ -237,6 +238,7 @@ function changeApprovalSettings(PDO $conn, bool $fresh = false): array
         'stale_vote'        => $pick($raw['change_approval_stale_vote'], ['record', 'refuse'], 'record'),
         'delete_submitted'  => $pick($raw['change_approval_delete_submitted'], ['allowed', 'refuse'], 'allowed'),
         'templates_enabled' => $raw['change_templates_enabled'] === '1',
+        'checklist_required' => ($raw['change_checklist_require_answers'] ?? '0') === '1',   // GH #558
     ];
     $cfg['enforce'] = $cfg['mode'] === 'enforce';
     // TRAP: in Enforce mode these three are not choices. Each of them, switched the

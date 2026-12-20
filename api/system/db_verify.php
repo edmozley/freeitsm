@@ -3565,6 +3565,8 @@ try {
         ['project_raid', 'fk_praid_raised_by', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_raised_by FOREIGN KEY (raised_by_id) REFERENCES analysts (id) ON DELETE SET NULL"],
         ['project_raid', 'fk_praid_article', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_article FOREIGN KEY (knowledge_article_id) REFERENCES knowledge_articles (id) ON DELETE SET NULL"],
         ['project_raid', 'fk_praid_escalated_by', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_escalated_by FOREIGN KEY (escalated_by_id) REFERENCES analysts (id) ON DELETE SET NULL"],
+        ['change_checklists', 'fk_change_checklists_change', "ALTER TABLE change_checklists ADD CONSTRAINT fk_change_checklists_change FOREIGN KEY (change_id) REFERENCES changes (id) ON DELETE CASCADE"],   // GH #558
+        ['change_checklist_steps', 'fk_change_chk_steps_chk', "ALTER TABLE change_checklist_steps ADD CONSTRAINT fk_change_chk_steps_chk FOREIGN KEY (change_checklist_id) REFERENCES change_checklists (id) ON DELETE CASCADE"],
         ['cost_centre_observers', 'fk_cco_cc', "ALTER TABLE cost_centre_observers ADD CONSTRAINT fk_cco_cc FOREIGN KEY (cost_centre_id) REFERENCES cost_centres (id) ON DELETE CASCADE"],   // 7.1
         ['cost_centre_observers', 'fk_cco_group', "ALTER TABLE cost_centre_observers ADD CONSTRAINT fk_cco_group FOREIGN KEY (group_id) REFERENCES knowledge_user_groups (id) ON DELETE CASCADE"],
         ['app_link_roles', 'fk_alr_link', "ALTER TABLE app_link_roles ADD CONSTRAINT fk_alr_link FOREIGN KEY (link_id) REFERENCES app_links (id) ON DELETE CASCADE"],   // GH #591

@@ -154,6 +154,23 @@ $fieldLabel = fn($k) => ChangeRevisions::FIELDS[$k][1] ?? ($k === 'comment' ? 'D
 <div class="box"><?php echo $rich($c[$col] ?? null, $format); ?></div>
 <?php endforeach; ?>
 
+<?php // GH #558: the change's checklists - every step's answer, its comment, and who answered when.
+require_once __DIR__ . '/../includes/services/checklists.php';
+$chkLists = ChecklistsService::changeChecklistsReady($conn) ? ChecklistsService::changeChecklists($conn, $changeId) : [];
+$chkWord = ['pass' => 'Done', 'fail' => 'FAILED', 'na' => 'Not applicable'];
+foreach ($chkLists as $cl): ?>
+<h3>Checklist: <?php echo $e($cl['title']); ?> (<?php echo (int)$cl['answered_items']; ?> of <?php echo (int)$cl['total_items']; ?> answered<?php echo $cl['failed_items'] ? ', ' . (int)$cl['failed_items'] . ' failed' : ''; ?>)</h3>
+<table>
+    <tr><th style="width:4%">#</th><th style="width:36%">Step</th><th style="width:14%">Answer</th><th>Comment</th><th style="width:20%">By / when</th></tr>
+    <?php foreach ($cl['items'] as $n => $it): ?>
+    <tr><td><?php echo $n + 1; ?></td><td><?php echo $e($it['title']); ?><?php echo (int)$it['is_mandatory'] ? '' : ' <span class="flag">optional</span>'; ?></td>
+        <td><?php echo $it['result'] ? $e($chkWord[$it['result']] ?? $it['result']) : '<em>not answered</em>'; ?></td>
+        <td><?php echo $e($it['exception_note']); ?></td>
+        <td><?php echo $it['result'] ? $e($it['answered_by_name']) . '<br>' . $utc($it['answered_datetime']) : ''; ?></td></tr>
+    <?php endforeach; ?>
+</table>
+<?php endforeach; ?>
+
 <h2>2. Approval rounds (<?php echo count($rounds); ?>)</h2>
 <?php if (!$rounds): ?><p>No approval round has been recorded for this change.</p><?php endif; ?>
 <?php foreach ($rounds as $r): ?>

@@ -14,6 +14,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/changes/templates.php';
+require_once '../../includes/tenancy.php';   // tenancyColumnExists() - the template's checklist (GH #558)
 require_once '../../includes/service_context.php';
 require_once '../../includes/changes/risk_policy.php';
 
@@ -76,6 +77,19 @@ try {
         }
         $cols[] = 'risk_policy_version_id';
         $args[] = $riskVersion;
+    }
+
+    // GH #558: the checklist a change raised from this template starts with. Only when the
+    // column exists and the request sends it, so an older screen never clears it.
+    if (array_key_exists('checklist_template_id', $in) && tenancyColumnExists($conn, 'change_templates', 'checklist_template_id')) {
+        $chk = (int)($in['checklist_template_id'] ?? 0);
+        if ($chk > 0) {
+            $c = $conn->prepare("SELECT id FROM checklist_templates WHERE id = ?");
+            $c->execute([$chk]);
+            if (!$c->fetchColumn()) throw new Exception(t('change-management.checklists.not_ready'));
+        }
+        $cols[] = 'checklist_template_id';
+        $args[] = $chk > 0 ? $chk : null;
     }
 
     $conn->beginTransaction();

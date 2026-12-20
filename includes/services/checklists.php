@@ -1553,4 +1553,228 @@ class ChecklistsService
         require_once __DIR__ . '/../ticket_sensitivity.php';
         return ['lists' => self::ticketChecklists($conn, $id), 'confidential' => ticketIsConfidential($conn, $id)];
     }
+
+    // ------------------------------------------------------------------
+    //  Checklists on CHANGES (GH #558).
+    //
+    //  The ticket shape, keyed on a change: attaching copies the template's steps.
+    //  Every step on a change asks for a result - Done (pass), Failed (fail, which
+    //  needs a comment) or Not applicable (na) - and who answered and when is kept.
+    //  A failed step never blocks completion (decided with @HerrBausW, 18 Dec 2026:
+    //  ITIL change enablement treats it as a reason to review); it is shown on the
+    //  change and in its review. Changes -> Settings -> Approvals can refuse
+    //  completion while steps are UNANSWERED (assertChangeCompletionAllowed).
+    //  Every attach, answer and removal is a row in the change's history.
+    // ------------------------------------------------------------------
+
+    /** Has Database Verification created the change checklist tables? */
+    public static function changeChecklistsReady(PDO $conn): bool
+    {
+        static $ready = null;
+        if ($ready === null) {
+            try { $conn->query("SELECT 1 FROM change_checklist_steps LIMIT 0"); $ready = true; }
+            catch (Throwable $e) { $ready = false; }
+        }
+        return $ready;
+    }
+
+    /** A change's checklists with their steps and counts (answered / failed / not applicable). */
+    public static function changeChecklists(PDO $conn, int $changeId): array
+    {
+        if (!self::changeChecklistsReady($conn)) return [];
+        $st = $conn->prepare("SELECT id, template_id, template_version, title, created_datetime
+                                FROM change_checklists WHERE change_id = ? ORDER BY id ASC");
+        $st->execute([$changeId]);
+        $lists = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $items = $conn->prepare("SELECT id, title, description, is_mandatory, result, exception_note,
+                                        answered_by_id, answered_by_name, answered_datetime
+                                   FROM change_checklist_steps WHERE change_checklist_id = ?
+                                  ORDER BY sort_order ASC, id ASC");
+        foreach ($lists as &$l) {
+            $items->execute([(int)$l['id']]);
+            $l['items'] = $items->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $l['total_items'] = count($l['items']);
+            $l['answered_items'] = count(array_filter($l['items'], fn($i) => !empty($i['result'])));
+            $l['failed_items'] = count(array_filter($l['items'], fn($i) => ($i['result'] ?? '') === 'fail'));
+            $l['na_items'] = count(array_filter($l['items'], fn($i) => ($i['result'] ?? '') === 'na'));
+        }
+        unset($l);
+        return $lists;
+    }
+
+    /**
+     * Attach a Checklists template to a change: a copy of its title and steps (with their
+     * descriptions and whether each is mandatory). Returns the new id, or null when
+     * $skipIfAttached and the template is already on the change (the template copy on create).
+     * Any active template may be used on a change - its ticket/task scope is not a change rule.
+     */
+    public static function attachTemplateToChange(PDO $conn, ActorContext $ctx, int $changeId, int $templateId, bool $skipIfAttached = false): ?int
+    {
+        if (!self::changeChecklistsReady($conn)) {
+            throw new ServiceError('conflict', 'not_ready', 'Run Database Verification to add checklists to changes.');
+        }
+        $tpl = $conn->prepare("SELECT title FROM checklist_templates WHERE id = ?");
+        $tpl->execute([$templateId]);
+        $t = $tpl->fetch(PDO::FETCH_ASSOC);
+        if (!$t) throw new ServiceError('not_found', 'not_found', 'Checklist not found.');
+        if ($skipIfAttached) {
+            $ex = $conn->prepare("SELECT 1 FROM change_checklists WHERE change_id = ? AND template_id = ? LIMIT 1");
+            $ex->execute([$changeId, $templateId]);
+            if ($ex->fetchColumn()) return null;
+        }
+        $own = !$conn->inTransaction();
+        if ($own) $conn->beginTransaction();
+        try {
+            $conn->prepare("INSERT INTO change_checklists (change_id, template_id, template_version, title, created_by_id, created_datetime)
+                            VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())")
+                 ->execute([$changeId, $templateId, self::templateVersionNo($conn, $templateId), (string)$t['title'],
+                            $ctx->actorId > 0 ? $ctx->actorId : null]);
+            $chkId = (int)$conn->lastInsertId();
+            $steps = $conn->prepare("SELECT title, description, is_mandatory, sort_order
+                                       FROM checklist_template_items WHERE template_id = ? ORDER BY sort_order ASC, id ASC");
+            $steps->execute([$templateId]);
+            $ins = $conn->prepare("INSERT INTO change_checklist_steps (change_checklist_id, title, description, is_mandatory, sort_order)
+                                   VALUES (?, ?, ?, ?, ?)");
+            foreach ($steps->fetchAll(PDO::FETCH_ASSOC) as $i => $st) {
+                $ins->execute([$chkId, $st['title'], ($st['description'] ?? '') !== '' ? $st['description'] : null,
+                               !empty($st['is_mandatory']) ? 1 : 0, $st['sort_order'] ?? ($i + 1)]);
+            }
+            self::changeAudit($conn, $ctx, $changeId, (string)$t['title'], null, 'Checklist attached');
+            if ($own) $conn->commit();
+            return $chkId;
+        } catch (Throwable $e) {
+            if ($own && $conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
+    }
+
+    /** The change a step belongs to, or 0. Callers gate on the change. */
+    public static function changeIdForItem(PDO $conn, int $itemId): int
+    {
+        if (!self::changeChecklistsReady($conn)) return 0;
+        $st = $conn->prepare("SELECT c.change_id FROM change_checklist_steps i JOIN change_checklists c ON c.id = i.change_checklist_id WHERE i.id = ?");
+        $st->execute([$itemId]);
+        return (int)($st->fetchColumn() ?: 0);
+    }
+
+    /** The change a checklist is on, or 0. */
+    public static function changeIdForChecklist(PDO $conn, int $checklistId): int
+    {
+        if (!self::changeChecklistsReady($conn)) return 0;
+        $st = $conn->prepare("SELECT change_id FROM change_checklists WHERE id = ?");
+        $st->execute([$checklistId]);
+        return (int)($st->fetchColumn() ?: 0);
+    }
+
+    /**
+     * Answer a change step: pass (Done), fail (needs a comment), na - or '' to clear the
+     * answer. Returns the stored step.
+     *
+     * @param string $result  pass, fail, na, or '' to clear
+     * @param ?string $note  the comment - required for fail, kept for the others if given
+     */
+    public static function setChangeItemResult(PDO $conn, ActorContext $ctx, int $itemId, string $result, ?string $note): array
+    {
+        $row = self::changeItemRow($conn, $itemId);
+        if (!$row) throw new ServiceError('not_found', 'not_found', 'Step not found.');
+        $note = $note !== null ? trim($note) : null;
+        if ($result === '') {
+            $conn->prepare("UPDATE change_checklist_steps SET result = NULL, exception_note = NULL, answered_by_id = NULL,
+                                   answered_by_name = NULL, answered_datetime = NULL WHERE id = ?")->execute([$itemId]);
+            self::changeAudit($conn, $ctx, (int)$row['change_id'], (string)$row['checklist_title'],
+                '"' . $row['title'] . '"', 'Step answer cleared');
+            return self::changeItemRow($conn, $itemId) ?: [];
+        }
+        if (!in_array($result, ['pass', 'fail', 'na'], true)) {
+            throw new ServiceError('validation', 'invalid_field', 'A result is pass, fail or na.');
+        }
+        if ($result === 'fail' && ($note === null || $note === '')) {
+            throw new ServiceError('validation', 'missing_field', 'Say what failed - a failed step needs a comment.');
+        }
+        $conn->prepare("UPDATE change_checklist_steps
+                           SET result = ?, exception_note = ?, answered_by_id = ?, answered_by_name = ?, answered_datetime = UTC_TIMESTAMP()
+                         WHERE id = ?")
+             ->execute([$result, $note !== '' ? $note : null, $ctx->actorId > 0 ? $ctx->actorId : null,
+                        $ctx->actorName !== '' ? $ctx->actorName : null, $itemId]);
+        $word = ['pass' => 'Done', 'fail' => 'Failed', 'na' => 'Not applicable'][$result];
+        self::changeAudit($conn, $ctx, (int)$row['change_id'], (string)$row['checklist_title'], null,
+            '"' . $row['title'] . '": ' . $word . ($note !== null && $note !== '' ? ' - ' . $note : ''));
+        return self::changeItemRow($conn, $itemId) ?: [];
+    }
+
+    /** Remove one checklist from a change: its steps first (no foreign key to rely on), then it. */
+    public static function removeChangeChecklist(PDO $conn, ActorContext $ctx, int $checklistId): void
+    {
+        $st = $conn->prepare("SELECT change_id, title FROM change_checklists WHERE id = ?");
+        $st->execute([$checklistId]);
+        $c = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$c) throw new ServiceError('not_found', 'not_found', 'Checklist not found.');
+        $own = !$conn->inTransaction();
+        if ($own) $conn->beginTransaction();
+        try {
+            $conn->prepare("DELETE FROM change_checklist_steps WHERE change_checklist_id = ?")->execute([$checklistId]);
+            $conn->prepare("DELETE FROM change_checklists WHERE id = ?")->execute([$checklistId]);
+            self::changeAudit($conn, $ctx, (int)$c['change_id'], (string)$c['title'], 'Checklist', null);
+            if ($own) $conn->commit();
+        } catch (Throwable $e) {
+            if ($own && $conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
+    }
+
+    /** Mandatory steps not yet answered on a change: [{checklist, title}]. */
+    public static function changeUnansweredSteps(PDO $conn, int $changeId): array
+    {
+        if (!self::changeChecklistsReady($conn)) return [];
+        $st = $conn->prepare("SELECT c.title AS checklist, i.title FROM change_checklist_steps i
+                                JOIN change_checklists c ON c.id = i.change_checklist_id
+                               WHERE c.change_id = ? AND i.is_mandatory = 1 AND (i.result IS NULL OR i.result = '')
+                               ORDER BY c.id, i.sort_order, i.id");
+        $st->execute([$changeId]);
+        return $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /**
+     * Refuse completing a change while mandatory steps are unanswered - only when Changes ->
+     * Settings -> Approvals says so (change_checklist_require_answers, off by default).
+     * A failed step is an answer: it never blocks (see the section header).
+     */
+    public static function assertChangeCompletionAllowed(PDO $conn, int $changeId, bool $required): void
+    {
+        if (!$required) return;
+        $left = self::changeUnansweredSteps($conn, $changeId);
+        if ($left) {
+            $names = array_map(fn($r) => '[' . $r['checklist'] . '] ' . $r['title'], array_slice($left, 0, 5));
+            throw new ServiceError('validation', 'checklist_unanswered',
+                t('change-management.checklists.unanswered', ['count' => count($left),
+                    'steps' => implode('; ', $names) . (count($left) > 5 ? '; ...' : '')]));
+        }
+    }
+
+    /** A change step with its checklist - or null. */
+    private static function changeItemRow(PDO $conn, int $itemId): ?array
+    {
+        if (!self::changeChecklistsReady($conn)) return null;
+        $st = $conn->prepare("SELECT i.id, i.title, i.result, i.exception_note, i.answered_by_id, i.answered_by_name, i.answered_datetime,
+                                     c.id AS checklist_id, c.title AS checklist_title, c.change_id
+                                FROM change_checklist_steps i JOIN change_checklists c ON c.id = i.change_checklist_id
+                               WHERE i.id = ?");
+        $st->execute([$itemId]);
+        return $st->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    /** One row in the change's history (change_audit, action 'checklist'). Never throws. */
+    private static function changeAudit(PDO $conn, ActorContext $ctx, int $changeId, string $checklist, ?string $old, ?string $new): void
+    {
+        if ($ctx->actorId <= 0) return;   // change_audit.analyst_id is required: the system writes no row
+        if ($new !== null && $ctx->source === 'api') $new .= ' (via the API)';
+        try {
+            $conn->prepare("INSERT INTO change_audit (change_id, analyst_id, action_type, field_name, old_value, new_value, created_datetime)
+                            VALUES (?, ?, 'checklist', ?, ?, ?, UTC_TIMESTAMP())")
+                 ->execute([$changeId, $ctx->actorId, mb_substr($checklist, 0, 100),
+                            $old !== null ? mb_substr($old, 0, 1000) : null, $new !== null ? mb_substr($new, 0, 1000) : null]);
+        } catch (Throwable $e) {
+            error_log('[checklists] change ' . $changeId . ' history: ' . $e->getMessage());
+        }
+    }
 }

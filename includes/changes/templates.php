@@ -145,6 +145,10 @@ final class ChangeTemplates
         // The risk policy its ratings were given under (#246). Only when it is a saved one, so a
         // template rated on the built-in 5 x 5 freezes exactly the content it always did.
         if (!empty($t['risk_policy_version_id'])) $content['risk_policy_version_id'] = (int)$t['risk_policy_version_id'];
+        // The checklist a change raised from it starts with (GH #558). Frozen with the version, so
+        // a change gets the checklist that was approved; only when set, so a template without one
+        // freezes exactly the content it always did.
+        if (!empty($t['checklist_template_id'])) $content['checklist_template_id'] = (int)$t['checklist_template_id'];
         return $content;
     }
 

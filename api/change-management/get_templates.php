@@ -12,6 +12,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/changes/templates.php';
+require_once '../../includes/tenancy.php';   // tenancyColumnExists() - the template's checklist (GH #558)
 
 header('Content-Type: application/json');
 
@@ -30,6 +31,7 @@ try {
         requireCapabilityJson(Cap::CHANGES_TEMPLATES, $conn);   // the ordinary refusal
     }
 
+    $chkReady = tenancyColumnExists($conn, 'change_templates', 'checklist_template_id');
     $templates = [];
     foreach ($conn->query("SELECT * FROM change_templates ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC) as $t) {
         $id = (int)$t['id'];
@@ -57,6 +59,8 @@ try {
             'current_version_id' => $t['current_version_id'] !== null ? (int)$t['current_version_id'] : null,
             // The risk policy its ratings were given under (#246); null = built-in.
             'risk_policy_version_id' => isset($t['risk_policy_version_id']) ? (int)$t['risk_policy_version_id'] ?: null : null,
+            // GH #558: the checklist a change raised from it starts with (null = none).
+            'checklist_template_id' => !empty($t['checklist_template_id']) ? (int)$t['checklist_template_id'] : null,
             'retired'            => $t['retired_datetime'] !== null,
             'versions'           => $vers->fetchAll(PDO::FETCH_ASSOC),
         ];
@@ -70,6 +74,9 @@ try {
         'fields'      => array_keys(ChangeTemplates::FIELDS),
         'teams'       => $conn->query("SELECT id, name FROM teams WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC),
         'enabled'     => changeApprovalSettings($conn)['templates_enabled'],
+        // GH #558: the Checklists templates a standard-change template can carry.
+        'checklists_ready' => $chkReady,
+        'checklists'  => $chkReady ? $conn->query("SELECT id, title FROM checklist_templates WHERE is_active = 1 ORDER BY title")->fetchAll(PDO::FETCH_ASSOC) : [],
     ]);
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);

@@ -649,6 +649,8 @@ return [
     ['checklist_templates', 'idx_tpl_category', 'key', '(`category`)'],
     ['checklist_templates', 'idx_tpl_scope', 'key', '(`scope`)'],
     ['checklist_template_items', 'idx_item_tpl', 'key', '(`template_id`)'],
+    ['change_checklists', 'idx_chgchk_change', 'key', '(`change_id`)'],
+    ['change_checklist_steps', 'idx_chgchk_steps', 'key', '(`change_checklist_id`)'],
     ['ticket_checklists', 'idx_chk_ticket', 'key', '(`ticket_id`)'],
     ['ticket_checklist_items', 'idx_item_ticket_chk', 'key', '(`ticket_checklist_id`)'],
     ['task_checklists', 'idx_task_chk_task', 'key', '(`task_id`)'],

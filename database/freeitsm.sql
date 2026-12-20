@@ -5348,6 +5348,7 @@ CREATE TABLE IF NOT EXISTS `change_templates` (
     `current_version_id`        INT NULL,
     `retired_datetime`          DATETIME NULL,
     `risk_policy_version_id`    INT NULL,   -- #246: the risk policy its ratings were given under
+    `checklist_template_id`     INT NULL,   -- GH #558: the checklist a change raised from it gets (working draft; frozen into each version)
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_template_category` FOREIGN KEY (`category_id`) REFERENCES `change_categories` (`id`) ON DELETE SET NULL,
     CONSTRAINT `fk_template_created_by` FOREIGN KEY (`created_by_id`) REFERENCES `analysts` (`id`),
@@ -10273,6 +10274,45 @@ CREATE TABLE IF NOT EXISTS `checklist_template_items` (
     PRIMARY KEY (`id`),
     KEY `idx_item_tpl` (`template_id`),
     CONSTRAINT `fk_chk_tpl_items_tpl` FOREIGN KEY (`template_id`) REFERENCES `checklist_templates` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Checklists on CHANGES (GH #558). The same two shapes as ticket_checklists /
+-- ticket_checklist_items, keyed on a change: attaching copies the template's steps, so
+-- editing a template never changes a change already worked. Every step on a change asks
+-- for a result - Done (pass), Failed (fail, with a note) or Not applicable (na).
+-- A standard change template names one (change_templates.checklist_template_id, frozen
+-- into its approved version); a change raised from it gets the copy.
+-- ⚠️ ChecklistsService deletes the steps itself - a table grown by Database Verification
+-- has no foreign keys, so the CASCADEs cannot be relied on everywhere.
+CREATE TABLE IF NOT EXISTS `change_checklists` (
+    `id` INT NOT NULL AUTO_INCREMENT,
+    `change_id` INT NOT NULL,
+    `template_id` INT NULL,
+    `template_version` INT NULL,
+    `title` VARCHAR(255) NOT NULL,
+    `created_by_id` INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_chgchk_change` (`change_id`),
+    CONSTRAINT `fk_change_checklists_change` FOREIGN KEY (`change_id`) REFERENCES `changes` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- TRAP: not change_checklist_items - that is the older simple list on a change (earlier in this file).
+CREATE TABLE IF NOT EXISTS `change_checklist_steps` (
+    `id` INT NOT NULL AUTO_INCREMENT,
+    `change_checklist_id` INT NOT NULL,
+    `title` VARCHAR(255) NOT NULL,
+    `description` TEXT NULL,
+    `is_mandatory` TINYINT(1) NOT NULL DEFAULT 1,
+    `sort_order` INT NOT NULL DEFAULT 1,
+    `result` VARCHAR(10) NULL,                     -- pass (Done), fail, na; NULL = not answered
+    `exception_note` TEXT NULL,                    -- the comment; required for fail
+    `answered_by_id` INT NULL,
+    `answered_by_name` VARCHAR(150) NULL,
+    `answered_datetime` DATETIME NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_chgchk_steps` (`change_checklist_id`),
+    CONSTRAINT `fk_change_chk_steps_chk` FOREIGN KEY (`change_checklist_id`) REFERENCES `change_checklists` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `ticket_checklists` (

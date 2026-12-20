@@ -3584,6 +3584,7 @@ return [
         'current_version_id'        => 'INT NULL',       // the approved version in use
         'retired_datetime'          => 'DATETIME NULL',
         'risk_policy_version_id'    => 'INT NULL',       // the risk policy its ratings were given under; NULL = built-in (#246)
+        'checklist_template_id'     => 'INT NULL',       // GH #558: the checklist a change raised from it gets (frozen into each version)
     ],
 
     // Every version of a template submitted for approval (#180 §8). Immutable once approved.
@@ -6903,6 +6904,33 @@ return [
         'result_mode'       => "VARCHAR(10) NOT NULL DEFAULT 'none'",   // #181: 'pass_fail' asks for a result on tasks
         'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
+    ],
+    // GH #558: checklists on changes - every step asks Done / Failed / N/A.
+    // TRAP: the steps table is change_checklist_STEPS, never change_checklist_items - that name
+    // belongs to the older simple list on a change (above). This is one PHP array, so a second
+    // key of the same name silently REPLACES the first, and Database Verification then grows
+    // the old table with the new columns (it happened on the test install while building #558).
+    'change_checklists' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'change_id'        => 'INT NOT NULL',
+        'template_id'      => 'INT NULL',
+        'template_version' => 'INT NULL',
+        'title'            => 'VARCHAR(255) NOT NULL',
+        'created_by_id'    => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    'change_checklist_steps' => [
+        'id'                  => 'INT NOT NULL AUTO_INCREMENT',
+        'change_checklist_id' => 'INT NOT NULL',
+        'title'               => 'VARCHAR(255) NOT NULL',
+        'description'         => 'TEXT NULL',
+        'is_mandatory'        => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'sort_order'          => 'INT NOT NULL DEFAULT 1',
+        'result'              => 'VARCHAR(10) NULL',   // pass (Done) | fail | na; NULL = not answered
+        'exception_note'      => 'TEXT NULL',          // the comment; required for fail
+        'answered_by_id'      => 'INT NULL',
+        'answered_by_name'    => 'VARCHAR(150) NULL',
+        'answered_datetime'   => 'DATETIME NULL',
     ],
     'ticket_checklists' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',

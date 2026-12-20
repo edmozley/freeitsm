@@ -90,6 +90,10 @@ $translationNamespaces = ['common', 'change-management'];
                 <span class="help-nav-num">9</span>
                 <?php echo htmlspecialchars(t('change-management.help.nav_evidence')); ?>
             </a>
+            <a href="#checklists" class="help-nav-link" data-section="checklists">
+                <span class="help-nav-num">10</span>
+                <?php echo htmlspecialchars(t('change-management.help.nav_checklists')); ?>
+            </a>
         </div>
 
         <!-- Main content area -->
@@ -440,6 +444,22 @@ $translationNamespaces = ['common', 'change-management'];
                         <?php foreach (['record', 'rounds', 'history', 'export', 'templates', 'access'] as $ev): ?>
                         <div class="help-card row">
                             <div><strong><?php echo htmlspecialchars(t('change-management.help.ev_' . $ev)); ?></strong><br><?php echo htmlspecialchars(t('change-management.help.ev_' . $ev . '_desc')); ?></div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <!-- Section 10: Checklists (GH #558) -->
+                <div class="help-section" id="checklists">
+                    <div class="help-section-header">
+                        <span class="help-section-num">10</span>
+                        <h3><?php echo htmlspecialchars(t('change-management.help.chk_heading')); ?></h3>
+                    </div>
+                    <p><?php echo htmlspecialchars(t('change-management.help.chk_intro')); ?></p>
+                    <div class="help-cards">
+                        <?php foreach (['attach', 'answer', 'template', 'complete', 'record'] as $ck): ?>
+                        <div class="help-card row">
+                            <div><strong><?php echo htmlspecialchars(t('change-management.help.chk_' . $ck)); ?></strong><br><?php echo htmlspecialchars(t('change-management.help.chk_' . $ck . '_desc')); ?></div>
                         </div>
                         <?php endforeach; ?>
                     </div>

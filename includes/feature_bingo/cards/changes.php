@@ -321,4 +321,16 @@ return [
         'link'     => 'change-management/',
         'check'    => ['rows', 'change_cmdb_objects'],
     ],
+    [
+        'id'       => 'changes.checklists',   // GH #558
+        'module'   => 'changes',
+        'tier'     => 'extra',
+        'category' => 'governance',
+        'title'    => 'Work a change from a checklist',
+        'what'     => 'Attach a checklist to a change and answer each step Done, Failed or N/A as the work happens - a failed step needs a comment. A standard change template can bring its own checklist, and Settings can require every mandatory step answered before the change is completed.',
+        'why'      => 'The way a change is done is written down once and followed the same way every time, and the record shows which step went wrong and why.',
+        'done'     => 'At least one checklist step on a change has been answered.',
+        'link'     => 'change-management/',
+        'check'    => ['rows', 'change_checklist_steps', 'result IS NOT NULL'],
+    ],
 ];

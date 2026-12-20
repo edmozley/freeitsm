@@ -591,6 +591,16 @@ $translationNamespaces = ['common', 'change-management'];
                     <span class="ar-help"><?php echo htmlspecialchars(t('change-management.approval_settings.templates_help')); ?></span>
                 </fieldset>
 
+                <?php /* GH #558: checklists on changes - completing needs every step answered. Off = today. */ ?>
+                <fieldset class="ar-group">
+                    <legend><?php echo htmlspecialchars(t('change-management.approval_settings.checklist_required')); ?></legend>
+                    <select id="arChecklistRequired">
+                        <option value="0"><?php echo htmlspecialchars(t('change-management.approval_settings.checklist_required_off')); ?></option>
+                        <option value="1"><?php echo htmlspecialchars(t('change-management.approval_settings.checklist_required_on')); ?></option>
+                    </select>
+                    <span class="ar-help"><?php echo htmlspecialchars(t('change-management.approval_settings.checklist_required_help')); ?></span>
+                </fieldset>
+
                 <fieldset class="ar-group">
                     <legend><?php echo htmlspecialchars(t('change-management.approval_settings.choose')); ?></legend>
                     <select id="arChooseApprovers">
@@ -749,6 +759,13 @@ $translationNamespaces = ['common', 'change-management'];
                 <?php foreach (['description', 'reason_for_change', 'risk_evaluation', 'test_plan', 'rollback_plan'] as $lf): ?>
                 <div class="form-group"><label for="tpl_<?php echo $lf; ?>"><?php echo htmlspecialchars($cmName($lf, t('change-management.revisions.field.' . $lf))); ?></label><textarea id="tpl_<?php echo $lf; ?>" rows="3"></textarea></div>
                 <?php endforeach; ?>
+                <?php /* GH #558: the checklist a change raised from this template starts with. Hidden
+                   until change_templates.checklist_template_id exists (Database Verification). */ ?>
+                <div class="form-group" id="tplChecklistGroup" hidden>
+                    <label for="tplChecklist"><?php echo htmlspecialchars(t('change-management.checklists.template_field')); ?></label>
+                    <span class="help"><?php echo htmlspecialchars(t('change-management.checklists.template_help')); ?></span>
+                    <select id="tplChecklist"></select>
+                </div>
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('change-management.templates.open_fields')); ?></label>
                     <span class="help"><?php echo htmlspecialchars(t('change-management.templates.open_help')); ?></span>
@@ -1005,6 +1022,7 @@ $translationNamespaces = ['common', 'change-management'];
                 document.getElementById('arDeleteSubmitted').value = s.delete_submitted;
                 document.getElementById('arChooseApprovers').value = s.choose_approvers;
                 document.getElementById('arTemplates').value = s.templates_enabled ? '1' : '0';
+                document.getElementById('arChecklistRequired').value = s.checklist_required ? '1' : '0';   // GH #558
                 const rej = document.getElementById('arRejectStatus');
                 rej.innerHTML = `<option value="">${escapeHtml(window.t('change-management.approval_settings.reject_default'))}</option>`
                     + data.statuses.filter(st => st.is_active && (st.stage === 'draft' || st.stage === 'stopped'))
@@ -1085,6 +1103,17 @@ $translationNamespaces = ['common', 'change-management'];
             ['description', 'reason_for_change', 'risk_evaluation', 'test_plan', 'rollback_plan'].forEach(f => {
                 document.getElementById('tpl_' + f).value = v[f] || '';
             });
+            // GH #558: the template's checklist - only when the column exists.
+            const chkGroup = document.getElementById('tplChecklistGroup');
+            chkGroup.hidden = !TPL.checklists_ready;
+            if (TPL.checklists_ready) {
+                const cur = t ? (t.checklist_template_id || '') : '';
+                const opts = (TPL.checklists || []).slice();
+                if (cur && !opts.some(c => String(c.id) === String(cur))) opts.push({ id: cur, title: '#' + cur });
+                document.getElementById('tplChecklist').innerHTML = `<option value="">${escapeHtml(window.t('change-management.checklists.template_none'))}</option>`
+                    + opts.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('');
+                document.getElementById('tplChecklist').value = String(cur);
+            }
             const open = t ? t.open_fields : ['description'];
             document.getElementById('tplOpen').innerHTML = TPL.fields.map(f =>
                 `<label><input type="checkbox" name="tplOpen" value="${f}" ${open.includes(f) ? 'checked' : ''}> ${escapeHtml(window.cmLabel(f, window.t('change-management.approval_settings.field_' + f) !== 'change-management.approval_settings.field_' + f ? window.t('change-management.approval_settings.field_' + f) : f))}</label>`).join('');
@@ -1141,6 +1170,7 @@ $translationNamespaces = ['common', 'change-management'];
                 open_fields: [...document.querySelectorAll('input[name="tplOpen"]:checked')].map(i => i.value),
                 team_ids: [...document.querySelectorAll('input[name="tplTeam"]:checked')].map(i => parseInt(i.value)),
                 risk_reassess: tplRisk.reassess || undefined,
+                checklist_template_id: TPL.checklists_ready ? (document.getElementById('tplChecklist').value || null) : undefined,
                 submit
             };
             try {
@@ -1189,6 +1219,7 @@ $translationNamespaces = ['common', 'change-management'];
                 reject_status_id: document.getElementById('arRejectStatus').value,
                 cancel_status_id: document.getElementById('arCancelStatus').value,
                 choose_approvers: document.getElementById('arChooseApprovers').value,
+                checklist_required: document.getElementById('arChecklistRequired').value === '1',   // GH #558
                 templates_enabled: document.getElementById('arTemplates').value === '1'
             };
             try {

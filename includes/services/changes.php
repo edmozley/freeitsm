@@ -41,6 +41,7 @@ require_once __DIR__ . '/../changes/revisions.php';
 require_once __DIR__ . '/../rbac.php';   // analystMayAct() - "Choose approvers" (#180 Part 3)
 require_once __DIR__ . '/../changes/templates.php';
 require_once __DIR__ . '/../changes/risk_policy.php';
+require_once __DIR__ . '/checklists.php';           // a template's checklist copied onto a new change (GH #558)
 require_once __DIR__ . '/../contract_party.php';   // contractTenantOf() - the change move (#390)
 require_once __DIR__ . '/tasks.php';               // TasksService::assertCanWrite() - the change move (#390)
 require_once __DIR__ . '/../search/records.php';  // Global Search: keep the change's corpus row current
@@ -230,6 +231,18 @@ class ChangesService
         $cfg = changeApprovalSettings($conn);
         if ($templateVersion) {
             $conn->prepare("UPDATE changes SET template_version_id = ? WHERE id = ?")->execute([(int)$templateVersion['id'], $changeId]);
+            // GH #558: the template's approved version names a checklist - the change starts with a copy.
+            // TRAP: inside the create transaction on purpose - a change that fails to save leaves no
+            // orphan checklist. A checklist template since deactivated is still copied (the version
+            // approved it); one deleted outright is skipped (attach throws not_found, caught here).
+            $chkId = (int)($templateVersion['content']['checklist_template_id'] ?? 0);
+            if ($chkId > 0 && ChecklistsService::changeChecklistsReady($conn)) {
+                try {
+                    ChecklistsService::attachTemplateToChange($conn, $ctx, $changeId, $chkId, true);
+                } catch (ServiceError $e) {
+                    error_log('[changes] change ' . $changeId . ' template checklist ' . $chkId . ': ' . $e->getMessage());
+                }
+            }
         }
         // A standard change created straight into an approval stage, its recipe untouched:
         // pre-authorised by the template's own approval (§8).
@@ -533,6 +546,12 @@ class ChangesService
             }
             // The guard on the move itself runs after the save (below), still inside this
             // transaction: a standard change is judged on the fields as they will stand.
+        }
+        // GH #558: Settings -> Approvals "Checklist steps must be answered before a change is
+        // completed" (off by default). Only the move INTO the done stage is checked - a change
+        // already done stays editable. A failed step counts as answered: it never blocks.
+        if ($targetStage === 'done' && $oldStage !== 'done' && $cfg['checklist_required']) {
+            ChecklistsService::assertChangeCompletionAllowed($conn, $changeId, true);
         }
 
         // Entering the approved stage by hand is an approval, so it records when (F1).
