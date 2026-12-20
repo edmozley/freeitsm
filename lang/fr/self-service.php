@@ -26,6 +26,9 @@ return [
         'load_failed' => 'Les dossiers n\'ont pas pu être chargés. Veuillez réessayer.',
         'progress' => '{done} étapes terminées sur {total}',
         'no_steps' => 'Pas encore d\'étapes',
+        'steps' => 'Étapes',
+        'step_done' => 'terminée',
+        'step_open' => 'à faire',
         'owner' => 'Propriétaire',
     ],
     'approvals' => [

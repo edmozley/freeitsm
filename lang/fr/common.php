@@ -255,6 +255,8 @@ return [
         'tab_modules' => 'Modules',
         'form_approvals' => 'Approbations de formulaires',
         'tab_recent' => 'Récents',
+        'tab_links' => 'Liens',
+        'link_opens' => '{name} - s\'ouvre dans un nouvel onglet',
         'trail_search' => 'Rechercher dans votre historique',
         'trail_loading' => 'Chargement…',
         'trail_empty' => 'Les enregistrements que vous ouvrez apparaîtront ici, regroupés par module.',
@@ -715,7 +717,7 @@ return [
             ],
             'purchase_order' => [
                 'awaiting' => 'Un bon de commande attend votre approbation',
-                'decided'  => 'Un bon de commande que vous avez envoyé a été tranché',
+                'decided' => 'Un bon de commande que vous avez envoyé a été tranché',
             ],
             'storage' => [
                 'changed' => 'L\'emplacement des fichiers stockés a changé',
@@ -806,7 +808,7 @@ return [
             ],
             'purchase_order' => [
                 'awaiting' => 'Un bon de commande atteint une étape d\'approbation que je décide',
-                'decided'  => 'Un bon de commande que j\'ai envoyé pour approbation ou enregistré est approuvé, renvoyé pour corrections ou refusé',
+                'decided' => 'Un bon de commande que j\'ai envoyé pour approbation ou enregistré est approuvé, renvoyé pour corrections ou refusé',
             ],
             'storage' => [
                 'changed' => 'L\'emplacement des fichiers stockés change, ou un déplacement entre emplacements de stockage commence ou se termine (administrateurs)',
