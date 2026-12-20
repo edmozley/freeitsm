@@ -626,11 +626,11 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3, 12px);">
                             <div>
                                 <label class="form-label" for="newTicketFromName"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.requester_name')); ?> *</label>
-                                <input type="text" class="form-input" id="newTicketFromName" placeholder="<?php echo htmlspecialchars(t('tickets.new_ticket_modal.name_placeholder')); ?>">
+                                <input type="text" class="form-input" id="newTicketFromName" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('tickets.new_ticket_modal.name_placeholder')); ?>">
                             </div>
                             <div>
                                 <label class="form-label" for="newTicketFromEmail"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.requester_email')); ?> *</label>
-                                <input type="email" class="form-input" id="newTicketFromEmail" placeholder="<?php echo htmlspecialchars(t('tickets.new_ticket_modal.email_placeholder')); ?>">
+                                <input type="email" class="form-input" id="newTicketFromEmail" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('tickets.new_ticket_modal.email_placeholder')); ?>">
                             </div>
                         </div>
                         <button type="button" class="req-new-cancel" id="reqNewCancel"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.requester_new_cancel')); ?></button>
@@ -638,7 +638,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="newTicketSubject"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.subject')); ?> *</label>
-                    <input type="text" class="form-input" id="newTicketSubject" placeholder="<?php echo htmlspecialchars(t('tickets.new_ticket_modal.subject_placeholder')); ?>" required>
+                    <input type="text" class="form-input" id="newTicketSubject" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('tickets.new_ticket_modal.subject_placeholder')); ?>" required>
                 </div>
                 <div class="form-group nt-description">
                     <label class="form-label" for="newTicketBody"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.description')); ?></label>
