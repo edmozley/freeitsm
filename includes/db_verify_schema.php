@@ -7154,6 +7154,12 @@ return [
         'registry_statuses'     => 'VARCHAR(500) NULL',
         'auth_code'             => 'TEXT NULL',
         'registrant_name'       => 'VARCHAR(255) NULL',
+        // GH #551: the registrar's and the registry's expiry dates when they differ (the
+        // renewal grace period: the registry auto-renews, the registrar says expired).
+        // registrar_expiry_date is typed and never overwritten; while set, expiry_date -
+        // the date every reminder uses - follows it. registry_expiry_date is the lookup's.
+        'registrar_expiry_date' => 'DATE NULL',
+        'registry_expiry_date'  => 'DATE NULL',
         'owner_analyst_id'      => 'INT NULL',
         'tech_contact_id'       => 'INT NULL',
         // The person at the customer this domain is for (#153/#154). The domain's own

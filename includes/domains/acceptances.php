@@ -37,7 +37,7 @@
 require_once __DIR__ . '/checks.php';   // domainGrade()
 
 /** Findings whose grade is F whatever their points - never accepted. */
-const DOMAIN_UNACCEPTABLE_FINDINGS = ['reg_expired', 'reg_redemption', 'dns_nxdomain'];
+const DOMAIN_UNACCEPTABLE_FINDINGS = ['reg_expired', 'reg_grace', 'reg_redemption', 'dns_nxdomain'];
 /** Finding details that only count time passing - left out of the match. */
 const DOMAIN_ACCEPT_VOLATILE_PARAMS = ['days'];
 

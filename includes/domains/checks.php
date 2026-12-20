@@ -102,7 +102,13 @@ function domainRunChecks(array $d, array $settings): array
     $today = gmdate('Y-m-d');
     if (!empty($d['expiry_date'])) {
         $days = (int)floor((strtotime($d['expiry_date'] . ' 00:00:00 UTC') - strtotime($today . ' 00:00:00 UTC')) / 86400);
-        if ($days < 0)        $add('reg_expired', 'registration', 'fail', 40, ['date' => $d['expiry_date'], 'days' => -$days]);
+        // GH #551: expired at the registrar while the registry already shows a later date -
+        // the registry's automatic renewal in the grace period. Still an F (it IS expired
+        // where it has to be renewed), but said as what it is.
+        $graceUntil = (!empty($d['registrar_expiry_date']) && !empty($d['registry_expiry_date']) && $d['registry_expiry_date'] > $today)
+            ? (string)$d['registry_expiry_date'] : null;
+        if ($days < 0 && $graceUntil !== null) $add('reg_grace', 'registration', 'fail', 40, ['date' => $d['expiry_date'], 'days' => -$days, 'registry' => $graceUntil]);
+        elseif ($days < 0)    $add('reg_expired', 'registration', 'fail', 40, ['date' => $d['expiry_date'], 'days' => -$days]);
         elseif ($days <= 30)  $add('reg_expiring', 'registration', 'warn', 8, ['date' => $d['expiry_date'], 'days' => $days]);
         else                  $add('reg_expiry_ok', 'registration', 'pass', 0, ['date' => $d['expiry_date'], 'days' => $days]);
     } else {
@@ -407,7 +413,7 @@ function domainGrade(array $findings): array
     $fatal = false;
     foreach ($findings as $x) {
         $score -= (int)$x['weight'];
-        if (in_array($x['key'], ['reg_expired', 'reg_redemption', 'dns_nxdomain'], true)) $fatal = true;
+        if (in_array($x['key'], ['reg_expired', 'reg_grace', 'reg_redemption', 'dns_nxdomain'], true)) $fatal = true;
     }
     $score = max(0, min(100, $score));
     if ($fatal)            $grade = 'F';
@@ -483,4 +489,15 @@ function domainDkimHost(string $selector, string $domain): ?string
     $sub = $parts[1] ?? '';
     if ($sub !== '' && !preg_match('/^' . $label . '(\.' . $label . ')*$/', $sub)) return null;
     return $parts[0] . '._domainkey.' . ($sub !== '' ? $sub . '.' : '') . strtolower($domain);
+}
+
+/** True once Database Verification has added the registrar / registry expiry columns (GH #551). */
+function domainExpiryPairReady(PDO $conn): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        try { $conn->query("SELECT registrar_expiry_date, registry_expiry_date FROM domains LIMIT 0"); $ready = true; }
+        catch (Throwable $e) { $ready = false; }
+    }
+    return $ready;
 }

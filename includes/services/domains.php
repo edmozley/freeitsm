@@ -61,6 +61,7 @@ class DomainsService
             'registrar_name'        => ['type' => 'string', 'max' => 255],
             'registration_date'     => ['type' => 'date'],
             'expiry_date'           => ['type' => 'date'],
+            'registrar_expiry_date' => ['type' => 'date'],   // GH #551 - typed, never overwritten by a lookup
             'last_renewed_date'     => ['type' => 'date'],
             'registry_updated_date' => ['type' => 'date'],
             'renewal_mode'          => ['type' => 'enum',   'values' => domainRenewalModes()],
@@ -577,6 +578,25 @@ class DomainsService
             $changes[] = [$field, $cur[$field], $v];
         }
 
+        // GH #551: while a registrar expiry date is set, the expiry date every reminder uses
+        // follows it; cleared, it goes back to the registry's date from the last lookup.
+        if (domainExpiryPairReady($conn) && array_key_exists('registrar_expiry_date', $in)) {
+            $pending = function (string $f) use (&$sets, &$args, $cur) {
+                $i = array_search("$f = ?", $sets, true);
+                return $i === false ? $cur[$f] : $args[$i];
+            };
+            $registrar = $pending('registrar_expiry_date');
+            $target = ($registrar !== null && $registrar !== '') ? $registrar
+                : (((string)($cur['registrar_expiry_date'] ?? '') !== '' && !empty($cur['registry_expiry_date'])) ? $cur['registry_expiry_date'] : null);
+            if ($target !== null && !self::same($pending('expiry_date'), $target)) {
+                $i = array_search('expiry_date = ?', $sets, true);
+                if ($i !== false) { $args[$i] = $target; }
+                else { $sets[] = 'expiry_date = ?'; $args[] = $target; }
+                $changes = array_values(array_filter($changes, fn($c) => $c[0] !== 'expiry_date'));
+                if (!self::same($cur['expiry_date'], $target)) $changes[] = ['expiry_date', $cur['expiry_date'], $target];
+            }
+        }
+
         if (array_key_exists('auth_code', $in)) {
             // Only reachable when the adapter has already checked Cap::DOMAINS_AUTH_CODES.
             $new = trim((string)$in['auth_code']);
@@ -766,6 +786,12 @@ class DomainsService
             'transfer_lock'         => $r['transfer_lock'] === null ? null : (int)$r['transfer_lock'],
             'registry_lock'         => $r['registry_lock'] === null ? null : (int)$r['registry_lock'],
         ];
+        // GH #551: the registry's own date is always kept; and while somebody has typed the
+        // registrar's date, the lookup never moves expiry_date (it follows the registrar's).
+        if (domainExpiryPairReady($conn)) {
+            $map['registry_expiry_date'] = $r['expiry_date'];
+            if ((string)($cur['registrar_expiry_date'] ?? '') !== '') unset($map['expiry_date']);
+        }
         $sets = []; $args = []; $changes = [];
         foreach ($map as $f => $v) {
             if ($v === null || $v === '') continue;                 // silence is not an answer
@@ -1922,6 +1948,7 @@ class DomainsService
         if ($field === 'cost_centre_id') return costCentreReady($conn, 'domains');
         if ($field === 'parent_domain_id') return domainSubdomainsReady($conn);
         if ($field === 'scope') return domainScopeReady($conn);
+        if ($field === 'registrar_expiry_date') return domainExpiryPairReady($conn);   // GH #551
         return true;
     }
 

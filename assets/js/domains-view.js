@@ -72,7 +72,8 @@
             + '</div>' + (D.tags ? '<div style="margin-top:6px">' + tags(D.tags) + '</div>' : '') + '</div>'
             // An internal domain has no registration to count down to (GH #203).
             + (internal() ? '' : '<div class="count-down"><div class="n ' + cls + '">' + esc(n) + '</div><div class="l">' + esc(l) + '</div>'
-            + (expiry ? '<div class="dom-sub">' + esc(fmtDate(expiry)) + ' · ' + esc(renewal(mode)) + '</div>' : '') + '</div>');
+            + (expiry ? '<div class="dom-sub">' + esc(fmtDate(expiry)) + ' · ' + esc(renewal(mode)) + '</div>' : '')
+            + (!P && D.in_grace ? '<div style="margin-top:var(--space-1, 4px)"><span class="dom-pill amber">' + esc(T('page.in_grace')) + '</span></div>' : '') + '</div>');
         // The Security and email tab is Health for an internal domain - same tab, same
         // id (Check now and ?tab=security links land on it) - and an internal domain
         // has no registry to refresh from and no look-alikes to watch.
@@ -156,7 +157,11 @@
             + row('field.registrar', esc(D.supplier_name || D.registrar_name || '') + (D.supplier_name && D.registrar_name && D.supplier_name !== D.registrar_name ? '<div class="dom-sub">' + esc(D.registrar_name) + '</div>' : ''))
             + row('field.registrar_account', D.account_name ? '<a href="accounts/?id=' + D.registrar_account_id + '">' + esc(D.account_name) + '</a>' : '')
             + row('field.registration_date', esc(fmtDate(D.registration_date)))
-            + row('field.expiry_date', D.expiry_date ? esc(fmtDate(D.expiry_date)) + ' ' + daysPill(D.days_left) : '')
+            + row('field.expiry_date', D.expiry_date ? esc(fmtDate(D.expiry_date)) + ' ' + daysPill(D.days_left)
+                + (D.in_grace ? ' <span class="dom-pill amber">' + esc(T('page.in_grace')) + '</span>' : '')
+                // GH #551: when the registrar's date is typed, say which date this is and show the registry's.
+                + (D.registrar_expiry_date ? '<div class="dom-sub">' + esc(T('page.expiry_is_registrar')) + '</div>' : '') : '')
+            + (D.registrar_expiry_date && D.registry_expiry_date ? row('field.registry_expiry_date', esc(fmtDate(D.registry_expiry_date))) : '')
             + row('field.last_renewed_date', esc(fmtDate(D.last_renewed_date)))
             + row('field.renewal_mode', esc(renewal(D.renewal_mode)))
             + row('field.transfer_lock', yn(D.transfer_lock))

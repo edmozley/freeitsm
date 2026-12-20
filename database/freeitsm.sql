@@ -10630,6 +10630,9 @@ CREATE TABLE IF NOT EXISTS `domains` (
     `registry_statuses`      VARCHAR(500) NULL,
     `auth_code`              TEXT NULL,              -- encrypted at rest (encryptValue); never returned by a list
     `registrant_name`        VARCHAR(255) NULL,
+    -- GH #551: registrar vs registry expiry (renewal grace period); expiry_date follows the registrar's while it is set.
+    `registrar_expiry_date` DATE NULL,
+    `registry_expiry_date` DATE NULL,
     `owner_analyst_id`       INT NULL,
     `tech_contact_id`        INT NULL,               -- a Contracts contact (the agency, the host)
     `customer_user_id`       INT NULL,               -- the person at the customer this domain is for

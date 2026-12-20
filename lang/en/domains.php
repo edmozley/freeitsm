@@ -219,6 +219,9 @@ return [
         'registration_date'  => 'Registered',
         'expiry_date'        => 'Expires',
         'last_renewed_date'  => 'Last renewed',
+        'registrar_expiry_date' => 'Registrar\'s expiry date',
+        'registrar_expiry_hint' => 'Only when the registrar shows a different date from the registry - for example in the renewal grace period, when the registry has already renewed automatically but the registrar says the domain has expired. While it is set, the expiry date and every reminder follow it, and a lookup never overwrites it. Clear it to follow the registry again.',
+        'registry_expiry_date'  => 'Registry\'s expiry date',
         'registry_updated_date' => 'Registry last updated',
         'transfer_lock'      => 'Transfer lock',
         'registry_lock'      => 'Registry lock',
@@ -433,6 +436,10 @@ return [
             'title'  => 'The registration has lapsed and is in the registry\'s redemption or deletion period',
             'advice' => 'Contact the registrar today. A domain in redemption can usually still be recovered, at a fee; once it is deleted anyone can register it.',
         ],
+        'reg_grace' => [
+            'title'  => 'Expired at the registrar on {date} ({days} days ago) - in the renewal grace period',
+            'advice' => 'The registry already shows {registry}: during the grace period many registries renew automatically and the registrar settles it. Renew at the registrar before the grace period ends - or, if you are letting the domain go, set its status to one that pauses the checks.',
+        ],
         'reg_expired' => [
             'title'  => 'Registration expired on {date} ({days} days ago)',
             'advice' => 'Renew it now at the registrar. Most registries give a grace period, but the website and email may already have stopped.',
@@ -555,6 +562,8 @@ return [
 
     // ---- one domain's page -----------------------------------------------------------
     'page' => [
+        'in_grace'            => 'In grace period',
+        'expiry_is_registrar' => 'The registrar\'s date - typed in, not from the lookup',
         'back'            => 'All domains',
         'not_found'       => 'Domain not found',
         'refresh'         => 'Refresh',
@@ -851,6 +860,8 @@ return [
             'registration_date'     => 'Registered',
             'expiry_date'           => 'Expiry date',
             'last_renewed_date'     => 'Last renewed',
+            'registrar_expiry_date' => 'Registrar\'s expiry date',
+            'registry_expiry_date'  => 'Registry\'s expiry date',
             'registry_updated_date' => 'Registry last updated',
             'renewal_mode'          => 'Renewal',
             'transfer_lock'         => 'Transfer lock',
