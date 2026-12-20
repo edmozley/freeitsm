@@ -26,6 +26,9 @@ return [
         'load_failed' => 'કેસ લોડ થઈ શક્યા નહીં. કૃપા કરી ફરી પ્રયાસ કરો.',
         'progress' => '{total} માંથી {done} સ્ટેપ પૂર્ણ',
         'no_steps' => 'હજુ કોઈ સ્ટેપ નથી',
+        'steps' => 'સ્ટેપ',
+        'step_done' => 'પૂર્ણ',
+        'step_open' => 'બાકી',
         'owner' => 'માલિક',
     ],
     'approvals' => [
