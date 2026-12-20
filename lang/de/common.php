@@ -255,6 +255,8 @@ return [
         'tab_modules' => 'Module',
         'form_approvals' => 'Formulargenehmigungen',
         'tab_recent' => 'Verlauf',
+        'tab_links' => 'Links',
+        'link_opens' => '{name} - öffnet in einem neuen Tab',
         'trail_search' => 'Ihren Verlauf durchsuchen',
         'trail_loading' => 'Lädt…',
         'trail_empty' => 'Datensätze, die Sie öffnen, erscheinen hier, gruppiert nach dem Modul, in dem Sie waren.',
@@ -715,7 +717,7 @@ return [
             ],
             'purchase_order' => [
                 'awaiting' => 'Eine Bestellung wartet auf Ihre Genehmigung',
-                'decided'  => 'Über eine von Ihnen gesendete Bestellung wurde entschieden',
+                'decided' => 'Über eine von Ihnen gesendete Bestellung wurde entschieden',
             ],
             'storage' => [
                 'changed' => 'Der Speicherort gespeicherter Dateien hat sich geändert',
@@ -806,7 +808,7 @@ return [
             ],
             'purchase_order' => [
                 'awaiting' => 'Eine Bestellung erreicht einen Genehmigungsschritt, über den ich entscheide',
-                'decided'  => 'Eine Bestellung, die ich zur Genehmigung gesendet oder erfasst habe, wurde genehmigt, zur Korrektur zurückgegeben oder abgelehnt',
+                'decided' => 'Eine Bestellung, die ich zur Genehmigung gesendet oder erfasst habe, wurde genehmigt, zur Korrektur zurückgegeben oder abgelehnt',
             ],
             'storage' => [
                 'changed' => 'Der Speicherort gespeicherter Dateien ändert sich, oder ein Umzug zwischen Speicherorten beginnt oder endet (Administratoren)',
