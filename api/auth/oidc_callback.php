@@ -18,6 +18,39 @@ require_once '../../includes/functions.php';
 require_once '../../includes/oidc.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/landing.php';   // re-issue the landing cookie on login (#63)
+require_once '../../includes/login_log.php';  // GH #586: SSO sign-ins in Reporting -> Logs -> User logins
+
+/*
+ * GH #586: what is known about this sign-in so far, for its row in the User logins log.
+ * Filled in as the callback learns it (the provider, then who the IdP says it is, then
+ * the account it matched); written once - by ssoBail() on a refusal, or on success.
+ */
+$ssoLog = ['provider' => '', 'username' => '', 'analyst_id' => null];
+
+/**
+ * Writes this sign-in's row in the User logins log. Never fails the sign-in.
+ *
+ * @param bool      $ok      signed in, or refused
+ * @param string    $reason  for a refusal: what the person was told
+ * @param bool|null $portal  true for the self-service portal; null = from the session
+ */
+function ssoLogAttempt(bool $ok, string $reason = '', ?bool $portal = null): void {
+    global $ssoLog;
+    try {
+        $conn = connectToDatabase();
+        if ($ssoLog['provider'] === '' && !empty($_SESSION['oidc_provider_id'])) {
+            $st = $conn->prepare('SELECT display_name FROM auth_providers WHERE id = ?');
+            $st->execute([(int)$_SESSION['oidc_provider_id']]);
+            $ssoLog['provider'] = (string)($st->fetchColumn() ?: '');
+        }
+        if ($portal === null) $portal = (($_SESSION['oidc_portal'] ?? 'analyst') === 'self-service');
+        loginLogWrite($conn, $portal ? null : $ssoLog['analyst_id'], $ssoLog['username'], $ok, [
+            'method' => 'sso', 'provider' => $ssoLog['provider'], 'reason' => $reason, 'portal' => $portal,
+        ]);
+    } catch (Throwable $e) {
+        error_log('sso login log: ' . $e->getMessage());
+    }
+}
 
 /**
  * Bounce back to the originating portal's login page with an error message.
@@ -25,6 +58,7 @@ require_once '../../includes/landing.php';   // re-issue the landing cookie on l
  * @param string $msg  the error shown on the login page, in plain text
  */
 function ssoBail(string $msg): void {
+    ssoLogAttempt(false, $msg);   // GH #586: every refusal is recorded, with the reason - before the session is cleared
     $loginPath = (($_SESSION['oidc_portal'] ?? 'analyst') === 'self-service')
         ? 'self-service/login.php' : 'login.php';
     // Clear any in-flight OIDC state so a retry starts clean.
@@ -101,6 +135,7 @@ try {
     if (!$provider || (int)$provider['enabled'] !== 1) {
         ssoBail('That identity provider is no longer available.');
     }
+    $ssoLog['provider'] = (string)($provider['display_name'] ?? '');
 
     $disco  = oidcDiscover($provider['issuer_url']);
     $tokens = oidcExchangeCode($provider, $disco, $code, $codeVerifier);
@@ -159,6 +194,7 @@ try {
                      ?? trim(($claims['given_name'] ?? '') . ' ' . ($claims['family_name'] ?? ''))
                      ?: ($claims['preferred_username'] ?? $email);
     $preferredUser = $claims['preferred_username'] ?? ($email ?: $sub);
+    $ssoLog['username'] = $email !== '' ? $email : (string)$preferredUser;   // GH #586
     if ($sub === '') {
         ssoBail('The provider did not return a user identifier.');
     }
@@ -281,6 +317,8 @@ try {
         ssoApplyGroupAccess($conn, $provider, (int)$analystId, $ssoGroups);
     }
     $analyst = oidcLoadAnalyst($conn, $analystId);   // pick up any new full_name for the session
+    $ssoLog['analyst_id'] = (int)$analystId;               // GH #586
+    $ssoLog['username'] = (string)($analyst['username'] ?? $ssoLog['username']);
 
     // --- Success: set the session directly (SSO bypasses local MFA) ---
     $conn->prepare("UPDATE analysts SET last_login_datetime = UTC_TIMESTAMP(), failed_login_count = 0 WHERE id = ?")
@@ -297,6 +335,7 @@ try {
     // Remember the SSO context so logout can also end the session at the IdP.
     $_SESSION['sso_provider_id']  = $providerId;
     $_SESSION['sso_id_token']     = $tokens['id_token'];
+    ssoLogAttempt(true, '', false);   // GH #586: the analyst signed in
     unset($_SESSION['oidc_portal']);
 
     // ⚠️ Honour must_change_password here too, or SSO is the one door around the gate.
@@ -602,6 +641,11 @@ function completeSelfServiceSso(PDO $conn, array $provider, int $providerId, str
     // Remember the SSO context so logout can also end the session at the IdP.
     $_SESSION['ss_sso_provider_id'] = $providerId;
     $_SESSION['ss_sso_id_token']    = $tokens['id_token'];
+    // GH #586: a portal sign-in by single sign-on (also the analyst portal's fallback to it).
+    global $ssoLog;
+    $ssoLog['provider'] = (string)($provider['display_name'] ?? $ssoLog['provider']);
+    $ssoLog['username'] = (string)$user['email'];
+    ssoLogAttempt(true, '', true);
     unset($_SESSION['oidc_portal']);
 
     header('Location: ' . BASE_URL . 'self-service/index.php');

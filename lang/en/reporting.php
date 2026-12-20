@@ -184,6 +184,9 @@ return [
         'status_failed'  => 'Failed',
         'unknown'        => 'Unknown',
         'portal_tag'     => 'Portal',
+        // GH #586: a sign-in through single sign-on, and through which provider.
+        'sso_tag'          => 'Single sign-on',
+        'sso_tag_provider' => 'Single sign-on: {provider}',
         'no_subject'     => '(No Subject)',
         'new_ticket'     => 'New Ticket',
         'reply'          => 'Reply',
@@ -721,6 +724,7 @@ return [
         's3_step3_title' => 'Review the details',
         's3_step3_body'  => 'each row shows a timestamp, status badge (success or failed), and contextual details like IP addresses, email subjects, or event descriptions.',
         's3_tip'         => 'Check login logs regularly for repeated failed attempts from unfamiliar IP addresses. This can indicate brute-force attacks or compromised credentials that need immediate attention.',
+        's3_sso'         => 'Single sign-on is recorded too: each sign-in through Microsoft Entra or another provider is a row tagged Single sign-on with the provider\'s name, and a refused one shows the reason the person was given - for example that no analyst account exists for them. Rows are marked Portal for the self-service portal.',
 
         // Section 4: Understanding the data
         's4_heading' => 'Understanding the data',

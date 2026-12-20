@@ -285,6 +285,7 @@ $translationNamespaces = ['common', 'reporting'];
                     </div>
 
                     <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.s3_tip')); ?></p>
+                    <p><?php echo htmlspecialchars(t('reporting.help.s3_sso')); /* GH #586 */ ?></p>
 
                     <!-- Background jobs (#182) -->
                     <h4 id="background-jobs"><?php echo htmlspecialchars(t('reporting.help.s3_jobs_heading')); ?></h4>
