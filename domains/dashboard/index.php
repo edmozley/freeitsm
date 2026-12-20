@@ -37,7 +37,7 @@ $translationNamespaces = ['common', 'domains'];
     <script src="../../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/domains.css?v=8">
+    <link rel="stylesheet" href="../../assets/css/domains.css?v=9">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <script src="../../assets/js/chart.min.js?v=4.6.1"></script>
 </head>
@@ -65,7 +65,7 @@ $translationNamespaces = ['common', 'domains'];
         </div>
     </div>
 
-    <script src="../../assets/js/domains.js?v=4"></script>
+    <script src="../../assets/js/domains.js?v=5"></script>
     <script>
     (function () {
         'use strict';

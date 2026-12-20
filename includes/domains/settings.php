@@ -77,6 +77,10 @@ if (!defined('DOMAIN_SETTINGS_LOADED')) {
             'domain_lookup_refresh_days'   => ['7',         'int:1:90', 'monitoring'],
             // DNS / email security / certificate checks.
             'domain_checks_enabled'        => ['1',         'bool',     'monitoring'],
+            // GH #551: who may accept a security finding on a domain: owners (the domain's
+            // owner or technical owner, and administrators) | editors (anyone who can edit it).
+            // Owners by default - the requester's answer; new, so nothing changes on upgrade.
+            'domain_accept_findings_by'    => ['owners',    'accept_by', 'monitoring'],
             // Resolver: auto | system | google | cloudflare. AUTO is DNS-over-HTTPS
             // on Windows and the server's own resolver elsewhere: Windows' resolver
             // gives up after 10 seconds on a large TXT answer (measured: a domain
@@ -239,6 +243,9 @@ if (!defined('DOMAIN_SETTINGS_LOADED')) {
                 return $v;
             case $rule === 'lookup_mode':
                 if (!in_array($v, ['off', 'on_add', 'scheduled'], true)) throw new InvalidArgumentException('Choose when registry lookups run.');
+                return $v;
+            case $rule === 'accept_by':
+                if (!in_array($v, ['owners', 'editors'], true)) throw new InvalidArgumentException('Choose who may accept a finding.');
                 return $v;
             case $rule === 'overwrite':
                 if (!in_array($v, ['always', 'blanks'], true)) throw new InvalidArgumentException('Choose how a lookup treats typed values.');

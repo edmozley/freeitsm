@@ -703,6 +703,7 @@ return [
                 'expiring'     => 'A domain you own is due for renewal',
                 'ssl_expiring' => 'A certificate on your domain is expiring',
                 'changed'      => 'Something changed on a domain you own',
+                'finding_review_due' => 'An accepted finding on your domain is due for review',
             ],
             'api' => [
                 'security' => 'An API key needs your attention',
@@ -801,6 +802,7 @@ return [
                 'expiring'     => 'A domain I own is approaching its expiry date',
                 'ssl_expiring' => 'A certificate on a domain I own is approaching expiry',
                 'changed'      => 'Name servers, registrar, locks or mail records change on a domain I own',
+                'finding_review_due' => 'A security finding accepted on a domain I own reaches its review date',
             ],
             'api' => [
                 'security' => 'An API key downloads a lot of documents, reaches its limit, or is used from a new address or where or when it may not be (administrators)',

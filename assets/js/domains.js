@@ -135,7 +135,7 @@
      * (check.<key>.title / .advice) with the finding's params filled in; the
      * stored JSON carries no English, so a German analyst reads German.
      */
-    function finding(f) {
+    function finding(f, actions) {
         const p = Object.assign({}, f.params || {});
         Object.keys(p).forEach(k => { p[k] = esc(p[k]); });
         const icon = { pass: '✓', info: 'i', warn: '!', fail: '✕' }[f.level] || '?';
@@ -145,9 +145,26 @@
         if (title === 'domains.check.' + f.key + '.title') title = f.key;
         // Advice strings may carry `backticks` for records to copy — render as code.
         advice = advice.replace(/`([^`]+)`/g, '<code>$1</code>');
-        return '<div class="dom-finding ' + esc(f.level) + '"><span class="ic">' + icon + '</span><div style="flex:1;min-width:0">'
-            + '<div class="t">' + title + '</div>' + (advice ? '<div class="a">' + advice + '</div>' : '') + '</div>'
-            + (f.weight ? '<span class="pts">−' + esc(f.weight) + '</span>' : '') + '</div>';
+        // GH #551: a finding accepted on purpose - greyed, with who, when and why.
+        const acc = f.acceptance || null;
+        let accLine = '';
+        if (acc) {
+            const ap = { name: esc(acc.by || ''), date: esc(fmtDate(acc.at)), reason: esc(acc.reason || ''), review: esc(fmtDate(acc.review_date)) };
+            if (acc.state === 'accepted') {
+                accLine = T('accept.accepted', ap) + (acc.review_date ? ' ' + T('accept.review_on', { date: ap.review }) : '');
+            } else if (acc.state === 'review_due') {
+                accLine = T('accept.review_due', ap);
+            } else {
+                accLine = T('accept.changed', ap);
+            }
+        }
+        const accepted = acc && acc.state === 'accepted';
+        return '<div class="dom-finding ' + esc(f.level) + (accepted ? ' accepted' : '') + '"><span class="ic">' + icon + '</span><div style="flex:1;min-width:0">'
+            + '<div class="t">' + title + '</div>' + (advice ? '<div class="a">' + advice + '</div>' : '')
+            + (accLine ? '<div class="acc acc-' + esc(acc.state) + '">' + accLine + '</div>' : '') + '</div>'
+            + (f.weight ? '<span class="pts">−' + esc(f.weight) + '</span>' : '')
+            + (accepted && f.accepted_weight ? '<span class="pts pts-accepted" title="' + esc(T('accept.points_back', { points: f.accepted_weight })) + '">−' + esc(f.accepted_weight) + '</span>' : '')
+            + (actions || '') + '</div>';
     }
 
     /** Formats an amount in a currency (the install's default when none is given); blank for no amount. */

@@ -47,7 +47,7 @@ $tt = fn(string $k) => htmlspecialchars(t('domains.settings.' . $k));
     <script src="../../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/domains.css?v=8">
+    <link rel="stylesheet" href="../../assets/css/domains.css?v=9">
     <style>
         /* Full-width settings page. ⚠️ max-width alone is not enough: inbox.css's
            `.container { margin: 30px auto }` would keep the gutters. */
@@ -171,6 +171,11 @@ $tt = fn(string $k) => htmlspecialchars(t('domains.settings.' . $k));
                     <option value="blanks"><?php echo $tt('ow_blanks'); ?></option></select><div class="dflt" data-d="domain_lookup_overwrite"></div></div></div>
             <div class="set-row"><div><div class="lbl"><?php echo $tt('checks'); ?></div><div class="desc"><?php echo $tt('checks_desc'); ?></div></div>
                 <div><label class="toggle-label"><span class="toggle-switch"><input type="checkbox" data-k="domain_checks_enabled"><span class="toggle-slider"></span></span></label><div class="dflt" data-d="domain_checks_enabled"></div></div></div>
+            <?php /* GH #551: who may accept a security finding. */ ?>
+            <div class="set-row"><div><div class="lbl"><?php echo $tt('accept_by'); ?></div><div class="desc"><?php echo $tt('accept_by_desc'); ?></div></div>
+                <div><select data-k="domain_accept_findings_by">
+                    <option value="owners"><?php echo $tt('accept_by_owners'); ?></option>
+                    <option value="editors"><?php echo $tt('accept_by_editors'); ?></option></select><div class="dflt" data-d="domain_accept_findings_by"></div></div></div>
             <div class="set-row"><div><div class="lbl"><?php echo $tt('resolver'); ?></div><div class="desc"><?php echo $tt('resolver_desc'); ?></div></div>
                 <div><select data-k="domain_dns_resolver">
                     <option value="auto"><?php echo $tt('rs_auto'); ?></option>
@@ -326,7 +331,7 @@ $tt = fn(string $k) => htmlspecialchars(t('domains.settings.' . $k));
         </div>
     </div>
 
-    <script src="../../assets/js/domains.js?v=4"></script>
+    <script src="../../assets/js/domains.js?v=5"></script>
     <script>
     (function () {
         'use strict';

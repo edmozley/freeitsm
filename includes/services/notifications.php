@@ -204,6 +204,9 @@ class NotificationsService
             // anyone who could never get it.
             'storage.changed'         => ['default' => true,  'entity' => 'files_storage', 'admin_only' => true],
             'domain.changed'          => ['default' => true,  'entity' => 'domain'],
+            // GH #551: a finding accepted on purpose has reached its review date and counts
+            // again - to the domain's owner, once (DomainsService::runChecks()).
+            'domain.finding_review_due' => ['default' => true, 'entity' => 'domain'],
             // Projects (3.2.0) - to the PROJECT MANAGER (projects.owner_analyst_id).
             // Health and tolerances fire on a change only (includes/projects/alerts.php),
             // so a project that stays red is not a bell every hour. On by default:

@@ -34,7 +34,7 @@ $dtSearchPlaceholder = t('domains.table.search');
     <link rel="stylesheet" href="../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/data-table.css?v=7">
-    <link rel="stylesheet" href="../../assets/css/domains.css?v=8">
+    <link rel="stylesheet" href="../../assets/css/domains.css?v=9">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
@@ -51,7 +51,7 @@ $dtSearchPlaceholder = t('domains.table.search');
     <div class="dt-page">
         <?php include '../../includes/data-table-skeleton.php'; ?>
     </div>
-    <script src="../../assets/js/domains.js?v=4"></script>
+    <script src="../../assets/js/domains.js?v=5"></script>
     <script src="../../assets/js/data-table.js?v=11"></script>
     <script src="../../assets/js/domains-table.js?v=4"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>

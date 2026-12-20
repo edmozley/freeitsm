@@ -678,6 +678,7 @@ return [
     ['domains', 'idx_domains_tech_analyst', 'key', '(`tech_analyst_id`)'],
     ['domains', 'idx_domains_cost_centre', 'key', '(`cost_centre_id`)'],
     ['domains', 'idx_domains_parent', 'key', '(`parent_domain_id`)'],
+    ['domain_finding_acceptances', 'idx_dom_accept_domain', 'key', '(`domain_id`)'],
     ['domain_audit', 'idx_domain_audit_domain', 'key', '(`domain_id`,`created_datetime`)'],
     ['domain_alerts_sent', 'uq_domain_alert', 'unique', '(`domain_id`,`alert_kind`,`fingerprint`)'],
     ['domain_lookalikes', 'uq_domain_lookalike', 'unique', '(`domain_id`,`lookalike`)'],

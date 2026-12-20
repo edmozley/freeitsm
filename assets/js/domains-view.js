@@ -254,8 +254,58 @@
         document.getElementById('security').innerHTML = paused + intro + endpointsHtml() + expectedHtml() + AREAS.map(a => {
             const items = f.filter(x => x.area === a).sort((x, y) => order[x.level] - order[y.level]);
             if (!items.length) return '';
-            return '<div class="dom-area-h">' + esc(T('area.' + a)) + '</div><div class="dom-findings">' + items.map(finding).join('') + '</div>';
+            return '<div class="dom-area-h">' + esc(T('area.' + a)) + '</div><div class="dom-findings">' + items.map(x => finding(x, acceptActions(x))).join('') + '</div>';
         }).join('');
+    }
+
+    /**
+     * GH #551: Accept on a warning or failure, Withdraw on an accepted one - only for the
+     * people Domains -> Settings -> "Who may accept a finding" names (D.can_accept_findings),
+     * and never on an internal domain (it has no grade). The server checks it all again.
+     */
+    function acceptActions(f) {
+        if (!D.can_accept_findings || internal()) return '';
+        const acc = f.acceptance || null;
+        if (acc && acc.state === 'accepted') {
+            return '<button type="button" class="btn btn-secondary btn-sm dom-acc-btn" data-acc-withdraw="' + esc(acc.id) + '">' + esc(T('accept.withdraw')) + '</button>';
+        }
+        if (!f.match) return '';
+        return '<button type="button" class="btn btn-secondary btn-sm dom-acc-btn" data-acc-key="' + esc(f.key) + '" data-acc-match="' + esc(f.match) + '">' + esc(T('accept.button')) + '</button>';
+    }
+
+    /** Opens the Accept dialog for one finding, with a review date a year ahead suggested. */
+    function openAccept(key, match) {
+        const d = new Date(); d.setFullYear(d.getFullYear() + 1);
+        document.getElementById('accKey').value = key;
+        document.getElementById('accMatch').value = match;
+        document.getElementById('accReason').value = '';
+        document.getElementById('accReview').value = d.toISOString().slice(0, 10);
+        window.Dom.openModal('mAccept');
+        setTimeout(() => document.getElementById('accReason').focus(), 50);
+    }
+
+    /** Saves the acceptance, then reloads the domain so the grade and the row move. */
+    async function saveAccept() {
+        try {
+            await api('findings.php', { action: 'accept', domain_id: ID, key: document.getElementById('accKey').value,
+                match: document.getElementById('accMatch').value, reason: document.getElementById('accReason').value,
+                review_date: document.getElementById('accReview').value });
+            window.Dom.closeModal('mAccept');
+            if (window.showToast) showToast(T('accept.saved'), 'success');
+            await load();
+        } catch (e) { if (window.showToast) showToast(e.message, 'error'); }
+    }
+
+    /** Withdraws an acceptance after asking. */
+    async function withdrawAccept(id) {
+        const ok = window.showConfirm ? await showConfirm({ title: T('accept.withdraw'), message: T('accept.withdraw_confirm'), okLabel: T('accept.withdraw'), okClass: 'danger' })
+                                      : confirm(T('accept.withdraw_confirm'));
+        if (!ok) return;
+        try {
+            await api('findings.php', { action: 'withdraw', id: Number(id) });
+            if (window.showToast) showToast(T('accept.withdrawn'), 'success');
+            await load();
+        } catch (e) { if (window.showToast) showToast(e.message, 'error'); }
     }
 
     // ---------------------------------------------------------------- internal endpoints (GH #203 slice 2)
@@ -738,6 +788,15 @@
         wireConnections();
         document.getElementById('domTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) switchTab(b.dataset.tab); });
         document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => window.Dom.closeModal(b.dataset.close)));
+        // GH #551: accepting a finding on the Security tab.
+        document.getElementById('security').addEventListener('click', e => {
+            const a = e.target.closest('[data-acc-key]');
+            if (a) { openAccept(a.dataset.accKey, a.dataset.accMatch); return; }
+            const w = e.target.closest('[data-acc-withdraw]');
+            if (w) withdrawAccept(w.dataset.accWithdraw);
+        });
+        const accSave = document.getElementById('accSave');
+        if (accSave) accSave.addEventListener('click', saveAccept);
         document.getElementById('btnRefresh').addEventListener('click', e => busy(e.currentTarget, async () => {
             const d = await api('process.php', { ids: [ID], lookup: true, check: false });
             const r = (d.results || [])[0] || {};

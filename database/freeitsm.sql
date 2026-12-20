@@ -10709,6 +10709,26 @@ CREATE TABLE IF NOT EXISTS `domains` (
 -- Field-level history, the same shape as task_audit. analyst_id is NULL when
 -- nobody did it: a lookup, a nightly check or change detection wrote the row,
 -- and `source` says which.
+-- GH #551: a finding on a domain accepted on purpose (a Redirect domain that still takes
+-- mail). Matched on the finding's key + identifying details (match_hash); a changed finding
+-- no longer matches. Deleted with the domain (ON DELETE CASCADE; DomainsService deletes too).
+CREATE TABLE IF NOT EXISTS `domain_finding_acceptances` (
+    `id` INT NOT NULL AUTO_INCREMENT,
+    `domain_id` INT NOT NULL,
+    `finding_key` VARCHAR(80) NOT NULL,
+    `match_hash` CHAR(40) NOT NULL,
+    `finding_params` TEXT NULL,
+    `reason` TEXT NOT NULL,
+    `review_date` DATE NULL,
+    `accepted_by_id` INT NULL,
+    `accepted_by_name` VARCHAR(150) NULL,
+    `accepted_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `review_notified_datetime` DATETIME NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_dom_accept_domain` (`domain_id`),
+    CONSTRAINT `fk_dom_accept_domain` FOREIGN KEY (`domain_id`) REFERENCES `domains` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `domain_audit` (
     `id`               INT NOT NULL AUTO_INCREMENT,
     `domain_id`        INT NOT NULL,

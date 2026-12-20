@@ -52,7 +52,7 @@ $translationNamespaces = ['common', 'domains'];
     <script src="../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/domains.css?v=8">
+    <link rel="stylesheet" href="../assets/css/domains.css?v=9">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="domains" data-mobile-page="domains-view">
@@ -173,6 +173,23 @@ $translationNamespaces = ['common', 'domains'];
         </div>
     </div>
 
+    <!-- GH #551: accept a security finding on purpose -->
+    <div class="modal" id="mAccept">
+        <div class="modal-content" style="max-width:560px">
+            <div class="modal-header"><?php echo htmlspecialchars(t('domains.accept.title')); ?></div>
+            <div class="modal-body">
+                <p style="margin-top:0;font-size:var(--font-size-md, 13px);color:var(--text-muted, #555)"><?php echo htmlspecialchars(t('domains.accept.intro')); ?></p>
+                <input type="hidden" id="accKey"><input type="hidden" id="accMatch">
+                <div class="form-group"><label for="accReason"><?php echo htmlspecialchars(t('domains.accept.reason')); ?></label><textarea id="accReason" rows="3"></textarea></div>
+                <div class="form-group"><label for="accReview"><?php echo htmlspecialchars(t('domains.accept.review')); ?></label><input type="date" id="accReview"><div class="dom-hint"><?php echo htmlspecialchars(t('domains.accept.review_hint')); ?></div></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close="mAccept"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button type="button" class="btn btn-primary" id="accSave"><?php echo htmlspecialchars(t('domains.accept.button')); ?></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Auth code -->
     <div class="modal" id="mCode">
         <div class="modal-content" style="max-width:480px">
@@ -270,8 +287,8 @@ $translationNamespaces = ['common', 'domains'];
     window.DOM_PEOPLE = <?php echo json_encode(analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'people') ? BASE_URL . 'people/' : null); ?>;
     // Supplier and contact pages in People (#162) also need Contracts, which owns those records.
     window.DOM_PEOPLE_SUPPLIERS = <?php echo json_encode(analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'people') && analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'contracts')); ?>;</script>
-    <script src="../assets/js/domains.js?v=4"></script>
-    <script src="../assets/js/domains-view.js?v=18"></script>
+    <script src="../assets/js/domains.js?v=5"></script>
+    <script src="../assets/js/domains-view.js?v=19"></script>
     <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

@@ -7205,6 +7205,20 @@ return [
         'updated_datetime'      => 'DATETIME NULL',
         'is_demo'               => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
+    // GH #551: a finding on a domain accepted on purpose - see includes/domains/acceptances.php.
+    'domain_finding_acceptances' => [
+        'id'                       => 'INT NOT NULL AUTO_INCREMENT',
+        'domain_id'                => 'INT NOT NULL',
+        'finding_key'              => 'VARCHAR(80) NOT NULL',
+        'match_hash'               => 'CHAR(40) NOT NULL',
+        'finding_params'           => 'TEXT NULL',
+        'reason'                   => 'TEXT NOT NULL',
+        'review_date'              => 'DATE NULL',
+        'accepted_by_id'           => 'INT NULL',
+        'accepted_by_name'         => 'VARCHAR(150) NULL',
+        'accepted_datetime'        => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'review_notified_datetime' => 'DATETIME NULL',
+    ],
     'domain_audit' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',
         'domain_id'        => 'INT NOT NULL',

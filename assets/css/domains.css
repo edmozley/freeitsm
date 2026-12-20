@@ -160,6 +160,13 @@ body { --accent: var(--dom-accent, #4d7c0f); --accent-hover: var(--dom-accent-ho
 .dom-finding.warn .ic { background: #d97706; } .dom-finding.fail .ic { background: #dc2626; }
 .dom-finding .t { font-weight: 600; font-size: var(--font-size-md, 13px); color: var(--text, #222); }
 .dom-finding .a { font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); margin-top: 3px; line-height: 1.5; }
+/* GH #551: a finding accepted on purpose - greyed, its points shown struck through. */
+.dom-finding.accepted { opacity: .72; }
+.dom-finding.accepted .ic { background: var(--text-muted, #64748b); }
+.dom-finding .acc { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #555); margin-top: var(--space-1, 4px); font-style: italic; }
+.dom-finding .acc-review_due, .dom-finding .acc-changed { color: var(--warning-text, #92400e); font-style: normal; }
+.dom-finding .pts-accepted { text-decoration: line-through; color: var(--text-muted, #64748b); }
+.dom-finding .dom-acc-btn { align-self: flex-start; flex-shrink: 0; }
 .dom-finding .a code, .dom-code { background: var(--surface, #fff); border: 1px solid var(--border-soft, #e5e7eb); padding: 1px 5px; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-sm, 12px); word-break: break-all; }
 .dom-finding .pts { margin-left: auto; font-size: var(--font-size-xs, 11px); font-weight: 700; color: #dc2626; white-space: nowrap; }
 .dom-area-h { font-size: var(--font-size-sm, 12px); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim, #888); margin: 14px 0 6px; }
