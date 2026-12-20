@@ -14,12 +14,6 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
-| 3644 | Translations | Improvement | Round r29: the Tasks starters filter, editing a starters case, the portal steps settings, System -> Links and strategic alignment (90 new strings, 1 reworded) into all 22 maintained languages; gated merge, merge check clean. |
-| 3643 | System | Feature | System -> Links: the other tools a team uses (password manager, tenant portals, remote access, monitoring) on a Links tab in the app launcher, beside Modules and Recent - name, http/https address, one of 31 built-in icons drawn like the modules (or the first letter), one of 12 tile colours, an order, optional roles (administrators see all), per company; no tab until the first link; opened in a new tab with noopener (GH #591). |
-| 3642 | Projects | Feature | Strategic alignment: a scope item Contributes to one or more objectives - scope items of the projects it sits inside - and the objective lists every contributing deliverable below it with project and status; only visible projects, upwards only, dropped objectives never offered; REST items gain contributes_to; table project_item_contributions (GH #592). |
-| 3641 | Starters & leavers | Feature | The portal Starters & leavers page for HR (5.11.0) gains two settings in System -> Self-service portal: which cases they see (every case in their company, the default, or only the ones they raised from a portal form) and whether each step shows with done / to do (default off); plus its missing help section and a Feature Bingo card (GH #590). |
-| 3640 | Starters & leavers | Feature | Edit a case after it is opened - name and email (while not linked to Users), job title, date, owner and notes - with every change in its history; when the date moves, a ticked-by-default "Move the steps' dates too" moves every open task and ticket step by the same days, leaving finished ones (GH #588). |
-| 3639 | Tasks | Feature | A Starters & leavers filter in the Tasks sidebar - All tasks, Hide starters & leavers, or Only starters & leavers - shown when a task belongs to a case and kept by a saved view; each case task and its steps are marked in the task list (GH #589). |
 
 
 
@@ -1172,6 +1166,17 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 | 317 | Tasks             | Fix         | **Drag-reorder drop indicator invisible in scrolling board columns.** The purple line that shows where a dragged card will land vanished whenever its column had enough cards to scroll. Cause: `.board-cards` is a `flex-direction:column` container and the `.drop-indicator` is an empty `<div>` &mdash; so its min-content height is 0, and when the column overflowed, flexbox's `flex-shrink` compressed the indicator to 0px (the cards resist because their text gives them a min-content height; the empty indicator does not). Fixed by adding `flex-shrink:0` to `.drop-indicator` (and to `.task-card` for good measure, so cards can never be squished either). `tasks.css` bumped to `?v=6`. |
 
 ## Published
+
+### 7.1.0 - 20 December 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3644 | Translations | Improvement | Round r29: the Tasks starters filter, editing a starters case, the portal steps settings, System -> Links and strategic alignment (90 new strings, 1 reworded) into all 22 maintained languages; gated merge, merge check clean. |
+| 3643 | System | Feature | System -> Links: the other tools a team uses (password manager, tenant portals, remote access, monitoring) on a Links tab in the app launcher, beside Modules and Recent - name, http/https address, one of 31 built-in icons drawn like the modules (or the first letter), one of 12 tile colours, an order, optional roles (administrators see all), per company; no tab until the first link; opened in a new tab with noopener (GH #591). |
+| 3642 | Projects | Feature | Strategic alignment: a scope item Contributes to one or more objectives - scope items of the projects it sits inside - and the objective lists every contributing deliverable below it with project and status; only visible projects, upwards only, dropped objectives never offered; REST items gain contributes_to; table project_item_contributions (GH #592). |
+| 3641 | Starters & leavers | Feature | The portal Starters & leavers page for HR (5.11.0) gains two settings in System -> Self-service portal: which cases they see (every case in their company, the default, or only the ones they raised from a portal form) and whether each step shows with done / to do (default off); plus its missing help section and a Feature Bingo card (GH #590). |
+| 3640 | Starters & leavers | Feature | Edit a case after it is opened - name and email (while not linked to Users), job title, date, owner and notes - with every change in its history; when the date moves, a ticked-by-default "Move the steps' dates too" moves every open task and ticket step by the same days, leaving finished ones (GH #588). |
+| 3639 | Tasks | Feature | A Starters & leavers filter in the Tasks sidebar - All tasks, Hide starters & leavers, or Only starters & leavers - shown when a task belongs to a case and kept by a saved view; each case task and its steps are marked in the task list (GH #589). |
 
 ### 7.0.1 - 20 December 2026
 
