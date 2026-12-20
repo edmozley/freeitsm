@@ -3565,6 +3565,8 @@ try {
         ['project_raid', 'fk_praid_raised_by', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_raised_by FOREIGN KEY (raised_by_id) REFERENCES analysts (id) ON DELETE SET NULL"],
         ['project_raid', 'fk_praid_article', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_article FOREIGN KEY (knowledge_article_id) REFERENCES knowledge_articles (id) ON DELETE SET NULL"],
         ['project_raid', 'fk_praid_escalated_by', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_escalated_by FOREIGN KEY (escalated_by_id) REFERENCES analysts (id) ON DELETE SET NULL"],
+        ['cost_centre_observers', 'fk_cco_cc', "ALTER TABLE cost_centre_observers ADD CONSTRAINT fk_cco_cc FOREIGN KEY (cost_centre_id) REFERENCES cost_centres (id) ON DELETE CASCADE"],   // 7.1
+        ['cost_centre_observers', 'fk_cco_group', "ALTER TABLE cost_centre_observers ADD CONSTRAINT fk_cco_group FOREIGN KEY (group_id) REFERENCES knowledge_user_groups (id) ON DELETE CASCADE"],
         ['app_link_roles', 'fk_alr_link', "ALTER TABLE app_link_roles ADD CONSTRAINT fk_alr_link FOREIGN KEY (link_id) REFERENCES app_links (id) ON DELETE CASCADE"],   // GH #591
         ['app_link_roles', 'fk_alr_role', "ALTER TABLE app_link_roles ADD CONSTRAINT fk_alr_role FOREIGN KEY (role_id) REFERENCES rbac_roles (id) ON DELETE CASCADE"],
         ['project_item_contributions', 'fk_pic_item', "ALTER TABLE project_item_contributions ADD CONSTRAINT fk_pic_item FOREIGN KEY (item_id) REFERENCES project_items (id) ON DELETE CASCADE"],   // GH #592

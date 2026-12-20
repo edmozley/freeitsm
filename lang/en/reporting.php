@@ -1379,6 +1379,12 @@ return [
         // Purchase orders (7.0.0)
         'po' => [
             'kpi_registered' => 'Registered',
+            // 7.1: which cost centres a Purchase orders block covers
+            'opt_cc_mode'      => 'Cost centres',
+            'cc_all'           => 'Every purchase order',
+            'cc_chosen'        => 'Only the ticked cost centres',
+            'cc_none'          => 'Only orders with no cost centre',
+            'opt_cost_centres' => 'Cost centres to include',
             'kpi_approved'   => 'Approved',
             'kpi_rejected'   => 'Rejected',
             'kpi_spend'      => 'Spend',

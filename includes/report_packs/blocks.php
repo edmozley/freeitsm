@@ -93,6 +93,18 @@ function rpOptMulti(string $label, string $source): array
     return ['type' => 'multi', 'label' => $label, 'source' => $source, 'default' => []];
 }
 /**
+ * 7.1: the two cost centre options every Purchase orders block has - which POs (every one, the
+ * ticked cost centres and those beneath them, or only those with no cost centre) and the ticks.
+ * rpPoCostCentreClause() (blocks_purchase_orders.php) applies them.
+ */
+function rpPoCostCentreOpts(): array
+{
+    return [
+        'cc_mode'      => rpOptSelect(t('reporting.packs.po.opt_cc_mode'), ['all' => t('reporting.packs.po.cc_all'), 'chosen' => t('reporting.packs.po.cc_chosen'), 'none' => t('reporting.packs.po.cc_none')], 'all'),
+        'cost_centres' => rpOptMulti(t('reporting.packs.po.opt_cost_centres'), 'cost_centres'),
+    ];
+}
+/**
  * The chart-type option for a block, offering every chart type with $default selected.
  *
  * @param string $default  the chart type chosen by default, one of RP_CHART_TYPES
@@ -239,7 +251,7 @@ function rpHandlers(): array
 
         // ── Purchase orders (7.0.0) ─────────────────────────────────────
         'po.kpis' => [
-            'module' => 'purchase-orders', 'kind' => 'kpi', 'fn' => 'rpPoKpis', 'opts' => [],
+            'module' => 'purchase-orders', 'kind' => 'kpi', 'fn' => 'rpPoKpis', 'opts' => rpPoCostCentreOpts(),
         ],
         'po.spend' => [
             'module' => 'purchase-orders', 'kind' => 'chart', 'fn' => 'rpPoSpend',
@@ -250,13 +262,13 @@ function rpHandlers(): array
                 'currency' => rpOptSelect(t('reporting.packs.po.opt_currency'), array_combine(Money::favourites(), Money::favourites()), Money::defaultCurrency()),
                 'chart'    => rpChartOpt('hbar'),
                 'limit'    => rpOptInt(t('reporting.packs.opt.limit'), 3, 50, 12),
-            ],
+            ] + rpPoCostCentreOpts(),
         ],
         'po.approval_times' => [
-            'module' => 'purchase-orders', 'kind' => 'table', 'fn' => 'rpPoApprovalTimes', 'opts' => [],
+            'module' => 'purchase-orders', 'kind' => 'table', 'fn' => 'rpPoApprovalTimes', 'opts' => rpPoCostCentreOpts(),
         ],
         'po.list' => [
-            'module' => 'purchase-orders', 'kind' => 'table', 'fn' => 'rpPoList', 'opts' => [],
+            'module' => 'purchase-orders', 'kind' => 'table', 'fn' => 'rpPoList', 'opts' => rpPoCostCentreOpts(),
         ],
 
         // ── Assets and Intune ───────────────────────────────────────────
@@ -789,6 +801,21 @@ function rpOptionSource(PDO $conn, string $source, int $analystId = 0): array
 {
     if ($source === 'projects') {
         return rpProjectChoices($conn, $analystId);
+    }
+    // 7.1: the cost centres a Purchase orders block may be limited to - the active ones of every
+    // company this analyst can reach, "CODE Name" (with the company when there is more than one).
+    if ($source === 'cost_centres') {
+        $out = [];
+        $ids = getAccessibleTenantIds($conn, $analystId);
+        if (!$ids) return [];
+        $multi = isMultiTenant($conn);
+        $st = $conn->prepare("SELECT c.id, c.code, c.name, t.name AS company FROM cost_centres c LEFT JOIN tenants t ON t.id = c.tenant_id
+                               WHERE c.is_active = 1 AND c.tenant_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ") ORDER BY t.name, c.code");
+        $st->execute(array_map('intval', $ids));
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $out[] = ['id' => (int)$r['id'], 'name' => trim($r['code'] . ' ' . $r['name']) . ($multi && $r['company'] ? ' (' . $r['company'] . ')' : '')];
+        }
+        return $out;
     }
     if ($source === 'status_services') {
         $out = [];

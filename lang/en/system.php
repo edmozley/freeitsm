@@ -4090,6 +4090,13 @@ return [
         'field_owner_hint' => 'Who answers for this budget - one person, or a people group when a team shares it (its members can be portal users). A person must be in this cost centre\'s company.',   // GH #160 Part B
         'field_deputy' => 'Deputy',   // GH #160 Part B
         'field_deputy_hint' => 'Covers for the owner. A person in this cost centre\'s company, not the owner.',   // GH #160 Part B
+        // 7.1: observers
+        'field_observers'      => 'Observers',
+        'field_observers_hint' => 'People groups who may see what is charged to this cost centre - orders and requests - but not approve or change anything. Tick several if more than one team watches it; a cost centre beneath this one is observed too.',
+        'observers_no_groups'  => 'There are no People groups yet.',
+        'observer_left'        => 'switched off',
+        'observe_all_title'    => 'Groups who observe every cost centre',
+        'observe_all_hint'     => 'For a team such as Controlling that may see everything charged to any cost centre - and the orders and requests with no cost centre, so the gaps can be fixed.',
         'owner_left' => 'left',   // GH #160 Part B
         'deputy_short' => 'Deputy: {name}',   // GH #160 Part B
         'person_search' => 'Search by name or email...',   // GH #160 Part B

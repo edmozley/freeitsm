@@ -498,6 +498,8 @@ final class PurchaseOrdersService
                           OR EXISTS (SELECT 1 FROM purchase_order_lines l WHERE l.purchase_order_id = po.id AND l.description LIKE ?))";
             array_push($args, $like, $like, $like, $like, $like, $like, $like, $like, $like);
         }
+        // 7.1: cost_centre_id 'none' = the POs with no cost centre, so they can be found and fixed.
+        if (($f['cost_centre_id'] ?? null) === 'none') { $where .= ' AND po.cost_centre_id IS NULL'; unset($f['cost_centre_id']); }
         foreach (['status_id' => 'po.status_id', 'supplier_id' => 'po.supplier_id', 'cost_centre_id' => 'po.cost_centre_id', 'contract_id' => 'po.contract_id'] as $k => $col) {
             if (!empty($f[$k])) { $where .= " AND $col = ?"; $args[] = (int)$f[$k]; }
         }

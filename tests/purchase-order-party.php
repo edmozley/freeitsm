@@ -85,6 +85,15 @@ try {
     $c1 = $po(['direction' => 'received', 'party_type' => 'customer', 'customer_tenant_id' => $tenant, 'total' => '60', 'po_date' => $today]);
     $cust = PurchaseOrdersService::list($conn, $ctx, ['customer_tenant_id' => $tenant]);
     ok('a customer company: its POs as the customer (not ones merely in that company)', in_array($c1, array_column($cust, 'id'), true) && !array_filter($cust, function ($r) { return $r['party_type'] !== 'customer'; }));
+    // 7.1: the list's cost centre filter - 'none' is the POs with no cost centre (the ZZPP ones have none).
+    $noCc = PurchaseOrdersService::list($conn, $ctx, ['cost_centre_id' => 'none', 'q' => 'ZZPP', 'limit' => 500]);
+    $withCc = (int)$conn->query("SELECT COUNT(*) FROM purchase_orders WHERE cost_centre_id IS NOT NULL")->fetchColumn();
+    ok('cost centre filter "none": only POs with no cost centre, ours among them', $noCc && !array_filter($noCc, fn($r) => $r['cost_centre_id'] !== null) && in_array($o1, array_column($noCc, 'id'), true), (string)count($noCc));
+    if ($withCc) {
+        $one = (int)$conn->query("SELECT cost_centre_id FROM purchase_orders WHERE cost_centre_id IS NOT NULL LIMIT 1")->fetchColumn();
+        $byCc = PurchaseOrdersService::list($conn, $ctx, ['cost_centre_id' => $one, 'limit' => 500]);
+        ok('...and one cost centre: only its POs', $byCc && !array_filter($byCc, fn($r) => $r['cost_centre_id'] !== $one), (string)count($byCc));
+    }
     $refused = null;
     try { PurchaseOrdersService::partySummary($conn, $ctx, []); } catch (ServiceError $e) { $refused = $e->errorCode; }
     ok('no organisation named: refused', $refused === 'invalid_field');

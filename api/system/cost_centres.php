@@ -108,9 +108,15 @@ try {
                 ];
             }
         }
+        // 7.1: each cost centre's observer groups, and the groups who observe every one.
+        $obs = CostCentresService::observers($conn, array_column($out, 'id'));
+        foreach ($out as &$o) $o['observers'] = $obs[$o['id']] ?? [];
+        unset($o);
         echo json_encode([
             'success' => true, 'ready' => true, 'all' => $all, 'companies' => $companies, 'company_id' => $companyId,
             'cost_centres' => $out,
+            'observers_ready' => CostCentresService::observersReady($conn),
+            'observe_all'     => CostCentresService::observersReady($conn) ? CostCentresService::observeAllGroups($conn) : [],
             'owners'       => CostCentresService::peopleReady($conn),   // GH #160 Part B - false until Database Verification
             'groups'       => CostCentresService::peopleReady($conn) ? $conn->query("SELECT id, name FROM knowledge_user_groups WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC) : [],
         ]);
@@ -125,7 +131,18 @@ try {
         } else {
             $id = CostCentresService::create($conn, $actor, $companyId, $in);
         }
+        // 7.1: observers - only when the dialog sent the list (so an older client never clears it).
+        if (isset($json['observer_group_ids']) && is_array($json['observer_group_ids'])) {
+            CostCentresService::setObservers($conn, $actor, $id, $json['observer_group_ids']);
+        }
         echo json_encode(['success' => true, 'id' => $id]);
+        exit;
+    }
+
+    // 7.1: the People groups who observe EVERY cost centre (Controlling).
+    if ($method === 'POST' && $action === 'observe_all') {
+        $ids = CostCentresService::setObserveAllGroups($conn, is_array($json['group_ids'] ?? null) ? $json['group_ids'] : []);
+        echo json_encode(['success' => true, 'observe_all' => $ids]);
         exit;
     }
 

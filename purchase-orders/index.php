@@ -56,12 +56,17 @@ $translationNamespaces = ['common', 'purchase-orders'];
                 <option value="received"><?php echo htmlspecialchars(t('purchase-orders.direction.received')); ?></option>
                 <option value="issued"><?php echo htmlspecialchars(t('purchase-orders.direction.issued')); ?></option>
             </select>
+            <?php /* 7.1: one cost centre, or the POs with none (so they can be found and fixed) */ ?>
+            <select id="poCostCentre" aria-label="<?php echo htmlspecialchars(t('purchase-orders.field.cost_centre')); ?>">
+                <option value=""><?php echo htmlspecialchars(t('purchase-orders.list.all_cost_centres')); ?></option>
+                <option value="none"><?php echo htmlspecialchars(t('purchase-orders.list.no_cost_centre')); ?></option>
+            </select>
             <span class="po-showing" id="poShowing"></span>
         </div>
         <div id="poParty"></div><?php /* 7.0.0: one organisation at a glance, when its name in From / to is clicked */ ?>
         <div class="po-card" id="poList"><div class="po-empty small">...</div></div>
     </div>
-    <script src="../assets/js/purchase-orders.js?v=32"></script>
+    <script src="../assets/js/purchase-orders.js?v=33"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

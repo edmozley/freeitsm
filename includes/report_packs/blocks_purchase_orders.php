@@ -17,11 +17,42 @@
 
 require_once __DIR__ . '/../money.php';
 
-/** "po.tenant_id ..." and the period, by PO date (or registered date). */
-function rpPoScope(PDO $conn, int $analystId, $tenant, array $range): array
+/**
+ * 7.1: the block's cost centres - every PO (cc_mode 'all', the default and what every pack did
+ * before), only the ticked cost centres AND everything beneath them ('chosen'), or only the POs
+ * with no cost centre ('none', so they can be found and fixed).
+ *
+ * TRAP: 'chosen' with nothing ticked shows NOTHING, never everything. A pack meant for one team's
+ *   cost centres must not quietly become every cost centre because the list was left empty.
+ *
+ * @param array $o  the block's options: cc_mode, cost_centres (ids)
+ * @return array{0: string, 1: array}  " AND ..." and its parameters
+ */
+function rpPoCostCentreClause(PDO $conn, array $o, string $col = 'po.cost_centre_id'): array
+{
+    $mode = $o['cc_mode'] ?? 'all';
+    if ($mode === 'none') return [" AND $col IS NULL", []];
+    if ($mode !== 'chosen') return ['', []];
+    $ids = array_values(array_unique(array_filter(array_map('intval', (array)($o['cost_centres'] ?? [])), fn($i) => $i > 0)));
+    if (!$ids) return [' AND 1 = 0', []];
+    // A cost centre includes the ones beneath it - walk the tree down (bounded).
+    $all = $ids;
+    $frontier = $ids;
+    for ($depth = 0; $frontier && $depth < 10; $depth++) {
+        $st = $conn->prepare("SELECT id FROM cost_centres WHERE parent_id IN (" . implode(',', array_fill(0, count($frontier), '?')) . ")");
+        $st->execute($frontier);
+        $frontier = array_values(array_diff(array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN)), $all));
+        $all = array_merge($all, $frontier);
+    }
+    return [" AND $col IN (" . implode(',', array_fill(0, count($all), '?')) . ")", $all];
+}
+
+/** "po.tenant_id ..." and the period, by PO date (or registered date) - and, 7.1, the block's cost centres. */
+function rpPoScope(PDO $conn, int $analystId, $tenant, array $range, array $o = []): array
 {
     [$tSql, $tParams] = rpTenantClause($conn, $analystId, $tenant, 'po.tenant_id');
-    return [" WHERE COALESCE(po.po_date, DATE(po.created_datetime)) BETWEEN ? AND ?$tSql", array_merge([$range['from_date'], $range['to_date']], $tParams)];
+    [$cSql, $cParams] = rpPoCostCentreClause($conn, $o);
+    return [" WHERE COALESCE(po.po_date, DATE(po.created_datetime)) BETWEEN ? AND ?$tSql$cSql", array_merge([$range['from_date'], $range['to_date']], $tParams, $cParams)];
 }
 
 /** Working days (Monday to Friday) between two UTC datetimes. */
@@ -34,18 +65,19 @@ function rpPoWorkingDays(string $fromUtc, string $toUtc): int
     return $n;
 }
 
-/** The approvals that ended in the period for POs in the pack's company: [row + days]. */
-function rpPoFinishedApprovals(PDO $conn, int $analystId, $tenant, array $range): array
+/** The approvals that ended in the period for POs in the pack's company (and, 7.1, the block's cost centres): [row + days]. */
+function rpPoFinishedApprovals(PDO $conn, int $analystId, $tenant, array $range, array $o = []): array
 {
     if (!function_exists('approvalsReady')) require_once __DIR__ . '/../approvals.php';
     if (!approvalsReady($conn)) return [];
     [$tSql, $tParams] = rpTenantClause($conn, $analystId, $tenant, 'po.tenant_id');
+    [$cSql, $cParams] = rpPoCostCentreClause($conn, $o);
     $st = $conn->prepare("SELECT a.status, a.chain_name, a.started_datetime, a.finished_datetime, po.id, po.number, po.title
                             FROM approvals a JOIN purchase_orders po ON po.id = a.subject_id
                            WHERE a.subject_type = 'purchase_order' AND a.status IN ('approved', 'rejected')
-                             AND DATE(a.finished_datetime) BETWEEN ? AND ?$tSql
+                             AND DATE(a.finished_datetime) BETWEEN ? AND ?$tSql$cSql
                            ORDER BY a.finished_datetime DESC LIMIT 1000");
-    $st->execute(array_merge([$range['from_date'], $range['to_date']], $tParams));
+    $st->execute(array_merge([$range['from_date'], $range['to_date']], $tParams, $cParams));
     $rows = $st->fetchAll(PDO::FETCH_ASSOC);
     foreach ($rows as &$r) $r['days'] = rpPoWorkingDays((string)$r['started_datetime'], (string)$r['finished_datetime']);
     return $rows;
@@ -59,7 +91,7 @@ function rpPoFinishedApprovals(PDO $conn, int $analystId, $tenant, array $range)
  */
 function rpPoKpis(PDO $conn, int $analystId, array $o, array $range, $tenant): array
 {
-    [$where, $params] = rpPoScope($conn, $analystId, $tenant, $range);
+    [$where, $params] = rpPoScope($conn, $analystId, $tenant, $range, $o);
     $st = $conn->prepare("SELECT COUNT(*) AS n, SUM(s.stage = 'approved') AS approved, SUM(s.stage = 'rejected') AS rejected
                             FROM purchase_orders po LEFT JOIN purchase_order_statuses s ON s.id = po.status_id $where");
     $st->execute($params);
@@ -68,7 +100,7 @@ function rpPoKpis(PDO $conn, int $analystId, array $o, array $range, $tenant): a
                           $where AND (s.stage IS NULL OR s.stage <> 'rejected') AND po.total IS NOT NULL GROUP BY po.currency ORDER BY po.currency");
     $sp->execute($params);
     $spend = array_map(function ($x) { return Money::format((float)$x['total'], $x['currency']); }, $sp->fetchAll(PDO::FETCH_ASSOC));
-    $done = array_filter(rpPoFinishedApprovals($conn, $analystId, $tenant, $range), function ($x) { return $x['status'] === 'approved'; });
+    $done = array_filter(rpPoFinishedApprovals($conn, $analystId, $tenant, $range, $o), function ($x) { return $x['status'] === 'approved'; });
     $avg = $done ? round(array_sum(array_column($done, 'days')) / count($done), 1) : null;
     return ['kind' => 'kpi', 'tiles' => [
         ['label' => t('reporting.packs.po.kpi_registered'), 'value' => number_format((int)$r['n'])],
@@ -85,7 +117,7 @@ function rpPoKpis(PDO $conn, int $analystId, array $o, array $range, $tenant): a
  */
 function rpPoSpend(PDO $conn, int $analystId, array $o, array $range, $tenant): array
 {
-    [$where, $params] = rpPoScope($conn, $analystId, $tenant, $range);
+    [$where, $params] = rpPoScope($conn, $analystId, $tenant, $range, $o);
     $label = [
         'supplier'    => "COALESCE(NULLIF(sp.trading_name, ''), sp.legal_name, ct.name, po.party_name, '-')",
         'cost_centre' => "COALESCE(CONCAT(cc.code, ' ', cc.name), '-')",
@@ -115,7 +147,7 @@ function rpPoSpend(PDO $conn, int $analystId, array $o, array $range, $tenant): 
 function rpPoApprovalTimes(PDO $conn, int $analystId, array $o, array $range, $tenant): array
 {
     $rows = [];
-    foreach (rpPoFinishedApprovals($conn, $analystId, $tenant, $range) as $r) {
+    foreach (rpPoFinishedApprovals($conn, $analystId, $tenant, $range, $o) as $r) {
         $rows[] = [
             'po'      => trim(($r['number'] ?: 'PO #' . (int)$r['id']) . ' - ' . $r['title']),
             'chain'   => (string)$r['chain_name'],
@@ -138,7 +170,7 @@ function rpPoApprovalTimes(PDO $conn, int $analystId, array $o, array $range, $t
 /** Purchase orders block: the period's POs. */
 function rpPoList(PDO $conn, int $analystId, array $o, array $range, $tenant): array
 {
-    [$where, $params] = rpPoScope($conn, $analystId, $tenant, $range);
+    [$where, $params] = rpPoScope($conn, $analystId, $tenant, $range, $o);
     $st = $conn->prepare("SELECT po.id, po.number, po.title, po.po_date, po.created_datetime, po.total, po.currency, s.name AS status,
                                  COALESCE(NULLIF(sp.trading_name, ''), sp.legal_name, ct.name, po.party_name) AS party
                             FROM purchase_orders po

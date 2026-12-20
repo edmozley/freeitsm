@@ -48,6 +48,13 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page). */
         .cc-verify { margin-bottom: 18px; padding: var(--space-3, 12px) 14px; border-radius: var(--radius-lg, 8px); font-size: var(--font-size-md, 13px);
             background: var(--warning-bg, #fff4ce); color: var(--warning-text, #6b5900); border: 1px solid var(--warning-border, #f2d675); }
+        /* 7.1: observer groups - tick boxes in the dialog and in the observe-all panel */
+        .cc-observers { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4, 16px); }
+        .cc-observers label { display: flex; gap: var(--space-1, 4px); align-items: center; font-weight: 400; font-size: var(--font-size-md, 13px); color: var(--text); margin: 0; }
+        .cc-observers .cc-left { color: var(--text-muted); }
+        .cc-observe-all { margin-bottom: var(--space-4, 16px); }
+        .cc-observe-all-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3, 12px); margin-bottom: var(--space-2, 8px); }
+        .cc-observe-all-head .hint { font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin-top: var(--space-1, 4px); }
         .cc-panel { background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px); padding: 18px var(--space-5, 20px); }
 
         .cc-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
@@ -170,6 +177,18 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
 
         <div class="cc-verify" id="ccVerify" hidden><?php echo htmlspecialchars($ccT('needs_verify')); ?></div>
 
+        <?php /* 7.1: the groups who observe every cost centre (Controlling) */ ?>
+        <div class="cc-panel cc-observe-all" id="ccObserveAll" hidden>
+            <div class="cc-observe-all-head">
+                <div>
+                    <strong><?php echo htmlspecialchars($ccT('observe_all_title')); ?></strong>
+                    <div class="hint"><?php echo htmlspecialchars($ccT('observe_all_hint')); ?></div>
+                </div>
+                <button type="button" class="btn btn-primary" id="ccObserveAllSave"><?php echo htmlspecialchars(t('common.save')); ?></button>
+            </div>
+            <div class="cc-observers" id="ccObserveAllList"></div>
+        </div>
+
         <div class="cc-panel" id="ccPanel">
             <div class="cc-toolbar">
                 <input type="search" id="ccSearch" placeholder="<?php echo htmlspecialchars($ccT('search')); ?>" aria-label="<?php echo htmlspecialchars($ccT('search')); ?>">
@@ -247,6 +266,12 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
                         <label><?php echo htmlspecialchars($ccT('field_deputy')); ?></label>
                         <div class="cc-pick" id="ccDeputyPick"></div>
                         <div class="hint"><?php echo htmlspecialchars($ccT('field_deputy_hint')); ?></div>
+                    </div>
+                    <?php /* 7.1: People groups who may SEE what is charged here - never approve or change it */ ?>
+                    <div class="cc-field" id="ccObserversField" hidden>
+                        <label><?php echo htmlspecialchars($ccT('field_observers')); ?></label>
+                        <div class="cc-observers" id="ccObservers"></div>
+                        <div class="hint"><?php echo htmlspecialchars($ccT('field_observers_hint')); ?></div>
                     </div>
                 </div>
                 <div class="toggle-label cc-toggle">
@@ -338,6 +363,11 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
                 groups = d.groups || [];
                 $('ccColOwner').hidden = !owners;
                 $('ccPeople').hidden = !owners;
+                // 7.1: observers - the dialog's tick boxes and the observe-all panel, once the table exists.
+                observersReady = !!d.observers_ready;
+                $('ccObserversField').hidden = !observersReady;
+                $('ccObserveAll').hidden = !observersReady;
+                if (observersReady) paintObserveAll(d.observe_all || []);
                 render();
             } catch (e) {
                 $('ccBody').innerHTML = '<tr><td colspan="' + cols() + '" class="cc-empty">' + esc(T('load_failed', { error: String(e.message || e) })) + '</td></tr>';
@@ -532,6 +562,26 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
             paintOwnerKind();
         }
 
+        let observersReady = false;
+        /** Tick boxes for People groups; a chosen group since switched off is kept, marked. */
+        function groupTicks(name, chosen, extra) {
+            const ids = chosen.map(Number);
+            const list = groups.concat((extra || []).filter(g => !groups.some(x => x.id == g.id)));
+            if (!list.length) return '<span class="hint">' + esc(T('observers_no_groups')) + '</span>';
+            return list.map(g => '<label' + (g.left ? ' class="cc-left"' : '') + '><input type="checkbox" name="' + name + '" value="' + g.id + '"' + (ids.includes(Number(g.id)) ? ' checked' : '') + '> ' + esc(g.name) + (g.left ? ' (' + esc(T('observer_left')) + ')' : '') + '</label>').join('');
+        }
+        function paintObserveAll(ids) { $('ccObserveAllList').innerHTML = groupTicks('ccObserveAllGroup', ids); }
+        $('ccObserveAllSave').addEventListener('click', async function () {
+            this.disabled = true;
+            try {
+                const body = { action: 'observe_all', group_ids: Array.from(document.querySelectorAll('input[name="ccObserveAllGroup"]:checked')).map(b => +b.value) };
+                const d = await (await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+                if (!d.success) { toast(d.error || T('save_failed'), 'error'); return; }
+                paintObserveAll(d.observe_all || []);
+                toast(T('saved'), 'success');
+            } catch (e) { toast(T('save_failed'), 'error'); } finally { this.disabled = false; }
+        });
+
         function openEdit(id) {
             editingId = id || 0;
             const it = id ? byId.get(id) : null;
@@ -545,6 +595,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
             $('ccActive').checked = it ? it.is_active : true;
             paintParents(it ? it.parent_id : null);
             if (owners) paintPeople(it);
+            if (observersReady) $('ccObservers').innerHTML = groupTicks('ccObserver', it ? (it.observers || []).map(g => g.id) : [], it ? it.observers : []);
             open('ccEdit');
             setTimeout(() => $(allMode && !it ? 'ccCompany' : 'ccCode').focus(), 30);
         }
@@ -563,6 +614,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
                 body.owner_group_id = kind === 'group' ? ($('ccOwnerGroup').value || null) : null;
                 body.deputy_user_id = deputyPick.value || null;
             }
+            if (observersReady) body.observer_group_ids = Array.from(document.querySelectorAll('input[name="ccObserver"]:checked')).map(b => +b.value);   // 7.1
             this.disabled = true;
             try {
                 const d = await (await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();

@@ -12198,6 +12198,19 @@ CREATE TABLE IF NOT EXISTS `project_item_contributions` (
     CONSTRAINT `fk_pic_objective` FOREIGN KEY (`objective_item_id`) REFERENCES `project_items` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 7.1: observers on a cost centre - People groups (analysts or portal users) who may SEE what is
+-- charged to it (orders, requests), beside its owner and deputy, never approve or change it.
+CREATE TABLE IF NOT EXISTS `cost_centre_observers` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `cost_centre_id` INT NOT NULL,
+    `group_id`       INT NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_cco_pair` (`cost_centre_id`, `group_id`),
+    KEY `ix_cco_group` (`group_id`),
+    CONSTRAINT `fk_cco_cc` FOREIGN KEY (`cost_centre_id`) REFERENCES `cost_centres` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_cco_group` FOREIGN KEY (`group_id`) REFERENCES `knowledge_user_groups` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #591: the app launcher's Links tab - the other tools a team uses (password manager, tenant
 -- portals, remote access, monitoring). Per company (tenant_id NULL = the Default company); an
 -- icon key and a colour key from includes/app_links.php - never an uploaded image.

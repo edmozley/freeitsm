@@ -82,6 +82,13 @@
         if (look.success) {
             $('poStatus').insertAdjacentHTML('beforeend', look.statuses.map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join(''));
             if (look.can_register) $('poRegister').hidden = false;
+            // 7.1: the cost centre filter - the working company's cost centres, after All and No cost centre.
+            try {
+                const cc = await (await fetch(window.PO_ROOT + 'api/cost-centres/options.php?company_id=' + look.company_id)).json();
+                $('poCostCentre').insertAdjacentHTML('beforeend', (cc.cost_centres || []).map(c => '<option value="' + c.id + '">' + esc(c.label || ((c.code || '') + ' ' + (c.name || ''))) + '</option>').join(''));
+            } catch (e) { /* the filter keeps All and No cost centre */ }
+            const want = new URLSearchParams(location.search).get('cost_centre_id');
+            if (want && [...$('poCostCentre').options].some(o => o.value === want)) $('poCostCentre').value = want;
         }
         // 7.0.0: the tiles moved to the Dashboard (dashboard.php); a tile there opens this list
         // as index.php?tile=..., and this only finds that tile's name for the "Showing:" line.
@@ -92,7 +99,9 @@
             tileLabel = cur ? (cur.label || T('tiles.' + cur.key)) : tile;
         }
         async function load() {
-            const p = { action: 'list', q: $('poSearch').value, status_id: $('poStatus').value, direction: $('poDirection').value };
+            const p = { action: 'list', q: $('poSearch').value, status_id: $('poStatus').value, direction: $('poDirection').value, cost_centre_id: $('poCostCentre').value };
+            // 7.1: the address keeps the cost centre, so the list of POs with none can be bookmarked or sent.
+            try { const u = new URL(location.href); if (p.cost_centre_id) u.searchParams.set('cost_centre_id', p.cost_centre_id); else u.searchParams.delete('cost_centre_id'); history.replaceState(null, '', u.pathname + u.search); } catch (e) { /* keep going */ }
             if (tile) p.tile = tile;
             if (party) Object.assign(p, party);
             const showing = [party ? partyName : '', tile ? tileLabel : ''].filter(Boolean).join(' - ');
@@ -102,7 +111,7 @@
             const box = $('poList');
             if (!d.success) { box.innerHTML = '<div class="po-empty small">' + esc(d.error) + '</div>'; return; }
             if (!d.items.length) {
-                const filtered = p.q || p.status_id || p.direction || tile || party;
+                const filtered = p.q || p.status_id || p.direction || p.cost_centre_id || tile || party;
                 box.innerHTML = filtered ? '<div class="po-empty small">' + esc(T('list.none_match')) + '</div>'
                     : '<div class="po-empty"><h3>' + esc(T('list.empty_title')) + '</h3><p>' + esc(T('list.empty_body')) + '</p></div>';
                 return;
@@ -127,6 +136,7 @@
         $('poSearch').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 250); });
         $('poStatus').addEventListener('change', load);
         $('poDirection').addEventListener('change', load);
+        $('poCostCentre').addEventListener('change', load);
         await tiles();
         if (party) partyPanel();
         load();

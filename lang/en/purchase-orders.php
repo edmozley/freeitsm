@@ -225,6 +225,9 @@ return [
         'showing'       => 'Showing: {name}',
         // 7.0.0: one organisation at a glance (click its name in From / to)
         'party_tip'     => 'All purchase orders with {name}',
+        // 7.1: the cost centre filter
+        'all_cost_centres' => 'All cost centres',
+        'no_cost_centre'   => 'No cost centre',
         'party_people'  => 'Open in People',
         'party_count'   => 'Purchase orders',
         'party_open'    => 'Still open',

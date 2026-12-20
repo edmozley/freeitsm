@@ -8006,6 +8006,12 @@ return [
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     // Follow-up actions on a RAID entry (3.3.0) - project tasks, joined.
+    // 7.1: People groups who observe a cost centre (CostCentresService::observers)
+    'cost_centre_observers' => [
+        'id'             => 'INT NOT NULL AUTO_INCREMENT',
+        'cost_centre_id' => 'INT NOT NULL',
+        'group_id'       => 'INT NOT NULL',
+    ],
     // GH #591: the app launcher's Links tab (includes/app_links.php)
     'app_links' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',

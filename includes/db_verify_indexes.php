@@ -793,6 +793,8 @@ return [
     ['project_raid', 'idx_project_raid_project', 'key', '(`project_id`,`type`,`status`)'],
     ['project_item_contributions', 'uq_pic_pair', 'unique', '(`item_id`,`objective_item_id`)'],
     ['project_item_contributions', 'ix_pic_objective', 'key', '(`objective_item_id`)'],
+    ['cost_centre_observers', 'uq_cco_pair', 'unique', '(`cost_centre_id`,`group_id`)'],
+    ['cost_centre_observers', 'ix_cco_group', 'key', '(`group_id`)'],
     ['app_links', 'ix_app_links_tenant', 'key', '(`tenant_id`,`position`)'],
     ['app_link_roles', 'uq_alr_pair', 'unique', '(`link_id`,`role_id`)'],
     ['app_link_roles', 'ix_alr_role', 'key', '(`role_id`)'],

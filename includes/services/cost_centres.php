@@ -473,6 +473,132 @@ class CostCentresService
     // ─────────────────────────────────────────────────────────────────────────
 
     /** Have the owner columns been added (Database Verification since 5.10.0)? */
+    // ======================================================================
+    //  7.1: observers - People groups who may SEE what is charged to a cost centre
+    // ======================================================================
+
+    /** The People groups who observe EVERY cost centre (Controlling), comma-separated ids. */
+    const OBSERVE_ALL_SETTING = 'cost_centre_observe_all_groups';
+
+    /** Has Database Verification made cost_centre_observers? */
+    public static function observersReady(PDO $conn): bool
+    {
+        static $ok = null;
+        if ($ok === null) {
+            try { $conn->query('SELECT 1 FROM cost_centre_observers LIMIT 0'); $ok = true; }
+            catch (Throwable $e) { $ok = false; }
+        }
+        return $ok;
+    }
+
+    /**
+     * The observer groups of some cost centres: [cost_centre_id => [{id, name, left}]] - a group
+     * switched off since is kept and flagged (left), never silently dropped.
+     *
+     * @param int[] $ids
+     */
+    public static function observers(PDO $conn, array $ids): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $ids), fn($i) => $i > 0));
+        if (!$ids || !self::observersReady($conn)) return [];
+        $st = $conn->prepare("SELECT o.cost_centre_id, g.id, g.name, g.is_active FROM cost_centre_observers o JOIN knowledge_user_groups g ON g.id = o.group_id
+                               WHERE o.cost_centre_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ") ORDER BY g.name");
+        $st->execute($ids);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[(int)$r['cost_centre_id']][] = ['id' => (int)$r['id'], 'name' => (string)$r['name'], 'left' => !(int)$r['is_active']];
+        return $out;
+    }
+
+    /**
+     * Replace a cost centre's observer groups with this list. Only active groups may be added;
+     * a group already there stays even if it has since been switched off (shown as left).
+     *
+     * @param int[] $groupIds
+     */
+    public static function setObservers(PDO $conn, ActorContext $actor, int $id, array $groupIds): void
+    {
+        if (!self::observersReady($conn)) throw new ServiceError('validation', 'invalid_field', 'Run Database Verification first.');
+        self::load($conn, $actor, $id);   // 404s a cost centre in a company the caller cannot reach
+        $want = array_values(array_unique(array_filter(array_map('intval', $groupIds), fn($i) => $i > 0)));
+        $have = array_column(self::observers($conn, [$id])[$id] ?? [], 'id');
+        $add = array_values(array_diff($want, $have));
+        if ($add) {
+            $st = $conn->prepare("SELECT id FROM knowledge_user_groups WHERE is_active = 1 AND id IN (" . implode(',', array_fill(0, count($add), '?')) . ")");
+            $st->execute($add);
+            $ok = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+            if (count($ok) !== count($add)) throw new ServiceError('validation', 'invalid_field', 'One of those groups does not exist or is switched off.');
+            $ins = $conn->prepare("INSERT IGNORE INTO cost_centre_observers (cost_centre_id, group_id) VALUES (?, ?)");
+            foreach ($add as $g) $ins->execute([$id, $g]);
+        }
+        $remove = array_values(array_diff($have, $want));
+        if ($remove) {
+            $del = $conn->prepare("DELETE FROM cost_centre_observers WHERE cost_centre_id = ? AND group_id = ?");
+            foreach ($remove as $g) $del->execute([$id, $g]);
+        }
+    }
+
+    /** The groups who observe every cost centre (ids of active groups). */
+    public static function observeAllGroups(PDO $conn): array
+    {
+        $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
+        $st->execute([self::OBSERVE_ALL_SETTING]);
+        $ids = array_values(array_filter(array_map('intval', explode(',', (string)$st->fetchColumn())), fn($i) => $i > 0));
+        if (!$ids) return [];
+        $chk = $conn->prepare("SELECT id FROM knowledge_user_groups WHERE id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")");
+        $chk->execute($ids);
+        return array_map('intval', $chk->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /** Set the groups who observe every cost centre; groups that do not exist are dropped. */
+    public static function setObserveAllGroups(PDO $conn, array $groupIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $groupIds), fn($i) => $i > 0)));
+        if ($ids) {
+            $st = $conn->prepare("SELECT id FROM knowledge_user_groups WHERE id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")");
+            $st->execute($ids);
+            $ids = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+            sort($ids);
+        }
+        $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")
+             ->execute([self::OBSERVE_ALL_SETTING, implode(',', $ids)]);
+        return $ids;
+    }
+
+    /**
+     * Which cost centres may this person observe? The rule the observers' view will use.
+     *
+     *   - null  = every cost centre (they are in an observe-all group);
+     *   - [ids] = the cost centres one of their ACTIVE groups observes, and every cost centre
+     *             beneath those (a parent's observer sees its children);
+     *   - []    = none.
+     *
+     * Records with NO cost centre are never in an observer's list - only observe-all groups (and
+     * administrators) see those, so the gap can be found and fixed.
+     *
+     * @param string $memberType  'analyst' or 'user' - People groups hold either (knowledge_user_group_members)
+     */
+    public static function observedCostCentreIds(PDO $conn, string $memberType, int $memberId): ?array
+    {
+        if ($memberId <= 0 || !self::observersReady($conn)) return [];
+        $st = $conn->prepare("SELECT m.group_id FROM knowledge_user_group_members m JOIN knowledge_user_groups g ON g.id = m.group_id AND g.is_active = 1
+                               WHERE m.member_type = ? AND m.member_id = ?");
+        $st->execute([$memberType, $memberId]);
+        $groups = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+        if (!$groups) return [];
+        if (array_intersect($groups, self::observeAllGroups($conn))) return null;
+        $st = $conn->prepare("SELECT DISTINCT cost_centre_id FROM cost_centre_observers WHERE group_id IN (" . implode(',', array_fill(0, count($groups), '?')) . ")");
+        $st->execute($groups);
+        $all = $frontier = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+        for ($depth = 0; $frontier && $depth < 10; $depth++) {
+            $st = $conn->prepare("SELECT id FROM cost_centres WHERE parent_id IN (" . implode(',', array_fill(0, count($frontier), '?')) . ")");
+            $st->execute($frontier);
+            $frontier = array_values(array_diff(array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN)), $all));
+            $all = array_merge($all, $frontier);
+        }
+        sort($all);
+        return $all;
+    }
+
     public static function peopleReady(PDO $conn): bool
     {
         static $ok = null;
