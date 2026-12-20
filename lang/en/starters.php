@@ -114,7 +114,7 @@ return [
         'company'         => 'Company',
         'notes'           => 'Notes',
         'open_task'       => 'Tasks',
-        'open_task_tip'   => 'Open the case\'s task in Tasks - every step is a subtask of it',
+        'open_task_tip'   => 'Open the case\'s task here, beside the case - every step is a subtask of it',
         'open_person'     => 'Person',
         'open_person_tip' => 'Open their page in People',
         'done'            => 'Done',
@@ -128,7 +128,7 @@ return [
         'progress'        => '{done} of {total} steps done',
 
         'steps'           => 'Steps',
-        'steps_intro'     => 'Each step is a task in Tasks - work on it there, and it is ticked off here.',
+        'steps_intro'     => 'Each step is a task in Tasks. Open one to work on it here, beside the case - it is ticked off as you go.',
         'steps_none'      => 'No steps. Add subtasks to the case\'s task in Tasks, or give the template some steps for next time.',
         'step_due'        => 'Due {date}',
         'step_overdue'    => 'Overdue',

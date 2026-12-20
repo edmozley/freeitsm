@@ -39,6 +39,7 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.' . $k));
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/starters.css?v=9">
+    <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="starters" data-mobile-page="starters-case">
@@ -102,7 +103,8 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.' . $k));
 
     <script>window.JML_CASE_ID = <?php echo $caseId; ?>;</script>
     <script src="../assets/js/starters.js?v=3"></script>
-    <script src="../assets/js/starters-view.js?v=7"></script>
+    <script src="../assets/js/task-side-panel.js?v=1"></script>
+    <script src="../assets/js/starters-view.js?v=8"></script>
     <?php documentsPanelAssets('../'); ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

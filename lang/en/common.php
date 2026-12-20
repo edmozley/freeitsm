@@ -11,6 +11,13 @@ return [
     // assets/js/money.js, GH #189). Published to the browser by
     // Money::scriptTag(), so a page needs no namespace for them.
     // Click-to-call (System → Integrations → 3CX): the button beside a phone number.
+    // GH #556: the shared task side panel (assets/js/task-side-panel.js).
+    'task_panel' => [
+        'title'         => 'Task',
+        'open_in_tasks' => 'Open in Tasks',
+        'close'         => 'Close',
+        'not_loaded'    => 'This task could not be opened here - you may not have access to it.',
+    ],
     'phone_dial' => [
         'call'       => 'Call',
         'call_title' => 'Call {number}',

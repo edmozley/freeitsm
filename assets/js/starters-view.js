@@ -356,6 +356,27 @@
         docsMounted = true;
     }
 
+    // GH #556: the case's task and its steps open in the shared task panel, on this
+    // page. Each save re-reads the case (the progress bar moves); closing the panel
+    // with every step done OFFERS to mark the case done - a question, never automatic
+    // (agreed with the requester).
+    let offeredFor = null;
+    async function afterPanel(changedSomething) {
+        if (!changedSomething) return;
+        await load();
+        const c = data && data.case;
+        if (!c || c.status !== 'open' || !c.progress || !c.progress.total || c.progress.done < c.progress.total) return;
+        if (offeredFor === c.progress.total) return;   // asked once for this set of steps
+        offeredFor = c.progress.total;
+        await onAct('done', c);
+    }
+    if (window.TaskSidePanel) {
+        TaskSidePanel.attach(document.getElementById('jmlCase'), {
+            onChanged: () => load(),
+            onClosed: (taskId, changedSomething) => afterPanel(changedSomething),
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         load().then(() => {
             let created = null;
