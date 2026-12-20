@@ -39,6 +39,7 @@ return [
         'analyst'  => 'Analyst',
         'tag'      => 'Tag',
         'project'  => 'Project',
+        'jml'      => 'Starters & leavers',   // GH #589
         'contractor' => 'Contractor',
         'legend'   => 'Legend',
         'group_by' => 'Group by',
@@ -68,6 +69,10 @@ return [
         'any_contractor'  => 'With a contractor',
         'no_contractor'   => 'Not with a contractor',
         'no_project'    => 'Not in a project',
+        // GH #589: the Starters & leavers filter
+        'jml_all'       => 'All tasks',
+        'jml_hide'      => 'Hide starters & leavers',
+        'jml_only'      => 'Only starters & leavers',
         // Task calendar only (#90). A subtask is the same record as a task, so
         // the list endpoint leaves subtasks out unless a caller opts in.
         'parents_only'         => 'Tasks only',
@@ -1163,6 +1168,8 @@ return [
         'board_archive_heading' => 'Archiving done tasks',
         'board_archive_body'    => 'A done or cancelled task can leave the board without being deleted. <strong>Archive</strong> it from its right-click menu, or press the archive button on a Done column to archive every task the column shows. Tasks also archive themselves a while after they were finished - 30 days unless Settings &rarr; Archive says otherwise, or never. <strong>Archived</strong> in the sidebar lists them, searchable by number or title, with <strong>Restore</strong> to put one back; a restored task stays on the board for another full period. Reopening a task brings it back too.',
         'board_archive_note'    => 'Archiving only tidies the board and the list. The task keeps its history, still counts in the evidence report and its project, and its links and follow-ups still open it.',
+        // GH #589
+        'board_jml_589' => 'When some tasks come from <strong>Starters &amp; leavers</strong>, a <strong>Starters &amp; leavers</strong> filter appears in the sidebar: <strong>All tasks</strong>, <strong>Hide starters &amp; leavers</strong> (each case and its steps leave the board) or <strong>Only starters &amp; leavers</strong>. A saved view keeps it, so a team can keep one view without them.',
         'board_search_body'    => 'The sidebar carries a <strong>Search</strong> box (filters as you type, matching the title and description &mdash; and tag names if enabled) plus filters for <strong>My Tasks / All Tasks</strong>, <strong>Team</strong>, <strong>Analyst</strong> and, when enabled, <strong>Tag</strong>. Filters and search apply to the list view too. Tick <strong>Hide done</strong> to leave out every task in a closed status - on the board that also hides the Done columns. It is remembered for you, and a task that is done never shows as <em>Overdue</em>.',
         'board_subtasks' => 'A task\'s subtasks are listed under its card - click one to open it. Inside a task, drag a subtask by its <strong>&#8942;&#8942;</strong> handle to change the order. Choose which subtasks the cards list under <strong>Subtasks on cards</strong> in the sidebar: <strong>All</strong>, <strong>Open</strong> (only the ones still to do) or <strong>None</strong> (just the count). Click a card&rsquo;s count, such as <strong>1/4</strong>, to show or hide that one card&rsquo;s subtasks whatever the setting says. Both are remembered for you.',
         'board_live' => '<strong>Live updates.</strong> The board and an open task catch up with other people\'s changes within about 15 seconds - a card moved, renamed, added or finished. A card you are dragging, an open menu or a field you are typing in is never redrawn from under you; an open task shows <strong>Updated by someone else just now &middot; Refresh</strong> instead. <strong>Preferences &rarr; Live updates</strong> sets how often, or turns it off.',   // GH #267

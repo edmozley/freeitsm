@@ -116,6 +116,25 @@ try {
         ok('...and in the list', $listed && $listed[0]['steps_done'] === 1 && $listed[0]['steps_total'] === 3, json_encode($listed));
     }
 
+    // GH #589: Tasks marks a case's task and its steps, so the Starters & leavers filter can hide or show only them.
+    $ch = curl_init(rtrim($base, '/') . '/api/tasks/list.php?filter=all&subtasks=both');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIE => 'PHPSESSID=' . $sid, CURLOPT_TIMEOUT => 30]);
+    $tl = json_decode((string)curl_exec($ch), true) ?: [];
+    $byId = [];
+    foreach ($tl['tasks'] ?? [] as $t) $byId[(int)$t['id']] = $t;
+    $parentRow = $byId[(int)$c['parent_task_id']] ?? null;
+    $stepRow = null;
+    foreach ($byId as $t) if ((int)($t['parent_task_id'] ?? 0) === (int)$c['parent_task_id']) { $stepRow = $t; break; }
+    ok('the task list marks the case task as a starter (jml_kind)', ($parentRow['jml_kind'] ?? null) === 'starter', json_encode($parentRow['jml_kind'] ?? 'missing'));
+    ok('...and each of its steps', ($stepRow['jml_kind'] ?? null) === 'starter', json_encode($stepRow['jml_kind'] ?? 'missing'));
+    $other = null;
+    foreach ($byId as $t) if (!array_key_exists('jml_kind', $t) || $t['jml_kind'] === null) { $other = $t; break; }
+    ok('...and leaves every other task unmarked', $other !== null || count($byId) === 4, (string)count($byId));
+    require_once __DIR__ . '/../includes/tasks/boards.php';
+    ok('a saved view keeps the filter: hide / only, anything else is all',
+        taskBoardCleanConfig(['jml' => 'hide'])['jml'] === 'hide' && taskBoardCleanConfig(['jml' => 'only'])['jml'] === 'only'
+        && taskBoardCleanConfig(['jml' => 'x'])['jml'] === '' && taskBoardCleanConfig([])['jml'] === '');
+
     // 5.11.0: a leaver (or mover) need not be in Users - someone who never had a record there.
     $nameLeaver = StartersService::createCase($conn, $ctx, ['kind' => 'leaver', 'person_name' => "ZZ-JML Gone $tag", 'person_email' => "zzjml-gone-$tag@example.test", 'effective_date' => $date]);
     $made['cases'][] = $nameLeaver;

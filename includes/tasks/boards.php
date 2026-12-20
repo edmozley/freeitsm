@@ -47,6 +47,8 @@ function taskBoardCleanConfig(array $c): array
         'filter'   => ($c['filter'] ?? '') === 'all' ? 'all' : 'my',
         'tag'      => (string)max(0, (int)($c['tag'] ?? 0)) === '0' ? '' : (string)(int)$c['tag'],
         'project'  => $project === '0' ? '' : $project,
+        // GH #589: starters & leavers tasks - all (''), hidden, or only them
+        'jml'      => in_array($c['jml'] ?? '', ['hide', 'only'], true) ? $c['jml'] : '',
         'view'     => taskBoardCleanView($c['view'] ?? null),
     ];
 }

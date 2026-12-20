@@ -364,6 +364,16 @@ if ($taskCanKnowledge) {
                 </select>
             </div>
 
+            <!-- GH #589: Starters & leavers - shown only when a task here belongs to a case. -->
+            <div class="sidebar-section" id="jmlFilterSection" style="display:none;">
+                <div class="sidebar-label"><?php echo htmlspecialchars(t('tasks.sidebar.jml')); ?></div>
+                <select id="jmlFilter" class="sidebar-select" onchange="setJmlFilter(this.value)">
+                    <option value=""><?php echo htmlspecialchars(t('tasks.filter.jml_all')); ?></option>
+                    <option value="hide"><?php echo htmlspecialchars(t('tasks.filter.jml_hide')); ?></option>
+                    <option value="only"><?php echo htmlspecialchars(t('tasks.filter.jml_only')); ?></option>
+                </select>
+            </div>
+
             <!-- Contractors (3.3.0): shown only when a task here is with a supplier. -->
             <div class="sidebar-section" id="contractorFilterSection" style="display:none;">
                 <div class="sidebar-label"><?php echo htmlspecialchars(t('tasks.sidebar.contractor')); ?></div>
@@ -558,7 +568,7 @@ if ($taskCanKnowledge) {
     <?php if ($taskEmbedded): ?><script src="../assets/js/task-embed-bridge.js?v=3"></script><?php endif; ?>
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
-    <script src="../assets/js/tasks.js?v=94"></script>
+    <script src="../assets/js/tasks.js?v=95"></script>
     <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=86"></script><?php endif; ?>
 
 </body>

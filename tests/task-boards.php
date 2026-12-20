@@ -85,7 +85,7 @@ try {
     $mine = $made[] = (int)($r['id'] ?? 0);
     $b = array_values(array_filter($r['boards'] ?? [], fn($x) => (int)$x['id'] === $mine))[0] ?? null;
     ok('saved, with its config cleaned (bad statuses dropped, filter my, no tag, project none, nothing extra)',
-        $b && $b['config'] === ['statuses' => [$status[0]], 'filter' => 'my', 'tag' => '', 'project' => 'none', 'view' => null], json_encode($b['config'] ?? $r));
+        $b && $b['config'] === ['statuses' => [$status[0]], 'filter' => 'my', 'tag' => '', 'project' => 'none', 'jml' => '', 'view' => null], json_encode($b['config'] ?? $r));
 
     // GH #584: the View group's settings.
     $r = $api($p1, ['action' => 'save', 'name' => 'ZZ441 Open work', 'visibility' => 'private',

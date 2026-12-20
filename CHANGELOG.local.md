@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3639 | Tasks | Feature | A Starters & leavers filter in the Tasks sidebar - All tasks, Hide starters & leavers, or Only starters & leavers - shown when a task belongs to a case and kept by a saved view; each case task and its steps are marked in the task list (GH #589). |
 
 
 

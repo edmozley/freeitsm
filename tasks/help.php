@@ -217,6 +217,7 @@ $translationNamespaces = ['common', 'tasks'];
 
                     <h4><?php echo htmlspecialchars(t('tasks.help.board_search_heading')); ?></h4>
                     <p><?php echo t('tasks.help.board_search_body_442'); ?></p>
+                    <p><?php echo t('tasks.help.board_jml_589'); ?></p>
                     <p class="help-note"><?php echo t('tasks.help.board_tip'); ?></p>
 
                     <?php /* GH #442 */ ?>

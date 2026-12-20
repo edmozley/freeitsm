@@ -48,6 +48,7 @@ let currentTagFilter = '';
 // Projects (3.2.0): the sidebar Project filter, and the live projects the task
 // window offers (only fetched for analysts who can open Projects).
 let currentProjectFilter = '';
+let currentJmlFilter = '';   // GH #589: '' all, 'hide' or 'only' starters & leavers tasks
 let projectChoices = null;
 let contractorChoices = null;      // 3.3.0: suppliers and their contacts, once per page (null = not loaded, false = may not choose)
 let currentContractorFilter = '';
@@ -212,6 +213,7 @@ async function loadTasks() {
             tasks.forEach(t => t._search = buildSearchText(t));
             setArchivedCount(data.archived_count);   // GH #442
             refreshProjectFilter();
+            refreshJmlFilter();
             refreshContractorFilter();
             if (currentView === 'board') renderBoard();
             else renderList();
@@ -494,6 +496,35 @@ function refreshProjectFilter() {
     sel.value = keep;
 }
 
+// ── Starters & leavers filter (GH #589) ───────────────────────────
+// A case is a parent task with its steps as subtasks; list.php marks both with jml_kind.
+
+/** True when the task matches the sidebar Starters & leavers filter - all, hidden, or only them. */
+function taskMatchesJml(t) {
+    if (currentJmlFilter === 'hide') return !t.jml_kind;
+    if (currentJmlFilter === 'only') return !!t.jml_kind;
+    return true;
+}
+
+/** Sets the Starters & leavers filter and redraws the board or list. */
+function setJmlFilter(v) {
+    currentJmlFilter = v === 'hide' || v === 'only' ? v : '';
+    if (currentView === 'board') renderBoard();
+    else renderList();
+}
+
+/**
+ * Shown only when a loaded task belongs to a case - or a saved view has the filter on, so it can
+ * be seen and cleared - so an install that does not use Starters & leavers sees no change.
+ */
+function refreshJmlFilter() {
+    const section = document.getElementById('jmlFilterSection');
+    const sel = document.getElementById('jmlFilter');
+    if (!section || !sel) return;
+    section.style.display = (tasks.some(t => t.jml_kind) || currentJmlFilter) ? '' : 'none';
+    sel.value = currentJmlFilter;
+}
+
 // ── Contractor filter (3.3.0) ─────────────────────────────────────
 // The same shape as the Project filter: built from the loaded tasks, hidden when none has a contractor.
 
@@ -644,7 +675,7 @@ function currentBoardView() {
 
 /** What the Filter group holds now, in the shape a saved view keeps it. */
 function currentBoardFilter() {
-    return { filter: currentFilter === 'all' ? 'all' : 'my', tag: String(currentTagFilter || ''), project: String(currentProjectFilter || '') };
+    return { filter: currentFilter === 'all' ? 'all' : 'my', tag: String(currentTagFilter || ''), project: String(currentProjectFilter || ''), jml: currentJmlFilter };
 }
 
 /**
@@ -657,7 +688,7 @@ function boardIsChanged() {
     if (!b) return false;
     const f = currentBoardFilter();
     if (currentFilter !== 'my' && currentFilter !== 'all') return true;
-    if (f.filter !== b.config.filter || f.tag !== String(b.config.tag || '') || f.project !== String(b.config.project || '')) return true;
+    if (f.filter !== b.config.filter || f.tag !== String(b.config.tag || '') || f.project !== String(b.config.project || '') || f.jml !== String(b.config.jml || '')) return true;
     const v = b.config.view;
     if (!v) return false;
     const now = currentBoardView();
@@ -684,6 +715,8 @@ function applyBoardFilter(b) {
     currentProjectFilter = b.config.project || '';
     const tf = document.getElementById('tagFilter'); if (tf) tf.value = currentTagFilter;
     const pf = document.getElementById('projectFilter'); if (pf) pf.value = currentProjectFilter;
+    currentJmlFilter = b.config.jml === 'hide' || b.config.jml === 'only' ? b.config.jml : '';   // GH #589
+    refreshJmlFilter();
 }
 
 /**
@@ -1030,7 +1063,7 @@ function applyBoardSort(list, tiebreak) {
  */
 function renderBoardByAnalyst() {
     const board = document.getElementById('boardView');
-    const visible = tasks.filter(t => taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t) && taskMatchesContractor(t) && taskMatchesDone(t) && taskMatchesStatusLink(t));
+    const visible = tasks.filter(t => taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t) && taskMatchesJml(t) && taskMatchesContractor(t) && taskMatchesDone(t) && taskMatchesStatusLink(t));
 
     // One column per analyst who has a task in view, yours first, then by name;
     // Unassigned last. Your own column is always there, so you can drag work
@@ -1141,7 +1174,7 @@ function updateHideDoneCount() {
     const el = document.getElementById('hideDoneCount');
     if (!el) return;
     const n = hideDoneDropsColumns()
-        ? tasks.filter(t => taskIsDone(t) && taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t)
+        ? tasks.filter(t => taskIsDone(t) && taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t) && taskMatchesJml(t)
                          && taskMatchesContractor(t) && taskMatchesStatusLink(t)).length
         : 0;
     el.textContent = n ? '(' + n + ')' : '';
@@ -1149,7 +1182,7 @@ function updateHideDoneCount() {
 
 /** The tasks in one status column that the board's filters let through, before Hide done. */
 function columnTasks(status) {
-    return tasks.filter(t => t.status === status && taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t)
+    return tasks.filter(t => t.status === status && taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t) && taskMatchesJml(t)
                           && taskMatchesContractor(t) && taskMatchesStatusLink(t));
 }
 
@@ -1785,7 +1818,7 @@ async function dropWithStatus(movedTaskId, newStatus, movedFrom, positions) {
  */
 function renderList() {
     refreshBoardChanged();   // GH #584
-    const sorted = tasks.filter(t => taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t) && taskMatchesContractor(t) && taskMatchesDone(t) && taskMatchesStatusLink(t)).sort((a, b) => {
+    const sorted = tasks.filter(t => taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t) && taskMatchesJml(t) && taskMatchesContractor(t) && taskMatchesDone(t) && taskMatchesStatusLink(t)).sort((a, b) => {
         let va = a[sortField] || '';
         let vb = b[sortField] || '';
         // The id is a number: compared as text, #10 would sort before #9.
