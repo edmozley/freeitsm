@@ -26,6 +26,9 @@ return [
         'load_failed' => 'Forløpene kunne ikke lastes. Prøv igjen.',
         'progress' => '{done} av {total} trinn ferdige',
         'no_steps' => 'Ingen trinn ennå',
+        'steps' => 'Trinn',
+        'step_done' => 'ferdig',
+        'step_open' => 'gjenstår',
         'owner' => 'Eier',
     ],
     'approvals' => [

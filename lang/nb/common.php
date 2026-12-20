@@ -255,6 +255,8 @@ return [
         'tab_modules' => 'Moduler',
         'form_approvals' => 'Skjemagodkjenninger',
         'tab_recent' => 'Nylige',
+        'tab_links' => 'Lenker',
+        'link_opens' => '{name} - åpnes i en ny fane',
         'trail_search' => 'Søk i sporet ditt',
         'trail_loading' => 'Laster…',
         'trail_empty' => 'Poster du åpner vises her, gruppert etter modulen du var i.',
