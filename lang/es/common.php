@@ -679,6 +679,8 @@ return [
                 'expiring' => 'Un dominio de su propiedad está próximo a renovarse',
                 'ssl_expiring' => 'Un certificado de su dominio está a punto de caducar',
                 'changed' => 'Algo cambió en un dominio de su propiedad',
+                'finding_review_due' => 'Toca revisar un hallazgo aceptado en su dominio',
+                'certificate_issued' => 'Se emitió un certificado con un nombre de host o un emisor nuevo para su dominio',
             ],
             'api' => [
                 'security' => 'Una API key necesita su atención',
@@ -770,6 +772,8 @@ return [
                 'expiring' => 'Un dominio de mi propiedad se acerca a su fecha de caducidad',
                 'ssl_expiring' => 'Un certificado de un dominio de mi propiedad se acerca a su caducidad',
                 'changed' => 'Cambian los servidores de nombres, el registrador, los bloqueos o los registros de correo de un dominio de mi propiedad',
+                'finding_review_due' => 'Un hallazgo de seguridad aceptado en un dominio de mi propiedad llega a su fecha de revisión',
+                'certificate_issued' => 'Certificate Transparency encuentra un certificado para un nombre de host nuevo, o de un emisor nuevo, en un dominio de mi propiedad (no las renovaciones habituales)',
             ],
             'api' => [
                 'security' => 'Una API key descarga muchos documentos, alcanza su límite o se usa desde una dirección nueva o donde o cuando no debería (administradores)',

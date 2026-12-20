@@ -679,6 +679,8 @@ return [
                 'expiring' => 'Een domein van jou moet worden verlengd',
                 'ssl_expiring' => 'Een certificaat op je domein verloopt binnenkort',
                 'changed' => 'Er is iets gewijzigd bij een domein van jou',
+                'finding_review_due' => 'Een geaccepteerde bevinding op je domein moet opnieuw worden bekeken',
+                'certificate_issued' => 'Er is voor je domein een certificaat uitgegeven met een nieuwe hostnaam of uitgever',
             ],
             'api' => [
                 'security' => 'Een API-sleutel heeft je aandacht nodig',
@@ -770,6 +772,8 @@ return [
                 'expiring' => 'Een domein van mij nadert de vervaldatum',
                 'ssl_expiring' => 'Een certificaat op een domein van mij nadert de vervaldatum',
                 'changed' => 'Nameservers, registrar, vergrendelingen of mailrecords veranderen bij een domein van mij',
+                'finding_review_due' => 'Een geaccepteerde beveiligingsbevinding op een domein van mij bereikt haar herbeoordelingsdatum',
+                'certificate_issued' => 'Certificate Transparency vindt een certificaat voor een nieuwe hostnaam, of van een nieuwe uitgever, op een domein van mij (geen routinematige verlengingen)',
             ],
             'api' => [
                 'security' => 'Een API-sleutel downloadt veel documenten, bereikt zijn limiet, of wordt gebruikt vanaf een nieuw adres of op een plek of tijd waar dat niet mag (beheerders)',

@@ -679,6 +679,8 @@ return [
                 'expiring' => 'Domain milik Anda sudah waktunya diperpanjang',
                 'ssl_expiring' => 'Sertifikat pada domain Anda akan kedaluwarsa',
                 'changed' => 'Ada yang berubah pada domain milik Anda',
+                'finding_review_due' => 'Temuan yang diterima pada domain Anda sudah waktunya ditinjau',
+                'certificate_issued' => 'Sertifikat dengan nama host atau penerbit baru diterbitkan untuk domain Anda',
             ],
             'api' => [
                 'security' => 'API key Anda perlu perhatian',
@@ -770,6 +772,8 @@ return [
                 'expiring' => 'Domain milik saya mendekati tanggal kedaluwarsa',
                 'ssl_expiring' => 'Sertifikat pada domain milik saya mendekati kedaluwarsa',
                 'changed' => 'Name server, registrar, kunci, atau catatan email berubah pada domain milik saya',
+                'finding_review_due' => 'Temuan keamanan yang diterima pada domain milik saya mencapai tanggal tinjauannya',
+                'certificate_issued' => 'Certificate Transparency menemukan sertifikat untuk nama host baru, atau dari penerbit baru, pada domain milik saya (bukan perpanjangan rutin)',
             ],
             'api' => [
                 'security' => 'API key mengunduh banyak dokumen, mencapai batasnya, atau digunakan dari alamat baru atau di tempat atau waktu yang tidak diizinkan (administrator)',

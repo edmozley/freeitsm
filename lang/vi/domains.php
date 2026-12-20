@@ -245,7 +245,6 @@ return [
         'parent_none' => 'Không phải tên miền con',
         'parent_hint' => 'Việc đăng ký, hết hạn và gia hạn thuộc về tên miền cha, và không được tra cứu hay nhắc ở đây. Tự động tìm khi tên miền cha có trong sổ đăng ký.',
         'dkim_selectors' => 'DKIM selector',
-        'dkim_selectors_hint' => 'Hãy hỏi nhà cung cấp email của bạn, ví dụ selector1, selector2 cho Microsoft 365, google cho Google Workspace.',
         'cost' => 'Chi phí gia hạn',
         'currency' => 'Tiền tệ',
         'billing_years' => 'Kỳ gia hạn (năm)',
@@ -674,10 +673,6 @@ return [
         'dkim_found' => [
             'title' => 'Đã tìm thấy khóa DKIM ({selector})',
             'advice' => '',
-        ],
-        'dkim_selector_missing' => [
-            'title' => 'Không có khóa DKIM cho selector "{selector}"',
-            'advice' => 'Hãy xác nhận selector với nhà cung cấp email của bạn, hoặc xóa nó khỏi các selector DKIM của tên miền.',
         ],
         'dkim_unknown' => [
             'title' => 'Không thể kiểm tra DKIM',

@@ -679,6 +679,8 @@ return [
                 'expiring' => 'Un dominio di cui sei proprietario è in scadenza per il rinnovo',
                 'ssl_expiring' => 'Un certificato sul tuo dominio sta per scadere',
                 'changed' => 'Qualcosa è cambiato su un dominio di cui sei proprietario',
+                'finding_review_due' => 'Un risultato accettato sul tuo dominio deve essere riesaminato',
+                'certificate_issued' => 'È stato emesso per il tuo dominio un certificato con un nuovo nome host o un nuovo emittente',
             ],
             'api' => [
                 'security' => 'Una API key richiede la tua attenzione',
@@ -770,6 +772,8 @@ return [
                 'expiring' => 'Un dominio di cui sono proprietario si avvicina alla scadenza',
                 'ssl_expiring' => 'Un certificato su un dominio di cui sono proprietario si avvicina alla scadenza',
                 'changed' => 'Cambiano name server, registrar, blocchi o record di posta di un dominio di cui sono proprietario',
+                'finding_review_due' => 'Un risultato di sicurezza accettato su un dominio di cui sono proprietario raggiunge la data di revisione',
+                'certificate_issued' => 'Certificate Transparency trova un certificato per un nuovo nome host, o da un nuovo emittente, su un dominio di cui sono proprietario (esclusi i rinnovi ordinari)',
             ],
             'api' => [
                 'security' => 'Una API key scarica molti documenti, raggiunge il suo limite, oppure viene usata da un nuovo indirizzo o da dove o quando non è consentito (amministratori)',

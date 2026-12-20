@@ -679,6 +679,8 @@ return [
                 'expiring' => '\'n Domein wat jy besit moet binnekort hernu word',
                 'ssl_expiring' => '\'n Sertifikaat op jou domein verval binnekort',
                 'changed' => 'Iets het verander op \'n domein wat jy besit',
+                'finding_review_due' => '\'n Aanvaarde bevinding op jou domein is verskuldig vir hersiening',
+                'certificate_issued' => '\'n Sertifikaat met \'n nuwe gasheernaam of uitreiker is vir jou domein uitgereik',
             ],
             'api' => [
                 'security' => '\'n API-sleutel het jou aandag nodig',
@@ -770,6 +772,8 @@ return [
                 'expiring' => '\'n Domein wat ek besit nader sy vervaldatum',
                 'ssl_expiring' => '\'n Sertifikaat op \'n domein wat ek besit nader vervaldatum',
                 'changed' => 'Naambedieners, registrateur, slotte of poswrekords verander op \'n domein wat ek besit',
+                'finding_review_due' => '\'n Sekuriteitsbevinding wat op \'n domein wat ek besit aanvaar is, bereik sy hersieningsdatum',
+                'certificate_issued' => 'Certificate Transparency vind \'n sertifikaat vir \'n nuwe gasheernaam, of van \'n nuwe uitreiker, op \'n domein wat ek besit (nie roetine-hernuwings nie)',
             ],
             'api' => [
                 'security' => '\'n API-sleutel laai baie dokumente af, bereik sy limiet, of word van \'n nuwe adres of waar of wanneer dit nie mag nie gebruik (administrateurs)',

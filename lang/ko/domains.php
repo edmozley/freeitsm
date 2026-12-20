@@ -245,7 +245,6 @@ return [
         'parent_none' => '하위 도메인 아님',
         'parent_hint' => '등록, 만료, 갱신은 상위 도메인의 것이며 여기서는 조회하거나 알림을 보내지 않습니다. 상위 도메인이 등록부에 있으면 자동으로 찾습니다.',
         'dkim_selectors' => 'DKIM 셀렉터',
-        'dkim_selectors_hint' => '이메일 제공업체에 문의하십시오. 예: Microsoft 365는 selector1, selector2, Google Workspace는 google.',
         'cost' => '갱신 비용',
         'currency' => '통화',
         'billing_years' => '갱신 기간(년)',
@@ -674,10 +673,6 @@ return [
         'dkim_found' => [
             'title' => 'DKIM 키를 찾았습니다({selector})',
             'advice' => '',
-        ],
-        'dkim_selector_missing' => [
-            'title' => '셀렉터 "{selector}"의 DKIM 키 없음',
-            'advice' => '이메일 제공업체에 셀렉터를 확인하거나, 도메인의 DKIM 셀렉터에서 제거하십시오.',
         ],
         'dkim_unknown' => [
             'title' => 'DKIM을 점검할 수 없습니다',

@@ -679,6 +679,8 @@ return [
                 'expiring' => 'Die Verlängerung einer Ihrer Domänen steht an',
                 'ssl_expiring' => 'Ein Zertifikat Ihrer Domäne läuft bald ab',
                 'changed' => 'An einer Ihrer Domänen hat sich etwas geändert',
+                'finding_review_due' => 'Ein akzeptierter Befund an Ihrer Domäne muss erneut geprüft werden',
+                'certificate_issued' => 'Für Ihre Domäne wurde ein Zertifikat mit einem neuen Hostnamen oder Aussteller ausgestellt',
             ],
             'api' => [
                 'security' => 'Ein API-Schlüssel braucht Ihre Aufmerksamkeit',
@@ -770,6 +772,8 @@ return [
                 'expiring' => 'Eine meiner Domänen nähert sich ihrem Ablaufdatum',
                 'ssl_expiring' => 'Ein Zertifikat einer meiner Domänen läuft bald ab',
                 'changed' => 'Nameserver, Registrar, Sperren oder Mail-Einträge einer meiner Domänen ändern sich',
+                'finding_review_due' => 'Ein akzeptierter Sicherheitsbefund an einer meiner Domänen erreicht sein Prüfdatum',
+                'certificate_issued' => 'Certificate Transparency findet ein Zertifikat für einen neuen Hostnamen oder von einem neuen Aussteller an einer meiner Domänen (keine routinemäßigen Verlängerungen)',
             ],
             'api' => [
                 'security' => 'Ein API-Schlüssel lädt viele Dokumente herunter, erreicht sein Limit oder wird von einer neuen Adresse oder an einem Ort bzw. zu einer Zeit verwendet, wo dies nicht vorgesehen ist (Administratoren)',

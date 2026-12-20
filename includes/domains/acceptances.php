@@ -21,7 +21,7 @@
  *  - A review date that has passed makes the finding count again, and the domain's
  *    owner is told once (bell: domain.finding_review_due).
  *  - Who may accept: Domains -> Settings -> General -> "Who may accept a finding" -
- *    the domain's owner or technical owner (and administrators) by default, as the
+ *    the domain's owner or technical contact - when that is an analyst - (and administrators) by default, as the
  *    requester asked; or anyone who can edit the domain.
  *  - The three fatal findings (expired, in redemption, no such domain) cannot be
  *    accepted: they make the grade F whatever their points.
@@ -160,7 +160,7 @@ function domainReapplyAcceptances(PDO $conn, int $domainId): void
 
 /**
  * May this person accept findings on this domain? Domains -> Settings -> General ->
- * "Who may accept a finding": 'owners' (default - the domain's owner or technical owner,
+ * "Who may accept a finding": 'owners' (default - the domain's owner or technical contact analyst,
  * and administrators, so a domain nobody owns is not stuck) or 'editors' (anyone who can
  * edit the domain - the caller has already checked that).
  *

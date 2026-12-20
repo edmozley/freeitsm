@@ -679,6 +679,8 @@ return [
                 'expiring' => 'Um domínio seu está para ser renovado',
                 'ssl_expiring' => 'Um certificado do seu domínio está expirando',
                 'changed' => 'Algo mudou em um domínio seu',
+                'finding_review_due' => 'Uma descoberta aceita no seu domínio precisa ser revisada',
+                'certificate_issued' => 'Um certificado com um novo nome de host ou emissor foi emitido para o seu domínio',
             ],
             'api' => [
                 'security' => 'Uma chave de API precisa da sua atenção',
@@ -770,6 +772,8 @@ return [
                 'expiring' => 'Um domínio meu está perto da data de expiração',
                 'ssl_expiring' => 'Um certificado de um domínio meu está perto de expirar',
                 'changed' => 'Servidores de nomes, registrador, bloqueios ou registros de e-mail mudam em um domínio meu',
+                'finding_review_due' => 'Uma descoberta de segurança aceita em um domínio meu chega à data de revisão',
+                'certificate_issued' => 'O Certificate Transparency encontra um certificado para um novo nome de host, ou de um novo emissor, em um domínio meu (não as renovações de rotina)',
             ],
             'api' => [
                 'security' => 'Uma chave de API baixa muitos documentos, atinge seu limite ou é usada a partir de um novo endereço ou de onde ou quando não deveria (administradores)',

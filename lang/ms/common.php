@@ -679,6 +679,8 @@ return [
                 'expiring' => 'Domain milik anda akan tiba masa pembaharuan',
                 'ssl_expiring' => 'Sijil pada domain anda akan tamat tempoh',
                 'changed' => 'Sesuatu berubah pada domain milik anda',
+                'finding_review_due' => 'Penemuan yang diterima pada domain anda perlu disemak semula',
+                'certificate_issued' => 'Sijil dengan nama hos atau pengeluar baharu telah dikeluarkan untuk domain anda',
             ],
             'api' => [
                 'security' => 'Kunci API memerlukan perhatian anda',
@@ -770,6 +772,8 @@ return [
                 'expiring' => 'Domain milik saya menghampiri tarikh tamat tempoh',
                 'ssl_expiring' => 'Sijil pada domain milik saya menghampiri tamat tempoh',
                 'changed' => 'Pelayan nama, pendaftar, kunci atau rekod mel berubah pada domain milik saya',
+                'finding_review_due' => 'Penemuan keselamatan yang diterima pada domain milik saya sampai ke tarikh semakannya',
+                'certificate_issued' => 'Certificate Transparency menemui sijil untuk nama hos baharu, atau daripada pengeluar baharu, pada domain milik saya (bukan pembaharuan rutin)',
             ],
             'api' => [
                 'security' => 'Kunci API memuat turun banyak dokumen, mencapai hadnya, atau digunakan daripada alamat baharu atau di tempat atau masa yang tidak dibenarkan (pentadbir)',

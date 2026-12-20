@@ -679,6 +679,8 @@ return [
                 'expiring' => 'Et domene du eier, skal fornyes',
                 'ssl_expiring' => 'Et sertifikat på domenet ditt utløper snart',
                 'changed' => 'Noe er endret på et domene du eier',
+                'finding_review_due' => 'Et godtatt funn på domenet ditt skal gjennomgås',
+                'certificate_issued' => 'Det er utstedt et sertifikat med et nytt vertsnavn eller en ny utsteder for domenet ditt',
             ],
             'api' => [
                 'security' => 'En API-nøkkel trenger oppmerksomheten din',
@@ -770,6 +772,8 @@ return [
                 'expiring' => 'Et domene jeg eier, nærmer seg utløpsdatoen',
                 'ssl_expiring' => 'Et sertifikat på et domene jeg eier, nærmer seg utløp',
                 'changed' => 'Navneservere, registrar, låser eller e-postoppføringer endres på et domene jeg eier',
+                'finding_review_due' => 'Et godtatt sikkerhetsfunn på et domene jeg eier, når gjennomgangsdatoen',
+                'certificate_issued' => 'Certificate Transparency finner et sertifikat for et nytt vertsnavn, eller fra en ny utsteder, på et domene jeg eier (ikke vanlige fornyelser)',
             ],
             'api' => [
                 'security' => 'En API-nøkkel laster ned mange dokumenter, når grensen sin, eller brukes fra en ny adresse eller et sted eller tidspunkt den ikke skal (administratorer)',

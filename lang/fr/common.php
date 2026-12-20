@@ -679,6 +679,8 @@ return [
                 'expiring' => 'Un domaine dont vous êtes propriétaire arrive à échéance de renouvellement',
                 'ssl_expiring' => 'Un certificat de votre domaine arrive à expiration',
                 'changed' => 'Quelque chose a changé sur un domaine dont vous êtes propriétaire',
+                'finding_review_due' => 'Un constat accepté sur votre domaine doit être revu',
+                'certificate_issued' => 'Un certificat avec un nouveau nom d\'hôte ou un nouvel émetteur a été émis pour votre domaine',
             ],
             'api' => [
                 'security' => 'Une clé API demande votre attention',
@@ -770,6 +772,8 @@ return [
                 'expiring' => 'Un domaine dont je suis propriétaire approche de sa date d\'expiration',
                 'ssl_expiring' => 'Un certificat d\'un domaine dont je suis propriétaire approche de son expiration',
                 'changed' => 'Les serveurs de noms, le registraire, les verrous ou les enregistrements de messagerie changent sur un domaine dont je suis propriétaire',
+                'finding_review_due' => 'Un constat de sécurité accepté sur un domaine dont je suis propriétaire atteint sa date de revue',
+                'certificate_issued' => 'Certificate Transparency trouve un certificat pour un nouveau nom d\'hôte, ou d\'un nouvel émetteur, sur un domaine dont je suis propriétaire (hors renouvellements courants)',
             ],
             'api' => [
                 'security' => 'Une clé API télécharge beaucoup de documents, atteint sa limite, ou est utilisée depuis une nouvelle adresse ou depuis un lieu ou à un moment non autorisé (administrateurs)',

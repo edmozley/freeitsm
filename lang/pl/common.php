@@ -679,6 +679,8 @@ return [
                 'expiring' => 'Zbliża się termin odnowienia Twojej domeny',
                 'ssl_expiring' => 'Certyfikat Twojej domeny wkrótce wygasa',
                 'changed' => 'Coś zmieniło się w domenie, którą posiadasz',
+                'finding_review_due' => 'Zaakceptowane ustalenie w Twojej domenie wymaga przeglądu',
+                'certificate_issued' => 'Dla Twojej domeny wystawiono certyfikat z nową nazwą hosta lub od nowego wystawcy',
             ],
             'api' => [
                 'security' => 'Klucz API wymaga Twojej uwagi',
@@ -770,6 +772,8 @@ return [
                 'expiring' => 'Zbliża się data wygaśnięcia domeny, którą posiadam',
                 'ssl_expiring' => 'Zbliża się wygaśnięcie certyfikatu domeny, którą posiadam',
                 'changed' => 'Zmieniają się serwery nazw, rejestrator, blokady lub rekordy poczty domeny, którą posiadam',
+                'finding_review_due' => 'Zaakceptowane ustalenie bezpieczeństwa w domenie, którą posiadam, osiąga datę przeglądu',
+                'certificate_issued' => 'Certificate Transparency znajduje certyfikat dla nowej nazwy hosta lub od nowego wystawcy w domenie, którą posiadam (bez rutynowych odnowień)',
             ],
             'api' => [
                 'security' => 'Klucz API pobiera dużo dokumentów, osiąga swój limit albo jest używany z nowego adresu lub z miejsca albo o czasie, w którym nie powinien (administratorzy)',
