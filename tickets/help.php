@@ -291,6 +291,8 @@ try {
                         <div class="help-flow-arrow">&rarr;</div>
                         <div class="help-flow-step"><?php echo t('tickets.help.working.flow_closed'); ?></div>
                     </div>
+                    <?php /* GH #596 */ ?>
+                    <p style="margin-top: var(--space-4, 16px);"><?php echo t('tickets.help.working.close_button'); ?></p>
 
                     <p style="margin-top: var(--space-6, 24px);"><?php echo t('tickets.help.working.triage_heading'); ?></p>
                     <p><?php echo t('tickets.help.working.triage_body'); ?></p>

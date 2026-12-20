@@ -3714,6 +3714,7 @@ function displayEmail(email, recordings) {
                 <span class="action-btn-icon">📅</span>
                 <span>${escapeHtml(t('tickets.actions.schedule'))}</span>
             </button>
+            ${buildQuickCloseButton(email)}
             ${ticketModuleOn('knowledge') && window.TICKET_ASK_AI ? `<button class="action-btn" onclick="openTicketAiChat()">
                 <span class="action-btn-icon">🤖</span>
                 <span>${escapeHtml(t('tickets.actions.ask_ai'))}</span>
@@ -5896,6 +5897,153 @@ async function assignStatus() {
 /** Is this status name one that closes a ticket? */
 function isClosedStatusName(name) {
     return !!name && (ticketStatuses || []).some(s => s.name === name && s.is_closed);
+}
+
+/* --- The Close button (GH #596) -------------------------------------------
+ * Tickets -> Settings -> General names the status it sets (window.TICKET_CLOSE_BUTTON,
+ * from includes/ticket_close_button.php); no setting = no button. One click sets that
+ * status through assignStatus() - the dropdown's own path - so every close rule
+ * (mandatory fields, checklists, unfinished tasks) applies unchanged. What it adds:
+ * the mandatory fields still empty are asked for first, in one window. Each is a copy
+ * of its control in the properties panel and is saved through that control's own
+ * save function, so a field filled in here is saved, audited and announced exactly
+ * as one changed in the panel.
+ */
+
+/** Mandatory field key -> [properties panel control id, its save function]. */
+const QUICK_CLOSE_CONTROLS = {
+    priority:         ['prioritySelect',        () => assignPriority()],
+    ticket_type:      ['ticketTypeSelect',      () => assignTicketType()],
+    department:       ['departmentSelect',      () => assignDepartment()],
+    category:         ['categorySelect',        () => assignCategory()],
+    closure_category: ['closureCategorySelect', () => assignClosureCategory()],
+    resolution_code:  ['resolutionCodeSelect',  () => assignResolutionCode()],
+    team:             ['teamSelect',            () => assignTeam()],
+    owner:            ['ownerSelect',           () => assignOwner()],
+    origin:           ['originSelect',          () => assignOrigin()],
+    first_time_fix:   ['firstTimeFixSelect',    () => assignFirstTimeFix()],
+    it_training:      ['itTrainingSelect',      () => assignItTraining()],
+};
+let quickCloseItems = [];
+
+/** The toolbar button, or '' when the setting is off or the ticket already has that status. */
+function buildQuickCloseButton(email) {
+    const cb = window.TICKET_CLOSE_BUTTON;
+    if (!cb || !email || !email.ticket_id || email.status === cb.name) return '';
+    const label = cb.is_closed ? t('tickets.actions.close') : cb.name;
+    return `<button class="action-btn" id="btnQuickClose" onclick="openQuickClose()" title="${escapeHtml(tf('tickets.actions.close_tip', 'Set the status to {status}', { status: cb.name }))}">
+                <span class="action-btn-icon">✔️</span>
+                <span>${escapeHtml(label)}</span>
+            </button>`;
+}
+
+/** The panel control a mandatory field is filled in with, and how it is saved; null when it has none here. */
+function quickCloseSource(key) {
+    if (key.startsWith('cf:')) {
+        const el = document.querySelector('#ticketCustomFields [data-tf-key="' + CSS.escape(key.slice(3)) + '"]');
+        return el ? { el, save: () => saveTicketCustomField(el) } : null;
+    }
+    const m = QUICK_CLOSE_CONTROLS[key];
+    const el = m ? document.getElementById(m[0]) : null;
+    return el ? { el, save: m[1] } : null;
+}
+
+async function openQuickClose() {
+    const cb = window.TICKET_CLOSE_BUTTON;
+    const tid = currentEmail && currentEmail.ticket_id;
+    if (!cb || !tid) return;
+    // Only a closed status has mandatory fields; an open one (Resolved) just applies.
+    let missing = [];
+    if (cb.is_closed) {
+        const found = await mandatoryFieldsCheck([tid]);
+        missing = found && found[0] ? found[0].missing : [];
+    }
+    if (!missing.length) return applyQuickCloseStatus();
+
+    const ref = currentEmail.ticket_number || '';
+    document.getElementById('quickCloseTitle').textContent = tf('tickets.actions.close_title', 'Close ticket {ref}', { ref });
+    document.getElementById('quickCloseIntro').textContent = tf('tickets.actions.close_intro', 'These fields must be filled in before the ticket is set to {status}.', { status: cb.name });
+    document.getElementById('quickCloseGo').textContent = cb.is_closed ? t('tickets.actions.close') : cb.name;
+    const box = document.getElementById('quickCloseFields');
+    box.innerHTML = '';
+    quickCloseItems = [];
+    missing.forEach((m, i) => {
+        const row = document.createElement('div');
+        row.className = 'form-group';
+        const label = document.createElement('label');
+        label.className = 'form-label';
+        label.textContent = m.label;
+        row.appendChild(label);
+        const src = quickCloseSource(m.key);
+        if (src && /^(SELECT|INPUT|TEXTAREA)$/.test(src.el.tagName)) {
+            // A copy, not the control itself: the panel keeps its own, and nothing is
+            // saved until Close is pressed.
+            const copy = src.el.cloneNode(true);
+            copy.removeAttribute('id');
+            copy.removeAttribute('onchange');
+            copy.removeAttribute('style');
+            copy.className = src.el.tagName === 'SELECT' ? 'form-select' : 'form-input';
+            copy.id = 'quickCloseField' + i;
+            label.htmlFor = copy.id;
+            copy.value = src.el.value;
+            row.appendChild(copy);
+            quickCloseItems.push({ label: m.label, copy, src });
+        } else {
+            // Requester, scheduled work: not a single box - filled in on the ticket.
+            const note = document.createElement('div');
+            note.className = 'qc-note';
+            note.textContent = tf('tickets.actions.close_on_ticket', 'Fill this in on the ticket');
+            row.appendChild(note);
+        }
+        box.appendChild(row);
+    });
+    document.getElementById('quickCloseModal').classList.add('active');
+    const first = quickCloseItems[0];
+    if (first) setTimeout(() => first.copy.focus(), 50);
+}
+
+function closeQuickClose() {
+    document.getElementById('quickCloseModal').classList.remove('active');
+    quickCloseItems = [];
+}
+
+/** Saves each field through its panel control, then sets the status. */
+async function submitQuickClose() {
+    const empty = quickCloseItems.find(it => String(it.copy.value || '').trim() === '');
+    if (empty) {
+        showToast(tf('tickets.actions.close_still_missing', 'Fill in {name} first.', { name: empty.label }), 'error');
+        empty.copy.focus();
+        return;
+    }
+    const btn = document.getElementById('quickCloseGo');
+    btn.disabled = true;
+    try {
+        for (const it of quickCloseItems) {
+            if (it.src.el.value === it.copy.value) continue;
+            it.src.el.value = it.copy.value;
+            await it.src.save();
+        }
+        closeQuickClose();
+        await applyQuickCloseStatus();
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+/** Sets the Close button's status through the status dropdown's own path. */
+async function applyQuickCloseStatus() {
+    const cb = window.TICKET_CLOSE_BUTTON;
+    const sel = document.getElementById('statusSelect');
+    if (!cb || !sel) return;
+    if (![...sel.options].some(o => o.value === cb.name)) {
+        showToast(tf('tickets.actions.close_unavailable', 'The status {status} cannot be set on this ticket.', { status: cb.name }), 'error');
+        return;
+    }
+    sel.value = cb.name;
+    await assignStatus();
+    // A refused or cancelled close leaves the old status; the button stays for another try.
+    const btn = document.getElementById('btnQuickClose');
+    if (btn && currentEmail && currentEmail.status === cb.name) btn.remove();
 }
 
 /**

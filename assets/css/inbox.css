@@ -5416,3 +5416,8 @@ body .tox-tinymce-aux {
     .nt-side { width: auto; flex: none; border-left: 0; border-top: 1px solid var(--border, #e0e0e0); }
     .nt-side-body { overflow: visible; }
 }
+
+/* The Close button's window (GH #596): the mandatory fields still empty. */
+.qc-intro { margin: 0 0 var(--space-4, 16px); color: var(--text-muted, #666); }
+.qc-fields .form-group:last-child { margin-bottom: 0; }
+.qc-note { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); font-style: italic; }

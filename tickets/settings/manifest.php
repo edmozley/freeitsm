@@ -268,6 +268,7 @@ return [
                                 'ticket_location_from_requester', // GH #311: a new ticket takes its requester's location
                                 'ticket_reply_drafts',   // GH #563: keep unsent replies as drafts
                                 'tickets_reply_takes_ownership', 'tickets_send_and_wait_status_id',   // GH #560
+                                'tickets_close_button_status_id',   // GH #596: the status the ticket's Close button sets
                                 'tickets_portal_origin_id',   // discussion #568: the origin portal tickets get
                                 'ticket_watch_events',   // GH #277: what watchers are told about
                                 'ticket_watch_inactive', // ...and what happens to a deactivated analyst's watches

@@ -720,6 +720,19 @@ return [
         'link'     => 'tickets/settings/#general',
         'check'    => ['setting', 'tickets_send_and_wait_status_id', 'nonempty'],
     ],
+    // GH #596: the Close button on a ticket.
+    [
+        'id'       => 'tickets.close_button',
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'productivity',
+        'title'    => 'A Close button on every ticket',
+        'what'     => 'A button on each ticket that sets the status you choose - Closed, or Resolved - and asks for any mandatory fields still empty in one window first.',
+        'why'      => 'Closing becomes one click, and nobody hunts through the properties for the resolution code the close is waiting on.',
+        'done'     => 'A status has been chosen for the Close button.',
+        'link'     => 'tickets/settings/#general',
+        'check'    => ['setting', 'tickets_close_button_status_id', 'nonempty'],
+    ],
     // GH #560: replying to an unassigned ticket takes it on.
     [
         'id'       => 'tickets.reply_takes_ownership',

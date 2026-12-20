@@ -2168,6 +2168,15 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     </div>
                 </div>
 
+                <?php /* GH #596: the Close button on a ticket. Off when never saved - today's
+                         behaviour. Any active status may be named (Resolved, for a team that
+                         resolves first). Read by includes/ticket_close_button.php. */ ?>
+                <div class="form-group">
+                    <label for="closeButtonStatus"><?php echo htmlspecialchars(t('tickets.settings.general.close_button_label')); ?></label>
+                    <select id="closeButtonStatus" style="display:block;min-width:260px;"></select>
+                    <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.general.close_button_help')); ?></small>
+                </div>
+
                 <?php /* Discussion #568: the origin a portal ticket gets. Read by
                          includes/ticket_portal_origin.php; "None" is saved as 0. */ ?>
                 <div class="form-group">
@@ -7981,6 +7990,24 @@ function renderOversizeFields(string $px, bool $withLimits): void
             if (sel.value !== String(current)) sel.value = '';
         }
 
+        // GH #596: the status the ticket's Close button sets - any active one, closed ones
+        // first; Off is no button. A status that is gone or switched off shows Off.
+        async function fillCloseButtonStatus(current) {
+            const sel = document.getElementById('closeButtonStatus');
+            if (!sel) return;
+            let statuses = [];
+            try {
+                const r = await fetch(API_BASE + 'get_ticket_statuses.php');
+                const d = await r.json();
+                statuses = d.success ? d.statuses.filter(s => s.is_active) : [];
+            } catch (e) { /* the list stays with Off only */ }
+            statuses.sort((a, b) => (b.is_closed ? 1 : 0) - (a.is_closed ? 1 : 0));
+            sel.innerHTML = '<option value="">' + escapeHtml(t('tickets.settings.general.close_button_off')) + '</option>'
+                + statuses.map(s => '<option value="' + Number(s.id) + '">' + escapeHtml(s.name) + '</option>').join('');
+            sel.value = String(current);
+            if (sel.value !== String(current)) sel.value = '';
+        }
+
         // Discussion #568: the origins a portal ticket can get - the active ones.
         async function fillPortalOrigin(current) {
             const sel = document.getElementById('portalOrigin');
@@ -8014,6 +8041,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     // GH #560: both off when never saved (includes/ticket_after_reply.php).
                     document.getElementById('replyTakesOwnership').checked = data.settings.tickets_reply_takes_ownership === '1';
                     fillSendAndWaitStatus(data.settings.tickets_send_and_wait_status_id || '');
+                    fillCloseButtonStatus(data.settings.tickets_close_button_status_id || '');   // GH #596
                     fillPortalOrigin(data.settings.tickets_portal_origin_id || '0');   // discussion #568
                     // GH #563: absent (never saved) means ON, as ticketReplyDraftsOn() reads it.
                     const drafts = data.settings.ticket_reply_drafts;
@@ -8427,6 +8455,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ticket_reply_drafts: document.getElementById('ticketReplyDrafts').checked ? '1' : '0',   // GH #563
                 tickets_reply_takes_ownership: document.getElementById('replyTakesOwnership').checked ? '1' : '0',   // GH #560
                 tickets_send_and_wait_status_id: document.getElementById('sendAndWaitStatus').value,                 // GH #560
+                tickets_close_button_status_id: document.getElementById('closeButtonStatus').value,                  // GH #596
                 tickets_portal_origin_id: document.getElementById('portalOrigin').value,                             // discussion #568
                 ticket_location_from_requester: document.getElementById('locationFromRequester').checked ? '1' : '0',
                 snooze_wake_hour: document.getElementById('snoozeWakeHour').value,

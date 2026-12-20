@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3649 | Tickets | Feature | A Close button on a ticket: Tickets -> Settings -> General names the status it sets (off by default; Closed, or Resolved for a team that resolves first); before closing it asks for the mandatory fields still empty in one window, saved through the properties panel's own controls, then sets the status through the usual path so checklists and unfinished tasks are checked as before (#596). |
 | 3648 | Tickets | Feature | New ticket is a full-screen view laid out like a ticket opened full screen - requester, subject and a rich text editor on the left, the details down the right - and a screenshot pasted or dragged into the description is stored as an inline picture of the ticket, shown and replied with like a picture in an email (#595). |
 | 3647 | System | Feature | Observers on a cost centre: beside Owner and Deputy, one or more People groups (analysts or portal users) who may see what is charged to it but not approve or change it, a parent observed with its children; and the groups who observe every cost centre (System -> Cost centres); CostCentresService::observedCostCentreIds() is the rule the observers' view will use. |
 | 3646 | Purchase orders | Feature | The purchase order list filters by cost centre, including No cost centre, so orders without one can be found and fixed; the choice is kept in the address. |

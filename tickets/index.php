@@ -64,7 +64,7 @@ $translationNamespaces = ['common', 'tickets'];
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.inbox'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=111">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=112">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
     <link rel="stylesheet" href="../assets/css/files-picker.css?v=1">
@@ -717,6 +717,23 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
         </div>
     </div>
 
+    <!-- The Close button's window (GH #596): the mandatory fields still empty, each a
+         copy of its control in the properties panel, filled in here and saved through
+         that control's own save. Filled in by openQuickClose() in inbox.js. -->
+    <div class="modal" id="quickCloseModal" role="dialog" aria-modal="true" aria-labelledby="quickCloseTitle">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="modal-header" id="quickCloseTitle"></div>
+            <div class="modal-body">
+                <p id="quickCloseIntro" class="qc-intro"></p>
+                <div id="quickCloseFields" class="qc-fields"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeQuickClose()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button class="btn btn-primary" id="quickCloseGo" onclick="submitQuickClose()"><?php echo htmlspecialchars(t('tickets.actions.close')); ?></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Browse requesters. The escape hatch behind the magnifier, for when you
          want to look down a list rather than type — not the main route, which is
          why it is a second surface you only meet by asking for it. -->
@@ -1280,7 +1297,9 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
         // GH #560: the status "Send and set to..." moves a ticket to, or null when it is off.
         <?php require_once __DIR__ . '/../includes/ticket_after_reply.php'; $sendWait = ticketReplySettings(connectToDatabase()); ?>
         window.SEND_AND_WAIT = <?php echo json_encode($sendWait['send_and_wait_status_id'] ? ['id' => $sendWait['send_and_wait_status_id'], 'name' => $sendWait['send_and_wait_status_name']] : null); ?>;
-        window.TICKET_SAVE_TO_FILES = <?php echo json_encode(analystCanAccessModule(connectToDatabase(), (int)($_SESSION['analyst_id'] ?? 0), 'files')); ?>;
+        // GH #596: the status the ticket's Close button sets, or null when there is no button.
+        window.TICKET_CLOSE_BUTTON = <?php require_once __DIR__ . '/../includes/ticket_close_button.php'; echo json_encode(ticketCloseButton(connectToDatabase())); ?>;
+        window.TICKET_SAVE_TO_FILES =<?php echo json_encode(analystCanAccessModule(connectToDatabase(), (int)($_SESSION['analyst_id'] ?? 0), 'files')); ?>;
         // GH #303: what From Files offers - link | copy | both (Files -> Settings -> Sharing)
         window.TICKET_FILES_ATTACH_MODE = <?php require_once '../includes/services/files_attach.php'; echo json_encode(FilesAttach::mode(connectToDatabase())); ?>;
         window.INBOX_ROW_DISPLAY = <?php echo json_encode(inboxDisplayForAnalyst(connectToDatabase(), (int)($_SESSION['analyst_id'] ?? 0))); ?>;
@@ -1320,7 +1339,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script>window.TICKET_LINK_STATUS = <?php echo json_encode($__linkStatus, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=243"></script>
+    <script src="../assets/js/inbox.js?v=244"></script>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>
