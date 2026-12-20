@@ -255,6 +255,8 @@ return [
         'tab_modules' => 'Modul',
         'form_approvals' => 'Kelulusan borang',
         'tab_recent' => 'Terkini',
+        'tab_links' => 'Pautan',
+        'link_opens' => '{name} - dibuka dalam tab baharu',
         'trail_search' => 'Cari jejak anda',
         'trail_loading' => 'Memuatkan…',
         'trail_empty' => 'Rekod yang anda buka akan muncul di sini, dikumpulkan mengikut modul tempat anda berada.',

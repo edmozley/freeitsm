@@ -26,6 +26,9 @@ return [
         'load_failed' => 'Kes tidak dapat dimuatkan. Sila cuba lagi.',
         'progress' => '{done} daripada {total} langkah selesai',
         'no_steps' => 'Belum ada langkah',
+        'steps' => 'Langkah',
+        'step_done' => 'selesai',
+        'step_open' => 'belum selesai',
         'owner' => 'Pemilik',
     ],
     'approvals' => [
