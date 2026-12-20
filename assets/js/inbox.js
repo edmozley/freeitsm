@@ -10996,6 +10996,13 @@ function initRequesterPicker() {
     document.addEventListener('click', (ev) => {
         if (e.picker && !e.picker.contains(ev.target)) reqCloseList();
     });
+    // GH #595 (Ed): the list closes when the box loses focus - Tab, or a click into
+    // the description, whose editor is an iframe, so the document click above never
+    // hears it. A click on a name does not blur the box (its mousedown is
+    // prevented above), so choosing someone still works.
+    e.input.addEventListener('blur', () => {
+        setTimeout(() => { if (!e.picker || !e.picker.contains(document.activeElement)) reqCloseList(); }, 0);
+    });
 
     document.getElementById('reqChosenClear').addEventListener('click', () => {
         reqReset();

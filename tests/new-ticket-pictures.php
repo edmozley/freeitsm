@@ -41,7 +41,7 @@ $attDir = realpath('tickets/attachments');
 
 // A real 1 x 1 PNG - uploadStoreBytes checks the bytes, not just the name.
 $png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-$img = fn(string $b64 = null) => '<img src="data:image/png;base64,' . ($b64 ?? $png) . '" alt="x">';
+$img = fn(?string $b64 = null) => '<img src="data:image/png;base64,' . ($b64 ?? $png) . '" alt="x">';
 
 $tickets = [];
 $make = function (array $extra) use ($conn, $ctx, $tenant, $email, $admin, &$tickets) {
