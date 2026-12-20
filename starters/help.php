@@ -30,7 +30,7 @@ $multi = isMultiTenant(connectToDatabase());
 // appears where there is more than one company, like every other help page.
 $sections = [
     'overview'    => 2,
-    'cases'       => 5,   // p5: Edit (GH #588)
+    'cases'       => 6,   // p5: Edit (GH #588); p6: steps worked on the case page (GH #556)
     'templates'   => 3,
     'tickets'     => 5,   // GH #316: steps raised as tickets
     'questions'   => 5,   // questions from Forms (p5: working values out, GH #317)

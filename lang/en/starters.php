@@ -330,6 +330,8 @@ return [
             'p3' => 'Choose a **template** and its steps are added as tasks straight away, each due on its own day. The case itself is a task too, due on the date, with every step as a subtask - so it is on the Tasks board like any other task.',
             'p4' => '**Done** closes the case; **Cancel** shelves it. Neither touches the tasks - a step still open is somebody\'s work, and closing it quietly would hide that. Only the case\'s owner, or somebody who manages Starters & leavers, can cancel or reopen it.',
             // GH #588
+            // GH #556
+            'p6' => 'Work the steps without leaving the case. **Tasks** at the top, or any step\'s name, opens that task in a panel beside the case - tick the steps, fill in a checklist, add evidence or a comment, or press **Complete**, and the case\'s progress bar moves as you go. **Open in Tasks** in the panel goes to the task in Tasks. When you close the panel and every step is done, the case asks whether to mark it **Done** - it never closes on its own.',
             'p5' => 'Dates move. **Edit** on the case page changes the name and email (while the case is not linked to Users), the job title, the date, the owner and the notes. When the date changes, **Move the steps\' dates too** is ticked: every step still open - a task or a ticket - moves by the same number of days, so a step due three days before the old first day is due three days before the new one. Finished steps stay where they are. Untick it when only the case\'s date was wrong. Every change goes in the case\'s history. The owner, or anyone who manages Starters & leavers, can edit a case.',
         ],
         'templates' => [
