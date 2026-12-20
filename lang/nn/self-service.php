@@ -26,6 +26,9 @@ return [
         'load_failed' => 'Klarte ikkje å laste casane. Prøv igjen.',
         'progress' => '{done} av {total} steg ferdige',
         'no_steps' => 'Ingen steg enno',
+        'steps' => 'Steg',
+        'step_done' => 'ferdig',
+        'step_open' => 'att å gjere',
         'owner' => 'Eigar',
     ],
     'approvals' => [
