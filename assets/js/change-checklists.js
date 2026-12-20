@@ -69,6 +69,28 @@
                 : `<p class="chg-chk-empty">${esc(T('none_templates'))}</p>`;
         }
         el.innerHTML = html;
+        renderReviewSummary(data);
+    }
+
+    /**
+     * The post-implementation review's summary (the design, #558 point 6): each checklist's
+     * counts, then every failed and not-applicable step with its comment. The PIR block
+     * draws an empty #pirChecklistSummary; nothing shows when the change has no review.
+     */
+    function renderReviewSummary(data) {
+        const box = document.getElementById('pirChecklistSummary');
+        if (!box) return;
+        const lists = (data && data.ready && data.checklists) || [];
+        if (!lists.length) { box.hidden = true; box.innerHTML = ''; return; }
+        box.hidden = false;
+        box.innerHTML = `<strong>${esc(T('heading'))}</strong>` + lists.map(c => {
+            const bits = [T('progress', { answered: c.answered_items, total: c.total_items })];
+            if (c.failed_items) bits.push(T('failed_count', { count: c.failed_items }));
+            if (c.na_items) bits.push(T('na_count', { count: c.na_items }));
+            const odd = c.items.filter(i => i.result === 'fail' || i.result === 'na');
+            return `<p>${esc(c.title)}: ${esc(bits.join(' - '))}</p>`
+                + (odd.length ? `<ul class="chg-chk-review">${odd.map(i => `<li><span class="chg-chk-badge is-${i.result}">${esc(answerLabel(i.result))}</span> ${esc(i.title)}${i.exception_note ? ' - ' + esc(i.exception_note) : ''}</li>`).join('')}</ul>` : '');
+        }).join('');
     }
 
     async function load(el, changeId) {

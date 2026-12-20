@@ -1234,6 +1234,8 @@ function renderPirDetail(c) {
     if (c.pir_follow_up) {
         html += `<div class="pir-text-block"><strong>${window.t('change-management.pir.follow_up')}</strong><p>${escapeHtml(c.pir_follow_up)}</p></div>`;
     }
+    // GH #558: the checklists' summary - filled by change-checklists.js once they load.
+    html += '<div class="pir-text-block" id="pirChecklistSummary" hidden></div>';
 
     html += '</div>';
     return html;

@@ -2161,4 +2161,6 @@ body.chg-plain-labels #changeList .change-card-badges :is(.risk-badge, .priority
 .chg-chk-attach { display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap; }
 .chg-chk-attach .form-select { max-width: 320px; }
 .chg-chk-note { font-size: var(--font-size-sm, 12px); color: var(--warning-text, #92400e); margin-bottom: var(--space-2, 8px); }
+.chg-chk-review { margin: var(--space-1, 4px) 0 0; padding-left: var(--space-5, 20px); font-size: var(--font-size-md, 13px); }
+.chg-chk-review li { margin-bottom: var(--space-1, 4px); }
 .chg-chk-empty { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin-bottom: var(--space-2, 8px); }
