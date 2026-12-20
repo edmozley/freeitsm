@@ -453,7 +453,17 @@ function apiProjectStagesGate(PDO $conn, array $apiKey, array $params, array $bo
 // Scope items (deliverables, with MoSCoW)
 // ---------------------------------------------------------------------------
 // @param array $i  a scope item row as ProjectToolsService::items() returns it, with stage_name
-function apiSerializeProjectItem(array $i): array {
+/**
+ * One scope item for the API. contributes_to (GH #592): the ids of the objectives, in projects above,
+ * it contributes to - only those in projects the key's analyst may see.
+ */
+function apiSerializeProjectItem(array $i, ?int $analystId = null): array {
+    static $up = [];
+    $pid = (int)($i['project_id'] ?? 0);
+    if ($analystId !== null && $pid > 0 && !isset($up[$pid])) {
+        require_once __DIR__ . '/../../../includes/projects/alignment.php';
+        $up[$pid] = (array)projectAlignment(connectToDatabase(), $analystId, $pid)['contributes'];
+    }
     return [
         'id'                  => (int)$i['id'],
         'title'               => $i['title'],
@@ -465,6 +475,7 @@ function apiSerializeProjectItem(array $i): array {
         'position'            => (int)$i['position'],
         'created_at'          => apiIsoDate($i['created_datetime']),
         'updated_at'          => apiIsoDate($i['updated_datetime']),
+        'contributes_to'      => $analystId !== null ? array_map(fn($o) => (int)$o['id'], $up[$pid][(int)$i['id']] ?? []) : [],
     ];
 }
 
@@ -480,13 +491,13 @@ function apiProjectItem(PDO $conn, int $pid, int $itemId): array {
     return [];
 }
 
-const API_PROJECT_ITEM_FIELDS = ['title', 'description', 'acceptance_criteria', 'moscow', 'status', 'stage_id'];
+const API_PROJECT_ITEM_FIELDS = ['title', 'description', 'acceptance_criteria', 'moscow', 'status', 'stage_id', 'contributes_to'];   // contributes_to: GH #592
 
 /** GET /projects/{id}/items - the project's scope items. */
 function apiProjectItemsList(PDO $conn, array $apiKey, array $params, array $body): void {
     $pid = (int)$params[0];
     apiLoadProject($conn, $apiKey, $pid);
-    apiRespond(array_map('apiSerializeProjectItem', ProjectToolsService::items($conn, $pid)));
+    apiRespond(array_map(fn($i) => apiSerializeProjectItem($i, apiProjectCtx($apiKey)->actorId), ProjectToolsService::items($conn, $pid)));
 }
 
 /** POST /projects/{id}/items - adds a scope item through ProjectToolsService and returns it. */
@@ -494,7 +505,7 @@ function apiProjectItemsCreate(PDO $conn, array $apiKey, array $params, array $b
     $pid = (int)$params[0];
     apiLoadProject($conn, $apiKey, $pid);
     $id = apiProjectTry(fn() => ProjectToolsService::saveItem($conn, apiProjectCtx($apiKey), $pid, array_intersect_key($body, array_flip(API_PROJECT_ITEM_FIELDS))));
-    apiRespond(apiSerializeProjectItem(apiProjectItem($conn, $pid, (int)$id)), 201);
+    apiRespond(apiSerializeProjectItem(apiProjectItem($conn, $pid, (int)$id), apiProjectCtx($apiKey)->actorId), 201);
 }
 
 /**
@@ -508,7 +519,7 @@ function apiProjectItemsUpdate(PDO $conn, array $apiKey, array $params, array $b
     $in = array_intersect_key($body, array_flip(API_PROJECT_ITEM_FIELDS));
     if (!$in) apiError(422, 'missing_field', 'No fields to update.');
     apiProjectTry(fn() => ProjectToolsService::saveItem($conn, apiProjectCtx($apiKey), $pid, $in + ['id' => $iid]));
-    apiRespond(apiSerializeProjectItem(apiProjectItem($conn, $pid, $iid)));
+    apiRespond(apiSerializeProjectItem(apiProjectItem($conn, $pid, $iid), apiProjectCtx($apiKey)->actorId));
 }
 
 /** DELETE /projects/{id}/items/{itemId} - deletes a scope item through ProjectToolsService. */

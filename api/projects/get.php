@@ -38,6 +38,11 @@ projectApiRun(function () use ($conn, $ctx, $analystId) {
         })(),
         'members'     => ProjectToolsService::members($conn, $pid),
         'items'       => ProjectToolsService::items($conn, $pid),
+        // GH #592: what the scope items contribute to above, and what contributes to them from below.
+        'alignment'   => (function () use ($conn, $analystId, $pid) {
+            require_once __DIR__ . '/../../includes/projects/alignment.php';
+            return projectAlignment($conn, $analystId, $pid);
+        })(),
         'raci'        => (object)ProjectToolsService::raci($conn, $pid),
         'raid'        => ProjectToolsService::raid($conn, $pid),
         'tolerances'  => ProjectToolsService::tolerances($conn, $pid),

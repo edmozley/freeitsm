@@ -216,9 +216,24 @@ class ProjectToolsService
      * is recorded in the project's history.
      *
      * @param array $in  id (an existing item to change; absent for a new one), title, description, acceptance_criteria,
-     *     moscow, stage_id, status (proposed, agreed, in_progress, accepted, dropped) - fields left out keep their value
+     *     moscow, stage_id, status (proposed, agreed, in_progress, accepted, dropped) - fields left out keep their value;
+     *     contributes_to (GH #592): the objective item ids, in projects above this one, it contributes to - the whole list
      */
     public static function saveItem(PDO $conn, ActorContext $ctx, int $projectId, array $in): int
+    {
+        $id = self::saveItemRow($conn, $ctx, $projectId, $in);
+        if (array_key_exists('contributes_to', $in) && is_array($in['contributes_to'])) {
+            require_once __DIR__ . '/../projects/alignment.php';
+            [$added, $removed] = projectSetContributions($conn, $ctx->actorId, $projectId, $id, $in['contributes_to']);
+            $title = (string)$conn->query('SELECT title FROM project_items WHERE id = ' . $id)->fetchColumn();
+            foreach ($added as $t) ProjectsService::audit($conn, $projectId, $ctx->actorId, 'item_contributes', null, $title . ' -> ' . $t, self::src($ctx));
+            foreach ($removed as $t) ProjectsService::audit($conn, $projectId, $ctx->actorId, 'item_contributes', $title . ' -> ' . $t, null, self::src($ctx));
+        }
+        return $id;
+    }
+
+    /** The item's own fields - saveItem() without the contributions. */
+    private static function saveItemRow(PDO $conn, ActorContext $ctx, int $projectId, array $in): int
     {
         self::changeable($conn, $ctx, $projectId);
         $id = (int)($in['id'] ?? 0);

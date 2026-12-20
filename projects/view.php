@@ -46,7 +46,7 @@ $projectId = (int)($_GET['id'] ?? 0);
     <script src="../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/projects.css?v=64">
+    <link rel="stylesheet" href="../assets/css/projects.css?v=66">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=197">
 </head>
 <body data-mobile-module="projects" data-mobile-page="projects-view">
@@ -183,6 +183,16 @@ $projectId = (int)($_GET['id'] ?? 0);
                 </div>
                 <div class="form-group"><label for="piDesc"><?php echo htmlspecialchars(t('projects.scope.description')); ?></label><textarea id="piDesc" rows="3"></textarea></div>
                 <div class="form-group"><label for="piAcc"><?php echo htmlspecialchars(t('projects.scope.acceptance')); ?></label><textarea id="piAcc" rows="3" placeholder="<?php echo htmlspecialchars(t('projects.scope.acceptance_ph')); ?>"></textarea></div>
+                <?php /* GH #592: strategic alignment - filled by projects-tools.js, hidden when there is nothing to show */ ?>
+                <div class="form-group" id="piAlignUp" hidden>
+                    <div class="prj-label"><?php echo htmlspecialchars(t('projects.scope.contributes_to')); ?></div>
+                    <div class="prj-muted prj-align-hint"><?php echo htmlspecialchars(t('projects.scope.contributes_to_hint')); ?></div>
+                    <div class="prj-align-list" id="piAlignOptions"></div>
+                </div>
+                <div class="form-group" id="piAlignDown" hidden>
+                    <div class="prj-label"><?php echo htmlspecialchars(t('projects.scope.contributors')); ?></div>
+                    <ul class="prj-align-contrib" id="piAlignContributors"></ul>
+                </div>
                 <div class="prj-form-error" id="piError" hidden></div>
             </div>
             <div class="modal-footer">
@@ -793,7 +803,7 @@ $projectId = (int)($_GET['id'] ?? 0);
     <?php include 'includes/project_form.php'; ?>
 
     <script src="../assets/js/projects.js?v=14"></script>
-    <script src="../assets/js/projects-tools.js?v=14"></script>
+    <script src="../assets/js/projects-tools.js?v=15"></script>
     <script src="../assets/js/projects-targets.js?v=1"></script>
     <script src="../assets/js/projects-accounts.js?v=2"></script>
     <script src="../assets/js/projects-budget.js?v=15"></script>

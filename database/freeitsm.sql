@@ -12183,6 +12183,21 @@ CREATE TABLE IF NOT EXISTS `project_raid` (
 -- agreed after a decision, the mitigation for a risk, the fix for an issue. A
 -- join, so the Tasks table is untouched; deleting either side drops the link
 -- only, never the task.
+-- GH #592: strategic alignment - a scope item (the deliverable) contributes to a scope item in a
+-- project it sits inside (the objective). Many to many; both ends go with their item.
+CREATE TABLE IF NOT EXISTS `project_item_contributions` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `item_id`           INT NOT NULL,
+    `objective_item_id` INT NOT NULL,
+    `created_by`        INT NULL,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_pic_pair` (`item_id`, `objective_item_id`),
+    KEY `ix_pic_objective` (`objective_item_id`),
+    CONSTRAINT `fk_pic_item` FOREIGN KEY (`item_id`) REFERENCES `project_items` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_pic_objective` FOREIGN KEY (`objective_item_id`) REFERENCES `project_items` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `project_raid_tasks` (
     `id`                INT NOT NULL AUTO_INCREMENT,
     `raid_id`           INT NOT NULL,

@@ -67,7 +67,7 @@ $sections = [
 if (!$multi) unset($sections['companies']);
 $after = [
     'tools'    => ['p2', 'p3'],   // 3.3.0: p3 the Toolbox
-    'scope'    => ['p2'],
+    'scope'    => ['p2', 'p3'],   // p3: Contributes to (GH #592)
     'raci'     => ['p2'],
     'gates'    => ['p4', 'p5', 'p6'],
     'health'   => ['p2'],
@@ -94,7 +94,7 @@ $prjHelpIcon = fn(string $paths) => '<svg xmlns="http://www.w3.org/2000/svg" wid
     <script src="<?php echo BASE_URL; ?>assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=32">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/projects.css?v=64">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/projects.css?v=66">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/help.css?v=6">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=196">
     <style>

@@ -57,6 +57,18 @@ return [
         'check'    => ['rows', 'project_items', 'moscow IS NOT NULL'],
     ],
     [
+        'id'       => 'projects.alignment',   // GH #592
+        'module'   => 'projects',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Deliverables lined up with the strategy',
+        'what'     => 'A deliverable in a nested project says which objectives of the projects above it it Contributes to; the objective lists every contributing deliverable below it, with its status.',
+        'why'      => 'You can show that the year\'s work serves what management set out - and see at a glance which objectives nothing is delivering.',
+        'done'     => 'A deliverable has been linked to an objective in a project above it.',
+        'link'     => 'projects/',
+        'check'    => ['rows', 'project_item_contributions', '1 = 1'],
+    ],
+    [
         'id'       => 'projects.raid',
         'module'   => 'projects',
         'tier'     => 'recommended',

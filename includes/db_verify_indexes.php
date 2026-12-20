@@ -791,6 +791,8 @@ return [
     ['project_raci', 'uq_praci_cell', 'unique', '(`item_id`,`member_id`)'],
     ['project_raci', 'ix_praci_project', 'key', '(`project_id`)'],
     ['project_raid', 'idx_project_raid_project', 'key', '(`project_id`,`type`,`status`)'],
+    ['project_item_contributions', 'uq_pic_pair', 'unique', '(`item_id`,`objective_item_id`)'],
+    ['project_item_contributions', 'ix_pic_objective', 'key', '(`objective_item_id`)'],
     ['project_raid_tasks', 'uq_prt_pair', 'unique', '(`raid_id`,`task_id`)'],
     ['project_raid_tasks', 'ix_prt_task', 'key', '(`task_id`)'],
     ['project_tolerances', 'uq_ptol_dimension', 'unique', '(`project_id`,`stage_id`,`dimension`)'],

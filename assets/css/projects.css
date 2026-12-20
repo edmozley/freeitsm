@@ -529,7 +529,17 @@ body { --accent: var(--prj-accent, #e11d48); --accent-hover: var(--prj-accent-ho
 .prj-item.accepted .prj-item-title::before { content: '\2713  '; color: var(--success-accent, #16a34a); font-weight: 800; }
 .prj-item-title { font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #222); line-height: 1.35; }
 .prj-item-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.prj-item-status, .prj-item-stage { font-size: var(--font-size-xs, 11px); font-weight: 650; border-radius: 99px; padding: 1px 7px; background: var(--surface-hover, #f1f5f9); color: var(--text-muted, #555); }
+.prj-item-status, .prj-item-stage, .prj-item-align { font-size: var(--font-size-xs, 11px); font-weight: 650; border-radius: 99px; padding: 1px 7px; background: var(--surface-hover, #f1f5f9); color: var(--text-muted, #555); }
+/* GH #592: strategic alignment - the card chips, and Contributes to / Contributing deliverables in the item dialog */
+.prj-label { display: block; margin-bottom: var(--space-1, 4px); color: var(--text, #333); font-weight: 500; font-size: var(--font-size-md, 13px); }   /* as .modal .form-group label */
+.prj-align-hint { font-size: var(--font-size-sm, 12px); margin-bottom: var(--space-2, 8px); }
+.prj-align-list { display: flex; flex-direction: column; gap: var(--space-2, 8px); max-height: 240px; overflow-y: auto; }
+.prj-align-group { border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-md, 6px); padding: var(--space-2, 8px) var(--space-3, 12px); margin: 0; }
+.prj-align-group legend { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #555); padding: 0 var(--space-1, 4px); }
+.form-group label.prj-align-opt { display: flex; gap: var(--space-2, 8px); align-items: baseline; margin-bottom: var(--space-1, 4px); font-weight: 400; cursor: pointer; }
+.prj-align-opt input { accent-color: var(--accent); }
+.prj-align-contrib { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1, 4px); font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+.prj-align-contrib a { color: var(--text, #333); text-decoration: underline; }
 .prj-item-status.st-agreed { background: var(--info-bg, #e0f2fe); color: var(--info-text, #075985); }
 .prj-item-status.st-in_progress { background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
 .prj-item-status.st-accepted { background: var(--success-bg, #dcfce7); color: var(--success-text, #166534); }

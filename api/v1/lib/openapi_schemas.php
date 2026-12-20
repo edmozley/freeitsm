@@ -14487,6 +14487,15 @@ return array (
       'type' => 'object',
       'properties' => 
       array (
+        'contributes_to' => 
+        array (
+          'type' => 'array',
+          'description' => 'GH #592: objective item ids, in projects above, it contributes to (only projects the key may see)',
+          'items' => 
+          array (
+            'type' => 'integer',
+          ),
+        ),
         'id' => 
         array (
           'type' => 'integer',

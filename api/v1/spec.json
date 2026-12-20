@@ -12721,6 +12721,12 @@
                             "in": "body",
                             "desc": "A stage of this project",
                             "req": false
+                        },
+                        {
+                            "name": "contributes_to",
+                            "in": "body",
+                            "desc": "The objective item ids it contributes to - scope items of projects this one sits inside (the whole list; [] for none)",
+                            "req": false
                         }
                     ],
                     "body": {

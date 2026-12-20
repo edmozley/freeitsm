@@ -210,8 +210,31 @@
         const stage = it.stage_name ? '<span class="prj-item-stage">' + esc(it.stage_name) + '</span>' : '';
         return '<div class="prj-item' + (it.status === 'dropped' ? ' dropped' : '') + (it.status === 'accepted' ? ' accepted' : '') + '"' + (canChange() ? ' draggable="true"' : '') + ' data-item="' + it.id + '">'
             + '<div class="prj-item-title">' + esc(it.title) + '</div>'
-            + '<div class="prj-item-meta"><span class="prj-item-status st-' + esc(it.status) + '">' + esc(T('scope.status_' + it.status)) + '</span>' + stage + '</div>'
+            + '<div class="prj-item-meta"><span class="prj-item-status st-' + esc(it.status) + '">' + esc(T('scope.status_' + it.status)) + '</span>' + stage + alignChips(it) + '</div>'
             + '</div>';
+    }
+
+    /** GH #592: the alignment lists for one item, from get.php's `alignment` (empty when there are none). */
+    const alignOf = (it, k) => (((ctx.data.alignment || {})[k] || {})[it.id]) || [];
+    /** GH #592: small chips on a card - what it contributes to above, and how many deliver it from below. */
+    function alignChips(it) {
+        const up = alignOf(it, 'contributes'), down = alignOf(it, 'contributors');
+        return (up.length ? '<span class="prj-item-align" title="' + esc(up.map(o => o.project_name + ': ' + o.title).join('\n')) + '">&#8593; ' + esc(T(up.length === 1 ? 'scope.contributes_one' : 'scope.contributes_n', { n: up.length })) + '</span>' : '')
+             + (down.length ? '<span class="prj-item-align" title="' + esc(down.map(d => d.project_name + ': ' + d.title).join('\n')) + '">&#8595; ' + esc(T(down.length === 1 ? 'scope.contributors_one' : 'scope.contributors_n', { n: down.length })) + '</span>' : '');
+    }
+    /** GH #592: fills the dialog's Contributes to (tick boxes, by project above) and Contributing deliverables (read-only). */
+    function fillAlignment(it) {
+        const al = ctx.data.alignment || { options: [] };
+        const chosen = alignOf(it || { id: 0 }, 'contributes').map(o => o.id);
+        const up = document.getElementById('piAlignUp');
+        up.hidden = !(al.options || []).length;
+        document.getElementById('piAlignOptions').innerHTML = (al.options || []).map(g => '<fieldset class="prj-align-group"><legend>' + esc(g.project_name) + '</legend>'
+            + g.items.map(o => '<label class="prj-align-opt"><input type="checkbox" name="piAlign" value="' + o.id + '"' + (chosen.includes(o.id) ? ' checked' : '') + (canChange() ? '' : ' disabled') + '> ' + esc(o.title) + '</label>').join('')
+            + '</fieldset>').join('');
+        const down = it ? alignOf(it, 'contributors') : [];
+        document.getElementById('piAlignDown').hidden = !down.length;
+        document.getElementById('piAlignContributors').innerHTML = down.map(d => '<li><a href="view.php?id=' + d.project_id + '#scope">' + esc(d.project_name) + '</a> &middot; ' + esc(d.title)
+            + ' <span class="prj-item-status st-' + esc(d.status) + '">' + esc(T('scope.status_' + d.status)) + '</span></li>').join('');
     }
 
     /** Draws the Scope tab - the MoSCoW columns (must, should, could, won't, unsorted) with counts, cards and an add box in each. */
@@ -250,6 +273,7 @@
         document.getElementById('piStage').value = it ? (it.stage_id || '') : '';
         document.getElementById('piDesc').value = it ? (it.description || '') : '';
         document.getElementById('piAcc').value = it ? (it.acceptance_criteria || '') : '';
+        fillAlignment(it);   // GH #592
         document.getElementById('piDelete').hidden = !it || !canChange();
         document.getElementById('piSave').hidden = !canChange();
         document.getElementById('piError').hidden = true;
@@ -262,7 +286,9 @@
             await call({ action: 'item_save', id: id || null, title: document.getElementById('piName').value,
                 moscow: document.getElementById('piMoscow').value || null, status: document.getElementById('piStatus').value,
                 stage_id: document.getElementById('piStage').value || null, description: document.getElementById('piDesc').value,
-                acceptance_criteria: document.getElementById('piAcc').value });
+                acceptance_criteria: document.getElementById('piAcc').value,
+                // GH #592: the whole list, only when there was a list to choose from
+                ...(document.getElementById('piAlignUp').hidden ? {} : { contributes_to: Array.from(document.querySelectorAll('input[name=piAlign]:checked')).map(b => +b.value) }) });
             P.closeModal('prjItemModal');
             await ctx.refresh();
         } catch (e) { const er = document.getElementById('piError'); er.textContent = e.message; er.hidden = false; }

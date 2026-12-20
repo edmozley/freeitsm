@@ -792,6 +792,14 @@ return [
         'status_accepted'    => 'Accepted',
         'status_dropped'     => 'Dropped',
         'summary'      => '{must} must, {should} should, {could} could',
+        // GH #592: strategic alignment
+        'contributes_to'      => 'Contributes to',
+        'contributes_to_hint' => 'Objectives in the projects this one sits inside. Tick each one this deliverable helps to achieve.',
+        'contributors'        => 'Contributing deliverables',
+        'contributes_one'     => 'contributes to 1',
+        'contributes_n'       => 'contributes to {n}',
+        'contributors_one'    => '1 contributes',
+        'contributors_n'      => '{n} contribute',
     ],
 
     'raci' => [
@@ -1454,6 +1462,7 @@ return [
         'item_added'      => 'added the deliverable',
         'item_removed'    => 'removed the deliverable',
         'item_moscow'     => 'reprioritised',
+        'item_contributes' => 'linked a deliverable to an objective',   // GH #592
         'raid_added'      => 'logged',
         'gate'            => 'recorded the gate decision for',
         'tolerances'      => 'changed the tolerances',
@@ -2281,6 +2290,8 @@ return [
             'intro' => 'What the project delivers, sorted by priority.',
             'p1'    => 'The Scope tab is a board of the project\'s deliverables and requirements in five columns: Must, Should, Could, Won\'t (this time) and Not prioritised. Type into the box at the foot of a column to add one there, and drag a card to another column to change its priority - the move is written to the history.',
             'p2'    => 'Click a card to open it. As well as its title and priority it has a status (Proposed, Agreed, In progress, Accepted or Dropped), the phase it belongs to, a description, and **Done when...** - how you will know it has been delivered. Deleting a deliverable deletes its row in the RACI matrix.',
+            // GH #592: strategic alignment
+            'p3'    => '**Contributes to** lines a deliverable up with what it is for. When a project sits inside another (a year\'s operating plan inside the strategic plan, say), each deliverable\'s dialog lists the scope items of the projects above it - tick the objectives it helps to achieve, one or several. The objective\'s own dialog then shows **Contributing deliverables**: every deliverable that contributes to it, from all the projects below, with its project and its status - the line from objective to delivery in one place. Only projects you may see are listed, and a dropped item is never offered as an objective.',
         ],
         'raci' => [
             'nav'   => 'RACI',

@@ -12,7 +12,7 @@
  *      member_add     {analyst_id | team_id | user_id, role_id?, notes?}
  *      member_update  {member_id, role_id?, notes?, power?, interest?, stance?, keep_informed?}   (stakeholder map 3.3.0)
  *      member_remove  {member_id}
- *      item_save      {id?, title, description?, acceptance_criteria?, moscow?, stage_id?, status?}
+ *      item_save      {id?, title, description?, acceptance_criteria?, moscow?, stage_id?, status?, contributes_to?: [objective item ids]} (#592)
  *      item_delete    {id}
  *      item_move      {id, moscow, order:[ids in that column]}
  *      raci_set       {item_id, member_id, letter: R|A|C|I|''}

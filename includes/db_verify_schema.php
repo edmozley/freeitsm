@@ -8006,6 +8006,14 @@ return [
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     // Follow-up actions on a RAID entry (3.3.0) - project tasks, joined.
+    // GH #592: a deliverable contributes to an objective in a project it sits inside
+    'project_item_contributions' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'item_id'           => 'INT NOT NULL',
+        'objective_item_id' => 'INT NOT NULL',
+        'created_by'        => 'INT NULL',
+        'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
     'project_raid_tasks' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',
         'raid_id'          => 'INT NOT NULL',
