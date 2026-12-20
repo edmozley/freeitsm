@@ -255,6 +255,8 @@ return [
         'tab_modules' => 'Módulos',
         'form_approvals' => 'Aprovações de formulários',
         'tab_recent' => 'Recentes',
+        'tab_links' => 'Links',
+        'link_opens' => '{name} - abre em uma nova aba',
         'trail_search' => 'Pesquisar seu histórico',
         'trail_loading' => 'Carregando…',
         'trail_empty' => 'Os registros que você abrir aparecerão aqui, agrupados pelo módulo em que você estava.',
