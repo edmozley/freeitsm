@@ -248,6 +248,7 @@ return [
         'parent_none' => 'Ikkje eit underdomene',
         'parent_hint' => 'Registreringa, utløpet og fornyinga høyrer til overordna domene, og blir ikkje slått opp eller påminte her. Blir funne for deg når overordna domene er i registeret.',
         'dkim_selectors' => 'DKIM-selectorar',
+        'dkim_selectors_hint' => 'Spør e-postleverandøren din, t.d. selector1, selector2 for Microsoft 365, google for Google Workspace. Ein selektor på eit avsendarunderdomene blir skriven selector@subdomain - s1@mail blir kontrollert på s1._domainkey.mail.<this domain>.',
         'cost' => 'Fornyingskostnad',
         'currency' => 'Valuta',
         'billing_years' => 'Fornyingsperiode (år)',
@@ -681,6 +682,10 @@ return [
             'title' => 'DKIM-nøkkel funnen ({selector})',
             'advice' => '',
         ],
+        'dkim_selector_missing' => [
+            'title' => 'DKIM-selektoren «{selector}» er ikkje publisert',
+            'advice' => 'Det finst ingen post på denne selektoren i det heile. Sjekk selektoren med e-postleverandøren din og legg til posten dei gir deg, eller fjern han frå DKIM-selectorane til domenet.',
+        ],
         'dkim_key_pending' => [
             'title' => 'DKIM-selektoren «{selector}» ventar på nøkkelen sin',
             'advice' => 'Selektoren er publisert (han peikar til {target}), men det namnet publiserer ingen nøkkel enno - som regel livssyklusen til nøklane hos leverandøren, ikkje ein feil her. Microsoft 365 publiserer nøkkelen først når DKIM-signering er slått på for domenet, eller etter ei nøkkelrotering: sjekk Microsoft Defender -> Email authentication settings -> DKIM. Tel ikkje mot graden.',
@@ -802,6 +807,7 @@ return [
         'withdraw_confirm' => 'Trekkje tilbake godkjenninga? Funnet tel mot graden igjen.',
         'saved' => 'Funn godteke',
         'withdrawn' => 'Godkjenning trekt tilbake',
+        'not_allowed' => 'Berre eigaren eller den tekniske kontakten til domenet kan godta funna for det (Domene -> Innstillingar -> Overvaking).',
         'reason_required' => 'Skriv kvifor funnet er med vilje.',
         'review_invalid' => 'Gjennomgangsdatoen må vere i dag eller seinare.',
         'gone' => 'Det funnet er ikkje lenger med i den siste sjekken av domenet - sjekk på nytt og sjå på det der.',
@@ -1220,6 +1226,7 @@ return [
         'checks_desc' => 'Gradér kvart domene dagleg: namnetenarar, DNSSEC, CAA, SPF, DKIM, DMARC, MTA-STS, og sertifikata på domenet og www.',
         'accept_by' => 'Kven kan godta eit funn',
         'accept_by_desc' => 'Ei åtvaring som skildrar noko som er gjort med vilje, kan godtakast på fana Tryggleik og e-post for domenet, med ei grunngjeving: poenga kjem tilbake, og ho blir verande synleg, nedtona. Vel kven som kan gjere det.',
+        'accept_by_owners' => 'Eigaren eller den tekniske kontakten til domenet (og administratorar)',
         'accept_by_editors' => 'Alle som kan redigere domenet',
         'resolver' => 'DNS-resolver',
         'resolver_desc' => 'Automatisk brukar DNS-over-HTTPS på Windows-tenarar (der sjølve resolveren får tidsavbrot på store svar) og resolveren til tenaren elles.',
@@ -1365,6 +1372,7 @@ return [
             'p3' => 'Fana Tryggleik og e-post på kvart domene viser kvar sjekk med råd på enkelt språk, og oppføringar du kan kopiere der det trengst. Fana Oversikt viser dei tre viktigaste å rette.',
             'p4' => 'Trykk Sjekk no på eit domene etter at du har retta noko, for å sjå den nye graden med éin gong i staden for å vente på køyringa i morgon.',
             'p5' => 'DNS-spørsmåla blir stilte av denne serveren eller, på Windows og når han ikkje kan svare, av Google eller Cloudflare. Viss domena dine omfattar interne namn du helst ikkje vil sende ut, set Domene → Innstillingar → Overvaking → DNS-oppslag til Berre denne serveren: då blir ingenting spurt hos ei offentleg DNS-teneste, og DNSSEC (som treng ei) blir vist som ikkje sjekka, utan kostnad. Registeroppslag, Certificate Transparency-overvaking og skanninga etter liknande namn er separate og har eigne brytarar.',
+            'p6' => '**Godta eit funn med vilje.** Nokre åtvaringar skildrar noko du har gjort med vilje - til dømes eit domene klassifisert som Vidaresending som framleis tek imot e-post medan ei verksemd flyttar. Eigaren av domenet, eller den tekniske kontakten når det er ein av analytikarane dykkar, kan trykkje **Godta** på funnet, seie kvifor og velje ein dato for å sjå på det igjen (eitt år fram blir føreslått). Poenga kjem tilbake; funnet blir verande på fana, nedtona, med kven som godtok det, når og kvifor. Om funnet endrar seg - ein annan e-postserver, ein annan post - tel det igjen og viser at det var godteke tidlegare. Når gjennomgangsdatoen er passert, tel det igjen, og eigaren får beskjed. Utgåtte, bortfalne og ikkje-eksisterande registreringar kan aldri godtakast. Domene → Innstillingar → Overvaking → Kven kan godta eit funn kan utvide det til alle som kan redigere domenet.',
         ],
         'email' => [
             'nav' => 'E-posttryggleik',
@@ -1375,6 +1383,7 @@ return [
             'p3' => 'SPF har ei grense på 10 DNS-oppslag. Kvar include tel, og det gjer òg include-ane inni dei - over 10 reknar mottakarar SPF som øydelagd. FreeITSM tel dei for deg.',
             'p4' => 'DKIM-nøklar kan ikkje listast opp, berre spørjast etter med namn («selector»). FreeITSM prøver nokre vanlege; for å vere sikker, legg til selectorane til leverandøren din på domenet - selector1 og selector2 for Microsoft 365, google for Google Workspace.',
             'p5' => 'Eit domene som aldri sender e-post er den perfekte forkledninga for phishing nettopp fordi ingen følgjer med på det. Merk det som Parkert, Defensivt eller Vidaresending, så sjekkar FreeITSM at det seier det: SPF-oppføringa `v=spf1 -all`, ein DMARC-reject-policy og ingen e-postserverar.',
+            'p6' => 'Ein DKIM-selektor blir kontrollert på to måtar. **Ikkje publisert** - det finst ingen post på selektoren i det heile: ei åtvaring, fordi e-post signert med han ikkje kan kontrollerast. **Ventar på nøkkelen sin** - selektoren er publisert (ein CNAME som peikar til leverandøren din), men leverandøren publiserer enno ingen nøkkel der: ein merknad, som ikkje tel mot karakteren. Microsoft 365 gjer dette for ein selektor til DKIM-signering er slått på, og for den av sine to selektorar som ikkje er i bruk etter ei nøkkelrotasjon. Ein selektor på eit avsendarunderdomene blir skriven `selector@subdomain` - `s1@mail` blir kontrollert på `s1._domainkey.mail.` og domenet.',
         ],
         'certs' => [
             'nav' => 'Sertifikat',
@@ -1387,6 +1396,7 @@ return [
             'p5' => 'Sertifikatfornyingar kan visast på Watchtower-kortet og i Kalenderen, sette separat frå domenefornyingar i Innstillingar → Varsel → Kvar sertifikatfornyingar blir viste. Og eit sertifikat som går ut på eit domene knytt til tenester i Tenestestatus merkjer desse tenestene som i fare - sjå **Tenestestatus** nedanfor.',
             'p6' => '**Registrerte sertifikat** er dei sjekkane ikkje når: ein intern server, eit VPN-apparat, eit SAML- eller ADFS-signeringssertifikat, eit kodesigneringssertifikat. Legg dei til på fana Sertifikat for domenet (eller underdomenet): kva det er til for, typen, leverandøren - ein av Kontraktar-leverandørane dine, eller skrive inn - utløpsdatoen og kvar det blir brukt. Kvart får same sertifikatvarsel, Kalender-oppføring og Watchtower-teljing som dei sjekka, namngjevne slik at du ser kva som er kva.',
             'p7' => 'Lista over sertifikattypar kan du endre under Innstillingar → Sertifikattypar. Slå ein type av for å slutte å tilby han; sertifikat som allereie har han, beheld han.',
+            'p8' => 'I Certificate Transparency-lista blir eit sertifikat vist **éin gong**, sjølv når det står to gonger i loggane (eit førehandssertifikat og sertifikatet). Kvart nytt får ein merkelapp: **Fornying** - dei same namna frå same utstedar som før, noko som er rutine, så det blir registrert som alt sett; **Nytt namn** - eit vertsnamn som aldri er sett på domenet før; **Ny utstedar** - kjende namn frå ein utstedar som aldri er sett før. Eigaren av domenet får berre eit varsel ved eit nytt namn eller ein ny utstedar (slå det av i Innstillingar → Varsel). Lista viser sertifikata som framleis er gyldige; **Alle** viser òg dei utgåtte.',
         ],
         'lookalikes' => [
             'nav' => 'Liknande namn',
@@ -1416,6 +1426,7 @@ return [
             'p6' => 'Arbeidsflytar kan utløysast av at eit domene blir lagt til, endra eller sletta, at eit domene eller sertifikat nærmar seg utløp, at ei endring blir oppdaga, at eit nytt sertifikat blir utferda og at eit liknande domene blir funne - til dømes for å leggje ut i Teams eller opprette ei sak med høg prioritet når ei lås blir fjerna.',
             'p7' => 'Innstillingar → Varsel har to separate val for kvar datoar blir viste: eitt for domenefornyingar og eitt for sertifikatfornyingar. Kvar kan gå til Watchtower-kortet, til Kalenderen som heildagsoppføringar i ein eigen kategori, til begge, eller ingen stad. Gi kalenderkategoriane det namnet du vil - FreeITSM hugsar kva kategori som er kva, så å endre namn lagar aldri ein ny.',
             'p8' => 'Ein status kan òg setje tryggleikssjekkane på pause: fjern haken for **Køyr tryggleikssjekkar for domene med denne statusen** på han i Innstillingar → Statusar (til dømes på La gå ut eller Avbrote). Domena med statusen får då ingen planlagde helsesjekkar og ingen vekentleg overvaking av sertifikat eller liknande namn, så eit domene du lèt gå, sluttar å tape poeng for parkeringssider - sida til domenet seier at sjekkane er sette på pause. Registreringsoppslag held fram, og Sjekk no verkar framleis. På som standard for alle statusar.',
+            'p9' => '**Når registraren og registeret er usamde.** I respittida for fornying etter at eit domene har gått ut, fornyar mange register det automatisk og viser datoen for neste år, medan registraren framleis seier at det har gått ut. Eit oppslag hentar datoen frå registeret. Viser registraren ein annan dato, skriv han inn i **Utløpsdatoen hos registraren** for domenet: eit oppslag skriv aldri over han, og så lenge han er sett, følgjer utløpsdatoen, nedteljinga og kvar påminning han. Datoen frå registeret blir vist ved sida av, og mellom dei to datoane viser domenet **I respittid**. Tøm han for å følgje registeret igjen.',
         ],
         'connections' => [
             'nav' => 'Samband',

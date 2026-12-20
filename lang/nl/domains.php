@@ -248,6 +248,7 @@ return [
         'parent_none' => 'Geen subdomein',
         'parent_hint' => 'De registratie, verloopdatum en verlenging zijn die van het bovenliggende domein en worden hier niet opgezocht of herinnerd. Wordt voor je gevonden als het bovenliggende domein in het register staat.',
         'dkim_selectors' => 'DKIM-selectors',
+        'dkim_selectors_hint' => 'Vraag het je e-mailprovider, bijv. selector1, selector2 voor Microsoft 365, google voor Google Workspace. Een selector op een verzendend subdomein schrijf je als selector@subdomain - s1@mail wordt gecontroleerd op s1._domainkey.mail.<this domain>.',
         'cost' => 'Verlengingskosten',
         'currency' => 'Valuta',
         'billing_years' => 'Verlengingsperiode (jaren)',
@@ -681,6 +682,10 @@ return [
             'title' => 'DKIM-sleutel gevonden ({selector})',
             'advice' => '',
         ],
+        'dkim_selector_missing' => [
+            'title' => 'DKIM-selector "{selector}" is niet gepubliceerd',
+            'advice' => 'Er staat helemaal geen record op deze selector. Controleer de selector bij je e-mailprovider en voeg het record toe dat je krijgt, of verwijder hem uit de DKIM-selectors van het domein.',
+        ],
         'dkim_key_pending' => [
             'title' => 'DKIM-selector "{selector}" wacht op zijn sleutel',
             'advice' => 'De selector is gepubliceerd (hij verwijst naar {target}), maar die naam publiceert nog geen sleutel - meestal de sleutellevenscyclus van de provider, geen fout hier. Microsoft 365 publiceert de sleutel pas zodra DKIM-ondertekening voor het domein is ingeschakeld, of na een sleutelrotatie: controleer Microsoft Defender -> Email authentication settings -> DKIM. Telt niet mee voor het cijfer.',
@@ -802,6 +807,7 @@ return [
         'withdraw_confirm' => 'Acceptatie intrekken? De bevinding telt dan weer mee voor het cijfer.',
         'saved' => 'Bevinding geaccepteerd',
         'withdrawn' => 'Acceptatie ingetrokken',
+        'not_allowed' => 'Alleen de eigenaar of het technisch contact van het domein mag de bevindingen ervan accepteren (Domeinen -> Instellingen -> Bewaking).',
         'reason_required' => 'Geef aan waarom de bevinding bewust is.',
         'review_invalid' => 'De herbeoordelingsdatum moet vandaag of later zijn.',
         'gone' => 'Die bevinding staat niet meer in de laatste controle van het domein - controleer opnieuw en bekijk haar daar.',
@@ -1220,6 +1226,7 @@ return [
         'checks_desc' => 'Beoordeel elk domein dagelijks: nameservers, DNSSEC, CAA, SPF, DKIM, DMARC, MTA-STS en de certificaten op het domein en www.',
         'accept_by' => 'Wie een bevinding mag accepteren',
         'accept_by_desc' => 'Een waarschuwing die iets bewusts beschrijft, kan op het tabblad Beveiliging van het domein worden geaccepteerd, met een reden: de punten komen terug en de waarschuwing blijft grijs zichtbaar. Kies wie dat mag.',
+        'accept_by_owners' => 'De eigenaar of het technisch contact van het domein (en beheerders)',
         'accept_by_editors' => 'Iedereen die het domein mag bewerken',
         'resolver' => 'DNS-resolver',
         'resolver_desc' => 'Automatisch gebruikt DNS-over-HTTPS op Windows-servers (waarvan de eigen resolver bij grote antwoorden een time-out geeft) en elders de resolver van de server.',
@@ -1365,6 +1372,7 @@ return [
             'p3' => 'Op het tabblad Beveiliging en e-mail van elk domein staat elke controle met advies in gewone taal, en records om te kopiëren waar dat nodig is. Het tabblad Overzicht toont de drie punten die het meest de moeite waard zijn om op te lossen.',
             'p4' => 'Druk na een reparatie op Nu controleren bij een domein om meteen de nieuwe graad te zien in plaats van op de run van morgen te wachten.',
             'p5' => 'De DNS-vragen worden gesteld door deze server of, op Windows en wanneer die niet kan antwoorden, door Google of Cloudflare. Als je domeinen interne namen bevatten die je liever niet naar buiten stuurt, stel dan Domeinen → Instellingen → Bewaking → DNS-resolver in op Alleen deze server: er wordt dan niets gevraagd aan een openbare DNS-service, en DNSSEC (dat er een nodig heeft) wordt getoond als niet gecontroleerd, wat niets kost. Registeropvragen, de Certificate Transparency-bewaking en de look-alikescan zijn afzonderlijk en hebben hun eigen schakelaars.',
+            'p6' => '**Een bevinding bewust accepteren.** Sommige waarschuwingen beschrijven iets wat je bewust zo hebt gedaan - bijvoorbeeld een domein ingedeeld als Doorverwijzing dat nog mail ontvangt terwijl een bedrijf verhuist. De eigenaar van het domein, of het technisch contact als dat een van je analisten is, kan bij die bevinding op **Accepteren** drukken, de reden opgeven en een datum kiezen om er opnieuw naar te kijken (een jaar later wordt voorgesteld). De punten komen terug; de bevinding blijft grijs op het tabblad staan, met wie haar heeft geaccepteerd, wanneer en waarom. Als de bevinding verandert - een andere mailserver, een ander record - telt ze weer mee en staat erbij dat ze eerder is geaccepteerd. Als de herzieningsdatum voorbij is, telt ze weer mee en krijgt de eigenaar een melding. Verlopen, vervallen en niet-bestaande registraties kunnen nooit worden geaccepteerd. Met Domeinen → Instellingen → Bewaking → Wie een bevinding mag accepteren kun je het uitbreiden naar iedereen die het domein mag bewerken.',
         ],
         'email' => [
             'nav' => 'E-mailbeveiliging',
@@ -1375,6 +1383,7 @@ return [
             'p3' => 'SPF heeft een limiet van 10 DNS-opzoekingen. Elke include telt mee, en de includes daarbinnen ook - boven de 10 beschouwen ontvangers SPF als stuk. FreeITSM telt ze voor je.',
             'p4' => 'DKIM-sleutels kunnen niet worden opgesomd, alleen op naam worden opgevraagd (de "selector"). FreeITSM probeert een paar gangbare; voeg voor zekerheid de selectors van je provider toe aan het domein - selector1 en selector2 voor Microsoft 365, google voor Google Workspace.',
             'p5' => 'Een domein dat nooit e-mail verstuurt, is het perfecte vermomming voor phishing, juist omdat niemand het in de gaten houdt. Markeer het als Geparkeerd, Defensief of Doorverwijzing en FreeITSM controleert of het dat ook uitstraalt: het SPF-record `v=spf1 -all`, een DMARC-beleid van reject en geen mailservers.',
+            'p6' => 'Een DKIM-selector wordt op twee manieren gecontroleerd. **Niet gepubliceerd** - er staat helemaal geen record op de selector: een waarschuwing, omdat mail die ermee is ondertekend niet kan worden gecontroleerd. **Wacht op zijn sleutel** - de selector is gepubliceerd (een CNAME die naar je provider wijst), maar de provider publiceert daar nog geen sleutel: een opmerking, die niet meetelt voor het cijfer. Microsoft 365 doet dit voor een selector tot DKIM-ondertekening is ingeschakeld, en voor de selector van de twee die na een sleutelrotatie niet in gebruik is. Een selector op een verzendend subdomein schrijf je als `selector@subdomain` - `s1@mail` wordt gecontroleerd op `s1._domainkey.mail.` en het domein.',
         ],
         'certs' => [
             'nav' => 'Certificaten',
@@ -1387,6 +1396,7 @@ return [
             'p5' => 'Certificaatverlengingen kunnen op de Watchtower-kaart en in de Agenda verschijnen, apart in te stellen van domeinverlengingen bij Instellingen → Waarschuwingen → Waar certificaatverlengingen worden getoond. En een certificaat dat verloopt op een domein dat aan Servicestatus-services is gekoppeld, markeert die services als risico - zie **Servicestatus** hieronder.',
             'p6' => '**Vastgelegde certificaten** zijn die welke de controles niet kunnen bereiken: een interne server, een VPN-appliance, een SAML- of ADFS-ondertekeningscertificaat, een codeondertekeningscertificaat. Voeg ze toe op het tabblad Certificaten van het domein (of subdomein): waarvoor het dient, het type, de provider - een van je leveranciers bij Contracten, of getypt - de verloopdatum en waar het wordt gebruikt. Elk krijgt dezelfde certificaatmelding, Agenda-item en Watchtower-telling als de gecontroleerde, zo benoemd dat je weet welke.',
             'p7' => 'De lijst met certificaattypes kun je zelf wijzigen onder Instellingen → Certificaattypes. Zet een type uit om het niet meer aan te bieden; certificaten die het al hebben behouden het.',
+            'p8' => 'In de Certificate Transparency-lijst staat een certificaat **één keer**, ook als het twee keer in de logs voorkomt (een precertificaat en zijn certificaat). Elk nieuw certificaat krijgt een label: **Verlenging** - dezelfde namen van dezelfde uitgever als eerder, wat routine is, dus het wordt vastgelegd als al gezien; **Nieuwe naam** - een hostnaam die nooit eerder op het domein is gezien; **Nieuwe uitgever** - bekende namen van een uitgever die nooit eerder is gezien. De eigenaar van het domein krijgt alleen een melding bij een nieuwe naam of een nieuwe uitgever (uit te zetten bij Voorkeuren → Meldingen). De lijst toont de certificaten die nog geldig zijn; **Alle** toont ook de verlopen certificaten.',
         ],
         'lookalikes' => [
             'nav' => 'Lookalikes',
@@ -1416,6 +1426,7 @@ return [
             'p6' => 'Workflows kunnen starten wanneer een domein wordt toegevoegd, gewijzigd of verwijderd, wanneer een domein of certificaat bijna verloopt, wanneer een wijziging wordt gedetecteerd, wanneer een nieuw certificaat wordt uitgegeven en wanneer een lookalike wordt gevonden - bijvoorbeeld om in Teams te posten of een ticket met hoge prioriteit aan te maken wanneer een vergrendeling wordt opgeheven.',
             'p7' => 'Instellingen → Waarschuwingen heeft twee aparte keuzes voor waar datums verschijnen: één voor domeinverlengingen en één voor certificaatverlengingen. Elk kan naar de Watchtower-kaart, naar de Agenda als hele-dagitems in een eigen categorie, naar beide, of nergens heen. Hernoem elke Agenda-categorie zoals je wilt - FreeITSM onthoudt welke categorie welke is, dus hernoemen maakt nooit een tweede aan.',
             'p8' => 'Een status kan ook de beveiligingscontroles pauzeren: zet **Beveiligingscontroles uitvoeren voor domeinen met deze status** erop uit in Instellingen → Statussen (bijvoorbeeld bij Laten verlopen of Geannuleerd). De domeinen ervan krijgen dan geen geplande gezondheidscontroles en geen wekelijkse bewaking van certificaten of lookalikes meer, zodat een domein dat je laat gaan geen punten meer verliest voor parkeerpagina\'s - op de pagina staat dat de controles gepauzeerd zijn. Registratieopzoekingen gaan door, en Nu controleren werkt nog steeds. Standaard aan voor elke status.',
+            'p9' => '**Als de registrar en het register het oneens zijn.** In de verlengingsgraceperiode nadat een domein is verlopen, verlengen veel registers het automatisch en tonen ze de datum van volgend jaar, terwijl de registrar nog zegt dat het is verlopen. Een opzoeking haalt de datum van het register op. Toont de registrar een andere datum, vul die dan in bij **Vervaldatum bij de registrar** van het domein: een opzoeking overschrijft die nooit, en zolang die is ingevuld, volgen de vervaldatum, het aftellen en elke herinnering die datum. De datum van het register staat ernaast, en tussen de twee toont het domein **In graceperiode**. Maak het veld leeg om het register weer te volgen.',
         ],
         'connections' => [
             'nav' => 'Koppelingen',

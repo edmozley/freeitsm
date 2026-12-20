@@ -248,6 +248,7 @@ return [
         'parent_none' => 'Bukan subdomain',
         'parent_hint' => 'Registrasi, kedaluwarsa, dan perpanjangannya adalah milik induk, dan tidak dicari atau diingatkan di sini. Ditemukan otomatis jika induknya ada di register.',
         'dkim_selectors' => 'Selector DKIM',
+        'dkim_selectors_hint' => 'Tanyakan kepada penyedia email Anda, mis. selector1, selector2 untuk Microsoft 365, google untuk Google Workspace. Selector pada subdomain pengirim ditulis selector@subdomain - s1@mail diperiksa di s1._domainkey.mail.<this domain>.',
         'cost' => 'Biaya perpanjangan',
         'currency' => 'Mata uang',
         'billing_years' => 'Masa perpanjangan (tahun)',
@@ -681,6 +682,10 @@ return [
             'title' => 'Kunci DKIM ditemukan ({selector})',
             'advice' => '',
         ],
+        'dkim_selector_missing' => [
+            'title' => 'Selector DKIM "{selector}" tidak dipublikasikan',
+            'advice' => 'Sama sekali tidak ada record pada selector ini. Periksa selector tersebut dengan penyedia email Anda dan tambahkan record yang mereka berikan, atau hapus dari Selector DKIM domain.',
+        ],
         'dkim_key_pending' => [
             'title' => 'Selector DKIM "{selector}" menunggu kuncinya',
             'advice' => 'Selector sudah dipublikasikan (mengarah ke {target}), tetapi nama itu belum memublikasikan kunci - biasanya karena siklus kunci penyedia, bukan kesalahan di sini. Microsoft 365 baru memublikasikan kunci setelah penandatanganan DKIM diaktifkan untuk domain, atau setelah rotasi kunci: periksa Microsoft Defender -> Email authentication settings -> DKIM. Tidak mengurangi nilai.',
@@ -802,6 +807,7 @@ return [
         'withdraw_confirm' => 'Tarik penerimaan? Temuan akan mengurangi nilai lagi.',
         'saved' => 'Temuan diterima',
         'withdrawn' => 'Penerimaan ditarik',
+        'not_allowed' => 'Hanya pemilik atau kontak teknis domain yang boleh menerima temuannya (Domain -> Pengaturan -> Pemantauan).',
         'reason_required' => 'Jelaskan mengapa temuan ini disengaja.',
         'review_invalid' => 'Tanggal tinjauan harus hari ini atau setelahnya.',
         'gone' => 'Temuan itu sudah tidak ada pada pemeriksaan terakhir domain - periksa lagi dan lihat di sana.',
@@ -1220,6 +1226,7 @@ return [
         'checks_desc' => 'Nilai setiap domain setiap hari: name server, DNSSEC, CAA, SPF, DKIM, DMARC, MTA-STS, dan sertifikat pada domain dan www.',
         'accept_by' => 'Siapa yang boleh menerima temuan',
         'accept_by_desc' => 'Peringatan yang menggambarkan sesuatu yang disengaja dapat diterima di tab Keamanan domain, dengan alasan: poinnya kembali dan tetap terlihat, berwarna abu-abu. Pilih siapa yang boleh melakukannya.',
+        'accept_by_owners' => 'Pemilik atau kontak teknis domain (dan administrator)',
         'accept_by_editors' => 'Siapa pun yang dapat mengubah domain',
         'resolver' => 'Resolver DNS',
         'resolver_desc' => 'Otomatis menggunakan DNS-over-HTTPS di server Windows (yang resolver-nya sendiri kehabisan waktu pada jawaban besar) dan resolver server di tempat lain.',
@@ -1365,6 +1372,7 @@ return [
             'p3' => 'Tab Keamanan dan email pada setiap domain mencantumkan setiap pemeriksaan dengan saran dalam bahasa yang mudah dipahami, dan record untuk disalin jika diperlukan. Tab Ikhtisar menampilkan tiga hal yang paling layak diperbaiki.',
             'p4' => 'Tekan Periksa sekarang pada sebuah domain setelah memperbaiki sesuatu untuk melihat nilai barunya langsung, tanpa menunggu proses besok.',
             'p5' => 'Pertanyaan DNS diajukan oleh server ini atau, pada Windows dan saat server tidak dapat menjawab, oleh Google atau Cloudflare. Jika domain Anda mencakup nama internal yang tidak ingin Anda kirim ke luar, atur Domain → Pengaturan → Pemantauan → DNS resolver ke Hanya server ini: tidak ada yang ditanyakan ke layanan DNS publik, dan DNSSEC (yang membutuhkannya) ditampilkan sebagai belum diperiksa, tanpa merugikan apa pun. Pencarian registry, pemantauan Certificate Transparency, dan pemindaian nama tiruan terpisah dan memiliki sakelar sendiri.',
+            'p6' => '**Menerima temuan dengan sengaja.** Beberapa peringatan menggambarkan sesuatu yang Anda lakukan dengan sengaja - misalnya domain yang digolongkan sebagai Hanya pengalihan tetapi masih menerima email selama sebuah bisnis pindah. Pemilik domain, atau kontak teknisnya jika itu salah satu analis Anda, dapat menekan **Terima** pada temuan itu, menjelaskan alasannya, dan memilih tanggal untuk meninjaunya lagi (disarankan satu tahun ke depan). Poinnya kembali; temuan tetap ada di tab, berwarna abu-abu, beserta siapa yang menerimanya, kapan, dan mengapa. Jika temuan berubah - server email lain, record lain - temuan dihitung lagi dan menyebutkan bahwa sebelumnya pernah diterima. Saat tanggal tinjauan lewat, temuan dihitung lagi dan pemilik diberi tahu. Pendaftaran yang kedaluwarsa, telah lewat masa berlakunya, atau tidak ada tidak pernah dapat diterima. Domain → Pengaturan → Pemantauan → Siapa yang boleh menerima temuan dapat memperluasnya ke siapa pun yang dapat mengubah domain.',
         ],
         'email' => [
             'nav' => 'Keamanan email',
@@ -1375,6 +1383,7 @@ return [
             'p3' => 'SPF memiliki batas 10 pencarian DNS. Setiap include dihitung, begitu juga include di dalamnya - lebih dari 10, penerima menganggap SPF rusak. FreeITSM menghitungnya untuk Anda.',
             'p4' => 'Kunci DKIM tidak dapat didaftar, hanya dapat diminta berdasarkan nama ("selector"). FreeITSM mencoba beberapa yang umum; agar pasti, tambahkan selector penyedia Anda ke domain - selector1 dan selector2 untuk Microsoft 365, google untuk Google Workspace.',
             'p5' => 'Domain yang tidak pernah mengirim email adalah penyamaran sempurna untuk phishing justru karena tidak ada yang mengawasinya. Tandai sebagai Diparkir, Defensif, atau Pengalihan dan FreeITSM memeriksa bahwa domain itu menyatakannya: record SPF `v=spf1 -all`, kebijakan tolak DMARC, dan tanpa server surat.',
+            'p6' => 'Selector DKIM diperiksa dengan dua cara. **Tidak dipublikasikan** - sama sekali tidak ada record pada selector: peringatan, karena email yang ditandatangani dengannya tidak dapat diperiksa. **Menunggu kuncinya** - selector sudah dipublikasikan (CNAME yang mengarah ke penyedia Anda), tetapi penyedia belum memublikasikan kunci di sana: catatan, tidak mengurangi nilai. Microsoft 365 melakukan ini untuk selector sampai penandatanganan DKIM diaktifkan, dan untuk salah satu dari dua selector-nya yang tidak dipakai setelah rotasi kunci. Selector pada subdomain pengirim ditulis `selector@subdomain` - `s1@mail` diperiksa di `s1._domainkey.mail.` ditambah domainnya.',
         ],
         'certs' => [
             'nav' => 'Sertifikat',
@@ -1387,6 +1396,7 @@ return [
             'p5' => 'Perpanjangan sertifikat dapat tampil di kartu Watchtower dan di Kalender, diatur terpisah dari perpanjangan domain di Pengaturan → Peringatan → Tempat perpanjangan sertifikat ditampilkan. Dan sertifikat yang kedaluwarsa pada domain yang terhubung ke layanan Status Layanan menandai layanan tersebut berisiko - lihat **Status Layanan** di bawah.',
             'p6' => '**Sertifikat tercatat** adalah sertifikat yang tidak dapat dijangkau pemeriksaan: server internal, appliance VPN, sertifikat penandatanganan SAML atau ADFS, sertifikat penandatanganan kode. Tambahkan di tab Sertifikat milik domain (atau subdomain): untuk apa sertifikat itu, tipenya, penyedia - salah satu pemasok Kontrak Anda, atau diketik sendiri - tanggal kedaluwarsa, dan tempat dipakai. Masing-masing mendapat peringatan sertifikat, entri Kalender, dan hitungan Watchtower yang sama seperti yang diperiksa, diberi nama agar Anda tahu mana yang mana.',
             'p7' => 'Daftar tipe sertifikat dapat Anda ubah di Pengaturan → Tipe sertifikat. Nonaktifkan sebuah tipe untuk berhenti menawarkannya; sertifikat yang sudah memilikinya tetap memakainya.',
+            'p8' => 'Dalam daftar Certificate Transparency, sertifikat ditampilkan **sekali**, bahkan jika muncul dua kali di log (prasertifikat dan sertifikatnya). Setiap sertifikat baru diberi label: **Perpanjangan** - nama yang sama dari penerbit yang sama seperti sebelumnya, yang merupakan hal rutin, sehingga dicatat sebagai sudah terlihat; **Nama baru** - nama host yang belum pernah terlihat di domain; **Penerbit baru** - nama yang sudah dikenal dari penerbit yang belum pernah terlihat. Pemilik domain menerima notifikasi hanya untuk nama baru atau penerbit baru (matikan di Preferensi → Notifikasi). Daftar menampilkan sertifikat yang masih berlaku; **Semua** juga menampilkan yang sudah kedaluwarsa.',
         ],
         'lookalikes' => [
             'nav' => 'Domain mirip',
@@ -1416,6 +1426,7 @@ return [
             'p6' => 'Workflow dapat dipicu saat domain ditambahkan, diubah, atau dihapus, domain atau sertifikat mendekati kedaluwarsa, perubahan terdeteksi, sertifikat baru diterbitkan, dan domain mirip ditemukan - misalnya untuk memposting ke Teams atau membuat tiket prioritas tinggi saat kunci dilepas.',
             'p7' => 'Pengaturan → Peringatan memiliki dua pilihan terpisah untuk tempat tanggal tampil: satu untuk perpanjangan domain dan satu untuk perpanjangan sertifikat. Masing-masing dapat ke kartu Watchtower, ke Kalender sebagai entri sepanjang hari dalam kategorinya sendiri, ke keduanya, atau tidak ke mana pun. Ganti nama kategori Kalender mana pun sesuai keinginan - FreeITSM ingat kategori mana yang mana, sehingga mengganti nama tidak pernah membuat kategori kedua.',
             'p8' => 'Sebuah status juga dapat menjeda pemeriksaan keamanan: hapus centang **Jalankan pemeriksaan keamanan untuk domain dengan status ini** pada status tersebut di Pengaturan → Status (misalnya pada Dibiarkan kedaluwarsa atau Dibatalkan). Domainnya lalu tidak mendapat pemeriksaan kesehatan terjadwal maupun pemantauan mingguan sertifikat atau domain serupa, sehingga domain yang Anda lepaskan tidak lagi kehilangan poin karena halaman parkir - halamannya menyebutkan bahwa pemeriksaan dijeda. Pencarian registrasi tetap berjalan, dan Periksa sekarang tetap berfungsi. Aktif secara default untuk setiap status.',
+            'p9' => '**Saat registrar dan registri tidak sepakat.** Dalam masa tenggang perpanjangan setelah domain kedaluwarsa, banyak registri memperpanjangnya secara otomatis dan menampilkan tanggal tahun depan, sementara registrar masih menyatakan domain sudah kedaluwarsa. Pencarian mengambil tanggal dari registri. Jika registrar menampilkan tanggal yang berbeda, ketikkan di **Tanggal kedaluwarsa di registrar** pada domain: pencarian tidak pernah menimpanya, dan selama diisi, tanggal kedaluwarsa, hitung mundur, dan setiap pengingat mengikutinya. Tanggal registri ditampilkan di sampingnya, dan di antara kedua tanggal itu domain menampilkan **Masa tenggang**. Kosongkan untuk kembali mengikuti registri.',
         ],
         'connections' => [
             'nav' => 'Koneksi',

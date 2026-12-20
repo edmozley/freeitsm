@@ -248,6 +248,7 @@ return [
         'parent_none' => 'Nie \'n subdomein nie',
         'parent_hint' => 'Sy registrasie, verval en hernuwing is die ouer s\'n, en word nie hier opgesoek of herinner nie. Vir jou gevind wanneer die ouer in die register is.',
         'dkim_selectors' => 'DKIM-selektors',
+        'dkim_selectors_hint' => 'Vra jou e-posverskaffer, bv. selector1, selector2 vir Microsoft 365, google vir Google Workspace. \'n Selektor op \'n subdomein wat e-pos stuur, word as selector@subdomain geskryf - s1@mail word by s1._domainkey.mail.<this domain> gekontroleer.',
         'cost' => 'Hernuwingskoste',
         'currency' => 'Geldeenheid',
         'billing_years' => 'Hernuwingstydperk (jare)',
@@ -681,6 +682,10 @@ return [
             'title' => 'DKIM-sleutel gevind ({selector})',
             'advice' => '',
         ],
+        'dkim_selector_missing' => [
+            'title' => 'DKIM-selektor "{selector}" is nie gepubliseer nie',
+            'advice' => 'Daar is glad geen rekord by hierdie selektor nie. Kontroleer die selektor by jou e-posverskaffer en voeg die rekord by wat hulle jou gee, of verwyder dit uit die domein se DKIM-selektors.',
+        ],
         'dkim_key_pending' => [
             'title' => 'DKIM-selektor "{selector}" wag vir sy sleutel',
             'advice' => 'Die selektor is gepubliseer (dit wys na {target}), maar daardie naam publiseer nog geen sleutel nie - gewoonlik die verskaffer se sleutelsiklus, nie \'n fout hier nie. Microsoft 365 publiseer die sleutel eers wanneer DKIM-ondertekening vir die domein aangeskakel is, of na \'n sleutelrotasie: kyk by Microsoft Defender -> Email authentication settings -> DKIM. Tel nie teen die graad nie.',
@@ -802,6 +807,7 @@ return [
         'withdraw_confirm' => 'Onttrek die aanvaarding? Die bevinding tel weer teen die graad.',
         'saved' => 'Bevinding aanvaar',
         'withdrawn' => 'Aanvaarding onttrek',
+        'not_allowed' => 'Slegs die domein se eienaar of tegniese kontak mag sy bevindings aanvaar (Domeine -> Instellings -> Monitering).',
         'reason_required' => 'Sê waarom die bevinding doelbewus is.',
         'review_invalid' => 'Die hersieningsdatum moet vandag of later wees.',
         'gone' => 'Daardie bevinding is nie meer op die domein se laaste kontrole nie - kontroleer weer en kyk daar daarna.',
@@ -1220,6 +1226,7 @@ return [
         'checks_desc' => 'Gradeer elke domein daagliks: naambedieners, DNSSEC, CAA, SPF, DKIM, DMARC, MTA-STS, en die sertifikate op die domein en www.',
         'accept_by' => 'Wie mag \'n bevinding aanvaar',
         'accept_by_desc' => '\'n Waarskuwing wat iets doelbewus beskryf, kan op die domein se Sekuriteit-oortjie aanvaar word, met \'n rede: sy punte kom terug en dit bly sigbaar, grys. Kies wie dit mag doen.',
+        'accept_by_owners' => 'Die domein se eienaar of tegniese kontak (en administrateurs)',
         'accept_by_editors' => 'Enigiemand wat die domein kan wysig',
         'resolver' => 'DNS-oplosser',
         'resolver_desc' => 'Outomaties gebruik DNS-oor-HTTPS op Windows-bedieners (wie se eie oplosser uitteltyd op groot antwoorde het) en elders die bediener se oplosser.',
@@ -1365,6 +1372,7 @@ return [
             'p3' => 'Die oortjie Sekuriteit en e-pos op elke domein lys elke kontrole met eenvoudige raad in gewone taal, en rekords om te kopieer waar een nodig is. Die oortjie Oorsig wys die drie wat die meeste die moeite werd is om reg te maak.',
             'p4' => 'Druk Kontroleer nou op \'n domein nadat jy iets reggemaak het om die nuwe graad dadelik te sien eerder as om vir môre se uitvoering te wag.',
             'p5' => 'Die DNS-vrae word deur hierdie bediener gevra of, op Windows en wanneer dit nie kan antwoord nie, deur Google of Cloudflare. As jou domeine interne name insluit wat jy liewer nie buite wil stuur nie, stel Domeine → Instellings → Monitering → DNS-oplosser op Slegs hierdie bediener: niks word dan by \'n openbare DNS-diens gevra nie, en DNSSEC (wat een nodig het) wys as nie gekontroleer nie, wat niks kos nie. Registeropsoeke, die Certificate Transparency-dophouding en die soortgelyke-naam-skandering is apart en het hul eie skakelaars.',
+            'p6' => '**\'n Bevinding doelbewus aanvaar.** Sommige waarskuwings beskryf iets wat jy doelbewus gedoen het - byvoorbeeld \'n domein wat as Slegs herleiding geklassifiseer is en steeds e-pos ontvang terwyl \'n besigheid verhuis. Die domein se eienaar, of sy tegniese kontak wanneer dit een van jou ontleders is, kan op daardie bevinding **Aanvaar** druk, sê waarom, en \'n datum kies om weer daarna te kyk (\'n jaar vorentoe word voorgestel). Sy punte kom terug; dit bly op die oortjie, grys, met wie dit aanvaar het, wanneer en waarom. As die bevinding verander - \'n ander posbediener, \'n ander rekord - tel dit weer en sê dit dat dit voorheen aanvaar is. Wanneer die hersieningsdatum verby is, tel dit weer en word die eienaar ingelig. Verstreke, vervalle en nie-bestaande registrasies kan nooit aanvaar word nie. Domeine → Instellings → Monitering → Wie mag \'n bevinding aanvaar kan dit uitbrei na enigiemand wat die domein kan wysig.',
         ],
         'email' => [
             'nav' => 'E-posveiligheid',
@@ -1375,6 +1383,7 @@ return [
             'p3' => 'SPF het \'n limiet van 10 DNS-opsoeke. Elke include tel, en so ook die includes daarbinne - verby 10 beskou ontvangers SPF as gebroke. FreeITSM tel hulle vir jou.',
             'p4' => 'DKIM-sleutels kan nie gelys word nie, net by naam (die "selektor") gevra word. FreeITSM probeer \'n paar algemene; vir sekerheid, voeg jou verskaffer se selektors by die domein - selector1 en selector2 vir Microsoft 365, google vir Google Workspace.',
             'p5' => '\'n Domein wat nooit e-pos stuur nie is die perfekte vermomming vir uithengery juis omdat niemand dit dophou nie. Merk dit as Geparkeer, Verdedigend of Herlei en FreeITSM kontroleer dat dit dit sê: die SPF-rekord `v=spf1 -all`, \'n DMARC-verwerpingsbeleid, en geen posbedieners nie.',
+            'p6' => '\'n DKIM-selektor word op twee maniere gekontroleer. **Nie gepubliseer nie** - daar is glad geen rekord by die selektor nie: \'n waarskuwing, want e-pos wat daarmee onderteken is, kan nie gekontroleer word nie. **Wag vir sy sleutel** - die selektor is gepubliseer (\'n CNAME wat na jou verskaffer wys), maar die verskaffer publiseer nog geen sleutel daar nie: \'n nota, wat nie teen die graad tel nie. Microsoft 365 doen dit vir \'n selektor totdat DKIM-ondertekening aangeskakel is, en vir watter een van sy twee selektors ook al ná \'n sleutelrotasie nie in gebruik is nie. \'n Selektor op \'n subdomein wat e-pos stuur, word as `selector@subdomain` geskryf - `s1@mail` word by `s1._domainkey.mail.` plus die domein gekontroleer.',
         ],
         'certs' => [
             'nav' => 'Sertifikate',
@@ -1387,6 +1396,7 @@ return [
             'p5' => 'Sertifikaathernuwings kan op die Watchtower-kaart en in die Kalender verskyn, afsonderlik van domeinhernuwings gestel in Instellings → Waarskuwings → Waar sertifikaathernuwings gewys word. En \'n sertifikaat wat verval op \'n domein gekoppel aan Diensstatus-dienste merk daardie dienste as in gevaar - sien **Diensstatus** hieronder.',
             'p6' => '**Aangetekende sertifikate** is dié wat die kontroles nie kan bereik nie: \'n interne bediener, \'n VPN-toestel, \'n SAML- of ADFS-ondertekeningsertifikaat, \'n kodeondertekeningsertifikaat. Voeg hulle by op die domein (of subdomein) se Sertifikate-oortjie: waarvoor dit is, sy tipe, die verskaffer - een van jou Kontrakte-verskaffers, of ingetik - sy vervaldatum en waar dit gebruik word. Elkeen kry dieselfde sertifikaatwaarskuwing, Kalender-inskrywing en Watchtower-telling as die nagegane een, so benoem dat jy weet watter een.',
             'p7' => 'Die lys sertifikaattipes is joune om te verander in Instellings → Sertifikaattipes. Skakel \'n tipe af om op te hou om dit aan te bied; sertifikate wat dit reeds het, behou dit.',
+            'p8' => 'In die Certificate Transparency-lys wys \'n sertifikaat **een keer**, selfs wanneer dit twee keer in die logboeke verskyn (\'n voorsertifikaat en sy sertifikaat). Elke nuwe een kry \'n etiket: **Hernuwing** - dieselfde name van dieselfde uitreiker as voorheen, wat roetine is, dus word dit as reeds gesien aangeteken; **Nuwe naam** - \'n gasheernaam wat nog nooit op die domein gesien is nie; **Nuwe uitreiker** - bekende name van \'n uitreiker wat nog nooit gesien is nie. Die domein se eienaar kry slegs \'n kennisgewing vir \'n nuwe naam of \'n nuwe uitreiker (skakel dit af in Voorkeure → Kennisgewings). Die lys wys die sertifikate wat nog geldig is; **Alle** wys ook die verstreke ene.',
         ],
         'lookalikes' => [
             'nav' => 'Soortgelykes',
@@ -1416,6 +1426,7 @@ return [
             'p6' => 'Werkvloeie kan sneller wanneer \'n domein bygevoeg, verander of geskrap word, \'n domein of sertifikaat verval nader, \'n verandering opgespoor word, \'n nuwe sertifikaat uitgereik word, en \'n soortgelyke domein gevind word - byvoorbeeld om in Teams te plaas of \'n hoëprioriteit-kaartjie te skep wanneer \'n slot verwyder word.',
             'p7' => 'Instellings → Waarskuwings het twee afsonderlike keuses vir waar datums verskyn: een vir domeinhernuwings en een vir sertifikaathernuwings. Elkeen kan na die Watchtower-kaart gaan, na die Kalender as heeldag-inskrywings in sy eie kategorie, na albei, of nêrens. Hernoem enige Kalender-kategorie na wat jou pas - FreeITSM onthou watter kategorie watter is, so hernoeming maak nooit \'n tweede een nie.',
             'p8' => '\'n Status kan ook die sekuriteitskontroles onderbreek: maak **Voer sekuriteitskontroles uit vir domeine met hierdie status** daarop skoon in Instellings → Statusse (byvoorbeeld op Laat verval of Gekanselleer). Sy domeine kry dan geen geskeduleerde gesondheidskontroles en geen weeklikse dophou vir sertifikate of soortgelykes nie, sodat \'n domein wat jy laat gaan nie meer punte verloor vir parkeerbladsye nie - sy bladsy sê die kontroles is onderbreek. Registrasie-opsoeke gaan voort, en Kontroleer nou werk steeds. By verstek aan vir elke status.',
+            'p9' => '**Wanneer die registrateur en die register verskil.** In die hernuwingsgenadetydperk nadat \'n domein verval het, hernu baie registers dit outomaties en toon volgende jaar se datum, terwyl die registrateur steeds sê dit het verval. \'n Opsoek bring die register se datum. As die registrateur \'n ander datum toon, tik dit in by die domein se **Registrateur se vervaldatum**: \'n opsoek oorskryf dit nooit nie, en solank dit ingevul is, volg die vervaldatum, die aftelling en elke herinnering dit. Die register se datum word langsaan gewys, en tussen die twee datums wys die domein **In genadetydperk**. Maak dit skoon om weer die register te volg.',
         ],
         'connections' => [
             'nav' => 'Koppelings',

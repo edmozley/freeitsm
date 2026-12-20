@@ -248,6 +248,7 @@ return [
         'parent_none' => 'Keine Subdomain',
         'parent_hint' => 'Registrierung, Ablauf und Verlängerung sind die der übergeordneten Domain und werden hier weder abgefragt noch erinnert. Wird für Sie gefunden, wenn die übergeordnete Domain im Register steht.',
         'dkim_selectors' => 'DKIM-Selectors',
+        'dkim_selectors_hint' => 'Fragen Sie Ihren E-Mail-Anbieter, z. B. selector1, selector2 für Microsoft 365, google für Google Workspace. Ein Selektor auf einer sendenden Subdomain wird als selector@subdomain geschrieben - s1@mail wird unter s1._domainkey.mail.<this domain> geprüft.',
         'cost' => 'Verlängerungskosten',
         'currency' => 'Währung',
         'billing_years' => 'Verlängerungszeitraum (Jahre)',
@@ -681,6 +682,10 @@ return [
             'title' => 'DKIM-Schlüssel gefunden ({selector})',
             'advice' => '',
         ],
+        'dkim_selector_missing' => [
+            'title' => 'DKIM-Selektor „{selector}“ ist nicht veröffentlicht',
+            'advice' => 'Unter diesem Selektor gibt es überhaupt keinen Eintrag. Prüfen Sie den Selektor bei Ihrem E-Mail-Anbieter und fügen Sie den Eintrag hinzu, den er Ihnen nennt, oder entfernen Sie ihn aus den DKIM-Selectors der Domain.',
+        ],
         'dkim_key_pending' => [
             'title' => 'DKIM-Selektor „{selector}“ wartet auf seinen Schlüssel',
             'advice' => 'Der Selektor ist veröffentlicht (er zeigt auf {target}), aber dieser Name veröffentlicht noch keinen Schlüssel - meist liegt das am Schlüssel-Lebenszyklus des Anbieters, nicht an einem Fehler hier. Microsoft 365 veröffentlicht den Schlüssel erst, wenn die DKIM-Signierung für die Domain eingeschaltet ist, oder nach einer Schlüsselrotation: Prüfen Sie Microsoft Defender -> Email authentication settings -> DKIM. Zählt nicht gegen die Note.',
@@ -802,6 +807,7 @@ return [
         'withdraw_confirm' => 'Akzeptanz zurückziehen? Der Befund zählt dann wieder gegen die Note.',
         'saved' => 'Befund akzeptiert',
         'withdrawn' => 'Akzeptanz zurückgezogen',
+        'not_allowed' => 'Nur der Eigentümer oder der technische Kontakt der Domain darf ihre Befunde akzeptieren (Domains -> Einstellungen -> Überwachung).',
         'reason_required' => 'Geben Sie an, warum der Befund Absicht ist.',
         'review_invalid' => 'Das Prüfdatum muss heute oder später liegen.',
         'gone' => 'Dieser Befund ist nicht mehr in der letzten Prüfung der Domain - prüfen Sie erneut und sehen Sie ihn sich dort an.',
@@ -1220,6 +1226,7 @@ return [
         'checks_desc' => 'Jede Domain täglich bewerten: Nameserver, DNSSEC, CAA, SPF, DKIM, DMARC, MTA-STS und die Zertifikate der Domain und von www.',
         'accept_by' => 'Wer einen Befund akzeptieren darf',
         'accept_by_desc' => 'Eine Warnung, die etwas Beabsichtigtes beschreibt, kann auf dem Tab Sicherheit der Domain mit einer Begründung akzeptiert werden: Ihre Punkte kommen zurück, und sie bleibt ausgegraut sichtbar. Wählen Sie, wer das darf.',
+        'accept_by_owners' => 'Der Eigentümer oder technische Kontakt der Domain (und Administratoren)',
         'accept_by_editors' => 'Jeder, der die Domain bearbeiten darf',
         'resolver' => 'DNS-Resolver',
         'resolver_desc' => '„Automatisch“ verwendet DNS-over-HTTPS auf Windows-Servern (deren eigener Resolver bei großen Antworten ein Timeout hat) und sonst den Resolver des Servers.',
@@ -1365,6 +1372,7 @@ return [
             'p3' => 'Der Tab Sicherheit und E-Mail jeder Domain listet jede Prüfung mit verständlichen Hinweisen und Einträgen zum Kopieren, wo nötig. Der Tab Überblick zeigt die drei wichtigsten Punkte zum Beheben.',
             'p4' => 'Klicken Sie nach einer Korrektur bei der Domain auf Jetzt prüfen, um die neue Note sofort zu sehen, statt auf den Lauf von morgen zu warten.',
             'p5' => 'Die DNS-Abfragen stellt dieser Server oder, unter Windows und wenn er nicht antworten kann, Google oder Cloudflare. Wenn Ihre Domains interne Namen enthalten, die Sie lieber nicht nach außen senden, setzen Sie Domains → Einstellungen → Überwachung → DNS-Resolver auf Nur dieser Server: Dann wird nichts bei einem öffentlichen DNS-Dienst angefragt, und DNSSEC (das einen braucht) wird als nicht geprüft angezeigt, ohne dass es etwas kostet. Registry-Abfragen, die Überwachung der Certificate Transparency und die Suche nach ähnlich aussehenden Namen sind getrennt und haben eigene Schalter.',
+            'p6' => '**Einen Befund absichtlich akzeptieren.** Manche Warnungen beschreiben etwas, das Sie absichtlich so eingerichtet haben - zum Beispiel eine als Weiterleitung eingestufte Domain, die während eines Firmenumzugs noch E-Mails empfängt. Der Eigentümer der Domain oder ihr technischer Kontakt, wenn dieser einer Ihrer Agenten ist, kann bei diesem Befund auf **Akzeptieren** klicken, den Grund angeben und ein Datum wählen, an dem er erneut geprüft wird (vorgeschlagen wird ein Jahr später). Seine Punkte kommen zurück; er bleibt ausgegraut auf dem Tab, mit der Angabe, wer ihn wann und warum akzeptiert hat. Ändert sich der Befund - ein anderer Mailserver, ein anderer Eintrag -, zählt er wieder und zeigt an, dass er zuvor akzeptiert wurde. Ist das Prüfdatum überschritten, zählt er wieder, und der Eigentümer wird benachrichtigt. Abgelaufene, verfallene und nicht existierende Registrierungen können nie akzeptiert werden. Unter Domains → Einstellungen → Überwachung → Wer einen Befund akzeptieren darf lässt sich das auf alle erweitern, die die Domain bearbeiten dürfen.',
         ],
         'email' => [
             'nav' => 'E-Mail-Sicherheit',
@@ -1375,6 +1383,7 @@ return [
             'p3' => 'SPF ist auf 10 DNS-Abfragen begrenzt. Jedes Include zählt, ebenso die Includes darin - über 10 behandeln Empfänger SPF als fehlerhaft. FreeITSM zählt sie für Sie.',
             'p4' => 'DKIM-Schlüssel lassen sich nicht auflisten, nur über ihren Namen (den „Selector“) abfragen. FreeITSM probiert einige gängige aus; für Sicherheit fügen Sie die Selectors Ihres Anbieters zur Domain hinzu - selector1 und selector2 für Microsoft 365, google für Google Workspace.',
             'p5' => 'Eine Domain, die nie E-Mails sendet, ist die perfekte Tarnung für Phishing, gerade weil niemand sie beobachtet. Markieren Sie sie als Geparkt, Defensiv oder Weiterleitung, und FreeITSM prüft, ob sie das auch zeigt: der SPF-Eintrag `v=spf1 -all`, eine DMARC-Reject-Richtlinie und keine Mailserver.',
+            'p6' => 'Ein DKIM-Selektor wird auf zwei Arten geprüft. **Nicht veröffentlicht** - unter dem Selektor gibt es überhaupt keinen Eintrag: eine Warnung, weil damit signierte E-Mails nicht geprüft werden können. **Wartet auf seinen Schlüssel** - der Selektor ist veröffentlicht (ein CNAME, der auf Ihren Anbieter zeigt), aber der Anbieter veröffentlicht dort noch keinen Schlüssel: ein Hinweis, der nicht gegen die Note zählt. Microsoft 365 macht das bei einem Selektor, bis die DKIM-Signierung eingeschaltet ist, und bei demjenigen seiner beiden Selektoren, der nach einer Schlüsselrotation nicht in Gebrauch ist. Ein Selektor auf einer sendenden Subdomain wird als `selector@subdomain` geschrieben - `s1@mail` wird unter `s1._domainkey.mail.` und der Domain geprüft.',
         ],
         'certs' => [
             'nav' => 'Zertifikate',
@@ -1387,6 +1396,7 @@ return [
             'p5' => 'Zertifikatsverlängerungen können auf der Watchtower-Karte und im Kalender erscheinen, getrennt von Domainverlängerungen einstellbar unter Einstellungen → Warnungen → Wo Zertifikatsverlängerungen angezeigt werden. Und ein Zertifikat, das bei einer mit Service-Status-Services verknüpften Domain abläuft, markiert diese Services als gefährdet - siehe **Servicestatus** weiter unten.',
             'p6' => '**Erfasste Zertifikate** sind die, die die Prüfungen nicht erreichen können: ein interner Server, eine VPN-Appliance, ein SAML- oder ADFS-Signaturzertifikat, ein Codesignatur-Zertifikat. Fügen Sie sie auf dem Tab Zertifikate der Domain (oder Subdomain) hinzu: wofür es dient, sein Typ, der Anbieter - einer Ihrer Lieferanten aus den Verträgen oder von Hand eingegeben -, sein Ablaufdatum und wo es verwendet wird. Jedes löst dieselbe Zertifikatwarnung, denselben Kalendereintrag und denselben Watchtower-Zähler aus wie die geprüften und ist so benannt, dass Sie wissen, welches es ist.',
             'p7' => 'Die Liste der Zertifikattypen können Sie unter Einstellungen → Zertifikattypen ändern. Schalten Sie einen Typ aus, um ihn nicht mehr anzubieten; Zertifikate, die ihn bereits haben, behalten ihn.',
+            'p8' => 'In der Certificate-Transparency-Liste erscheint ein Zertifikat **einmal**, auch wenn es zweimal in den Logs steht (ein Präzertifikat und sein Zertifikat). Jedes neue wird gekennzeichnet: **Verlängerung** - dieselben Namen vom selben Aussteller wie zuvor, also Routine, daher wird es als bereits gesehen erfasst; **Neuer Name** - ein Hostname, der auf der Domain noch nie gesehen wurde; **Neuer Aussteller** - bekannte Namen von einem Aussteller, der noch nie gesehen wurde. Der Eigentümer der Domain wird nur bei einem neuen Namen oder einem neuen Aussteller benachrichtigt (ausschalten unter Einstellungen → Benachrichtigungen). Die Liste zeigt die Zertifikate, die noch gültig sind; **Alle** zeigt auch die abgelaufenen.',
         ],
         'lookalikes' => [
             'nav' => 'Ähnliche Domains',
@@ -1416,6 +1426,7 @@ return [
             'p6' => 'Workflows können auslösen, wenn eine Domain hinzugefügt, geändert oder gelöscht wird, wenn eine Domain oder ein Zertifikat sich dem Ablauf nähert, wenn eine Änderung erkannt wird, ein neues Zertifikat ausgestellt wird und eine ähnliche Domain gefunden wird - zum Beispiel um in Teams zu posten oder ein Ticket mit hoher Priorität zu erstellen, wenn eine Sperre entfernt wird.',
             'p7' => 'Einstellungen → Warnungen hat zwei getrennte Auswahlen dafür, wo Daten erscheinen: eine für Domainverlängerungen und eine für Zertifikatsverlängerungen. Jede kann zur Watchtower-Karte, in den Kalender als ganztägige Einträge in einer eigenen Kategorie, zu beidem oder nirgendwohin gehen. Benennen Sie jede Kalenderkategorie nach Belieben um - FreeITSM merkt sich, welche Kategorie welche ist, sodass durch Umbenennen nie eine zweite entsteht.',
             'p8' => 'Ein Status kann auch die Sicherheitsprüfungen pausieren: Entfernen Sie dort unter Einstellungen → Status das Häkchen bei **Sicherheitsprüfungen für Domains mit diesem Status ausführen** (zum Beispiel bei Auslaufen lassen oder Gekündigt). Seine Domains erhalten dann keine geplanten Zustandsprüfungen und keine wöchentliche Überwachung von Zertifikaten oder ähnlichen Domains mehr, sodass eine Domain, die Sie aufgeben, keine Punkte mehr für Parkseiten verliert - ihre Seite zeigt an, dass die Prüfungen pausiert sind. Registrierungsabfragen laufen weiter, und Jetzt prüfen funktioniert weiterhin. Standardmäßig für jeden Status aktiviert.',
+            'p9' => '**Wenn Registrar und Registry sich widersprechen.** In der Verlängerungsfrist nach dem Ablauf einer Domain verlängern viele Registries sie automatisch und zeigen das Datum des nächsten Jahres, während der Registrar sie noch als abgelaufen meldet. Eine Abfrage liefert das Datum der Registry. Zeigt der Registrar ein anderes Datum, tragen Sie es bei der Domain unter **Ablaufdatum beim Registrar** ein: Eine Abfrage überschreibt es nie, und solange es gesetzt ist, richten sich das Ablaufdatum, der Countdown und jede Erinnerung danach. Das Datum der Registry wird daneben angezeigt, und zwischen den beiden Daten zeigt die Domain **In der Frist**. Leeren Sie es, um wieder der Registry zu folgen.',
         ],
         'connections' => [
             'nav' => 'Verbindungen',

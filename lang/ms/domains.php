@@ -248,6 +248,7 @@ return [
         'parent_none' => 'Bukan subdomain',
         'parent_hint' => 'Pendaftaran, tarikh tamat dan pembaharuannya adalah milik induk, dan tidak dicari atau diingatkan di sini. Dijumpai untuk anda apabila induk ada dalam daftar.',
         'dkim_selectors' => 'Selector DKIM',
+        'dkim_selectors_hint' => 'Tanya pembekal e-mel anda, cth. selector1, selector2 untuk Microsoft 365, google untuk Google Workspace. Pemilih pada subdomain penghantar ditulis selector@subdomain - s1@mail disemak di s1._domainkey.mail.<this domain>.',
         'cost' => 'Kos pembaharuan',
         'currency' => 'Mata wang',
         'billing_years' => 'Tempoh pembaharuan (tahun)',
@@ -681,6 +682,10 @@ return [
             'title' => 'Kunci DKIM ditemui ({selector})',
             'advice' => '',
         ],
+        'dkim_selector_missing' => [
+            'title' => 'Pemilih DKIM "{selector}" tidak diterbitkan',
+            'advice' => 'Tiada rekod langsung pada pemilih ini. Semak pemilih itu dengan pembekal e-mel anda dan tambah rekod yang mereka berikan, atau alih keluar daripada Selector DKIM domain.',
+        ],
         'dkim_key_pending' => [
             'title' => 'Pemilih DKIM "{selector}" menunggu kuncinya',
             'advice' => 'Pemilih telah diterbitkan (ia menghala ke {target}), tetapi nama itu belum menerbitkan kunci - biasanya kitaran kunci pembekal, bukan kesilapan di sini. Microsoft 365 menerbitkan kunci hanya selepas tandatangan DKIM dihidupkan untuk domain, atau selepas putaran kunci: semak Microsoft Defender -> Email authentication settings -> DKIM. Tidak dikira dalam gred.',
@@ -802,6 +807,7 @@ return [
         'withdraw_confirm' => 'Tarik balik penerimaan? Penemuan akan dikira dalam gred semula.',
         'saved' => 'Penemuan diterima',
         'withdrawn' => 'Penerimaan ditarik balik',
+        'not_allowed' => 'Hanya pemilik atau kenalan teknikal domain boleh menerima penemuannya (Domain -> Tetapan -> Pemantauan).',
         'reason_required' => 'Nyatakan mengapa penemuan ini disengajakan.',
         'review_invalid' => 'Tarikh semakan mesti hari ini atau selepasnya.',
         'gone' => 'Penemuan itu tiada lagi pada semakan terakhir domain - semak semula dan lihat di sana.',
@@ -1220,6 +1226,7 @@ return [
         'checks_desc' => 'Gredkan setiap domain setiap hari: pelayan nama, DNSSEC, CAA, SPF, DKIM, DMARC, MTA-STS, dan sijil pada domain dan www.',
         'accept_by' => 'Siapa boleh menerima penemuan',
         'accept_by_desc' => 'Amaran yang menerangkan sesuatu yang disengajakan boleh diterima pada tab Keselamatan domain, dengan sebab: matanya dikembalikan dan ia kekal kelihatan, dikelabukan. Pilih siapa boleh melakukannya.',
+        'accept_by_owners' => 'Pemilik atau kenalan teknikal domain (dan pentadbir)',
         'accept_by_editors' => 'Sesiapa yang boleh menyunting domain',
         'resolver' => 'Penyelesai DNS',
         'resolver_desc' => 'Automatik menggunakan DNS-over-HTTPS pada pelayan Windows (yang penyelesainya sendiri tamat masa pada jawapan besar) dan penyelesai pelayan di tempat lain.',
@@ -1365,6 +1372,7 @@ return [
             'p3' => 'Tab Keselamatan dan e-mel pada setiap domain menyenaraikan setiap semakan dengan nasihat dalam bahasa mudah, dan rekod untuk disalin jika perlu. Tab Gambaran keseluruhan menunjukkan tiga perkara yang paling wajar dibetulkan.',
             'p4' => 'Tekan Semak sekarang pada domain selepas membetulkan sesuatu untuk melihat gred baharu serta-merta tanpa menunggu larian esok.',
             'p5' => 'Soalan DNS ditanya oleh pelayan ini atau, pada Windows dan apabila ia tidak dapat menjawab, oleh Google atau Cloudflare. Jika domain anda termasuk nama dalaman yang anda lebih suka tidak hantar ke luar, tetapkan Domain → Tetapan → Pemantauan → Penyelesai DNS kepada Pelayan ini sahaja: tiada apa-apa ditanya kepada perkhidmatan DNS awam, dan DNSSEC (yang memerlukannya) dipaparkan sebagai tidak disemak, tanpa merugikan apa-apa. Carian pendaftar, pemantauan Certificate Transparency dan imbasan nama serupa adalah berasingan dan mempunyai suis sendiri.',
+            'p6' => '**Menerima penemuan dengan sengaja.** Sesetengah amaran menerangkan sesuatu yang anda lakukan dengan sengaja - contohnya domain yang dikelaskan sebagai Ubah hala sahaja tetapi masih menerima e-mel semasa sesebuah perniagaan berpindah. Pemilik domain, atau kenalan teknikalnya apabila itu salah seorang penganalisis anda, boleh menekan **Terima** pada penemuan itu, menyatakan sebabnya dan memilih tarikh untuk menyemaknya semula (setahun ke hadapan dicadangkan). Matanya dikembalikan; ia kekal pada tab, dikelabukan, bersama siapa yang menerimanya, bila dan mengapa. Jika penemuan berubah - pelayan mel lain, rekod lain - ia dikira semula dan menyatakan bahawa ia pernah diterima sebelum ini. Apabila tarikh semakan berlalu, ia dikira semula dan pemilik diberitahu. Pendaftaran yang telah tamat tempoh, luput atau tidak wujud tidak boleh diterima sama sekali. Domain → Tetapan → Pemantauan → Siapa boleh menerima penemuan boleh meluaskannya kepada sesiapa yang boleh menyunting domain.',
         ],
         'email' => [
             'nav' => 'Keselamatan e-mel',
@@ -1375,6 +1383,7 @@ return [
             'p3' => 'SPF mempunyai had 10 carian DNS. Setiap include dikira, begitu juga include di dalamnya - melebihi 10, penerima menganggap SPF rosak. FreeITSM mengiranya untuk anda.',
             'p4' => 'Kunci DKIM tidak boleh disenaraikan, hanya diminta mengikut nama (iaitu "selector"). FreeITSM mencuba beberapa yang biasa; untuk kepastian, tambah selector pembekal anda pada domain - selector1 dan selector2 untuk Microsoft 365, google untuk Google Workspace.',
             'p5' => 'Domain yang tidak pernah menghantar e-mel ialah penyamaran sempurna untuk pancingan data (phishing) kerana tiada sesiapa memerhatikannya. Tandakannya Diparkir, Pertahanan atau Ubah hala dan FreeITSM menyemak bahawa ia memang begitu: rekod SPF `v=spf1 -all`, dasar tolak DMARC, dan tiada pelayan mel.',
+            'p6' => 'Pemilih DKIM disemak dengan dua cara. **Tidak diterbitkan** - tiada rekod langsung pada pemilih: amaran, kerana mel yang ditandatangani dengannya tidak boleh disemak. **Menunggu kuncinya** - pemilih telah diterbitkan (CNAME yang menghala ke pembekal anda) tetapi pembekal belum menerbitkan kunci di situ: nota, tidak dikira dalam gred. Microsoft 365 berbuat demikian untuk pemilih sehingga tandatangan DKIM dihidupkan, dan untuk mana-mana satu daripada dua pemilihnya yang tidak digunakan selepas putaran kunci. Pemilih pada subdomain penghantar ditulis `selector@subdomain` - `s1@mail` disemak di `s1._domainkey.mail.` serta domain itu.',
         ],
         'certs' => [
             'nav' => 'Sijil',
@@ -1387,6 +1396,7 @@ return [
             'p5' => 'Pembaharuan sijil boleh dipaparkan pada kad Watchtower dan dalam Kalendar, ditetapkan secara berasingan daripada pembaharuan domain dalam Tetapan → Amaran → Tempat pembaharuan sijil dipaparkan. Dan sijil yang tamat tempoh pada domain yang dipautkan kepada perkhidmatan Status Perkhidmatan menandakan perkhidmatan itu berisiko - lihat **Status Perkhidmatan** di bawah.',
             'p6' => '**Sijil direkodkan** ialah sijil yang tidak dapat dicapai oleh semakan: pelayan dalaman, perkakas VPN, sijil tandatangan SAML atau ADFS, sijil tandatangan kod. Tambahkannya pada tab Sijil domain (atau subdomain): untuk apa ia digunakan, jenisnya, pembekal - salah satu pembekal Kontrak anda, atau ditaip - tarikh tamat tempohnya dan tempat ia digunakan. Setiap satu mendapat makluman sijil, entri Kalendar dan kiraan Watchtower yang sama seperti yang disemak, dinamakan supaya anda tahu yang mana.',
             'p7' => 'Senarai jenis sijil boleh anda ubah di Tetapan → Jenis sijil. Matikan satu jenis untuk berhenti menawarkannya; sijil yang sudah memilikinya mengekalkannya.',
+            'p8' => 'Dalam senarai Certificate Transparency, sijil ditunjukkan **sekali**, walaupun ia muncul dua kali dalam log (prasijil dan sijilnya). Setiap sijil baharu dilabelkan: **Pembaharuan** - nama yang sama daripada pengeluar yang sama seperti sebelum ini, yang merupakan perkara rutin, jadi ia direkodkan sebagai sudah dilihat; **Nama baharu** - nama hos yang belum pernah dilihat pada domain; **Pengeluar baharu** - nama yang dikenali daripada pengeluar yang belum pernah dilihat. Pemilik domain menerima pemberitahuan hanya untuk nama baharu atau pengeluar baharu (matikannya dalam Keutamaan → Pemberitahuan). Senarai menunjukkan sijil yang masih sah; **Semua** menunjukkan yang telah tamat tempoh juga.',
         ],
         'lookalikes' => [
             'nav' => 'Menyerupai',
@@ -1416,6 +1426,7 @@ return [
             'p6' => 'Workflow boleh dicetuskan apabila domain ditambah, diubah atau dipadam, domain atau sijil menghampiri tamat tempoh, perubahan dikesan, sijil baharu dikeluarkan, dan domain menyerupai ditemui - contohnya untuk menghantar ke Teams atau membuka tiket keutamaan tinggi apabila kunci dialih keluar.',
             'p7' => 'Tetapan → Amaran mempunyai dua pilihan berasingan untuk tempat tarikh dipaparkan: satu untuk pembaharuan domain dan satu untuk pembaharuan sijil. Setiap satu boleh pergi ke kad Watchtower, ke Kalendar sebagai entri sepanjang hari dalam kategorinya sendiri, kedua-duanya, atau tiada. Namakan semula mana-mana kategori Kalendar mengikut kesesuaian anda - FreeITSM ingat kategori yang mana satu, jadi menamakan semula tidak pernah mencipta kategori kedua.',
             'p8' => 'Sesuatu status juga boleh menjeda semakan keselamatan: nyahtanda **Jalankan semakan keselamatan untuk domain dengan status ini** pada status itu dalam Tetapan → Status (contohnya pada Dibiarkan luput atau Dibatalkan). Domainnya kemudian tidak mendapat semakan kesihatan berjadual dan tiada pemantauan mingguan sijil atau nama menyerupai, jadi domain yang anda lepaskan tidak lagi kehilangan mata kerana halaman parkir - halamannya menyatakan bahawa semakan dijeda. Carian pendaftaran diteruskan, dan Semak sekarang masih berfungsi. Hidup secara lalai untuk setiap status.',
+            'p9' => '**Apabila pendaftar dan registri tidak sepadan.** Dalam tempoh bertoleransi pembaharuan selepas domain tamat tempoh, banyak registri membaharuinya secara automatik dan menunjukkan tarikh tahun hadapan, manakala pendaftar masih mengatakan ia telah tamat tempoh. Carian membawa tarikh registri. Jika pendaftar menunjukkan tarikh yang berbeza, taipkannya dalam **Tarikh tamat tempoh di pendaftar** domain: carian tidak pernah menggantinya, dan selagi ia diisi, tarikh tamat tempoh, kiraan detik dan setiap peringatan mengikutnya. Tarikh registri ditunjukkan di sebelahnya, dan di antara kedua-dua tarikh itu domain menunjukkan **Tempoh bertoleransi**. Kosongkannya untuk mengikut registri semula.',
         ],
         'connections' => [
             'nav' => 'Sambungan',

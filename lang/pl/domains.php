@@ -248,6 +248,7 @@ return [
         'parent_none' => 'Nie jest poddomeną',
         'parent_hint' => 'Jej rejestracja, wygaśnięcie i odnowienie należą do domeny nadrzędnej i nie są tu sprawdzane ani przypominane. Zostanie znaleziona automatycznie, gdy domena nadrzędna jest w rejestrze.',
         'dkim_selectors' => 'Selektory DKIM',
+        'dkim_selectors_hint' => 'Zapytaj dostawcę poczty, np. selector1, selector2 dla Microsoft 365, google dla Google Workspace. Selektor w subdomenie wysyłającej zapisuje się jako selector@subdomain - s1@mail jest sprawdzany pod s1._domainkey.mail.<this domain>.',
         'cost' => 'Koszt odnowienia',
         'currency' => 'Waluta',
         'billing_years' => 'Okres odnowienia (lata)',
@@ -681,6 +682,10 @@ return [
             'title' => 'Znaleziono klucz DKIM ({selector})',
             'advice' => '',
         ],
+        'dkim_selector_missing' => [
+            'title' => 'Selektor DKIM „{selector}” nie jest opublikowany',
+            'advice' => 'Pod tym selektorem nie ma żadnego rekordu. Sprawdź selektor u dostawcy poczty i dodaj rekord, który poda, albo usuń go z selektorów DKIM domeny.',
+        ],
         'dkim_key_pending' => [
             'title' => 'Selektor DKIM „{selector}” czeka na swój klucz',
             'advice' => 'Selektor jest opublikowany (wskazuje na {target}), ale ta nazwa nie publikuje jeszcze klucza - zwykle wynika to z cyklu życia kluczy u dostawcy, a nie z błędu tutaj. Microsoft 365 publikuje klucz dopiero po włączeniu podpisywania DKIM dla domeny albo po rotacji kluczy: sprawdź Microsoft Defender -> Email authentication settings -> DKIM. Nie obniża oceny.',
@@ -802,6 +807,7 @@ return [
         'withdraw_confirm' => 'Wycofać akceptację? Ustalenie znów obniży ocenę.',
         'saved' => 'Ustalenie zaakceptowane',
         'withdrawn' => 'Akceptacja wycofana',
+        'not_allowed' => 'Tylko właściciel lub kontakt techniczny domeny może akceptować jej ustalenia (Domeny -> Ustawienia -> Monitorowanie).',
         'reason_required' => 'Podaj, dlaczego ustalenie jest celowe.',
         'review_invalid' => 'Data przeglądu musi przypadać dziś lub później.',
         'gone' => 'Tego ustalenia nie ma już w ostatnim sprawdzeniu domeny - sprawdź ponownie i zobacz je tam.',
@@ -1220,6 +1226,7 @@ return [
         'checks_desc' => 'Oceniaj każdą domenę codziennie: serwery nazw, DNSSEC, CAA, SPF, DKIM, DMARC, MTA-STS oraz certyfikaty domeny i www.',
         'accept_by' => 'Kto może akceptować ustalenia',
         'accept_by_desc' => 'Ostrzeżenie opisujące coś zrobionego celowo można zaakceptować na karcie Bezpieczeństwo i poczta domeny, podając uzasadnienie: jego punkty wracają, a ono pozostaje widoczne, wyszarzone. Wybierz, kto może to robić.',
+        'accept_by_owners' => 'Właściciel lub kontakt techniczny domeny (oraz administratorzy)',
         'accept_by_editors' => 'Każdy, kto może edytować domenę',
         'resolver' => 'Resolver DNS',
         'resolver_desc' => 'Automatyczny używa DNS-over-HTTPS na serwerach Windows (których własny resolver przekracza limit czasu przy dużych odpowiedziach), a gdzie indziej resolvera serwera.',
@@ -1365,6 +1372,7 @@ return [
             'p3' => 'Karta Bezpieczeństwo i poczta przy każdej domenie wymienia wszystkie kontrole wraz ze zrozumiałymi wskazówkami oraz rekordami do skopiowania, gdy są potrzebne. Karta Przegląd pokazuje trzy najważniejsze do poprawy.',
             'p4' => 'Po poprawieniu czegoś naciśnij Sprawdź teraz przy domenie, aby od razu zobaczyć nową ocenę, zamiast czekać na jutrzejsze uruchomienie.',
             'p5' => 'Zapytania DNS są wysyłane przez ten serwer albo, w systemie Windows i gdy nie potrafi odpowiedzieć, przez Google lub Cloudflare. Jeśli wśród Twoich domen są nazwy wewnętrzne, których wolisz nie wysyłać na zewnątrz, ustaw Domeny → Ustawienia → Monitorowanie → Resolver DNS na Tylko ten serwer: wtedy nic nie jest pytane w publicznej usłudze DNS, a DNSSEC (który jej wymaga) jest pokazywany jako niesprawdzony, bez żadnego kosztu. Zapytania do rejestru, obserwowanie Certificate Transparency i skan podobnych nazw są osobne i mają własne przełączniki.',
+            'p6' => '**Celowe akceptowanie ustalenia.** Niektóre ostrzeżenia opisują coś, co zrobiono celowo - na przykład domenę oznaczoną jako Przekierowanie, która nadal odbiera pocztę w trakcie przeprowadzki firmy. Właściciel domeny albo jej kontakt techniczny, jeśli jest jednym z Twoich analityków, może kliknąć **Akceptuj** przy tym ustaleniu, podać powód i wybrać datę ponownego sprawdzenia (proponowany jest rok później). Jego punkty wracają; zostaje na karcie, wyszarzone, z informacją, kto je zaakceptował, kiedy i dlaczego. Jeśli ustalenie się zmieni - inny serwer poczty, inny rekord - znów się liczy i pokazuje, że wcześniej było zaakceptowane. Po upływie daty przeglądu znów się liczy, a właściciel dostaje powiadomienie. Rejestracji wygasłych, przedawnionych i nieistniejących nigdy nie można zaakceptować. W Domeny → Ustawienia → Monitorowanie → Kto może akceptować ustalenia można to rozszerzyć na każdego, kto może edytować domenę.',
         ],
         'email' => [
             'nav' => 'Bezpieczeństwo poczty',
@@ -1375,6 +1383,7 @@ return [
             'p3' => 'SPF ma limit 10 zapytań DNS. Liczy się każdy include, także include wewnątrz nich - po przekroczeniu 10 odbiorcy traktują SPF jako uszkodzony. FreeITSM liczy je za Ciebie.',
             'p4' => 'Kluczy DKIM nie można wylistować, można o nie tylko zapytać po nazwie („selektor"). FreeITSM próbuje kilku popularnych; dla pewności dodaj do domeny selektory swojego dostawcy - selector1 i selector2 dla Microsoft 365, google dla Google Workspace.',
             'p5' => 'Domena, która nigdy nie wysyła poczty, jest idealnym przebraniem dla phishingu właśnie dlatego, że nikt jej nie pilnuje. Oznacz ją jako Zaparkowana, Obronna lub Przekierowanie, a FreeITSM sprawdzi, czy to się zgadza: rekord SPF `v=spf1 -all`, polityka odrzucania DMARC i brak serwerów poczty.',
+            'p6' => 'Selektor DKIM jest sprawdzany na dwa sposoby. **Nieopublikowany** - pod selektorem nie ma żadnego rekordu: ostrzeżenie, bo poczty podpisanej tym selektorem nie da się sprawdzić. **Czeka na swój klucz** - selektor jest opublikowany (CNAME wskazujący na dostawcę), ale dostawca nie publikuje tam jeszcze klucza: uwaga, która nie obniża oceny. Microsoft 365 robi tak z selektorem, dopóki podpisywanie DKIM nie zostanie włączone, oraz z tym z dwóch swoich selektorów, który po rotacji klucza nie jest używany. Selektor w subdomenie wysyłającej zapisuje się jako `selector@subdomain` - `s1@mail` jest sprawdzany pod `s1._domainkey.mail.` i domeną.',
         ],
         'certs' => [
             'nav' => 'Certyfikaty',
@@ -1387,6 +1396,7 @@ return [
             'p5' => 'Odnowienia certyfikatów mogą pojawiać się na karcie Watchtower i w Kalendarzu, ustawianych osobno od odnowień domen w Ustawienia → Alerty → Gdzie pokazywać odnowienia certyfikatów. A certyfikat, który wygasa w domenie powiązanej z usługami Statusu usług, oznacza te usługi jako zagrożone - zobacz **Status usług** poniżej.',
             'p6' => '**Zapisane certyfikaty** to te, do których kontrole nie sięgają: serwer wewnętrzny, urządzenie VPN, certyfikat podpisujący SAML lub ADFS, certyfikat do podpisywania kodu. Dodaj je na karcie Certyfikaty domeny (lub subdomeny): do czego służy, jego typ, dostawca - jeden z Twoich dostawców z Kontraktów albo wpisany ręcznie - data wygaśnięcia i gdzie jest używany. Każdy dostaje ten sam alert o certyfikacie, wpis w Kalendarzu i licznik w Watchtower co sprawdzane, nazwany tak, byś wiedział, który to.',
             'p7' => 'Listę typów certyfikatów zmieniasz w Ustawienia → Typy certyfikatów. Wyłącz typ, aby przestać go oferować; certyfikaty, które już go mają, zachowują go.',
+            'p8' => 'Na liście Certificate Transparency certyfikat pojawia się **raz**, nawet jeśli w dziennikach występuje dwa razy (precertyfikat i jego certyfikat). Każdy nowy dostaje etykietę: **Odnowienie** - te same nazwy od tego samego wystawcy co wcześniej, czyli rutyna, więc jest zapisywany jako już widziany; **Nowa nazwa** - nazwa hosta nigdy wcześniej niewidziana w domenie; **Nowy wystawca** - znane nazwy od wystawcy nigdy wcześniej niewidzianego. Właściciel domeny dostaje powiadomienie tylko o nowej nazwie lub nowym wystawcy (wyłącz w Preferencje → Powiadomienia). Lista pokazuje certyfikaty, które są nadal ważne; **Wszystkie** pokazuje też wygasłe.',
         ],
         'lookalikes' => [
             'nav' => 'Podobne nazwy',
@@ -1416,6 +1426,7 @@ return [
             'p6' => 'Przepływy pracy mogą być wyzwalane dodaniem, zmianą lub usunięciem domeny, zbliżającym się wygaśnięciem domeny lub certyfikatu, wykryciem zmiany, wystawieniem nowego certyfikatu i znalezieniem podobnej nazwy - na przykład aby wysłać wiadomość do Teams lub utworzyć zgłoszenie o wysokim priorytecie po zdjęciu blokady.',
             'p7' => 'Ustawienia → Alerty zawierają dwa osobne wybory miejsca, gdzie pojawiają się daty: jeden dla odnowień domen i jeden dla odnowień certyfikatów. Każdy może trafiać na kartę Watchtower, do Kalendarza jako wydarzenia całodniowe we własnej kategorii, w oba miejsca lub nigdzie. Zmień nazwę dowolnej kategorii Kalendarza, jak chcesz - FreeITSM pamięta, która jest która, więc zmiana nazwy nigdy nie utworzy drugiej.',
             'p8' => 'Status może też wstrzymywać kontrole bezpieczeństwa: odznacz w nim **Uruchamiaj kontrole bezpieczeństwa dla domen z tym statusem** w Ustawienia → Statusy (na przykład dla Pozostawiona do wygaśnięcia lub Anulowana). Jego domeny nie mają wtedy zaplanowanych kontroli kondycji ani cotygodniowego nadzoru certyfikatów i podobnych domen, więc domena, którą porzucasz, przestaje tracić punkty za strony parkingowe - na jej stronie widać, że kontrole są wstrzymane. Sprawdzanie danych rejestracji trwa dalej, a Sprawdź teraz nadal działa. Domyślnie włączone dla każdego statusu.',
+            'p9' => '**Gdy rejestrator i rejestr się nie zgadzają.** W okresie karencji na odnowienie po wygaśnięciu domeny wiele rejestrów odnawia ją automatycznie i pokazuje datę z następnego roku, podczas gdy rejestrator nadal twierdzi, że wygasła. Wyszukiwanie pobiera datę z rejestru. Jeśli rejestrator pokazuje inną datę, wpisz ją w polu **Data wygaśnięcia u rejestratora** domeny: wyszukiwanie nigdy jej nie nadpisuje, a dopóki jest ustawiona, data wygaśnięcia, odliczanie i każde przypomnienie się do niej stosują. Data z rejestru jest pokazana obok, a między tymi dwiema datami domena pokazuje **Okres karencji**. Wyczyść ją, aby znów kierować się rejestrem.',
         ],
         'connections' => [
             'nav' => 'Powiązania',

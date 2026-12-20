@@ -248,6 +248,7 @@ return [
         'parent_none' => 'Pas un sous-domaine',
         'parent_hint' => 'Son enregistrement, son expiration et son renouvellement sont ceux du parent, et ne sont ni recherchés ni rappelés ici. Retrouvé automatiquement lorsque le parent figure dans le registre.',
         'dkim_selectors' => 'Sélecteurs DKIM',
+        'dkim_selectors_hint' => 'Demandez à votre fournisseur de messagerie, par ex. selector1, selector2 pour Microsoft 365, google pour Google Workspace. Un sélecteur sur un sous-domaine d\'envoi s\'écrit selector@subdomain - s1@mail est vérifié à s1._domainkey.mail.<this domain>.',
         'cost' => 'Coût de renouvellement',
         'currency' => 'Devise',
         'billing_years' => 'Durée du renouvellement (années)',
@@ -681,6 +682,10 @@ return [
             'title' => 'Clé DKIM trouvée ({selector})',
             'advice' => '',
         ],
+        'dkim_selector_missing' => [
+            'title' => 'Le sélecteur DKIM « {selector} » n\'est pas publié',
+            'advice' => 'Il n\'y a aucun enregistrement à ce sélecteur. Vérifiez le sélecteur auprès de votre fournisseur de messagerie et ajoutez l\'enregistrement qu\'il vous donne, ou retirez-le des sélecteurs DKIM du domaine.',
+        ],
         'dkim_key_pending' => [
             'title' => 'Le sélecteur DKIM « {selector} » attend sa clé',
             'advice' => 'Le sélecteur est publié (il pointe vers {target}), mais ce nom ne publie pas encore de clé - c\'est généralement le cycle de vie des clés du fournisseur, pas une erreur ici. Microsoft 365 ne publie la clé qu\'une fois la signature DKIM activée pour le domaine, ou après une rotation de clé : vérifiez Microsoft Defender -> Email authentication settings -> DKIM. Non compté dans la note.',
@@ -802,6 +807,7 @@ return [
         'withdraw_confirm' => 'Retirer l\'acceptation ? Le constat compte de nouveau dans la note.',
         'saved' => 'Constat accepté',
         'withdrawn' => 'Acceptation retirée',
+        'not_allowed' => 'Seul le propriétaire ou le contact technique du domaine peut accepter ses constats (Domaines -> Paramètres -> Surveillance).',
         'reason_required' => 'Indiquez pourquoi le constat est voulu.',
         'review_invalid' => 'La date de revue doit être aujourd\'hui ou plus tard.',
         'gone' => 'Ce constat ne figure plus dans le dernier contrôle du domaine - relancez le contrôle et examinez-le là.',
@@ -1220,6 +1226,7 @@ return [
         'checks_desc' => 'Noter chaque domaine quotidiennement : serveurs de noms, DNSSEC, CAA, SPF, DKIM, DMARC, MTA-STS, et les certificats du domaine et de www.',
         'accept_by' => 'Qui peut accepter un constat',
         'accept_by_desc' => 'Un avertissement qui décrit quelque chose de voulu peut être accepté dans l\'onglet Sécurité du domaine, avec un motif : ses points sont rendus et il reste visible, grisé. Choisissez qui peut le faire.',
+        'accept_by_owners' => 'Le propriétaire ou le contact technique du domaine (et les administrateurs)',
         'accept_by_editors' => 'Toute personne pouvant modifier le domaine',
         'resolver' => 'Résolveur DNS',
         'resolver_desc' => 'Automatique utilise DNS-over-HTTPS sur les serveurs Windows (dont le résolveur natif expire sur les grosses réponses) et le résolveur du serveur ailleurs.',
@@ -1365,6 +1372,7 @@ return [
             'p3' => 'L\'onglet Sécurité et e-mail de chaque domaine liste tous les contrôles avec des conseils en langage clair, et les enregistrements à copier lorsqu\'il en faut un. L\'onglet Vue d\'ensemble affiche les trois points les plus utiles à corriger.',
             'p4' => 'Appuyez sur Contrôler maintenant sur un domaine après avoir corrigé quelque chose pour voir la nouvelle note tout de suite, sans attendre l\'exécution de demain.',
             'p5' => 'Les questions DNS sont posées par ce serveur ou, sous Windows et lorsqu\'il ne peut pas répondre, par Google ou Cloudflare. Si vos domaines comprennent des noms internes que vous préférez ne pas envoyer à l\'extérieur, définissez Domaines → Paramètres → Surveillance → Résolveur DNS sur Ce serveur uniquement : plus rien n\'est alors demandé à un service DNS public, et DNSSEC (qui en a besoin) s\'affiche comme non vérifié, sans pénalité. Les interrogations de registre, la surveillance Certificate Transparency et l\'analyse des noms similaires sont séparées et ont leurs propres interrupteurs.',
+            'p6' => '**Accepter un constat volontairement.** Certains avertissements décrivent quelque chose que vous avez fait exprès - par exemple un domaine classé Redirection qui reçoit encore du courrier pendant le déménagement d\'une entreprise. Le propriétaire du domaine, ou son contact technique quand c\'est l\'un de vos analystes, peut cliquer sur **Accepter** pour ce constat, indiquer pourquoi et choisir une date pour le revoir (un an plus tard est proposé). Ses points sont rendus ; il reste sur l\'onglet, grisé, avec qui l\'a accepté, quand et pourquoi. Si le constat change - un autre serveur de messagerie, un autre enregistrement - il compte à nouveau et indique qu\'il avait été accepté. Une fois la date de révision passée, il compte à nouveau et le propriétaire est prévenu. Les enregistrements expirés, échus et inexistants ne peuvent jamais être acceptés. Domaines → Paramètres → Surveillance → Qui peut accepter un constat permet de l\'ouvrir à toute personne pouvant modifier le domaine.',
         ],
         'email' => [
             'nav' => 'Sécurité e-mail',
@@ -1375,6 +1383,7 @@ return [
             'p3' => 'SPF est limité à 10 requêtes DNS. Chaque include compte, ainsi que les include qu\'ils contiennent - au-delà de 10, les destinataires considèrent SPF comme défaillant. FreeITSM les compte pour vous.',
             'p4' => 'Les clés DKIM ne peuvent pas être listées, seulement demandées par leur nom (le « sélecteur »). FreeITSM essaie quelques noms courants ; pour en être sûr, ajoutez les sélecteurs de votre fournisseur au domaine - selector1 et selector2 pour Microsoft 365, google pour Google Workspace.',
             'p5' => 'Un domaine qui n\'envoie jamais d\'e-mails est le déguisement idéal pour le phishing, justement parce que personne ne le surveille. Marquez-le Parqué, Défensif ou Redirection et FreeITSM vérifie qu\'il l\'indique : l\'enregistrement SPF `v=spf1 -all`, une politique DMARC de rejet et aucun serveur de messagerie.',
+            'p6' => 'Un sélecteur DKIM est vérifié de deux façons. **Non publié** - il n\'y a aucun enregistrement au sélecteur : un avertissement, car le courrier signé avec lui ne peut pas être vérifié. **En attente de sa clé** - le sélecteur est publié (un CNAME pointant vers votre fournisseur) mais le fournisseur n\'y publie pas encore de clé : une note, qui ne compte pas contre la note globale. Microsoft 365 fait cela pour un sélecteur tant que la signature DKIM n\'est pas activée, et pour celui de ses deux sélecteurs qui n\'est pas utilisé après une rotation de clé. Un sélecteur sur un sous-domaine d\'envoi s\'écrit `selector@subdomain` - `s1@mail` est vérifié à `s1._domainkey.mail.` et le domaine.',
         ],
         'certs' => [
             'nav' => 'Certificats',
@@ -1387,6 +1396,7 @@ return [
             'p5' => 'Les renouvellements de certificats peuvent apparaître sur la carte Watchtower et dans le Calendrier, réglés séparément des renouvellements de domaines dans Paramètres → Alertes → Où afficher les renouvellements de certificats. Et un certificat qui expire sur un domaine lié à des services d\'État des services signale ces services comme à risque - voir **État des services** ci-dessous.',
             'p6' => 'Les **certificats enregistrés** sont ceux que les contrôles ne peuvent pas atteindre : un serveur interne, un équipement VPN, un certificat de signature SAML ou ADFS, un certificat de signature de code. Ajoutez-les dans l\'onglet Certificats du domaine (ou du sous-domaine) : à quoi il sert, son type, le fournisseur - l\'un de vos fournisseurs de Contrats, ou saisi à la main - sa date d\'expiration et où il est utilisé. Chacun reçoit la même alerte de certificat, la même entrée de Calendrier et le même compteur Watchtower que ceux contrôlés, nommé pour que vous sachiez lequel.',
             'p7' => 'La liste des types de certificat est à vous de la modifier dans Paramètres → Types de certificat. Désactivez un type pour cesser de le proposer ; les certificats qui l\'ont déjà le conservent.',
+            'p8' => 'Dans la liste Certificate Transparency, un certificat apparaît **une seule fois**, même s\'il figure deux fois dans les journaux (un précertificat et son certificat). Chaque nouveau est étiqueté : **Renouvellement** - les mêmes noms du même émetteur qu\'avant, ce qui est routinier, donc il est enregistré comme déjà vu ; **Nouveau nom** - un nom d\'hôte jamais vu sur le domaine ; **Nouvel émetteur** - des noms connus d\'un émetteur jamais vu. Le propriétaire du domaine reçoit une notification uniquement pour un nouveau nom ou un nouvel émetteur (désactivable dans Préférences → Notifications). La liste affiche les certificats encore valides ; **Tous** affiche aussi ceux qui ont expiré.',
         ],
         'lookalikes' => [
             'nav' => 'Domaines similaires',
@@ -1416,6 +1426,7 @@ return [
             'p6' => 'Les workflows peuvent se déclencher quand un domaine est ajouté, modifié ou supprimé, qu\'un domaine ou un certificat approche de l\'expiration, qu\'un changement est détecté, qu\'un nouveau certificat est émis et qu\'un domaine similaire est trouvé - par exemple pour publier dans Teams ou créer un ticket de haute priorité lorsqu\'un verrou est retiré.',
             'p7' => 'Paramètres → Alertes propose deux choix distincts pour l\'affichage des dates : l\'un pour les renouvellements de domaines et l\'autre pour les renouvellements de certificats. Chacun peut aller vers la carte Watchtower, vers le Calendrier sous forme d\'entrées sur la journée dans sa propre catégorie, vers les deux, ou nulle part. Renommez l\'une ou l\'autre catégorie du Calendrier comme bon vous semble - FreeITSM se souvient de laquelle est laquelle, donc renommer ne crée jamais de doublon.',
             'p8' => 'Un statut peut aussi suspendre les contrôles de sécurité : décochez **Exécuter les contrôles de sécurité pour les domaines ayant ce statut** sur ce statut dans Paramètres → Statuts (par exemple sur Laissé expirer ou Annulé). Ses domaines ne reçoivent alors plus de contrôles de santé planifiés ni de surveillance hebdomadaire des certificats ou des noms similaires, si bien qu\'un domaine que vous abandonnez cesse de perdre des points pour des pages de parking - sa page indique que les contrôles sont suspendus. Les recherches d\'enregistrement continuent, et Vérifier maintenant fonctionne toujours. Activé par défaut pour chaque statut.',
+            'p9' => '**Quand le registrar et le registre ne sont pas d\'accord.** Pendant la période de grâce de renouvellement qui suit l\'expiration d\'un domaine, de nombreux registres le renouvellent automatiquement et affichent la date de l\'année suivante, alors que le registrar indique toujours qu\'il a expiré. Une consultation rapporte la date du registre. Si le registrar affiche une autre date, saisissez-la dans la **Date d\'expiration chez le registrar** du domaine : une consultation ne l\'écrase jamais, et tant qu\'elle est renseignée, la date d\'expiration, le compte à rebours et chaque rappel la suivent. La date du registre s\'affiche à côté, et entre les deux le domaine affiche **En période de grâce**. Videz-la pour suivre à nouveau le registre.',
         ],
         'connections' => [
             'nav' => 'Connexions',

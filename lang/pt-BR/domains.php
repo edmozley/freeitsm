@@ -248,6 +248,7 @@ return [
         'parent_none' => 'Não é um subdomínio',
         'parent_hint' => 'O registro, a expiração e a renovação são do domínio pai, e não são consultados nem lembrados aqui. Encontrado automaticamente quando o domínio pai está no cadastro.',
         'dkim_selectors' => 'Seletores DKIM',
+        'dkim_selectors_hint' => 'Pergunte ao seu provedor de e-mail, por ex. selector1, selector2 para o Microsoft 365, google para o Google Workspace. Um seletor em um subdomínio de envio é escrito selector@subdomain - s1@mail é verificado em s1._domainkey.mail.<this domain>.',
         'cost' => 'Custo de renovação',
         'currency' => 'Moeda',
         'billing_years' => 'Período de renovação (anos)',
@@ -681,6 +682,10 @@ return [
             'title' => 'Chave DKIM encontrada ({selector})',
             'advice' => '',
         ],
+        'dkim_selector_missing' => [
+            'title' => 'O seletor DKIM "{selector}" não está publicado',
+            'advice' => 'Não há nenhum registro neste seletor. Confirme o seletor com seu provedor de e-mail e adicione o registro que ele informar, ou remova-o dos seletores DKIM do domínio.',
+        ],
         'dkim_key_pending' => [
             'title' => 'O seletor DKIM "{selector}" está aguardando sua chave',
             'advice' => 'O seletor está publicado (aponta para {target}), mas esse nome ainda não publica uma chave - geralmente é o ciclo de vida das chaves do provedor, não um erro aqui. O Microsoft 365 só publica a chave depois que a assinatura DKIM é ativada para o domínio, ou após uma rotação de chaves: verifique Microsoft Defender -> Email authentication settings -> DKIM. Não conta contra a nota.',
@@ -802,6 +807,7 @@ return [
         'withdraw_confirm' => 'Retirar a aceitação? A descoberta volta a contar contra a nota.',
         'saved' => 'Descoberta aceita',
         'withdrawn' => 'Aceitação retirada',
+        'not_allowed' => 'Somente o responsável ou o contato técnico do domínio pode aceitar as descobertas dele (Domínios -> Configurações -> Monitoramento).',
         'reason_required' => 'Diga por que a descoberta é de propósito.',
         'review_invalid' => 'A data de revisão deve ser hoje ou depois.',
         'gone' => 'Essa descoberta não está mais na última verificação do domínio - verifique novamente e veja-a lá.',
@@ -1220,6 +1226,7 @@ return [
         'checks_desc' => 'Avalia cada domínio diariamente: servidores de nomes, DNSSEC, CAA, SPF, DKIM, DMARC, MTA-STS e os certificados do domínio e do www.',
         'accept_by' => 'Quem pode aceitar uma descoberta',
         'accept_by_desc' => 'Um alerta que descreve algo feito de propósito pode ser aceito na aba Segurança do domínio, com um motivo: os pontos dele voltam e ele continua visível, em cinza. Escolha quem pode fazer isso.',
+        'accept_by_owners' => 'O responsável ou o contato técnico do domínio (e os administradores)',
         'accept_by_editors' => 'Qualquer pessoa que possa editar o domínio',
         'resolver' => 'Resolvedor de DNS',
         'resolver_desc' => 'Automático usa DNS sobre HTTPS em servidores Windows (cujo resolvedor próprio expira em respostas grandes) e o resolvedor do servidor nos demais.',
@@ -1365,6 +1372,7 @@ return [
             'p3' => 'A guia Segurança e e-mail de cada domínio lista todas as verificações com orientações em linguagem simples e os registros a copiar quando necessário. A guia Visão geral mostra os três itens que mais valem a pena corrigir.',
             'p4' => 'Pressione Verificar agora em um domínio depois de corrigir algo para ver a nova nota imediatamente, sem esperar a execução de amanhã.',
             'p5' => 'As consultas DNS são feitas por este servidor ou, no Windows e quando ele não consegue responder, pelo Google ou pela Cloudflare. Se os seus domínios incluem nomes internos que você prefere não enviar para fora, defina Domains → Settings → Monitoring → DNS resolver como This server only: nada é então consultado em um serviço de DNS público, e o DNSSEC (que precisa de um) aparece como não verificado, sem custo algum. As consultas a registros, o monitoramento do Certificate Transparency e a varredura de nomes parecidos são separados e têm seus próprios interruptores.',
+            'p6' => '**Aceitar uma descoberta de propósito.** Alguns alertas descrevem algo que você fez de propósito - um domínio classificado como Redirecionamento que ainda recebe e-mail enquanto uma empresa se muda, por exemplo. O responsável pelo domínio, ou o contato técnico dele quando é um dos seus analistas, pode clicar em **Aceitar** nessa descoberta, dizer o motivo e escolher uma data para revisá-la (sugere-se um ano depois). Os pontos dela voltam; ela continua na aba, em cinza, com quem a aceitou, quando e por quê. Se a descoberta mudar - outro servidor de e-mail, outro registro - ela volta a contar e informa que já foi aceita antes. Quando a data de revisão passa, ela volta a contar e o responsável é avisado. Registros vencidos, caducados e inexistentes nunca podem ser aceitos. Domínios → Configurações → Monitoramento → Quem pode aceitar uma descoberta permite ampliar isso a qualquer pessoa que possa editar o domínio.',
         ],
         'email' => [
             'nav' => 'Segurança de e-mail',
@@ -1375,6 +1383,7 @@ return [
             'p3' => 'O SPF tem um limite de 10 consultas DNS. Cada include conta, e os includes dentro deles também - acima de 10, os receptores tratam o SPF como quebrado. O FreeITSM faz essa contagem para você.',
             'p4' => 'As chaves DKIM não podem ser listadas, apenas solicitadas pelo nome (o "seletor"). O FreeITSM tenta alguns dos mais comuns; para ter certeza, adicione os seletores do seu provedor ao domínio - selector1 e selector2 para o Microsoft 365, google para o Google Workspace.',
             'p5' => 'Um domínio que nunca envia e-mail é o disfarce perfeito para phishing justamente porque ninguém o vigia. Marque-o como Estacionado, Defensivo ou Redirecionamento e o FreeITSM verifica se ele declara isso: o registro SPF `v=spf1 -all`, uma política de rejeição no DMARC e nenhum servidor de e-mail.',
+            'p6' => 'Um seletor DKIM é verificado de duas formas. **Não publicado** - não há nenhum registro no seletor: um alerta, porque e-mails assinados com ele não podem ser verificados. **Aguardando sua chave** - o seletor está publicado (um CNAME apontando para o seu provedor), mas o provedor ainda não publica uma chave ali: uma observação, que não conta contra a nota. O Microsoft 365 faz isso com um seletor até a assinatura DKIM ser ativada, e com aquele dos seus dois seletores que não está em uso após uma rotação de chave. Um seletor em um subdomínio de envio é escrito `selector@subdomain` - `s1@mail` é verificado em `s1._domainkey.mail.` e o domínio.',
         ],
         'certs' => [
             'nav' => 'Certificados',
@@ -1387,6 +1396,7 @@ return [
             'p5' => 'As renovações de certificados podem aparecer no cartão Watchtower e no Calendário, configuradas separadamente das renovações de domínios em Configurações → Alertas → Onde as renovações de certificados são exibidas. E um certificado que vence em um domínio vinculado a serviços do Status do Serviço sinaliza esses serviços como em risco - veja **Status do Serviço** abaixo.',
             'p6' => 'Os **Certificados registrados** são aqueles que as verificações não alcançam: um servidor interno, um appliance de VPN, um certificado de assinatura SAML ou ADFS, um certificado de assinatura de código. Adicione-os na aba Certificados do domínio (ou subdomínio): para que servem, o tipo, o provedor - um dos seus fornecedores em Contratos, ou digitado -, a data de expiração e onde é usado. Cada um recebe o mesmo alerta de certificado, evento no Calendário e contagem no Watchtower que os verificados, nomeados para que você saiba qual é qual.',
             'p7' => 'A lista de tipos de certificado é sua para alterar em Configurações → Tipos de certificado. Desative um tipo para parar de oferecê-lo; os certificados que já o têm o mantêm.',
+            'p8' => 'Na lista de Certificate Transparency um certificado aparece **uma vez**, mesmo quando aparece duas vezes nos logs (um pré-certificado e seu certificado). Cada novo recebe um rótulo: **Renovação** - os mesmos nomes do mesmo emissor de antes, o que é rotina, então é registrado como já visto; **Nome novo** - um nome de host nunca visto antes no domínio; **Emissor novo** - nomes conhecidos de um emissor nunca visto antes. O responsável pelo domínio recebe uma notificação apenas por um nome novo ou um emissor novo (desative em Preferências → Notificações). A lista mostra os certificados que ainda são válidos; **Todos** mostra também os vencidos.',
         ],
         'lookalikes' => [
             'nav' => 'Semelhantes',
@@ -1416,6 +1426,7 @@ return [
             'p6' => 'Os workflows podem ser disparados quando um domínio é adicionado, alterado ou excluído, quando um domínio ou certificado se aproxima do vencimento, quando uma mudança é detectada, quando um novo certificado é emitido e quando um domínio semelhante é encontrado - por exemplo, para postar no Teams ou abrir um ticket de alta prioridade quando um bloqueio é removido.',
             'p7' => 'Configurações → Alertas tem duas opções separadas para onde as datas aparecem: uma para renovações de domínios e outra para renovações de certificados. Cada uma pode ir para o cartão Watchtower, para o Calendário como eventos de dia inteiro em uma categoria própria, para ambos ou para nenhum. Renomeie qualquer categoria do Calendário como preferir - o FreeITSM lembra qual categoria é qual, então renomear nunca cria uma segunda.',
             'p8' => 'Um status também pode pausar as verificações de segurança: desmarque **Executar verificações de segurança para domínios com este status** nele em Configurações → Status (por exemplo, em Deixar vencer ou Cancelado). Seus domínios deixam então de receber verificações de saúde agendadas e o monitoramento semanal de certificados e nomes parecidos, de modo que um domínio que você está deixando de lado para de perder pontos por páginas de estacionamento - a página dele informa que as verificações estão pausadas. As consultas de registro continuam, e Verificar agora ainda funciona. Ativado por padrão para todos os status.',
+            'p9' => '**Quando o registrador e o registro discordam.** No período de carência da renovação depois que um domínio vence, muitos registros o renovam automaticamente e mostram a data do ano seguinte, enquanto o registrador ainda diz que ele venceu. Uma consulta traz a data do registro. Se o registrador mostrar uma data diferente, digite-a em **Data de vencimento no registrador** do domínio: uma consulta nunca a sobrescreve e, enquanto estiver preenchida, a data de vencimento, a contagem regressiva e todos os lembretes a seguem. A data do registro aparece ao lado e, entre as duas, o domínio mostra **Em carência**. Limpe-a para voltar a seguir o registro.',
         ],
         'connections' => [
             'nav' => 'Conexões',
