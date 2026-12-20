@@ -26,6 +26,9 @@ return [
         'load_failed' => 'Kasus tidak dapat dimuat. Silakan coba lagi.',
         'progress' => '{done} dari {total} langkah selesai',
         'no_steps' => 'Belum ada langkah',
+        'steps' => 'Langkah',
+        'step_done' => 'selesai',
+        'step_open' => 'belum dikerjakan',
         'owner' => 'Pemilik',
     ],
     'approvals' => [
