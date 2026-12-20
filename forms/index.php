@@ -172,6 +172,11 @@ $translationNamespaces = ['common', 'forms'];
             font-size: var(--font-size-sm, 12px);
             margin-top: 2px;
             max-width: 480px;
+            /* GH #597: width 0 + min-width 100% - the line takes the cell's width instead of
+               setting it. Without this the no-wrap line made the title column at least
+               480px wide, and an eighth row action (Duplicate) pushed Delete off the edge. */
+            width: 0;
+            min-width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -450,6 +455,8 @@ $translationNamespaces = ['common', 'forms'];
         // Shield-check: catalogue-request approval settings.
         // A folder: a collection is a place submissions are filed, which is the
         // nearest thing the icon set already has to what this means.
+        // GH #597: duplicate - two overlapping pages.
+        const ICON_DUPLICATE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
         const ICON_COLLECTION = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>';
         const ICON_APPROVAL = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>';
         // Two people — "who is this for". Restricting a form is about an
@@ -624,6 +631,7 @@ $translationNamespaces = ['common', 'forms'];
                         <button class="ft-action-btn" onclick="openApprovalModal(${f.id})" title="${escAttr(window.t('forms.list.approval_title'))}">${ICON_APPROVAL}</button>
                         <button class="ft-action-btn${Number(f.audience_count) > 0 ? ' is-on' : ''}" onclick="openAudienceModal(${f.id})" title="${escAttr(window.t(Number(f.audience_count) > 0 ? 'forms.list.audience_on_title' : 'forms.list.audience_title'))}">${ICON_AUDIENCE}</button>
                         <button class="ft-action-btn" onclick="openCollectionModal(${f.id})" title="${escAttr(window.t('forms.pairing.title'))}">${ICON_COLLECTION}</button>
+                        <button class="ft-action-btn" onclick="duplicateForm(${f.id})" title="${escAttr(window.t('forms.list.duplicate_title'))}">${ICON_DUPLICATE}</button>
                         <button class="ft-action-btn danger" onclick="confirmDelete(${f.id})" title="${escAttr(window.t('forms.list.delete_title'))}">${ICON_DELETE}</button>
                     </td>
                 </tr>`;
@@ -1079,6 +1087,29 @@ $translationNamespaces = ['common', 'forms'];
                 showToast(window.t('forms.pairing.save_failed'), 'error');
             }
             btn.disabled = false;
+        }
+
+        /**
+         * GH #597: a new form copied from this one - questions, layout, conditions, approvals,
+         * actions, audience, catalogue card. Not in the catalogue until published, in no
+         * collection, no submissions. Named "Copy of ..." and opened in the editor to rename.
+         */
+        async function duplicateForm(id) {
+            const src = (allForms || []).find(f => Number(f.id) === Number(id));
+            const title = src ? window.t('forms.list.duplicate_name', { title: src.title }) : '';
+            try {
+                const res = await fetch(API_BASE + 'duplicate_form.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ form_id: id, title })
+                });
+                const data = await res.json();
+                if (!data.success) { showToast(data.error || window.t('forms.toast.duplicate_failed'), 'error'); return; }
+                showToast(window.t('forms.toast.form_duplicated', { title: data.title }), 'success');
+                openEdit(data.id);
+            } catch (e) {
+                showToast(window.t('forms.toast.duplicate_failed'), 'error');
+            }
         }
 
         async function confirmDelete(id) {

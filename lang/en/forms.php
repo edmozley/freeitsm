@@ -64,6 +64,9 @@ return [
         'audience_on'        => 'Restricted',
         'audience_on_title'  => 'Only certain groups can request this form',
         'delete_title'       => 'Delete form',
+        // GH #597: duplicate a form.
+        'duplicate_title'    => 'Duplicate - a new form with the same questions and settings, not in the catalogue until you publish it',
+        'duplicate_name'     => 'Copy of {title}',
         'relative_just_now'  => 'Just now',
         'relative_min_ago'   => '{n} min ago',
         'relative_hr_ago'    => '{n} hr ago',
@@ -337,6 +340,8 @@ return [
 
     'toast' => [
         'form_deleted' => 'Form deleted',
+        'form_duplicated' => 'Copied as "{title}" - opening it now',
+        'duplicate_failed' => 'Could not duplicate the form',
         'delete_failed' => 'Failed to delete',
         'form_saved'    => 'Form saved successfully',
         'form_not_found'=> 'Form not found',
@@ -1364,6 +1369,9 @@ return [
         'lookup_stored'      => 'Both the name and the link to the record are kept. Rename a machine later and an old submission still says what it said at the time, while the answer still points at the right record.',
         'lookup_portal_title' => 'Customers only see their own',
         'lookup_portal'      => 'A lookup is not offered on the self-service portal unless you tick it for that field, and a customer only ever sees records belonging to their own company. A People lookup goes further: it is offered only to the people groups you tick on it, finds colleagues by name and shows names only, and never offers anybody marked Never appear in portal lookups on their person record - so a head of department can name a member of staff without seeing the directory. A lookup a customer cannot use is left off the form on the portal altogether, so a required one never stops them sending it.',
+        // GH #597
+        'duplicate_title'    => 'Duplicating a form',
+        'duplicate_body'     => 'The copy button on a form in the list makes a new, separate form with the same questions, layout, conditions, approvals, what happens next, who can request it and its catalogue card, named Copy of ... and opened so you can rename it. It starts at version 1, is not in the catalogue until you publish it, and joins no collection; submissions are never copied. Use it to start a similar form; use Save as new version to change this one.',
 
         // Section 3: Filling in forms
         'filling_title' => 'Filling in forms',

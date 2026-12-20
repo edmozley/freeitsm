@@ -1692,6 +1692,54 @@ class FormsService
         $src = self::loadFormRow($conn, $parentId);            // 404 if gone
         self::requireLeaf($src);                               // 409 on frozen versions
 
+        $newId = self::copyForm($conn, $ctx, $src, $parentId, [
+            'parent_form_id' => $parentId,
+            'version_number' => (int)$src['version_number'] + 1,
+        ]);
+        return ['id' => $newId, 'version_number' => (int)$src['version_number'] + 1];
+    }
+
+    /**
+     * GH #597: a new, separate form copied from another - its questions, layout,
+     * conditions, calculated answers, approvals, actions, audience, catalogue card and
+     * access service. Not a version: it starts its own chain (version 1, no parent).
+     * Not in the catalogue until someone publishes it (a copy of a published form would
+     * otherwise show twice), and in no collection (a collection pairs forms on purpose).
+     * Submissions are never copied. Returns ['id', 'title'].
+     *
+     * @param int $sourceId  any version of the form to copy; the copy is of exactly that version
+     */
+    public static function duplicateForm(PDO $conn, ActorContext $ctx, int $sourceId, ?string $title = null): array
+    {
+        self::guardDesign($conn, $ctx);
+        if ($sourceId <= 0) {
+            throw new ServiceError('validation', 'missing_field', 'form_id is required');
+        }
+        $src = self::loadFormRow($conn, $sourceId);            // 404 if gone
+        $title = trim((string)$title);
+        if ($title === '') $title = 'Copy of ' . $src['title'];
+        $title = mb_substr($title, 0, 255);
+        $newId = self::copyForm($conn, $ctx, $src, $sourceId, [
+            'title'             => $title,
+            'parent_form_id'    => null,
+            'version_number'    => 1,
+            'is_portal_visible' => 0,
+            'collection_id'     => null,
+        ]);
+        return ['id' => $newId, 'title' => $title];
+    }
+
+    /**
+     * The copy behind createVersion() and duplicateForm(): one INSERT of the form row
+     * with every per-form setting, then everything kept in other tables. $over replaces
+     * a column's value: title, parent_form_id and version_number always; is_portal_visible
+     * and collection_id when given. ONE copy for both, so a setting added later is either
+     * carried by both or by neither - never kept by a new version and lost by a duplicate.
+     *
+     * @return int the new form's id
+     */
+    private static function copyForm(PDO $conn, ActorContext $ctx, array $src, int $parentId, array $over): int
+    {
         $conn->beginTransaction();
         try {
             /* ⚠️ THE COLUMN LIST IS THE TRAP. Every per-form setting has to be
@@ -1716,7 +1764,7 @@ class FormsService
                                     parent_form_id, version_number{$colSql}, created_date, modified_date)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?{$markSql}, UTC_TIMESTAMP(), UTC_TIMESTAMP())"
             )->execute([
-                $src['title'],
+                $over['title'] ?? $src['title'],
                 $src['description'],
                 (int)$src['is_active'],
                 // Carried to the new version DELIBERATELY. A new version is the
@@ -1724,7 +1772,8 @@ class FormsService
                 // would silently withdraw a published form from the portal the
                 // moment someone edited it — a disappearance nobody would connect
                 // to having pressed Save.
-                (int)($src['is_portal_visible'] ?? 0),
+                // A duplicate (GH #597) says 0 through $over: a copy is not published until someone publishes it.
+                (int)(array_key_exists('is_portal_visible', $over) ? $over['is_portal_visible'] : ($src['is_portal_visible'] ?? 0)),
                 // Carried for the same reason, and more urgently: these were
                 // MISSING here until #95. The catalogue lists leaves, so editing
                 // an approval-gated form made the new leaf ungated — requests that
@@ -1745,8 +1794,8 @@ class FormsService
                 $src['submission_actions'] ?? null,
                 $ctx->actorId,
                 $ctx->actorId,
-                $parentId,
-                (int)$src['version_number'] + 1,
+                $over['parent_form_id'],   // the version's parent; NULL for a duplicate (GH #597)
+                (int)$over['version_number'],
                 // Carried for the same reason as everything above it: the
                 // catalogue lists leaves, so a new version that dropped this
                 // would unpair the form from its collection the moment
@@ -1759,7 +1808,9 @@ class FormsService
                    each under the same condition. Appending inline was what made
                    the old two-shape version fragile. */
                 ...(self::collectionsAvailable($conn)
-                    ? [isset($src['collection_id']) && $src['collection_id'] !== null ? (int)$src['collection_id'] : null]
+                    ? [array_key_exists('collection_id', $over)
+                        ? $over['collection_id']   // a duplicate joins no collection (GH #597)
+                        : (isset($src['collection_id']) && $src['collection_id'] !== null ? (int)$src['collection_id'] : null)]
                     : []),
                 /* The layout travels with the version exactly as the questions do.
                    A new version that dropped it would throw away a form somebody
@@ -1865,7 +1916,7 @@ class FormsService
             if ($conn->inTransaction()) $conn->rollBack();
             throw $e;
         }
-        return ['id' => $newId, 'version_number' => (int)$src['version_number'] + 1];
+        return $newId;
     }
 
     // ======================================================================
