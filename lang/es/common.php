@@ -12,6 +12,12 @@
 
 return [
     'inventory_source' => 'Fuente',
+    'task_panel' => [
+        'title' => 'Tarea',
+        'open_in_tasks' => 'Abrir en Tareas',
+        'close' => 'Cerrar',
+        'not_loaded' => 'No se pudo abrir esta tarea aquí - puede que no tenga acceso a ella.',
+    ],
     'phone_dial' => [
         'call' => 'Llamar',
         'call_title' => 'Llamar al {number}',

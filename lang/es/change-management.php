@@ -63,6 +63,8 @@ return [
         'failed' => 'No se pudo vincular el elemento de configuración.',
     ],
     'detail' => [
+        'tasks_heading' => 'Tareas ({count})',
+        'task_progress' => '{done} de {total} subtareas hechas',
         'back' => 'Atrás',
         'share' => 'Compartir',
         'copy_link' => 'Copiar enlace',

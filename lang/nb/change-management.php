@@ -63,6 +63,8 @@ return [
         'failed' => 'Konfigurasjonselementet kunne ikke knyttes til.',
     ],
     'detail' => [
+        'tasks_heading' => 'Oppgaver ({count})',
+        'task_progress' => '{done} av {total} deloppgaver ferdig',
         'back' => 'Tilbake',
         'share' => 'Del',
         'copy_link' => 'Kopier lenke',

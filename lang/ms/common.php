@@ -12,6 +12,12 @@
 
 return [
     'inventory_source' => 'Sumber',
+    'task_panel' => [
+        'title' => 'Tugasan',
+        'open_in_tasks' => 'Buka dalam Tugasan',
+        'close' => 'Tutup',
+        'not_loaded' => 'Tugasan ini tidak dapat dibuka di sini - anda mungkin tidak mempunyai akses kepadanya.',
+    ],
     'phone_dial' => [
         'call' => 'Panggil',
         'call_title' => 'Panggil {number}',

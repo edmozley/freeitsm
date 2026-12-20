@@ -63,6 +63,8 @@ return [
         'failed' => 'Não foi possível vincular o item de configuração.',
     ],
     'detail' => [
+        'tasks_heading' => 'Tarefas ({count})',
+        'task_progress' => '{done} de {total} subtarefas concluídas',
         'back' => 'Voltar',
         'share' => 'Compartilhar',
         'copy_link' => 'Copiar link',

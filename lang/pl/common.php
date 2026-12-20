@@ -12,6 +12,12 @@
 
 return [
     'inventory_source' => 'Źródło',
+    'task_panel' => [
+        'title' => 'Zadanie',
+        'open_in_tasks' => 'Otwórz w Zadaniach',
+        'close' => 'Zamknij',
+        'not_loaded' => 'Nie udało się tu otworzyć tego zadania - możliwe, że nie masz do niego dostępu.',
+    ],
     'phone_dial' => [
         'call' => 'Zadzwoń',
         'call_title' => 'Zadzwoń pod {number}',

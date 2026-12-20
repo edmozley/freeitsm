@@ -12,6 +12,12 @@
 
 return [
     'inventory_source' => 'மூலம்',
+    'task_panel' => [
+        'title' => 'பணி',
+        'open_in_tasks' => 'பணிகளில் திற',
+        'close' => 'மூடு',
+        'not_loaded' => 'இந்தப் பணியை இங்கே திறக்க முடியவில்லை - உங்களுக்கு இதற்கான அணுகல் இல்லாமல் இருக்கலாம்.',
+    ],
     'phone_dial' => [
         'call' => 'அழை',
         'call_title' => '{number} ஐ அழை',

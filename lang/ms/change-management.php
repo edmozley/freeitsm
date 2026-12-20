@@ -63,6 +63,8 @@ return [
         'failed' => 'Item konfigurasi tidak dapat dipautkan.',
     ],
     'detail' => [
+        'tasks_heading' => 'Tugasan ({count})',
+        'task_progress' => '{done} daripada {total} subtugasan selesai',
         'back' => 'Kembali',
         'share' => 'Kongsi',
         'copy_link' => 'Salin Pautan',

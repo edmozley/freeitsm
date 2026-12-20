@@ -63,6 +63,8 @@ return [
         'failed' => 'કન્ફિગરેશન આઇટમ લિંક કરી શકાઈ નથી.',
     ],
     'detail' => [
+        'tasks_heading' => 'કાર્યો ({count})',
+        'task_progress' => '{total} માંથી {done} ઉપકાર્યો પૂર્ણ',
         'back' => 'પાછળ',
         'share' => 'શેર કરો',
         'copy_link' => 'લિંક કૉપિ કરો',

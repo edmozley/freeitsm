@@ -12,6 +12,12 @@
 
 return [
     'inventory_source' => 'Kilde',
+    'task_panel' => [
+        'title' => 'Oppgave',
+        'open_in_tasks' => 'Åpne i Oppgaver',
+        'close' => 'Lukk',
+        'not_loaded' => 'Oppgaven kunne ikke åpnes her - du har kanskje ikke tilgang til den.',
+    ],
     'phone_dial' => [
         'call' => 'Ring',
         'call_title' => 'Ring {number}',

@@ -12,6 +12,12 @@
 
 return [
     'inventory_source' => 'উৎস',
+    'task_panel' => [
+        'title' => 'কাজ',
+        'open_in_tasks' => 'কাজ-এ খুলুন',
+        'close' => 'বন্ধ',
+        'not_loaded' => 'এই কাজটি এখানে খোলা যায়নি - সম্ভবত এতে আপনার অ্যাক্সেস নেই।',
+    ],
     'phone_dial' => [
         'call' => 'কল',
         'call_title' => '{number} নম্বরে কল করুন',

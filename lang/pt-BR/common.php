@@ -12,6 +12,12 @@
 
 return [
     'inventory_source' => 'Origem',
+    'task_panel' => [
+        'title' => 'Tarefa',
+        'open_in_tasks' => 'Abrir em Tarefas',
+        'close' => 'Fechar',
+        'not_loaded' => 'Não foi possível abrir esta tarefa aqui - talvez você não tenha acesso a ela.',
+    ],
     'phone_dial' => [
         'call' => 'Ligar',
         'call_title' => 'Ligar para {number}',

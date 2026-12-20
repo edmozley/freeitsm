@@ -63,6 +63,8 @@ return [
         'failed' => 'Konfigurationselementet kunne ikke tilknyttes.',
     ],
     'detail' => [
+        'tasks_heading' => 'Opgaver ({count})',
+        'task_progress' => '{done} af {total} delopgaver udført',
         'back' => 'Tilbage',
         'share' => 'Del',
         'copy_link' => 'Kopiér link',

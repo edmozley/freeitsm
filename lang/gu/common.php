@@ -12,6 +12,12 @@
 
 return [
     'inventory_source' => 'સ્રોત',
+    'task_panel' => [
+        'title' => 'ટાસ્ક',
+        'open_in_tasks' => 'કાર્યોમાં ખોલો',
+        'close' => 'બંધ કરો',
+        'not_loaded' => 'આ ટાસ્ક અહીં ખોલી શકાયો નથી - કદાચ તમારી પાસે તેનો ઍક્સેસ નથી.',
+    ],
     'phone_dial' => [
         'call' => 'કૉલ કરો',
         'call_title' => '{number} પર કૉલ કરો',

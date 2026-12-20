@@ -63,6 +63,8 @@ return [
         'failed' => 'Nie udało się powiązać elementu konfiguracji.',
     ],
     'detail' => [
+        'tasks_heading' => 'Zadania ({count})',
+        'task_progress' => 'Wykonano {done} z {total} podzadań',
         'back' => 'Wstecz',
         'share' => 'Udostępnij',
         'copy_link' => 'Kopiuj link',

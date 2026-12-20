@@ -63,6 +63,8 @@ return [
         'failed' => 'कॉन्फिगरेशन आयटम जोडता आला नाही.',
     ],
     'detail' => [
+        'tasks_heading' => 'कार्ये ({count})',
+        'task_progress' => '{total} पैकी {done} उपकार्ये पूर्ण',
         'back' => 'मागे',
         'share' => 'शेअर करा',
         'copy_link' => 'दुवा कॉपी करा',

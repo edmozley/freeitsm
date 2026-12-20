@@ -63,6 +63,8 @@ return [
         'failed' => 'L\'élément de configuration n\'a pas pu être lié.',
     ],
     'detail' => [
+        'tasks_heading' => 'Tâches ({count})',
+        'task_progress' => '{done} sur {total} sous-tâches terminées',
         'back' => 'Retour',
         'share' => 'Partager',
         'copy_link' => 'Copier le lien',

@@ -63,6 +63,8 @@ return [
         'failed' => 'Die konfigurasie-item kon nie gekoppel word nie.',
     ],
     'detail' => [
+        'tasks_heading' => 'Take ({count})',
+        'task_progress' => '{done} van {total} subtake klaar',
         'back' => 'Terug',
         'share' => 'Deel',
         'copy_link' => 'Kopieer skakel',

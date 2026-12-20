@@ -63,6 +63,8 @@ return [
         'failed' => 'कॉन्फ़िगरेशन आइटम लिंक नहीं किया जा सका।',
     ],
     'detail' => [
+        'tasks_heading' => 'कार्य ({count})',
+        'task_progress' => '{total} में से {done} उपकार्य पूर्ण',
         'back' => 'वापस',
         'share' => 'साझा करें',
         'copy_link' => 'लिंक कॉपी करें',

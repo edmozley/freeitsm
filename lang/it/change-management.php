@@ -63,6 +63,8 @@ return [
         'failed' => 'Non è stato possibile collegare l\'elemento di configurazione.',
     ],
     'detail' => [
+        'tasks_heading' => 'Attività ({count})',
+        'task_progress' => '{done} di {total} sottoattività completate',
         'back' => 'Indietro',
         'share' => 'Condividi',
         'copy_link' => 'Copia link',

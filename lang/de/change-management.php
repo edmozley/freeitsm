@@ -63,6 +63,8 @@ return [
         'failed' => 'Das Konfigurationselement konnte nicht verknüpft werden.',
     ],
     'detail' => [
+        'tasks_heading' => 'Aufgaben ({count})',
+        'task_progress' => '{done} von {total} Teilaufgaben erledigt',
         'back' => 'Zurück',
         'share' => 'Teilen',
         'copy_link' => 'Link kopieren',

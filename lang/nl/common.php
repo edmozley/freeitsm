@@ -12,6 +12,12 @@
 
 return [
     'inventory_source' => 'Bron',
+    'task_panel' => [
+        'title' => 'Taak',
+        'open_in_tasks' => 'Openen in Taken',
+        'close' => 'Sluiten',
+        'not_loaded' => 'Deze taak kon hier niet worden geopend - misschien hebt u er geen toegang toe.',
+    ],
     'phone_dial' => [
         'call' => 'Bellen',
         'call_title' => '{number} bellen',

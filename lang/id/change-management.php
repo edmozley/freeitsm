@@ -63,6 +63,8 @@ return [
         'failed' => 'Configuration item tidak dapat ditautkan.',
     ],
     'detail' => [
+        'tasks_heading' => 'Tugas ({count})',
+        'task_progress' => '{done} dari {total} subtugas selesai',
         'back' => 'Kembali',
         'share' => 'Bagikan',
         'copy_link' => 'Salin Tautan',

@@ -63,6 +63,8 @@ return [
         'failed' => 'கட்டமைப்பு உருப்படியை இணைக்க முடியவில்லை.',
     ],
     'detail' => [
+        'tasks_heading' => 'பணிகள் ({count})',
+        'task_progress' => '{total} துணைப் பணிகளில் {done} முடிந்தன',
         'back' => 'பின்',
         'share' => 'பகிர்',
         'copy_link' => 'இணைப்பை நகலெடு',

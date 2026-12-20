@@ -12,6 +12,12 @@
 
 return [
     'inventory_source' => 'स्रोत',
+    'task_panel' => [
+        'title' => 'कार्य',
+        'open_in_tasks' => 'कार्येमध्ये उघडा',
+        'close' => 'बंद करा',
+        'not_loaded' => 'हे कार्य येथे उघडता आले नाही - कदाचित तुम्हाला त्याचा ॲक्सेस नसेल.',
+    ],
     'phone_dial' => [
         'call' => 'कॉल करा',
         'call_title' => '{number} वर कॉल करा',

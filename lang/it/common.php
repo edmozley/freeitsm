@@ -12,6 +12,12 @@
 
 return [
     'inventory_source' => 'Origine',
+    'task_panel' => [
+        'title' => 'Attività',
+        'open_in_tasks' => 'Apri in Attività',
+        'close' => 'Chiudi',
+        'not_loaded' => 'Impossibile aprire qui questa attività - potresti non avervi accesso.',
+    ],
     'phone_dial' => [
         'call' => 'Chiama',
         'call_title' => 'Chiama {number}',

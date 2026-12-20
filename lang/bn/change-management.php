@@ -63,6 +63,8 @@ return [
         'failed' => 'কনফিগারেশন আইটেমটি সংযুক্ত করা যায়নি।',
     ],
     'detail' => [
+        'tasks_heading' => 'কাজ ({count})',
+        'task_progress' => '{total}টি উপকাজের মধ্যে {done}টি সম্পন্ন',
         'back' => 'পিছনে',
         'share' => 'শেয়ার',
         'copy_link' => 'লিঙ্ক কপি',

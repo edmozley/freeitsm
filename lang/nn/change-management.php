@@ -63,6 +63,8 @@ return [
         'failed' => 'Konfigurasjonselementet kunne ikkje koplast til.',
     ],
     'detail' => [
+        'tasks_heading' => 'Oppgåver ({count})',
+        'task_progress' => '{done} av {total} deloppgåver ferdige',
         'back' => 'Tilbake',
         'share' => 'Del',
         'copy_link' => 'Kopier lenke',
