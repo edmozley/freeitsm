@@ -140,5 +140,8 @@ jobs:
         run: php tests/import-log.php
       # GH #557: an import reads the sheet showing when the workbook was saved, never a hidden
       # one, and says which - real workbooks built in a temp folder. No database needed.
+      # GH #587: Files never redraws under an open rename box (New folder threw "moved in a blur event handler").
+      - name: files rename box is never redrawn under
+        run: php tests/files-rename-redraw.php
       - name: imports read the sheet that was showing
         run: php tests/spreadsheet-sheet-choice.php

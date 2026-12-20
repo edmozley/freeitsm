@@ -547,6 +547,11 @@
         });
     };
     Explorer.prototype.onChanged = function (ids) {
+        // GH #587: never redraw under an open rename box - the redraw removes the focused
+        // box, its blur saves and redraws the same list mid-removal, and the browser throws
+        // "Failed to set innerHTML ... moved in a blur event handler" (New folder hit it every
+        // time: it calls changed() and opens the box straight after). Refreshed when it closes.
+        if (this.renaming) { this.refreshAfterRename = true; return; }
         if (ids.indexOf(this.folderId) >= 0 || ids.length === 0) this.reload();
         else this.tree.refresh();
     };
@@ -603,6 +608,11 @@
     };
 
     Explorer.prototype.render = function () {
+        // GH #587: never redraw under an open rename box (see onChanged); the data is kept
+        // and the list is reloaded when the box closes. The guard is HERE, not only in
+        // onChanged: New folder starts a refresh before it opens the box, and that refresh
+        // lands after - so the check has to happen when the drawing would.
+        if (this.renaming) { this.refreshAfterRename = true; return; }
         var self = this;
         var all = this.entries();
         var f = this.filter;
@@ -899,14 +909,22 @@
         var dot = e.type === 'item' ? e.name.lastIndexOf('.') : -1;
         input.setSelectionRange(0, dot > 0 ? dot : e.name.length);
         var done = false;
+        self.renaming = true;   // GH #587: onChanged() waits until the box closes
         /**
          * Ends an in-place rename once: saves the new name through the folder, shortcut or item API when it changed, otherwise just redraws.
          */
         function finish(commit) {
             if (done) return;
             done = true;
+            self.renaming = false;
+            var refresh = self.refreshAfterRename;   // a change that arrived while the box was open
+            self.refreshAfterRename = false;
             var v = input.value.replace(/[\r\n]+/g, ' ').trim();
-            if (!commit || !v || v === e.name) { self.render(); self.pane.focus(); return; }
+            if (!commit || !v || v === e.name) {
+                if (refresh) self.reload(); else self.render();
+                self.pane.focus();
+                return;
+            }
             api(e.type === 'folder' ? 'folder.php' : e.type === 'shortcut' ? 'shortcut.php' : 'item.php', { action: 'rename', id: e.id, name: v })
                 .then(function () { self.reload(); if (e.type === 'folder') changed([]); self.pane.focus(); })
                 .catch(function (err) { fail(err); self.render(); });
@@ -916,7 +934,10 @@
             if (ev.key === 'Enter') { ev.preventDefault(); finish(true); }
             else if (ev.key === 'Escape') { ev.preventDefault(); finish(false); }
         });
-        input.addEventListener('blur', function () { finish(true); });
+        // TRAP: finish on the NEXT tick, never inside the blur. A blur can fire because
+        // something else is removing the box (a redraw); redrawing the same list from
+        // inside that removal is what threw "...moved in a 'blur' event handler" (GH #587).
+        input.addEventListener('blur', function () { setTimeout(function () { finish(true); }, 0); });
         input.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
     };
 
