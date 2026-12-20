@@ -255,6 +255,8 @@ return [
         'tab_modules' => 'Moduły',
         'form_approvals' => 'Zatwierdzenia formularzy',
         'tab_recent' => 'Ostatnie',
+        'tab_links' => 'Linki',
+        'link_opens' => '{name} - otwiera się w nowej karcie',
         'trail_search' => 'Przeszukaj swoją historię',
         'trail_loading' => 'Ładowanie…',
         'trail_empty' => 'Otwierane rekordy będą się tu pojawiać, pogrupowane według modułu, w którym się znajdowałeś.',
@@ -715,7 +717,7 @@ return [
             ],
             'purchase_order' => [
                 'awaiting' => 'Zamówienie zakupu czeka na Twoją akceptację',
-                'decided'  => 'Podjęto decyzję w sprawie wysłanego przez Ciebie zamówienia zakupu',
+                'decided' => 'Podjęto decyzję w sprawie wysłanego przez Ciebie zamówienia zakupu',
             ],
             'storage' => [
                 'changed' => 'Zmieniło się miejsce przechowywania zapisanych plików',
@@ -806,7 +808,7 @@ return [
             ],
             'purchase_order' => [
                 'awaiting' => 'Zamówienie zakupu dociera do etapu akceptacji, o którym decyduję',
-                'decided'  => 'Zamówienie zakupu, które wysłałem do akceptacji lub zarejestrowałem, zostało zaakceptowane, zwrócone do poprawy lub odrzucone',
+                'decided' => 'Zamówienie zakupu, które wysłałem do akceptacji lub zarejestrowałem, zostało zaakceptowane, zwrócone do poprawy lub odrzucone',
             ],
             'storage' => [
                 'changed' => 'Zmienia się miejsce przechowywania zapisanych plików albo zaczyna się lub kończy przenoszenie między lokalizacjami (administratorzy)',

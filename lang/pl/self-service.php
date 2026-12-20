@@ -26,6 +26,9 @@ return [
         'load_failed' => 'Nie udało się wczytać spraw. Spróbuj ponownie.',
         'progress' => 'Gotowe kroki: {done} z {total}',
         'no_steps' => 'Na razie brak kroków',
+        'steps' => 'Kroki',
+        'step_done' => 'zrobione',
+        'step_open' => 'do zrobienia',
         'owner' => 'Właściciel',
     ],
     'approvals' => [
