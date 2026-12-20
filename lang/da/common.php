@@ -255,6 +255,8 @@ return [
         'tab_modules' => 'Moduler',
         'form_approvals' => 'Formulargodkendelser',
         'tab_recent' => 'Seneste',
+        'tab_links' => 'Links',
+        'link_opens' => '{name} - åbner i en ny fane',
         'trail_search' => 'Søg i dit spor',
         'trail_loading' => 'Indlæser…',
         'trail_empty' => 'Poster, du åbner, vises her, grupperet efter det modul, du var i.',
@@ -715,7 +717,7 @@ return [
             ],
             'purchase_order' => [
                 'awaiting' => 'En indkøbsordre venter på din godkendelse',
-                'decided'  => 'En indkøbsordre, du har sendt, er afgjort',
+                'decided' => 'En indkøbsordre, du har sendt, er afgjort',
             ],
             'storage' => [
                 'changed' => 'Hvor gemte filer opbevares, er ændret',
@@ -806,7 +808,7 @@ return [
             ],
             'purchase_order' => [
                 'awaiting' => 'En indkøbsordre når et godkendelsestrin, som jeg afgør',
-                'decided'  => 'En indkøbsordre, jeg har sendt til godkendelse eller registreret, er godkendt, sendt retur til rettelse eller afvist',
+                'decided' => 'En indkøbsordre, jeg har sendt til godkendelse eller registreret, er godkendt, sendt retur til rettelse eller afvist',
             ],
             'storage' => [
                 'changed' => 'Hvor gemte filer opbevares, ændres, eller en flytning mellem lagringssteder starter eller slutter (administratorer)',

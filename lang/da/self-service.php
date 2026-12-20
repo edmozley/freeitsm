@@ -26,6 +26,9 @@ return [
         'load_failed' => 'Sagerne kunne ikke indlæses. Prøv igen.',
         'progress' => '{done} af {total} trin udført',
         'no_steps' => 'Ingen trin endnu',
+        'steps' => 'Trin',
+        'step_done' => 'færdig',
+        'step_open' => 'mangler',
         'owner' => 'Ejer',
     ],
     'approvals' => [
