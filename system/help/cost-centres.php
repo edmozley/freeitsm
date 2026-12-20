@@ -104,6 +104,22 @@ require __DIR__ . '/_top.php';
     <div class="help-note">Your finance system can keep them up to date: the import and the API take an <strong>Owner email</strong>, <strong>Owner group</strong> or <strong>Deputy email</strong> for each cost centre (see below). Requests charged to a cost centre will be approved by its owner when financial approvals arrive.</div>
 </div>
 
+<!-- 7.1: Observers -->
+<div class="help-section" id="observers">
+    <div class="help-section-header"><?php echo helpSectionNum('observers'); ?>
+        <div>
+            <h3>Observers</h3>
+            <p>Teams who may <strong>see</strong> what is charged to a cost centre - its orders and requests - without being its owner, and without approving or changing anything.</p>
+        </div>
+    </div>
+    <ul>
+        <li><strong>Observers</strong> on a cost centre - in its <strong>Edit</strong> window, tick one or more <strong>people groups</strong>: a research office that watches its own cost centres, say, or a third-party funding team. Tick several when more than one team watches the same cost centre. A group observing a cost centre also observes the ones beneath it.</li>
+        <li><strong>Groups who observe every cost centre</strong> - the panel at the top of the page, for a team such as Controlling. They may see everything charged to any cost centre, and the orders and requests with <strong>no cost centre</strong>, so the gaps can be fixed.</li>
+    </ul>
+    <p>People groups can hold portal users as well as service desk staff, so observers do not need a service desk account. A group that is switched off counts for nothing, and is shown as <em>switched off</em> on the cost centres it was on.</p>
+    <div class="help-note">This records <strong>who may see what</strong>. Until the observers' own view arrives, a team can be sent its orders by a <strong>Report Pack</strong> whose Purchase orders blocks are limited to its cost centres (Reporting &rarr; Report Packs, the block's <strong>Cost centres</strong> setting).</div>
+</div>
+
 <!-- 5. Import / export -->
 <div class="help-section" id="import">
     <div class="help-section-header"><?php echo helpSectionNum('import'); ?>

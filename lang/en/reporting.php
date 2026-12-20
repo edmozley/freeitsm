@@ -581,7 +581,7 @@ return [
         'packs_area_status'        => 'Service Status',
         'packs_area_status_body'   => 'Each service\'s uptime with a bar for every day and the incidents that affected it, an uptime table, the incident log with every update, an incident summary, and headline figures.',
         'packs_area_purchase_orders' => 'Purchase orders',
-        'packs_area_purchase_orders_body' => 'A summary of the period\'s purchase orders and their spend, spend by supplier, cost centre or month (one currency per chart; rejected POs left out), how long each approval took in working days, and a list of the period\'s POs.',
+        'packs_area_purchase_orders_body' => 'A summary of the period\'s purchase orders and their spend, spend by supplier, cost centre or month (one currency per chart; rejected POs left out), how long each approval took in working days, and a list of the period\'s POs. Each of these blocks can be limited to chosen cost centres (a ticked cost centre brings the ones beneath it) or to the orders with no cost centre, so a team can be sent a pack of only its own orders.',
         'packs_area_software'      => 'Software',
         'packs_area_software_body' => 'Software by publisher, the most installed applications, licences and their renewals, and headline figures. These show the inventory as it is now.',
         'packs_area_assets'        => 'Assets and Intune',

@@ -418,6 +418,7 @@ function getHelpTopics() {
                 ['id' => 'inactive',  'label' => 'Inactive or delete?'],
                 ['id' => 'charging',  'label' => 'Charging assets, contracts and people'],
                 ['id' => 'owner',     'label' => 'An owner and a deputy'],   // GH #160 Part B
+                ['id' => 'observers', 'label' => 'Observers'],               // 7.1
                 ['id' => 'import',    'label' => 'Importing and exporting'],
                 ['id' => 'api',       'label' => 'Syncing from your finance system'],
             ],

@@ -895,11 +895,12 @@ return [
 
         'finding' => [
             'title' => 'Finding a purchase order (search and filters)',
-            'lead'  => 'Four ways to find a PO.',
+            'lead'  => 'Five ways to find a PO.',
             'u1'    => '<strong>The list</strong> on the Purchase orders page: type in the search box (number, their number, supplier, title), and narrow it with the status and the <em>Received and issued</em> filters. Click a row to open the PO.',
             'u2'    => '<strong>Ctrl+K</strong> from any page: type a PO number, their PO number, a supplier or any word from the title, notes or lines. POs you opened recently are under <strong>Recently viewed</strong>; the (i) beside one shows a preview without opening it.',
             'u3'    => '<strong>Ask</strong> Talk or the AI: "show me PO-2026-0042" or "have we got any open purchase orders?".',
             'u4'    => '<strong>One organisation</strong>: click its name in the From / to column of the list (or among the busiest organisations on the Dashboard). The list shows only its POs, with its totals, a chart by month and one by status above them, and a link to its record in People.',
+            'u5'    => '<strong>By cost centre</strong>: the <strong>Cost centre</strong> filter on the list shows one cost centre\'s POs - or <strong>No cost centre</strong>, the ones still waiting to be given one, so they can be found and fixed.',
             'p1'    => 'You only ever find POs of the companies you can see.',
         ],
 
