@@ -255,6 +255,8 @@ return [
         'tab_modules' => 'Moduli',
         'form_approvals' => 'Approvazioni dei moduli',
         'tab_recent' => 'Recenti',
+        'tab_links' => 'Collegamenti',
+        'link_opens' => '{name} - si apre in una nuova scheda',
         'trail_search' => 'Cerca nel tuo percorso',
         'trail_loading' => 'Caricamento…',
         'trail_empty' => 'I record che apri compariranno qui, raggruppati per il modulo in cui ti trovavi.',

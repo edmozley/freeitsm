@@ -26,6 +26,9 @@ return [
         'load_failed' => 'Non è stato possibile caricare le pratiche. Riprova.',
         'progress' => '{done} di {total} passaggi completati',
         'no_steps' => 'Ancora nessun passaggio',
+        'steps' => 'Passaggi',
+        'step_done' => 'completato',
+        'step_open' => 'da fare',
         'owner' => 'Proprietario',
     ],
     'approvals' => [
