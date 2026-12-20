@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3637 | Translations | Improvement | Round r28: the Purchase orders Dashboard, one organisation at a glance and their help lines (28 new strings, 4 reworded) translated into all 22 maintained languages; gated merge, merge check clean. |
 | 3636 | Purchase orders | Feature | A Dashboard page (its own button in the menu bar) holds the tiles - each opening the list filtered - and every PO at a glance: totals, value by month, POs by status and the busiest organisations of the last 12 months; the list now starts at the search box, and the figures and tiles count every PO rather than the latest 500. |
 | 3635 | Purchase orders | Feature | Click an organisation in the From / to column to see all its purchase orders with a panel of totals, a by-month value chart and a by-status chart, and a link to its People record. |
 | 3634 | Purchase orders | Improvement | The register / edit form puts the short fields four to a row on wide screens (1200px and up) - their number, dates, currency, total, status, cost centre, budget - with the radio groups, Requested by and Contract taking two (so Requested by and Contract share a row); two to a row on narrower windows and one on a phone, as before. |
