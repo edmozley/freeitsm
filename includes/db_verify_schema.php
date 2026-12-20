@@ -8006,6 +8006,24 @@ return [
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     // Follow-up actions on a RAID entry (3.3.0) - project tasks, joined.
+    // GH #591: the app launcher's Links tab (includes/app_links.php)
+    'app_links' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'tenant_id'        => 'INT NULL',
+        'name'             => 'VARCHAR(100) NOT NULL',
+        'url'              => 'VARCHAR(500) NOT NULL',
+        'icon'             => 'VARCHAR(30) NULL',
+        'colour'           => "VARCHAR(20) NOT NULL DEFAULT 'slate'",
+        'position'         => 'INT NOT NULL DEFAULT 0',
+        'created_by'       => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    'app_link_roles' => [
+        'id'      => 'INT NOT NULL AUTO_INCREMENT',
+        'link_id' => 'INT NOT NULL',
+        'role_id' => 'INT NOT NULL',
+    ],
     // GH #592: a deliverable contributes to an objective in a project it sits inside
     'project_item_contributions' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',

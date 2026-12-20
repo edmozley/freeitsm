@@ -321,6 +321,9 @@ return [
         'tab_modules'  => 'Modules',
         'form_approvals' => 'Form approvals',   // a catalogue approver without the Forms module (#180)
         'tab_recent'   => 'Recent',
+        // GH #591: the other tools a team uses, set under System -> Links
+        'tab_links'    => 'Links',
+        'link_opens'   => '{name} - opens in a new tab',
         'trail_search' => 'Search your trail',
         'trail_loading' => 'Loading…',
         // Shown before anybody has opened a record. It says what the pane WILL

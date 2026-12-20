@@ -12198,6 +12198,36 @@ CREATE TABLE IF NOT EXISTS `project_item_contributions` (
     CONSTRAINT `fk_pic_objective` FOREIGN KEY (`objective_item_id`) REFERENCES `project_items` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #591: the app launcher's Links tab - the other tools a team uses (password manager, tenant
+-- portals, remote access, monitoring). Per company (tenant_id NULL = the Default company); an
+-- icon key and a colour key from includes/app_links.php - never an uploaded image.
+CREATE TABLE IF NOT EXISTS `app_links` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `tenant_id`        INT NULL,
+    `name`             VARCHAR(100) NOT NULL,
+    `url`              VARCHAR(500) NOT NULL,
+    `icon`             VARCHAR(30) NULL,
+    `colour`           VARCHAR(20) NOT NULL DEFAULT 'slate',
+    `position`         INT NOT NULL DEFAULT 0,
+    `created_by`       INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `ix_app_links_tenant` (`tenant_id`, `position`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #591: a link limited to certain roles (none listed = everyone with access to FreeITSM).
+CREATE TABLE IF NOT EXISTS `app_link_roles` (
+    `id`       INT NOT NULL AUTO_INCREMENT,
+    `link_id`  INT NOT NULL,
+    `role_id`  INT NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_alr_pair` (`link_id`, `role_id`),
+    KEY `ix_alr_role` (`role_id`),
+    CONSTRAINT `fk_alr_link` FOREIGN KEY (`link_id`) REFERENCES `app_links` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_alr_role` FOREIGN KEY (`role_id`) REFERENCES `rbac_roles` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `project_raid_tasks` (
     `id`                INT NOT NULL AUTO_INCREMENT,
     `raid_id`           INT NOT NULL,

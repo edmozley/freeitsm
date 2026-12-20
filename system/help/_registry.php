@@ -145,6 +145,17 @@ function getHelpTopics() {
             ],
             'terms' => 'thanks credit acknowledgement community pull request volunteer author contribute github',
         ],
+        'links' => [   // GH #591
+            'hero' => 'Links',
+            'sub'  => 'Put the other tools your team uses - password manager, tenant portals, remote access, monitoring - on a Links tab in the app launcher.',
+            'sections' => [
+                ['id' => 'overview', 'label' => 'Overview'],
+                ['id' => 'adding',   'label' => 'Adding a link'],
+                ['id' => 'who',      'label' => 'Who sees a link'],
+                ['id' => 'notes',    'label' => 'Good to know'],
+            ],
+            'terms' => 'links bookmarks shortcuts launcher waffle tools password manager portal remote access monitoring icon',
+        ],
         'colours' => [
             'hero' => 'Module colours',
             'sub'  => 'Give each module its own colour so its icon and headers stand out at a glance across FreeITSM.',

@@ -3565,6 +3565,8 @@ try {
         ['project_raid', 'fk_praid_raised_by', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_raised_by FOREIGN KEY (raised_by_id) REFERENCES analysts (id) ON DELETE SET NULL"],
         ['project_raid', 'fk_praid_article', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_article FOREIGN KEY (knowledge_article_id) REFERENCES knowledge_articles (id) ON DELETE SET NULL"],
         ['project_raid', 'fk_praid_escalated_by', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_escalated_by FOREIGN KEY (escalated_by_id) REFERENCES analysts (id) ON DELETE SET NULL"],
+        ['app_link_roles', 'fk_alr_link', "ALTER TABLE app_link_roles ADD CONSTRAINT fk_alr_link FOREIGN KEY (link_id) REFERENCES app_links (id) ON DELETE CASCADE"],   // GH #591
+        ['app_link_roles', 'fk_alr_role', "ALTER TABLE app_link_roles ADD CONSTRAINT fk_alr_role FOREIGN KEY (role_id) REFERENCES rbac_roles (id) ON DELETE CASCADE"],
         ['project_item_contributions', 'fk_pic_item', "ALTER TABLE project_item_contributions ADD CONSTRAINT fk_pic_item FOREIGN KEY (item_id) REFERENCES project_items (id) ON DELETE CASCADE"],   // GH #592
         ['project_item_contributions', 'fk_pic_objective', "ALTER TABLE project_item_contributions ADD CONSTRAINT fk_pic_objective FOREIGN KEY (objective_item_id) REFERENCES project_items (id) ON DELETE CASCADE"],
         ['project_raid_tasks', 'fk_prt_raid', "ALTER TABLE project_raid_tasks ADD CONSTRAINT fk_prt_raid FOREIGN KEY (raid_id) REFERENCES project_raid (id) ON DELETE CASCADE"],

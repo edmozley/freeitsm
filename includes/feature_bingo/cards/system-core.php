@@ -1315,4 +1315,16 @@ return [
         'link'     => 'system/translations/',
         'check'    => ['rows', 'lang_overrides'],
     ],
+    [
+        'id'       => 'system.links',   // GH #591
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'productivity',
+        'title'    => 'Your other tools in the app launcher',
+        'what'     => 'System -> Links puts the password manager, tenant portals, remote access and monitoring on a Links tab in the app launcher - with icons drawn like the modules, in your order, optionally only for some roles.',
+        'why'      => 'FreeITSM becomes the one place the team starts from, without bookmarks scattered across browsers.',
+        'done'     => 'At least one link has been added.',
+        'link'     => 'system/links/',
+        'check'    => ['rows', 'app_links', '1 = 1'],
+    ],
 ];
