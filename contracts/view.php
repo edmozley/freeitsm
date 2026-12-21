@@ -1501,7 +1501,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/po-links.js?v=2"></script>
     <?php require_once __DIR__ . '/../includes/contracts/dp_fields.php'; echo contractDpBootstrap(); /* GH #569 */ ?>
-    <script src="../assets/js/contract-dp.js?v=1"></script>
+    <script src="../assets/js/contract-dp.js?v=2"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

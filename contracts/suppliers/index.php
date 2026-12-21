@@ -596,7 +596,7 @@ $translationNamespaces = ['common', 'contracts'];
             return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
     </script>
-    <script src="../../assets/js/contract-dp.js?v=1"></script>
+    <script src="../../assets/js/contract-dp.js?v=2"></script>
     <script src="../../assets/js/info-tip.js?v=2"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>

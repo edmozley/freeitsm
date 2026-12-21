@@ -131,16 +131,18 @@ window.ContractDp = (function () {
         const C = (window.CONTRACT_DP && window.CONTRACT_DP.countries) || {};
         const M = (window.CONTRACT_DP && window.CONTRACT_DP.mechanisms) || {};
         const v = (x, map) => x ? esc(map ? (T(map + '.' + x)) : x) : T('none');
+        // Dates in the analyst's chosen format, as the rest of the contract page writes them.
+        const fd = d => (d && typeof window.fmtNaiveDate === 'function') ? window.fmtNaiveDate(new Date(d)) : d;
         const link = u => u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a>' : T('none');
         const src = s => '<span class="dp-src">' + esc(s === 'supplier' ? T('from_supplier', { name: supplierName || '' }) : T('from_contract')) + '</span>';
         const open = (dp.open || []).map(o => '<span class="dp-open-pill">' + esc(T('open.' + o)) + '</span>').join(' ');
         const rows = [
             [T('dpa_required'), v(dp.dpa.required, 'required') + ' ' + src(dp.dpa.source)],
             [T('dpa_status'), v(dp.dpa.status, 'status')],
-            [T('dpa_signed_date'), esc(dp.dpa.signed_date || T('none'))],
+            [T('dpa_signed_date'), esc(fd(dp.dpa.signed_date) || T('none'))],
             [T('dpa_link'), link(dp.dpa.link)],
             [T('toms_status'), v(dp.toms.status, 'toms_status_opt') + ' ' + src(dp.toms.source)],
-            [T('toms_reviewed_date'), esc(dp.toms.reviewed_date || T('none')) + (dp.toms.review_due ? ' <span class="dp-src">' + esc(T('review_due', { date: dp.toms.review_due })) + '</span>' : '')],
+            [T('toms_reviewed_date'), esc(fd(dp.toms.reviewed_date) || T('none')) + (dp.toms.review_due ? ' <span class="dp-src">' + esc(T('review_due', { date: fd(dp.toms.review_due) })) + '</span>' : '')],
             [T('toms_link'), link(dp.toms.link)],
             [T('transfer_state'), v(dp.transfer_state, 'required')],
         ];

@@ -994,7 +994,7 @@ $contract_id = $_GET['id'] ?? null;
         }
 
     </script>
-    <script src="../assets/js/contract-dp.js?v=1"></script>
+    <script src="../assets/js/contract-dp.js?v=2"></script>
     <script src="../assets/js/info-tip.js?v=2"></script>
     <script>
         // GH #569: a new contract starts with its supplier's DPA and TOMs, nothing assessed.
