@@ -627,6 +627,19 @@ function getHelpTopics() {
             'terms' => 'ai tools talk warbot mcp provider openai anthropic privacy gdpr personal data people details phone email'
                      . ' sensitive allow block untick switch off tool list what does the ai see war room channel',
         ],
+        'ai-activity' => [
+            'hero' => 'AI activity',
+            'sub'  => 'Every call FreeITSM makes to an AI provider - what was asked, by which feature, for whom, and what it used. Prompts are kept only if you choose.',
+            'sections' => [
+                ['id' => 'overview', 'label' => 'What is recorded'],
+                ['id' => 'reading',  'label' => 'Reading the log'],
+                ['id' => 'prompts',  'label' => 'Keeping prompts and responses'],
+                ['id' => 'siem',     'label' => 'Sending it to a SIEM'],
+                ['id' => 'keep',     'label' => 'How long it is kept'],
+            ],
+            'terms' => 'ai activity log audit usage tokens cost provider model prompt response retention keep gdpr personal data'
+                     . ' siem sentinel splunk wazuh json lines compliance eu ai act auditor who used ai failed calls',
+        ],
         'integrations' => [
             'hero' => 'Integrations',
             'sub'  => 'Connections to the systems FreeITSM talks to — Jira and Azure DevOps for bugs, Slack for intake, and Apache Tika for reading documents.',

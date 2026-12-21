@@ -142,6 +142,25 @@ function talkLiveSession(PDO $conn, int $analystId, array $cfg, bool $withTransc
  */
 function talkLiveConnect(PDO $conn, int $analystId, string $offerSdp, string $base = TALK_LIVE_OPENAI): array
 {
+    /* The AI activity log (includes/ai_activity.php): one record per live session opened.
+       The audio itself goes from the browser to OpenAI, so there is no text to keep; the
+       lookups the session makes are recorded where they read tickets (ai_text_reads). */
+    require_once __DIR__ . '/ai_activity.php';
+    $start = microtime(true);
+    $base0 = ['feature' => defined('TALK_NS') ? TALK_NS : 'voice_ai', 'kind' => 'voice', 'provider' => 'openai', 'model' => talkLiveModel($conn)];
+    try {
+        $r = talkLiveConnectUnlogged($conn, $analystId, $offerSdp, $base);
+    } catch (Throwable $e) {
+        aiActivityLog($base0 + ['ok' => false, 'error' => $e->getMessage(), 'duration_ms' => (int)((microtime(true) - $start) * 1000)]);
+        throw $e;
+    }
+    aiActivityLog($base0 + ['ok' => true, 'duration_ms' => (int)((microtime(true) - $start) * 1000)]);
+    return $r;
+}
+
+/** talkLiveConnect() without the activity record. */
+function talkLiveConnectUnlogged(PDO $conn, int $analystId, string $offerSdp, string $base = TALK_LIVE_OPENAI): array
+{
     require_once __DIR__ . '/service_context.php';
     if (talkMode($conn) !== 'live') throw new ServiceError('validation', 'invalid_field', 'Live voice is not switched on - System -> Talk.');
     if (!str_starts_with(ltrim($offerSdp), 'v=0')) throw new ServiceError('validation', 'invalid_field', 'That is not a call offer.');

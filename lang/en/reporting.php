@@ -404,6 +404,8 @@ return [
         'affects_csat_delayed' => 'Satisfaction surveys held back by "Delay before sending", and survey reminders - neither is sent',
         'name_api_log_tidy'          => 'API activity log tidy-up',
         'affects_api_log_tidy'       => 'Old rows of the API activity log are neither deleted nor archived, so the log keeps growing',
+        'name_ai_activity_tidy'      => 'AI activity log tidy-up',
+        'affects_ai_activity_tidy'   => 'Old rows of the AI activity log, and stored prompts and responses past their days, are not removed',
         'name_task_recurrence'       => 'Repeating tasks',
         'affects_task_recurrence'    => 'Tasks that repeat on a fixed schedule',
         'name_attachment_extract'    => 'Attachment text',

@@ -17,6 +17,8 @@ requireModuleAccessJson('problems');
 try {
     $d = json_decode(file_get_contents('php://input'), true);
     $problemId = (int) ($d['problem_id'] ?? 0);
+    require_once __DIR__ . '/../../includes/ai_activity.php';   // the AI activity log names the record
+    aiActivityRecordContext('problem', $problemId);
     if ($problemId <= 0) throw new Exception('Problem ID is required');
     $conn = connectToDatabase();
     if (!analystCanAccessProblem($conn, (int) $_SESSION['analyst_id'], $problemId)) throw new Exception('Problem not found');

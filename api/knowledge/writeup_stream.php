@@ -72,6 +72,8 @@ requireModuleAccessJson('knowledge');
 $analystId = (int)$_SESSION['analyst_id'];
 $input     = json_decode(file_get_contents('php://input'), true) ?: [];
 $ticketId  = (int)($input['ticket_id'] ?? 0);
+require_once __DIR__ . '/../../includes/ai_activity.php';   // the AI activity log names the record
+aiActivityRecordContext('ticket', $ticketId);
 $clusterId = (int)($input['cluster_id'] ?? 0);
 $answers   = trim((string)($input['answers'] ?? ''));
 

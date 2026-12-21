@@ -76,6 +76,19 @@ return [
         'check'    => ['rows', 'system_settings', "setting_key = 'ai_door_tools' AND setting_value <> '{}'"],
     ],
     [
+        // The AI activity log (Enterprise readiness roadmap item 4, 21 Dec 2026)
+        'id'       => 'system.ai_activity',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'ai',
+        'title'    => 'Seen what your AI features sent, and for whom',
+        'what'     => 'System -> AI activity: every call to an AI provider - the feature, model, person, record, tokens and outcome - with an export, an optional file for your SIEM, and prompts kept only if you choose.',
+        'why'      => 'When an auditor, a data protection officer or the finance team asks "what does our AI do, and what does it cost?", the answer is one page.',
+        'done'     => 'Someone has looked at their AI activity settings and saved them.',
+        'link'     => 'system/ai-activity/',
+        'check'    => ['rows', 'system_settings', "setting_key = 'ai_activity_keep_days'"],
+    ],
+    [
         'id'       => 'system.api_key_expiry',
         'module'   => 'system',
         'tier'     => 'extra',

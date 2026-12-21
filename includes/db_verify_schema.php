@@ -5031,6 +5031,34 @@ return [
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
+    // The AI activity log (includes/ai_activity.php): one row per AI call, metadata only.
+    'ai_activity_log' => [
+        'id'               => 'BIGINT NOT NULL AUTO_INCREMENT',
+        'feature'          => 'VARCHAR(40) NOT NULL',
+        'kind'             => "VARCHAR(12) NOT NULL DEFAULT 'chat'",
+        'provider'         => "VARCHAR(30) NOT NULL DEFAULT ''",
+        'model'            => "VARCHAR(120) NOT NULL DEFAULT ''",
+        'outcome'          => "VARCHAR(8) NOT NULL DEFAULT 'ok'",
+        'error'            => 'VARCHAR(500) NULL',
+        'tokens_in'        => 'INT NULL',
+        'tokens_out'       => 'INT NULL',
+        'duration_ms'      => 'INT NULL',
+        'items'            => 'INT NULL',
+        'actor_type'       => "VARCHAR(10) NOT NULL DEFAULT 'system'",
+        'actor_id'         => 'INT NULL',
+        'record_type'      => 'VARCHAR(40) NULL',
+        'record_id'        => 'INT NULL',
+        'endpoint'         => 'VARCHAR(190) NULL',
+        'ip_address'       => 'VARCHAR(45) NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // Prompts and responses - only while "Keep prompts and responses" is on.
+    'ai_activity_text' => [
+        'log_id'   => 'BIGINT NOT NULL',
+        'prompt'   => 'MEDIUMTEXT NULL',
+        'response' => 'MEDIUMTEXT NULL',
+    ],
+
     // GH #287: the API security log (alerts and refusals), System -> API -> Threat protection.
     'api_key_events' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',

@@ -6604,6 +6604,42 @@ CREATE TABLE IF NOT EXISTS `api_request_log` (
     KEY `idx_api_request_log_status` (`status`, `created_datetime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- The AI activity log (includes/ai_activity.php, Enterprise readiness roadmap item 4):
+-- one row per call to an AI provider - metadata only. System -> AI activity.
+CREATE TABLE IF NOT EXISTS `ai_activity_log` (
+    `id`               BIGINT NOT NULL AUTO_INCREMENT,
+    `feature`          VARCHAR(40) NOT NULL,                   -- the AI settings namespace, e.g. tickets_reply_cleanup
+    `kind`             VARCHAR(12) NOT NULL DEFAULT 'chat',    -- chat | tools | stream | embedding | voice
+    `provider`         VARCHAR(30) NOT NULL DEFAULT '',
+    `model`            VARCHAR(120) NOT NULL DEFAULT '',
+    `outcome`          VARCHAR(8) NOT NULL DEFAULT 'ok',       -- ok | error
+    `error`            VARCHAR(500) NULL,
+    `tokens_in`        INT NULL,
+    `tokens_out`       INT NULL,
+    `duration_ms`      INT NULL,
+    `items`            INT NULL,                               -- embeddings: how many texts
+    `actor_type`       VARCHAR(10) NOT NULL DEFAULT 'system',  -- analyst | portal | api_key | system
+    `actor_id`         INT NULL,
+    `record_type`      VARCHAR(40) NULL,
+    `record_id`        INT NULL,
+    `endpoint`         VARCHAR(190) NULL,
+    `ip_address`       VARCHAR(45) NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_ai_activity_time` (`created_datetime`),
+    KEY `idx_ai_activity_feature` (`feature`, `created_datetime`),
+    KEY `idx_ai_activity_actor` (`actor_type`, `actor_id`, `created_datetime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Prompts and responses, kept only while "Keep prompts and responses" is on (off by default).
+CREATE TABLE IF NOT EXISTS `ai_activity_text` (
+    `log_id`   BIGINT NOT NULL,
+    `prompt`   MEDIUMTEXT NULL,
+    `response` MEDIUMTEXT NULL,
+    PRIMARY KEY (`log_id`),
+    CONSTRAINT `fk_ai_activity_text_log` FOREIGN KEY (`log_id`) REFERENCES `ai_activity_log` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `api_key_rate_limits` (
     `id`            INT NOT NULL AUTO_INCREMENT,
     `api_key_id`    INT NOT NULL,

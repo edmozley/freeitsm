@@ -75,6 +75,8 @@ requireModuleAccessJson('tickets');
 
 $input    = json_decode(file_get_contents('php://input'), true);
 $ticketId = (int)($input['ticket_id'] ?? 0);
+require_once __DIR__ . '/../../includes/ai_activity.php';   // the AI activity log names the record
+aiActivityRecordContext('ticket', $ticketId);
 if ($ticketId <= 0) {
     sse_send('error', ['message' => 'Ticket id required']);
     exit;

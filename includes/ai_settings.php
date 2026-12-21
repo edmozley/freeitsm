@@ -267,7 +267,13 @@ function aiSettingsLoad(PDO $conn, string $ns): array
        administrator asks for it, per feature.
        An absent row therefore means off, which is also what a settings table we
        cannot read gives us — the safe direction. */
+    /* The AI activity log (includes/ai_activity.php) names each call by its feature. 'ns'
+       travels on the config; the remembered feature covers callers that pass a copy of
+       the settings without it (the Anthropic streaming path). */
+    require_once __DIR__ . '/ai_activity.php';
+    aiActivityFeature($ns);
     return [
+        'ns'         => $ns,
         'provider'   => $provider,
         'model'      => $model,
         'api_key'    => $apiKey,

@@ -179,6 +179,44 @@ enum AiProvider: string
  */
 function aiProviderChat(array $cfg, array $opts): array
 {
+    // The AI activity log (includes/ai_activity.php): every call is recorded, success or failure.
+    return aiActivityWrap($cfg, 'chat', $opts, fn() => aiProviderChatUnlogged($cfg, $opts));
+}
+
+/**
+ * Times a provider call and records it in the AI activity log, success or failure; the
+ * call's own result or exception passes through untouched.
+ *
+ * @param array $cfg  the feature's AI settings (provider, model, ns)
+ * @param string $kind  chat | tools | stream
+ * @param array $opts  the call's prompts - kept only if "Keep prompts and responses" is on
+ * @param callable $call  the call itself
+ */
+function aiActivityWrap(array $cfg, string $kind, array $opts, callable $call): array
+{
+    require_once __DIR__ . '/ai_activity.php';
+    $start = microtime(true);
+    $base = ['feature' => $cfg['ns'] ?? null, 'kind' => $kind, 'provider' => (string)($cfg['provider'] ?? ''),
+             'model' => (string)(($cfg['provider'] ?? '') === 'azure' ? ($cfg['azure_deployment'] ?? '') : ($cfg['model'] ?? ''))];
+    try {
+        $r = $call();
+    } catch (Throwable $e) {
+        aiActivityLog($base + ['ok' => false, 'error' => $e->getMessage(), 'duration_ms' => (int)((microtime(true) - $start) * 1000),
+                               'prompt' => aiActivityPromptText($opts)]);
+        throw $e;
+    }
+    $calls = array_map(fn($c) => $c['name'] ?? '', (array)($r['calls'] ?? []));
+    aiActivityLog(['ok' => true, 'tokens_in' => $r['tokens_in'] ?? null, 'tokens_out' => $r['tokens_out'] ?? null,
+                   'duration_ms' => $r['duration_ms'] ?? (int)((microtime(true) - $start) * 1000),
+                   'model' => (string)($r['model'] ?? $base['model']),
+                   'prompt' => aiActivityPromptText($opts),
+                   'response' => (string)($r['content'] ?? '') . ($calls ? "\n\n[tools used] " . implode(', ', $calls) : '')] + $base);
+    return $r;
+}
+
+/** aiProviderChat() without the activity record - the call itself. */
+function aiProviderChatUnlogged(array $cfg, array $opts): array
+{
     $p        = AiProvider::fromConfig($cfg);   // throws on an unknown provider
     $provider = $p->value;
     $model    = trim((string)($cfg['model'] ?? ''));
@@ -786,6 +824,13 @@ function aiExplainCompatibleFailure(array $cfg, string $msg): string
  * @return array ['content','calls'=>[['name','args','result'],…],'tokens_in','tokens_out','provider','model','duration_ms']
  */
 function aiProviderChatTools(array $cfg, array $opts, array $tools, callable $runTool): array
+{
+    // The AI activity log: one record per conversation (all its rounds), with the tools it used.
+    return aiActivityWrap($cfg, 'tools', $opts, fn() => aiProviderChatToolsUnlogged($cfg, $opts, $tools, $runTool));
+}
+
+/** aiProviderChatTools() without the activity record - the conversation itself. */
+function aiProviderChatToolsUnlogged(array $cfg, array $opts, array $tools, callable $runTool): array
 {
     $p        = AiProvider::fromConfig($cfg);   // throws on an unknown provider
     $provider = $p->value;

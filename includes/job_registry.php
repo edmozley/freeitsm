@@ -198,6 +198,13 @@ function jobRegistry(): array
             'needed'  => fn(PDO $c) => jobNeedOne($c, "SELECT 1 FROM api_request_log LIMIT 1")
                                      || jobNeedOne($c, "SELECT 1 FROM api_uploads LIMIT 1"),
         ],
+        // The AI activity log's tidy-up (includes/ai_activity.php): old rows, stored prompts
+        // past their days (all of them once the setting is off), old JSON-line files.
+        'ai_activity_tidy' => [
+            'command' => 'php cron/ai_activity_tidy.php', 'web' => true,
+            'interval' => 1440, 'grace' => 360, 'max_runtime' => 30,
+            'needed'  => fn(PDO $c) => jobNeedOne($c, "SELECT 1 FROM ai_activity_log LIMIT 1"),
+        ],
         'task_recurrence' => [
             'command' => 'php cron/task_recurrence.php', 'web' => true,
             'interval' => 1440, 'grace' => 360, 'max_runtime' => 10,

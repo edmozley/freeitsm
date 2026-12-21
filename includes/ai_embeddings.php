@@ -94,6 +94,22 @@ function aiEmbed(string $text, string $apiKey): ?array
  */
 function aiEmbedBatch(array $cfg, array $texts): array
 {
+    // The AI activity log (includes/ai_activity.php): one record per batch - how many
+    // texts, never the texts themselves (embedding input is not a prompt anyone reads back).
+    require_once __DIR__ . '/ai_activity.php';
+    $start = microtime(true);
+    $r = aiEmbedBatchUnlogged($cfg, $texts);
+    if ($texts) {
+        aiActivityLog(['feature' => $cfg['ns'] ?? aiActivityFeature(), 'kind' => 'embedding', 'provider' => (string)($cfg['provider'] ?? ''),
+            'model' => (string)($cfg['model'] ?? ($cfg['azure_deployment'] ?? '')), 'ok' => $r['error'] === null,
+            'error' => $r['error'], 'items' => count($texts), 'duration_ms' => (int)((microtime(true) - $start) * 1000)]);
+    }
+    return $r;
+}
+
+/** aiEmbedBatch() without the activity record. */
+function aiEmbedBatchUnlogged(array $cfg, array $texts): array
+{
     $none = ['vectors' => array_fill(0, count($texts), null), 'error' => null, 'http' => 0];
     if (!$texts) return $none;
     $provider = (string)($cfg['provider'] ?? 'openai');

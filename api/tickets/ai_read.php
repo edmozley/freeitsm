@@ -61,6 +61,8 @@ $input  = $isPost ? json_decode(file_get_contents('php://input'), true) : [];
 if (!is_array($input)) $input = [];
 
 $ticketId = (int)($isPost ? ($input['ticket_id'] ?? 0) : ($_GET['ticket_id'] ?? 0));
+require_once __DIR__ . '/../../includes/ai_activity.php';   // the AI activity log names the record
+aiActivityRecordContext('ticket', $ticketId);
 if ($ticketId <= 0) {
     echo json_encode(['success' => false, 'error' => 'Ticket id required']);
     exit;

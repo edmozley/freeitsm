@@ -58,6 +58,8 @@ requireModuleAccessJson('tickets');
 
 $input     = json_decode(file_get_contents('php://input'), true);
 $ticketId  = (int)($input['ticket_id'] ?? 0);
+require_once __DIR__ . '/../../includes/ai_activity.php';   // the AI activity log names the record
+aiActivityRecordContext('ticket', $ticketId);
 $draftText = trim((string)($input['draft_text'] ?? ''));
 
 if ($ticketId <= 0) {

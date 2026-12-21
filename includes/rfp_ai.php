@@ -124,6 +124,16 @@ function rfpAiGetSettings(PDO $conn): array
  */
 function rfpAiCall(PDO $conn, array $opts): array
 {
+    // The AI activity log (includes/ai_activity.php) records every call, success or failure.
+    require_once __DIR__ . '/ai_provider.php';
+    $s = rfpAiGetSettings($conn);
+    return aiActivityWrap(['ns' => 'rfp_ai', 'provider' => $s['provider'] ?? '', 'model' => $s['model'] ?? ''], 'chat', $opts,
+        fn() => rfpAiCallUnlogged($conn, $opts));
+}
+
+/** rfpAiCall() without the activity record. */
+function rfpAiCallUnlogged(PDO $conn, array $opts): array
+{
     $settings = rfpAiGetSettings($conn);
 
     $opts['max_tokens']  = $opts['max_tokens']  ?? 4096;
@@ -264,6 +274,20 @@ function rfpAiCallOpenAI(array $settings, array $opts): array
  * @param ?array $settingsOverride  another feature's own settings (provider, api_key, model) to bill to; null uses the RFP AI settings
  */
 function rfpAiCallAnthropicStreaming(PDO $conn, array $opts, callable $onEvent, ?array $settingsOverride = null): array
+{
+    /* The AI activity log: this path is shared - Reply Cleanup, merge summaries, knowledge
+       write-ups and forms hand in a copy of their own settings without its name, so the
+       feature comes from the last aiSettingsLoad() (aiActivityFeature()); no override = RFP. */
+    require_once __DIR__ . '/ai_provider.php';
+    require_once __DIR__ . '/ai_activity.php';
+    $feature = $settingsOverride === null ? 'rfp_ai' : ($settingsOverride['ns'] ?? aiActivityFeature() ?? 'unknown');
+    $model = $settingsOverride['model'] ?? (rfpAiGetSettings($conn)['model'] ?? '');
+    return aiActivityWrap(['ns' => $feature, 'provider' => 'anthropic', 'model' => $model], 'stream', $opts,
+        fn() => rfpAiCallAnthropicStreamingUnlogged($conn, $opts, $onEvent, $settingsOverride));
+}
+
+/** rfpAiCallAnthropicStreaming() without the activity record. */
+function rfpAiCallAnthropicStreamingUnlogged(PDO $conn, array $opts, callable $onEvent, ?array $settingsOverride = null): array
 {
     // Per-feature billing visibility: callers (Reply Cleanup, future ticket AI
     // features, etc.) pass their own settings dict here so each feature uses
