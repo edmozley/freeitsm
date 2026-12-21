@@ -208,6 +208,7 @@ $translationNamespaces = ['common', 'contracts'];
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
     <link rel="stylesheet" href="../../assets/css/contract-dp.css?v=1">
+    <link rel="stylesheet" href="../../assets/css/info-tip.css?v=1">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="contracts" data-mobile-page="contracts-suppliers">
@@ -596,6 +597,7 @@ $translationNamespaces = ['common', 'contracts'];
         }
     </script>
     <script src="../../assets/js/contract-dp.js?v=1"></script>
+    <script src="../../assets/js/info-tip.js?v=1"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

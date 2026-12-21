@@ -232,6 +232,7 @@ $contract_id = $_GET['id'] ?? null;
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
     <link rel="stylesheet" href="../assets/css/contract-dp.css?v=1">
+    <link rel="stylesheet" href="../assets/css/info-tip.css?v=1">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="contracts" data-mobile-page="contract-edit">
@@ -399,7 +400,8 @@ $contract_id = $_GET['id'] ?? null;
 
                     <div class="form-section"><?php echo htmlspecialchars(t('contracts.edit.section_documents')); ?></div>
                     <div class="form-group">
-                        <label for="dmsLink"><?php echo htmlspecialchars(t('contracts.edit.dms_link_contract')); ?></label>
+                        <?php require_once __DIR__ . '/../includes/info_tip.php'; /* GH #569: the ⓘ explanations */ ?>
+                        <label for="dmsLink"><?php echo htmlspecialchars(t('contracts.edit.dms_link_contract')); ?></label><?php echo infoTipHtml('dms', t('contracts.dp.info.dms')); ?>
                         <input type="url" id="dmsLink" placeholder="https://...">
                     </div>
 
@@ -437,7 +439,7 @@ $contract_id = $_GET['id'] ?? null;
                     <div class="form-section"><?php echo htmlspecialchars(t('contracts.detail.section_terms')); ?></div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="termsStatus"><?php echo htmlspecialchars(t('contracts.detail.terms')); ?></label>
+                            <label for="termsStatus"><?php echo htmlspecialchars(t('contracts.detail.terms')); ?></label><?php echo infoTipHtml('terms', t('contracts.dp.info.terms')); ?>
                             <select id="termsStatus">
                                 <option value="">-- <?php echo htmlspecialchars(t('contracts.edit.none')); ?> --</option>
                                 <option value="received"><?php echo htmlspecialchars(t('contracts.terms_status.received')); ?></option>
@@ -454,14 +456,14 @@ $contract_id = $_GET['id'] ?? null;
                                 <span class="toggle-slider"></span>
                             </span>
                             <?php echo htmlspecialchars(t('contracts.detail.personal_data_transferred')); ?>
-                        </label>
+                        </label><?php echo infoTipHtml('personal', t('contracts.dp.info.personal')); ?>
                         <label class="toggle-row">
                             <span class="toggle-switch">
                                 <input type="checkbox" id="dpiaRequired">
                                 <span class="toggle-slider"></span>
                             </span>
                             <?php echo htmlspecialchars(t('contracts.detail.dpia_required')); ?>
-                        </label>
+                        </label><?php echo infoTipHtml('dpia', t('contracts.dp.info.dpia')); ?>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
@@ -993,6 +995,7 @@ $contract_id = $_GET['id'] ?? null;
 
     </script>
     <script src="../assets/js/contract-dp.js?v=1"></script>
+    <script src="../assets/js/info-tip.js?v=1"></script>
     <script>
         // GH #569: a new contract starts with its supplier's DPA and TOMs, nothing assessed.
         if (window.ContractDp && !new URLSearchParams(location.search).get('id')) {

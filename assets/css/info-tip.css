@@ -1,0 +1,10 @@
+/* The ⓘ explanations (GH #569) - includes/info_tip.php, assets/js/info-tip.js. */
+.info-tip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: var(--space-1, 4px);
+    padding: 0; border: 1px solid var(--border, #ccc); border-radius: var(--radius-pill, 999px); background: var(--surface, #fff);
+    color: var(--text-muted, #666); font: italic 600 var(--font-size-xs, 11px)/1 Georgia, serif; cursor: pointer; vertical-align: middle; }
+.info-tip:hover, .info-tip[aria-expanded="true"] { color: var(--accent, #0078d4); border-color: var(--accent, #0078d4); }
+.info-tip:focus-visible { outline: 2px solid var(--accent, #0078d4); outline-offset: 1px; }
+.info-tip-pop { position: absolute; z-index: 1300; max-width: 320px; margin-top: var(--space-1, 4px); padding: var(--space-2, 8px) var(--space-3, 12px);
+    background: var(--surface, #fff); color: var(--text, #222); border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px);
+    box-shadow: 0 6px 18px var(--shadow, rgba(15, 23, 42, .15)); font-size: var(--font-size-md, 13px); font-weight: 400; line-height: 1.5; white-space: normal; text-transform: none; }
+.info-tip-pop[hidden] { display: none; }

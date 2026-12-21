@@ -263,6 +263,16 @@ return [
         'review_months'    => 'Remind me to review TOMs after',
         'review_months_help' => 'A supplier\'s or contract\'s TOMs reviewed longer ago than this count as open, so they show under Data protection: open. 0 = no reminder.',
         'months'           => 'months',
+        // The ⓘ explanations: what to enter, not just what the letters stand for.
+        'info' => [
+            'dpa'       => 'A data processing agreement is the contract a supplier signs when it handles personal data on your behalf (GDPR Art. 28; in German an AVV). Record whether one is needed, how far it has got and where the signed copy is. Usually one per supplier - switch on "own DPA" only for a contract with a separate one.',
+            'toms'      => 'Technical and organisational measures: how the supplier protects the data - encryption, access control, backups, staff training (GDPR Art. 32). Ask the supplier for their TOMs document, record when you reviewed it and link to it. A review older than the interval in Contracts -> Settings shows as due.',
+            'transfers' => 'Personal data sent to, or reachable from, a country outside the EU / EEA - including a support team abroad or a cloud region elsewhere. For each country, record the legal safeguard: an adequacy decision, standard contractual clauses (SCC), binding corporate rules, or an Art. 49 derogation.',
+            'terms'     => 'How far the contract\'s terms and conditions have got - received from the supplier, reviewed by you, agreed by both.',
+            'personal'  => 'Switch on when the supplier receives or can see personal data - names, email addresses, tickets with people\'s details. It usually means a DPA is needed.',
+            'dpia'      => 'A data protection impact assessment (in German a DSFA) is needed when processing is likely to be high risk for people - large volumes, sensitive data, monitoring. Record whether one is needed, when it was completed and where it is.',
+            'dms'       => 'A link to where the signed contract is kept - your document management system, SharePoint or a file share.',
+        ],
     ],
     'party' => [
         'with'                 => 'Contract with',

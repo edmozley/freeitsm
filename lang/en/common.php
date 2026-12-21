@@ -11,6 +11,10 @@ return [
     // assets/js/money.js, GH #189). Published to the browser by
     // Money::scriptTag(), so a page needs no namespace for them.
     // Click-to-call (System → Integrations → 3CX): the button beside a phone number.
+    // GH #569: the ⓘ beside an unfamiliar label (includes/info_tip.php).
+    'info_tip' => [
+        'more' => 'More about this',
+    ],
     // GH #556: the shared task side panel (assets/js/task-side-panel.js).
     'task_panel' => [
         'title'         => 'Task',
