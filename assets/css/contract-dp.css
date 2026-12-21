@@ -26,3 +26,4 @@
 .dp-settings-box { margin: 0 0 var(--space-5, 20px); padding: var(--space-3, 12px); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px); max-width: 720px; }
 .dp-settings-box label { font-weight: 600; margin-right: var(--space-2, 8px); }
 .dp-settings-help { margin-top: var(--space-2, 8px); color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+.dp-settings-box input[type="number"] { padding: var(--space-1, 4px) var(--space-2, 8px); border: 1px solid var(--border, #ccc); border-radius: var(--radius-sm, 4px); background: var(--surface, #fff); color: var(--text, #222); font-size: var(--font-size-md, 13px); margin-right: var(--space-1, 4px); }

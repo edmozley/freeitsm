@@ -4,7 +4,7 @@
     color: var(--text-muted, #666); font: italic 600 var(--font-size-xs, 11px)/1 Georgia, serif; cursor: pointer; vertical-align: middle; }
 .info-tip:hover, .info-tip[aria-expanded="true"] { color: var(--accent, #0078d4); border-color: var(--accent, #0078d4); }
 .info-tip:focus-visible { outline: 2px solid var(--accent, #0078d4); outline-offset: 1px; }
-.info-tip-pop { position: absolute; z-index: 1300; max-width: 320px; margin-top: var(--space-1, 4px); padding: var(--space-2, 8px) var(--space-3, 12px);
+.info-tip-pop { position: fixed; z-index: 3500;  /* above dialogs (2000, previews 3200) */ max-width: 320px; padding: var(--space-2, 8px) var(--space-3, 12px);
     background: var(--surface, #fff); color: var(--text, #222); border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px);
     box-shadow: 0 6px 18px var(--shadow, rgba(15, 23, 42, .15)); font-size: var(--font-size-md, 13px); font-weight: 400; line-height: 1.5; white-space: normal; text-transform: none; }
 .info-tip-pop[hidden] { display: none; }

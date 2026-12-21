@@ -22,10 +22,26 @@
         if (!pop) return;
         if (open && open.btn === btn) return;
         close();
+        // TRAP: forms clip with overflow:hidden (contracts' .form-card), which hid an open
+        // tip completely. The tip moves to <body> and is placed beside its button, fixed.
+        if (pop.parentNode !== document.body) document.body.appendChild(pop);
         pop.hidden = false;
         btn.setAttribute('aria-expanded', 'true');
         open = { btn, pop };
+        place();
     }
+    function place() {
+        if (!open) return;
+        const r = open.btn.getBoundingClientRect(), p = open.pop, gap = 6;
+        let left = Math.min(r.left, window.innerWidth - p.offsetWidth - 8);
+        let top = r.bottom + gap;
+        if (top + p.offsetHeight > window.innerHeight - 8 && r.top - p.offsetHeight - gap > 8) top = r.top - p.offsetHeight - gap;
+        p.style.left = Math.max(8, left) + 'px';
+        p.style.top = top + 'px';
+    }
+    // Any scroller moving (the page, a dialog body) carries the tip with its button.
+    document.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
 
     document.addEventListener('click', e => {
         const btn = e.target.closest('.info-tip');

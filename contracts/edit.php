@@ -231,8 +231,8 @@ $contract_id = $_GET['id'] ?? null;
         .party-hint { display: block; margin-top: 6px; color: var(--text-muted, #777); font-size: var(--font-size-sm, 12px); }
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
-    <link rel="stylesheet" href="../assets/css/contract-dp.css?v=1">
-    <link rel="stylesheet" href="../assets/css/info-tip.css?v=1">
+    <link rel="stylesheet" href="../assets/css/contract-dp.css?v=2">
+    <link rel="stylesheet" href="../assets/css/info-tip.css?v=3">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="contracts" data-mobile-page="contract-edit">
@@ -995,7 +995,7 @@ $contract_id = $_GET['id'] ?? null;
 
     </script>
     <script src="../assets/js/contract-dp.js?v=1"></script>
-    <script src="../assets/js/info-tip.js?v=1"></script>
+    <script src="../assets/js/info-tip.js?v=2"></script>
     <script>
         // GH #569: a new contract starts with its supplier's DPA and TOMs, nothing assessed.
         if (window.ContractDp && !new URLSearchParams(location.search).get('id')) {
