@@ -846,7 +846,8 @@ function catalogueCreateTicketFromSubmission(PDO $conn, array $sub, array $overr
     // approval path (which configures nothing) and a form's own action list
     // (which may configure everything).
     $subject = trim((string)($overrides['subject'] ?? ''));
-    if ($subject === '') $subject = trim((string)($sub['form_title'] ?? '')) ?: 'Service request';
+    // #598: a request made through a catalogue item is named after the item ("27-inch monitor").
+    if ($subject === '') $subject = trim((string)($sub['catalogue_item_name'] ?? '')) ?: (trim((string)($sub['form_title'] ?? '')) ?: 'Service request');
     if (mb_strlen($subject) > 255) $subject = mb_substr($subject, 0, 255);
 
     // A blank body means "show me what they asked for", not "send an empty

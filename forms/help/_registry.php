@@ -149,11 +149,12 @@ function formsHelpTopics(): array
         'catalogue' => [
             'title' => 'A catalogue item\'s card',
             'sub'   => 'A picture, one line and a price on the item in the portal catalogue - and what the requester can do with a request.',
-            'blurb' => 'The Catalogue tab: picture, short description and price; Your requests; cancelling a request.',
+            'blurb' => 'The Catalogue tab: picture, short description and price; catalogue items that share one form; Your requests; cancelling a request.',
             'sections' => [
                 'card'      => 'What the card shows',
                 'picture'   => 'The picture',
                 'price'     => 'The price',
+                'items'     => 'Many items, one form',
                 'questions' => 'An item with no questions',
                 'requests'  => 'Your requests, and cancelling',
             ],

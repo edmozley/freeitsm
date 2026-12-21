@@ -63,7 +63,9 @@ try {
         ''                                                   // actorName
     );
 
-    $submissionId = FormsService::submitForm($conn, $ctx, $formId, $data, $userId);
+    // #598: requested through a catalogue item - the service checks the item again itself.
+    $itemId = (int)($input['item_id'] ?? 0);
+    $submissionId = FormsService::submitForm($conn, $ctx, $formId, $data, $userId, $itemId > 0 ? ['catalogue_item_id' => $itemId] : []);
 
     echo json_encode([
         'success'       => true,

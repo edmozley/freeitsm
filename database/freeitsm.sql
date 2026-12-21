@@ -7115,6 +7115,36 @@ CREATE TABLE IF NOT EXISTS `task_tag_map` (
 -- 🔴 Carried forward by createVersion(). A per-form setting left out of that
 -- copy is a setting that pressing Save deletes - and here deleting it would
 -- silently republish a restricted form to every customer.
+-- #598: catalogue items - several items ("27-inch monitor", "Notebook") sharing one form.
+-- includes/services/catalogue_items.php. form_id may name any version: the current one is used.
+CREATE TABLE IF NOT EXISTS `catalogue_items` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `name`             VARCHAR(150) NOT NULL,
+    `form_id`          INT NOT NULL,
+    `summary`          VARCHAR(255) NULL,
+    `price`            DECIMAL(18,2) NULL,
+    `currency`         VARCHAR(3) NULL,
+    `price_period`     VARCHAR(10) NULL,
+    `image_path`       VARCHAR(100) NULL,
+    `fill_field_label` VARCHAR(255) NULL,   -- the form field filled with the item's name, read-only (matched by label: ids change per version)
+    `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
+    `sort_order`       INT NOT NULL DEFAULT 0,
+    `created_by`       INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime` DATETIME NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_catalogue_items_form` (`form_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- #598: who may request an item - none = whoever may use its form; groups narrow it.
+CREATE TABLE IF NOT EXISTS `catalogue_item_audiences` (
+    `item_id`        INT NOT NULL,
+    `principal_type` VARCHAR(12) NOT NULL,   -- user_group | dir_group
+    `principal_id`   INT NOT NULL,
+    PRIMARY KEY (`item_id`, `principal_type`, `principal_id`),
+    CONSTRAINT `fk_catalogue_item_aud_item` FOREIGN KEY (`item_id`) REFERENCES `catalogue_items` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `form_audiences` (
     `id`             INT NOT NULL AUTO_INCREMENT,
     `form_id`        INT NOT NULL,
@@ -7424,6 +7454,8 @@ CREATE TABLE IF NOT EXISTS `forms` (
     `catalogue_currency`     VARCHAR(3) NULL,
     `catalogue_price_period` VARCHAR(10) NULL,
     `catalogue_image_path`   VARCHAR(100) NULL,
+    -- #598: once catalogue items use this form, show the form itself as a card too (0 = the items are the cards).
+    `catalogue_show_with_items` TINYINT(1) NOT NULL DEFAULT 0,
     -- GH #348 slice 3: where the ticket an approved request raises goes, and its type.
     -- NULL = as before. Checked when the ticket is raised (includes/catalogue_card.php).
     `catalogue_ticket_team_id`    INT NULL,
@@ -7562,6 +7594,9 @@ CREATE TABLE IF NOT EXISTS `form_submissions` (
     `catalogue_price`        DECIMAL(18,2) NULL,
     `catalogue_currency`     VARCHAR(3) NULL,
     `catalogue_price_period` VARCHAR(10) NULL,
+    -- #598: the catalogue item asked for, and its name AS ASKED (a snapshot - the item may be renamed or deleted).
+    `catalogue_item_id`      INT NULL,
+    `catalogue_item_name`    VARCHAR(150) NULL,
     -- GH #505: the access service the item granted when it was asked for (a snapshot).
     `access_service_id`      INT NULL,
     -- GH #572: the person the access is for, as asked (a snapshot); NULL = the requester.

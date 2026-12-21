@@ -5391,6 +5391,28 @@ return [
        through module access and are unaffected.
        🔴 Carried forward by createVersion(), or pressing Save would republish a
        restricted form to every customer. */
+    // #598: catalogue items sharing a form (includes/services/catalogue_items.php).
+    'catalogue_items' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'name'             => 'VARCHAR(150) NOT NULL',
+        'form_id'          => 'INT NOT NULL',
+        'summary'          => 'VARCHAR(255) NULL',
+        'price'            => 'DECIMAL(18,2) NULL',
+        'currency'         => 'VARCHAR(3) NULL',
+        'price_period'     => 'VARCHAR(10) NULL',
+        'image_path'       => 'VARCHAR(100) NULL',
+        'fill_field_label' => 'VARCHAR(255) NULL',
+        'is_active'        => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'sort_order'       => 'INT NOT NULL DEFAULT 0',
+        'created_by'       => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime' => 'DATETIME NULL',
+    ],
+    'catalogue_item_audiences' => [
+        'item_id'        => 'INT NOT NULL',
+        'principal_type' => 'VARCHAR(12) NOT NULL',
+        'principal_id'   => 'INT NOT NULL',
+    ],
     'form_audiences' => [
         'id'             => 'INT NOT NULL AUTO_INCREMENT',
         'form_id'        => 'INT NOT NULL',
@@ -5648,6 +5670,8 @@ return [
         'catalogue_currency'     => 'VARCHAR(3) NULL',     // NULL = the install's, fixed on each request
         'catalogue_price_period' => 'VARCHAR(10) NULL',    // CataloguePricePeriod; NULL = once
         'catalogue_image_path'   => 'VARCHAR(100) NULL',   // "<formId>/<32 hex>.<ext>", as upload_image.php writes it
+        // #598: once catalogue items use this form, show the form itself too. Carried by createVersion().
+        'catalogue_show_with_items' => 'TINYINT(1) NOT NULL DEFAULT 0',
         // GH #348 slice 3: who the ticket an APPROVED request raises goes to, and its type.
         // NULL = as before (the type rules, nobody assigned). includes/catalogue_card.php.
         'catalogue_ticket_team_id'    => 'INT NULL',
@@ -5746,6 +5770,9 @@ return [
         'catalogue_price'        => 'DECIMAL(18,2) NULL',
         'catalogue_currency'     => 'VARCHAR(3) NULL',
         'catalogue_price_period' => 'VARCHAR(10) NULL',
+        // #598: the catalogue item asked for, and its name as asked (a snapshot).
+        'catalogue_item_id'      => 'INT NULL',
+        'catalogue_item_name'    => 'VARCHAR(150) NULL',
         // GH #505: the access service the item granted WHEN IT WAS ASKED FOR - a snapshot,
         // like the price. Its owner decides a "service owner" step; approval grants it.
         'access_service_id'      => 'INT NULL',

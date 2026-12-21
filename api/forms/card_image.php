@@ -34,7 +34,8 @@ function cardImageNotFound(): void
 }
 
 $formId = (int)($_GET['form'] ?? 0);
-if ($formId <= 0) cardImageNotFound();
+$itemId = (int)($_GET['item'] ?? 0);   // #598: a catalogue item's picture
+if ($formId <= 0 && $itemId <= 0) cardImageNotFound();
 
 $isAnalyst = isset($_SESSION['analyst_id']);
 $isPortal  = isset($_SESSION['ss_user_id']);
@@ -44,6 +45,25 @@ try {
     $conn = connectToDatabase();
     if (!catalogueCardAvailable($conn)) cardImageNotFound();
 
+    /* #598: a catalogue item. The path comes from the ITEM's row; a portal user must be able
+       to request the item (CatalogueItemsService::visibleItem() - the same rule as the
+       catalogue); and the picture must belong to the item's form, checked below as for a form. */
+    if ($itemId > 0) {
+        require_once __DIR__ . '/../../includes/services/catalogue_items.php';
+        if (!CatalogueItemsService::ready($conn)) cardImageNotFound();
+        if ($isAnalyst) {
+            $s = $conn->prepare('SELECT * FROM catalogue_items WHERE id = ?');
+            $s->execute([$itemId]);
+            $item = $s->fetch(PDO::FETCH_ASSOC) ?: null;
+            if ($item) $item['leaf_form_id'] = CatalogueItemsService::leafFormId($conn, (int)$item['form_id']);
+        } else {
+            $item = CatalogueItemsService::visibleItem($conn, $itemId, (int)$_SESSION['ss_user_id']);
+        }
+        if (!$item || empty($item['leaf_form_id'])) cardImageNotFound();
+        $formId = (int)$item['leaf_form_id'];
+        $sql = 'SELECT ci.image_path FROM catalogue_items ci WHERE ci.id = :itemId';
+        $params = [':itemId' => $itemId];
+    } else {
     // The visibility gate is in the QUERY for a portal user, as in image.php.
     $sql = "SELECT f.catalogue_image_path FROM forms f WHERE f.id = :formId";
     $params = [':formId' => $formId];
@@ -53,6 +73,7 @@ try {
                   AND NOT EXISTS (SELECT 1 FROM forms ch WHERE ch.parent_form_id = f.id)
                   AND " . FormsService::portalAudienceSql($conn, 'f');
         $params[':audUser'] = (int)$_SESSION['ss_user_id'];
+    }
     }
     $stmt = $conn->prepare($sql);
     $stmt->execute($params);

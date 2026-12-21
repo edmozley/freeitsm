@@ -73,6 +73,13 @@ try {
     // Descriptions are author-written plain text; strip any markup so the
     // catalogue card can render it as text. Only what the card shows goes out:
     // the stored picture path is ours, not the customer's.
+    /* #598: catalogue items are cards of their own, and a form whose items are offered
+       is not ALSO a card - unless it says "show the form itself too". Same gates as a
+       form, in CatalogueItemsService::visibleItem(). */
+    require_once '../../includes/services/catalogue_items.php';
+    $hidden = array_flip(CatalogueItemsService::formsHiddenByItems($conn));
+    $forms = array_values(array_filter($forms, fn($f) => !isset($hidden[(int)$f['id']])));
+
     $out = [];
     foreach ($forms as $f) {
         $out[] = [
@@ -81,6 +88,13 @@ try {
             'description' => trim(preg_replace('/\s+/', ' ', strip_tags((string)$f['description']))),
         ] + catalogueCardForPortal($f);
     }
+
+    foreach (CatalogueItemsService::portalItems($conn, (int)$_SESSION['ss_user_id']) as $it) {
+        $out[] = ['id' => (int)$it['leaf_form_id'], 'item_id' => (int)$it['id'], 'title' => $it['name'], 'description' => '']
+               + CatalogueItemsService::cardForPortal($it);
+    }
+    // One list, alphabetical, items and forms together - the person sees things to ask for, not how they are stored.
+    usort($out, fn($a, $b) => strcasecmp((string)$a['title'], (string)$b['title']));
 
     echo json_encode(['success' => true, 'forms' => $out]);
 

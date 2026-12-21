@@ -26,6 +26,19 @@ require __DIR__ . '/_top.php';
     <p><strong>Each request keeps the price it was made at.</strong> Changing the price later does not change requests already made - the approver, the requester and the ticket an approval raises all see the price that was asked for. A member of staff filling the form in on the Forms page is not buying anything, so their submission keeps no price.</p>
 <?php helpSectionEnd(); ?>
 
+<?php helpSection('items', 'Many items, one form',
+    'A "27-inch monitor", a "Notebook" and a "Docking station" that all open the same Hardware request form.'); ?>
+    <p>When several things are requested with the same questions, make one form and add the things as <strong>catalogue items</strong> on <strong>Forms &rarr; Catalogue items</strong>. Each item has its own <strong>name</strong>, <strong>picture</strong>, <strong>short description</strong> and <strong>price</strong>, and opens the form you choose. Change a question once on the form and every item using it changes too.</p>
+    <p><strong>Fill a question with the item's name</strong> - choose one of the form's text questions (such as <em>What do you need?</em>) and the portal fills it with the item's name and makes it read-only, so the answers make sense on their own. The question is remembered by its label, so it carries on working when the form is edited. If the form's question is renamed or removed, the list says the question is no longer on the form, and the item still works, with nothing filled.</p>
+    <p><strong>Approvals and where the ticket goes come from the form.</strong> An item has no approval steps or routing of its own - one form, one set of rules. The request and its ticket carry the item's name, and the item's price is kept on the request in the same way as a form's.</p>
+    <p><strong>Who may request it.</strong> With no group ticked, anyone who may use the form sees the item. Tick groups (people groups, or groups imported from your directory) to offer the item to their members only - they must still be allowed the form itself. The form does not need its own globe on the forms list for its items to show.</p>
+    <p><strong>The form's own card.</strong> Once a form has an item that is offered, the portal shows the items and not the form. Tick <strong>Show the form itself too</strong> under <em>Forms your items use</em> to show both - for example a <em>Something else</em> card. Untick <strong>Offered in the catalogue</strong> on an item to hide it without deleting it.</p>
+    <p>A link straight to an item is the catalogue address with <code>?item=</code> and the item's number. An item's request has no <em>Save draft</em> button.</p>
+    <div class="help-note">
+        <strong>Before Database Verification.</strong> The Catalogue items page asks for <strong>System &rarr; Database Verification</strong> to be run first, and the portal carries on showing forms exactly as before.
+    </div>
+<?php helpSectionEnd(); ?>
+
 <?php helpSection('route', 'Where the ticket goes',
     'The right queue as soon as a request is approved.'); ?>
     <p>Under <strong>When a request is approved, its ticket goes to</strong>, choose the <strong>Team</strong>, the <strong>Analyst</strong> and the <strong>Ticket type</strong> for the ticket an approval raises - a monitor to Desktop Support, a licence to the person who buys licences. Leave them as <em>Nobody</em> and <em>Decided by the ticket type rules</em> and the ticket is raised as before. Each is optional: a team without an analyst puts the ticket in that team's queue for whoever picks it up.</p>

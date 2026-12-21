@@ -24,7 +24,8 @@ if (!isset($_SESSION['ss_user_id'])) {
 }
 
 $formId = (int)($_GET['id'] ?? 0);
-if (!$formId) {
+$itemId = (int)($_GET['item'] ?? 0);   // #598: a catalogue item opens its form
+if (!$formId && !$itemId) {
     echo json_encode(['success' => false, 'error' => 'Form not found']);
     exit;
 }
@@ -40,16 +41,29 @@ try {
        so "not for you" and "does not exist" are the same answer. */
     require_once __DIR__ . '/../../includes/services/forms.php';
 
+    /* #598: through a catalogue item - the item's gates (CatalogueItemsService::visibleItem():
+       active, its audience, its form open to this person) instead of "offered on the portal",
+       which is the item's to decide. Then the form, as below, without that one column. */
+    $item = null;
+    if ($itemId) {
+        require_once __DIR__ . '/../../includes/services/catalogue_items.php';
+        $item = CatalogueItemsService::visibleItem($conn, $itemId, (int)$_SESSION['ss_user_id']);
+        if (!$item) {
+            echo json_encode(['success' => false, 'error' => 'Form not found']);
+            exit;
+        }
+        $formId = (int)$item['leaf_form_id'];
+    }
     $stmt = $conn->prepare(
         "SELECT f.id, f.title, f.description
          FROM forms f
          WHERE f.id = :fid
-           AND f.is_portal_visible = 1
+           AND (f.is_portal_visible = 1 OR :viaItem = 1)
            AND f.is_active = 1
            AND NOT EXISTS (SELECT 1 FROM forms ch WHERE ch.parent_form_id = f.id)
            AND " . FormsService::portalAudienceSql($conn, 'f')
     );
-    $stmt->execute([':fid' => $formId, ':audUser' => (int)$_SESSION['ss_user_id']]);
+    $stmt->execute([':fid' => $formId, ':audUser' => (int)$_SESSION['ss_user_id'], ':viaItem' => $item ? 1 : 0]);
     $form = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$form) {
@@ -65,6 +79,17 @@ try {
         $ps->execute([$formId]);
         $p = $ps->fetch(PDO::FETCH_ASSOC) ?: [];
         $form['price_label'] = cataloguePriceLabel($p['catalogue_price'] ?? null, $p['catalogue_currency'] ?? null, $p['catalogue_price_period'] ?? null);
+    }
+
+    if ($item) {
+        // The item's own name, price and line; the field it fills, locked (set again on submit).
+        $form['item_id'] = (int)$item['id'];
+        $form['title'] = $item['name'];
+        $card = CatalogueItemsService::cardForPortal($item, '../');
+        $form['price_label'] = $card['price_label'];
+        if ($card['summary'] !== '') $form['description'] = $card['summary'];
+        $fill = CatalogueItemsService::fillFieldId($conn, $formId, $item['fill_field_label'] ?? null);
+        $form['locked'] = $fill !== null ? [(string)$fill => (string)$item['name']] : (object)[];
     }
 
     // Retired fields are excluded — they exist only to keep old submissions readable.

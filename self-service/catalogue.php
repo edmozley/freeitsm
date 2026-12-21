@@ -39,7 +39,7 @@ $translationNamespaces = ['common', 'self-service', 'forms'];
 // Deep link to one form: /catalogue.php?id=3. Values reach the script through
 // $pageData → window.PAGE, never interpolated into $pageScripts (a nowdoc — a
 // PHP tag inside it is emitted verbatim and kills the whole block).
-$pageData = ['formId' => (int)($_GET['id'] ?? 0)];
+$pageData = ['formId' => (int)($_GET['id'] ?? 0), 'itemId' => (int)($_GET['item'] ?? 0)];   // #598: ?item= opens a catalogue item
 
 // Loads assets/js/form-logic.js (see includes/footer.php) — the shared field-type
 // and conditional-visibility rules this page's renderer calls into.
@@ -206,11 +206,14 @@ $pageStyles = <<<'CSS'
         }
         .cat-empty-title { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin-bottom: 6px; }
         .cat-empty-hint { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+        /* #598: the field a catalogue item fills with its name - shown, not editable. */
+        .cat-form input.cat-locked, .cat-form textarea.cat-locked { background: var(--surface-2, #f4f4f4); color: var(--text-muted, #666); cursor: default; }
 CSS;
 
 $pageScripts = <<<'JS'
 document.addEventListener('DOMContentLoaded', function () {
-            if (window.PAGE.formId) openForm(window.PAGE.formId, true);
+            if (window.PAGE.itemId) openItem(window.PAGE.itemId, true);
+            else if (window.PAGE.formId) openForm(window.PAGE.formId, true);
             else loadCatalogue();
         });
 
@@ -233,7 +236,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 // the description), a picture and a price when the item has them.
                 container.innerHTML = '<div class="cat-grid">' + forms.map(f => {
                     const text = f.summary || f.description || '';
-                    return '<button type="button" class="cat-card' + (f.image_url ? ' has-image' : '') + '" onclick="openForm(' + f.id + ')">'
+                    // #598: a catalogue item opens its form under its own name and price.
+                    const open = f.item_id ? 'openItem(' + Number(f.item_id) + ')' : 'openForm(' + Number(f.id) + ')';
+                    return '<button type="button" class="cat-card' + (f.image_url ? ' has-image' : '') + '" onclick="' + open + '">'
                         + (f.image_url ? '<img class="cat-card-img" src="' + esc(f.image_url) + '" alt="" loading="lazy">' : '')
                         + '<div class="cat-card-body">'
                         +   '<div class="cat-card-title">' + esc(f.title || '') + '</div>'
@@ -261,6 +266,36 @@ document.addEventListener('DOMContentLoaded', function () {
                     window.history.pushState({ formId: id }, '', 'catalogue.php?id=' + id);
                 }
             } catch (e) { catError(); }
+        }
+
+        /** #598: a catalogue item - its form, under the item's name and price. */
+        async function openItem(id, isDeepLink) {
+            const container = document.getElementById('catContent');
+            try {
+                const response = await fetch('../api/self-service/get_catalogue_form.php?item=' + encodeURIComponent(id));
+                const data = await response.json();
+                if (!data.success) {
+                    container.innerHTML = backBtn()
+                        + '<div class="cat-empty"><div class="cat-empty-title">'
+                        + esc(window.t('self-service.catalogue.not_found')) + '</div></div>';
+                    return;
+                }
+                renderForm(data.form);
+                if (!isDeepLink && window.history && window.history.pushState) {
+                    window.history.pushState({ itemId: id }, '', 'catalogue.php?item=' + Number(id));
+                }
+            } catch (e) { catError(); }
+        }
+
+        /** #598: the field an item fills with its name - set and read-only. The server sets it again on submit. */
+        function applyLocked(form) {
+            Object.keys(form.locked || {}).forEach(function (fid) {
+                const el = document.getElementById('f' + fid);
+                if (!el) return;
+                el.value = form.locked[fid];
+                el.readOnly = true;
+                el.classList.add('cat-locked');
+            });
         }
 
         // The form currently on screen — applyVisibility() needs its field list
@@ -445,8 +480,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 +     '<button type="button" class="btn btn-primary" id="catSubmit" onclick="submitForm(' + form.id + ')">'
                 +       esc(window.t('self-service.catalogue.submit')) + '</button>'
                 /* An item that asks nothing (GH #348 - a mouse at a price) has no
-                   answers to keep, and the draft endpoint refuses it: no draft button. */
-                +     (hasQuestions ? '<button type="button" class="btn btn-secondary" onclick="saveCatDraft(' + form.id + ')">'
+                   answers to keep, and the draft endpoint refuses it: no draft button.
+                   #598: nor through a catalogue item - drafts are kept per FORM, and two
+                   items sharing it would overwrite each other's. */
+                +     (hasQuestions && !form.item_id ? '<button type="button" class="btn btn-secondary" onclick="saveCatDraft(' + form.id + ')">'
                 +       esc(window.t('forms.draft.save')) + '</button>' : '')
                 +   '</div>'
                 + '</div>';
@@ -461,8 +498,9 @@ document.addEventListener('DOMContentLoaded', function () {
             // their company, refusing outright if the field is not portal-ticked.
             FormLogic.attachLookups(formEl, '../api/forms/lookup_search.php');
 
+            applyLocked(form);
             applyVisibility();
-            if (hasQuestions) restoreCatDraft(form.id);
+            if (hasQuestions && !form.item_id) restoreCatDraft(form.id);
         }
 
         /* ══ Drafts ═════════════════════════════════════════════════════════
@@ -706,7 +744,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const response = await fetch('../api/self-service/submit_catalogue_form.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ form_id: formId, data: collectAnswers() })
+                    body: JSON.stringify({ form_id: formId, data: collectAnswers(), item_id: (currentForm && currentForm.item_id) || 0 })
                 });
                 const data = await response.json();
 

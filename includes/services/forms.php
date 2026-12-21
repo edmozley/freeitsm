@@ -1833,6 +1833,9 @@ class FormsService
             require_once __DIR__ . '/../catalogue_card.php';
             catalogueCardCopy($conn, $src, $newId);
             catalogueRoutingCopy($conn, $src, $newId);   // GH #348 slice 3
+            // #598: "show the form itself too" once catalogue items use it - the same trap.
+            require_once __DIR__ . '/catalogue_items.php';
+            CatalogueItemsService::copyFormSetting($conn, $src, $newId);
             // GH #505: the access service the item gives - the same trap: left out, an
             // edited item would quietly stop giving access the moment somebody pressed Save.
             require_once __DIR__ . '/access_services.php';
@@ -2027,10 +2030,27 @@ class FormsService
             throw new ServiceError('conflict', 'conflict', 'This form is inactive and cannot accept submissions.');
         }
 
+        /* #598: requested through a CATALOGUE ITEM ($link['catalogue_item_id']). The item
+           offers its form, so "offered on the portal" is the item's to decide - but every
+           other gate still holds: the item must be visible to this person (active, its
+           audience, its form open to them) and must point at THIS form's current version.
+           TRAP: checked here, in the service, not only in the portal adapter. */
+        $catalogueItem = null;
+        if ($portalUserId !== null && !empty($link['catalogue_item_id'])) {
+            require_once __DIR__ . '/catalogue_items.php';
+            $catalogueItem = CatalogueItemsService::visibleItem($conn, (int)$link['catalogue_item_id'], $portalUserId);
+            if ($catalogueItem === null || (int)$catalogueItem['leaf_form_id'] !== $formId) {
+                throw new ServiceError('not_found', 'not_found', 'Form not found.');
+            }
+            // The field the item fills is its name, whatever was sent (it is shown read-only).
+            $fillId = CatalogueItemsService::fillFieldId($conn, $formId, $catalogueItem['fill_field_label'] ?? null);
+            if ($fillId !== null) $data[$fillId] = (string)$catalogueItem['name'];
+        }
+
         // A requester may only submit a form actually offered in the catalogue.
         // Checked HERE, not just in the adapter, so the rule holds however this
         // is reached — knowing a hidden form's id must not be enough.
-        if ($portalUserId !== null && !(int)($form['is_portal_visible'] ?? 0)) {
+        if ($portalUserId !== null && $catalogueItem === null && !(int)($form['is_portal_visible'] ?? 0)) {
             throw new ServiceError('not_found', 'not_found', 'Form not found.');
         }
 
@@ -2377,6 +2397,13 @@ class FormsService
                analyst filling the form in is not buying anything. */
             require_once __DIR__ . '/../catalogue_card.php';
             $price = ($portalUserId !== null && catalogueCardAvailable($conn)) ? catalogueRequestPrice($form) : null;
+            if ($catalogueItem !== null) {
+                // #598: the ITEM's price and the item itself, as asked for (snapshots).
+                $price = catalogueCardAvailable($conn) ? CatalogueItemsService::requestPrice($catalogueItem) : null;
+                $cols .= ', catalogue_item_id, catalogue_item_name';
+                $vals .= ', ?, ?';
+                array_push($args, (int)$catalogueItem['id'], (string)$catalogueItem['name']);
+            }
             if ($price !== null) {
                 $cols .= ', catalogue_price, catalogue_currency, catalogue_price_period';
                 $vals .= ', ?, ?, ?';
