@@ -365,7 +365,7 @@ $translationNamespaces = ['common', 'tasks'];
                     <p style="margin-top:10px;"><?php echo t('tasks.help.clone'); ?></p><?php /* GH #441 stage 3 */ ?>
                     <p style="margin-top:10px;"><?php echo t('tasks.help.panel_preview_note'); ?></p>
                     <p style="margin-top:10px;"><?php echo t('tasks.help.panel_delete_note'); ?></p>
-                    <p style="margin-top:10px;"><?php echo t('tasks.help.panel_in_place'); ?></p><?php /* GH #556 */ ?>
+                    <p style="margin-top:var(--space-2, 8px);"><?php echo t('tasks.help.panel_in_place'); ?></p><?php /* GH #556 */ ?>
                 </div>
 
                 <!-- 8. Repeating tasks -->
