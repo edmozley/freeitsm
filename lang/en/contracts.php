@@ -521,6 +521,21 @@ return [
         'equipment_renewals_note'      => '<strong>Renewal reminders already exist and are separate from this.</strong> A workflow can fire on a contract approaching its end date, at windows you choose, without anything being linked to it. Linking equipment tells you <em>what</em> is affected when that reminder arrives; it is not what produces the reminder.',
         'equipment_tenancy_note'       => '<strong>On an installation serving more than one company</strong>, the equipment list on a contract shows only equipment from the companies you can reach. It does not tell you how many were left out, because a count of things you cannot see is itself a disclosure.',
 
+        // Section: Data protection (#569)
+        'nav_dp'                       => 'Data protection',
+        'dp_intro'                     => 'When a supplier handles personal data for you, the law expects you to keep a record of three things: the <strong>data processing agreement (DPA)</strong> it signed, the <strong>technical and organisational measures (TOMs)</strong> it uses to protect the data, and any <strong>transfer of the data to a country outside the EU / EEA</strong> with the legal safeguard that covers it. Contracts keeps all three, so you can answer an auditor from one screen.',
+        'dp_supplier_heading'          => 'Record it once, on the supplier',
+        'dp_supplier_body'             => 'Usually one DPA and one set of TOMs cover everything a supplier does for you. Open <strong>Suppliers</strong>, edit the supplier and fill in its <strong>Data protection</strong> section: whether a DPA is required, how far it has got (Outstanding, Received, Signed), the date signed and a link to the signed copy; then the TOMs review (Requested, Received, Reviewed, Not applicable), the date you last reviewed them and a link to the evidence. Every contract with that supplier shows these values.',
+        'dp_contract_heading'          => 'A contract with its own',
+        'dp_contract_body'             => 'On the contract form, the <strong>Data protection</strong> section shows the supplier\'s DPA and TOMs, greyed out. If this contract has a separate agreement, switch on <strong>This contract has its own DPA</strong> (or its own TOMs) and fill in the contract\'s values instead. Switching it off again goes back to the supplier\'s.',
+        'dp_transfers_heading'         => 'Third-country transfers',
+        'dp_transfers_body'            => 'Transfers belong to the contract, because they depend on the service. Set <strong>Personal data sent outside the EU / EEA</strong> to Yes, then add one row per country with its safeguard - an adequacy decision, standard contractual clauses (SCC), binding corporate rules (BCR) or an Art. 49 derogation - and a link to the document. A support team abroad or a cloud region elsewhere counts too.',
+        'dp_open_heading'              => 'What counts as open',
+        'dp_open_body'                 => 'A contract is <strong>open</strong> when a DPA is required but not signed, the TOMs have not been reviewed, the TOMs review is older than your reminder interval, or a transfer has no country or no safeguard. Tick <strong>Data protection: open</strong> above the contract list to see only those, and the contract page lists what is still missing.',
+        'dp_setting'                   => '<strong>Setting:</strong> Contracts -> Settings -> Contract terms -> <strong>Remind me to review TOMs after</strong> (default 12 months; 0 switches the reminder off). A review older than this counts as open.',
+        'dp_info_tip'                  => 'Not sure what a term means? Click the <strong>i</strong> beside it on the form for a short explanation of what to enter.',
+        'dp_automation'                => 'Workflows that run on a contract can read whether data protection is open and what is missing, and the REST API returns the same under <code>governance.data_protection</code>.',
+
         'hero_title'    => 'Contracts management guide',
         'hero_subtitle' => 'Track contracts, manage suppliers, and stay on top of renewals &mdash; all in one place.',
 
