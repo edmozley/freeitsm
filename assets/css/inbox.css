@@ -4636,6 +4636,12 @@ body .tox-tinymce-aux {
 }
 /* Keyboard users never hover, so focus must reveal it too. */
 .thread-split-btn:focus-visible { opacity: 1; outline: 2px solid var(--accent, #0078d4); }
+/* A message translated by AI (Enterprise readiness roadmap item 3): under the original,
+   marked as machine-written, plain text with its line breaks. */
+.thread-translation { margin: var(--space-2, 8px) 0 var(--space-3, 12px); padding: var(--space-2, 8px) var(--space-3, 12px);
+    border-left: 3px solid var(--accent, #0078d4); background: var(--surface-2, #f7f7f7); border-radius: 0 var(--radius-md, 6px) var(--radius-md, 6px) 0; }
+.thread-translation-head { font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+.thread-translation-body { margin-top: var(--space-1, 4px); white-space: pre-wrap; font-size: var(--font-size-md, 13px); color: var(--text, #222); line-height: 1.55; }
 /* Reply / Forward / Split side by side on a message (GH #306). */
 .thread-split-btn + .thread-split-btn { margin-left: var(--space-1, 4px); }
 /* Each message's own subject, under its sender line - a provider's number (#TCK89633) shows here. */

@@ -2430,6 +2430,16 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.general.ai_read_help')); ?></small>
                 </div>
 
+                <?php /* Translate a message (Enterprise readiness roadmap item 3): off like the
+                         two above - it sends a message's text to the AI provider. */ ?>
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: var(--space-2, 8px);">
+                        <input type="checkbox" id="aiTranslateEnabled">
+                        <?php echo htmlspecialchars(t('tickets.settings.general.ai_translate_label')); ?>
+                    </label>
+                    <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.general.ai_translate_help')); ?></small>
+                </div>
+
                 <?php /* Confidential tickets and AI (discussion #62). Covers EVERY AI
                          feature that reads a ticket, not just the two above. */ ?>
                 <div class="form-group">
@@ -8077,6 +8087,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     cb('aiSummaryEnabled',     'ticket_ai_summary_enabled',     false);
                     cb('aiSummaryIncludeNotes','ticket_ai_summary_include_notes', true);
                     cb('aiReadEnabled',        'ticket_ai_read_enabled',        false);
+                    cb('aiTranslateEnabled',   'ticket_ai_translate_enabled',   false);
                     // Never saved = block: the safe way to be wrong (#62).
                     document.getElementById('aiConfidential').value = data.settings.ticket_ai_confidential === 'allow' ? 'allow' : 'block';
                     cb('collapseExpandNewest', 'ticket_collapse_expand_newest', true);
@@ -8465,6 +8476,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ticket_ai_summary_max_messages:  document.getElementById('aiSummaryMaxMessages').value,
                 ticket_ai_summary_include_notes: document.getElementById('aiSummaryIncludeNotes').checked ? '1' : '0',
                 ticket_ai_read_enabled:          document.getElementById('aiReadEnabled').checked ? '1' : '0',
+                ticket_ai_translate_enabled:     document.getElementById('aiTranslateEnabled').checked ? '1' : '0',
                 ticket_ai_confidential:          document.getElementById('aiConfidential').value,
                 ticket_collapse_lines:         String(document.getElementById('collapseLines').value || 12),
                 ticket_collapse_expand_newest: document.getElementById('collapseExpandNewest').checked ? '1' : '0',

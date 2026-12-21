@@ -140,6 +140,18 @@ foreach ($body['messages'] ?? [] as $m) {
     if (($m['role'] ?? '') === 'user') $userText = $c;
     if (($m['role'] ?? '') === 'tool') $toolText .= $c;
 }
+/* Translating a ticket message (tests/ticket-message-translate.php): reads the target
+   language and the message from the real prompt. A message containing ZZSAME is "already
+   in that language"; anything else comes back as French translated to "[target] message". */
+if ($model === 'translate') {
+    preg_match('/Target language: ([a-z-]+)/i', $userText, $tl);
+    preg_match('/<<<\n(.*)\n>>>/s', $userText, $msg);
+    $target = $tl[1] ?? '?';
+    $text = $msg[1] ?? '';
+    $reply(['content' => json_encode(strpos($text, 'ZZSAME') !== false
+        ? ['lang' => $target, 'same' => true]
+        : ['lang' => 'fr', 'same' => false, 'text' => '[' . $target . '] ' . $text], JSON_UNESCAPED_UNICODE)]);
+}
 if ($model === 'help-answer') {
     preg_match('/^\[1\] (.*)$/m', $userText, $first);
     $reply(['content' => "The help explains it: **" . trim($first[1] ?? '?') . "** [1]\nSOURCES: 1"]);

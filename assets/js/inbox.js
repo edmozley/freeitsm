@@ -5085,6 +5085,13 @@ async function loadCorrespondenceThread(ticketId, isAuto = false) {
                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg>
                             <span>${escapeHtml(t('tickets.thread.forward'))}</span>
                         </button>` : ''}
+                        ${/* Translate this message (Enterprise readiness roadmap item 3) - only when
+                              an administrator has switched it on (Tickets -> Settings -> General). */''}
+                        ${(window.TICKET_AI && window.TICKET_AI.translate_enabled) ? `
+                        <button type="button" class="thread-split-btn" title="${escapeHtml(t('tickets.thread.translate_title'))}" onclick="translateThreadMessage(${ticketId}, ${e.id}, this)">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
+                            <span>${escapeHtml(t('tickets.thread.translate'))}</span>
+                        </button>` : ''}
                         <button type="button" class="thread-split-btn" title="${escapeHtml(t('tickets.split.from_here_title'))}"
                                 onclick="openSplitModal(${ticketId}, ${e.id})">
                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a3 3 0 0 0 3 3h6"/><path d="M6 21v-6"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="12" r="3"/></svg>
@@ -5099,6 +5106,7 @@ async function loadCorrespondenceThread(ticketId, isAuto = false) {
                             : t('tickets.reading.same_as_near').replace('{time}', formatFullDateTime(e.same_as_time)))}</div>` : ''}
                     ${+e.is_auto_reply ? `<div class="dup-note">${escapeHtml(t('tickets.reading.auto_reply'))}</div>` : ''}
                     ${emailBodyHost(e.body_content, 'thread-message-body' + ((e.same_kind && MC.flag_duplicates) || +e.is_auto_reply ? ' mc-force' : ''), e.body_type)}
+                    <div class="thread-translation" id="thread-tr-${e.id}" hidden></div>
                 `;
             }).join('');
             if (typeof window.syncParticipantCcButtons === 'function') window.syncParticipantCcButtons();
@@ -8723,6 +8731,51 @@ function composeSubject(prefix, base, ticketNumber) {
 }
 
 /** Reply / Forward from one message in the thread (GH #306) - starts from that message's subject. */
+/**
+ * Translate one message into the analyst's language (Enterprise readiness roadmap item 3,
+ * api/tickets/ai_translate.php). The translation is shown UNDER the original, which never
+ * changes; the button then hides and shows it. A stored translation comes back at once.
+ */
+async function translateThreadMessage(ticketId, emailId, btn) {
+    const box = document.getElementById('thread-tr-' + emailId);
+    if (!box) return;
+    const label = btn ? btn.querySelector('span') : null;
+    if (box.dataset.loaded === '1') {   // already here: the button only hides and shows it
+        box.hidden = !box.hidden;
+        if (label) label.textContent = t(box.hidden ? 'tickets.thread.translate' : 'tickets.thread.show_original');
+        return;
+    }
+    if (btn) btn.disabled = true;
+    if (label) label.textContent = t('tickets.thread.translating');
+    let d = null;
+    try {
+        const r = await fetch('../api/tickets/ai_translate.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ticket_id: ticketId, email_id: emailId }) });
+        d = await r.json();
+    } catch (e) { d = null; }
+    if (btn) btn.disabled = false;
+    box.innerHTML = '';
+    const head = document.createElement('div');
+    head.className = 'thread-translation-head';
+    const body = document.createElement('div');
+    body.className = 'thread-translation-body';
+    if (d && d.success && !d.same) {
+        head.textContent = d.lang_name ? t('tickets.thread.translated_from', { lang: d.lang_name }) : t('tickets.thread.translated');
+        body.textContent = d.text || '';   // plain text, never HTML from a stranger's email
+        box.append(head, body);
+        box.dataset.loaded = '1';
+        if (label) label.textContent = t('tickets.thread.show_original');
+    } else {
+        head.textContent = d && d.success && d.same ? t('tickets.thread.translate_same')
+            : d && d.confidential ? t('tickets.thread.translate_confidential')
+            : d && d.error === 'not_configured' ? t('tickets.thread.translate_not_configured')
+            : t('tickets.thread.translate_failed');
+        box.append(head);
+        if (label) label.textContent = t('tickets.thread.translate');
+    }
+    box.hidden = false;
+}
+
 function replyFromThread(emailId, mode) {
     const e = (window.__threadEmails || []).find(x => x.id === emailId);
     if (!e) return;

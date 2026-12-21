@@ -62,6 +62,11 @@ function ticketAiSettings(?PDO $conn = null): array
 
         // "Read this ticket for me" — the on-demand briefing (idea 12).
         'read_enabled'          => 0,
+
+        // Translate a ticket message into the analyst's language (Enterprise
+        // readiness roadmap item 3). Off like the others: it sends a message's
+        // text to the AI provider and spends money.
+        'translate_enabled'     => 0,
     ];
 
     try {
@@ -325,4 +330,110 @@ function ticketAiReadSystemPrompt(?string $locale = null): string
          . "- If the ticket does not contain enough to answer a section, say so under that heading rather than filling it.\n"
          . "- No greeting, no sign-off, no commentary about being an AI."
          . ticketAiLanguageRule($locale);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   TRANSLATE A MESSAGE (Enterprise readiness roadmap item 3, 21 Dec 2026)
+
+   One message at a time, into the analyst's own FreeITSM language, on request -
+   a button on the message, never automatic. Shown UNDER the original, which
+   stays exactly as it arrived: a translation is a reading aid, not the record.
+
+   Stored once per message per LANGUAGE (ticket_message_translations), as the War
+   Room does, so a second analyst reading in the same language pays nothing; and a
+   message the model finds already in that language is stored as "same", so it is
+   never sent anywhere again. The AI provider is the one that reads tickets
+   (TICKET_AI_NS); confidential tickets are refused by the caller.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/** A message body as plain text with its line breaks - what is translated and what is shown. */
+function ticketAiMessagePlain(string $body, ?string $type = null): string
+{
+    $t = $body;
+    if (strtolower((string)$type) !== 'text') {
+        $t = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', '', $t);
+        $t = preg_replace('#<br\s*/?>#i', "\n", $t);
+        $t = preg_replace('#</(p|div|li|tr|h[1-6]|blockquote)>#i', "\n", $t);
+        $t = html_entity_decode(strip_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+    $t = str_replace(["\r\n", "\r", "\u{00A0}"], ["\n", "\n", ' '], $t);
+    $t = preg_replace("/[ \t]+/u", ' ', $t);
+    $t = preg_replace("/ *\n */u", "\n", $t);
+    $t = preg_replace("/\n{3,}/u", "\n\n", $t);
+    return trim((string)$t);
+}
+
+/** The primary language subtag, lower case: 'pt-BR' -> 'pt'. */
+function ticketAiLangKey(?string $code): string
+{
+    return strtolower(explode('-', str_replace('_', '-', trim((string)$code)))[0]);
+}
+
+/**
+ * A message of a ticket in the analyst's language - from the store, or from the AI.
+ *
+ * @param int $ticketId  the message must belong to this ticket (the caller has checked access to it)
+ * @param int $emailId   the emails.id of the message
+ * @param string $target the analyst's FreeITSM language, e.g. 'de'
+ * @return array{lang:string, same:bool, text:?string, stored:bool}  text null when it is already in that language
+ * @throws InvalidArgumentException  no such message on this ticket, or nothing to translate
+ * @throws RuntimeException  the AI provider failed - the page keeps the original
+ */
+function ticketAiTranslateMessage(PDO $conn, int $ticketId, int $emailId, string $target): array
+{
+    $want = ticketAiLangKey($target);
+    $st = $conn->prepare('SELECT body_content, body_type FROM emails WHERE id = ? AND ticket_id = ?');
+    $st->execute([$emailId, $ticketId]);
+    $m = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$m || $want === '') throw new InvalidArgumentException('Message not found');
+    $plain = ticketAiMessagePlain((string)$m['body_content'], $m['body_type'] ?? null);
+    if ($plain === '') throw new InvalidArgumentException('Nothing to translate');
+
+    $st = $conn->prepare('SELECT source_lang, is_same, body FROM ticket_message_translations WHERE email_id = ? AND lang = ?');
+    $st->execute([$emailId, $want]);
+    if ($row = $st->fetch(PDO::FETCH_ASSOC)) {
+        return ['lang' => (string)$row['source_lang'], 'same' => (bool)$row['is_same'], 'text' => $row['is_same'] ? null : (string)$row['body'], 'stored' => true];
+    }
+
+    if (mb_strlen($plain) > 12000) $plain = mb_substr($plain, 0, 12000) . "\n[...]";
+    $name = class_exists('I18n') ? (I18n::getSupportedLocales()[$want] ?? '') : '';
+    require_once __DIR__ . '/ai_provider.php';
+    $result = aiProviderChat(aiSettingsLoad($conn, TICKET_AI_NS), [
+        'system'     => 'You translate messages for an IT service desk. Reply with JSON only - no commentary, no code fences.',
+        'user'       => ticketAiTranslatePrompt($want, $name, $plain),
+        'max_tokens' => min(16000, 1500 + mb_strlen($plain) * 2),
+    ]);
+    $raw = (string)($result['content'] ?? '');
+    $a = strpos($raw, '{'); $b = strrpos($raw, '}');
+    $j = ($a !== false && $b !== false && $b > $a) ? json_decode(substr($raw, $a, $b - $a + 1), true) : null;
+    if (!is_array($j)) throw new RuntimeException('The AI did not return a translation.');
+    $src = preg_match('/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i', (string)($j['lang'] ?? '')) ? strtolower((string)$j['lang']) : '';
+    $same = !empty($j['same']) || ($src !== '' && ticketAiLangKey($src) === $want);
+    $text = $same ? null : trim((string)($j['text'] ?? ''));
+    if (!$same && $text === '') throw new RuntimeException('The AI did not return a translation.');
+
+    $conn->prepare('INSERT IGNORE INTO ticket_message_translations (email_id, lang, source_lang, is_same, body, created_datetime) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())')
+         ->execute([$emailId, $want, $src !== '' ? $src : null, $same ? 1 : 0, $text]);
+    return ['lang' => $src, 'same' => $same, 'text' => $text, 'stored' => false];
+}
+
+/**
+ * The translation request. Names, addresses, codes and references are kept as written -
+ * "restart SRV-DB01, see INC-1042" must come back with exactly those.
+ *
+ * @param string $want  the target language code, e.g. 'de'
+ * @param string $name  its own name, e.g. 'Deutsch'
+ * @param string $text  the message as plain text
+ */
+function ticketAiTranslatePrompt(string $want, string $name, string $text): string
+{
+    return "Target language: {$want}" . ($name !== '' ? " ({$name})" : '') . ".\n\n"
+        . "Detect the language the message below is written in, as an ISO 639-1 code (e.g. en, fr, de, es).\n"
+        . "If it is already in the target language, reply {\"lang\": \"<code>\", \"same\": true}.\n"
+        . "Otherwise translate it into the target language, naturally, keeping its meaning and tone, and reply\n"
+        . "{\"lang\": \"<code>\", \"same\": false, \"text\": \"<the translation>\"}.\n\n"
+        . "Keep exactly as written: people's names, company and product names, server and host names, IP addresses, URLs, "
+        . "email addresses, file paths, ticket and change references, error codes, commands and anything that looks like code, "
+        . "numbers and dates. Keep line breaks (as \\n). Translate quoted earlier messages too. Do not add, summarise, explain or answer anything.\n\n"
+        . "Message:\n<<<\n" . $text . "\n>>>";
 }

@@ -86,6 +86,7 @@ $primaryKeys = [
     'attachment_text'           => 'attachment_id',
     'document_text'             => 'document_id',
     'ai_activity_text'          => 'log_id',        // the AI activity log's optional prompt store
+    'ticket_message_translations' => ['email_id', 'lang'],   // one translation per message per language
     'system_settings'           => 'setting_key',
     'morningChecks_Checks'      => 'CheckID',
     'morningChecks_Results'     => 'ResultID',
@@ -3567,6 +3568,7 @@ try {
         ['project_raid', 'fk_praid_article', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_article FOREIGN KEY (knowledge_article_id) REFERENCES knowledge_articles (id) ON DELETE SET NULL"],
         ['project_raid', 'fk_praid_escalated_by', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_escalated_by FOREIGN KEY (escalated_by_id) REFERENCES analysts (id) ON DELETE SET NULL"],
         ['change_checklists', 'fk_change_checklists_change', "ALTER TABLE change_checklists ADD CONSTRAINT fk_change_checklists_change FOREIGN KEY (change_id) REFERENCES changes (id) ON DELETE CASCADE"],   // GH #558
+        ['ticket_message_translations', 'fk_ticket_msg_tr_email', "ALTER TABLE ticket_message_translations ADD CONSTRAINT fk_ticket_msg_tr_email FOREIGN KEY (email_id) REFERENCES emails (id) ON DELETE CASCADE"],   // translate a message
         ['ai_activity_text', 'fk_ai_activity_text_log', "ALTER TABLE ai_activity_text ADD CONSTRAINT fk_ai_activity_text_log FOREIGN KEY (log_id) REFERENCES ai_activity_log (id) ON DELETE CASCADE"],   // AI activity log
         ['contract_transfers', 'fk_contract_transfers_contract', "ALTER TABLE contract_transfers ADD CONSTRAINT fk_contract_transfers_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE CASCADE"],
         ['domain_finding_acceptances', 'fk_dom_accept_domain', "ALTER TABLE domain_finding_acceptances ADD CONSTRAINT fk_dom_accept_domain FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE"],

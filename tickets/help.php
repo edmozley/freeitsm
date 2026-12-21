@@ -601,6 +601,15 @@ try {
                         <div><?php echo t('tickets.help.ai.ask_linked'); ?></div>
                         <div><?php echo t('tickets.help.ai.ask_shared'); ?></div>
                     </div>
+
+                    <?php /* Translate a message (Enterprise readiness roadmap item 3). */ ?>
+                    <p id="translate" style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.ai.translate_heading'); ?></p>
+                    <p><?php echo t('tickets.help.ai.translate_body'); ?></p>
+                    <div class="help-list">
+                        <div><?php echo t('tickets.help.ai.translate_original'); ?></div>
+                        <div><?php echo t('tickets.help.ai.translate_kept'); ?></div>
+                        <div><?php echo t('tickets.help.ai.translate_setup'); ?></div>
+                    </div>
                 </div>
 
                 <!-- Section 6: CSAT surveys -->

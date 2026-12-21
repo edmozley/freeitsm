@@ -855,6 +855,19 @@ return [
         'check'    => ['setting', 'ticket_ai_summary_enabled', 'eq', '1'],
     ],
     [
+        // Translate a message (Enterprise readiness roadmap item 3, 21 Dec 2026)
+        'id'       => 'tickets.ai_translate',
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'ai',
+        'title'    => 'Translate a message',
+        'what'     => 'A Translate button on every ticket message puts it into the reader\'s own language, under the original, with names and references kept as written.',
+        'why'      => 'A desk that serves several countries can answer a message in any language without copying it into a translation website - and the text stays with your own AI provider.',
+        'done'     => 'Translate is switched on.',
+        'link'     => 'tickets/settings/#general',
+        'check'    => ['setting', 'ticket_ai_translate_enabled', 'eq', '1'],
+    ],
+    [
         'id'       => 'tickets.ai_summary_auto_refresh',
         'module'   => 'tickets',
         'tier'     => 'extra',

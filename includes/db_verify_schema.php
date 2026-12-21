@@ -5031,6 +5031,16 @@ return [
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
+    // Ticket messages translated into an analyst's language (includes/ticket_ai.php).
+    'ticket_message_translations' => [
+        'email_id'         => 'INT NOT NULL',
+        'lang'             => 'VARCHAR(12) NOT NULL',
+        'source_lang'      => 'VARCHAR(12) NULL',
+        'is_same'          => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'body'             => 'MEDIUMTEXT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
     // The AI activity log (includes/ai_activity.php): one row per AI call, metadata only.
     'ai_activity_log' => [
         'id'               => 'BIGINT NOT NULL AUTO_INCREMENT',

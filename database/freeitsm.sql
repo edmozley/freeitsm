@@ -6604,6 +6604,20 @@ CREATE TABLE IF NOT EXISTS `api_request_log` (
     KEY `idx_api_request_log_status` (`status`, `created_datetime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ticket messages translated into an analyst's language (includes/ticket_ai.php,
+-- Enterprise readiness roadmap item 3): once per message per language; is_same = the
+-- message was already in that language, so it is never sent again.
+CREATE TABLE IF NOT EXISTS `ticket_message_translations` (
+    `email_id`         INT NOT NULL,
+    `lang`             VARCHAR(12) NOT NULL,
+    `source_lang`      VARCHAR(12) NULL,
+    `is_same`          TINYINT(1) NOT NULL DEFAULT 0,
+    `body`             MEDIUMTEXT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`email_id`, `lang`),
+    CONSTRAINT `fk_ticket_msg_tr_email` FOREIGN KEY (`email_id`) REFERENCES `emails` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- The AI activity log (includes/ai_activity.php, Enterprise readiness roadmap item 4):
 -- one row per call to an AI provider - metadata only. System -> AI activity.
 CREATE TABLE IF NOT EXISTS `ai_activity_log` (
