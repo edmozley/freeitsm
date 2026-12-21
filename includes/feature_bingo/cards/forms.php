@@ -40,6 +40,20 @@ return [
         'check'    => ['rows', 'forms', '(catalogue_price IS NOT NULL OR catalogue_image_path IS NOT NULL) AND is_demo = 0'],
     ],
     [
+        // #598 stage 1. catalogue_items arrives with Database Verification; until then the
+        // check errors, which reads as not configured (see feature_bingo.php).
+        'id'       => 'forms.catalogue_items',
+        'module'   => 'forms',
+        'tier'     => 'extra',
+        'category' => 'customer',
+        'title'    => 'Catalogue items that share one form',
+        'what'     => 'Several things in the portal catalogue - a monitor, a notebook, a docking station - each with its own name, picture, price and groups, all opening the same form, with the item\'s name filled in for you. Set on Forms -> Catalogue items.',
+        'why'      => 'One hardware form instead of a copy per item: change a question once and every item changes, and the requests still say exactly what was asked for.',
+        'done'     => 'At least one catalogue item is offered in the portal.',
+        'link'     => 'forms/catalogue-items.php',
+        'check'    => ['rows', 'catalogue_items', 'is_active = 1'],
+    ],
+    [
         // GH #348 slice 3.
         'id'       => 'forms.catalogue_route',
         'module'   => 'forms',

@@ -7115,6 +7115,21 @@ CREATE TABLE IF NOT EXISTS `task_tag_map` (
 -- 🔴 Carried forward by createVersion(). A per-form setting left out of that
 -- copy is a setting that pressing Save deletes - and here deleting it would
 -- silently republish a restricted form to every customer.
+CREATE TABLE IF NOT EXISTS `form_audiences` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `form_id`        INT NOT NULL,
+    `principal_type` VARCHAR(12) NOT NULL,   -- 'user_group'
+    `principal_id`   INT NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_form_audiences_form` (`form_id`),
+    -- The same audience cannot be added to a form twice.
+    UNIQUE KEY `uq_form_audiences` (`form_id`, `principal_type`, `principal_id`),
+    -- No FK on principal_id: it is polymorphic by design, so there is no single
+    -- table to point at. A group that is deleted simply stops matching, which
+    -- fails CLOSED - the form narrows rather than opening up.
+    CONSTRAINT `fk_form_audiences_form` FOREIGN KEY (`form_id`) REFERENCES `forms` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- #598: catalogue items - several items ("27-inch monitor", "Notebook") sharing one form.
 -- includes/services/catalogue_items.php. form_id may name any version: the current one is used.
 CREATE TABLE IF NOT EXISTS `catalogue_items` (
@@ -7143,21 +7158,6 @@ CREATE TABLE IF NOT EXISTS `catalogue_item_audiences` (
     `principal_id`   INT NOT NULL,
     PRIMARY KEY (`item_id`, `principal_type`, `principal_id`),
     CONSTRAINT `fk_catalogue_item_aud_item` FOREIGN KEY (`item_id`) REFERENCES `catalogue_items` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `form_audiences` (
-    `id`             INT NOT NULL AUTO_INCREMENT,
-    `form_id`        INT NOT NULL,
-    `principal_type` VARCHAR(12) NOT NULL,   -- 'user_group'
-    `principal_id`   INT NOT NULL,
-    PRIMARY KEY (`id`),
-    KEY `idx_form_audiences_form` (`form_id`),
-    -- The same audience cannot be added to a form twice.
-    UNIQUE KEY `uq_form_audiences` (`form_id`, `principal_type`, `principal_id`),
-    -- No FK on principal_id: it is polymorphic by design, so there is no single
-    -- table to point at. A group that is deleted simply stops matching, which
-    -- fails CLOSED - the form narrows rather than opening up.
-    CONSTRAINT `fk_form_audiences_form` FOREIGN KEY (`form_id`) REFERENCES `forms` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- A form somebody has started and not finished.
