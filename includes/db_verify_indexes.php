@@ -471,6 +471,7 @@ return [
     ['contracts', 'ix_contracts_cost_centre', 'key', '(`cost_centre_id`)'],
     ['contracts', 'ix_contracts_location', 'key', '(`location_id`)'],
     ['contract_term_values', 'uq_ctv_contract_tab', 'unique', '(`contract_id`,`term_tab_id`)'],
+    ['contract_transfers', 'idx_contract_transfers_contract', 'key', '(`contract_id`)'],
     ['rfps', 'idx_rfps_status', 'key', '(`status`)'],
     ['rfps', 'idx_rfps_contract_id', 'key', '(`contract_id`)'],
     ['rfps', 'idx_rfps_supplier_id', 'key', '(`chosen_supplier_id`)'],

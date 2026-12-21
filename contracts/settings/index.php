@@ -82,6 +82,7 @@ $translationNamespaces = ['common', 'contracts'];
         [data-theme-mode="dark"] .tab-content .action-btn.delete:hover { background: #3a1e1e; }
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
+    <link rel="stylesheet" href="../../assets/css/contract-dp.css?v=1">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="contracts" data-mobile-page="settings">
@@ -196,6 +197,24 @@ $translationNamespaces = ['common', 'contracts'];
                 <h2><?php echo htmlspecialchars(t('contracts.settings.tab_contract_terms')); ?></h2>
                 <button class="add-btn" onclick="openAddModal('contract-term-tab')"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
+            <?php /* GH #569: when reviewed TOMs count as due again. */ ?>
+            <div class="dp-settings-box" id="dpSettingsBox">
+                <label for="dpReviewMonths"><?php echo htmlspecialchars(t('contracts.dp.review_months')); ?></label>
+                <input type="number" id="dpReviewMonths" min="0" max="120" style="width:90px"> <?php echo htmlspecialchars(t('contracts.dp.months')); ?>
+                <button type="button" class="btn btn-primary btn-sm" id="dpReviewSave"><?php echo htmlspecialchars(t('common.save')); ?></button>
+                <div class="dp-settings-help"><?php echo htmlspecialchars(t('contracts.dp.review_months_help')); ?></div>
+            </div>
+            <script>
+                (function () {   // GH #569
+                    const api = '../../api/contracts/dp_settings.php';
+                    fetch(api).then(r => r.json()).then(d => { if (d.success) document.getElementById('dpReviewMonths').value = d.toms_review_months; }).catch(() => {});
+                    document.getElementById('dpReviewSave').addEventListener('click', async () => {
+                        const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ toms_review_months: Number(document.getElementById('dpReviewMonths').value) }) }).then(x => x.json()).catch(() => ({ success: false }));
+                        if (window.showToast) showToast(r.success ? window.t('common.saved') : (r.error || window.t('contracts.detail.save_failed')), r.success ? 'success' : 'error');
+                    });
+                })();
+            </script>
             <table>
                 <thead>
                     <tr>

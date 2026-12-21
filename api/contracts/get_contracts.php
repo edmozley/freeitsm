@@ -67,6 +67,12 @@ try {
             array_push($params, $like, $like, $like);
         }
     }
+    // GH #569: Data protection: open - the same rules as the contract's own summary.
+    if (!empty($_GET['dp_open'])) {
+        require_once '../../includes/contracts/data_protection.php';
+        $dpSql = contractDpOpenSql($conn);
+        if ($dpSql !== '') $sql .= ' AND ' . $dpSql;
+    }
     $party = $_GET['party'] ?? '';
     if (contractPartyReady($conn) && in_array($party, [CONTRACT_PARTY_SUPPLIER, CONTRACT_PARTY_CUSTOMER], true)) {
         $sql .= " AND c.party_type = ?";

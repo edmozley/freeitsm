@@ -75,6 +75,10 @@ try {
     $contract['location_id']   = !empty($contract['location_id']) ? (int)$contract['location_id'] : null;
     $contract['location_path'] = recordLocationPath($conn, $contract['location_id']);
     $contract['multi_company'] = $multiCompany;   // the view shows the company only when there is a choice
+    // GH #569: DPA / TOMs as they apply (the supplier's unless the contract has its own),
+    // the transfers, what is still open, and the contract's own values for the edit form.
+    require_once '../../includes/contracts/data_protection.php';
+    $contract['data_protection'] = contractDpForContract($conn, $id);
 
     echo json_encode(['success' => true, 'contract' => $contract]);
 } catch (Exception $e) {

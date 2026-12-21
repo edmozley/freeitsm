@@ -7,6 +7,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/contracts/data_protection.php';   // GH #569: contractDpReady()
 require_once '../../includes/tenancy.php';   // GH #307: tenancyColumnExists()
 
 header('Content-Type: application/json');
@@ -26,7 +27,8 @@ try {
                    s.supplier_status_id, ss.name AS supplier_status_name,
                    s.address_line_1, s.address_line_2, s.city, s.county, s.postcode, s.country,
                    s.questionnaire_date_issued, s.questionnaire_date_received,
-                   s.comments, s.is_active, s.created_datetime
+                   s.comments, s.is_active, s.created_datetime" . (contractDpReady($conn)
+                   ? ", s.dpa_required, s.dpa_status, s.dpa_signed_date, s.dpa_link, s.toms_status, s.toms_reviewed_date, s.toms_link" : '') . "
             FROM suppliers s
             LEFT JOIN supplier_types st ON s.supplier_type_id = st.id
             LEFT JOIN supplier_statuses ss ON s.supplier_status_id = ss.id

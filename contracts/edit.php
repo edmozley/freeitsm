@@ -231,6 +231,7 @@ $contract_id = $_GET['id'] ?? null;
         .party-hint { display: block; margin-top: 6px; color: var(--text-muted, #777); font-size: var(--font-size-sm, 12px); }
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
+    <link rel="stylesheet" href="../assets/css/contract-dp.css?v=1">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="contracts" data-mobile-page="contract-edit">
@@ -472,6 +473,15 @@ $contract_id = $_GET['id'] ?? null;
                             <input type="url" id="dpiaDmsLink" placeholder="https://...">
                         </div>
                     </div>
+                    <?php /* GH #569: DPA, TOMs (the supplier's unless this contract has its own) and
+                       third-country transfers. Always shown; folded while nothing is assessed. */
+                    require_once __DIR__ . '/../includes/contracts/dp_fields.php';
+                    if (contractDpReady(connectToDatabase())): ?>
+                    <details class="dp-section" id="conDpSection">
+                        <summary><?php echo htmlspecialchars(t('contracts.dp.section')); ?></summary>
+                        <div class="dp-body"><?php echo contractDpFieldsHtml('con', true); ?><?php echo contractDpTransfersHtml('con'); ?></div>
+                    </details>
+                    <?php echo contractDpBootstrap(); endif; ?>
 
                     <div class="form-section" style="margin-top: var(--space-5, 20px);"><?php echo htmlspecialchars(t('contracts.detail.terms_detail')); ?></div>
                     <div id="contractTermsSection" style="display: none;">
@@ -763,6 +773,11 @@ $contract_id = $_GET['id'] ?? null;
                     document.getElementById('dpiaRequired').checked = !!c.dpia_required;
                     document.getElementById('dpiaCompletedDate').value = c.dpia_completed_date || '';
                     document.getElementById('dpiaDmsLink').value = c.dpia_dms_link || '';
+                    if (window.ContractDp) {   // GH #569
+                        ContractDp.fillContract(c.data_protection, c.supplier_trading_name || c.supplier_name || '');
+                        const det = document.getElementById('conDpSection');
+                        if (det && c.data_protection) det.open = !!c.data_protection.assessed;
+                    }
                 }
             } catch (error) { console.error('Error loading contract:', error); }
         }
@@ -801,6 +816,7 @@ $contract_id = $_GET['id'] ?? null;
                 dpia_dms_link: document.getElementById('dpiaDmsLink').value.trim(),
                 is_active: 1
             };
+            if (window.ContractDp) Object.assign(payload, ContractDp.readContract());   // GH #569
             if (contractId) payload.id = parseInt(contractId);
 
             try {
@@ -975,6 +991,14 @@ $contract_id = $_GET['id'] ?? null;
             } catch (error) { console.error('Error loading contract term values:', error); }
         }
 
+    </script>
+    <script src="../assets/js/contract-dp.js?v=1"></script>
+    <script>
+        // GH #569: a new contract starts with its supplier's DPA and TOMs, nothing assessed.
+        if (window.ContractDp && !new URLSearchParams(location.search).get('id')) {
+            ContractDp.fillContract({ dpa: { source: 'supplier' }, toms: { source: 'supplier' }, own: {}, has_supplier: true,
+                transfer_state: 'not_assessed', transfers: [], open: [], assessed: false }, '');
+        }
     </script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

@@ -30,6 +30,7 @@ require_once __DIR__ . '/../cost_centre_assign.php';   // GH #160: the cost cent
 require_once __DIR__ . '/../record_locations.php';     // GH #311: the site it covers
 require_once __DIR__ . '/../tenancy.php';   // GH #307: tenancyColumnExists() for suppliers.ticket_email
 require_once __DIR__ . '/../search/records.php';   // Global Search: keep each contract's corpus row current
+require_once __DIR__ . '/../contracts/data_protection.php';   // GH #569: DPA, TOMs, third-country transfers
 
 class ContractsService
 {
@@ -44,6 +45,7 @@ class ContractsService
      */
     public static function saveContract(PDO $conn, ActorContext $ctx, array $in): array
     {
+        contractDpCheck($in);   // GH #569: before anything is written
         if (!empty($in['id'])) {
             $id      = (int)$in['id'];
             $current = self::loadRow($conn, 'contracts', $id, 'Contract not found.');
@@ -75,8 +77,9 @@ class ContractsService
             self::writeTenant($conn, $id, $tenant);
             self::writeCostCentre($conn, $id, $ccId);
             if ($locSet) self::writeLocation($conn, $id, $locId);
+            contractDpWriteContract($conn, $id, $in);   // GH #569
             searchIndexRecordSafe($conn, SEARCH_SOURCE_CONTRACT, $id);   // Global Search; never fails the save
-            WorkflowEngine::dispatch('contract.updated', ['contract' => ['id' => $id, 'title' => $f['title'] ?? null, 'status_id' => $f['contract_status_id'] ?? null, 'supplier_id' => $f['supplier_id'] ?? null] + self::partyPayload($party)]);
+            WorkflowEngine::dispatch('contract.updated', ['contract' => ['id' => $id, 'title' => $f['title'] ?? null, 'status_id' => $f['contract_status_id'] ?? null, 'supplier_id' => $f['supplier_id'] ?? null] + self::partyPayload($party) + self::dpPayload($conn, $id)]);
             return ['id' => $id, 'created' => false];
         }
 
@@ -102,9 +105,22 @@ class ContractsService
         self::writeTenant($conn, $newId, $tenant);
         self::writeCostCentre($conn, $newId, $ccId);
         if ($locSet) self::writeLocation($conn, $newId, $locId);
+        contractDpWriteContract($conn, $newId, $in);   // GH #569
         searchIndexRecordSafe($conn, SEARCH_SOURCE_CONTRACT, $newId);
-        WorkflowEngine::dispatch('contract.created', ['contract' => ['id' => $newId, 'title' => $f['title'] ?? null, 'status_id' => $f['contract_status_id'] ?? null, 'supplier_id' => $f['supplier_id'] ?? null] + self::partyPayload($party)]);
+        WorkflowEngine::dispatch('contract.created', ['contract' => ['id' => $newId, 'title' => $f['title'] ?? null, 'status_id' => $f['contract_status_id'] ?? null, 'supplier_id' => $f['supplier_id'] ?? null] + self::partyPayload($party) + self::dpPayload($conn, $newId)]);
         return ['id' => $newId, 'created' => true];
+    }
+
+    /**
+     * GH #569: what a workflow condition can test - data_protection_open (true/false) and
+     * data_protection_open_items (e.g. "dpa_unsigned, toms_review_due"). Nothing before
+     * Database Verification.
+     */
+    private static function dpPayload(PDO $conn, int $id): array
+    {
+        $dp = contractDpForContract($conn, $id);
+        if ($dp === null) return [];
+        return ['data_protection_open' => (bool)$dp['open'], 'data_protection_open_items' => implode(', ', $dp['open'])];
     }
 
     /**
@@ -185,6 +201,7 @@ class ContractsService
      */
     public static function saveSupplier(PDO $conn, ActorContext $ctx, array $in): array
     {
+        contractDpCheck($in);   // GH #569: before anything is written
         $current = [];
         $id = null;
         if (!empty($in['id'])) {
@@ -236,6 +253,7 @@ class ContractsService
                  . ($hasTicketEmail ? ', ticket_email=?' : '') . "
                  WHERE id=?"
             )->execute(array_merge($fields, [$id]));
+            contractDpWriteSupplier($conn, $id, $in);   // GH #569: the supplier's DPA and TOMs
             WorkflowEngine::dispatch('supplier.updated', ['supplier' => ['id' => $id, 'name' => $legalName, 'status_id' => $statusId, 'type_id' => $typeId]]);
             return ['id' => $id, 'created' => false];
         }
@@ -248,6 +266,7 @@ class ContractsService
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?" . ($hasTicketEmail ? ', ?' : '') . ", UTC_TIMESTAMP())"
         )->execute($fields);
         $newId = (int)$conn->lastInsertId();
+        contractDpWriteSupplier($conn, $newId, $in);   // GH #569
         WorkflowEngine::dispatch('supplier.created', ['supplier' => ['id' => $newId, 'name' => $legalName, 'status_id' => $statusId, 'type_id' => $typeId]]);
         return ['id' => $newId, 'created' => true];
     }

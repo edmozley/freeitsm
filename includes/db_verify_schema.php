@@ -5881,6 +5881,14 @@ return [
         'comments'                      => 'LONGTEXT NULL',
         'is_active'                     => 'TINYINT(1) NOT NULL DEFAULT 1',
         'supplies_assets'               => 'TINYINT(1) NOT NULL DEFAULT 0',
+        // GH #569: data protection - see includes/contracts/data_protection.php.
+        'dpa_required'       => "VARCHAR(12) NOT NULL DEFAULT 'not_assessed'",
+        'dpa_status'         => 'VARCHAR(12) NULL',
+        'dpa_signed_date'    => 'DATE NULL',
+        'dpa_link'           => 'VARCHAR(500) NULL',
+        'toms_status'        => "VARCHAR(16) NOT NULL DEFAULT 'not_assessed'",
+        'toms_reviewed_date' => 'DATE NULL',
+        'toms_link'          => 'VARCHAR(500) NULL',
         'created_datetime'              => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
@@ -5976,9 +5984,31 @@ return [
         'dpia_required'             => 'TINYINT(1) NULL',
         'dpia_completed_date'       => 'DATE NULL',
         'dpia_dms_link'             => 'VARCHAR(500) NULL',
+        // GH #569: the contract's own DPA / TOMs instead of its supplier's (the values
+        // below are used only while the flag is set), and its third-country transfers.
+        'dpa_own'                   => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'toms_own'                  => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'dpa_required'       => "VARCHAR(12) NOT NULL DEFAULT 'not_assessed'",
+        'dpa_status'         => 'VARCHAR(12) NULL',
+        'dpa_signed_date'    => 'DATE NULL',
+        'dpa_link'           => 'VARCHAR(500) NULL',
+        'toms_status'        => "VARCHAR(16) NOT NULL DEFAULT 'not_assessed'",
+        'toms_reviewed_date' => 'DATE NULL',
+        'toms_link'          => 'VARCHAR(500) NULL',
+        'transfer_state'            => "VARCHAR(12) NOT NULL DEFAULT 'not_assessed'",
         'is_active'                 => 'TINYINT(1) NOT NULL DEFAULT 1',
         'created_datetime'          => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
+    ],
+
+    // GH #569: a contract's third-country transfers - one row per destination country.
+    'contract_transfers' => [
+        'id'           => 'INT NOT NULL AUTO_INCREMENT',
+        'contract_id'  => 'INT NOT NULL',
+        'country_code' => 'CHAR(2) NOT NULL',     // ISO 3166-1 alpha-2
+        'mechanism'    => 'VARCHAR(12) NULL',     // adequacy | scc | bcr | derogation | other; NULL = not yet
+        'link'         => 'VARCHAR(500) NULL',
+        'sort_order'   => 'INT NOT NULL DEFAULT 1',
     ],
 
     // RFP Builder (feature of the Contracts module)

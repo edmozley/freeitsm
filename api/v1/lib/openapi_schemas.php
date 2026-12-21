@@ -4526,6 +4526,12 @@ return array (
           'type' => 'string',
           'nullable' => true,
         ),
+        'data_protection' => 
+        array (
+          'type' => 'object',
+          'nullable' => true,
+          'description' => 'GH #569. DPA and TOMs as they apply - dpa {source: supplier|contract, required: not_assessed|yes|no, status: outstanding|received|signed, signed_date, link}, toms {source, status: not_assessed|requested|received|reviewed|not_applicable, reviewed_date, link, review_due} - transfer_state (not_assessed|yes|no), transfers [{country (ISO 3166-1 alpha-2), mechanism: adequacy|scc|bcr|derogation|other, link}], open [dpa_unsigned|toms_unreviewed|toms_review_due|transfer_no_country|transfer_no_mechanism], assessed, own (the contract\'s own values). Write with dpa_own / toms_own (0/1), dpa_required, dpa_status, dpa_signed_date, dpa_link, toms_status, toms_reviewed_date, toms_link, transfer_state, transfers. Null before Database Verification.',
+        ),
       ),
     ),
     'ContractTerm' => 

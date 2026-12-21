@@ -7742,6 +7742,14 @@ CREATE TABLE IF NOT EXISTS `suppliers` (
     `comments`                      LONGTEXT NULL,
     `is_active`                     TINYINT(1) NOT NULL DEFAULT 1,
     `supplies_assets`               TINYINT(1) NOT NULL DEFAULT 0,
+    -- GH #569: data protection (includes/contracts/data_protection.php)
+    `dpa_required`       VARCHAR(12) NOT NULL DEFAULT 'not_assessed',
+    `dpa_status`         VARCHAR(12) NULL,
+    `dpa_signed_date`    DATE NULL,
+    `dpa_link`           VARCHAR(500) NULL,
+    `toms_status`        VARCHAR(16) NOT NULL DEFAULT 'not_assessed',
+    `toms_reviewed_date` DATE NULL,
+    `toms_link`          VARCHAR(500) NULL,
     `created_datetime`              DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
@@ -7827,6 +7835,17 @@ CREATE TABLE IF NOT EXISTS `contracts` (
     `dpia_required`             TINYINT(1) NULL,
     `dpia_completed_date`       DATE NULL,
     `dpia_dms_link`             VARCHAR(500) NULL,
+    -- GH #569: the contract's own DPA / TOMs (used while dpa_own / toms_own is set) and its transfers
+    `dpa_own`            TINYINT(1) NOT NULL DEFAULT 0,
+    `toms_own`           TINYINT(1) NOT NULL DEFAULT 0,
+    `dpa_required`       VARCHAR(12) NOT NULL DEFAULT 'not_assessed',
+    `dpa_status`         VARCHAR(12) NULL,
+    `dpa_signed_date`    DATE NULL,
+    `dpa_link`           VARCHAR(500) NULL,
+    `toms_status`        VARCHAR(16) NOT NULL DEFAULT 'not_assessed',
+    `toms_reviewed_date` DATE NULL,
+    `toms_link`          VARCHAR(500) NULL,
+    `transfer_state`     VARCHAR(12) NOT NULL DEFAULT 'not_assessed',
     `is_active`                 TINYINT(1) NOT NULL DEFAULT 1,
     `created_datetime`          DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
@@ -7864,6 +7883,19 @@ CREATE TABLE IF NOT EXISTS `contract_term_values` (
 -- ----------------------------------------------------------
 -- RFP Builder (feature of the Contracts module)
 -- ----------------------------------------------------------
+
+-- GH #569: a contract's third-country transfers - one row per destination country.
+CREATE TABLE IF NOT EXISTS `contract_transfers` (
+    `id`           INT NOT NULL AUTO_INCREMENT,
+    `contract_id`  INT NOT NULL,
+    `country_code` CHAR(2) NOT NULL,
+    `mechanism`    VARCHAR(12) NULL,
+    `link`         VARCHAR(500) NULL,
+    `sort_order`   INT NOT NULL DEFAULT 1,
+    PRIMARY KEY (`id`),
+    KEY `idx_contract_transfers_contract` (`contract_id`),
+    CONSTRAINT `fk_contract_transfers_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `rfps` (
     `id`                       INT NOT NULL AUTO_INCREMENT,

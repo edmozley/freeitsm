@@ -51,6 +51,15 @@ require_once dirname(__DIR__, 3) . '/includes/timezone.php';   // naive_today_sq
  * customer and company columns and, once Database Verification has added it, the cost
  * centre.
  */
+/** GH #569: the contract's data protection for the API (null before Database Verification). */
+function apiContractDataProtection(array $r): ?array {
+    require_once __DIR__ . '/../../../includes/contracts/data_protection.php';
+    $dp = contractDpForContract(connectToDatabase(), (int)$r['id']);
+    if ($dp === null) return null;
+    unset($dp['has_supplier']);
+    return $dp;
+}
+
 function apiContractSelect(PDO $conn): string {
     [$partyCols, $partyJoins] = contractPartySql($conn, 'c');
     // After c.*, so its effective tenant_id (NULL read as Default) wins the key.
@@ -134,6 +143,10 @@ function apiSerializeContract(array $r): array {
             'dpia_required'             => $r['dpia_required'] === null ? null : (bool)$r['dpia_required'],
             'dpia_completed_date'       => $r['dpia_completed_date'],
             'dpia_dms_link'             => $r['dpia_dms_link'],
+            // GH #569: DPA and TOMs as they apply (the supplier's unless the contract has its
+            // own), the third-country transfers and what is open. Null before Database
+            // Verification. Write with dpa_own / toms_own, dpa_*, toms_*, transfer_state, transfers.
+            'data_protection'           => apiContractDataProtection($r),
         ],
         'is_active'       => (bool)$r['is_active'],
         'created_at'      => apiIsoDate($r['created_datetime']),

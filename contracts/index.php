@@ -190,6 +190,7 @@ $translationNamespaces = ['common', 'contracts'];
         .row-company { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: 2px; }
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
+    <link rel="stylesheet" href="../assets/css/contract-dp.css?v=1">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="contracts" data-mobile-page="contracts-list">
@@ -249,6 +250,8 @@ $translationNamespaces = ['common', 'contracts'];
                         <option value="supplier"><?php echo htmlspecialchars(t('contracts.party.filter_supplier')); ?></option>
                         <option value="customer"><?php echo htmlspecialchars(t('contracts.party.filter_customer')); ?></option>
                     </select>
+                    <?php /* GH #569: contracts with a data protection item open. */ ?>
+                    <label class="party-filter dp-filter"><input type="checkbox" id="dpOpenFilter" onchange="loadContracts()"> <?php echo htmlspecialchars(t('contracts.dp.filter_open')); ?></label>
                 </div>
                 <table>
                     <thead>
@@ -346,6 +349,7 @@ $translationNamespaces = ['common', 'contracts'];
                 const party = (document.getElementById('partyFilter') || {}).value || '';
                 const qs = new URLSearchParams();
                 if (party) qs.set('party', party);
+                if ((document.getElementById('dpOpenFilter') || {}).checked) qs.set('dp_open', '1');   // GH #569
                 if (watchFilterOn) qs.set(watchFilter.key, String(watchFilter.days));
                 const response = await fetch(API_BASE + 'get_contracts.php' + (qs.toString() ? '?' + qs.toString() : ''));
                 const data = await response.json();

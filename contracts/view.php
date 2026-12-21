@@ -64,6 +64,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/domain-links.css?v=1">
+    <link rel="stylesheet" href="../assets/css/contract-dp.css?v=1">
     <link rel="stylesheet" href="../assets/css/project-links.css?v=1">
     <link rel="stylesheet" href="../assets/css/po-links.css?v=1">
     <style>
@@ -636,6 +637,10 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
                     ${c.dpia_dms_link ? `<div class="detail-group full-width">
                         <label>${escapeHtml(window.t('contracts.detail.dpia_dms_link'))}</label>
                         <div class="value dms-link"><a href="${escapeHtml(c.dpia_dms_link)}" target="_blank">${escapeHtml(c.dpia_dms_link)}</a></div>
+                    </div>` : ''}
+                    ${c.data_protection && window.ContractDp ? `<div class="detail-group full-width">
+                        <label>${escapeHtml(window.t('contracts.dp.section'))}</label>
+                        <div class="value">${ContractDp.viewHtml(c.data_protection, c.supplier_trading_name || c.supplier_name || '')}</div>
                     </div>` : ''}
 
                     <div class="section-divider"><h3>${escapeHtml(window.t('contracts.detail.section_system'))}</h3></div>
@@ -1495,6 +1500,8 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
     <script src="../assets/js/domain-links.js?v=2"></script>
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/po-links.js?v=2"></script>
+    <?php require_once __DIR__ . '/../includes/contracts/dp_fields.php'; echo contractDpBootstrap(); /* GH #569 */ ?>
+    <script src="../assets/js/contract-dp.js?v=1"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
