@@ -64,7 +64,7 @@ return [
         'picture'       => 'Picture',
         'who'           => 'Who may request it',
         'who_hint'      => 'None ticked = whoever may use the form. Tick groups to offer the item to their members only - they still need to be allowed the form.',
-        'no_groups'     => 'No groups yet - make them in Knowledge -> Groups, or import them from your directory.',
+        'no_groups'     => 'No groups yet - make them in Tickets -> Users -> Groups, or import them from your directory.',
         'active'        => 'Offered in the catalogue',
         'order'         => 'Order',
         'pick_form_first' => 'Choose the form first - the picture is kept with it.',
