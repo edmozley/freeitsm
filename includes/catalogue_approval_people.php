@@ -392,7 +392,8 @@ function catalogueUserIsApprover(PDO $conn, int $userId): bool {
  * @return array{items:array, counts:array{mine:int, decided:int}}
  */
 function catalogueUserApprovalsList(PDO $conn, int $userId, string $filter = 'mine'): array {
-    $base = "SELECT s.*, f.title AS form_title, u.display_name AS requester_name, u.username AS requester_username,
+    require_once __DIR__ . '/services/catalogue_items.php';   // #598: a request is named by its catalogue item
+    $base = "SELECT s.*, " . CatalogueItemsService::requestTitleSql($conn) . " AS form_title, u.display_name AS requester_name, u.username AS requester_username,
                     u.email AS requester_email, t.ticket_number
                FROM form_submissions s
                JOIN forms f ON f.id = s.form_id

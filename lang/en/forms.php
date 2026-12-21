@@ -1044,6 +1044,7 @@ return [
         'col_num'           => '#',
         'col_submitted_by'  => 'Submitted By',
         'col_date'          => 'Date',
+        'col_item'          => 'Item',   // #598: the catalogue item a request was made through
         'unknown_user'      => 'Unknown',
         'retired'           => 'removed',
         'retired_hint'      => 'This question was removed from the form. The answers people already gave it are kept.',

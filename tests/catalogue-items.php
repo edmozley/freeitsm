@@ -131,6 +131,15 @@ try {
     ok('and the item\'s price, not the form\'s', ($sub['catalogue_price'] ?? '') === '189.50' && ($sub['catalogue_currency'] ?? '') === 'GBP', $sub);
     $v = $conn->query('SELECT field_value FROM form_submission_data WHERE submission_id = ' . (int)$sub['id'] . ' AND field_id = ' . $whatId)->fetchColumn();
     ok('the locked question holds the item\'s name, whatever was sent', $v === 'ZZCI 27-inch monitor', $v);
+    // The lists people read name the request by its item; a request with no item keeps the form's title.
+    $nm = $conn->query('SELECT ' . CatalogueItemsService::requestTitleSql($conn) . ' FROM form_submissions s JOIN forms f ON f.id = s.form_id WHERE s.id = ' . (int)$sub['id'])->fetchColumn();
+    ok('approvals and Your requests name it by the item', $nm === 'ZZCI 27-inch monitor', $nm);
+    $sidA = 'zzci' . bin2hex(random_bytes(6));
+    file_put_contents("$sessDir/sess_$sidA", 'analyst_id|i:' . $admin . ';analyst_name|s:2:"zz";is_admin|i:1;csrf_token|s:64:"' . str_repeat('a', 64) . '";');
+    $sessions[] = "$sessDir/sess_$sidA";
+    $subs = $http([$sidA, str_repeat('a', 64)], 'api/forms/get_submissions.php?form_id=' . $form)['json']['submissions'] ?? [];
+    $row = array_values(array_filter($subs, fn($x) => (int)$x['id'] === (int)$sub['id']))[0] ?? [];
+    ok('Forms -> Submissions shows the item', ($row['catalogue_item_name'] ?? '') === 'ZZCI 27-inch monitor', $row);
     $r2 = $http($sOut, 'api/self-service/submit_catalogue_form.php', ['form_id' => $form, 'item_id' => $laptop, 'data' => []]);
     ok('someone outside an item\'s groups cannot request it', ($r2['json']['success'] ?? true) === false, $r2['body']);
     $r3 = $http($sIn, 'api/self-service/submit_catalogue_form.php', ['form_id' => $made['forms'][0] + 0, 'item_id' => 99999999, 'data' => []]);

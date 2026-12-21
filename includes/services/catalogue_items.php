@@ -51,6 +51,19 @@ class CatalogueItemsService
         }
     }
 
+    /**
+     * SQL naming a request for PEOPLE to read: the catalogue item it was made through
+     * ("27-inch monitor"), else its form's title. For the lists people read (approvals,
+     * Your requests, a person's requests) - never for workflow payloads, whose 'form'
+     * must stay the form so a workflow that checks the form's name keeps matching.
+     * TRAP: before Database Verification the column is missing, so this falls back to
+     * the form's title instead of breaking the list.
+     */
+    public static function requestTitleSql(PDO $conn, string $s = 's', string $f = 'f'): string
+    {
+        return self::ready($conn) ? "COALESCE(NULLIF($s.catalogue_item_name, ''), $f.title)" : "$f.title";
+    }
+
     /** The current version of a form: follow parent_form_id children to the leaf. Null when the form is gone. */
     public static function leafFormId(PDO $conn, int $formId): ?int
     {

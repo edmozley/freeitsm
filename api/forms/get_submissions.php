@@ -77,7 +77,12 @@ try {
     // are different id spaces — so both are joined and whichever is set wins.
     // Joining only `analysts` (as this did) left every customer's request showing
     // a blank submitter.
+    // #598: the catalogue item a request was made through ("27-inch monitor"); NULL
+    // before Database Verification, so the list works either way.
+    require_once __DIR__ . '/../../includes/services/catalogue_items.php';
+    $itemCol = CatalogueItemsService::ready($conn) ? 's.catalogue_item_name' : 'NULL';
     $stmt = $conn->prepare("SELECT s.id,
+                                   $itemCol AS catalogue_item_name,
                                    COALESCE(a.full_name, u.display_name, u.email) AS submitted_by,
                                    CASE WHEN s.submitted_by_user_id IS NOT NULL THEN 1 ELSE 0 END AS from_portal,
                                    s.ticket_id,

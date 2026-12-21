@@ -1369,8 +1369,9 @@ function catalogueApprovalsList(PDO $conn, int $analystId, string $filter = 'min
     $peopleCols = cataloguePeopleAvailable($conn);
     if ($peopleCols) $teamCols .= ', s.approver_kind, s.approval_cost_centre_id, s.approval_step_datetime, s.requester_cost_centre_id,
                                     s.approval_decided_by_user_id, du.display_name AS decided_by_person';
+    require_once __DIR__ . '/services/catalogue_items.php';   // #598: a request is named by its catalogue item
     $base =
-        "SELECT s.id, s.form_id, f.title AS form_title, s.submitted_date, s.submitted_by_user_id,
+        "SELECT s.id, s.form_id, " . CatalogueItemsService::requestTitleSql($conn) . " AS form_title, s.submitted_date, s.submitted_by_user_id,
                 s.approval_status, s.approver_id, s.approval_decided_datetime, s.approval_comment,
                 s.ticket_id, t.ticket_number,
                 u.display_name AS requester_name, u.username AS requester_username,

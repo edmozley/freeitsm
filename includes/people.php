@@ -887,8 +887,9 @@ function peopleForms(PDO $conn, int $analystId, array $who): array
     // A submission linked to a ticket in a company the reader cannot see still
     // shows (forms have no company), but without the ticket link.
     try {
+        require_once __DIR__ . '/services/catalogue_items.php';   // #598: a request is named by its catalogue item
         $st = $conn->prepare(
-            "SELECT s.id, s.form_id, f.title AS form_title, s.submitted_date, s.approval_status, s.ticket_id,
+            "SELECT s.id, s.form_id, " . CatalogueItemsService::requestTitleSql($conn) . " AS form_title, s.submitted_date, s.approval_status, s.ticket_id,
                     t.ticket_number, COALESCE(NULLIF(u.display_name, ''), u.email) AS submitter
                FROM form_submissions s
                JOIN forms f ON f.id = s.form_id

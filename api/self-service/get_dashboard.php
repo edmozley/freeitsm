@@ -142,8 +142,9 @@ try {
     // rather than a broken dashboard. Only gated submissions have a state to show.
     $requests = [];
     if (moduleIsEnabled($conn, 'forms')) try {   // GH #217
+        require_once __DIR__ . '/../../includes/services/catalogue_items.php';   // #598: named by its catalogue item
         $reqStmt = $conn->prepare(
-            "SELECT s.*, f.title AS form_title, t.ticket_number
+            "SELECT s.*, " . CatalogueItemsService::requestTitleSql($conn) . " AS form_title, t.ticket_number
                FROM form_submissions s
                JOIN forms f       ON f.id = s.form_id
                LEFT JOIN tickets t ON t.id = s.ticket_id AND t.deleted_datetime IS NULL
