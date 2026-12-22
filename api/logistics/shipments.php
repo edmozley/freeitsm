@@ -3,7 +3,8 @@
  * API: Logistics - shipments (#554, wiki Asset-Logistics-Design). Every read and write goes
  * through LogisticsService (includes/services/logistics.php), the tables' only writer.
  *
- *   GET  ?action=list&q=&state=&direction=&open=1    the active company's shipments
+ *   GET  ?action=list&q=&state=&direction=&open=1&tile=   the active company's shipments (tile: a Dashboard tile)
+ *   GET  ?action=dashboard                           the Dashboard's tile counts
  *   GET  ?action=get&id=N                            one shipment, its assets and history
  *   GET  ?action=meta                                directions, purposes, states, services, locations, may_ship
  *   GET  ?action=quick&ref=                          Quick Track
@@ -46,7 +47,11 @@ try {
             case 'list':
                 $out = ['shipments' => LogisticsService::listShipments($conn, $ctx, [
                     'q' => $str('q'), 'state' => $int('state'), 'direction' => $str('direction'), 'open' => $str('open') === '1',
+                    'tile' => $str('tile'),
                 ])];
+                break;
+            case 'dashboard':
+                $out = ['tiles' => LogisticsService::dashboard($conn, $ctx)];
                 break;
             case 'get':
                 $out = ['shipment' => LogisticsService::getShipment($conn, $ctx, $int('id'))];

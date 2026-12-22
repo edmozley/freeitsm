@@ -292,12 +292,13 @@ final class LogisticsService
      * The shipments in the analyst's active company, newest first.
      *
      * @param array $f  q (reference, tracking, title, an asset's name or tag, a person), state (id), direction,
-     *                  open (bool: not closed or cancelled)
+     *                  open (bool: not closed or cancelled), tile (one of TILES - the Dashboard's tile)
      */
     public static function listShipments(PDO $conn, ActorContext $ctx, array $f = []): array
     {
         $tenant = self::tenantFor($conn, $ctx);
         $where = "COALESCE(sh.tenant_id, ?) = ?"; $args = [getDefaultTenantId($conn), $tenant];
+        if (in_array($f['tile'] ?? '', self::TILES, true)) $where .= ' AND (' . self::tileSql($f['tile']) . ')';
         if (!empty($f['state'])) { $where .= " AND sh.state_id = ?"; $args[] = (int)$f['state']; }
         if (in_array($f['direction'] ?? '', self::DIRECTIONS, true)) { $where .= " AND sh.direction = ?"; $args[] = $f['direction']; }
         if (!empty($f['open'])) $where .= " AND COALESCE(ls.meaning, 'draft') NOT IN ('closed', 'cancelled')";
@@ -312,6 +313,48 @@ final class LogisticsService
         $st = $conn->prepare(self::baseSelect() . " WHERE $where ORDER BY sh.id DESC LIMIT " . self::LIST_LIMIT);
         $st->execute($args);
         return array_map(fn($r) => self::shape($conn, $r), $st->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    /**
+     * The Dashboard's tiles, in order. Each is a count of the active company's shipments AND the
+     * list filter its link opens (index.php?tile=key) - both come from tileSql(), so the number on
+     * a tile is always the number of rows the list then shows.
+     */
+    public const TILES = ['open', 'preparing', 'in_transit', 'arrived', 'exception', 'awaiting_ack', 'overdue', 'closed_30'];
+
+    /**
+     * One tile's condition, over baseSelect()'s aliases (sh, ls, lp). Fixed SQL only - the key is
+     * checked against TILES before it gets here, nothing typed reaches the query.
+     * TRAP: a shipment whose state has gone (no ls row) counts as Draft, as everywhere else here.
+     */
+    private static function tileSql(string $tile): string
+    {
+        $m = "COALESCE(ls.meaning, 'draft')";
+        switch ($tile) {
+            case 'open':         return "$m NOT IN ('closed', 'cancelled')";
+            case 'preparing':    return "$m IN ('draft', 'ready')";
+            case 'in_transit':   return "$m = 'in_transit'";
+            case 'arrived':      return "$m = 'delivered'";   // the courier says so; nobody has confirmed it yet
+            case 'exception':    return "$m = 'exception'";
+            case 'awaiting_ack': return "COALESCE(lp.needs_ack, 0) = 1 AND sh.acknowledged_datetime IS NULL AND $m IN ('delivered', 'received')";
+            case 'overdue':      return "sh.expected_date IS NOT NULL AND sh.expected_date < UTC_DATE() AND $m IN ('draft', 'ready', 'in_transit')";
+            case 'closed_30':    return "$m = 'closed' AND sh.closed_datetime >= UTC_TIMESTAMP() - INTERVAL 30 DAY";
+        }
+        return '1 = 0';
+    }
+
+    /** The Dashboard: every tile's count, for the active company, in one query. */
+    public static function dashboard(PDO $conn, ActorContext $ctx): array
+    {
+        $cols = array_map(fn($k) => "SUM(CASE WHEN " . self::tileSql($k) . " THEN 1 ELSE 0 END) AS `$k`", self::TILES);
+        $st = $conn->prepare("SELECT " . implode(', ', $cols) . "
+                                FROM logistics_shipments sh
+                                LEFT JOIN logistics_states ls ON ls.id = sh.state_id
+                                LEFT JOIN logistics_purposes lp ON lp.id = sh.purpose_id
+                               WHERE COALESCE(sh.tenant_id, ?) = ?");
+        $st->execute([getDefaultTenantId($conn), self::tenantFor($conn, $ctx)]);
+        $r = $st->fetch(PDO::FETCH_ASSOC) ?: [];
+        return array_map(fn($k) => ['key' => $k, 'count' => (int)($r[$k] ?? 0)], self::TILES);
     }
 
     /** One shipment: the row, its assets and its history. */

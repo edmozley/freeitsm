@@ -14,6 +14,9 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3681 | Logistics | Feature | Dashboard, as in Purchase orders: eight tiles (open, being prepared, in transit, delivered not received, exceptions, waiting for acknowledgement, past the expected date, closed in 30 days) each opening the list filtered (index.php?tile=, LogisticsService::TILES/tileSql/dashboard - count and filter from one condition), plus Quick Track, moved off the list so Shipments uses the whole screen; tests/logistics.php checks each tile's count equals its list. |
+| 3680 | Logistics | Improvement | Help rewritten in the house help-page style (help.css: sidebar groups, numbered sections, data-cap, scroll-spy) on the purchase-orders/help.php pattern, with 22 sections checked against LogisticsService; Logistics accent tokens (--lgx-accent) added to theme.css for light and dark. |
+| 3679 | Logistics | Fix | Settings: the Purposes and States tabs did nothing (the page had no window.switchTab for the shared tab bar); the page now follows the house settings layout - full width, a table per tab with edit and up/down arrows, and Add or Edit opening the shared dialog (assets/js/logistics-settings.js rewritten). |
 
 
 

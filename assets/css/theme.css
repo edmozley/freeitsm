@@ -184,6 +184,10 @@
     --dom-accent:      #4d7c0f;  --dom-accent-hover: #3f6212;
     --dom-accent-soft: #ecfccb;  --dom-on-accent:    #ffffff;
 
+    /* Logistics module (slate blue) accents - help page; its registered colour (module-colors.php). */
+    --lgx-accent:      #334e68;  --lgx-accent-hover: #243b53;
+    --lgx-accent-soft: #e6edf4;  --lgx-on-accent:    #ffffff;
+
     /* Files module (navy) accents - menus, selection, buttons on the desktop. */
     --fil-accent:      #1e3a8a;  --fil-accent-hover: #172554;
     --fil-accent-soft: #dbeafe;  --fil-on-accent:    #ffffff;
@@ -345,6 +349,10 @@
        Bright lime cannot carry white text, so on-accent flips to near-black. */
     --dom-accent:      #84cc16;  --dom-accent-hover: #a3e635;
     --dom-accent-soft: #1f2a12;  --dom-on-accent:    #111111;
+
+    /* Logistics module (slate blue) - lifted so it reads on dark; light enough that on-accent flips dark. */
+    --lgx-accent:      #8fb3d9;  --lgx-accent-hover: #b4cde6;
+    --lgx-accent-soft: #1c2733;  --lgx-on-accent:    #111111;
 
     /* Files module (navy) - lifted to a mid blue so it reads on dark. */
     --fil-accent:      #60a5fa;  --fil-accent-hover: #93c5fd;

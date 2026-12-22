@@ -1,6 +1,7 @@
 /**
- * Logistics (#554) - the shipments list with Quick Track (LG_PAGE 'list') and one shipment
- * (LG_PAGE 'view': create, change, move through its states, its assets and history).
+ * Logistics (#554) - the Dashboard: tiles + Quick Track (LG_PAGE 'dashboard'), the shipments
+ * list (LG_PAGE 'list', ?tile= from a Dashboard tile) and one shipment (LG_PAGE 'view': create,
+ * change, move through its states, its assets and history).
  *
  * Everything is checked again in includes/services/logistics.php - nothing here is a rule or
  * a permission; LG_SHIP only hides buttons the API would refuse anyway.
@@ -25,15 +26,43 @@
     const trackLink = s => s.tracking_url ? `<a href="${esc(s.tracking_url)}" target="_blank" rel="noopener noreferrer">${esc(s.tracking_ref)}</a>` : esc(s.tracking_ref || '');
     let meta = { purposes: [], states: [], services: [], locations: [] };
 
+    // ============================================================= the Dashboard
+    // Each tile is a link to the list filtered the same way (the service builds count and filter
+    // from one condition, so the number on the tile is the number of rows the list shows).
+    const WARN_TILES = ['exception', 'overdue'];
+    async function dashboard() {
+        const d = await get('action=dashboard');
+        if (!d.success) { $('lgTiles').innerHTML = `<div class="lg-empty">${esc(d.error)}</div>`; return; }
+        $('lgTiles').innerHTML = d.tiles.map(x => `<a class="lg-tile${WARN_TILES.includes(x.key) && x.count ? ' warn' : ''}" href="index.php?tile=${encodeURIComponent(x.key)}" title="${esc(T('dashboard.tile_hint.' + x.key))}">
+                <span class="lg-tile-n">${x.count}</span><span class="lg-tile-l">${esc(T('dashboard.tile.' + x.key))}</span></a>`).join('');
+    }
+
     // ============================================================= the list
+    // A Dashboard tile arrives as ?tile=key: the list shows that tile's shipments and says so,
+    // with Show all to drop it. Open only is unticked meanwhile (Closed in the last 30 days
+    // would otherwise always be empty).
+    let tile = new URLSearchParams(location.search).get('tile') || '';
+    function drawShowing() {
+        const el = $('lgShowing');
+        el.hidden = !tile;
+        if (!tile) { el.innerHTML = ''; return; }
+        el.innerHTML = `${esc(T('dashboard.showing', { tile: T('dashboard.tile.' + tile) }))} <button type="button" id="lgShowAll">${esc(T('dashboard.clear'))}</button>`;
+        $('lgShowAll').addEventListener('click', () => {
+            tile = '';
+            history.replaceState(null, '', location.pathname);
+            $('lgOpen').checked = true;
+            drawShowing();
+            list();
+        });
+    }
     async function list() {
         const qs = new URLSearchParams({ action: 'list', q: $('lgSearch').value.trim(), state: $('lgState').value,
-                                         direction: $('lgDirection').value, open: $('lgOpen').checked ? '1' : '' });
+                                         direction: $('lgDirection').value, open: $('lgOpen').checked ? '1' : '', tile: tile });
         const d = await get(qs.toString());
         if (!d.success) { $('lgList').innerHTML = `<div class="lg-empty">${esc(d.error)}</div>`; return; }
         $('lgCount').textContent = T('list.count', { n: d.shipments.length });
         if (!d.shipments.length) {
-            $('lgList').innerHTML = `<div class="lg-empty">${esc(T($('lgSearch').value || $('lgState').value || $('lgDirection').value ? 'list.none_match' : 'list.none'))}</div>`;
+            $('lgList').innerHTML = `<div class="lg-empty">${esc(T($('lgSearch').value || $('lgState').value || $('lgDirection').value || tile ? 'list.none_match' : 'list.none'))}</div>`;
             return;
         }
         $('lgList').innerHTML = `<table class="lg-table"><thead><tr><th>${esc(T('list.col_ref'))}</th><th>${esc(T('list.col_direction'))}</th>
@@ -257,12 +286,18 @@
     (async function start() {
         const m = await get('action=meta');
         if (m.success) meta = m;
+        if (window.LG_PAGE === 'dashboard') {
+            $('lgQuickForm').addEventListener('submit', quick);
+            dashboard();
+            return;
+        }
         if (window.LG_PAGE === 'list') {
             $('lgState').innerHTML = `<option value="">${esc(T('list.all_states'))}</option>` + meta.states.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
             let timer;
             $('lgSearch').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(list, 250); });
             ['lgState', 'lgDirection', 'lgOpen'].forEach(id => $(id).addEventListener('change', list));
-            $('lgQuickForm').addEventListener('submit', quick);
+            if (tile) $('lgOpen').checked = false;
+            drawShowing();
             list();
             return;
         }

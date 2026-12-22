@@ -2,7 +2,7 @@
 /**
  * Logistics module header (#554, wiki Asset-Logistics-Design).
  *
- * Shipments (the list, with Quick Track), Settings (anyone holding one of its permissions) and
+ * Dashboard (tiles + Quick Track), Shipments (the list), Settings (anyone holding one of its permissions) and
  * Help. Seeing shipments is module access; each page calls requireModuleAccess() itself - the
  * header only draws.
  */
@@ -36,6 +36,16 @@ require_once $path_prefix . 'includes/waffle-menu.php';
         <span class="module-title"><?php echo htmlspecialchars($module_title); ?></span>
     </div>
     <nav class="header-nav">
+        <?php /* 22 Dec 2026: the Dashboard - the tiles and Quick Track (dashboard.php), as in Purchase orders; the list stays the module's front page */ ?>
+        <a href="<?php echo BASE_URL; ?>logistics/dashboard.php" class="nav-btn <?php echo $current_page === 'dashboard' ? 'active' : ''; ?>" title="<?php echo htmlspecialchars(t('logistics.nav.dashboard')); ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9"></rect>
+                <rect x="14" y="3" width="7" height="5"></rect>
+                <rect x="14" y="12" width="7" height="9"></rect>
+                <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+            <span><?php echo htmlspecialchars(t('logistics.nav.dashboard')); ?></span>
+        </a>
         <a href="<?php echo BASE_URL; ?>logistics/" class="nav-btn <?php echo $current_page === 'list' ? 'active' : ''; ?>" title="<?php echo htmlspecialchars(t('logistics.nav.list')); ?>">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="1" y="3" width="15" height="13"></rect>

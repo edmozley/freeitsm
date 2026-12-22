@@ -152,6 +152,17 @@ try {
     ok('the list finds a shipment by an asset in it', (bool)array_filter(LogisticsService::listShipments($conn, $ctx, ['q' => "$tag-LT3"]), fn($s) => $s['id'] === $p));
     ok('...and by its reference', (bool)array_filter(LogisticsService::listShipments($conn, $ctx, ['q' => LogisticsService::reference($t)]), fn($s) => $s['id'] === $t));
     ok('Open leaves out closed ones', !array_filter(LogisticsService::listShipments($conn, $ctx, ['open' => 1]), fn($s) => $s['id'] === $t));
+
+    echo "The Dashboard\n";
+    $tiles = array_column(LogisticsService::dashboard($conn, $ctx), 'count', 'key');
+    ok('every tile is counted, in order', array_keys($tiles) === LogisticsService::TILES);
+    $rows = fn(string $k) => LogisticsService::listShipments($conn, $ctx, ['tile' => $k]);
+    $same = array_filter(LogisticsService::TILES, fn($k) => count($rows($k)) !== $tiles[$k]);
+    ok('each tile\'s number is the number of rows its list shows', !$same, implode(', ', $same));
+    $has = fn(string $k, int $id) => (bool)array_filter($rows($k), fn($s) => $s['id'] === $id);
+    ok('the exception shipment is under Delivery exceptions', $has('exception', $other) && !$has('open', $d));
+    ok('the closed shipment is under Closed in the last 30 days, not Open', $has('closed_30', $t) && !$has('open', $t));
+    ok('an unknown tile is ignored, not an error', count(LogisticsService::listShipments($conn, $ctx, ['tile' => 'nope'])) === count(LogisticsService::listShipments($conn, $ctx)));
 } catch (Throwable $e) {
     ok('no exception', false, get_class($e) . ': ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
