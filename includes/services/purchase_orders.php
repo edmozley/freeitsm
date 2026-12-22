@@ -388,6 +388,7 @@ final class PurchaseOrdersService
             . (PurchaseOrderBudgets::ready($conn) ? " pb.code AS budget_code, pb.name AS budget_name," : "")
             . " s.name AS status_name, s.stage AS status_stage, s.colour AS status_colour,
                        sp.legal_name AS supplier_legal_name, sp.trading_name AS supplier_trading_name,
+                       " . self::supplierCustomerNumberCol($conn) . " AS supplier_customer_number,
                        ct.name AS customer_name, COALESCE(NULLIF(cu.preferred_name, ''), cu.display_name, cu.email) AS customer_person,
                        cc.code AS cost_centre_code, cc.name AS cost_centre_name,
                        c.title AS contract_title,
@@ -403,6 +404,16 @@ final class PurchaseOrdersService
             . ($s2 ? " LEFT JOIN purchase_order_categories pcat ON pcat.id = po.category_id LEFT JOIN users rq ON rq.id = po.requested_by_user_id" : "")
             . (PurchaseOrderTax::ready($conn) ? " LEFT JOIN (SELECT id AS tr_id, name AS tax_rate_name FROM purchase_order_tax_rates) ptr ON ptr.tr_id = po.tax_rate_id" : "")
             . (PurchaseOrderBudgets::ready($conn) ? " LEFT JOIN purchase_order_budgets pb ON pb.id = po.budget_id" : "");
+    }
+
+    /**
+     * #601: the supplier's customer number for us - read from the supplier, never stored on
+     * the PO, so changing it on the supplier changes every PO. NULL before Database Verification.
+     */
+    private static function supplierCustomerNumberCol(PDO $conn): string
+    {
+        require_once __DIR__ . '/../tenancy.php';
+        return tenancyColumnExists($conn, 'suppliers', 'customer_number') ? 'sp.customer_number' : 'NULL';
     }
 
     /** One row as the screens and APIs see it. */
@@ -422,6 +433,8 @@ final class PurchaseOrdersService
             'party_type'      => $r['party_type'],
             'party'           => (string)$party,
             'supplier_id'     => $r['supplier_id'] !== null ? (int)$r['supplier_id'] : null,
+            // #601: only for a supplier PO - the number this supplier knows us by.
+            'supplier_customer_number' => $r['party_type'] === 'supplier' && ($r['supplier_customer_number'] ?? '') !== '' ? (string)$r['supplier_customer_number'] : null,
             'customer_tenant_id' => $r['customer_tenant_id'] !== null ? (int)$r['customer_tenant_id'] : null,
             'customer_user_id' => $r['customer_user_id'] !== null ? (int)$r['customer_user_id'] : null,
             'party_name'      => $r['party_name'],

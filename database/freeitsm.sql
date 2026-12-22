@@ -7814,6 +7814,7 @@ CREATE TABLE IF NOT EXISTS `suppliers` (
     `reg_number`                    VARCHAR(50) NULL,
     `vat_number`                    VARCHAR(50) NULL,
     `ticket_email`                  VARCHAR(255) NULL,   -- GH #307: the address their service desk takes tickets on
+    `customer_number`               VARCHAR(100) NULL,   -- #601: the number this supplier knows us by - shown on contracts, POs, the PO PDF and ticket emails
     `supplier_type_id`              INT NULL,
     `supplier_status_id`            INT NULL,
     `address_line_1`                VARCHAR(255) NULL,

@@ -77,6 +77,7 @@ $sections = $data['sections'] ?? [];
                         $f('status', $sup['status']);
                         $f('reg_number', $sup['reg_number']);
                         $f('vat_number', $sup['vat_number']);
+                        $f('customer_number', $sup['customer_number'] ?? null);   // #601: the number they know us by
                         $f('address', $sup['address'] ? implode('', array_map(fn($l) => '<div>' . pplE($l) . '</div>', $sup['address'])) : null, true);
                         ?>
                     </dl>

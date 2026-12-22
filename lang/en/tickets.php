@@ -898,6 +898,7 @@ return [
         'service_desk'    => 'Service desk',
         'service_desk_of' => '{name} service desk',
         'contact'         => 'Supplier contact',
+        'customer_number' => 'Our customer number: {n}',   // #601: set on the supplier in Contracts
         'person'          => 'Person',
         'recent'          => 'Recently emailed',
     ],

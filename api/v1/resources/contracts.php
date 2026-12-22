@@ -199,6 +199,7 @@ function apiSerializeSupplier(array $r): array {
         'reg_number'   => $r['reg_number'],
         'vat_number'   => $r['vat_number'],
         'ticket_email' => $r['ticket_email'] ?? null,   // GH #307
+        'customer_number' => $r['customer_number'] ?? null,   // #601: the number this supplier knows us by
         'type'         => $rel($r['supplier_type_id'], $r['type_name']),
         'status'       => $rel($r['supplier_status_id'], $r['status_name']),
         'address'      => [

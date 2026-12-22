@@ -245,6 +245,7 @@ return [
         'status'       => 'Status',
         'reg_number'   => 'Company number',
         'vat_number'   => 'VAT number',
+        'customer_number' => 'Our customer number',   // #601
         'address'      => 'Address',
         'contacts'     => 'Contacts',
         'contracts'    => 'Contracts',

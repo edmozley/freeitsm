@@ -571,7 +571,11 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
                     </div>` : `<div class="detail-group">
                         <label>${escapeHtml(window.t('contracts.detail.supplier'))}</label>
                         <div class="value">${escapeHtml(c.supplier_name || '-')}${c.supplier_trading_name ? ' <span style="color:var(--text-dim, #888);">(t/a ' + escapeHtml(c.supplier_trading_name) + ')</span>' : ''}</div>
-                    </div>`}
+                    </div>
+                    ${c.supplier_customer_number ? `<div class="detail-group">
+                        <label>${escapeHtml(window.t('contracts.suppliers.customer_number'))}</label>
+                        <div class="value">${escapeHtml(c.supplier_customer_number)}</div>
+                    </div>` : ''}`}
                     <div class="detail-group">
                         <label>${escapeHtml(window.t('contracts.detail.owner'))}</label>
                         <div class="value">${escapeHtml(c.owner_name || '-')}</div>

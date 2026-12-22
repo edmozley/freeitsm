@@ -59,6 +59,7 @@ function apiSerializePurchaseOrder(array $p, bool $full = false): array {
         'customer_company_id' => $p['customer_tenant_id'],
         'customer_user_id'    => $p['customer_user_id'],
         'party_name'      => $p['party_name'],
+        'supplier_customer_number' => $p['supplier_customer_number'] ?? null,   // #601: from the supplier, read-only here
         'their_reference' => $p['their_reference'],
         'po_date'         => $p['po_date'],
         'title'           => $p['title'],

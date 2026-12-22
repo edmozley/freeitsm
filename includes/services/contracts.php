@@ -233,6 +233,13 @@ class ContractsService
             throw new ServiceError('validation', 'invalid_value', "'ticket_email' is not a valid email address.");
         }
         $hasTicketEmail = tenancyColumnExists($conn, 'suppliers', 'ticket_email');   // before Database Verification: not saved, nothing breaks
+        // #601: the number this supplier knows us by - quoted on contracts, purchase orders and
+        // support requests. Stored once here; everything else reads it from the supplier.
+        $customerNumber = $str('customer_number');
+        if ($customerNumber !== null && mb_strlen($customerNumber) > 100) {
+            throw new ServiceError('validation', 'invalid_value', "'customer_number' is longer than 100 characters.");
+        }
+        $hasCustomerNumber = self::supplierCustomerNumberReady($conn);
         $isActive = $get('is_active', 1) ? 1 : 0;
         $suppliesAssets = (int)(bool)$get('supplies_assets', $current['supplies_assets'] ?? 0);
 
@@ -243,6 +250,7 @@ class ContractsService
             $qIssued, $qReceived, $str('comments'), $isActive, $suppliesAssets,
         ];
         if ($hasTicketEmail) $fields[] = $ticketEmail;
+        if ($hasCustomerNumber) $fields[] = $customerNumber;
 
         if ($id !== null) {
             $conn->prepare(
@@ -250,7 +258,7 @@ class ContractsService
                     supplier_type_id=?, supplier_status_id=?,
                     address_line_1=?, address_line_2=?, city=?, county=?, postcode=?, country=?,
                     questionnaire_date_issued=?, questionnaire_date_received=?, comments=?, is_active=?, supplies_assets=?"
-                 . ($hasTicketEmail ? ', ticket_email=?' : '') . "
+                 . ($hasTicketEmail ? ', ticket_email=?' : '') . ($hasCustomerNumber ? ', customer_number=?' : '') . "
                  WHERE id=?"
             )->execute(array_merge($fields, [$id]));
             contractDpWriteSupplier($conn, $id, $in);   // GH #569: the supplier's DPA and TOMs
@@ -262,8 +270,8 @@ class ContractsService
                 supplier_type_id, supplier_status_id,
                 address_line_1, address_line_2, city, county, postcode, country,
                 questionnaire_date_issued, questionnaire_date_received, comments, is_active, supplies_assets"
-             . ($hasTicketEmail ? ', ticket_email' : '') . ", created_datetime)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?" . ($hasTicketEmail ? ', ?' : '') . ", UTC_TIMESTAMP())"
+             . ($hasTicketEmail ? ', ticket_email' : '') . ($hasCustomerNumber ? ', customer_number' : '') . ", created_datetime)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?" . ($hasTicketEmail ? ', ?' : '') . ($hasCustomerNumber ? ', ?' : '') . ", UTC_TIMESTAMP())"
         )->execute($fields);
         $newId = (int)$conn->lastInsertId();
         contractDpWriteSupplier($conn, $newId, $in);   // GH #569
@@ -276,6 +284,26 @@ class ContractsService
      *
      * @param int $id  the supplier to delete; every reference to it is cleared first
      */
+    /**
+     * #601: has Database Verification added suppliers.customer_number yet? Every reader asks
+     * this first, so a screen works before verification and simply shows no number.
+     */
+    public static function supplierCustomerNumberReady(PDO $conn): bool
+    {
+        return tenancyColumnExists($conn, 'suppliers', 'customer_number');
+    }
+
+    /**
+     * #601: SQL for the supplier's customer number on alias $s, or NULL before Database
+     * Verification - for the SELECTs of contracts, purchase orders and ticket email suggestions.
+     * The number is stored ONCE, on the supplier: a purchase order or contract never keeps its
+     * own copy, so changing it on the supplier changes it everywhere.
+     */
+    public static function supplierCustomerNumberSql(PDO $conn, string $s = 's'): string
+    {
+        return self::supplierCustomerNumberReady($conn) ? "$s.customer_number" : 'NULL';
+    }
+
     public static function deleteSupplier(PDO $conn, ActorContext $ctx, int $id): int
     {
         $row = self::loadRow($conn, 'suppliers', $id, 'Supplier not found.');

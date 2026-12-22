@@ -115,10 +115,18 @@ try {
             $ok(['match' => $m ? ['id' => $m['id'], 'name' => $m['name']] : null]);
         case 'suppliers':
             $q = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string)($_GET['q'] ?? ''))) . '%';
-            $st = $conn->prepare("SELECT id, COALESCE(NULLIF(trading_name, ''), legal_name) AS name FROM suppliers
-                                   WHERE is_active = 1 AND (legal_name LIKE ? OR trading_name LIKE ?) ORDER BY name LIMIT 30");
-            $st->execute([$q, $q]);
-            $ok(['items' => array_map(function ($r) { return ['id' => (int)$r['id'], 'name' => $r['name']]; }, $st->fetchAll(PDO::FETCH_ASSOC))]);
+            // #601: the supplier's customer number for us shows under its name, so the right
+            // account is picked; it can be searched for too.
+            require_once __DIR__ . '/../../includes/tenancy.php';
+            require_once __DIR__ . '/../../includes/i18n.php';   // t() for the line under the name
+            $custNo = tenancyColumnExists($conn, 'suppliers', 'customer_number');
+            $st = $conn->prepare("SELECT id, COALESCE(NULLIF(trading_name, ''), legal_name) AS name" . ($custNo ? ', customer_number' : ', NULL AS customer_number') . " FROM suppliers
+                                   WHERE is_active = 1 AND (legal_name LIKE ? OR trading_name LIKE ?" . ($custNo ? ' OR customer_number LIKE ?' : '') . ") ORDER BY name LIMIT 30");
+            $st->execute($custNo ? [$q, $q, $q] : [$q, $q]);
+            $ok(['items' => array_map(function ($r) {
+                $n = trim((string)$r['customer_number']);
+                return ['id' => (int)$r['id'], 'name' => $r['name'], 'sub' => $n !== '' ? t('purchase-orders.field.supplier_customer_number_sub', ['n' => $n]) : ''];
+            }, $st->fetchAll(PDO::FETCH_ASSOC))]);
         case 'people':
             $tid = (int)($_GET['tenant_id'] ?? 0);
             if (!$tid || !analystCanAccessTenant($conn, $analystId, $tid)) $ok(['items' => []]);

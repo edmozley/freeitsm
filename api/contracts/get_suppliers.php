@@ -22,7 +22,7 @@ try {
     $conn = connectToDatabase();
 
     $sql = "SELECT s.id, s.legal_name, s.trading_name,
-                   s.reg_number, s.vat_number," . (tenancyColumnExists($conn, 'suppliers', 'ticket_email') ? ' s.ticket_email,' : ' NULL AS ticket_email,') . "
+                   s.reg_number, s.vat_number," . (tenancyColumnExists($conn, 'suppliers', 'ticket_email') ? ' s.ticket_email,' : ' NULL AS ticket_email,') . (tenancyColumnExists($conn, 'suppliers', 'customer_number') ? ' s.customer_number,' : ' NULL AS customer_number,') . "
                    s.supplier_type_id, st.name AS supplier_type_name,
                    s.supplier_status_id, ss.name AS supplier_status_name,
                    s.address_line_1, s.address_line_2, s.city, s.county, s.postcode, s.country,

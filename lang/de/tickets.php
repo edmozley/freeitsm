@@ -725,6 +725,7 @@ return [
         'service_desk' => 'Service Desk',
         'service_desk_of' => 'Service Desk von {name}',
         'contact' => 'Kontakt des Lieferanten',
+        'customer_number' => 'Unsere Kundennummer: {n}',
         'person' => 'Person',
         'recent' => 'Zuletzt angeschrieben',
     ],

@@ -1325,7 +1325,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/save-to-files.js?v=3"></script>
     <script src="../assets/js/files-picker.js?v=4"></script>
-    <script src="../assets/js/address-suggest.js?v=1"></script>   <!-- GH #307: before inbox.js, which attaches it to To and Cc -->
+    <script src="../assets/js/address-suggest.js?v=2"></script>   <!-- GH #307: before inbox.js, which attaches it to To and Cc -->
     <script src="../assets/js/location-picker.js?v=1"></script>   <!-- GH #311: before inbox.js -->
     <?php /* A link to one status, by its id (discussion #388): resolved here, so a URL never carries
          a status NAME - names change, ids do not. An unknown or retired id opens the list as normal. */

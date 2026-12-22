@@ -280,6 +280,12 @@ $translationNamespaces = ['common', 'contracts'];
                         <input type="text" id="vatNumber">
                     </div>
                     <div class="form-group">
+                        <!-- #601: the number this supplier knows us by - shown on contracts, purchase orders,
+                             the PDF sent to the supplier and when emailing them from a ticket. -->
+                        <label for="customerNumber"><?php echo htmlspecialchars(t('contracts.suppliers.customer_number')); ?></label>
+                        <input type="text" id="customerNumber" maxlength="100" title="<?php echo htmlspecialchars(t('contracts.suppliers.customer_number_hint')); ?>">
+                    </div>
+                    <div class="form-group">
                         <label for="ticketEmail"><?php echo htmlspecialchars(t('contracts.suppliers.ticket_email')); ?></label>
                         <input type="email" id="ticketEmail" placeholder="<?php echo htmlspecialchars(t('contracts.suppliers.ticket_email_ph')); ?>" title="<?php echo htmlspecialchars(t('contracts.suppliers.ticket_email_hint')); ?>">
                     </div>
@@ -510,6 +516,7 @@ $translationNamespaces = ['common', 'contracts'];
             document.getElementById('regNumber').value = supplier ? (supplier.reg_number || '') : '';
             document.getElementById('vatNumber').value = supplier ? (supplier.vat_number || '') : '';
             document.getElementById('ticketEmail').value = supplier ? (supplier.ticket_email || '') : '';
+            document.getElementById('customerNumber').value = supplier ? (supplier.customer_number || '') : '';
             document.getElementById('supplierTypeId').value = supplier ? (supplier.supplier_type_id || '') : '';
             document.getElementById('supplierStatusId').value = supplier ? (supplier.supplier_status_id || '') : '';
             document.getElementById('addressLine1').value = supplier ? (supplier.address_line_1 || '') : '';
@@ -557,6 +564,7 @@ $translationNamespaces = ['common', 'contracts'];
                 reg_number: document.getElementById('regNumber').value.trim(),
                 vat_number: document.getElementById('vatNumber').value.trim(),
                 ticket_email: document.getElementById('ticketEmail').value.trim(),
+                customer_number: document.getElementById('customerNumber').value.trim(),
                 supplier_type_id: document.getElementById('supplierTypeId').value || null,
                 supplier_status_id: document.getElementById('supplierStatusId').value || null,
                 address_line_1: document.getElementById('addressLine1').value.trim(),

@@ -21,6 +21,7 @@ return array (
         'customer_company_id' => ['type' => 'integer', 'nullable' => true],
         'customer_user_id' => ['type' => 'integer', 'nullable' => true],
         'party_name' => ['type' => 'string', 'nullable' => true],
+        'supplier_customer_number' => ['type' => 'string', 'nullable' => true, 'readOnly' => true, 'description' => 'The number the supplier knows you by, set on the supplier (#601)'],
         'their_reference' => ['type' => 'string', 'nullable' => true],
         'po_date' => ['type' => 'string', 'format' => 'date', 'nullable' => true],
         'title' => ['type' => 'string'],
@@ -11037,6 +11038,7 @@ return array (
           'nullable' => true,
         ),
         'ticket_email' => ['type' => 'string', 'nullable' => true, 'description' => 'The address their service desk takes tickets on (GH #307)'],
+        'customer_number' => ['type' => 'string', 'nullable' => true, 'maxLength' => 100, 'description' => 'The number this supplier knows you by - shown on contracts, purchase orders and the PO PDF (#601)'],
         'type' => 
         array (
           'type' => 'object',
@@ -11296,6 +11298,7 @@ return array (
               'nullable' => true,
             ),
             'ticket_email' => ['type' => 'string', 'nullable' => true],   // GH #307
+            'customer_number' => ['type' => 'string', 'nullable' => true, 'maxLength' => 100],   // #601
             'type' => 
             array (
               'type' => 'object',

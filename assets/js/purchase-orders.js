@@ -267,6 +267,7 @@
             + (d.can_delete ? '<button type="button" class="btn btn-secondary" id="poDelete">' + esc(T('view.delete')) + '</button>' : '') + '</div></div>'
             + '<dl class="po-facts">'
             + fact('field.party_type', esc(po.party))
+            + fact('field.supplier_customer_number', esc(po.supplier_customer_number))   // #601: read from the supplier
             + fact('field.their_reference', esc(po.their_reference))
             + fact('field.po_date', esc(date(po.po_date)))
             + (po.total_tax != null
@@ -596,7 +597,8 @@
         const sup = send.supplier || { name: po.party, address: [] };
         doc.text(doc.splitTextToSize([sup.name].concat(sup.address || []).join('\n'), 85), 105, y + 5);
         y += 10 + 5 * Math.max(1, (sup.address || []).length);
-        const facts = [[S('pdf_number'), po.number], [S('pdf_date'), date(po.po_date)], [S('pdf_their_ref'), po.their_reference || ''],
+        // #601: our customer number with this supplier, so they can match the order to our account.
+        const facts = [[S('pdf_number'), po.number], [S('pdf_date'), date(po.po_date)], [S('pdf_customer_number'), po.supplier_customer_number || ''], [S('pdf_their_ref'), po.their_reference || ''],
                        [S('pdf_delivery'), date(po.expected_delivery_date)]].filter(f => f[1]);
         doc.autoTable({ startY: y, body: facts, theme: 'plain', styles: { fontSize: 10, cellPadding: 1 }, columnStyles: { 0: { fontStyle: 'bold', cellWidth: 40 } } });
         y = doc.lastAutoTable.finalY + 6;

@@ -66,7 +66,7 @@ $translationNamespaces = ['common', 'purchase-orders'];
         <div id="poParty"></div><?php /* 7.0.0: one organisation at a glance, when its name in From / to is clicked */ ?>
         <div class="po-card" id="poList"><div class="po-empty small">...</div></div>
     </div>
-    <script src="../assets/js/purchase-orders.js?v=33"></script>
+    <script src="../assets/js/purchase-orders.js?v=34"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

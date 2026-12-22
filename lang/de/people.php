@@ -243,6 +243,7 @@ return [
         'status' => 'Status',
         'reg_number' => 'Handelsregisternummer',
         'vat_number' => 'USt-IdNr.',
+        'customer_number' => 'Unsere Kundennummer',
         'address' => 'Adresse',
         'contacts' => 'Kontakte',
         'contracts' => 'Verträge',

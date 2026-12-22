@@ -152,6 +152,7 @@ return [
         'pdf_number'     => 'PO number',
         'pdf_date'       => 'Date',
         'pdf_their_ref'  => 'Your reference',
+        'pdf_customer_number' => 'Our customer number',   // #601: the number the supplier knows us by
         'pdf_delivery'   => 'Expected delivery',
         'pdf_item'       => 'Item',
         'pdf_qty'        => 'Qty',
@@ -284,6 +285,8 @@ return [
         'party_match'    => '"{name}" is already one of your suppliers - use the supplier instead?',
         'party_match_use' => 'Use',
         'their_reference' => 'Their PO number',
+        'supplier_customer_number' => 'Our customer number',   // #601: set on the supplier in Contracts
+        'supplier_customer_number_sub' => 'Our customer number: {n}',
         'po_date'        => 'PO date',
         'title'          => 'Title',
         'notes'          => 'Notes',
@@ -944,6 +947,7 @@ return [
             'p2'    => 'There is one counter for each combination and year, so PO-ISS-IT-2026-0001 and PO-ISS-HR-2026-0001 can both exist.',
             'note1' => 'A number is given once and kept for ever. Changing the format later never renumbers an existing PO.',
             'p3'    => '<strong>Their PO number</strong> is different: it is the other organisation\'s own reference, typed on the form.',
+            'p4'    => '<strong>Our customer number</strong> is the number a supplier knows you by. It is set once, on the supplier in <strong>Contracts -> Suppliers</strong>, and every PO to that supplier shows it - on the PO, under the supplier\'s name when you pick one, and on the PDF sent to them. Change it on the supplier and every PO shows the new one.',   // #601
         ],
 
         'statuses' => [

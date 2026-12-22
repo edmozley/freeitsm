@@ -57,7 +57,9 @@
                     ? T('service_desk_of', '{name} service desk').replace('{name}', it.name)
                     : (it.name || it.email);
                 // The address under the name (when the name is not the address), and a contact's supplier.
-                var sub = [it.name ? it.email : '', it.source === 'contact' ? it.detail : ''].filter(Boolean).join(' - ');
+                // #601: and the number that supplier knows us by, ready to quote in the email.
+                var sub = [it.name ? it.email : '', it.source === 'contact' ? it.detail : '',
+                           it.customer_number ? T('customer_number', 'Our customer number: {n}').replace('{n}', it.customer_number) : ''].filter(Boolean).join(' - ');
                 return '<div class="addr-suggest-item' + (i === active ? ' on' : '') + '" role="option" id="addrSug' + i + '" data-i="' + i + '">' +
                     '<div class="addr-suggest-main"><span class="addr-suggest-name">' + esc(label) + '</span>' +
                     (sub ? '<span class="addr-suggest-sub">' + esc(sub) + '</span>' : '') + '</div>' +

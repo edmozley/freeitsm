@@ -1014,6 +1014,7 @@ function supplierDetail(PDO $conn, int $analystId, int $supplierId): ?array
         'id' => (int)$s['id'], 'name' => peopleSupplierName($s),
         'legal_name' => $s['legal_name'], 'trading_name' => $s['trading_name'],
         'reg_number' => $s['reg_number'], 'vat_number' => $s['vat_number'],
+        'customer_number' => $s['customer_number'] ?? null,   // #601
         'type' => $s['type_name'], 'status' => $s['status_name'], 'is_active' => (int)$s['is_active'] === 1,
         'address' => array_values(array_filter([$s['address_line_1'], $s['address_line_2'], $s['city'], $s['county'], $s['postcode'], $s['country']])),
         'supplies_assets' => (int)$s['supplies_assets'] === 1,

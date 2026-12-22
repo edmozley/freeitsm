@@ -403,6 +403,8 @@ return [
         'ticket_email'         => 'Service desk address',
         'ticket_email_ph'      => 'support@supplier.com',
         'ticket_email_hint'    => 'The address their service desk takes tickets on. Offered first in To and Cc when you email from a ticket.',
+        'customer_number'      => 'Our customer number',   // #601
+        'customer_number_hint' => 'The number this supplier knows you by. Shown on contracts, on purchase orders and the PDF sent to them, and when you email them from a ticket.',
         'supplier_type'        => 'Supplier type',
         'section_address'      => 'Address',
         'address_line_1'       => 'Address line 1',
@@ -575,6 +577,8 @@ return [
         'suppliers_trading_name_desc' => 'The name the supplier commonly trades under, if different from the legal name',
         'suppliers_reg_number'      => 'Registration number',
         'suppliers_reg_number_desc' => 'Company registration or incorporation number for due diligence and compliance',
+        'suppliers_customer_number' => 'Our customer number',   // #601
+        'suppliers_customer_number_desc' => 'The number this supplier knows you by, set once here. It shows beside the supplier on its contracts, on purchase orders (their page, the supplier picker and the PDF sent to the supplier), and under their service desk and contacts when you email them from a ticket - ready to quote. Change it here and everywhere shows the new one.',
         'suppliers_ticket_email'    => 'Service desk address',
         'suppliers_ticket_email_desc' => 'The address their service desk takes tickets on. When you email from a ticket it is suggested first in To and Cc, as "Acme service desk"',
         'suppliers_address'         => 'Address',

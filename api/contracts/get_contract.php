@@ -38,6 +38,9 @@ try {
     $ownCols .= recordLocationReady($conn, 'contracts') ? ', c.location_id' : ', NULL AS location_id';   // GH #311
     [$visSql, $visParams] = contractVisibilitySql($conn, (int)$_SESSION['analyst_id'], 'c');
 
+    // #601: the supplier's customer number for us, read from the supplier (never stored on the contract).
+    require_once '../../includes/tenancy.php';
+    $custNoCol = tenancyColumnExists($conn, 'suppliers', 'customer_number') ? 's.customer_number' : 'NULL';
     $sql = "SELECT c.id, c.contract_number, c.title, c.description, c.supplier_id, c.contract_owner_id,
                    c.contract_status_id, cs.name AS contract_status_name,
                    c.contract_start, c.contract_end, c.notice_period_days, c.notice_date,
@@ -47,6 +50,7 @@ try {
                    c.terms_status, c.personal_data_transferred, c.dpia_required, c.dpia_completed_date, c.dpia_dms_link,
                    c.is_active, c.created_datetime,
                    s.legal_name AS supplier_name, s.trading_name AS supplier_trading_name,
+                   $custNoCol AS supplier_customer_number,
                    a.full_name AS owner_name
                    $partyCols$ownCols
             FROM contracts c
