@@ -787,6 +787,18 @@ return [
         'check'    => ['rows', 'webchat_widgets', 'allow_end_chat = 1'],
     ],
     [
+        'id'       => 'tickets.webchat_pictures',   // GH #605
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'customer',
+        'title'    => 'Show the screenshot, not just the steps',
+        'what'     => 'A web chat widget\'s "Show pictures from the articles in answers": the AI shows up to three pictures from the public articles its answer is built from, and the visitor clicks one to enlarge it. Each picture goes only to the chat it was chosen for.',
+        'why'      => '"Click the blue icon in the corner" lands far better with the picture beside it - the same help your articles already give, at the moment it is needed.',
+        'done'     => 'A web chat widget shows pictures from the articles.',
+        'link'     => 'tickets/settings/#webchat',
+        'check'    => ['rows', 'webchat_widgets', 'show_article_images = 1'],
+    ],
+    [
         'id'       => 'tickets.webchat_origins',
         'module'   => 'tickets',
         'tier'     => 'extra',
