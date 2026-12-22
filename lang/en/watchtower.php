@@ -123,6 +123,7 @@ return [
         'domains'        => 'Domains',
         'access'         => 'Access',
         'purchase_orders' => 'Purchase orders',   // 7.0.0
+        'logistics'       => 'Logistics',         // #554
         'knowledge'      => 'Knowledge',
         'assets'         => 'Assets',
         'tasks'          => 'Tasks',
@@ -253,6 +254,15 @@ return [
         'overdue'        => '<span class="wt-attention-bold">{count}</span> purchase order(s) waiting too long',
         'spend_month'    => 'Spend this month: {amount}',
         'all_clear'      => 'Nothing waiting',
+    ],
+    // Logistics (#554)
+    'logistics' => [
+        'metric_exception' => 'Exceptions',
+        'metric_overdue'   => 'Overdue',
+        'metric_arrived'   => 'To confirm',
+        'awaiting_ack'     => '<span class="wt-attention-bold">{count}</span> shipment(s) waiting for the person to acknowledge receipt',
+        'in_transit'       => '<span class="wt-attention-bold">{count}</span> shipment(s) on the road',
+        'all_clear'        => 'Nothing to chase',
     ],
     'domains' => [
         'metric_30d' => '30 days',

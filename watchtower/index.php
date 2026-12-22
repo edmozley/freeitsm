@@ -639,6 +639,21 @@ try {
                 <div class="wt-card-body"><div class="wt-card-loading"><div class="wt-spinner"></div></div></div>
             </div>
 
+            <!-- Logistics (#554): exceptions, overdue, delivered but not received.
+                 Data: LogisticsService::watchtowerSummary(). -->
+            <div class="wt-card" id="wtLogistics">
+                <div class="wt-card-header">
+                    <div class="wt-card-header-left">
+                        <div class="wt-card-icon" style="background:#334e68;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                        </div>
+                        <div class="wt-card-name"><a href="../logistics/dashboard.php"><?php echo htmlspecialchars(t('watchtower.cards.logistics')); ?></a></div>
+                    </div>
+                    <div class="wt-status-dot" id="wtLgDot"></div>
+                </div>
+                <div class="wt-card-body"><div class="wt-card-loading"><div class="wt-spinner"></div></div></div>
+            </div>
+
             <!-- Knowledge -->
             <div class="wt-card" id="wtKnowledge">
                 <div class="wt-card-header">
@@ -1151,6 +1166,26 @@ try {
         setBody('wtPurchaseOrders', html);
     }
 
+    /** Logistics (#554). TRAP: mirrored by wtExtLogistics() for the browser extension. */
+    function renderLogistics(d) {
+        const lg = d.logistics;
+        const card = document.getElementById('wtLogistics');
+        if (!lg || lg.allowed === false) { if (card) card.style.display = 'none'; return; }
+        const T = (k, p) => window.t('watchtower.logistics.' + k, p);
+        const exc = lg.exception || 0, over = lg.overdue || 0, arr = lg.arrived || 0, ack = lg.awaiting_ack || 0, road = lg.in_transit || 0;
+        setDot('wtLgDot', (exc || over) ? 'red' : ((arr || ack) ? 'amber' : 'green'));
+        let html = '<div class="wt-metrics">'
+            + metric(exc, T('metric_exception'), exc > 0 ? '#ef4444' : '#94a3b8', '../logistics/?tile=exception')
+            + metric(over, T('metric_overdue'), over > 0 ? '#ef4444' : '#94a3b8', '../logistics/?tile=overdue')
+            + metric(arr, T('metric_arrived'), arr > 0 ? '#f59e0b' : '#94a3b8', '../logistics/?tile=arrived')
+            + '</div><div class="wt-attention">';
+        if (ack > 0) html += attentionItem('amber', T('awaiting_ack', { count: ack }));
+        if (road > 0) html += attentionItem('blue', T('in_transit', { count: road }));
+        if (!exc && !over && !arr && !ack) html += attentionItem('green', T('all_clear'));
+        html += '</div>';
+        setBody('wtLogistics', html);
+    }
+
     function renderDomains(d) {
         const dm = d.domains;
         const card = document.getElementById('wtDomains');
@@ -1499,6 +1534,7 @@ try {
                 renderDomains(d);
                 renderAccess(d);
                 renderPurchaseOrders(d);
+                renderLogistics(d);   // #554
                 renderKnowledge(d);
                 renderAssets(d);
                 renderTasks(d);

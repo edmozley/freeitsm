@@ -70,6 +70,7 @@ function wtExtCards(PDO $conn, array $data, string $scope, int $analystId): arra
         'software'       => fn() => wtExtSoftware($data['software'] ?? null),
         'domains'        => fn() => wtExtDomains($data['domains'] ?? null),
         'purchase_orders' => fn() => wtExtPurchaseOrders($data['purchase_orders'] ?? null),   // 7.0.0
+        'logistics'      => fn() => wtExtLogistics($data['logistics'] ?? null),   // #554
         'knowledge'      => fn() => wtExtKnowledge($data['knowledge'] ?? null),
         'assets'         => fn() => wtExtAssets($data['assets'] ?? null),
         'tasks'          => fn() => wtExtTasks($data['tasks'] ?? null),
@@ -240,6 +241,22 @@ function wtExtPurchaseOrders(?array $po): ?array
     foreach ($po['spend'] ?? [] as $sp) $l[] = wtExtLine($T('spend_month', ['amount' => $sp['text']]), 'neutral', 'purchase-orders/');
     if (!$mine && !$over && !$stuck && !$l) $l[] = wtExtLine($T('all_clear'), 'green');
     return ['title' => t('watchtower.cards.purchase_orders'), 'link' => 'purchase-orders/', 'dot' => ($over || $stuck) ? 'red' : ($mine ? 'amber' : 'green'), 'metrics' => $m, 'lines' => $l];
+}
+
+/** Logistics (#554) - mirrors renderLogistics() in watchtower/index.php. */
+function wtExtLogistics(?array $lg): ?array
+{
+    if (!$lg || empty($lg['allowed'])) return null;
+    $T = fn(string $k, array $p = []) => t('watchtower.logistics.' . $k, $p);
+    $exc = (int)$lg['exception']; $over = (int)$lg['overdue']; $arr = (int)$lg['arrived']; $ack = (int)$lg['awaiting_ack']; $road = (int)$lg['in_transit'];
+    $m = [wtExtMetric($exc, $T('metric_exception'), $exc > 0 ? 'red' : 'muted', 'logistics/?tile=exception'),
+          wtExtMetric($over, $T('metric_overdue'), $over > 0 ? 'red' : 'muted', 'logistics/?tile=overdue'),
+          wtExtMetric($arr, $T('metric_arrived'), $arr > 0 ? 'amber' : 'muted', 'logistics/?tile=arrived')];
+    $l = [];
+    if ($ack > 0) $l[] = wtExtLine(strip_tags($T('awaiting_ack', ['count' => $ack])), 'amber', 'logistics/?tile=awaiting_ack');
+    if ($road > 0) $l[] = wtExtLine(strip_tags($T('in_transit', ['count' => $road])), 'neutral', 'logistics/?tile=in_transit');
+    if (!$exc && !$over && !$arr && !$ack) $l[] = wtExtLine($T('all_clear'), 'green');
+    return ['title' => t('watchtower.cards.logistics'), 'link' => 'logistics/dashboard.php', 'dot' => ($exc || $over) ? 'red' : (($arr || $ack) ? 'amber' : 'green'), 'metrics' => $m, 'lines' => $l];
 }
 
 function wtExtKnowledge(?array $kb): ?array

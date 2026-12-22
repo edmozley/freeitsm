@@ -1147,6 +1147,18 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
         $poWt = ['allowed' => false];
     }
 
+    // Logistics (#554): exceptions, overdue, delivered-not-received - LogisticsService::watchtowerSummary().
+    $lgWt = ['allowed' => false];
+    try {
+        if (moduleIsEnabled($conn, 'logistics') && $analystId > 0 && analystCanAccessModule($conn, $analystId, 'logistics')) {
+            require_once __DIR__ . '/services/logistics.php';
+            if (LogisticsService::ready($conn)) $lgWt = LogisticsService::watchtowerSummary($conn, (int)$analystId);
+        }
+    } catch (Throwable $e) {
+        error_log('watchtower logistics: ' . $e->getMessage());   // never break the dashboard
+        $lgWt = ['allowed' => false];
+    }
+
     return [
         'morning_checks' => $morningChecks,
         'tickets'        => $tickets,
@@ -1157,6 +1169,7 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
         'software'       => $software,
         'domains'        => $domainsWt,
         'purchase_orders' => $poWt,   // 7.0.0 PO stage 2
+        'logistics'      => $lgWt,    // #554
         'access'         => $accessWt,
         'knowledge'      => $knowledge,
         'assets'         => $assets,
@@ -1169,7 +1182,7 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
         // Domains is hidden outright from anybody who cannot open the module.
         // GH #217: and a card whose module is switched off for the install is
         // hidden from everybody (its 'module' in wtCardRegistry()).
-        'cards'          => array_merge(wtVisibleCards($conn), ($dmAllowed ?? true) ? [] : ['domains' => false], $poWt['allowed'] ? [] : ['purchase_orders' => false], $acAllowed ? [] : ['access' => false], $pjAllowed ? [] : ['projects' => false],
+        'cards'          => array_merge(wtVisibleCards($conn), ($dmAllowed ?? true) ? [] : ['domains' => false], $poWt['allowed'] ? [] : ['purchase_orders' => false], $lgWt['allowed'] ? [] : ['logistics' => false], $acAllowed ? [] : ['access' => false], $pjAllowed ? [] : ['projects' => false],
                                array_map(fn() => false, array_filter(wtCardRegistry(), fn($c) => !moduleIsEnabled($conn, $c['module']))))
     ];
 }

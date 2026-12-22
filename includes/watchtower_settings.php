@@ -61,6 +61,7 @@ function wtCardRegistry(): array
         'domains'        => ['element' => 'wtDomains',       'module' => 'domains'],
         'access'         => ['element' => 'wtAccess',        'module' => 'access'],
         'purchase_orders' => ['element' => 'wtPurchaseOrders', 'module' => 'purchase-orders'],   // 7.0.0 PO stage 2
+        'logistics'      => ['element' => 'wtLogistics',     'module' => 'logistics'],   // #554
         'knowledge'      => ['element' => 'wtKnowledge',     'module' => 'knowledge'],
         'assets'         => ['element' => 'wtAssets',        'module' => 'assets'],
         'tasks'          => ['element' => 'wtTasks',         'module' => 'tasks'],
@@ -164,6 +165,9 @@ function wtImpersonalCards(): array
         'domains',
         // 7.0.0: purchase orders have no owner to narrow to; what waits on ME is already personal.
         'purchase_orders',
+        // #554: a stuck shipment is the team's to chase, whoever created it (its creator is told
+        // by a notification already).
+        'logistics',
     ];
 }
 

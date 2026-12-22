@@ -419,6 +419,18 @@ final class LogisticsService
         return '1 = 0';
     }
 
+    /**
+     * The Watchtower card (#554): what needs chasing - exceptions and shipments past their expected
+     * date (red), delivered but not confirmed received and waiting for acknowledgement (amber), and
+     * how many are on the road. Every company the analyst may see, as on other modules' pages.
+     */
+    public static function watchtowerSummary(PDO $conn, int $analystId): array
+    {
+        $c = array_column(self::dashboard($conn, new ActorContext($analystId, null, 'watchtower')), 'count', 'key');
+        return ['allowed' => true, 'exception' => $c['exception'] ?? 0, 'overdue' => $c['overdue'] ?? 0, 'arrived' => $c['arrived'] ?? 0,
+                'awaiting_ack' => $c['awaiting_ack'] ?? 0, 'in_transit' => $c['in_transit'] ?? 0];
+    }
+
     /** The Dashboard: every tile's count, for the active company, in one query. */
     public static function dashboard(PDO $conn, ActorContext $ctx): array
     {

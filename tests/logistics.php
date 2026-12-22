@@ -240,6 +240,16 @@ try {
     $st->execute([$own]);
     ok('...but never the creator about their own move', (int)$st->fetchColumn() === 0);
 
+    echo "Watchtower\n";
+    $wt = LogisticsService::watchtowerSummary($conn, $admin);
+    ok('the summary counts the shipment in exception', $wt['allowed'] && $wt['exception'] >= 1, json_encode($wt));
+    require_once __DIR__ . '/../includes/watchtower_extension_cards.php';
+    $card = wtExtLogistics(['allowed' => true, 'exception' => 1, 'overdue' => 0, 'arrived' => 0, 'awaiting_ack' => 0, 'in_transit' => 2]);
+    ok('the browser-extension card is red with an exception, and links to the filtered list', $card['dot'] === 'red' && $card['metrics'][0]['link'] === 'logistics/?tile=exception', json_encode($card));
+    $card = wtExtLogistics(['allowed' => true, 'exception' => 0, 'overdue' => 0, 'arrived' => 0, 'awaiting_ack' => 0, 'in_transit' => 0]);
+    ok('...green when there is nothing to chase', $card['dot'] === 'green');
+    ok('...and absent for someone without the module', wtExtLogistics(['allowed' => false]) === null);
+
     echo "AI tools (MCP and Talk)\n";
     require_once __DIR__ . '/../includes/mcp/tools.php';
     $tools = mcpTools();
