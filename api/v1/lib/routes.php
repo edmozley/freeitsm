@@ -208,6 +208,12 @@ return [
     ['DELETE', '#^/contracts/(\d+)$#',                     ['contracts', 'delete'],           'apiContractsDelete'],
     ['GET',    '#^/contracts/(\d+)/terms$#',               ['contract_terms', 'read'],        'apiContractTermsGet'],
     ['POST',   '#^/contracts/(\d+)/terms$#',               ['contract_terms', 'update'],      'apiContractTermsSave'],
+    // GH #606: a contract's documents, as a project's (#287). The content route ALSO needs documents.download (checked in the handler).
+    ['GET',    '#^/contracts/(\d+)/documents$#',                         ['contracts', 'read'],   'apiContractDocumentsList'],
+    ['POST',   '#^/contracts/(\d+)/documents$#',                         ['contracts', 'update'], 'apiContractDocumentsCreate'],
+    ['POST',   '#^/contracts/(\d+)/documents/(\d+)/link$#',             ['contracts', 'update'], 'apiContractDocumentsLink'],
+    ['GET',    '#^/contracts/(\d+)/documents/(\d+)/content$#',          ['contracts', 'read'],   'apiContractDocumentContent'],
+    ['DELETE', '#^/contracts/(\d+)/documents/(\d+)$#',                  ['contracts', 'update'], 'apiContractDocumentsDelete'],
     ['POST',   '#^/suppliers$#',                           ['suppliers', 'create'],           'apiSuppliersCreate'],
     ['GET',    '#^/suppliers/(\d+)$#',                     ['suppliers', 'read'],             'apiSuppliersGet'],
     ['PATCH',  '#^/suppliers/(\d+)$#',                     ['suppliers', 'update'],           'apiSuppliersUpdate'],

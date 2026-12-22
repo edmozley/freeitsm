@@ -38,6 +38,7 @@ require_once __DIR__ . '/resources/purchase_orders.php';   // 7.0.0, discussion 
 require_once __DIR__ . '/resources/accounts.php';
 require_once __DIR__ . '/resources/projects.php';
 require_once __DIR__ . '/resources/project_documents.php';   // GH #287 - needs projects.php
+require_once __DIR__ . '/resources/contract_documents.php';  // GH #606 - needs contracts.php and project_documents.php
 require_once __DIR__ . '/resources/calendar.php';
 require_once __DIR__ . '/resources/software.php';
 require_once __DIR__ . '/resources/service_status.php';

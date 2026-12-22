@@ -8728,6 +8728,251 @@
                             }
                         ]
                     }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/contracts\/{id}\/documents",
+                    "perm": "contracts.read",
+                    "s": "List a contract's documents",
+                    "d": "GH #606. The contract's documents, newest first - metadata only (never the contents): kind (file or link), title, description, original name, MIME type, size, sha256, external URL, client_reference, who uploaded it and when, and content_url. Only documents the key's analyst can see. Add ?client_reference= to ask whether an upload arrived without sending it again.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Contract id",
+                            "req": true
+                        },
+                        {
+                            "name": "client_reference",
+                            "in": "query",
+                            "desc": "Only the document uploaded with this reference by the key's analyst",
+                            "req": false
+                        },
+                        {
+                            "name": "page \/ per_page",
+                            "in": "query",
+                            "desc": "Pagination (default 1 \/ 25, max per_page 100)",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such contract, or the key cannot see it (a customer contract for a company the key cannot reach)."
+                            }
+                        ]
+                    },
+                    "section": "Contracts",
+                    "slug": "get-contracts-id-documents"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/contracts\/{id}\/documents",
+                    "perm": "contracts.update",
+                    "s": "Add a document to a contract",
+                    "d": "GH #606. Send multipart\/form-data with a file part named file (and optional title, description, client_reference), or JSON with external_url (and optional title, description, client_reference) for a link. The same checks as the Documents panel: access first, before anything is written; the install's allowed file types and size limit; links must be http or https. Returns 201 with the document; 200 for a retry with the same client_reference and the same content; 409 if that reference already names something else. For uploads use a multipart client rather than the JSON request editor.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Contract id",
+                            "req": true
+                        },
+                        {
+                            "name": "file",
+                            "in": "body",
+                            "desc": "Multipart file part (a file document)",
+                            "req": false
+                        },
+                        {
+                            "name": "external_url",
+                            "in": "body",
+                            "desc": "http(s) URL (a link document)",
+                            "req": false
+                        },
+                        {
+                            "name": "title",
+                            "in": "body",
+                            "desc": "Default: the file name or the URL",
+                            "req": false
+                        },
+                        {
+                            "name": "description",
+                            "in": "body",
+                            "desc": "Free text, searchable",
+                            "req": false
+                        },
+                        {
+                            "name": "client_reference",
+                            "in": "body",
+                            "desc": "Case-sensitive retry reference, 1-128 ASCII letters, digits, dots, underscores, colons or hyphens",
+                            "req": false
+                        }
+                    ],
+                    "body": {
+                        "external_url": "https:\/\/sharepoint.example.com\/sites\/it\/support-agreement.pdf",
+                        "title": "Signed support agreement",
+                        "client_reference": "erp:contract-doc:2207"
+                    },
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 409,
+                                "slug": "reference_conflict",
+                                "when": "client_reference already names a different document."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_file",
+                                "when": "The file type is not allowed, or it is over the size limit."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A link that is not http(s), or a value that is not a string."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst may not add documents to this contract."
+                            }
+                        ]
+                    },
+                    "section": "Contracts",
+                    "slug": "post-contracts-id-documents"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/contracts\/{id}\/documents\/{document_id}\/link",
+                    "perm": "contracts.update",
+                    "s": "Attach an existing document",
+                    "d": "GH #606. Attach a document that is already in FreeITSM - on another contract, a project, an asset - to this contract too. The key's analyst must already be able to see it. Attaching twice is harmless (200).",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Contract id",
+                            "req": true
+                        },
+                        {
+                            "name": "document_id",
+                            "in": "path",
+                            "desc": "Document id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such document, or the key's analyst cannot see it."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst may not add documents to this contract."
+                            }
+                        ]
+                    },
+                    "section": "Contracts",
+                    "slug": "post-contracts-id-documents-document_id-link"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/contracts\/{id}\/documents\/{document_id}\/content",
+                    "perm": "contracts.read",
+                    "s": "Download a contract document",
+                    "d": "GH #606. The file itself, as an attachment - or, for a link, {kind: \"link\", external_url} (never a redirect). Needs documents.download as well as contracts.read: no key has it unless an administrator ticks it. Only a document on THIS contract. Every download is logged with the key, the address and the bytes, and counted against the key's download limits (System - API - Threat protection): past the alert level administrators are told; at the limit the download is refused (429), or the key is switched off.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Contract id",
+                            "req": true
+                        },
+                        {
+                            "name": "document_id",
+                            "in": "path",
+                            "desc": "Document id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key lacks documents.download."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The document is not on this contract, or the key's analyst cannot see it."
+                            },
+                            {
+                                "code": 429,
+                                "slug": "download_limit",
+                                "when": "The key has reached its download limit for the hour."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "key_disabled",
+                                "when": "The download guard switched the key off."
+                            },
+                            {
+                                "code": 410,
+                                "slug": "gone",
+                                "when": "The file is recorded but missing from storage."
+                            }
+                        ]
+                    },
+                    "section": "Contracts",
+                    "slug": "get-contracts-id-documents-document_id-content"
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/contracts\/{id}\/documents\/{document_id}",
+                    "perm": "contracts.update",
+                    "s": "Take a document off a contract",
+                    "d": "GH #606. Removes the link between the document and the contract, not the document - unless that was its last link, when it is deleted as in the app (document_deleted: true).",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Contract id",
+                            "req": true
+                        },
+                        {
+                            "name": "document_id",
+                            "in": "path",
+                            "desc": "Document id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The document is not on this contract."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst may not remove documents from this contract."
+                            }
+                        ]
+                    },
+                    "section": "Contracts",
+                    "slug": "delete-contracts-id-documents-document_id"
                 }
             ]
         },

@@ -35,6 +35,17 @@ function apiDocAllowedModules(PDO $conn, array $apiKey): ?array {
  * @param int $projectId  the project it is listed under, for content_url
  */
 function apiSerializeProjectDocument(array $r, int $projectId): array {
+    return apiSerializeDocumentAt($r, '/api/v1/projects/' . $projectId . '/documents/');
+}
+
+/**
+ * A document for the API, listed under any record (a project, a contract - GH #606):
+ * the same fields everywhere, with content_url under the record it was listed from.
+ *
+ * @param array $r  a row from DocumentsService::listFor() (or the same columns)
+ * @param string $base  the record's documents path, ending in "/documents/"
+ */
+function apiSerializeDocumentAt(array $r, string $base): array {
     return [
         'id'               => (int)$r['id'],
         'kind'             => $r['kind'],
@@ -48,7 +59,7 @@ function apiSerializeProjectDocument(array $r, int $projectId): array {
         'client_reference' => $r['client_reference'] ?? null,
         'uploaded_by'      => $r['uploaded_by_id'] === null ? null : ['id' => (int)$r['uploaded_by_id'], 'name' => $r['uploaded_by_name']],
         'uploaded_at'      => apiIsoDate($r['created_datetime']),
-        'content_url'      => '/api/v1/projects/' . $projectId . '/documents/' . (int)$r['id'] . '/content',
+        'content_url'      => $base . (int)$r['id'] . '/content',
     ];
 }
 
@@ -134,7 +145,21 @@ function apiProjectDocumentContent(PDO $conn, array $apiKey, array $params, arra
     apiRequirePermission($apiKey, 'documents', 'download');
     $doc = apiProjectDocumentRow($conn, $pid, $did);
     if (!documentCanView($conn, (int)$apiKey['analyst_id'], apiDocAllowedModules($conn, $apiKey), $did)) apiError(404, 'not_found', 'Document not found on this project.');
+    apiStreamDocument($conn, $apiKey, $doc, $did);
+}
 
+/**
+ * Hands a document's content to an API client - shared by every record's /content route
+ * (projects, contracts - GH #606). The caller has already checked the record, that the
+ * document is on it, documents.download and documentCanView().
+ *
+ * TRAP: the download guard runs BEFORE a byte is read, and every download is recorded.
+ * A copy of this in another resource that skipped either would be a way round the
+ * key's download limits - keep one copy.
+ *
+ * @param array $doc  the documents row
+ */
+function apiStreamDocument(PDO $conn, array $apiKey, array $doc, int $did): void {
     if ($doc['kind'] === DOCUMENT_KIND_FILES) {   // GH #303: lives in Files, under Files' own permissions
         apiError(409, 'in_files', 'This document is a link to a file in Files; it is not served through the API.');
     }
