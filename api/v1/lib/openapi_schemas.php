@@ -236,6 +236,19 @@ return array (
         'uploaded_at'=>['type'=>'string','format'=>'date-time','nullable'=>true], 'content_url'=>['type'=>'string'],
       ],
     ],
+    // GH #606: a contract's document - the same fields as a project's (one serializer, apiSerializeDocumentAt).
+    'ContractDocument' => [
+      'type'=>'object',
+      'properties'=>[
+        'id'=>['type'=>'integer'], 'kind'=>['type'=>'string','enum'=>['file','link']],
+        'title'=>['type'=>'string'], 'description'=>['type'=>'string','nullable'=>true],
+        'original_name'=>['type'=>'string','nullable'=>true], 'mime_type'=>['type'=>'string','nullable'=>true],
+        'size_bytes'=>['type'=>'integer','nullable'=>true], 'sha256'=>['type'=>'string','nullable'=>true],
+        'external_url'=>['type'=>'string','nullable'=>true], 'client_reference'=>['type'=>'string','nullable'=>true],
+        'uploaded_by'=>['type'=>'object','nullable'=>true,'properties'=>['id'=>['type'=>'integer'],'name'=>['type'=>'string','nullable'=>true]]],
+        'uploaded_at'=>['type'=>'string','format'=>'date-time','nullable'=>true], 'content_url'=>['type'=>'string'],
+      ],
+    ],
     'ChangeEvidenceAttachment' => [
       'type'=>'object',
       'properties'=>[
@@ -16613,6 +16626,10 @@ return array (
     'GET /projects/{id}/documents' => ['type'=>'array','items'=>['$ref'=>'#/components/schemas/ProjectDocument']],
     'POST /projects/{id}/documents' => ['$ref'=>'#/components/schemas/ProjectDocument'],
     'POST /projects/{id}/documents/{document_id}/link' => ['$ref'=>'#/components/schemas/ProjectDocument'],
+    // GH #606: a contract's documents have exactly a project's fields (apiSerializeDocumentAt), content_url under the contract.
+    'GET /contracts/{id}/documents' => ['type'=>'array','items'=>['$ref'=>'#/components/schemas/ContractDocument']],
+    'POST /contracts/{id}/documents' => ['$ref'=>'#/components/schemas/ContractDocument'],
+    'POST /contracts/{id}/documents/{document_id}/link' => ['$ref'=>'#/components/schemas/ContractDocument'],
     'POST /changes/{id}/attachments' => ['$ref'=>'#/components/schemas/ChangeEvidenceAttachment'],
     'GET /assets/{id}/inventory'=>['type'=>'array','items'=>['$ref'=>'#/components/schemas/AssetInventoryProvenance']],
     'GET /assets/{id}/connections'=>['$ref'=>'#/components/schemas/AssetConnections'],
