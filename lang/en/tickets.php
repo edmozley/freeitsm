@@ -1217,6 +1217,7 @@ return [
         'out' => 'Out of stock',
         'in_stock' => '{n} in stock',
         'used' => 'Used {n} x {name} on the ticket ({left} left).',
+        'from_store' => 'From {name}',   // #594: the store the list is from
         'failed' => 'That did not work. Please try again.',
         'used_title' => 'Used by {who}',
         'pill' => '{n} x {name}',

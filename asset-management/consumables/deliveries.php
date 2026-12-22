@@ -50,7 +50,7 @@ $T = fn(string $k, array $p = []) => htmlspecialchars(t('asset-management.consum
     <title><?php echo htmlspecialchars(pageTitle('assets', t('asset-management.consumables.deliveries'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/consumables.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/consumables.css?v=5">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <?php echo Money::scriptTag(); ?>
@@ -85,6 +85,10 @@ $T = fn(string $k, array $p = []) => htmlspecialchars(t('asset-management.consum
                         <input type="text" class="search-box" id="dhOrder" maxlength="100" value="<?php echo htmlspecialchars((string)$delivery['order_ref']); ?>" <?php echo $mayWrite ? '' : 'readonly'; ?>></div>
                     <div class="form-group"><label class="form-label" for="dhSupplier"><?php echo $T('supplier'); ?></label>
                         <select class="search-box" id="dhSupplier" <?php echo $mayWrite ? '' : 'disabled'; ?>></select></div>
+                    <?php if ((int)($delivery['store_count'] ?? 1) > 1): /* #594: where it arrived */ ?>
+                    <div class="form-group"><label class="form-label"><?php echo $T('store'); ?></label>
+                        <input type="text" class="search-box" value="<?php echo htmlspecialchars((string)$delivery['store_name']); ?>" readonly aria-label="<?php echo $T('store'); ?>"></div>
+                    <?php endif; ?>
                     <div class="form-group"><label class="form-label" for="dhInvoice"><?php echo $T('invoice_ref'); ?></label>
                         <input type="text" class="search-box" id="dhInvoice" maxlength="100" value="<?php echo htmlspecialchars((string)$delivery['invoice_ref']); ?>" <?php echo $mayWrite ? '' : 'readonly'; ?>></div>
                     <div class="form-group"><label class="form-label" for="dhInvoiceDate"><?php echo $T('invoice_date'); ?></label>
@@ -122,6 +126,7 @@ $T = fn(string $k, array $p = []) => htmlspecialchars(t('asset-management.consum
             <form id="dvForm">
                 <div class="modal-body">
                     <div class="cs-grid">
+                        <div class="form-group" id="dnStoreRow" hidden><label class="form-label" for="dnStore"><?php echo $T('store'); ?></label><select class="search-box" id="dnStore"></select></div>   <?php /* #594 */ ?>
                         <div class="form-group"><label class="form-label" for="dnSupplier"><?php echo $T('supplier'); ?></label><select class="search-box" id="dnSupplier"></select></div>
                         <div class="form-group"><label class="form-label" for="dnOrder"><?php echo $T('order_ref'); ?></label>
                             <input type="text" class="search-box" id="dnOrder" maxlength="100" autocomplete="off" placeholder="<?php echo $T('optional'); ?>"></div>
@@ -194,10 +199,10 @@ $T = fn(string $k, array $p = []) => htmlspecialchars(t('asset-management.consum
             if (!d.success) { $('dvList').innerHTML = `<div class="cs-empty">${esc(d.error)}</div>`; return; }
             $('dvCount').textContent = T('deliveries_count', { n: d.deliveries.length });
             $('dvList').innerHTML = d.deliveries.length ? `<table class="cs-table"><thead><tr><th>${esc(T('received_date'))}</th><th>${esc(T('order_ref'))}</th>
-                    <th>${esc(T('supplier'))}</th><th>${esc(T('invoice_ref'))}</th><th class="n">${esc(T('delivery_lines'))}</th><th class="n">${esc(T('value'))}</th><th>${esc(T('documents'))}</th></tr></thead><tbody>`
+                    ${meta.multi_store ? `<th>${esc(T('store'))}</th>` : ''}<th>${esc(T('supplier'))}</th><th>${esc(T('invoice_ref'))}</th><th class="n">${esc(T('delivery_lines'))}</th><th class="n">${esc(T('value'))}</th><th>${esc(T('documents'))}</th></tr></thead><tbody>`
                 + d.deliveries.map(r => `<tr><td>${esc(r.received_date)}</td>
                     <td><a class="cs-name" href="?id=${r.id}">${esc(r.order_ref || ('#' + r.id))}</a>${r.undone ? ` <span class="cs-pill cs-out">${esc(T(r.undone >= r.line_count ? 'undone' : 'partly_undone'))}</span>` : ''}</td>
-                    <td>${esc(r.supplier_name || '')}</td><td>${esc(r.invoice_ref || '')}</td>
+                    ${meta.multi_store ? `<td>${esc(r.store_name || '')}</td>` : ''}<td>${esc(r.supplier_name || '')}</td><td>${esc(r.invoice_ref || '')}</td>
                     <td class="n">${r.line_count}</td><td class="n">${money(r.value)}</td><td>${r.documents ? '📎 ' + r.documents : ''}</td></tr>`).join('') + '</tbody></table>'
                 : `<div class="cs-empty">${esc(T($('dvSearch').value ? 'none_match' : 'deliveries_none'))}</div>`;
         }
@@ -234,6 +239,9 @@ $T = fn(string $k, array $p = []) => htmlspecialchars(t('asset-management.consum
             $('dnReceived').value = new Date().toISOString().slice(0, 10);
             $('dnLines').innerHTML = ''; lineRow(); lineRow(); lineRow();
             total();
+            // #594: where it arrives - shown once there is more than one store.
+            $('dnStoreRow').hidden = !meta.multi_store;
+            $('dnStore').innerHTML = (meta.stores || []).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
             $('dnError').hidden = true;
             $('dvModal').classList.add('active');
         }
@@ -257,7 +265,8 @@ $T = fn(string $k, array $p = []) => htmlspecialchars(t('asset-management.consum
                         if (item) lines.push({ item_id: item, quantity: tr.querySelector('[data-f=qty]').value, unit_cost: tr.querySelector('[data-f=cost]').value });
                     });
                     const r = await post({ action: 'receive_delivery', delivery: { supplier_id: $('dnSupplier').value, order_ref: $('dnOrder').value, invoice_ref: $('dnInvoice').value,
-                        invoice_date: $('dnInvoiceDate').value, received_date: $('dnReceived').value, note: $('dnNote').value, lines } });
+                        invoice_date: $('dnInvoiceDate').value, received_date: $('dnReceived').value, note: $('dnNote').value, lines,
+                        store_id: meta.multi_store ? $('dnStore').value : '' } });
                     if (!r.success) { $('dnError').textContent = r.error; $('dnError').hidden = false; return; }
                     // Straight to the delivery, where its documents go.
                     location.href = 'deliveries.php?id=' + r.delivery_id;

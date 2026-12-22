@@ -1341,7 +1341,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
     <script src="../assets/js/task-side-panel.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=246"></script>
+    <script src="../assets/js/inbox.js?v=247"></script>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>

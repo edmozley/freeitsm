@@ -203,7 +203,7 @@ return [
             'cap'          => capKey(Cap::ASSETS_CONSUMABLES),
             'label_key'    => 'asset-management.consumables.settings_tab',
             'grant'        => 'Set up consumables: types, low-stock alerts and the reorder form',
-            'setting_keys' => ['consumables_low_notify', 'consumables_reorder_form', 'consumables_reorder_map'],
+            'setting_keys' => ['consumables_low_notify', 'consumables_reorder_form', 'consumables_reorder_map', 'consumables_ticket_store'],
         ],
         [
             // A per-analyst display preference — where your sidebar sits. Not

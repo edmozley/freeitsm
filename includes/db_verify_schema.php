@@ -9070,6 +9070,7 @@ return [
         'reverses_id'              => 'INT NULL',
         'count_id'                 => 'INT NULL',
         'delivery_id'              => 'INT NULL',
+        'transfer_id'              => 'INT NULL',   // #594: a transfer's other half
         'analyst_id'               => 'INT NULL',
         'source'                   => 'VARCHAR(20) NOT NULL DEFAULT \'app\'',
         'created_datetime'         => 'DATETIME NOT NULL',

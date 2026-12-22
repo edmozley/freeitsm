@@ -12,10 +12,14 @@
  *   GET  ?action=verify                                    items whose stock and ledger disagree (should be none)
  *   GET  ?action=deliveries&q= | delivery&id=N               deliveries: one order, its lines and documents
  *   GET  ?action=ticket&id=N                               a ticket's consumables: requested on its forms, and issued against it
- *   GET  ?action=ticket_items&id=N                         the items the ticket's company has, for "Use a consumable"
+ *   GET  ?action=ticket_items&id=N[&store=N]               the items the ticket's company has, for "Use a consumable"
+ *   GET  ?action=stores[&inactive=1]                       the company's stores (#594)
+ *   #594: list, deliveries, counts and differences take &store=N (0 = every store);
+ *   meta carries stores, multi_store and every open stock take.
  *
  *   POST {action: save_item | save_type | move | reverse | count_start | count_line | count_finish | count_cancel
- *               | receive_delivery | save_delivery | reverse_delivery, ...}
+ *               | receive_delivery | save_delivery | reverse_delivery | transfer | save_store, ...}
+ *   store_id on move, count_start, issue_to_ticket and a delivery says where (#594; none = the first store).
  *
  * Reading needs Assets. Writing needs WRITE access to Assets (read-only Assets sees stock
  * and cannot move it); types need the Consumables settings permission; adjusting and
@@ -56,6 +60,7 @@ try {
             case 'list':
                 $out = ['items' => ConsumablesService::listItems($conn, $ctx, [
                     'q' => $str('q'), 'type' => $int('type'), 'status' => $str('status'), 'inactive' => $str('inactive') === '1',
+                    'store' => $int('store'),
                 ])];
                 break;
             case 'item':
@@ -67,6 +72,11 @@ try {
                     'types'      => ConsumablesService::types($conn),
                     'suppliers'  => array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['name']], $sup),
                     'open_count' => ConsumablesService::openCount($conn, $ctx),
+                    // #594: the company's stores; the screens mention stores only when there is more than one.
+                    'stores'      => ConsumablesService::storesFor($conn, $ctx),
+                    'multi_store' => ConsumablesService::storesReady($conn) && ConsumablesService::multiStore($conn, ConsumablesService::tenantFor($conn, $ctx)),
+                    'open_counts' => ConsumablesService::openCounts($conn, $ctx),
+                    'stores_ready' => ConsumablesService::storesReady($conn),
                     'may_adjust' => analystHasCapability($conn, $aid, Cap::ASSETS_CONSUMABLES_ADJUST),
                     'may_setup'  => analystHasCapability($conn, $aid, Cap::ASSETS_CONSUMABLES),
                     'fields_by_type' => (object)array_reduce(ConsumablesService::types($conn), function ($acc, $t) use ($conn) {
@@ -89,13 +99,19 @@ try {
                                                          'department' => $p['department'] ?? null], $rows)];
                 break;
             case 'counts':
-                $out = ['counts' => ConsumablesService::counts($conn, $ctx)];
+                $out = ['counts' => ConsumablesService::counts($conn, $ctx, $int('store'))];
+                break;
+            case 'stores':
+                require_once '../../includes/record_locations.php';
+                $out = ['stores' => ConsumablesService::storesFor($conn, $ctx, $str('inactive') !== '1'),
+                        'locations' => recordLocationOptions($conn, ConsumablesService::tenantFor($conn, $ctx)),
+                        'ticket_store' => ConsumablesService::ticketStoreMode($conn)];
                 break;
             case 'count':
                 $out = ['count' => ConsumablesService::getCount($conn, $ctx, $int('id'))];
                 break;
             case 'differences':
-                $out = ['report' => ConsumablesService::differences($conn, $ctx, $int('months') ?: 12)];
+                $out = ['report' => ConsumablesService::differences($conn, $ctx, $int('months') ?: 12, $int('store'))];
                 break;
             case 'ticket':
                 if (!analystCanAccessTicket($conn, $aid, $int('id'))) throw new ServiceError('not_found', 'not_found', 'Ticket not found.');
@@ -103,10 +119,13 @@ try {
                 break;
             case 'ticket_items':
                 if (!analystCanAccessTicket($conn, $aid, $int('id'))) throw new ServiceError('not_found', 'not_found', 'Ticket not found.');
-                $out = ['items' => ConsumablesService::ticketItems($conn, $ctx, $int('id'))];
+                // #594: the store chosen, or the ticket's own; and the stores to choose from when there are several.
+                $store = $int('store') ?: ConsumablesService::ticketStore($conn, $int('id'));
+                $out = ['items' => ConsumablesService::ticketItems($conn, $ctx, $int('id'), $store), 'store' => $store,
+                        'stores' => ConsumablesService::storesReady($conn) ? ConsumablesService::storesFor($conn, $ctx) : []];
                 break;
             case 'deliveries':
-                $out = ['deliveries' => ConsumablesService::deliveries($conn, $ctx, ['q' => $str('q')])];
+                $out = ['deliveries' => ConsumablesService::deliveries($conn, $ctx, ['q' => $str('q'), 'store' => $int('store')])];
                 break;
             case 'delivery':
                 $out = ['delivery' => ConsumablesService::getDelivery($conn, $ctx, $int('id'))];
@@ -130,6 +149,13 @@ try {
         case 'save_item':
             $out = ['id' => ConsumablesService::saveItem($conn, $ctx, (array)($in['item'] ?? []))];
             break;
+        case 'save_store':   // #594: Assets -> Settings -> Consumables -> Stores
+            requireCapabilityJson(Cap::ASSETS_CONSUMABLES, $conn);
+            $out = ['id' => ConsumablesService::saveStore($conn, $ctx, (array)($in['store'] ?? []))];
+            break;
+        case 'transfer':     // #594: from one store to another
+            $out = ConsumablesService::transfer($conn, $ctx, (int)($in['item_id'] ?? 0), $in);
+            break;
         case 'save_type':
             requireCapabilityJson(Cap::ASSETS_CONSUMABLES, $conn);
             $out = ['id' => ConsumablesService::saveType($conn, $ctx, (array)($in['type'] ?? []))];
@@ -141,7 +167,7 @@ try {
         case 'issue_to_ticket':
             // Use a consumable on a ticket (right-click, or the ticket's Consumables pills): to its requester.
             if (!analystCanAccessTicket($conn, $aid, (int)($in['ticket_id'] ?? 0))) throw new ServiceError('not_found', 'not_found', 'Ticket not found.');
-            $out = ConsumablesService::issueToTicket($conn, $ctx, (int)($in['ticket_id'] ?? 0), (int)($in['item_id'] ?? 0), $in['quantity'] ?? 1);
+            $out = ConsumablesService::issueToTicket($conn, $ctx, (int)($in['ticket_id'] ?? 0), (int)($in['item_id'] ?? 0), $in['quantity'] ?? 1, (int)($in['store_id'] ?? 0));
             break;
         case 'receive_delivery':
             $out = ConsumablesService::receiveDelivery($conn, $ctx, (array)($in['delivery'] ?? []));
@@ -157,7 +183,7 @@ try {
             $out = ConsumablesService::reverse($conn, $ctx, (int)($in['movement_id'] ?? 0), (string)($in['reason'] ?? ''));
             break;
         case 'count_start':
-            $out = ['id' => ConsumablesService::startCount($conn, $ctx, (string)($in['note'] ?? ''))];
+            $out = ['id' => ConsumablesService::startCount($conn, $ctx, (string)($in['note'] ?? ''), (int)($in['store_id'] ?? 0))];
             break;
         case 'count_line':
             $out = ConsumablesService::countLine($conn, $ctx, (int)($in['count_id'] ?? 0), (int)($in['item_id'] ?? 0), $in['counted'] ?? null);

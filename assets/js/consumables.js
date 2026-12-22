@@ -4,7 +4,9 @@
  *
  * Needs window.CONSUMABLES from the page: api, write (may move stock), ticket
  * (issuing against one: {id, number, subject, person_id, person_name}), reorder
- * ({form_id, map}), openItem, status. Everything is checked again on the server
+ * ({form_id, map}), openItem, status, store (#594: the list's store filter from ?store=).
+ * Stores (#594) are only mentioned once the company has more than one (meta.multi_store).
+ * Everything is checked again on the server
  * (includes/services/consumables.php) - nothing here is a permission.
  *
  * @wiki Consumables-Developer-Guide
@@ -18,7 +20,10 @@
     // A loss reads -£12.50, not £-12.50.
     const money = v => v == null ? '' : (v < 0 ? '-' : '') + (window.Money ? Money.format(Math.abs(v), Money.def()) : Math.abs(Number(v)).toFixed(2));
     const when = s => s ? (typeof formatDateTime === 'function' ? formatDateTime(s) : String(s).slice(0, 16)) : '';
-    let meta = { types: [], suppliers: [], may_adjust: false, fields_by_type: {} };
+    let meta = { types: [], suppliers: [], may_adjust: false, fields_by_type: {}, stores: [], multi_store: false };
+    const multi = () => !!meta.multi_store;
+    const storeOpts = (sel, all) => (all ? '<option value="">' + esc(T('all_stores')) + '</option>' : '')
+        + (meta.stores || []).map(s => `<option value="${s.id}"${s.id === sel ? ' selected' : ''}>${esc(s.name)}</option>`).join('');
     let items = [];
     let current = null;      // the item open in the panel
 
@@ -39,11 +44,17 @@
         meta = d;
         const opts = '<option value="">' + esc(T('all_types')) + '</option>' + d.types.filter(t => t.is_active).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
         $('csType').innerHTML = opts;
+        // #594: the store filter, only when there is more than one store.
+        if ($('csStore')) {
+            $('csStore').hidden = !multi();
+            $('csStore').innerHTML = storeOpts(CFG.store || null, true);
+        }
     }
 
     let timer = null;
     async function loadList() {
-        const q = new URLSearchParams({ action: 'list', q: $('csSearch').value.trim(), type: $('csType').value, status: $('csStatus').value, inactive: $('csInactive').checked ? '1' : '' });
+        const q = new URLSearchParams({ action: 'list', q: $('csSearch').value.trim(), type: $('csType').value, status: $('csStatus').value, inactive: $('csInactive').checked ? '1' : '',
+                                        store: multi() && $('csStore') ? $('csStore').value : '' });
         const d = await api(q.toString());
         if (!d.success) { $('csList').innerHTML = '<div class="cs-empty">' + esc(d.error) + '</div>'; return; }
         items = d.items;
@@ -101,19 +112,26 @@
         const fields = (i.fields || []).filter(f => f.display != null && f.display !== '').map(f => `<dt>${esc(f.label)}</dt><dd>${esc(f.display)}</dd>`).join('');
         const can = CFG.write;
         const btn = (kind, label, cls) => `<button type="button" class="btn ${cls || 'btn-secondary'}" data-move="${kind}">${esc(label)}</button>`;
+        const perStore = (i.stores || []).length > 1;   // #594
         $('csPanelBody').innerHTML = `
-            <div class="cs-onhand"><span class="cs-big">${i.on_hand}</span> ${esc(i.unit || '')} <span class="cs-dim">${esc(T('in_stock'))}</span>
+            <div class="cs-onhand"><span class="cs-big">${i.on_hand}</span> ${esc(i.unit || '')} <span class="cs-dim">${esc(T(perStore ? 'in_stock_all' : 'in_stock'))}</span>
                 ${i.value != null ? `<span class="cs-dim">· ${esc(T('worth', { value: money(i.value) }))}</span>` : ''}</div>
             ${can && i.is_active ? `<div class="cs-actions">
                 ${btn('receive', T('receive'), 'btn-primary')}${btn('issue', T('issue'))}${btn('return', T('return'))}
+                ${perStore ? btn('transfer', T('transfer')) : ''}
                 ${i.may_adjust ? btn('adjust', T('adjust')) : ''}
                 <button type="button" class="btn btn-secondary" id="csEdit">${esc(T('edit'))}</button>
                 ${CFG.reorder ? `<button type="button" class="btn btn-secondary" id="csReorder">${esc(T('reorder'))}</button>` : ''}
             </div>` : (can ? `<div class="cs-actions"><button type="button" class="btn btn-secondary" id="csEdit">${esc(T('edit'))}</button></div>` : '')}
+            ${perStore ? `<table class="cs-table cs-stores"><thead><tr><th>${esc(T('store'))}</th><th class="n">${esc(T('on_hand'))}</th>
+                    <th class="n">${esc(T('reorder_point'))}</th><th class="n">${esc(T('min_level'))}</th><th>${esc(T('status'))}</th></tr></thead><tbody>`
+                + i.stores.map(s => `<tr><td>${esc(s.name)}${s.location ? `<span class="cs-sub">${esc(s.location)}</span>` : ''}</td>
+                    <td class="n"><strong>${s.on_hand}</strong></td><td class="n">${s.reorder_point ?? ''}</td><td class="n">${s.min_level ?? ''}</td>
+                    <td>${statusPill(s.status)}</td></tr>`).join('') + '</tbody></table>' : ''}
             <dl class="cs-facts">
                 ${fact('type', esc(i.type_name || ''))}${fact('part_number', esc(i.part_number || ''))}
                 ${fact('supplier', esc(i.supplier_name || ''))}${fact('unit_cost', money(i.unit_cost))}
-                ${fact('reorder_point', i.reorder_point)}${fact('min_level', i.min_level)}
+                ${perStore ? '' : fact('reorder_point', i.reorder_point) + fact('min_level', i.min_level)}
                 ${fields}${fact('notes', i.notes ? esc(i.notes).replace(/\n/g, '<br>') : '')}
             </dl>
             <div class="cs-tabs" role="tablist">
@@ -137,7 +155,7 @@
             return `<li class="${m.reversed_by ? 'cs-undone' : ''}">
                 <div class="cs-move-top"><span class="cs-kind cs-k-${m.kind}">${esc(T('kind_' + m.kind))}</span>
                     <strong class="${m.quantity < 0 ? 'cs-neg' : 'cs-pos'}">${m.quantity > 0 ? '+' : ''}${m.quantity}</strong>
-                    <span class="cs-dim">→ ${m.balance_after}</span> ${undone}
+                    <span class="cs-dim">→ ${m.balance_after}</span>${multi() && m.store_name ? ` <span class="cs-dim">· ${esc(m.store_name)}</span>` : ''} ${undone}
                     <span class="cs-when">${esc(when(m.created_datetime))}</span></div>
                 <div class="cs-move-sub">${esc(m.analyst_name || T('system'))}${who ? ' · ' + esc(who) : ''}
                     ${m.ticket_id ? ` · <a href="../../tickets/?ticket_id=${m.ticket_id}">${esc(m.ticket_number || ('#' + m.ticket_id))}</a>` : ''}
@@ -152,10 +170,16 @@
     // custom field's history already carries its own label.
     const HIST = { name: 'name', part_number: 'part_number', unit: 'unit', type_id: 'type', supplier_id: 'supplier', unit_cost: 'unit_cost',
                    notes: 'notes', is_active: 'in_use', min_level: 'min_level', reorder_point: 'reorder_point', created: 'h_created', 'count.counted': 'h_counted' };
+    // #594: a level's history names its store - "min_level (Cottbus)".
+    function histLabel(f) {
+        const m = /^(min_level|reorder_point) \((.+)\)$/.exec(f);
+        if (m) return T(HIST[m[1]]) + ' (' + m[2] + ')';
+        return HIST[f] ? T(HIST[f]) : f;
+    }
     function historyHtml(rows) {
         if (!rows || !rows.length) return '<p class="cs-dim">' + esc(T('no_history')) + '</p>';
         return '<ul class="cs-moves">' + rows.map(a => `<li>
-            <div class="cs-move-top"><strong>${esc(HIST[a.field_name] ? T(HIST[a.field_name]) : a.field_name)}</strong>
+            <div class="cs-move-top"><strong>${esc(histLabel(a.field_name))}</strong>
                 <span class="cs-when">${esc(when(a.created_datetime))}</span></div>
             <div class="cs-move-sub">${esc(a.analyst_name || T('system'))}: ${a.old_value != null ? esc(a.old_value) + ' → ' : ''}${esc(a.new_value ?? T('cleared'))}</div>
         </li>`).join('') + '</ul>';
@@ -201,6 +225,15 @@
         $('ciCost').value = i.unit_cost ?? '';
         $('ciReorder').value = i.reorder_point ?? '';
         $('ciMin').value = i.min_level ?? '';
+        // #594: with several stores, a reorder point and minimum per store.
+        const levelStores = multi() ? (i.stores && i.stores.length ? i.stores.filter(s => s.is_active) : meta.stores.map(s => ({ store_id: s.id, name: s.name }))) : [];
+        document.querySelectorAll('#csItemForm .ci-single-level').forEach(el => { el.hidden = levelStores.length > 1; });
+        $('ciLevels').hidden = levelStores.length <= 1;
+        $('ciLevels').innerHTML = levelStores.length > 1 ? `<table class="cs-table"><thead><tr><th>${esc(T('store'))}</th><th>${esc(T('reorder_point'))}</th><th>${esc(T('min_level'))}</th></tr></thead><tbody>`
+            + levelStores.map(s => `<tr data-level-store="${s.store_id}"><td>${esc(s.name)}</td>
+                <td><input type="number" class="search-box" min="0" step="1" data-l="reorder_point" value="${s.reorder_point ?? ''}" aria-label="${esc(T('reorder_point') + ' - ' + s.name)}"></td>
+                <td><input type="number" class="search-box" min="0" step="1" data-l="min_level" value="${s.min_level ?? ''}" aria-label="${esc(T('min_level') + ' - ' + s.name)}"></td></tr>`).join('')
+            + `</tbody></table><div class="form-hint">${esc(T('levels_hint'))}</div>` : '';
         $('ciNotes').value = i.notes || '';
         $('ciActive').checked = item ? !!i.is_active : true;
         $('ciActiveRow').hidden = !item;
@@ -226,6 +259,9 @@
             id, name: $('ciName').value, type_id: $('ciType').value, part_number: $('ciPart').value, unit: $('ciUnit').value,
             supplier_id: $('ciSupplier').value, unit_cost: $('ciCost').value, reorder_point: $('ciReorder').value,
             min_level: $('ciMin').value, notes: $('ciNotes').value, is_active: $('ciActive').checked, fields,
+            levels: $('ciLevels').hidden ? undefined : Array.from($('ciLevels').querySelectorAll('[data-level-store]')).map(r => ({
+                store_id: parseInt(r.dataset.levelStore, 10),
+                reorder_point: r.querySelector('[data-l=reorder_point]').value, min_level: r.querySelector('[data-l=min_level]').value })),
         } });
         if (!d.success) { showError('ciError', d.error); return; }
         closeModal('csItemModal');
@@ -245,7 +281,26 @@
         $('cmQty').min = kind === 'adjust' ? '' : '1';
         if (kind === 'issue') $('cmQty').max = item.on_hand; else $('cmQty').removeAttribute('max');
         $('cmQtyLabel').textContent = T(kind === 'adjust' ? 'quantity_adjust' : 'quantity');
-        $('cmQtyHint').textContent = kind === 'adjust' ? T('quantity_adjust_hint') : (kind === 'issue' ? T('quantity_issue_hint', { n: item.on_hand }) : '');
+        // #594: the store it happens at - the list's filter, else the ticket's store, else the first.
+        const ms = multi();
+        $('cmStoreRow').hidden = !ms || kind === 'transfer';
+        const pick = (CFG.ticket && CFG.ticket.store_id) || ($('csStore') && parseInt($('csStore').value, 10)) || (meta.stores[0] && meta.stores[0].id);
+        $('cmStore').innerHTML = storeOpts(pick, false);
+        if (kind === 'transfer') {
+            const have = (item.stores || []).filter(s => s.is_active);
+            const from = (have.find(s => s.on_hand > 0) || have[0] || {}).store_id;
+            $('cmFrom').innerHTML = storeOpts(from, false);
+            $('cmTo').innerHTML = storeOpts((have.find(s => s.store_id !== from) || {}).store_id, false);
+        }
+        const qtyHint = () => {
+            const sid = parseInt(kind === 'transfer' ? $('cmFrom').value : $('cmStore').value, 10);
+            const s = (item.stores || []).find(x => x.store_id === sid);
+            const n = ms && s ? s.on_hand : item.on_hand;
+            if (kind === 'issue' || kind === 'transfer') $('cmQty').max = n;
+            $('cmQtyHint').textContent = kind === 'adjust' ? T('quantity_adjust_hint') : (kind === 'issue' || kind === 'transfer' ? T('quantity_issue_hint', { n }) : '');
+        };
+        $('cmStore').onchange = qtyHint; $('cmFrom').onchange = qtyHint;
+        qtyHint();
         $('cmCost').value = item.unit_cost ?? '';
         $('cmSupplier').innerHTML = supplierOptions(item.supplier_id);
         $('cmInvoice').value = ''; $('cmInvoiceDate').value = ''; $('cmOrder').value = '';
@@ -291,7 +346,10 @@
     $('csMoveForm') && $('csMoveForm').addEventListener('submit', async e => {
         e.preventDefault();
         if ($('cmPerson').value.trim() && !movePerson && moveKind !== 'receive' && moveKind !== 'adjust') { showError('cmError', T('pick_person')); return; }
-        const body = { action: 'move', kind: moveKind, item_id: moveItem.id, quantity: $('cmQty').value, reason: $('cmReason').value };
+        const body = moveKind === 'transfer'   // #594
+            ? { action: 'transfer', item_id: moveItem.id, quantity: $('cmQty').value, reason: $('cmReason').value, from_store_id: $('cmFrom').value, to_store_id: $('cmTo').value }
+            : { action: 'move', kind: moveKind, item_id: moveItem.id, quantity: $('cmQty').value, reason: $('cmReason').value,
+                store_id: multi() ? $('cmStore').value : '' };
         if (moveKind === 'receive') Object.assign(body, { unit_cost: $('cmCost').value, supplier_id: $('cmSupplier').value, invoice_ref: $('cmInvoice').value, invoice_date: $('cmInvoiceDate').value, order_ref: $('cmOrder').value });
         if (moveKind === 'issue' || moveKind === 'return') {
             body.recipient_user_id = movePerson || '';
@@ -300,7 +358,7 @@
         const d = await post(body);
         if (!d.success) { showError('cmError', d.error); return; }
         closeModal('csMoveModal');
-        toast(T('moved_' + moveKind, { n: d.on_hand }));
+        toast(moveKind === 'transfer' ? T('moved_transfer', { n: $('cmQty').value }) : T('moved_' + moveKind, { n: d.on_hand }));
         await loadList();
         openItem(moveItem.id);
     });
@@ -361,6 +419,13 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.modal.active') && $('csPanel') && !$('csPanel').hidden) closePanel(); });
     $('csNew') && $('csNew').addEventListener('click', () => openItemForm(null));
     ['csType', 'csStatus', 'csInactive'].forEach(id => $(id) && $(id).addEventListener('change', loadList));
+    // #594: the store filter is kept in the address (?store=N), so a store's view can be bookmarked.
+    $('csStore') && $('csStore').addEventListener('change', () => {
+        const u = new URL(location.href);
+        if ($('csStore').value) u.searchParams.set('store', $('csStore').value); else u.searchParams.delete('store');
+        history.replaceState(null, '', u);
+        loadList();
+    });
     $('csSearch') && $('csSearch').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(loadList, 250); });
 
     (async function start() {

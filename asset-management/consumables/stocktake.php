@@ -40,7 +40,7 @@ $mayWrite = analystCanWriteModule($conn, (int)$_SESSION['analyst_id'], 'assets')
     <title><?php echo htmlspecialchars(pageTitle('assets', t('asset-management.consumables.stocktake'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/consumables.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/consumables.css?v=5">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <?php echo Money::scriptTag(); ?>
@@ -84,19 +84,29 @@ $mayWrite = analystCanWriteModule($conn, (int)$_SESSION['analyst_id'], 'assets')
         const get = qs => fetch(API + '?' + qs, { credentials: 'same-origin' }).then(r => r.json());
         const post = b => fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
         const toast = (m, k) => { if (typeof window.showToast === 'function') window.showToast(m, k || 'success'); };
-        let count = null;
+        let count = null, multi = false;
 
         async function start() {
             if (VIEW) return showCount(VIEW);
             const meta = await get('action=meta');
-            if (meta.success && meta.open_count) return showCount(meta.open_count.id);
+            multi = !!(meta.success && meta.multi_store);
+            // One store: straight into its open stock take, as always. Several (#594): a stock take
+            // counts ONE store's shelves - each open one is listed, and Start asks which store.
+            if (!multi && meta.success && meta.open_count) return showCount(meta.open_count.id);
+            const open = multi ? (meta.open_counts || []) : [];
+            const busy = new Set(open.map(c => c.store_id));
+            const free = multi ? (meta.stores || []).filter(s => !busy.has(s.id)) : [];
             const d = await get('action=counts');
-            host.innerHTML = (WRITE ? `<div class="cs-bar"><input type="text" id="stNote" maxlength="500" placeholder="${esc(T('stocktake_note_ph'))}">
+            host.innerHTML = (open.length ? `<h2 class="cs-h2">${esc(T('stocktake_open'))}</h2><ul class="cs-open-counts">`
+                    + open.map(c => `<li><a class="cs-name" href="?id=${c.id}">${esc(T('stocktake_open_at', { store: c.store_name, id: c.id }))}</a> <span class="cs-dim">${esc(when(c.started_datetime))} · ${esc(c.started_by || '')}</span></li>`).join('') + '</ul>' : '')
+                + (WRITE && (!multi || free.length) ? `<div class="cs-bar">${multi ? `<select id="stStore" aria-label="${esc(T('store'))}">${free.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>` : ''}
+                    <input type="text" id="stNote" maxlength="500" placeholder="${esc(T('stocktake_note_ph'))}">
                     <button type="button" class="btn btn-primary" id="stStart">${esc(T('stocktake_start'))}</button></div>` : '')
                 + `<h2 class="cs-h2">${esc(T('stocktake_past'))}</h2>` + pastHtml(d.success ? d.counts : []);
             const b = document.getElementById('stStart');
             if (b) b.onclick = async () => {
-                const r = await post({ action: 'count_start', note: document.getElementById('stNote').value });
+                const r = await post({ action: 'count_start', note: document.getElementById('stNote').value,
+                                       store_id: multi ? document.getElementById('stStore').value : '' });
                 if (!r.success) { toast(r.error, 'error'); return; }
                 showCount(r.id);
             };
@@ -107,7 +117,7 @@ $mayWrite = analystCanWriteModule($conn, (int)$_SESSION['analyst_id'], 'assets')
             return `<table class="cs-table"><thead><tr><th>#</th><th>${esc(T('stocktake_started'))}</th><th>${esc(T('stocktake_finished'))}</th>
                 <th>${esc(T('status'))}</th><th class="n">${esc(T('units_lost'))}</th><th class="n">${esc(T('units_found'))}</th>
                 <th class="n">${esc(T('value_lost'))}</th><th class="n">${esc(T('value_found'))}</th></tr></thead><tbody>`
-                + rows.map(c => `<tr><td><a class="cs-name" href="?id=${c.id}">#${c.id}</a>${c.note ? `<span class="cs-sub">${esc(c.note)}</span>` : ''}</td>
+                + rows.map(c => `<tr><td><a class="cs-name" href="?id=${c.id}">#${c.id}</a>${multi && c.store_name ? ` <span class="cs-dim">${esc(c.store_name)}</span>` : ''}${c.note ? `<span class="cs-sub">${esc(c.note)}</span>` : ''}</td>
                     <td>${esc(when(c.started_datetime))}<span class="cs-sub">${esc(c.started_by || '')}</span></td>
                     <td>${esc(when(c.finished_datetime))}<span class="cs-sub">${esc(c.finished_by || '')}</span></td>
                     <td>${esc(T('count_' + c.status))}</td>
@@ -139,7 +149,7 @@ $mayWrite = analystCanWriteModule($conn, (int)$_SESSION['analyst_id'], 'assets')
             const edit = open && WRITE;
             const t = totals();
             host.innerHTML = `
-                <p class="cs-dim">${esc(T('stocktake_head', { id: count.id, when: when(count.started_datetime), who: count.started_by || '' }))}${count.note ? ' - ' + esc(count.note) : ''}
+                <p class="cs-dim">${esc(T('stocktake_head', { id: count.id, when: when(count.started_datetime), who: count.started_by || '' }))}${count.store_name && count.store_count > 1 ? ' · ' + esc(count.store_name) : ''}${count.note ? ' - ' + esc(count.note) : ''}
                     · <strong>${esc(T('count_' + count.status))}</strong></p>
                 <div class="cs-totals" id="stTotals">${totalsHtml(t)}</div>
                 ${edit ? `<div class="cs-bar"><input type="search" id="stFilter" placeholder="${esc(T('search_ph'))}">

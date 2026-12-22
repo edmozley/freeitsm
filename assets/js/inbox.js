@@ -7439,6 +7439,9 @@ async function removeCmdbObject(ev, linkId, ticketId) {
 // never below zero, recorded in the ledger and the ticket's history). The ticket's
 // Links strip then shows it, with a cross to undo it.
 const CONSUMABLES_API = '../api/assets/consumables.php';
+// #594: with several stores, the store the flyout listed - the ticket's own (its location,
+// Assets -> Settings -> Consumables) - so the issue comes from the store that was shown.
+let ctxConsumableStore = 0;
 
 /** Fills the "Use a consumable" flyout for the right-clicked ticket: the first 10 and a search. */
 async function populateContextConsumablesSubmenu() {
@@ -7461,7 +7464,10 @@ async function populateContextConsumablesSubmenu() {
         sub.innerHTML = '<div class="ticket-context-submenu-item" style="cursor:default;font-style:italic;color:var(--text-muted, #888);">' + escapeHtml(t('tickets.consumables.none')) + '</div>';
         return;
     }
-    sub.innerHTML = d.items.map(i => {
+    ctxConsumableStore = d.store || 0;
+    const storeName = (d.stores || []).length > 1 ? ((d.stores.find(s => s.id === d.store) || {}).name || '') : '';
+    sub.innerHTML = (storeName ? '<div class="ticket-context-submenu-item" style="cursor:default;color:var(--text-muted, #888);">' + escapeHtml(t('tickets.consumables.from_store', { name: storeName })) + '</div>' : '')
+      + d.items.map(i => {
         const out = i.on_hand <= 0;
         const stock = out ? t('tickets.consumables.out') : t('tickets.consumables.in_stock', { n: i.on_hand });
         return `<div class="ticket-context-submenu-item${out ? ' ctx-disabled' : ''}" ${out ? 'aria-disabled="true"' : `onclick="useConsumableFromContext(${i.id})"`}
@@ -7494,14 +7500,14 @@ function ensureSelectSearch() {
 async function useConsumableFromContext(itemId) {
     closeTicketContextMenu();
     if (!ctxTargetTicketId) return;
-    await useConsumableOnTicket(ctxTargetTicketId, itemId, 1);
+    await useConsumableOnTicket(ctxTargetTicketId, itemId, 1, ctxConsumableStore);
 }
 
 /** Issues `qty` of an item against a ticket, to its requester; says so, and refreshes its pills. */
-async function useConsumableOnTicket(ticketId, itemId, qty) {
+async function useConsumableOnTicket(ticketId, itemId, qty, storeId) {
     try {
         const d = await (await fetch(CONSUMABLES_API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'issue_to_ticket', ticket_id: ticketId, item_id: itemId, quantity: qty }) })).json();
+            body: JSON.stringify({ action: 'issue_to_ticket', ticket_id: ticketId, item_id: itemId, quantity: qty, store_id: storeId || 0 }) })).json();
         if (!d.success) { showToast(d.error || t('tickets.consumables.failed'), 'error'); return; }
         showToast(t('tickets.consumables.used', { n: qty, name: d.name, left: d.on_hand }), 'success');
         if (currentEmail && currentEmail.ticket_id == ticketId) loadTicketConsumables(ticketId);

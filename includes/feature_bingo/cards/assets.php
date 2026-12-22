@@ -75,6 +75,20 @@ return [
         'check'    => ['rows', 'consumable_counts', "status = 'finished'"],
     ],
     [
+        // #594. transfer_id arrives with Database Verification; until then the check errors,
+        // which reads as not configured (see feature_bingo.php).
+        'id'       => 'assets.consumables_stores',
+        'module'   => 'assets',
+        'tier'     => 'extra',
+        'category' => 'governance',
+        'title'    => 'A consumables store per office',
+        'what'     => 'A store for each office that keeps stock, each at its location, with stock and reorder levels per store, and transfers between them. Set up in Assets -> Settings -> Consumables -> Stores.',
+        'why'      => 'One office can run out of toner while another has plenty. Per-store stock and alerts show where it is short, and a transfer moves it without losing track of it.',
+        'done'     => 'Stock has been transferred between two stores.',
+        'link'     => 'asset-management/consumables/',
+        'check'    => ['rows', 'consumable_movements', "kind = 'transfer' AND transfer_id IS NOT NULL"],
+    ],
+    [
         'id'       => 'assets.type_icons',
         'module'   => 'assets',
         'tier'     => 'extra',

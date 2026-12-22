@@ -1006,6 +1006,7 @@ return [
         'out' => 'Nicht vorrätig',
         'in_stock' => '{n} vorrätig',
         'used' => '{n} x {name} für das Ticket verwendet ({left} übrig).',
+        'from_store' => 'Aus {name}',
         'failed' => 'Das hat nicht geklappt. Bitte erneut versuchen.',
         'used_title' => 'Verwendet von {who}',
         'pill' => '{n} x {name}',

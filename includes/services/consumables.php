@@ -20,8 +20,14 @@
  *    number (optional), invoice, documents - with a line per item. receiveDelivery() books
  *    several items at once; a single Receive on an item makes a one-line delivery, so every
  *    receipt has one place for its paperwork.
- *  - A store on every row: one per company today (storeFor() makes it), so more
- *    stores later is screens and a transfer, not a migration.
+ *  - A store on every row. A company has a FIRST store (storeFor() makes it) and, since
+ *    #594, as many more as it has offices - one per System -> Locations location (@bigtrodat).
+ *    Anything that names no store uses the first one, exactly as before #594, so an install
+ *    with one store sees no change. A store is switched off, never deleted - the books stay whole.
+ *  - A TRANSFER (#594) is two movements in one transaction - out of one store, into
+ *    another, at the item's value, each pointing at the other (transfer_id) - so the
+ *    company's total never changes and the ledger says where it went. Undoing either
+ *    half undoes both.
  *  - Who: anyone with write access to Assets receives, issues and returns (the API
  *    checks that); adjusting stock and finishing a stock take need
  *    Cap::ASSETS_CONSUMABLES_ADJUST - administrators, or a role given it in System -> Roles.
@@ -38,7 +44,10 @@ require_once __DIR__ . '/notifications.php';
 final class ConsumablesService
 {
     /** Movement kinds, and the sign each puts on the stock. 0 = either way (adjust, count). */
-    public const KINDS = ['receive' => 1, 'issue' => -1, 'return' => 1, 'adjust' => 0, 'count' => 0, 'reverse' => 0];
+    public const KINDS = ['receive' => 1, 'issue' => -1, 'return' => 1, 'adjust' => 0, 'count' => 0, 'reverse' => 0, 'transfer' => 0];
+
+    /** Where a ticket's consumables come from (#594) - Assets -> Settings -> Consumables. */
+    public const TICKET_STORE_MODES = ['location', 'first'];
 
     /** The most rows a list or a history returns. */
     public const LIST_LIMIT = 2000;
@@ -83,6 +92,179 @@ final class ConsumablesService
         if ($id > 0) return $id;
         $conn->prepare("INSERT INTO consumable_stores (tenant_id, name) VALUES (?, 'Store')")->execute([$tenantId]);
         return (int)$conn->lastInsertId();
+    }
+
+    /** Has Database Verification added what several stores need (#594: consumable_movements.transfer_id)? */
+    public static function storesReady(PDO $conn): bool
+    {
+        static $ready = null;
+        if ($ready === null) {
+            try { $conn->query("SELECT transfer_id FROM consumable_movements LIMIT 0"); $ready = true; }
+            catch (Throwable $e) { $ready = false; }
+        }
+        return $ready;
+    }
+
+    /**
+     * A company's stores, the first (oldest) first - it is where anything that names no store
+     * goes. Each with its location's path and the stock it holds, for the screens (#594).
+     */
+    public static function stores(PDO $conn, int $tenantId, bool $activeOnly = true): array
+    {
+        self::storeFor($conn, $tenantId);   // there is always one
+        require_once __DIR__ . '/../record_locations.php';
+        $st = $conn->prepare(
+            "SELECT s.id, s.name, s.location_id, s.is_active,
+                    (SELECT COALESCE(SUM(k.on_hand), 0) FROM consumable_stock k WHERE k.store_id = s.id) AS units
+               FROM consumable_stores s WHERE s.tenant_id = ?" . ($activeOnly ? " AND s.is_active = 1" : '') . " ORDER BY s.id"
+        );
+        $st->execute([$tenantId]);
+        $first = self::storeFor($conn, $tenantId);
+        return array_map(fn($r) => [
+            'id' => (int)$r['id'], 'name' => $r['name'],
+            'location_id' => $r['location_id'] !== null ? (int)$r['location_id'] : null,
+            'location' => recordLocationPath($conn, $r['location_id'] !== null ? (int)$r['location_id'] : null),
+            'is_active' => (int)$r['is_active'] === 1, 'units' => (int)$r['units'], 'first' => (int)$r['id'] === $first,
+        ], $st->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    /** The active company's stores (the switcher's choice). */
+    public static function storesFor(PDO $conn, ActorContext $ctx, bool $activeOnly = true): array
+    {
+        return self::stores($conn, self::tenantFor($conn, $ctx), $activeOnly);
+    }
+
+    /**
+     * A store sent by a screen or the API, checked: one of THIS company's, and switched on.
+     * Nothing (0 / null / '') = the company's first store - what every caller got before #594.
+     */
+    public static function pickStore(PDO $conn, int $tenantId, $storeId): int
+    {
+        $id = is_numeric($storeId) ? (int)$storeId : 0;
+        if ($id <= 0) return self::storeFor($conn, $tenantId);
+        $st = $conn->prepare("SELECT id FROM consumable_stores WHERE id = ? AND tenant_id = ? AND is_active = 1");
+        $st->execute([$id, $tenantId]);
+        if (!$st->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'That store does not exist, or is switched off.');
+        return $id;
+    }
+
+    /** A store's name, for messages and the history. */
+    private static function storeName(PDO $conn, int $storeId): string
+    {
+        $st = $conn->prepare("SELECT name FROM consumable_stores WHERE id = ?");
+        $st->execute([$storeId]);
+        return (string)$st->fetchColumn();
+    }
+
+    /** Does this company have more than one store switched on? The screens only mention stores when it does. */
+    public static function multiStore(PDO $conn, int $tenantId): bool
+    {
+        $st = $conn->prepare("SELECT COUNT(*) FROM consumable_stores WHERE tenant_id = ? AND is_active = 1");
+        $st->execute([$tenantId]);
+        return (int)$st->fetchColumn() > 1;
+    }
+
+    /**
+     * Add or change a store (#594) - Assets -> Settings -> Consumables -> Stores.
+     *   - Every store is AT a location (System -> Locations) of its company, and a location
+     *     has ONE store (@bigtrodat, 20 Dec 2026: "One store per office location is sufficient").
+     *   - Switching one off is refused while it still holds stock (transfer it first), while a
+     *     stock take is open there, or when it is the company's last store. Never deleted.
+     *
+     * @param array $in  id (0 = new), name, location_id, is_active
+     */
+    public static function saveStore(PDO $conn, ActorContext $ctx, array $in): int
+    {
+        if (!self::storesReady($conn)) throw new ServiceError('conflict', 'schema_not_ready', 'Run System -> Database Verification to add stores.');
+        require_once __DIR__ . '/../record_locations.php';
+        $tenant = self::tenantFor($conn, $ctx);
+        $id = (int)($in['id'] ?? 0);
+        $name = trim((string)($in['name'] ?? ''));
+        if ($name === '') throw new ServiceError('validation', 'missing_field', 'Give the store a name.');
+        if (mb_strlen($name) > 150) throw new ServiceError('validation', 'invalid_field', 'The name is longer than 150 characters.');
+        try {
+            $loc = recordLocationCheck($conn, $tenant, $in['location_id'] ?? null);
+        } catch (InvalidArgumentException $e) {
+            throw new ServiceError('validation', 'invalid_field', 'That location does not exist.');
+        }
+        if ($loc === null) throw new ServiceError('validation', 'missing_field', 'Choose the location the store is at (System -> Locations).');
+        $active = !array_key_exists('is_active', $in) || !empty($in['is_active']) ? 1 : 0;
+
+        $cur = null;
+        if ($id > 0) {
+            $st = $conn->prepare("SELECT * FROM consumable_stores WHERE id = ? AND tenant_id = ?");
+            $st->execute([$id, $tenant]);
+            $cur = $st->fetch(PDO::FETCH_ASSOC);
+            if (!$cur) throw new ServiceError('not_found', 'not_found', 'That store does not exist.');
+        }
+        $dup = $conn->prepare("SELECT name FROM consumable_stores WHERE tenant_id = ? AND location_id = ? AND id <> ?");
+        $dup->execute([$tenant, $loc, $id]);
+        if (($other = $dup->fetchColumn()) !== false) {
+            throw new ServiceError('conflict', 'duplicate', 'That location already has a store: ' . $other . '. A location has one store.');
+        }
+        if ($cur && (int)$cur['is_active'] === 1 && !$active) {
+            if (!self::multiStore($conn, $tenant)) throw new ServiceError('conflict', 'last_store', 'This is the only store. Add another before switching this one off.');
+            $u = $conn->prepare("SELECT COALESCE(SUM(on_hand), 0) FROM consumable_stock WHERE store_id = ?");
+            $u->execute([$id]);
+            if ((int)$u->fetchColumn() > 0) throw new ServiceError('conflict', 'has_stock', 'This store still holds stock. Transfer it to another store first.');
+            $c = $conn->prepare("SELECT 1 FROM consumable_counts WHERE store_id = ? AND status = 'open'");
+            $c->execute([$id]);
+            if ($c->fetchColumn()) throw new ServiceError('conflict', 'count_open', 'A stock take is open at this store. Finish or cancel it first.');
+        }
+        if ($cur) {
+            $conn->prepare("UPDATE consumable_stores SET name = ?, location_id = ?, is_active = ? WHERE id = ?")->execute([$name, $loc, $active, $id]);
+            self::audit($conn, $ctx, [], 'store.' . $id . '.name', $cur['name'], $name);
+            self::audit($conn, $ctx, [], 'store.' . $id . '.location', recordLocationPath($conn, $cur['location_id'] !== null ? (int)$cur['location_id'] : null), recordLocationPath($conn, $loc));
+            self::audit($conn, $ctx, [], 'store.' . $id . '.active', (int)$cur['is_active'] ? 'on' : 'off', $active ? 'on' : 'off');
+            return $id;
+        }
+        self::storeFor($conn, $tenant);   // the first store exists before a second is added, so "first" never moves
+        $conn->prepare("INSERT INTO consumable_stores (tenant_id, name, location_id, is_active) VALUES (?, ?, ?, ?)")->execute([$tenant, $name, $loc, $active]);
+        $newId = (int)$conn->lastInsertId();
+        self::audit($conn, $ctx, [], 'store.' . $newId . '.created', null, $name . ' (' . recordLocationPath($conn, $loc) . ')');
+        return $newId;
+    }
+
+    /**
+     * The store a ticket's consumables are taken from (#594). With Assets -> Settings ->
+     * Consumables at "the ticket's location" (the default): the store at the ticket's
+     * location, or at the nearest location above it in the tree; else the first store.
+     * "Always the first store" skips the search. The analyst can pick another either way.
+     */
+    public static function ticketStore(PDO $conn, int $ticketId): int
+    {
+        $t = self::ticketTenant($conn, $ticketId);
+        if (!$t) throw new ServiceError('not_found', 'not_found', 'Ticket not found.');
+        $first = self::storeFor($conn, $t['tenant']);
+        if (!self::storesReady($conn) || self::ticketStoreMode($conn) !== 'location' || !self::multiStore($conn, $t['tenant'])) return $first;
+        try {
+            $l = $conn->prepare("SELECT location_id FROM tickets WHERE id = ?");
+            $l->execute([$ticketId]);
+            $loc = (int)$l->fetchColumn();
+        } catch (Throwable $e) {
+            return $first;   // no location column before Database Verification
+        }
+        $stores = $conn->prepare("SELECT location_id, id FROM consumable_stores WHERE tenant_id = ? AND is_active = 1 AND location_id IS NOT NULL");
+        $stores->execute([$t['tenant']]);
+        $byLoc = array_map('intval', $stores->fetchAll(PDO::FETCH_KEY_PAIR));
+        $parent = $conn->prepare("SELECT parent_id FROM asset_locations WHERE id = ?");
+        $seen = [];
+        while ($loc > 0 && !isset($seen[$loc])) {   // up the tree: Floor 2 -> Building A -> Cottbus
+            if (isset($byLoc[$loc])) return $byLoc[$loc];
+            $seen[$loc] = true;
+            $parent->execute([$loc]);
+            $loc = (int)$parent->fetchColumn();
+        }
+        return $first;
+    }
+
+    /** 'location' (the default) or 'first' - Assets -> Settings -> Consumables. */
+    public static function ticketStoreMode(PDO $conn): string
+    {
+        $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'consumables_ticket_store'");
+        $st->execute();
+        $v = (string)$st->fetchColumn();
+        return in_array($v, self::TICKET_STORE_MODES, true) ? $v : 'location';
     }
 
     /** An item the analyst may see (its company is one they can access), or a not_found error. */
@@ -185,12 +367,14 @@ final class ConsumablesService
     /**
      * The items in the analyst's active company, with what is on hand.
      *
-     * @param array $f  q (name, part number, type), type (id), status ('low' = low or out | 'out'), inactive (bool)
+     * @param array $f  q (name, part number, type), type (id), status ('low' = low or out | 'out'), inactive (bool),
+     *                  store (id; #594 - 0 = every store, added up, when the company has more than one)
      */
     public static function listItems(PDO $conn, ActorContext $ctx, array $f = []): array
     {
         $tenant = self::tenantFor($conn, $ctx);
-        $store = self::storeFor($conn, $tenant);
+        $all = empty($f['store']) && self::storesReady($conn) && self::multiStore($conn, $tenant);
+        $store = $all ? 0 : self::pickStore($conn, $tenant, $f['store'] ?? 0);
         [$scope, $args] = activeTenantFilter($conn, $ctx->actorId, 'i');
         $where = "1=1" . $scope;
         if (empty($f['inactive'])) $where .= " AND i.is_active = 1";
@@ -203,16 +387,22 @@ final class ConsumablesService
         $st = $conn->prepare(
             "SELECT i.id, i.name, i.part_number, i.unit, i.unit_cost, i.is_active, i.type_id, t.name AS type_name,
                     i.supplier_id, COALESCE(NULLIF(sp.trading_name, ''), sp.legal_name) AS supplier_name,
-                    COALESCE(s.on_hand, 0) AS on_hand, s.min_level, s.reorder_point
+                    COALESCE(s.on_hand, 0) AS on_hand, s.min_level, s.reorder_point" . ($all ? ", s.low_stores" : '') . "
                FROM consumable_items i
                LEFT JOIN consumable_types t ON t.id = i.type_id
                LEFT JOIN suppliers sp ON sp.id = i.supplier_id
-               LEFT JOIN consumable_stock s ON s.item_id = i.id AND s.store_id = ?
+               LEFT JOIN " . ($all
+                   // #594: every store of the company, added up; the item is low when ANY store is.
+                   ? "(SELECT k.item_id, SUM(k.on_hand) AS on_hand, NULL AS min_level, NULL AS reorder_point,
+                              SUM(CASE WHEN k.reorder_point IS NOT NULL AND k.on_hand <= k.reorder_point THEN 1 ELSE 0 END) AS low_stores
+                         FROM consumable_stock k JOIN consumable_stores ks ON ks.id = k.store_id AND ks.tenant_id = ?
+                        GROUP BY k.item_id) s ON s.item_id = i.id"
+                   : "consumable_stock s ON s.item_id = i.id AND s.store_id = ?") . "
               WHERE $where
               ORDER BY t.name IS NULL, t.name, i.name
               LIMIT " . self::LIST_LIMIT
         );
-        $st->execute(array_merge([$store], $args));
+        $st->execute(array_merge([$all ? $tenant : $store], $args));
         $out = [];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $row = self::itemRow($r);
@@ -235,7 +425,9 @@ final class ConsumablesService
             'unit_cost' => $cost, 'on_hand' => $onHand,
             'min_level' => $r['min_level'] !== null ? (int)$r['min_level'] : null, 'reorder_point' => $reorder,
             'value' => $cost !== null ? round($onHand * $cost, 2) : null,
-            'status' => self::status($onHand, $reorder), 'is_active' => (int)$r['is_active'] === 1,
+            // #594: added up across stores, an item is low when any store is (low_stores).
+            'status' => isset($r['low_stores']) && $onHand > 0 && (int)$r['low_stores'] > 0 ? 'low' : self::status($onHand, $reorder),
+            'is_active' => (int)$r['is_active'] === 1,
         ];
     }
 
@@ -263,6 +455,31 @@ final class ConsumablesService
         $st->execute([$store, $id]);
         $r = $st->fetch(PDO::FETCH_ASSOC);
         $row = self::itemRow($r) + ['notes' => $r['notes']];
+        // #594: what each store holds, with its own levels. The row's figures are the total.
+        $row['stores'] = [];
+        if (self::storesReady($conn)) {
+            $tenant = (int)$it['tenant_id'] ?: getDefaultTenantId($conn);
+            $ps = $conn->prepare("SELECT store_id, on_hand, min_level, reorder_point FROM consumable_stock WHERE item_id = ?");
+            $ps->execute([$id]);
+            $by = [];
+            foreach ($ps->fetchAll(PDO::FETCH_ASSOC) as $p) $by[(int)$p['store_id']] = $p;
+            $total = 0; $anyLow = false;
+            foreach (self::stores($conn, $tenant, false) as $s) {
+                $p = $by[$s['id']] ?? ['on_hand' => 0, 'min_level' => null, 'reorder_point' => null];
+                if (!$s['is_active'] && (int)$p['on_hand'] === 0) continue;   // a store switched off shows only while it holds this
+                $rp = $p['reorder_point'] !== null ? (int)$p['reorder_point'] : null;
+                $status = self::status((int)$p['on_hand'], $rp);
+                $row['stores'][] = ['store_id' => $s['id'], 'name' => $s['name'], 'location' => $s['location'], 'is_active' => $s['is_active'],
+                                    'on_hand' => (int)$p['on_hand'], 'min_level' => $p['min_level'] !== null ? (int)$p['min_level'] : null,
+                                    'reorder_point' => $rp, 'status' => $status];
+                $total += (int)$p['on_hand']; $anyLow = $anyLow || $status !== 'ok';
+            }
+            if (count($row['stores']) > 1) {
+                $row['on_hand'] = $total;
+                $row['value'] = $row['unit_cost'] !== null ? round($total * $row['unit_cost'], 2) : null;
+                $row['status'] = $total <= 0 ? 'out' : ($anyLow ? 'low' : 'ok');
+            }
+        }
         $row['fields'] = RecordFieldsService::schemaReady($conn, 'consumable')
             ? RecordFieldsService::forRecord($conn, 'consumable', $id, $row['type_id']) : [];
         $row['movements'] = self::movements($conn, ['item' => $id], self::HISTORY_LIMIT);
@@ -302,6 +519,18 @@ final class ConsumablesService
             'min_level'     => self::level($in['min_level'] ?? null, 'The minimum level'),
             'reorder_point' => self::level($in['reorder_point'] ?? null, 'The reorder point'),
         ];
+        // #594: levels per store - [{store_id, min_level, reorder_point}]. Without it, the
+        // single pair above goes to the store named (store_id) or the first, as before.
+        $storeLevels = [];
+        if (is_array($in['levels'] ?? null)) {
+            foreach ($in['levels'] as $l) {
+                if (!is_array($l)) continue;
+                $storeLevels[] = ['store_id' => $l['store_id'] ?? 0,
+                                  'min_level' => self::level($l['min_level'] ?? null, 'The minimum level'),
+                                  'reorder_point' => self::level($l['reorder_point'] ?? null, 'The reorder point')];
+            }
+        }
+        if (!$storeLevels) $storeLevels[] = ['store_id' => $in['store_id'] ?? 0] + $levels;
         $fieldsIn = is_array($in['fields'] ?? null) ? $in['fields'] : [];
         $defs = RecordFieldsService::schemaReady($conn, 'consumable')
             ? RecordFieldsService::fieldsFor($conn, 'consumable', $clean['type_id']) : [];
@@ -330,13 +559,19 @@ final class ConsumablesService
                 self::audit($conn, $ctx, ['item' => $id], 'created', null, $clean['name']);
                 $item = ['id' => $id, 'tenant_id' => $tenant] + $clean;
             }
-            // The levels, on the store's stock row.
-            $store = self::itemStore($conn, $item);
-            $s = self::lockStock($conn, $id, $store);
-            $conn->prepare("UPDATE consumable_stock SET min_level = ?, reorder_point = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?")
-                 ->execute([$levels['min_level'], $levels['reorder_point'], $s['id']]);
-            self::audit($conn, $ctx, ['item' => $id], 'min_level', $s['min_level'], $levels['min_level']);
-            self::audit($conn, $ctx, ['item' => $id], 'reorder_point', $s['reorder_point'], $levels['reorder_point']);
+            // The levels, on each store's stock row (#594: per store; "min_level" in the history
+            // gains the store's name once there is more than one).
+            $tenantOf = (int)($item['tenant_id'] ?? 0) ?: getDefaultTenantId($conn);
+            $named = self::storesReady($conn) && self::multiStore($conn, $tenantOf);
+            foreach ($storeLevels as $lv) {
+                $store = self::pickStore($conn, $tenantOf, $lv['store_id']);
+                $s = self::lockStock($conn, $id, $store);
+                $conn->prepare("UPDATE consumable_stock SET min_level = ?, reorder_point = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?")
+                     ->execute([$lv['min_level'], $lv['reorder_point'], $s['id']]);
+                $at = $named ? ' (' . self::storeName($conn, $store) . ')' : '';
+                self::audit($conn, $ctx, ['item' => $id], 'min_level' . $at, $s['min_level'], $lv['min_level']);
+                self::audit($conn, $ctx, ['item' => $id], 'reorder_point' . $at, $s['reorder_point'], $lv['reorder_point']);
+            }
             if ($fieldsIn) RecordFieldsService::write($conn, $ctx, 'consumable', $id, $defs, $fieldsIn, self::source($ctx));
             if ($owns) $conn->commit();
         } catch (Throwable $e) {
@@ -414,7 +649,8 @@ final class ConsumablesService
      * @param string $kind  'receive' | 'issue' | 'return' | 'adjust'
      * @param array $in  quantity (a whole number; adjust: signed, never 0), unit_cost, supplier_id,
      *                   invoice_ref, invoice_date (Y-m-d), order_ref, received_date, ticket_id, recipient_user_id, reason;
-     *                   delivery_id - receive only, from receiveDelivery() (otherwise a one-line delivery is made)
+     *                   delivery_id - receive only, from receiveDelivery() (otherwise a one-line delivery is made);
+     *                   store_id (#594) - the store it happens at; none = the company's first store
      * @return array {movement_id, on_hand, status}
      */
     public static function move(PDO $conn, ActorContext $ctx, string $kind, int $itemId, array $in): array
@@ -472,7 +708,7 @@ final class ConsumablesService
         $owns = !$conn->inTransaction();
         if ($owns) $conn->beginTransaction();
         try {
-            $store = self::itemStore($conn, $item);
+            $store = self::pickStore($conn, (int)$item['tenant_id'] ?: getDefaultTenantId($conn), $in['store_id'] ?? 0);
             $s = self::lockStock($conn, $itemId, $store);
             $after = (int)$s['on_hand'] + $signed;
             if ($after < 0) {
@@ -509,8 +745,73 @@ final class ConsumablesService
         return ['movement_id' => $mid, 'on_hand' => $after, 'status' => self::status($after, $s['reorder_point'] !== null ? (int)$s['reorder_point'] : null)];
     }
 
+    /**
+     * Move stock from one store to another (#594): two movements in ONE transaction - out of
+     * the first, into the second, at the item's value - each pointing at the other
+     * (transfer_id). The company's total never changes. Both stock rows are locked in id
+     * order, so two transfers the other way round cannot deadlock.
+     *
+     * @param array $in  from_store_id, to_store_id, quantity (1 or more), reason (optional)
+     * @return array {out_id, in_id, from_on_hand, to_on_hand}
+     */
+    public static function transfer(PDO $conn, ActorContext $ctx, int $itemId, array $in): array
+    {
+        if (!self::storesReady($conn)) throw new ServiceError('conflict', 'schema_not_ready', 'Run System -> Database Verification to move stock between stores.');
+        $item = self::item($conn, $ctx, $itemId);
+        if (!(int)$item['is_active']) throw new ServiceError('conflict', 'inactive', 'That item is no longer in use. Turn it back on to move stock.');
+        $tenant = (int)$item['tenant_id'] ?: getDefaultTenantId($conn);
+        if (empty($in['from_store_id']) || empty($in['to_store_id'])) throw new ServiceError('validation', 'missing_field', 'Choose the store it comes from and the store it goes to.');
+        $from = self::pickStore($conn, $tenant, $in['from_store_id']);
+        $to = self::pickStore($conn, $tenant, $in['to_store_id']);
+        if ($from === $to) throw new ServiceError('validation', 'invalid_field', 'Choose two different stores.');
+        $qty = $in['quantity'] ?? null;
+        if (!is_numeric($qty) || (int)$qty != $qty || (int)$qty <= 0) throw new ServiceError('validation', 'invalid_field', 'Enter a whole number of 1 or more.');
+        $qty = (int)$qty;
+        $reason = self::text($in['reason'] ?? null, 500);
+        $note = 'Transfer ' . self::storeName($conn, $from) . ' -> ' . self::storeName($conn, $to) . ($reason !== null ? ': ' . $reason : '');
+        $cost = $item['unit_cost'] !== null ? (float)$item['unit_cost'] : null;
+
+        $owns = !$conn->inTransaction();
+        if ($owns) $conn->beginTransaction();
+        try {
+            // TRAP: lock in id order whichever way the stock goes, or A->B and B->A at the same moment deadlock.
+            $rows = [];
+            foreach ([min($from, $to), max($from, $to)] as $sid) $rows[$sid] = self::lockStock($conn, $itemId, $sid);
+            $fromAfter = (int)$rows[$from]['on_hand'] - $qty;
+            if ($fromAfter < 0) throw new ServiceError('conflict', 'not_enough', 'Only ' . (int)$rows[$from]['on_hand'] . ' in ' . self::storeName($conn, $from) . '.');
+            $toAfter = (int)$rows[$to]['on_hand'] + $qty;
+            $outId = self::insertMovement($conn, $ctx, ['item_id' => $itemId, 'store_id' => $from, 'kind' => 'transfer', 'quantity' => -$qty,
+                                                       'balance_after' => $fromAfter, 'unit_cost' => $cost, 'reason' => mb_substr($note, 0, 500)]);
+            $inId = self::insertMovement($conn, $ctx, ['item_id' => $itemId, 'store_id' => $to, 'kind' => 'transfer', 'quantity' => $qty,
+                                                      'balance_after' => $toAfter, 'unit_cost' => $cost, 'reason' => mb_substr($note, 0, 500), 'transfer_id' => $outId]);
+            $conn->prepare("UPDATE consumable_movements SET transfer_id = ? WHERE id = ?")->execute([$inId, $outId]);   // the pair, both ways
+            $up = $conn->prepare("UPDATE consumable_stock SET on_hand = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?");
+            $up->execute([$fromAfter, $rows[$from]['id']]);
+            $up->execute([$toAfter, $rows[$to]['id']]);
+            if ($owns) $conn->commit();
+        } catch (Throwable $e) {
+            if ($owns && $conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
+        self::checkLow($conn, $ctx, $itemId);
+        return ['out_id' => $outId, 'in_id' => $inId, 'from_on_hand' => $fromAfter, 'to_on_hand' => $toAfter];
+    }
+
     private static function insertMovement(PDO $conn, ActorContext $ctx, array $m): int
     {
+        if (!empty($m['transfer_id'])) {   // #594: the other half of a transfer
+            $conn->prepare(
+                "INSERT INTO consumable_movements (item_id, store_id, kind, quantity, balance_after, unit_cost, ticket_id, recipient_user_id,
+                                                   supplier_id, invoice_ref, invoice_date, reason, reverses_id, count_id, delivery_id, transfer_id, analyst_id, source, created_datetime)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())"
+            )->execute([
+                $m['item_id'], $m['store_id'], $m['kind'], $m['quantity'], $m['balance_after'], $m['unit_cost'] ?? null,
+                $m['ticket_id'] ?? null, $m['recipient_user_id'] ?? null, $m['supplier_id'] ?? null, $m['invoice_ref'] ?? null,
+                $m['invoice_date'] ?? null, $m['reason'] ?? null, $m['reverses_id'] ?? null, $m['count_id'] ?? null, $m['delivery_id'] ?? null,
+                (int)$m['transfer_id'], $ctx->actorId > 0 ? $ctx->actorId : null, self::source($ctx),
+            ]);
+            return (int)$conn->lastInsertId();
+        }
         $conn->prepare(
             "INSERT INTO consumable_movements (item_id, store_id, kind, quantity, balance_after, unit_cost, ticket_id, recipient_user_id,
                                                supplier_id, invoice_ref, invoice_date, reason, reverses_id, count_id, delivery_id, analyst_id, source, created_datetime)
@@ -563,6 +864,7 @@ final class ConsumablesService
         if ($m['kind'] === 'adjust' && !self::mayAdjust($conn, $ctx)) {
             throw new ServiceError('forbidden', 'forbidden', 'Undoing an adjustment needs the "Adjust consumable stock" permission (System -> Roles).');
         }
+        if ($m['kind'] === 'transfer') return self::reverseTransfer($conn, $ctx, $m, $reason);
         $owns = !$conn->inTransaction();
         if ($owns) $conn->beginTransaction();
         try {
@@ -591,6 +893,46 @@ final class ConsumablesService
     }
 
     /**
+     * Undo a transfer (#594): BOTH halves, in one transaction, so stock never sits in two
+     * stores at once or in none. Refused if the store it went to no longer has it.
+     */
+    private static function reverseTransfer(PDO $conn, ActorContext $ctx, array $m, string $reason): array
+    {
+        $pairId = (int)($m['transfer_id'] ?? 0);
+        $st = $conn->prepare("SELECT * FROM consumable_movements WHERE id = ?");
+        $st->execute([$pairId]);
+        $pair = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$pair) throw new ServiceError('conflict', 'not_reversible', 'The other half of this transfer is missing, so it cannot be undone. Transfer it back instead.');
+        $halves = [(int)$m['id'] => $m, $pairId => $pair];
+        ksort($halves);   // TRAP: lock in id order, as transfer() does
+        $owns = !$conn->inTransaction();
+        if ($owns) $conn->beginTransaction();
+        try {
+            $done = $conn->prepare("SELECT 1 FROM consumable_movements WHERE reverses_id IN (?, ?)");
+            $done->execute([(int)$m['id'], $pairId]);
+            if ($done->fetchColumn()) throw new ServiceError('conflict', 'already_reversed', 'That transfer has already been undone.');
+            $rows = [];
+            foreach ($halves as $h) $rows[(int)$h['id']] = self::lockStock($conn, (int)$h['item_id'], (int)$h['store_id']);
+            $out = [];
+            foreach ($halves as $hid => $h) {
+                $after = (int)$rows[$hid]['on_hand'] - (int)$h['quantity'];
+                if ($after < 0) throw new ServiceError('conflict', 'not_enough', 'Only ' . (int)$rows[$hid]['on_hand'] . ' left in ' . self::storeName($conn, (int)$h['store_id']) . ', so the transfer cannot be undone.');
+                $out[$hid] = self::insertMovement($conn, $ctx, [
+                    'item_id' => (int)$h['item_id'], 'store_id' => (int)$h['store_id'], 'kind' => 'reverse', 'quantity' => -(int)$h['quantity'],
+                    'balance_after' => $after, 'unit_cost' => $h['unit_cost'], 'reason' => mb_substr($reason, 0, 500), 'reverses_id' => $hid,
+                ]);
+                $conn->prepare("UPDATE consumable_stock SET on_hand = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$after, $rows[$hid]['id']]);
+            }
+            if ($owns) $conn->commit();
+        } catch (Throwable $e) {
+            if ($owns && $conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
+        self::checkLow($conn, $ctx, (int)$m['item_id']);
+        return ['movement_id' => $out[(int)$m['id']], 'on_hand' => null];
+    }
+
+    /**
      * Movements, newest first, with names: for an item's history, a ticket or a person.
      *
      * @param array $f  item, ticket, recipient (ids)
@@ -607,9 +949,10 @@ final class ConsumablesService
                     COALESCE(NULLIF(u.preferred_name, ''), NULLIF(u.display_name, ''), u.email, u.username) AS recipient_name,
                     COALESCE(NULLIF(sp.trading_name, ''), sp.legal_name) AS supplier_name,
                     t.ticket_number, (SELECT r.id FROM consumable_movements r WHERE r.reverses_id = m.id) AS reversed_by,
-                    dl.order_ref
+                    dl.order_ref, cst.name AS store_name
                FROM consumable_movements m
                JOIN consumable_items i ON i.id = m.item_id
+               LEFT JOIN consumable_stores cst ON cst.id = m.store_id
                LEFT JOIN analysts an ON an.id = m.analyst_id
                LEFT JOIN users u ON u.id = m.recipient_user_id
                LEFT JOIN suppliers sp ON sp.id = m.supplier_id
@@ -620,8 +963,8 @@ final class ConsumablesService
         );
         $st->execute($args);
         return array_map(function ($r) {
-            foreach (['id', 'item_id', 'store_id', 'quantity', 'balance_after', 'ticket_id', 'recipient_user_id', 'supplier_id', 'reverses_id', 'count_id', 'reversed_by', 'delivery_id'] as $k) {
-                $r[$k] = $r[$k] !== null ? (int)$r[$k] : null;
+            foreach (['id', 'item_id', 'store_id', 'quantity', 'balance_after', 'ticket_id', 'recipient_user_id', 'supplier_id', 'reverses_id', 'count_id', 'reversed_by', 'delivery_id', 'transfer_id'] as $k) {
+                $r[$k] = isset($r[$k]) ? (int)$r[$k] : null;   // transfer_id: missing before Database Verification (#594)
             }
             $r['unit_cost'] = $r['unit_cost'] !== null ? (float)$r['unit_cost'] : null;
             $r['value'] = $r['unit_cost'] !== null ? round($r['quantity'] * $r['unit_cost'], 2) : null;
@@ -660,7 +1003,8 @@ final class ConsumablesService
      * Book a whole delivery in: the header and a line per item, all or nothing.
      *
      * @param array $in  supplier_id, order_ref (optional), invoice_ref, invoice_date, received_date, note,
-     *                   lines [{item_id, quantity, unit_cost}] - at least one; every item in the same company
+     *                   lines [{item_id, quantity, unit_cost}] - at least one; every item in the same company;
+     *                   store_id (#594) - where it arrived; none = the company's first store
      * @return array {delivery_id, lines}
      */
     public static function receiveDelivery(PDO $conn, ActorContext $ctx, array $in): array
@@ -688,12 +1032,13 @@ final class ConsumablesService
         $owns = !$conn->inTransaction();
         if ($owns) $conn->beginTransaction();
         try {
-            $store = self::storeFor($conn, $tenant);
+            $store = self::pickStore($conn, $tenant, $in['store_id'] ?? 0);
             $did = self::newDelivery($conn, $ctx, $store, $tenant, array_merge($in, ['supplier_id' => $supplierId]));
             foreach ($lines as $l) {
                 self::move($conn, $ctx, 'receive', (int)$l['item_id'], [
                     'quantity' => $l['quantity'] ?? null, 'unit_cost' => $l['unit_cost'] ?? null, 'supplier_id' => $supplierId,
                     'invoice_ref' => $in['invoice_ref'] ?? null, 'invoice_date' => $in['invoice_date'] ?? null, 'delivery_id' => $did,
+                    'store_id' => $store,
                 ]);
             }
             if ($owns) $conn->commit();
@@ -707,8 +1052,10 @@ final class ConsumablesService
     private static function loadDelivery(PDO $conn, ActorContext $ctx, int $id): array
     {
         $st = $conn->prepare(
-            "SELECT d.*, COALESCE(NULLIF(sp.trading_name, ''), sp.legal_name) AS supplier_name, an.full_name AS created_by
+            "SELECT d.*, COALESCE(NULLIF(sp.trading_name, ''), sp.legal_name) AS supplier_name, an.full_name AS created_by,
+                    dst.name AS store_name, (SELECT COUNT(*) FROM consumable_stores o WHERE o.tenant_id = dst.tenant_id AND o.is_active = 1) AS store_count
                FROM consumable_deliveries d
+               LEFT JOIN consumable_stores dst ON dst.id = d.store_id
                LEFT JOIN suppliers sp ON sp.id = d.supplier_id
                LEFT JOIN analysts an ON an.id = d.created_by_analyst_id
               WHERE d.id = ?"
@@ -738,14 +1085,16 @@ final class ConsumablesService
     }
 
     /**
-     * The deliveries in the active company's store, newest first.
+     * The deliveries in the active company's stores, newest first.
      *
-     * @param array $f  q (order number, invoice number, supplier or an item on it)
+     * @param array $f  q (order number, invoice number, supplier or an item on it), store (#594: id; 0 = every store)
      */
     public static function deliveries(PDO $conn, ActorContext $ctx, array $f = []): array
     {
-        $store = self::storeFor($conn, self::tenantFor($conn, $ctx));
-        $where = "d.store_id = ?"; $args = [$store];
+        $tenant = self::tenantFor($conn, $ctx);
+        self::storeFor($conn, $tenant);
+        if (!empty($f['store'])) { $where = "d.store_id = ?"; $args = [self::pickStore($conn, $tenant, $f['store'])]; }
+        else { $where = "d.store_id IN (SELECT ws.id FROM consumable_stores ws WHERE ws.tenant_id = ?)"; $args = [$tenant]; }
         if (($q = trim((string)($f['q'] ?? ''))) !== '') {
             $like = likeContainsPattern($q);
             $where .= " AND (d.order_ref LIKE ? OR d.invoice_ref LIKE ? OR sp.legal_name LIKE ? OR sp.trading_name LIKE ?
@@ -760,7 +1109,8 @@ final class ConsumablesService
                     (SELECT COALESCE(SUM(m.quantity * COALESCE(m.unit_cost, 0)), 0) FROM consumable_movements m WHERE m.delivery_id = d.id) AS value,
                     (SELECT COUNT(*) FROM consumable_movements m WHERE m.delivery_id = d.id AND m.kind = 'receive'
                         AND EXISTS (SELECT 1 FROM consumable_movements r WHERE r.reverses_id = m.id)) AS undone,
-                    (SELECT COUNT(*) FROM document_links dlk WHERE dlk.parent_type = 'consumable_delivery' AND dlk.parent_id = d.id) AS documents
+                    (SELECT COUNT(*) FROM document_links dlk WHERE dlk.parent_type = 'consumable_delivery' AND dlk.parent_id = d.id) AS documents,
+                    (SELECT dst.name FROM consumable_stores dst WHERE dst.id = d.store_id) AS store_name
                FROM consumable_deliveries d
                LEFT JOIN suppliers sp ON sp.id = d.supplier_id
                LEFT JOIN analysts an ON an.id = d.created_by_analyst_id
@@ -838,6 +1188,7 @@ final class ConsumablesService
         $issued = array_values(array_filter(self::movements($conn, ['ticket' => $ticketId], 200),
             fn($m) => in_array($m['kind'], ['issue', 'return', 'reverse'], true)));
         $requested = [];
+        $ticketStore = null;
         try {
             $st = $conn->prepare(
                 "SELECT d.field_value, f.title AS form_title
@@ -857,7 +1208,7 @@ final class ConsumablesService
             }
             foreach ($asked as $id => $form) {
                 try { $it = self::item($conn, $ctx, $id); } catch (ServiceError $e) { continue; }   // gone, or out of reach
-                $store = self::itemStore($conn, $it);
+                $store = $ticketStore ??= self::ticketStore($conn, $ticketId);   // #594
                 $s = $conn->prepare("SELECT on_hand, reorder_point FROM consumable_stock WHERE item_id = ? AND store_id = ?");
                 $s->execute([$id, $store]);
                 $stock = $s->fetch(PDO::FETCH_ASSOC) ?: ['on_hand' => 0, 'reorder_point' => null];
@@ -891,12 +1242,13 @@ final class ConsumablesService
      * The items a ticket can use: those in use in the TICKET's company (not the analyst's
      * active one - a ticket only ever takes from its own company's store), with what is on
      * hand. For the ticket list's right-click "Use a consumable" (Ed, 2026-11-21).
+     * #594: in the store chosen, or the ticket's own (ticketStore()).
      */
-    public static function ticketItems(PDO $conn, ActorContext $ctx, int $ticketId): array
+    public static function ticketItems(PDO $conn, ActorContext $ctx, int $ticketId, int $storeId = 0): array
     {
         $t = self::ticketTenant($conn, $ticketId);
         if (!$t) throw new ServiceError('not_found', 'not_found', 'Ticket not found.');
-        $store = self::storeFor($conn, $t['tenant']);
+        $store = $storeId > 0 ? self::pickStore($conn, $t['tenant'], $storeId) : self::ticketStore($conn, $ticketId);
         $st = $conn->prepare(
             "SELECT i.id, i.name, i.part_number, i.unit, COALESCE(s.on_hand, 0) AS on_hand, s.reorder_point
                FROM consumable_items i
@@ -916,7 +1268,7 @@ final class ConsumablesService
      *
      * @return array move()'s answer plus the item's name
      */
-    public static function issueToTicket(PDO $conn, ActorContext $ctx, int $ticketId, int $itemId, $quantity = 1): array
+    public static function issueToTicket(PDO $conn, ActorContext $ctx, int $ticketId, int $itemId, $quantity = 1, int $storeId = 0): array
     {
         $t = self::ticketTenant($conn, $ticketId);
         if (!$t) throw new ServiceError('not_found', 'not_found', 'Ticket not found.');
@@ -924,6 +1276,7 @@ final class ConsumablesService
         $r = self::move($conn, $ctx, 'issue', $itemId, [
             'quantity' => $quantity, 'ticket_id' => $ticketId,
             'recipient_user_id' => $t['user_id'] !== null ? (int)$t['user_id'] : null,
+            'store_id' => $storeId > 0 ? $storeId : self::ticketStore($conn, $ticketId),   // #594
         ]);
         $st = $conn->prepare("SELECT name FROM consumable_items WHERE id = ?");
         $st->execute([$itemId]);
@@ -943,8 +1296,10 @@ final class ConsumablesService
     {
         try {
             $st = $conn->prepare(
-                "SELECT s.id, s.on_hand, s.reorder_point, s.low_notified_datetime, i.name, i.is_active
+                "SELECT s.id, s.on_hand, s.reorder_point, s.low_notified_datetime, i.name, i.is_active, cs.name AS store_name,
+                        (SELECT COUNT(*) FROM consumable_stores o WHERE o.tenant_id = cs.tenant_id AND o.is_active = 1) AS stores
                    FROM consumable_stock s JOIN consumable_items i ON i.id = s.item_id
+                   JOIN consumable_stores cs ON cs.id = s.store_id
                   WHERE s.item_id = ?"
             );
             $st->execute([$itemId]);
@@ -962,7 +1317,8 @@ final class ConsumablesService
                     NotificationsService::notify($conn, [
                         'analyst_id' => $aid, 'event_type' => 'consumable.low_stock', 'entity_type' => 'consumable',
                         'entity_id' => $itemId, 'entity_ref' => $s['name'],
-                        'title' => $s['name'], 'body' => (int)$s['on_hand'] . ' left (reorder at ' . (int)$s['reorder_point'] . ')',
+                        // #594: with several stores, WHICH store is low - Cottbus can run out while Berlin is full.
+                        'title' => $s['name'], 'body' => (int)$s['on_hand'] . ' left' . ((int)$s['stores'] > 1 ? ' in ' . $s['store_name'] : '') . ' (reorder at ' . (int)$s['reorder_point'] . ')',
                         'actor_id' => $ctx->actorId > 0 ? $ctx->actorId : null, 'actor_name' => $ctx->actorName,
                     ]);
                 }
@@ -988,10 +1344,10 @@ final class ConsumablesService
     //  Stock takes
     // ====================================================================
 
-    /** The store's open stock take, or null. */
-    public static function openCount(PDO $conn, ActorContext $ctx): ?array
+    /** A store's open stock take, or null. #594: the store named; none = the first store. */
+    public static function openCount(PDO $conn, ActorContext $ctx, int $storeId = 0): ?array
     {
-        $store = self::storeFor($conn, self::tenantFor($conn, $ctx));
+        $store = self::pickStore($conn, self::tenantFor($conn, $ctx), $storeId);
         $st = $conn->prepare(
             "SELECT c.*, an.full_name AS started_by FROM consumable_counts c LEFT JOIN analysts an ON an.id = c.started_by_analyst_id
               WHERE c.store_id = ? AND c.status = 'open' ORDER BY c.id DESC LIMIT 1"
@@ -1000,11 +1356,26 @@ final class ConsumablesService
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    /** Start a stock take for the active company's store. One at a time. */
-    public static function startCount(PDO $conn, ActorContext $ctx, string $note = ''): int
+    /** Every open stock take in the active company - one per store at most (#594). */
+    public static function openCounts(PDO $conn, ActorContext $ctx): array
     {
-        if (self::openCount($conn, $ctx)) throw new ServiceError('conflict', 'count_open', 'A stock take is already under way. Finish or cancel it first.');
-        $store = self::storeFor($conn, self::tenantFor($conn, $ctx));
+        $tenant = self::tenantFor($conn, $ctx);
+        self::storeFor($conn, $tenant);
+        $st = $conn->prepare(
+            "SELECT c.*, cs.name AS store_name, an.full_name AS started_by FROM consumable_counts c
+               JOIN consumable_stores cs ON cs.id = c.store_id AND cs.tenant_id = ?
+               LEFT JOIN analysts an ON an.id = c.started_by_analyst_id
+              WHERE c.status = 'open' ORDER BY c.id"
+        );
+        $st->execute([$tenant]);
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** Start a stock take at one store (#594: the store named; none = the first). One at a time per store. */
+    public static function startCount(PDO $conn, ActorContext $ctx, string $note = '', int $storeId = 0): int
+    {
+        if (self::openCount($conn, $ctx, $storeId)) throw new ServiceError('conflict', 'count_open', 'A stock take is already under way at this store. Finish or cancel it first.');
+        $store = self::pickStore($conn, self::tenantFor($conn, $ctx), $storeId);
         $conn->prepare("INSERT INTO consumable_counts (store_id, status, note, started_by_analyst_id, started_datetime) VALUES (?, 'open', ?, ?, UTC_TIMESTAMP())")
              ->execute([$store, self::text($note, 500), $ctx->actorId > 0 ? $ctx->actorId : null]);
         $id = (int)$conn->lastInsertId();
@@ -1014,7 +1385,8 @@ final class ConsumablesService
 
     private static function loadCount(PDO $conn, ActorContext $ctx, int $countId): array
     {
-        $st = $conn->prepare("SELECT c.*, s.tenant_id, a1.full_name AS started_by, a2.full_name AS finished_by FROM consumable_counts c
+        $st = $conn->prepare("SELECT c.*, s.tenant_id, s.name AS store_name, (SELECT COUNT(*) FROM consumable_stores o WHERE o.tenant_id = s.tenant_id AND o.is_active = 1) AS store_count,
+                                     a1.full_name AS started_by, a2.full_name AS finished_by FROM consumable_counts c
                                 JOIN consumable_stores s ON s.id = c.store_id
                                 LEFT JOIN analysts a1 ON a1.id = c.started_by_analyst_id LEFT JOIN analysts a2 ON a2.id = c.finished_by_analyst_id
                                WHERE c.id = ?");
@@ -1144,25 +1516,29 @@ final class ConsumablesService
         self::audit($conn, $ctx, ['count' => $countId], 'count.cancelled', 'open', 'cancelled');
     }
 
-    /** Every stock take in the active company's store, newest first, with its totals. */
-    public static function counts(PDO $conn, ActorContext $ctx): array
+    /** Every stock take in the active company's stores (#594: or one store), newest first, with its totals. */
+    public static function counts(PDO $conn, ActorContext $ctx, int $storeId = 0): array
     {
-        $store = self::storeFor($conn, self::tenantFor($conn, $ctx));
+        $tenant = self::tenantFor($conn, $ctx);
+        self::storeFor($conn, $tenant);
+        [$storeSql, $storeArg] = $storeId > 0 ? ['c.store_id = ?', self::pickStore($conn, $tenant, $storeId)]
+                                              : ['c.store_id IN (SELECT ws.id FROM consumable_stores ws WHERE ws.tenant_id = ?)', $tenant];
         $st = $conn->prepare(
-            "SELECT c.id, c.status, c.note, c.started_datetime, c.finished_datetime, a1.full_name AS started_by, a2.full_name AS finished_by,
+            "SELECT c.id, c.store_id, cs.name AS store_name, c.status, c.note, c.started_datetime, c.finished_datetime, a1.full_name AS started_by, a2.full_name AS finished_by,
                     COUNT(l.id) AS line_count,
                     COALESCE(SUM(CASE WHEN l.difference < 0 THEN l.difference END), 0) AS units_lost,
                     COALESCE(SUM(CASE WHEN l.difference > 0 THEN l.difference END), 0) AS units_found,
                     COALESCE(SUM(CASE WHEN l.value_difference < 0 THEN l.value_difference END), 0) AS value_lost,
                     COALESCE(SUM(CASE WHEN l.value_difference > 0 THEN l.value_difference END), 0) AS value_found
                FROM consumable_counts c
+               JOIN consumable_stores cs ON cs.id = c.store_id
                LEFT JOIN consumable_count_lines l ON l.count_id = c.id
                LEFT JOIN analysts a1 ON a1.id = c.started_by_analyst_id
                LEFT JOIN analysts a2 ON a2.id = c.finished_by_analyst_id
-              WHERE c.store_id = ?
+              WHERE $storeSql
               GROUP BY c.id ORDER BY c.id DESC LIMIT 200"
         );
-        $st->execute([$store]);
+        $st->execute([$storeArg]);
         return $st->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -1171,17 +1547,21 @@ final class ConsumablesService
      * Losses and gains apart - a gain of 3 must not hide a loss of 3.
      *
      * @param int $months  how far back
+     * @param int $storeId  #594: one store; 0 = every store of the active company
      */
-    public static function differences(PDO $conn, ActorContext $ctx, int $months = 12): array
+    public static function differences(PDO $conn, ActorContext $ctx, int $months = 12, int $storeId = 0): array
     {
-        $store = self::storeFor($conn, self::tenantFor($conn, $ctx));
+        $tenant = self::tenantFor($conn, $ctx);
+        self::storeFor($conn, $tenant);
+        [$storeSql, $storeArg] = $storeId > 0 ? ['c.store_id = ?', self::pickStore($conn, $tenant, $storeId)]
+                                              : ['c.store_id IN (SELECT ws.id FROM consumable_stores ws WHERE ws.tenant_id = ?)', $tenant];
         $months = max(1, min(60, $months));
         // Month arithmetic in UTC throughout - strtotime() works in the server's zone, and an
         // hour of summer time either side of midnight gave one month twice and lost another.
         $first = new DateTimeImmutable('first day of this month 00:00', new DateTimeZone('UTC'));
         $since = $first->modify('-' . ($months - 1) . ' months')->format('Y-m-d');
         $base = "FROM consumable_count_lines l
-                 JOIN consumable_counts c ON c.id = l.count_id AND c.status = 'finished' AND c.store_id = ?
+                 JOIN consumable_counts c ON c.id = l.count_id AND c.status = 'finished' AND $storeSql
                  JOIN consumable_items i ON i.id = l.item_id
                 WHERE l.difference <> 0 AND c.finished_datetime >= ?";
         $sum = "COALESCE(SUM(CASE WHEN l.difference < 0 THEN l.difference END), 0) AS units_lost,
@@ -1189,7 +1569,7 @@ final class ConsumablesService
                 COALESCE(SUM(CASE WHEN l.value_difference < 0 THEN l.value_difference END), 0) AS value_lost,
                 COALESCE(SUM(CASE WHEN l.value_difference > 0 THEN l.value_difference END), 0) AS value_found";
         $m = $conn->prepare("SELECT DATE_FORMAT(c.finished_datetime, '%Y-%m') AS month, $sum $base GROUP BY month ORDER BY month");
-        $m->execute([$store, $since]);
+        $m->execute([$storeArg, $since]);
         $byMonth = [];
         foreach ($m->fetchAll(PDO::FETCH_ASSOC) as $r) $byMonth[$r['month']] = $r;
         $series = [];
@@ -1200,11 +1580,11 @@ final class ConsumablesService
                          'value_lost' => (float)$r['value_lost'], 'value_found' => (float)$r['value_found']];
         }
         $it = $conn->prepare("SELECT i.id, i.name, i.unit, COUNT(*) AS times, $sum $base GROUP BY i.id ORDER BY value_lost, units_lost LIMIT 50");
-        $it->execute([$store, $since]);
+        $it->execute([$storeArg, $since]);
         $items = array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['name'], 'unit' => $r['unit'], 'times' => (int)$r['times'],
             'units_lost' => (int)$r['units_lost'], 'units_found' => (int)$r['units_found'],
             'value_lost' => (float)$r['value_lost'], 'value_found' => (float)$r['value_found']], $it->fetchAll(PDO::FETCH_ASSOC));
-        return ['months' => $months, 'series' => $series, 'items' => $items, 'counts' => self::counts($conn, $ctx)];
+        return ['months' => $months, 'series' => $series, 'items' => $items, 'counts' => self::counts($conn, $ctx, $storeId)];
     }
 
     // ====================================================================

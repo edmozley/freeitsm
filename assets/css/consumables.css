@@ -136,3 +136,8 @@
     .cs-table th:nth-child(2), .cs-table td:nth-child(2), .cs-table th:nth-child(6), .cs-table td:nth-child(6) { display: none; }
     .cs-bar input[type=search] { min-width: 0; flex: 1 1 100%; font-size: var(--font-size-xl, 16px); }
 }
+
+/* #594: the stock-per-store table in an item's panel, and the open stock takes list */
+.cs-stores { margin-bottom: var(--space-3, 12px); }
+.cs-open-counts { margin: 0 0 var(--space-4, 16px); padding-left: var(--space-5, 20px); }
+.cs-open-counts li { margin-bottom: var(--space-1, 4px); }

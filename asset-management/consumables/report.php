@@ -35,7 +35,7 @@ $ready = ConsumablesService::ready($conn);
     <title><?php echo htmlspecialchars(pageTitle('assets', t('asset-management.consumables.report'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/consumables.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/consumables.css?v=5">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <?php echo Money::scriptTag(); ?>
@@ -67,6 +67,19 @@ $ready = ConsumablesService::ready($conn);
                 <option value="<?php echo $m; ?>" <?php echo $m === 12 ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('asset-management.consumables.report_months', ['n' => $m])); ?></option>
                 <?php endforeach; ?>
             </select>
+            <?php
+            // #594: one store's differences, or every store's - once there is more than one.
+            $rpStores = [];
+            if (ConsumablesService::storesReady($conn)) {
+                $rpCtx = ActorContext::fromSession($conn);
+                if (ConsumablesService::multiStore($conn, ConsumablesService::tenantFor($conn, $rpCtx))) $rpStores = ConsumablesService::storesFor($conn, $rpCtx);
+            }
+            if ($rpStores): ?>
+            <select id="rpStore" aria-label="<?php echo htmlspecialchars(t('asset-management.consumables.store')); ?>">
+                <option value=""><?php echo htmlspecialchars(t('asset-management.consumables.all_stores')); ?></option>
+                <?php foreach ($rpStores as $s): ?><option value="<?php echo (int)$s['id']; ?>"><?php echo htmlspecialchars($s['name']); ?></option><?php endforeach; ?>
+            </select>
+            <?php endif; ?>
             <div class="cs-seg" role="group" aria-label="<?php echo htmlspecialchars(t('asset-management.consumables.report_show')); ?>">
                 <button type="button" data-measure="value" aria-pressed="true"><?php echo htmlspecialchars(t('asset-management.consumables.report_value')); ?></button>
                 <button type="button" data-measure="units" aria-pressed="false"><?php echo htmlspecialchars(t('asset-management.consumables.report_units')); ?></button>
@@ -86,7 +99,8 @@ $ready = ConsumablesService::ready($conn);
         let report = null, measure = 'value';
 
         async function load() {
-            const d = await fetch(API + '?action=differences&months=' + document.getElementById('rpMonths').value, { credentials: 'same-origin' }).then(r => r.json());
+            const store = document.getElementById('rpStore') ? document.getElementById('rpStore').value : '';   // #594
+            const d = await fetch(API + '?action=differences&months=' + document.getElementById('rpMonths').value + '&store=' + encodeURIComponent(store), { credentials: 'same-origin' }).then(r => r.json());
             if (!d.success) { document.getElementById('rpHost').innerHTML = `<div class="cs-empty">${esc(d.error)}</div>`; return; }
             report = d.report;
             render();
@@ -140,6 +154,7 @@ $ready = ConsumablesService::ready($conn);
         }
 
         document.getElementById('rpMonths').addEventListener('change', load);
+        if (document.getElementById('rpStore')) document.getElementById('rpStore').addEventListener('change', load);
         document.querySelectorAll('[data-measure]').forEach(b => b.addEventListener('click', () => {
             measure = b.dataset.measure;
             document.querySelectorAll('[data-measure]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));

@@ -46,7 +46,9 @@ if ($ready && isset($_GET['ticket']) && ctype_digit((string)$_GET['ticket']) && 
     if ($r = $st->fetch(PDO::FETCH_ASSOC)) {
         $forTicket = ['id' => (int)$r['id'], 'number' => $r['ticket_number'], 'subject' => $r['subject'],
                       'person_id' => $r['user_id'] !== null ? (int)$r['user_id'] : null,
-                      'person_name' => $r['user_id'] !== null ? peopleName($r + ['id' => $r['user_id']]) : null];
+                      'person_name' => $r['user_id'] !== null ? peopleName($r + ['id' => $r['user_id']]) : null,
+                      // #594: the store a ticket's items come from (its location; Assets -> Settings -> Consumables).
+                      'store_id' => ConsumablesService::ticketStore($conn, (int)$r['id'])];
     }
 }
 // The reorder form (Assets -> Settings -> Consumables) and which of its fields get what.
@@ -71,7 +73,7 @@ $mayWrite = analystCanWriteModule($conn, $aid, 'assets');
     <title><?php echo htmlspecialchars(pageTitle('assets', t('asset-management.consumables.title'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/consumables.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/consumables.css?v=5">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <?php echo Money::scriptTag(); ?>
@@ -111,6 +113,7 @@ $mayWrite = analystCanWriteModule($conn, $aid, 'assets');
                 <option value="low"><?php echo htmlspecialchars(t('asset-management.consumables.status_low_or_out')); ?></option>
                 <option value="out"><?php echo htmlspecialchars(t('asset-management.consumables.status_out')); ?></option>
             </select>
+            <select id="csStore" hidden aria-label="<?php echo htmlspecialchars(t('asset-management.consumables.store')); ?>"></select>   <?php /* #594: shown once there is more than one store */ ?>
             <label class="cs-check"><input type="checkbox" id="csInactive"> <?php echo htmlspecialchars(t('asset-management.consumables.show_retired')); ?></label>
             <span class="cs-count" id="csCount"></span>
         </div>
@@ -160,16 +163,17 @@ $mayWrite = analystCanWriteModule($conn, $aid, 'assets');
                             <input type="number" class="search-box" id="ciCost" min="0" step="0.01">
                             <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.consumables.unit_cost_hint')); ?></div>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group ci-single-level">
                             <label class="form-label" for="ciReorder"><?php echo htmlspecialchars(t('asset-management.consumables.reorder_point')); ?></label>
                             <input type="number" class="search-box" id="ciReorder" min="0" step="1">
                             <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.consumables.reorder_point_hint')); ?></div>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group ci-single-level">
                             <label class="form-label" for="ciMin"><?php echo htmlspecialchars(t('asset-management.consumables.min_level')); ?></label>
                             <input type="number" class="search-box" id="ciMin" min="0" step="1">
                             <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.consumables.min_level_hint')); ?></div>
                         </div>
+                        <div class="cs-span2" id="ciLevels" hidden></div>   <?php /* #594: levels per store */ ?>
                         <div class="form-group cs-span2">
                             <label class="form-label" for="ciNotes"><?php echo htmlspecialchars(t('asset-management.consumables.notes')); ?></label>
                             <textarea class="search-box" id="ciNotes" rows="2"></textarea>
@@ -193,6 +197,23 @@ $mayWrite = analystCanWriteModule($conn, $aid, 'assets');
             <form id="csMoveForm">
                 <div class="modal-body">
                     <p class="cs-move-what" id="csMoveWhat"></p>
+                    <!-- #594: which store; a transfer's two -->
+                    <div class="form-group" id="cmStoreRow" hidden>
+                        <label class="form-label" for="cmStore"><?php echo htmlspecialchars(t('asset-management.consumables.store')); ?></label>
+                        <select class="search-box" id="cmStore"></select>
+                    </div>
+                    <div data-kinds="transfer" hidden>
+                        <div class="cs-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="cmFrom"><?php echo htmlspecialchars(t('asset-management.consumables.transfer_from')); ?></label>
+                                <select class="search-box" id="cmFrom"></select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cmTo"><?php echo htmlspecialchars(t('asset-management.consumables.transfer_to')); ?></label>
+                                <select class="search-box" id="cmTo"></select>
+                            </div>
+                        </div>
+                    </div>
                     <div class="form-group">
                         <label class="form-label" for="cmQty" id="cmQtyLabel"><?php echo htmlspecialchars(t('asset-management.consumables.quantity')); ?></label>
                         <input type="number" class="search-box" id="cmQty" step="1" required>
@@ -274,9 +295,10 @@ $mayWrite = analystCanWriteModule($conn, $aid, 'assets');
         'reorder'  => $reorder,
         'openItem' => isset($_GET['item']) && ctype_digit((string)$_GET['item']) ? (int)$_GET['item'] : 0,
         'status'   => in_array($_GET['status'] ?? '', ['low', 'out'], true) ? $_GET['status'] : '',
+        'store'    => isset($_GET['store']) && ctype_digit((string)$_GET['store']) ? (int)$_GET['store'] : 0,   // #594
     ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
     </script>
-    <script src="../../assets/js/consumables.js?v=3"></script>
+    <script src="../../assets/js/consumables.js?v=4"></script>
 <?php endif; ?>
 </body>
 </html>

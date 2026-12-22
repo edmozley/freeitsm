@@ -1128,6 +1128,33 @@ $translationNamespaces = ['common', 'asset-management'];
             </table>
             <p class="settings-description"><a href="../../system/custom-fields/#consumable"><?php echo htmlspecialchars(t('asset-management.consumables.set_fields_link')); ?></a></p>
 
+            <!-- #594: a store per office. One per System -> Locations location; switched off, never deleted. -->
+            <div class="section-header" style="margin-top: var(--space-6, 24px);"><h2><?php echo htmlspecialchars(t('asset-management.consumables.set_stores')); ?></h2></div>
+            <p class="settings-description"><?php echo htmlspecialchars(t('asset-management.consumables.set_stores_hint')); ?></p>
+            <p class="settings-description" id="csStoresNotReady" hidden><?php echo htmlspecialchars(t('asset-management.consumables.set_stores_not_ready')); ?></p>
+            <table id="csStoresTable">
+                <thead><tr>
+                    <th><?php echo htmlspecialchars(t('asset-management.consumables.set_store_name')); ?></th>
+                    <th><?php echo htmlspecialchars(t('asset-management.consumables.set_store_location')); ?></th>
+                    <th><?php echo htmlspecialchars(t('asset-management.consumables.set_store_units')); ?></th>
+                    <th><?php echo htmlspecialchars(t('asset-management.common.actions')); ?></th>
+                </tr></thead>
+                <tbody id="csStoresList"></tbody>
+                <tfoot><tr>
+                    <td><input type="text" id="csStoreName" maxlength="150" aria-label="<?php echo htmlspecialchars(t('asset-management.consumables.set_store_name')); ?>"></td>
+                    <td><select id="csStoreLoc" aria-label="<?php echo htmlspecialchars(t('asset-management.consumables.set_store_location')); ?>"></select></td>
+                    <td></td>
+                    <td><button type="button" class="add-btn" onclick="csStoreSave(0)"><?php echo htmlspecialchars(t('asset-management.consumables.set_store_add')); ?></button></td>
+                </tr></tfoot>
+            </table>
+
+            <div class="section-header" style="margin-top: var(--space-6, 24px);"><h2><?php echo htmlspecialchars(t('asset-management.consumables.set_ticket_store')); ?></h2></div>
+            <p class="settings-description"><?php echo htmlspecialchars(t('asset-management.consumables.set_ticket_store_hint')); ?></p>
+            <select id="csTicketStore" style="max-width: 640px;">
+                <option value="location"><?php echo htmlspecialchars(t('asset-management.consumables.set_ticket_store_location')); ?></option>
+                <option value="first"><?php echo htmlspecialchars(t('asset-management.consumables.set_ticket_store_first')); ?></option>
+            </select>
+
             <div class="section-header" style="margin-top: var(--space-6, 24px);"><h2><?php echo htmlspecialchars(t('asset-management.consumables.set_notify')); ?></h2></div>
             <p class="settings-description"><?php echo htmlspecialchars(t('asset-management.consumables.set_notify_hint')); ?></p>
             <div class="cs-set-people" id="csNotify">
@@ -3658,6 +3685,7 @@ $translationNamespaces = ['common', 'asset-management'];
         async function csLoad() {
             if (!document.getElementById('consumables-tab')) return;
             const m = await fetch(CS_API + '?action=meta').then(r => r.json()).catch(() => null);
+            csStoresLoad(m && m.success && m.stores_ready);
             const body = document.getElementById('csTypesList');
             if (!m || !m.success) { body.innerHTML = `<tr><td colspan="4">${csEsc(m ? m.error : '')}</td></tr>`; return; }
             body.innerHTML = m.types.length ? m.types.map(t => `<tr data-type="${t.id}" style="${t.is_active ? '' : 'opacity:.55'}">
@@ -3672,6 +3700,7 @@ $translationNamespaces = ['common', 'asset-management'];
             const ids = String(s.settings.consumables_low_notify || '').split(',').filter(Boolean);
             document.querySelectorAll('#csNotify input').forEach(b => { b.checked = ids.includes(b.value); });
             document.getElementById('csReorderForm').value = s.settings.consumables_reorder_form || '';
+            document.getElementById('csTicketStore').value = s.settings.consumables_ticket_store === 'first' ? 'first' : 'location';   // #594
             let map = {};
             try { map = JSON.parse(s.settings.consumables_reorder_map || '{}') || {}; } catch (e) { map = {}; }
             csDrawMap(map);
@@ -3702,6 +3731,42 @@ $translationNamespaces = ['common', 'asset-management'];
             showToast(csT('set_saved'), 'success');
             csLoad();
         }
+        // #594: stores. A location has one store; one holding stock cannot be switched off.
+        let csLocs = [];
+        async function csStoresLoad(ready) {
+            document.getElementById('csStoresNotReady').hidden = !!ready;
+            document.getElementById('csStoresTable').hidden = !ready;
+            if (!ready) return;
+            const d = await fetch(CS_API + '?action=stores&inactive=1').then(r => r.json()).catch(() => null);
+            const body = document.getElementById('csStoresList');
+            if (!d || !d.success) { body.innerHTML = `<tr><td colspan="4">${csEsc(d ? d.error : '')}</td></tr>`; return; }
+            csLocs = d.locations || [];
+            const opts = sel => `<option value="">${csEsc(csT('set_store_pick'))}</option>` + csLocs.map(l => `<option value="${l.id}"${l.id === sel ? ' selected' : ''}>${csEsc(l.path)}</option>`).join('');
+            document.getElementById('csStoreLoc').innerHTML = opts(null);
+            body.innerHTML = d.stores.map(s => `<tr data-store="${s.id}" style="${s.is_active ? '' : 'opacity:.55'}">
+                    <td><input type="text" maxlength="150" value="${csEsc(s.name)}" data-f="name">${s.first ? ` <span class="settings-description">${csEsc(csT('set_store_first'))}</span>` : ''}</td>
+                    <td><select data-f="location_id">${opts(s.location_id)}</select></td>
+                    <td>${s.units}</td>
+                    <td><button type="button" class="action-btn" onclick="csStoreSave(${s.id})">${csEsc(window.t('common.save'))}</button>
+                        <button type="button" class="action-btn" onclick="csStoreSave(${s.id}, ${s.is_active ? 0 : 1})">${csEsc(csT(s.is_active ? 'set_store_off' : 'set_store_on'))}</button></td>
+                </tr>`).join('');
+        }
+        async function csStoreSave(id, active) {
+            let store;
+            if (id) {
+                const row = document.querySelector(`#csStoresList tr[data-store="${id}"]`);
+                store = { id, name: row.querySelector('[data-f=name]').value, location_id: row.querySelector('[data-f=location_id]').value };
+                if (active !== undefined) store.is_active = active;
+                else store.is_active = row.style.opacity ? 0 : 1;
+            } else {
+                store = { name: document.getElementById('csStoreName').value, location_id: document.getElementById('csStoreLoc').value };
+            }
+            const d = await fetch(CS_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'save_store', store }) }).then(r => r.json());
+            if (!d.success) { showToast(d.error, 'error'); return; }
+            if (!id) document.getElementById('csStoreName').value = '';
+            showToast(csT('set_saved'), 'success');
+            csStoresLoad(true);
+        }
         async function csSettingsSave() {
             const map = {};
             document.querySelectorAll('#csReorderMap [data-map]').forEach(sel => { if (sel.value) map[sel.dataset.map] = parseInt(sel.value, 10); });
@@ -3709,6 +3774,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 consumables_low_notify: Array.from(document.querySelectorAll('#csNotify input:checked')).map(b => b.value).join(','),
                 consumables_reorder_form: document.getElementById('csReorderForm').value,
                 consumables_reorder_map: JSON.stringify(map),
+                consumables_ticket_store: document.getElementById('csTicketStore').value,   // #594
             };
             const d = await fetch(API_SETTINGS + 'save_system_settings.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ settings }) }).then(r => r.json());
             if (d.success) showToast(csT('set_saved'), 'success'); else showToast(window.t('asset-management.toast.error', { error: d.error }), 'error');

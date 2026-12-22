@@ -13616,11 +13616,13 @@ CREATE TABLE IF NOT EXISTS `consumable_stores` (
     `id`               INT NOT NULL AUTO_INCREMENT,
     `tenant_id`        INT NULL,          -- the company; NULL = the Default company's
     `name`             VARCHAR(150) NOT NULL,
-    `location_id`      INT NULL,          -- later: a store per site (asset_locations)
+    `location_id`      INT NULL,          -- #594: the office it is at (asset_locations); one store per location
     `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
     `created_datetime` DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
-    KEY `idx_consumable_stores_tenant` (`tenant_id`)
+    KEY `idx_consumable_stores_tenant` (`tenant_id`),
+    -- #594: a location has one store (saveStore() says so first). Comment on its own line: the index generator reads to the end of the line.
+    UNIQUE KEY `uq_consumable_stores_location` (`tenant_id`, `location_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `consumable_items` (
@@ -13727,7 +13729,7 @@ CREATE TABLE IF NOT EXISTS `consumable_movements` (
     `id`                INT NOT NULL AUTO_INCREMENT,
     `item_id`           INT NOT NULL,
     `store_id`          INT NOT NULL,
-    `kind`              VARCHAR(12) NOT NULL,    -- receive | issue | return | adjust | count | reverse
+    `kind`              VARCHAR(12) NOT NULL,    -- receive | issue | return | adjust | count | reverse | transfer (#594)
     `quantity`          INT NOT NULL,            -- signed: + into the store, - out of it
     `balance_after`     INT NOT NULL,            -- on hand straight after it
     `unit_cost`         DECIMAL(12,2) NULL,      -- valued at this, for ever
@@ -13740,6 +13742,7 @@ CREATE TABLE IF NOT EXISTS `consumable_movements` (
     `reverses_id`       INT NULL,                -- the movement this one undoes
     `count_id`          INT NULL,                -- the stock take that posted it
     `delivery_id`       INT NULL,                -- the delivery a receipt (or its undo) belongs to
+    `transfer_id`       INT NULL,                -- #594: a transfer's other half (out <-> in), both ways
     `analyst_id`        INT NULL,                -- who; NULL = FreeITSM itself
     `source`            VARCHAR(20) NOT NULL DEFAULT 'app',   -- app | ticket | api
     `created_datetime`  DATETIME NOT NULL,       -- UTC
@@ -13751,6 +13754,7 @@ CREATE TABLE IF NOT EXISTS `consumable_movements` (
     KEY `idx_consumable_movements_recipient` (`recipient_user_id`),
     KEY `idx_consumable_movements_when` (`created_datetime`),
     KEY `idx_consumable_movements_delivery` (`delivery_id`),
+    KEY `idx_consumable_movements_transfer` (`transfer_id`),
     CONSTRAINT `fk_consumable_movements_item` FOREIGN KEY (`item_id`) REFERENCES `consumable_items` (`id`),
     CONSTRAINT `fk_consumable_movements_store` FOREIGN KEY (`store_id`) REFERENCES `consumable_stores` (`id`),
     CONSTRAINT `fk_consumable_movements_reverses` FOREIGN KEY (`reverses_id`) REFERENCES `consumable_movements` (`id`),
