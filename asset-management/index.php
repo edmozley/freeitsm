@@ -2574,6 +2574,7 @@ $translationNamespaces = ['common', 'asset-management'];
                         ${window.ASSET_MODULE_ON.contracts ? `<button class="detail-tab" onclick="switchDetailTab('contracts')" data-dtab="contracts">${window.t('asset-management.detail.tab_contracts')} <span class="tab-count" id="contractsCountBadge">...</span></button>` : ''}<?php /* GH #217 */ ?>
                         ${window.ASSET_SHOW_PROJECTS ? `<button class="detail-tab" onclick="switchDetailTab('projects')" data-dtab="projects">${window.tf ? window.tf('projects.links_other.title', 'Projects') : 'Projects'}</button>` : ''}
                         ${window.ASSET_SHOW_POS ? `<button class="detail-tab" onclick="switchDetailTab('purchase_orders')" data-dtab="purchase_orders">${escapeHtml(window.tf ? window.tf('common.po_panel.title', 'Purchase orders') : 'Purchase orders')}</button>` : ''}
+                        ${window.ASSET_SHOW_SHIPMENTS ? `<button class="detail-tab" onclick="switchDetailTab('shipments')" data-dtab="shipments">${escapeHtml(window.tf ? window.tf('common.shipment_panel.title', 'Shipments') : 'Shipments')}</button>` : ''}
                         <button class="detail-tab" onclick="switchDetailTab('documents')" data-dtab="documents">${window.t('common.documents.heading')}</button>
                     </div>
                 </div>
@@ -2840,6 +2841,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     </div>
                     ${window.ASSET_SHOW_PROJECTS ? '<div class="detail-tab-panel detail-tab-panel--scroll" id="projectsPanel" data-dtab-panel="projects"><div id="assetProjects" style="padding:var(--space-1, 4px) 2px"></div></div>' : ''}
                     ${window.ASSET_SHOW_POS ? '<div class="detail-tab-panel detail-tab-panel--scroll" id="purchaseOrdersPanel" data-dtab-panel="purchase_orders"><div id="assetPurchaseOrders" style="padding:var(--space-1, 4px) var(--space-5, 20px)"></div></div>' : ''}
+                    ${window.ASSET_SHOW_SHIPMENTS ? '<div class="detail-tab-panel detail-tab-panel--scroll" id="shipmentsPanel" data-dtab-panel="shipments"><div id="assetShipments" style="padding:var(--space-1, 4px) var(--space-5, 20px)"></div></div>' : ''}
                     <div class="detail-tab-panel detail-tab-panel--scroll" id="documentsPanel" data-dtab-panel="documents">
                         <div id="assetDocuments"></div>
                     </div>
@@ -2866,6 +2868,8 @@ $translationNamespaces = ['common', 'asset-management'];
             // Projects (3.2.0): the projects this asset is part of.
             if (window.ASSET_SHOW_PROJECTS && window.ProjectLinks) ProjectLinks.mount(document.getElementById('assetProjects'), { kind: 'asset', id: assetId, base: window.APP_BASE || '../', bare: true });
             if (window.ASSET_SHOW_POS && window.PoLinks) PoLinks.mount(document.getElementById('assetPurchaseOrders'), { kind: 'asset', id: assetId, base: window.APP_BASE || '../', bare: true });   // 7.0.0
+            // Logistics (#554): every shipment this asset has been in.
+            if (window.ASSET_SHOW_SHIPMENTS && window.ShipmentLinks) ShipmentLinks.mount(document.getElementById('assetShipments'), { kind: 'asset', id: assetId, base: window.APP_BASE || '../', bare: true });
             loadCustomFields(assetId);
             // GH #217: an empty section while CMDB is off
             if (window.CiAssetLink && window.ASSET_MODULE_ON.cmdb) CiAssetLink.mount(document.getElementById('ciLinkSection'), {
@@ -5765,12 +5769,14 @@ $translationNamespaces = ['common', 'asset-management'];
     <script>window.ASSET_LAYOUT_NOTICE = <?php echo json_encode(AssetTypeLayout::noticeMode(connectToDatabase())); ?>;</script>
     <script>window.ASSET_SHOW_PROJECTS = <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'projects') ? 'true' : 'false'; ?>;
     window.ASSET_SHOW_POS = <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'purchase-orders') ? 'true' : 'false'; ?>;   // 7.0.0
+    window.ASSET_SHOW_SHIPMENTS = <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'logistics') ? 'true' : 'false'; ?>;   // Logistics #554
     // GH #217: the Software and Contracts tabs and the CI section go while that module is SWITCHED OFF.
     // moduleIsEnabled, not access: a reader without the grant keeps today's tab / "restricted" wording.
     window.ASSET_MODULE_ON = <?php echo json_encode(['software' => moduleIsEnabled(connectToDatabase(), 'software'), 'contracts' => moduleIsEnabled(connectToDatabase(), 'contracts'), 'cmdb' => moduleIsEnabled(connectToDatabase(), 'cmdb')]); ?>;
     window.APP_BASE = window.APP_BASE || <?php echo json_encode(BASE_URL); ?>;</script>
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/po-links.js?v=2"></script>
+    <script src="../assets/js/shipment-links.js?v=2"></script>
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

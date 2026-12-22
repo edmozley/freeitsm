@@ -24,6 +24,11 @@ $id = isset($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] 
 $current_page = 'list';
 $path_prefix = '../';
 $translationNamespaces = ['common', 'logistics'];
+// Recently viewed (entityVisit never throws): only a shipment this analyst may actually see.
+if ($id > 0 && $ready && LogisticsService::canSee($conn, (int)$_SESSION['analyst_id'], $id)) {
+    require_once '../includes/recent_trail.php';
+    entityVisit('shipment', $id, $conn);
+}
 $L = function (string $k, array $p = []) { return htmlspecialchars(t('logistics.' . $k, $p)); };
 ?>
 <!DOCTYPE html>

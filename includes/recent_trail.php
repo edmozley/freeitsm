@@ -105,6 +105,7 @@ const RECENT_TRAIL_MODULES = [
     'contract'          => 'contracts',
     'domain'            => 'domains',
     'purchase_order'    => 'purchase-orders',
+    'shipment'          => 'logistics',   // #554
     'project'           => 'projects',
     'person'            => 'people',
     'company'           => 'people',
@@ -492,6 +493,15 @@ function recentTrailLabelsForType(PDO $conn, int $analystId, string $type, array
             $gate = function ($id) use ($conn, $analystId) {
                 require_once __DIR__ . '/services/purchase_orders.php';
                 return PurchaseOrdersService::canSee($conn, $analystId, (int)$id);
+            };
+            break;
+
+        case 'shipment':
+            // Logistics (#554): SHP-00012 and what is in it, gated by the service's own rule.
+            $sql  = "SELECT id, TRIM(CONCAT('SHP-', LPAD(id, 5, '0'), ' ', COALESCE(title, ''))) AS label FROM logistics_shipments WHERE id IN ($in)";
+            $gate = function ($id) use ($conn, $analystId) {
+                require_once __DIR__ . '/services/logistics.php';
+                return LogisticsService::canSee($conn, $analystId, (int)$id);
             };
             break;
 

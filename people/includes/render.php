@@ -53,6 +53,7 @@ function pplStats(array $sections, bool $person, array $labels = []): string
     if (isset($sections['projects']))  $add('projects', t($person ? 'people.section.projects_person' : 'people.section.projects'), (string)$sections['projects']['total']);
     if (isset($sections['access']))    $add('access', t('people.section.access'), (string)$sections['access']['total']);
     if (isset($sections['purchase_orders'])) $add('purchase_orders', t('people.section.purchase_orders'), (string)$sections['purchase_orders']['total']);
+    if (isset($sections['shipments'])) $add('shipments', t('people.section.shipments'), (string)$sections['shipments']['total']);
     return $out === '' ? '' : '<div class="ppl-stats">' . $out . '</div>';
 }
 
@@ -392,7 +393,33 @@ function pplSections(array $sections, bool $person): string
     if (isset($sections['starters']))  $h .= pplSectionStarters($sections['starters']);
     if (isset($sections['licences']))  $h .= pplSectionLicences($sections['licences']);
     if (isset($sections['access']))    $h .= pplSectionAccess($sections['access']);
+    if (isset($sections['shipments'])) $h .= pplSectionShipments($sections['shipments']);
     return $h;
+}
+
+/**
+ * Shipments (Logistics, #554): reference and what is in it, from -> to, the state in its own
+ * colour, and the dispatched date (or the day it was created, before it leaves).
+ *
+ * @param array $s  the shipments section from includes/people.php peopleShipments(): rows, total
+ * @param ?string $title  the card's title (the supplier page says "Shipments they carried")
+ */
+function pplSectionShipments(array $s, ?string $title = null): string
+{
+    $end = function ($e) {
+        if (!$e || empty($e['type'])) return '-';
+        $label = trim((string)($e['label'] ?? ''));
+        if ($e['type'] === 'address') $label = trim((string)strtok($label, "\n"));
+        return $label !== '' ? $label : t('people.section.end_' . $e['type']);
+    };
+    $head = [t('people.section.col_shipment'), t('people.section.col_route'), t('people.section.col_ship_state'), t('people.section.col_ship_date')];
+    $rows = array_map(fn($r) => [
+        pplLink($r['url'], $r['reference'] . ($r['title'] ? ' - ' . $r['title'] : '')),
+        pplE($end($r['from']) . ' -> ' . $end($r['to'])),
+        pplPill((string)$r['state'], $r['state_colour']),
+        pplE(peopleBareDate($r['date'])),
+    ], $s['rows']);
+    return pplCard('shipments', $title ?? t('people.section.shipments'), $s['total'], $head, $rows, $s['total'] > count($s['rows']));
 }
 
 /**

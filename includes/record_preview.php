@@ -51,6 +51,7 @@ const RECORD_PREVIEW_MODULES = [
     'knowledge_article' => 'knowledge',
     'domain'            => 'domains',
     'purchase_order'    => 'purchase-orders',
+    'shipment'          => 'logistics',   // #554
     'project'           => 'projects',
     // A document belongs to no one module: it is seen through the records it is
     // attached to, each judged with its own module (recordPreviewDocument()).
@@ -463,6 +464,33 @@ function recordPreviewPurchaseOrder(PDO $conn, int $analystId, int $id): ?array
             rpField(t('common.preview.their_ref'), $po['their_reference']),
             rpField(t('common.preview.po_date'),  $po['po_date']),
             rpField(t('common.preview.total'),    $po['total'] !== null ? Money::format($po['total'], $po['currency']) : null),
+        ]),
+    ];
+}
+
+// ── Shipment (Logistics, #554) ──────────────────────────────────────────────
+// @param int $id  the logistics_shipments id
+function recordPreviewShipment(PDO $conn, int $analystId, int $id): ?array
+{
+    // The service's own gate: a shipment in a company this analyst cannot open is null,
+    // the same answer as one that does not exist.
+    require_once __DIR__ . '/services/logistics.php';
+    if (!LogisticsService::canSee($conn, $analystId, $id)) return null;
+    try {
+        $s = LogisticsService::getShipment($conn, new ActorContext($analystId, null, 'preview'), $id);
+    } catch (ServiceError $e) {
+        return null;
+    }
+    $end = fn($e) => ($e && !empty($e['type'])) ? (trim((string)strtok((string)($e['label'] ?? ''), "\n")) ?: $e['type']) : '-';
+    return [
+        'heading' => $s['reference'] . ($s['title'] ? ' - ' . $s['title'] : ''),
+        'fields'  => rpFields([
+            rpField(t('common.preview.status'),        $s['state_name'], $s['state_colour']),
+            rpField(t('common.preview.ship_route'),    $end($s['from']) . ' -> ' . $end($s['to'])),
+            rpField(t('common.preview.ship_courier'),  trim(implode(' - ', array_filter([$s['supplier_name'], $s['service_name']])))),
+            rpField(t('common.preview.ship_tracking'), $s['tracking_ref']),
+            rpField(t('common.preview.ship_expected'), $s['expected_date']),
+            rpField(t('common.preview.ship_assets'),   (string)count($s['assets'])),
         ]),
     ];
 }

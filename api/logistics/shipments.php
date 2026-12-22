@@ -5,6 +5,8 @@
  *
  *   GET  ?action=list&q=&state=&direction=&open=1&tile=   the active company's shipments (tile: a Dashboard tile)
  *   GET  ?action=dashboard                           the Dashboard's tile counts
+ *   GET  ?action=involving&kind=asset&id=N           the shipments an asset was in (the asset page's Shipments tab),
+ *                                                    every company the analyst may see
  *   GET  ?action=get&id=N                            one shipment, its assets and history
  *   GET  ?action=meta                                directions, purposes, states, services, locations, may_ship
  *   GET  ?action=quick&ref=                          Quick Track
@@ -52,6 +54,11 @@ try {
                 break;
             case 'dashboard':
                 $out = ['tiles' => LogisticsService::dashboard($conn, $ctx)];
+                break;
+            case 'involving':
+                // Another module's page (the asset page): every company the analyst may see, as there.
+                $kind = $str('kind') === 'asset' ? 'asset' : '';
+                $out = ['shipments' => LogisticsService::involving($conn, new ActorContext($aid, null, 'module'), $kind, $int('id'), 100)['rows']];
                 break;
             case 'get':
                 $out = ['shipment' => LogisticsService::getShipment($conn, $ctx, $int('id'))];

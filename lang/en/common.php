@@ -285,6 +285,7 @@ return [
         'type_company'   => 'Company',
         'type_supplier'  => 'Supplier',
         'type_purchase_order' => 'Purchase order',
+        'type_shipment'  => 'Shipment',   // Logistics (#554)
         'type_supplier_contact' => 'Supplier contact',
         'type_ci'        => 'Config item',
         'type_asset'     => 'Asset',
@@ -303,6 +304,7 @@ return [
         'group_supplier'  => 'Suppliers',
         'group_supplier_contact' => 'Supplier contacts',
         'group_purchase_order' => 'Purchase orders',
+        'group_shipment'  => 'Shipments',
         'group_asset'     => 'Assets',
         'group_ci'        => 'Configuration items',
         'group_document'  => 'Documents',
@@ -1073,6 +1075,14 @@ return [
     // At-a-glance previews of a linked record (#91). Shared, because several
     // modules and the Global Search results render them.
     // The Purchase orders panel on other records (7.0.0) - assets/js/po-links.js.
+    // The Shipments panel other modules show (assets/js/shipment-links.js, Logistics #554)
+    'shipment_panel' => [
+        'title'        => 'Shipments',
+        'none'         => 'Not in any shipment yet.',
+        'end_location' => 'a Location',
+        'end_person'   => 'a person',
+        'end_address'  => 'an address',
+    ],
     'po_panel' => [
         'title'    => 'Purchase orders',
         'none'     => 'No purchase orders yet.',
@@ -1115,6 +1125,12 @@ return [
         'their_ref'          => 'Their number',
         'po_date'            => 'PO date',
         'total'              => 'Total',
+        // Logistics (#554)
+        'ship_route'         => 'From -> To',
+        'ship_courier'       => 'Courier',
+        'ship_tracking'      => 'Tracking',
+        'ship_expected'      => 'Expected',
+        'ship_assets'        => 'Assets',
         // Global Search's previews (project, document)
         'health'             => 'Health',
         'starts'             => 'Starts',

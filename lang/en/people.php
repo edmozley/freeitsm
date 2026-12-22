@@ -250,6 +250,7 @@ return [
         'contacts'     => 'Contacts',
         'contracts'    => 'Contracts',
         'assets'       => 'Equipment from them',
+        'shipments'    => 'Shipments they carried',   // Logistics, as the courier (#554)
         'domains'      => 'Domains',
         'col_name'     => 'Name',
         'col_role'     => 'Job title',
@@ -435,6 +436,15 @@ return [
         'col_po_date'    => 'Date',
         'col_po_total'   => 'Total',
         'po_spend_year'  => '{year} spend: {amount}',
+        // Shipments on a person's page and a courier's (Logistics, #554)
+        'shipments'      => 'Shipments',
+        'col_shipment'   => 'Shipment',
+        'col_route'      => 'From -> To',
+        'col_ship_state' => 'State',
+        'col_ship_date'  => 'Dispatched',
+        'end_location'   => 'a Location',
+        'end_person'     => 'a person',
+        'end_address'    => 'an address',
         'col_as'         => 'As',
         'domain_role'    => [
             'registrar' => 'Registrar',

@@ -170,6 +170,29 @@ try {
     $cs = LogisticsService::courierSuppliers($conn);
     ok('with no courier-type supplier, every supplier is offered (never an empty list)', !$cs['filtered'] && in_array($notCourier, array_column($cs['suppliers'], 'id'), true));
 
+    echo "On other records' pages (person, courier, asset)\n";
+    $reader = new ActorContext($admin, null, 'people');
+    $has = fn(array $r, int $id) => in_array($id, array_column($r['rows'], 'id'), true);
+    $byPerson = LogisticsService::involving($conn, $reader, 'person', $person);
+    ok('the person page lists the shipment sent to them', $has($byPerson, $p) && $byPerson['total'] >= 1);
+    $bySup = LogisticsService::involving($conn, $reader, 'supplier', $sup);
+    ok('the courier\'s supplier page lists a shipment with its service', $byPerson && (bool)array_filter($bySup['rows'], fn($s) => $s['service_id'] === $svc), json_encode(array_column($bySup['rows'], 'id')));
+    $byAsset = LogisticsService::involving($conn, $reader, 'asset', $a3);
+    ok('the asset page lists every shipment the asset was in', $has($byAsset, $p));
+    ok('...and the total counts the same rows', $byAsset['total'] === count($byAsset['rows']));
+    ok('an unknown kind lists nothing', LogisticsService::involving($conn, $reader, 'ticket', 1)['total'] === 0);
+    require_once __DIR__ . '/../includes/entity_links.php';
+    ok('a shipment has a deep link', entityLink('shipment', $p) === 'logistics/view.php?id=' . $p);
+    ok('canSee: yes for a shipment that exists', LogisticsService::canSee($conn, $admin, $p));
+    ok('...no for one that does not', !LogisticsService::canSee($conn, $admin, 999999999));
+    require_once __DIR__ . '/../includes/i18n.php';   // the preview's labels
+    I18n::setLocale('en');
+    require_once __DIR__ . '/../includes/record_preview.php';
+    $pv = recordPreview($conn, $admin, 'shipment', $p);
+    ok('the hover preview has its reference, state and tracking', $pv && strpos($pv['heading'], LogisticsService::reference($p)) === 0
+        && in_array("$tag-AWB2", array_column($pv['fields'], 'value'), true) && $pv['url'] === 'logistics/view.php?id=' . $p, json_encode($pv));
+    ok('...and nothing for one that does not exist', recordPreview($conn, $admin, 'shipment', 999999999) === null);
+
     echo "AI tools (MCP and Talk)\n";
     require_once __DIR__ . '/../includes/mcp/tools.php';
     $tools = mcpTools();

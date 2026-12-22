@@ -434,6 +434,60 @@ final class LogisticsService
         return array_map(fn($k) => ['key' => $k, 'count' => (int)($r[$k] ?? 0)], self::TILES);
     }
 
+    /**
+     * The shipments that involve a record, newest first - for the pages that show a record's
+     * neighbours (the person page, the supplier page, the asset page):
+     *   person   - the person is the From or the To end;
+     *   supplier - the supplier is the courier (the shipment's own, else its service's);
+     *   asset    - the asset was in it (every journey, closed ones too).
+     * Read through companyWhere(): give a non-ui context for "every company the reader may see".
+     * Returns ['total' => int, 'rows' => shape() rows, at most $limit].
+     */
+    public static function involving(PDO $conn, ActorContext $ctx, string $kind, int $id, int $limit = 50): array
+    {
+        if (!self::ready($conn) || $id <= 0) return ['total' => 0, 'rows' => []];
+        [$where, $args] = self::companyWhere($conn, $ctx);
+        switch ($kind) {
+            case 'person':
+                $where .= " AND ((sh.from_type = 'person' AND sh.from_user_id = ?) OR (sh.to_type = 'person' AND sh.to_user_id = ?))";
+                array_push($args, $id, $id);
+                break;
+            case 'supplier':
+                $where .= " AND COALESCE(sh.supplier_id, sv.supplier_id) = ?";
+                $args[] = $id;
+                break;
+            case 'asset':
+                $where .= " AND EXISTS (SELECT 1 FROM logistics_shipment_assets xa WHERE xa.shipment_id = sh.id AND xa.asset_id = ?)";
+                $args[] = $id;
+                break;
+            default:
+                return ['total' => 0, 'rows' => []];
+        }
+        // The count reads the same joins as the rows, so the two always agree.
+        $count = $conn->prepare("SELECT COUNT(*) FROM logistics_shipments sh
+                                  LEFT JOIN logistics_states ls ON ls.id = sh.state_id
+                                  LEFT JOIN logistics_services sv ON sv.id = sh.service_id
+                                 WHERE $where");
+        $count->execute($args);
+        $st = $conn->prepare(self::baseSelect() . " WHERE $where ORDER BY sh.id DESC LIMIT " . max(1, min(500, $limit)));
+        $st->execute($args);
+        return ['total' => (int)$count->fetchColumn(), 'rows' => array_map(fn($r) => self::shape($conn, $r), $st->fetchAll(PDO::FETCH_ASSOC))];
+    }
+
+    /**
+     * May this analyst see this shipment? It exists, and its company is one they can open. (The
+     * module is the caller's to check - recent trail and record preview gate it themselves.)
+     */
+    public static function canSee(PDO $conn, int $analystId, int $id): bool
+    {
+        if ($id <= 0 || !self::ready($conn)) return false;
+        $st = $conn->prepare("SELECT tenant_id FROM logistics_shipments WHERE id = ?");
+        $st->execute([$id]);
+        $t = $st->fetchColumn();
+        if ($t === false) return false;
+        return analystCanAccessTenant($conn, $analystId, (int)$t ?: getDefaultTenantId($conn));
+    }
+
     /** One shipment: the row, its assets and its history. */
     public static function getShipment(PDO $conn, ActorContext $ctx, int $id): array
     {

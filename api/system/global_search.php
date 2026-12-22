@@ -438,6 +438,27 @@ try {
         } catch (Throwable $e) { /* tables not ready - no purchase order results */ }
     }
 
+    // --- Logistics (#554): by reference, tracking reference, what is in it, a person, an asset --
+    // Through the service's own list, so the palette finds exactly what the Shipments list would,
+    // in the company the analyst is working in (as the list does).
+    if ($can('logistics')) {
+        try {
+            require_once __DIR__ . '/../../includes/services/logistics.php';
+            if (LogisticsService::ready($conn)) {
+                foreach (array_slice(LogisticsService::listShipments($conn, ActorContext::fromSession($conn), ['q' => $q]), 0, $perType) as $s) {
+                    $results[] = [
+                        'type'     => 'shipment',
+                        'module'   => 'logistics',
+                        'id'       => $s['id'],
+                        'title'    => $s['reference'] . ($s['title'] ? ' - ' . $s['title'] : ''),
+                        'subtitle' => implode(' · ', array_filter([$s['state_name'], $s['to']['label'] ?? '', $s['tracking_ref']])),
+                        'url'      => entityLink('shipment', $s['id']),
+                    ];
+                }
+            }
+        } catch (Throwable $e) { /* tables not ready - no shipment results */ }
+    }
+
     // --- Projects (3.2.0): by name, goal or the PRJ-0042 reference ------------
     // Scoped data: the analyst's active company, as the portfolio's own list.
     if ($can('projects')) {

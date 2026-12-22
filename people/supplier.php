@@ -115,6 +115,7 @@ $sections = $data['sections'] ?? [];
                 if (isset($sections['domains']))   echo pplSectionDomains($sections['domains'], false, t('people.supplier.domains'));
                 if (isset($sections['tasks']))     echo pplSectionContractorTasks($sections['tasks'], false);
                 if (isset($sections['purchase_orders'])) echo pplSectionPurchaseOrders($sections['purchase_orders']);
+                if (isset($sections['shipments'])) echo pplSectionShipments($sections['shipments'], t('people.supplier.shipments'));
                 ?>
             </div>
         </div>

@@ -546,6 +546,8 @@ function personDetail(PDO $conn, int $analystId, int $userId): ?array
         $rows = StartersService::casesForPerson($conn, $analystId, $userId);
         $sections['starters'] = ['rows' => $rows, 'total' => count($rows)];
     }
+    // Logistics (#554): shipments sent to them or collected from them - a starter's laptop, a leaver's returns.
+    if ($can('logistics')) $sections['shipments'] = peopleShipments($conn, $analystId, 'person', $userId);
     return ['person' => $person, 'sections' => $sections];
 }
 
@@ -1034,6 +1036,7 @@ function supplierDetail(PDO $conn, int $analystId, int $supplierId): ?array
     if ($can('domains')) $sections['domains'] = peopleSupplierDomains($conn, $analystId, ['supplier' => $supplierId]);
     if ($can('tasks'))   $sections['tasks']   = peopleContractorTasks($conn, $analystId, ['supplier' => $supplierId]);
     if ($can('purchase-orders')) $sections['purchase_orders'] = peopleSupplierPurchaseOrders($conn, $analystId, $supplierId);
+    if ($can('logistics')) $sections['shipments'] = peopleShipments($conn, $analystId, 'supplier', $supplierId);   // as the courier (#554)
     return ['supplier' => $supplier, 'sections' => $sections];
 }
 
@@ -1155,6 +1158,24 @@ function peopleSupplierPurchaseOrders(PDO $conn, int $analystId, int $supplierId
         'direction' => $p['direction'], 'url' => entityLink('purchase_order', $p['id']),
     ], array_slice($all, 0, PEOPLE_SECTION_LIMIT));
     return ['total' => count($all), 'rows' => $rows, 'by_year' => PurchaseOrdersService::totals($all, true)];
+}
+
+/**
+ * Logistics (#554): the shipments a person is at either end of, or a supplier carried as the
+ * courier - every company the analyst may see (a non-screen read, LogisticsService::companyWhere).
+ *
+ * @param string $kind  'person' or 'supplier'
+ */
+function peopleShipments(PDO $conn, int $analystId, string $kind, int $id): array
+{
+    require_once __DIR__ . '/services/logistics.php';
+    $r = LogisticsService::involving($conn, new ActorContext($analystId, null, 'people'), $kind, $id, PEOPLE_SECTION_LIMIT);
+    $rows = array_map(fn($s) => [
+        'reference' => $s['reference'], 'title' => $s['title'], 'direction' => $s['direction'], 'purpose' => $s['purpose_name'],
+        'from' => $s['from'], 'to' => $s['to'], 'state' => $s['state_name'], 'state_colour' => $s['state_colour'],
+        'date' => $s['dispatched_date'] ?: substr((string)$s['created_datetime'], 0, 10), 'url' => entityLink('shipment', $s['id']),
+    ], $r['rows']);
+    return ['total' => $r['total'], 'rows' => $rows];
 }
 
 /**

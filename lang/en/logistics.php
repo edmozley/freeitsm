@@ -421,9 +421,13 @@ return [
             'p2' => 'One state meaning Draft is where new shipments start (<strong>New shipments start here</strong>). Untick <strong>In use</strong> to stop offering a state; nothing is deleted.',
         ],
         'in_assets' => [
-            'title' => 'In Assets',
-            'lead' => 'What the rest of FreeITSM sees.',
+            'title' => 'Everywhere else in FreeITSM',
+            'lead' => 'Shipments show up where you would look for them.',
             'p1' => 'Assets are not copied into Logistics - a shipment points at them. Their status, Location and holder are changed by the shipment as described above, and those changes appear in each asset\'s own history as usual. While an asset is locked, trying to change it in Assets explains which shipment holds it.',
+            'u1' => '<strong>An asset</strong> has a <strong>Shipments</strong> tab with every journey it has made.',
+            'u2' => '<strong>A person\'s page</strong> in People lists the shipments sent to them or collected from them.',
+            'u3' => '<strong>A courier\'s supplier page</strong> lists the shipments it carried.',
+            'u4' => '<strong>Search</strong> (Ctrl+K) finds a shipment by its reference, tracking reference, what is in it, a person or an asset; hovering over a shipment\'s reference shows its state, route and tracking; and shipments you opened appear under <strong>Recently viewed</strong>.',
         ],
         'reports' => [
             'title' => 'Reports',
