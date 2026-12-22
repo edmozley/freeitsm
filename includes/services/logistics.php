@@ -817,7 +817,48 @@ final class LogisticsService
              ->execute(array_merge([$tenant, $state], array_values($vals), [$ctx->actorId > 0 ? $ctx->actorId : null]));
         $newId = (int)$conn->lastInsertId();
         self::audit($conn, $ctx, $newId, 'created', null, self::reference($newId));
+        self::fireWorkflow($conn, 'shipment.created', $newId);
         return $newId;
+    }
+
+    /**
+     * Workflows (#554): an event for a shipment, after the change is saved - so it fires the same
+     * from the screens, REST and other workflows. The payload is the shipment as it is now
+     * (workflow/includes/engine.php availableFields() lists the same fields). Never undoes the change.
+     */
+    private static function fireWorkflow(PDO $conn, string $event, int $id, array $extra = []): void
+    {
+        try {
+            $st = $conn->prepare(self::baseSelect() . " WHERE sh.id = ?");
+            $st->execute([$id]);
+            $r = $st->fetch(PDO::FETCH_ASSOC);
+            if (!$r) return;
+            $s = self::shape($conn, $r);
+            $person = null;
+            if ($r['to_type'] === 'person' && $r['to_user_id']) {
+                $u = $conn->prepare("SELECT id, COALESCE(NULLIF(preferred_name, ''), NULLIF(display_name, ''), email) AS name, email FROM users WHERE id = ?");
+                $u->execute([(int)$r['to_user_id']]);
+                $person = $u->fetch(PDO::FETCH_ASSOC) ?: null;
+            }
+            $end = fn($e) => ($e && !empty($e['type'])) ? trim((string)strtok((string)($e['label'] ?? ''), "\n")) : '';
+            $payload = [
+                'shipment' => [
+                    'id' => $s['id'], 'reference' => $s['reference'], 'title' => $s['title'], 'direction' => $s['direction'],
+                    'purpose' => $s['purpose_name'], 'state' => $s['state_name'], 'state_id' => $s['state_id'], 'meaning' => $s['meaning'],
+                    'from' => $end($s['from']), 'to' => $end($s['to']),
+                    'to_person' => ['id' => $person ? (int)$person['id'] : null, 'name' => $person['name'] ?? null, 'email' => $person['email'] ?? null],
+                    'courier' => trim(implode(' - ', array_filter([$s['supplier_name'], $s['service_name']]))),
+                    'tracking_ref' => $s['tracking_ref'], 'tracking_url' => $s['tracking_url'], 'expected_date' => $s['expected_date'],
+                    'asset_count' => $s['asset_count'], 'created_by' => $s['created_by'],
+                    'url' => 'logistics/view.php?id=' . $s['id'],
+                ],
+                'tenant_id' => $r['tenant_id'] !== null ? (int)$r['tenant_id'] : getDefaultTenantId($conn),
+            ] + $extra;
+            require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
+            WorkflowEngine::dispatch($event, $payload);
+        } catch (Throwable $e) {
+            error_log('logistics workflow ' . $event . ' #' . $id . ': ' . $e->getMessage());
+        }
     }
 
     private static function nameOf(PDO $conn, string $table, ?int $id): ?string
@@ -981,6 +1022,12 @@ final class LogisticsService
             throw $e;
         }
         if ($m === 'delivered' || $m === 'exception') self::tellCreator($conn, $ctx, $s, $m, $to['name']);
+        // Workflows: every move, and the named one when the MEANING changed (so Dispatched ->
+        // In transit -> Out for delivery fires "dispatched" once).
+        self::fireWorkflow($conn, 'shipment.state_changed', $id, ['old_state' => $s['state_name'], 'old_meaning' => $from]);
+        $named = ['in_transit' => 'shipment.dispatched', 'delivered' => 'shipment.delivered', 'received' => 'shipment.received',
+                  'exception' => 'shipment.exception', 'closed' => 'shipment.closed'];
+        if ($m !== $from && isset($named[$m])) self::fireWorkflow($conn, $named[$m], $id);
         return self::getShipment($conn, $ctx, $id);
     }
 

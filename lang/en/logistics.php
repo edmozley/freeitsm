@@ -461,6 +461,13 @@ return [
             'u5' => '<strong>Shipments</strong> - a list: those created in the period, or what stands now (open, in exception, past the expected date).',
             'note1' => '<strong>Arrived</strong> means delivered by the courier, or received when it was handed over in person. <strong>Late</strong> means it arrived after its Expected date - so fill in Expected when you create a shipment if you want courier performance to mean something.',
         ],
+        'workflows' => [
+            'title' => 'Workflows',
+            'lead' => 'Let FreeITSM act when a shipment moves.',
+            'p1' => 'In <strong>Workflows</strong>, these triggers start a workflow: a shipment is <strong>created</strong>, <strong>moves to another state</strong>, is <strong>dispatched</strong>, <strong>delivered</strong>, <strong>received</strong>, has a <strong>delivery exception</strong>, or is <strong>closed</strong>. Dispatched fires once even when a shipment passes through several states that mean In transit.',
+            'p2' => 'The workflow can use the shipment\'s reference, what is in it, from and to, the person it goes to (name and email), the courier, the tracking reference and its link, the expected date and the number of assets - for example to email the new starter their tracking link on dispatch, or to raise a ticket on an exception.',
+            'p3' => 'The action <strong>Move a shipment to a state</strong> moves it as on screen, so the same rules hold - for example a workflow can close a shipment once it is received, but cannot close one that has not arrived.',
+        ],
         'ask_ai' => [
             'title' => 'Asking Talk or an AI assistant',
             'lead' => 'Ask about shipments out loud, or from an AI tool connected to FreeITSM.',

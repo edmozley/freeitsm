@@ -175,6 +175,16 @@ class WorkflowEngine
             // 7.0.0 PO stage 3 (#533): moved into a status meaning Ordered, or Delivered.
             'purchase_order.ordered'           => 'A purchase order is marked ordered (sent to the supplier)',
             'purchase_order.delivered'         => 'A purchase order is marked delivered',
+            // Logistics (#554): fired by LogisticsService after the change is saved - from the screens,
+            // REST and other workflows alike. The named moves fire when a shipment's MEANING changes
+            // (Dispatched -> In transit -> Out for delivery all mean In transit: dispatched fires once).
+            'shipment.created'       => 'A shipment is created (Logistics)',
+            'shipment.state_changed' => 'A shipment moves to another state',
+            'shipment.dispatched'    => 'A shipment is dispatched (it leaves - its assets are locked)',
+            'shipment.delivered'     => 'A shipment is delivered by the courier',
+            'shipment.received'      => 'A shipment is received (its assets move or are assigned)',
+            'shipment.exception'     => 'A shipment has a delivery exception',
+            'shipment.closed'        => 'A shipment is closed',
             // GH #348: the requester withdrew it while it waited for approval.
             'catalogue_request.cancelled' => 'A catalogue request is cancelled by the requester',
             // GH #160 Part C1: one approval step passed and the request moved on to the next.
@@ -315,6 +325,7 @@ class WorkflowEngine
         'supplier_status' => 'contracts', 'supplier_type' => 'contracts',
         'domain' => 'domains', 'domain_status' => 'domains',
         'purchase_order' => 'purchase-orders',   // 7.0.0 PO stage 2
+        'shipment' => 'logistics',   // #554
         'project' => 'projects',
         'jml' => 'starters',   // jml.* - Starters & leavers
         'calendar_event' => 'calendar', 'calendar_category' => 'calendar',
@@ -337,6 +348,7 @@ class WorkflowEngine
         'open_jml_case'    => 'starters',
         'set_po_status'     => 'purchase-orders',   // 7.0.0 PO stage 2
         'link_po_to_ticket' => 'purchase-orders',
+        'set_shipment_state' => 'logistics',   // #554
     ];
 
     /**
@@ -475,6 +487,11 @@ class WorkflowEngine
                           'project.owner_analyst_id', 'project.owner_name', 'project.company_id', 'project.target_end_date'];
         $stageFields   = ['stage.id', 'stage.name', 'stage.kind', 'stage.end_date'];
         $milestoneFields = ['milestone.id', 'milestone.name', 'milestone.due_date', 'milestone.done_date', 'milestone.stage_id', 'milestone.state'];
+        // Logistics (#554): the shipment as it is after the change - LogisticsService::fireWorkflow().
+        $shipFields = ['shipment.id', 'shipment.reference', 'shipment.title', 'shipment.direction', 'shipment.purpose', 'shipment.state',
+                       'shipment.state_id', 'shipment.meaning', 'shipment.from', 'shipment.to', 'shipment.to_person.id', 'shipment.to_person.name',
+                       'shipment.to_person.email', 'shipment.courier', 'shipment.tracking_ref', 'shipment.tracking_url', 'shipment.expected_date',
+                       'shipment.asset_count', 'shipment.created_by', 'shipment.url', 'tenant_id'];
         $byTrigger = [
             // The team only on these two: ticketDispatchCreated() sends it, and
             // ticket.team_assigned is ABOUT a team (its own top-level team_id).
@@ -541,6 +558,13 @@ class WorkflowEngine
                 'purchase_order.their_reference', 'purchase_order.total', 'purchase_order.currency', 'purchase_order.status',
                 'purchase_order.category', 'purchase_order.cost_centre', 'purchase_order.requested_by.id', 'purchase_order.requested_by.name',
                 'purchase_order.requested_by.email', 'purchase_order.registered_by', 'purchase_order.url', 'tenant_id'],
+            'shipment.created'       => $shipFields,
+            'shipment.state_changed' => array_merge($shipFields, ['old_state', 'old_meaning']),
+            'shipment.dispatched'    => $shipFields,
+            'shipment.delivered'     => $shipFields,
+            'shipment.received'      => $shipFields,
+            'shipment.exception'     => $shipFields,
+            'shipment.closed'        => $shipFields,
             'access.change_approved' => [
                 'access_change.id', 'access_change.action', 'access_change.service.id', 'access_change.service.name',
                 'access_change.group.name', 'access_change.group.external_id', 'access_change.request_id', 'access_change.report_to',
@@ -1592,6 +1616,7 @@ class WorkflowEngine
         'task.priority_id'           => ['table' => 'task_priorities',   'label_col' => 'name',      'where' => 'is_active = 1', 'order' => 'display_order, name'],
         'task.status_id'             => ['table' => 'task_statuses',     'label_col' => 'name',      'where' => 'is_active = 1', 'order' => 'display_order, name'],
         'purchase_order.status_id'   => ['table' => 'purchase_order_statuses', 'label_col' => 'name', 'where' => 'is_active = 1', 'order' => 'display_order, name'],   // 7.0.0
+        'shipment.state_id'          => ['table' => 'logistics_states', 'label_col' => 'name', 'where' => 'is_active = 1', 'order' => 'display_order, name'],   // #554
         // External tracker connections (#949). Not a ticket field — it exists
         // only to feed the escalate action's dropdown, which is why it has no
         // counterpart in the trigger payload.
@@ -2171,6 +2196,16 @@ class WorkflowEngine
                     'status_id' => ['type' => 'lookup', 'label' => 'New status', 'lookup' => 'po_status', 'required' => true],
                 ],
             ],
+            // Logistics (#554): move a shipment, through LogisticsService::setState() - the same rules
+            // as on screen (no cancelling after dispatch, no closing before receipt...).
+            'set_shipment_state' => [
+                'label'       => 'Move a shipment to a state',
+                'description' => 'Move a shipment to another state, as on screen - for example close it once it is received. The module\'s rules hold: a shipment that has left cannot be cancelled, one cannot close before it is received (and acknowledged, when its purpose needs it) - the step fails saying why.',
+                'args'        => [
+                    'shipment_id' => ['type' => 'text', 'label' => 'Shipment ID', 'default' => '{{shipment.id}}', 'supports_vars' => true, 'required' => true],
+                    'state_id'    => ['type' => 'lookup', 'label' => 'New state', 'lookup' => 'shipment_state', 'required' => true],
+                ],
+            ],
             'link_po_to_ticket' => [
                 'label'       => 'Link a purchase order to a ticket',
                 'description' => 'Link a purchase order to a ticket, as Linked records on the PO does - the ticket then shows the PO. The ticket must be in the same company as the run.',
@@ -2236,6 +2271,7 @@ class WorkflowEngine
         'task_status'     => 'task.status_id',
         'task_priority'   => 'task.priority_id',
         'po_status'       => 'purchase_order.status_id',   // 7.0.0
+        'shipment_state'  => 'shipment.state_id',          // #554
         // External issue trackers (#949). availableValuesForField() returns null
         // when the table is absent, so an install that has not run Database
         // Verification gets an empty dropdown rather than a broken editor.
@@ -2913,6 +2949,7 @@ class WorkflowEngine
             case 'set_task_status':     return self::action_set_task_status($args, $payload);    // GH #274
             case 'set_po_status':       return self::action_set_po_status($args, $payload);      // 7.0.0
             case 'link_po_to_ticket':   return self::action_link_po_to_ticket($args, $payload);  // 7.0.0
+            case 'set_shipment_state':  return self::action_set_shipment_state($args, $payload); // #554
             case 'assign_task':         return self::action_assign_task($args, $payload);
             case 'add_task_comment':    return self::action_add_task_comment($args, $payload);
             case 'log_message':         return self::action_log_message($args, $payload);
@@ -4701,6 +4738,33 @@ class WorkflowEngine
      * @param array $args  po_id, ticket_id
      * @writes purchase_order_links, purchase_order_audit
      */
+    /**
+     * set_shipment_state (#554): through LogisticsService::setState(), so the module's rules hold.
+     * The shipment must exist and be in the run's company.
+     *
+     * @param array $args  shipment_id, state_id
+     * @writes logistics_shipments, logistics_audit (and, on receipt, the assets)
+     */
+    private static function action_set_shipment_state(array $args, array $payload): array
+    {
+        $conn = connectToDatabase();
+        require_once dirname(__DIR__, 2) . '/includes/services/logistics.php';
+        $id = self::argInt($args, 'shipment_id', $payload);
+        if (!$id) throw new Exception('shipment_id is required');
+        $st = $conn->prepare('SELECT 1 FROM logistics_shipments WHERE id = ?');
+        $st->execute([$id]);
+        if (!$st->fetchColumn()) throw new Exception("Unknown shipment_id: {$id}");
+        self::assertRecordInRunCompany($conn, 'logistics_shipments', $id, 'shipment');
+        $stateId = self::argInt($args, 'state_id', $payload);
+        if (!$stateId) throw new Exception('state_id is required');
+        try {
+            $s = LogisticsService::setState($conn, self::taskActionContext(), $id, $stateId);
+        } catch (ServiceError $e) {
+            throw new Exception($e->getMessage());
+        }
+        return ['shipment_id' => $id, 'state_id' => $stateId, 'state_name' => (string)$s['state_name']];
+    }
+
     private static function action_link_po_to_ticket(array $args, array $payload): array
     {
         $conn = connectToDatabase();
