@@ -333,6 +333,22 @@ return [
     ['POST',   '#^/purchase-orders/(\d+)/approval/reopen$#',   ['purchase_orders', 'update'], 'apiPurchaseOrdersApprovalReopen'],
     ['GET',    '#^/purchase-order-statuses$#',             ['purchase_orders', 'read'],       'apiPurchaseOrderStatusesList'],
 
+    // Logistics (#554) - company-scoped; every write through LogisticsService (the lock, receipt, the rules).
+    ['GET',    '#^/shipments$#',                           ['logistics', 'read'],             'apiShipmentsList'],
+    ['POST',   '#^/shipments$#',                           ['logistics', 'create'],           'apiShipmentsCreate'],
+    ['GET',    '#^/shipments/track$#',                     ['logistics', 'read'],             'apiShipmentsTrack'],
+    ['GET',    '#^/shipments/(\d+)$#',                     ['logistics', 'read'],             'apiShipmentsGet'],
+    ['PATCH',  '#^/shipments/(\d+)$#',                     ['logistics', 'update'],           'apiShipmentsUpdate'],
+    ['POST',   '#^/shipments/(\d+)/state$#',               ['logistics', 'update'],           'apiShipmentsState'],
+    ['POST',   '#^/shipments/(\d+)/assets$#',              ['logistics', 'update'],           'apiShipmentsAddAssets'],
+    ['DELETE', '#^/shipments/(\d+)/assets/(\d+)$#',        ['logistics', 'update'],           'apiShipmentsRemoveAsset'],
+    ['POST',   '#^/shipments/(\d+)/acknowledge$#',         ['logistics', 'update'],           'apiShipmentsAcknowledge'],
+    ['POST',   '#^/shipments/(\d+)/links$#',               ['logistics', 'update'],           'apiShipmentsAddLink'],
+    ['DELETE', '#^/shipments/(\d+)/links/(\d+)$#',         ['logistics', 'update'],           'apiShipmentsRemoveLink'],
+    ['GET',    '#^/shipment-states$#',                     ['logistics', 'read'],             'apiShipmentStatesList'],
+    ['GET',    '#^/shipment-purposes$#',                   ['logistics', 'read'],             'apiShipmentPurposesList'],
+    ['GET',    '#^/courier-services$#',                    ['logistics', 'read'],             'apiCourierServicesList'],
+
     // Domains (#154) — company-scoped; auth codes never cross the API.
     ['GET',    '#^/domains$#',                             ['domains', 'read'],               'apiDomainsList'],
     ['POST',   '#^/domains$#',                             ['domains', 'create'],             'apiDomainsCreate'],

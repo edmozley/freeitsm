@@ -387,6 +387,14 @@ function apiV1PermissionCatalog(): array {
                 'delete' => 'Delete a purchase order - the key\'s analyst must also have Delete purchase orders',
             ],
         ],
+        'logistics' => [
+            'label'   => 'Logistics',
+            'actions' => [
+                'read'   => 'List and view shipments (company-scoped) with their assets, links and history, track a reference, and read the states, purposes and courier services',
+                'create' => 'Create shipments - the key\'s analyst must also have Create and edit shipments',
+                'update' => 'Change shipments, move them through their states, add and remove assets and links, record acknowledgement - the key\'s analyst must also have Create and edit shipments',
+            ],
+        ],
         'projects' => [
             'label'   => 'Projects',
             'actions' => [

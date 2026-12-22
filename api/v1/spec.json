@@ -12314,6 +12314,700 @@
             ]
         },
         {
+            "section": "Logistics",
+            "items": [
+                {
+                    "m": "GET",
+                    "p": "\/shipments",
+                    "perm": "logistics.read",
+                    "s": "List \/ search shipments",
+                    "d": "Shipments in the key's companies, newest first, with their state, from and to, courier and tracking link. q searches the reference (SHP-00012), tracking reference, what is in it, a person at either end and an asset's hostname, tag or serial. filter is one of the Dashboard's: open, preparing, in_transit, arrived (delivered, not yet received), exception, awaiting_ack, overdue, closed_30.",
+                    "params": [
+                        {
+                            "name": "q",
+                            "in": "query",
+                            "desc": "Words to look for",
+                            "req": false
+                        },
+                        {
+                            "name": "filter",
+                            "in": "query",
+                            "desc": "open, preparing, in_transit, arrived, exception, awaiting_ack, overdue or closed_30",
+                            "req": false
+                        },
+                        {
+                            "name": "state_id",
+                            "in": "query",
+                            "desc": "One state",
+                            "req": false
+                        },
+                        {
+                            "name": "direction",
+                            "in": "query",
+                            "desc": "in, out or transfer",
+                            "req": false
+                        },
+                        {
+                            "name": "page",
+                            "in": "query",
+                            "desc": "Page number (default 1)",
+                            "req": false
+                        },
+                        {
+                            "name": "per_page",
+                            "in": "query",
+                            "desc": "Rows per page (default 50, max 200)",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            },
+                            {
+                                "code": 400,
+                                "slug": "invalid_parameter",
+                                "when": "'direction' or 'filter' is not one of the listed values."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "get-shipments"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/shipments",
+                    "perm": "logistics.create",
+                    "s": "Create a shipment",
+                    "d": "Creates a shipment through the same rules as the New shipment screen, in the state new shipments start in. The key's analyst must also have Create and edit shipments. company_id (body) puts it in a company inside the key's scope; without it, the analyst's active company. Add assets with POST \/shipments\/{id}\/assets.",
+                    "params": [
+                        {
+                            "name": "direction",
+                            "in": "body",
+                            "desc": "in, out or transfer (between two of your Locations)",
+                            "req": true
+                        },
+                        {
+                            "name": "purpose_id",
+                            "in": "body",
+                            "desc": "A purpose for that direction (GET \/shipment-purposes)",
+                            "req": false
+                        },
+                        {
+                            "name": "title",
+                            "in": "body",
+                            "desc": "What is in it, up to 200 characters",
+                            "req": false
+                        },
+                        {
+                            "name": "from_type",
+                            "in": "body",
+                            "desc": "location, person or address - with from_location_id, from_user_id or from_address",
+                            "req": false
+                        },
+                        {
+                            "name": "to_type",
+                            "in": "body",
+                            "desc": "location, person or address - with to_location_id, to_user_id or to_address. On receipt the assets move to the Location, or are assigned to the person",
+                            "req": false
+                        },
+                        {
+                            "name": "mode",
+                            "in": "body",
+                            "desc": "How it is handed over: door_pickup, courier_dropoff, office or handover",
+                            "req": false
+                        },
+                        {
+                            "name": "service_id",
+                            "in": "body",
+                            "desc": "The courier service (GET \/courier-services)",
+                            "req": false
+                        },
+                        {
+                            "name": "tracking_ref",
+                            "in": "body",
+                            "desc": "The courier's tracking reference, up to 100 characters",
+                            "req": false
+                        },
+                        {
+                            "name": "expected_date",
+                            "in": "body",
+                            "desc": "YYYY-MM-DD - when it should arrive (Late in reports is judged against it)",
+                            "req": false
+                        },
+                        {
+                            "name": "notes",
+                            "in": "body",
+                            "desc": "Free text",
+                            "req": false
+                        },
+                        {
+                            "name": "company_id",
+                            "in": "body",
+                            "desc": "A company inside the key's scope",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Create and edit shipments in Logistics."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A field is missing or not valid - the message says which."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "post-shipments"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/shipments\/track",
+                    "perm": "logistics.read",
+                    "s": "Track a reference",
+                    "d": "Quick Track: the shipments with this courier tracking reference, and every courier service's tracking page for it (for a parcel nobody has recorded yet).",
+                    "params": [
+                        {
+                            "name": "ref",
+                            "in": "query",
+                            "desc": "The courier's tracking reference",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            },
+                            {
+                                "code": 400,
+                                "slug": "invalid_parameter",
+                                "when": "'ref' is missing."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "get-shipments-track"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/shipments\/{id}",
+                    "perm": "logistics.read",
+                    "s": "Get a shipment",
+                    "d": "One shipment with its assets, the records it is linked to (that the key can see) and its history, newest first.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The shipment id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The shipment does not exist, or is in a company outside the key's scope."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "get-shipments-id"
+                },
+                {
+                    "m": "PATCH",
+                    "p": "\/shipments\/{id}",
+                    "perm": "logistics.update",
+                    "s": "Change a shipment",
+                    "d": "Changes the fields sent, as the shipment screen does. A received shipment's destination cannot change; a closed or cancelled one cannot change at all. Needs Create and edit shipments.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The shipment id",
+                            "req": true
+                        },
+                        {
+                            "name": "direction",
+                            "in": "body",
+                            "desc": "in, out or transfer (between two of your Locations)",
+                            "req": false
+                        },
+                        {
+                            "name": "purpose_id",
+                            "in": "body",
+                            "desc": "A purpose for that direction (GET \/shipment-purposes)",
+                            "req": false
+                        },
+                        {
+                            "name": "title",
+                            "in": "body",
+                            "desc": "What is in it, up to 200 characters",
+                            "req": false
+                        },
+                        {
+                            "name": "from_type",
+                            "in": "body",
+                            "desc": "location, person or address - with from_location_id, from_user_id or from_address",
+                            "req": false
+                        },
+                        {
+                            "name": "to_type",
+                            "in": "body",
+                            "desc": "location, person or address - with to_location_id, to_user_id or to_address. On receipt the assets move to the Location, or are assigned to the person",
+                            "req": false
+                        },
+                        {
+                            "name": "mode",
+                            "in": "body",
+                            "desc": "How it is handed over: door_pickup, courier_dropoff, office or handover",
+                            "req": false
+                        },
+                        {
+                            "name": "service_id",
+                            "in": "body",
+                            "desc": "The courier service (GET \/courier-services)",
+                            "req": false
+                        },
+                        {
+                            "name": "tracking_ref",
+                            "in": "body",
+                            "desc": "The courier's tracking reference, up to 100 characters",
+                            "req": false
+                        },
+                        {
+                            "name": "expected_date",
+                            "in": "body",
+                            "desc": "YYYY-MM-DD - when it should arrive (Late in reports is judged against it)",
+                            "req": false
+                        },
+                        {
+                            "name": "notes",
+                            "in": "body",
+                            "desc": "Free text",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The shipment does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Create and edit shipments in Logistics."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A field is missing or not valid - the message says which."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "The module's rules refuse it - the message says why (for example a shipment that has left cannot be cancelled, and one cannot close before it is received)."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "patch-shipments-id"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/shipments\/{id}\/state",
+                    "perm": "logistics.update",
+                    "s": "Move a shipment to a state",
+                    "d": "Moves it as on screen, with the module's rules: in transit locks its assets; received moves them to the To Location, or assigns them to the To person; no cancelling after dispatch; no closing before it is delivered or received (and acknowledged, when its purpose needs it). Fires the workflows and notifications.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The shipment id",
+                            "req": true
+                        },
+                        {
+                            "name": "state_id",
+                            "in": "body",
+                            "desc": "The state (GET \/shipment-states)",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The shipment does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Create and edit shipments in Logistics."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A field is missing or not valid - the message says which."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "The module's rules refuse it - the message says why (for example a shipment that has left cannot be cancelled, and one cannot close before it is received)."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "post-shipments-id-state"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/shipments\/{id}\/assets",
+                    "perm": "logistics.update",
+                    "s": "Add assets to a shipment",
+                    "d": "Adds assets before it is dispatched. An asset must be in the same company and in no other open shipment.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The shipment id",
+                            "req": true
+                        },
+                        {
+                            "name": "asset_ids",
+                            "in": "body",
+                            "desc": "A list of asset ids",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The shipment does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Create and edit shipments in Logistics."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A field is missing or not valid - the message says which."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "The module's rules refuse it - the message says why (for example a shipment that has left cannot be cancelled, and one cannot close before it is received)."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "post-shipments-id-assets"
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/shipments\/{id}\/assets\/{asset_id}",
+                    "perm": "logistics.update",
+                    "s": "Take an asset out of a shipment",
+                    "d": "Only before it is dispatched.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The shipment id",
+                            "req": true
+                        },
+                        {
+                            "name": "asset_id",
+                            "in": "path",
+                            "desc": "The asset id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The shipment does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Create and edit shipments in Logistics."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "The module's rules refuse it - the message says why (for example a shipment that has left cannot be cancelled, and one cannot close before it is received)."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "delete-shipments-id-assets-asset-id"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/shipments\/{id}\/acknowledge",
+                    "perm": "logistics.update",
+                    "s": "Record that receipt was acknowledged",
+                    "d": "Records that the person confirmed they received it - needed before closing when its purpose asks for acknowledgement.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The shipment id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The shipment does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Create and edit shipments in Logistics."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "post-shipments-id-acknowledge"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/shipments\/{id}\/links",
+                    "perm": "logistics.update",
+                    "s": "Link a shipment to a record",
+                    "d": "Links it to a ticket, a purchase order or a Starters & leavers case (jml_case) - the record then shows the shipment. By entity_id, or ref (a ticket or PO number). The key's analyst must be able to see the record.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The shipment id",
+                            "req": true
+                        },
+                        {
+                            "name": "type",
+                            "in": "body",
+                            "desc": "ticket, purchase_order or jml_case",
+                            "req": true
+                        },
+                        {
+                            "name": "entity_id",
+                            "in": "body",
+                            "desc": "The record's id",
+                            "req": false
+                        },
+                        {
+                            "name": "ref",
+                            "in": "body",
+                            "desc": "Or a ticket or purchase order number",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The shipment does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Create and edit shipments in Logistics."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A field is missing or not valid - the message says which."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "not_found",
+                                "when": "Nothing the key's analyst can see matches the record given."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "post-shipments-id-links"
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/shipments\/{id}\/links\/{link_id}",
+                    "perm": "logistics.update",
+                    "s": "Remove a link",
+                    "d": "Takes the link off both sides; recorded in the history.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The shipment id",
+                            "req": true
+                        },
+                        {
+                            "name": "link_id",
+                            "in": "path",
+                            "desc": "The link id (links on GET \/shipments\/{id})",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The shipment does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Create and edit shipments in Logistics."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "delete-shipments-id-links-link-id"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/shipment-states",
+                    "perm": "logistics.read",
+                    "s": "List shipment states",
+                    "d": "The states, in order, each with the meaning the module acts on (draft, ready, in_transit, delivered, received, exception, closed, cancelled).",
+                    "params": [],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "get-shipment-states"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/shipment-purposes",
+                    "perm": "logistics.read",
+                    "s": "List shipment purposes",
+                    "d": "Why something is shipped, per direction, and whether the person must acknowledge receipt.",
+                    "params": [],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "get-shipment-purposes"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/courier-services",
+                    "perm": "logistics.read",
+                    "s": "List courier services",
+                    "d": "Each courier's services, with the address of its public tracking page ({ref} marks where the reference goes).",
+                    "params": [],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Logistics tables yet."
+                            }
+                        ]
+                    },
+                    "section": "Logistics",
+                    "slug": "get-courier-services"
+                }
+            ]
+        },
+        {
             "section": "Projects",
             "items": [
                 {

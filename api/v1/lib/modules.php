@@ -67,6 +67,7 @@ const API_V1_RESOURCE_MODULES = [
     'domains' => ['domains'],
     'projects' => ['projects'],
     'purchase_orders' => ['purchase-orders'],   // 7.0.0
+    'logistics' => ['logistics'],   // #554
 ];
 
 /**

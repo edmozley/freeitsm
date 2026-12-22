@@ -766,6 +766,16 @@ final class LogisticsService
         $id = (int)($in['id'] ?? 0);
         $cur = $id > 0 ? self::load($conn, $ctx, $id) : null;
         $tenant = $cur ? ((int)$cur['tenant_id'] ?: getDefaultTenantId($conn)) : self::tenantFor($conn, $ctx);
+        // A NEW shipment may name its company (REST: company_id) - one its analyst can reach and,
+        // for an API key, one of the key's companies. Otherwise the company being worked in.
+        if (!$cur && !empty($in['company_id'])) {
+            $want = (int)$in['company_id'];
+            $scope = $ctx->source !== 'ui' ? readerCompanyScope($conn, $ctx->actorId, $ctx->companyScope) : null;
+            if (($ctx->actorId > 0 && !analystCanAccessTenant($conn, $ctx->actorId, $want)) || ($scope !== null && !in_array($want, $scope, true))) {
+                throw new ServiceError('validation', 'invalid_field', 'That company is not one you can create shipments in.');
+            }
+            $tenant = $want;
+        }
         $dir = (string)($in['direction'] ?? ($cur['direction'] ?? ''));
         if (!in_array($dir, self::DIRECTIONS, true)) throw new ServiceError('validation', 'invalid_field', 'Choose In, Out or Transfer.');
         $purpose = !empty($in['purpose_id']) ? (int)$in['purpose_id'] : null;

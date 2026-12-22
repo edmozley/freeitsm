@@ -35,6 +35,7 @@ require_once __DIR__ . '/resources/domains.php';
 require_once __DIR__ . '/resources/domain_monitoring.php';   // GH #243
 require_once __DIR__ . '/resources/cost_centres.php';
 require_once __DIR__ . '/resources/purchase_orders.php';   // 7.0.0, discussion #559
+require_once __DIR__ . '/resources/logistics.php';   // #554
 require_once __DIR__ . '/resources/accounts.php';
 require_once __DIR__ . '/resources/projects.php';
 require_once __DIR__ . '/resources/project_documents.php';   // GH #287 - needs projects.php
@@ -194,6 +195,9 @@ function apiHandleRoot(PDO $conn, array $apiKey, array $params, array $body): vo
             'PATCH /cost-centres/{id}', 'DELETE /cost-centres/{id}',
             'GET /purchase-orders', 'POST /purchase-orders', 'GET /purchase-orders/spend', 'GET /purchase-orders/{id}',
             'PATCH /purchase-orders/{id}', 'DELETE /purchase-orders/{id}', 'GET /purchase-orders/{id}/history', 'GET /purchase-order-statuses',
+            'GET /shipments', 'POST /shipments', 'GET /shipments/track', 'GET /shipments/{id}', 'PATCH /shipments/{id}',
+            'POST /shipments/{id}/state', 'POST /shipments/{id}/assets', 'DELETE /shipments/{id}/assets/{asset_id}', 'POST /shipments/{id}/acknowledge',
+            'POST /shipments/{id}/links', 'DELETE /shipments/{id}/links/{link_id}', 'GET /shipment-states', 'GET /shipment-purposes', 'GET /courier-services',
             'GET /accounts', 'POST /accounts', 'POST /accounts/sync', 'GET /accounts/{id}',
             'PATCH /accounts/{id}', 'DELETE /accounts/{id}',
             'GET /calendar/events', 'POST /calendar/events', 'GET /calendar/events/{id}',
