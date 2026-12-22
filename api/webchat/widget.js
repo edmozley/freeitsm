@@ -51,6 +51,103 @@
             .replace(/"/g, '&quot;');
     }
 
+    // ---- formatting (GH #605) ---------------------------------------------
+    // TRAP: everything is ESCAPED FIRST (esc), and only the tags below are added back -
+    // never the visitor's or the AI's own markup. Links are http/https only (no
+    // javascript:, data:, relative paths) and open in a new tab, so the chat stays open.
+    // This widget runs on other people's websites and anyone can type into it.
+
+    /** A safe link to an http(s) address, opening in a new tab. Both arguments are already escaped. */
+    function linkHtml(href, text) {
+        return '<a href="' + href + '" target="_blank" rel="noopener noreferrer nofollow">' + text + '</a>';
+    }
+
+    /**
+     * Inline formatting on ESCAPED text: `code`, [text](https://...), bare https:// links,
+     * **bold** / __bold__ and *italic* / _italic_. Code and links are set aside first so
+     * nothing inside them is formatted again.
+     */
+    function inlineMd(s, withEmphasis) {
+        var keep = [];
+        function hold(html) { keep.push(html); return '\u0000' + (keep.length - 1) + '\u0000'; }
+        s = s.replace(/`([^`\n]+)`/g, function (m, c) { return hold('<code>' + c + '</code>'); });
+        s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, function (m, t, u) { return hold(linkHtml(u, t)); });
+        s = s.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g, function (m, pre, u) {
+            var tail = '';
+            // A full stop or bracket after an address belongs to the sentence, not the address.
+            while (/[.,;:!?)]$/.test(u)) { tail = u.slice(-1) + tail; u = u.slice(0, -1); }
+            return pre + hold(linkHtml(u, u)) + tail;
+        });
+        if (withEmphasis) {
+            s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/__([^_\n]+)__/g, '<strong>$1</strong>');
+            s = s.replace(/(^|[\s(])\*(?!\s)([^*\n]+?)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+            s = s.replace(/(^|[\s(])_(?!\s)([^_\n]+?)_(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+        }
+        return s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return keep[+i]; });
+    }
+
+    /** A person's reply: as typed (line breaks kept by the bubble's CSS), with web addresses made clickable. */
+    function plainWithLinks(text) {
+        return inlineMd(esc(text), false);
+    }
+
+    /**
+     * An AI answer written in Markdown, as safe HTML: headings, paragraphs, bold, italic,
+     * code, links, and bulleted (-, *, +) or numbered lists - nested by indentation.
+     */
+    function markdownHtml(text) {
+        var lines = esc(String(text == null ? '' : text).replace(/\r\n?/g, '\n').replace(/\t/g, '    ')).split('\n');
+        var out = '';
+        var para = [];
+        var stack = [];   // open lists: {indent, tag}
+        function flushPara() {
+            if (para.length) { out += '<p>' + para.join('<br>') + '</p>'; para = []; }
+        }
+        function closeTo(indent) {
+            while (stack.length && stack[stack.length - 1].indent > indent) { out += '</li></' + stack.pop().tag + '>'; }
+        }
+        function closeAll() { closeTo(-1); }
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            var item = line.match(/^(\s*)([-*+]|\d{1,3}[.)])\s+(.*)$/);
+            var head = line.match(/^\s*(#{1,6})\s+(.*)$/);
+            if (item) {
+                flushPara();
+                var indent = item[1].length;
+                var tag = /\d/.test(item[2]) ? 'ol' : 'ul';
+                closeTo(indent);
+                var top = stack[stack.length - 1];
+                if (!top || indent > top.indent) {
+                    stack.push({ indent: indent, tag: tag });
+                    out += '<' + tag + '><li>';
+                } else if (top.tag !== tag) {
+                    out += '</li></' + stack.pop().tag + '>';
+                    stack.push({ indent: indent, tag: tag });
+                    out += '<' + tag + '><li>';
+                } else {
+                    out += '</li><li>';
+                }
+                out += inlineMd(item[3], true);
+            } else if (head) {
+                flushPara(); closeAll();
+                out += '<p class="mh">' + inlineMd(head[2], true) + '</p>';
+            } else if (/^\s*$/.test(line)) {
+                flushPara();
+                // A blank line between list items keeps the list open; anything else closes it.
+                var next = i + 1 < lines.length ? lines[i + 1] : '';
+                if (!/^(\s*)([-*+]|\d{1,3}[.)])\s+/.test(next)) { closeAll(); }
+            } else if (stack.length && /^\s+\S/.test(line)) {
+                // An indented line under a list item continues that item.
+                out += '<br>' + inlineMd(line.replace(/^\s+/, ''), true);
+            } else {
+                closeAll();
+                para.push(inlineMd(line, true));
+            }
+        }
+        flushPara(); closeAll();
+        return out;
+    }
+
     // ---- shadow-DOM shell + styles ---------------------------------------
     var host = document.createElement('div');
     host.setAttribute('data-freeitsm-webchat', KEY);
@@ -91,6 +188,15 @@
         '.msg.visitor .bubble { background: ' + accent + '; color: #fff; border-bottom-right-radius: 4px; }' +
         '.msg.agent .bubble { background: #fff; color: #1a1a1a; border: 1px solid #e3e6ea; border-bottom-left-radius: 4px; }' +
         '.msg .who { display: block; font-size: 11px; opacity: .6; margin: 0 0 2px 2px; }' +
+        // GH #605: formatted AI answers and clickable links.
+        '.msg .bubble.rich { white-space: normal; }' +
+        '.md p { margin: 0 0 6px; } .md p:last-child { margin-bottom: 0; }' +
+        '.md .mh { font-weight: 700; }' +
+        '.md ul, .md ol { margin: 2px 0 6px; padding-left: 20px; } .md li { margin: 2px 0; }' +
+        '.md li > ul, .md li > ol { margin: 2px 0; }' +
+        '.md code { font: 12px/1.4 Consolas, Menlo, monospace; background: #f1f3f5; border-radius: 4px; padding: 1px 4px; }' +
+        '.bubble a { color: inherit; text-decoration: underline; word-break: break-all; }' +
+        '.msg.agent .bubble a { color: ' + accent + '; }' +
         '.foot { border-top: 1px solid #e8eaed; padding: 10px; background: #fff; }' +
         '.foot form { display: flex; gap: 8px; align-items: flex-end; }' +
         '.foot textarea { flex: 1; resize: none; border: 1px solid #d3d7dd; border-radius: 10px; padding: 9px 11px;' +
@@ -250,7 +356,13 @@
         var row = document.createElement('div');
         row.className = 'msg ' + (m.from === 'agent' ? 'agent' : 'visitor');
         var who = (m.from === 'agent' && m.name) ? '<span class="who">' + esc(m.name) + '</span>' : '';
-        row.innerHTML = '<div class="bubble">' + who + esc(m.body) + '</div>';
+        // GH #605: the AI writes Markdown - show it formatted. A person's words (the visitor's,
+        // an analyst's) are shown as typed, with web addresses made clickable.
+        if (m.kind === 'ai') {
+            row.innerHTML = '<div class="bubble rich">' + who + '<div class="md">' + markdownHtml(m.body) + '</div></div>';
+        } else {
+            row.innerHTML = '<div class="bubble">' + who + plainWithLinks(m.body) + '</div>';
+        }
         body.appendChild(row);
         if (scroll !== false) { scrollDown(); }
     }

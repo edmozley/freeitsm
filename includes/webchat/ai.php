@@ -68,6 +68,9 @@ function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $
         . "they speak to a person or raise a request — never invent details or use outside knowledge. Keep replies "
         . "short, warm and practical (2 to 4 sentences). Do not mention the words 'article' or 'knowledge base', "
         . "and do not add a sign-off."
+        // GH #605: the widget now shows Markdown - steps read better as a list.
+        . " When you give steps, write them as a short numbered or bulleted Markdown list; you may use **bold** "
+        . "and links written as [text](https://...). No tables, images or HTML."
         // GH #525: a request for a person is handled by the code, not by words.
         . ($personOffered ? " If the visitor asks to speak to a person, a human or an agent, or says yes when you have "
             . "offered one, reply with exactly " . WEBCHAT_HANDOFF_TOKEN . " and nothing else." : "")
