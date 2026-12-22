@@ -2105,6 +2105,8 @@ return [
             'agent_name_full' => 'Jego imię i nazwisko',
             'agent_name_widget' => 'Nazwę widżetu',
             'agent_name_help' => 'Pierwsza odpowiedź informuje też odwiedzającego, że analityk dołączył do czatu, a od tej chwili AI nic nie mówi.',
+            'show_pictures' => 'Pokazuj w odpowiedziach obrazy z artykułów',
+            'show_pictures_help' => 'AI może pokazać do trzech obrazów z publicznych artykułów, na których opiera odpowiedź, a odwiedzający może kliknąć obraz, aby go powiększyć. Obraz jest pokazywany tylko w czacie, dla którego go wybrano, i tylko dopóki artykuł pozostaje publiczny.',
             'end_heading' => 'Kończenie czatu',
             'allow_end_chat' => 'Pozwól odwiedzającemu zakończyć czat',
             'allow_end_chat_help' => 'Pokazuje przycisk Zakończ czat, a AI proponuje zakończenie czatu, gdy problem zostanie rozwiązany lub odwiedzający się pożegna. Zakończony czat nie przyjmuje już wiadomości; Rozpocznij nowy czat zaczyna nową rozmowę i nowe zgłoszenie.',

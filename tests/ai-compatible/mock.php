@@ -159,6 +159,13 @@ if ($model === 'webchat-end') {
     $sys = '';
     foreach ($body['messages'] ?? [] as $m) if (($m['role'] ?? '') === 'system') $sys .= is_string($m['content'] ?? null) ? $m['content'] : '';
     $thanks = stripos($userText, 'thanks') !== false;
+    // A picture: the first [picture N: ...] the articles were marked with, plus one it was
+    // never offered (which FreeITSM must drop). No marker in the prompt = no picture.
+    if (stripos($userText, 'picture') !== false) {
+        $reply(['content' => preg_match('/\[picture (\d+):/', $sys, $pm)
+            ? "Here is what it looks like:\n![Router lights](picture:" . $pm[1] . ")\n![Not offered](picture:999999)"
+            : "I have no picture of that."]);
+    }
     // The example from the issue - nested steps, as a model writes them.
     if (stripos($userText, 'citrix') !== false) {
         $reply(['content' => "* **Step 1: Log off from Citrix Workspace**\n        + Right-click the Citrix Workspace icon on the Windows taskbar\n        + Select Connection Center\n        + Highlight the active connection\n        + Click Log Off\n"

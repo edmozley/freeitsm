@@ -72,6 +72,13 @@
     function inlineMd(s, withEmphasis) {
         var keep = [];
         function hold(html) { keep.push(html); return '\u0000' + (keep.length - 1) + '\u0000'; }
+        if (withEmphasis) {
+            // GH #605: ![description](picture:N) - a Knowledge picture the server chose for this
+            // answer. Drawn as a slot; loadPictures() fetches it through image.php with the token.
+            s = s.replace(/!\[([^\]\n]*)\]\(picture:(\d{1,10})\)/g, function (m, alt, id) {
+                return hold('<span class="pic" data-pic="' + id + '" data-alt="' + alt + '"><span class="pic-alt">' + (alt || 'Picture') + '</span></span>');
+            });
+        }
         s = s.replace(/`([^`\n]+)`/g, function (m, c) { return hold('<code>' + c + '</code>'); });
         s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, function (m, t, u) { return hold(linkHtml(u, t)); });
         s = s.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g, function (m, pre, u) {
@@ -198,6 +205,17 @@
         '.md li > ul, .md li > ol { margin: 2px 0; }' +
         '.md code { font: 12px/1.4 Consolas, Menlo, monospace; background: #f1f3f5; border-radius: 4px; padding: 1px 4px; }' +
         '.bubble a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }' +
+        // GH #605: pictures in answers, and the enlarged view.
+        '.md .pic { display: block; margin: 6px 0; }' +
+        '.md .pic img { display: block; max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid #e3e6ea; cursor: zoom-in; }' +
+        '.md .pic .pic-alt { display: inline-block; font-size: 12px; color: #6b7280; font-style: italic; }' +
+        '.lb { position: fixed; inset: 0; z-index: 2147483001; display: none; background: rgba(15,23,42,.86); }' +
+        '.lb.open { display: block; }' +
+        '.lb-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 48px 24px 24px; }' +
+        '.lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; background: #fff; cursor: zoom-in; }' +
+        '.lb.zoomed .lb-stage { align-items: flex-start; justify-content: flex-start; }' +
+        '.lb.zoomed .lb-stage img { max-width: none; max-height: none; cursor: zoom-out; }' +
+        '.lb-close { position: absolute; top: 10px; right: 14px; z-index: 1; border: 0; background: transparent; color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }' +
         '.msg.agent .bubble a { color: ' + accent + '; }' +
         '.foot { border-top: 1px solid #e8eaed; padding: 10px; background: #fff; }' +
         '.foot form { display: flex; gap: 8px; align-items: flex-end; }' +
@@ -432,6 +450,74 @@
         el('.start').addEventListener('click', onStart);
     }
 
+    // ---- pictures from the articles (GH #605) ------------------------------
+    // TRAP: fetched with the chat token in the request BODY and shown from a blob - never an
+    // address with the token in it (it would land in logs and history). image.php serves a
+    // picture only to the conversation it was chosen for.
+    var picCache = {};
+
+    /** Fetches one picture (once per chat) as a blob address; resolves null when it is not available. */
+    function fetchPicture(id) {
+        if (picCache[id]) { return picCache[id]; }
+        picCache[id] = fetch(api('image.php'), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key: KEY, token: token, id: Number(id) })
+        }).then(function (r) {
+            if (!r.ok) { return null; }
+            return r.blob().then(function (b) { return /^image\//.test(b.type) ? URL.createObjectURL(b) : null; });
+        }).catch(function () { return null; });
+        return picCache[id];
+    }
+
+    /** Replaces each picture slot in a message with its picture; a picture that cannot be had keeps its description. */
+    function loadPictures(row) {
+        var slots = row.querySelectorAll('.pic[data-pic]');
+        for (var i = 0; i < slots.length; i++) {
+            (function (slot) {
+                fetchPicture(slot.getAttribute('data-pic')).then(function (url) {
+                    if (!url) { slot.className = 'pic pic-missing'; return; }
+                    var img = document.createElement('img');
+                    img.src = url;
+                    img.alt = slot.getAttribute('data-alt') || '';
+                    img.title = 'Click to enlarge';
+                    img.addEventListener('load', scrollDown);
+                    img.addEventListener('click', function () { openLightbox(url, img.alt); });
+                    slot.innerHTML = '';
+                    slot.appendChild(img);
+                });
+            })(slots[i]);
+        }
+    }
+
+    /** The enlarged picture: fits the screen; a click zooms to full size (scroll to move around); Esc, x or the backdrop closes it. */
+    function openLightbox(url, alt) {
+        var lb = el('.lb');
+        if (!lb) {
+            lb = document.createElement('div');
+            lb.className = 'lb';
+            lb.innerHTML = '<button class="lb-close" aria-label="Close">&times;</button><div class="lb-stage"><img alt=""></div>';
+            root.appendChild(lb);
+            lb.addEventListener('click', function (e) {
+                if (e.target === lb || e.target.classList.contains('lb-stage') || e.target.classList.contains('lb-close')) { closeLightbox(); }
+            });
+            lb.querySelector('img').addEventListener('click', function (e) {
+                e.stopPropagation();
+                lb.classList.toggle('zoomed');
+            });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeLightbox(); } });
+        }
+        var img = lb.querySelector('img');
+        img.src = url; img.alt = alt || '';
+        lb.classList.remove('zoomed');
+        lb.classList.add('open');
+    }
+
+    /** Closes the enlarged picture. */
+    function closeLightbox() {
+        var lb = el('.lb');
+        if (lb) { lb.classList.remove('open', 'zoomed'); }
+    }
+
     /**
      * Adds one message to the list - a centred system notice, or a bubble from the agent
      * (with their name) or the visitor - and scrolls down unless scroll is false.
@@ -454,6 +540,7 @@
         // an analyst's) are shown as typed, with web addresses made clickable.
         if (m.kind === 'ai') {
             row.innerHTML = '<div class="bubble rich">' + who + '<div class="md">' + markdownHtml(m.body) + '</div></div>';
+            loadPictures(row);   // GH #605
         } else {
             row.innerHTML = '<div class="bubble">' + who + plainWithLinks(m.body) + '</div>';
         }

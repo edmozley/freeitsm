@@ -2105,6 +2105,8 @@ return [
             'agent_name_full' => 'Det fulle navnet deres',
             'agent_name_widget' => 'Vinduets navn',
             'agent_name_help' => 'Det første svaret forteller også den besøkende at analytikeren har blitt med i praten, og fra da av sier KI-en ingenting.',
+            'show_pictures' => 'Vis bilder fra artiklene i svar',
+            'show_pictures_help' => 'KI-en kan vise opptil tre bilder fra de offentlige artiklene svaret bygger på, og den besøkende kan klikke på et bilde for å forstørre det. Et bilde vises bare i chatten det ble valgt for, og bare så lenge artikkelen er offentlig.',
             'end_heading' => 'Avslutte chatten',
             'allow_end_chat' => 'La besøkende avslutte chatten',
             'allow_end_chat_help' => 'Viser en Avslutt chat-knapp, og KI-en tilbyr å avslutte chatten når problemet er løst eller den besøkende sier ha det. En avsluttet chat tar ikke imot flere meldinger; Start en ny chat begynner en ny samtale og en ny sak.',

@@ -2074,6 +2074,8 @@ return [
             'agent_name_full' => 'Họ và tên của họ',
             'agent_name_widget' => 'Tên của tiện ích',
             'agent_name_help' => 'Câu trả lời đầu tiên cũng cho khách truy cập biết nhân viên hỗ trợ đã tham gia cuộc trò chuyện, và từ đó AI không nói gì nữa.',
+            'show_pictures' => 'Hiển thị hình ảnh từ bài viết trong câu trả lời',
+            'show_pictures_help' => 'AI có thể hiển thị tối đa ba hình ảnh từ các bài viết công khai mà câu trả lời dựa vào, và khách có thể nhấp vào hình để phóng to. Hình chỉ được hiển thị trong cuộc trò chuyện mà nó được chọn, và chỉ khi bài viết vẫn còn công khai.',
             'end_heading' => 'Kết thúc cuộc trò chuyện',
             'allow_end_chat' => 'Cho phép khách kết thúc cuộc trò chuyện',
             'allow_end_chat_help' => 'Hiển thị nút Kết thúc trò chuyện, và AI đề nghị kết thúc khi vấn đề đã được giải quyết hoặc khách chào tạm biệt. Cuộc trò chuyện đã kết thúc không nhận thêm tin nhắn; Bắt đầu cuộc trò chuyện mới sẽ mở một cuộc trò chuyện mới và một phiếu mới.',

@@ -2932,6 +2932,9 @@ CREATE TABLE IF NOT EXISTS `webchat_widgets` (
     -- person has been asked for or has joined. NULL = leave the ticket as it is.
     `allow_end_chat`     TINYINT(1) NOT NULL DEFAULT 0,
     `end_chat_status_id` INT NULL,
+    -- GH #605: the AI may show pictures from the PUBLIC articles its answer was built from
+    -- (served only to that conversation - webchat_answer_images, api/webchat/image.php).
+    `show_article_images` TINYINT(1) NOT NULL DEFAULT 0,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_webchat_widget_key` (`widget_key`),
@@ -12886,6 +12889,19 @@ CREATE TABLE IF NOT EXISTS `webchat_ai_articles` (
     PRIMARY KEY (`id`),
     KEY `idx_webchat_ai_articles_article` (`article_id`, `article_rank`, `created_datetime`),
     KEY `idx_webchat_ai_articles_conversation` (`conversation_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #605: the Knowledge pictures a web chat conversation may be shown - each one the AI
+-- chose from the articles its answer was built from. api/webchat/image.php serves a picture
+-- only to the conversation that holds a row for it (and only while the widget's setting is
+-- on and the article is still public). includes/webchat/images.php
+CREATE TABLE IF NOT EXISTS `webchat_answer_images` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `conversation_id`  INT NOT NULL,
+    `image_id`         INT NOT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_webchat_answer_image` (`conversation_id`, `image_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- GH #505 stage 3: a portal decision waiting on somebody - a member giving access up

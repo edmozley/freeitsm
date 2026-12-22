@@ -131,7 +131,8 @@ if ($aiShouldAnswer) {
     // visitor can be answered out of another client's knowledge base.
     $aiTenantId = ($channel['tenant_id'] ?? null) !== null ? (int) $channel['tenant_id'] : null;
     $endAllowed = webchatEndAllowed($conn, $widget);   // GH #605
-    $r = webchatAiReply($conn, $message, $history, $aiTenantId, $personOffered, $endAllowed);
+    $withPictures = webchatImagesAllowed($conn, $widget);   // GH #605: pictures from the articles
+    $r = webchatAiReply($conn, $message, $history, $aiTenantId, $personOffered, $endAllowed, $withPictures);
     // GH #605: the AI offers to end the chat with a token the code acts on - never shown.
     if ($r['ok']) {
         [$r['answer'], $offersEnd] = webchatStripEndOffer($r['answer']);
@@ -154,11 +155,14 @@ if ($aiShouldAnswer) {
             // what the visitor was told. Linked by source_email_id so poll's mirror step
             // doesn't echo it back into the transcript a second time.
             $botName = ($widget['name'] ?? '') !== '' ? $widget['name'] . ' (AI)' : 'Assistant (AI)';
-            $srcId   = webchatInsertOutbound($conn, (int) $conv['ticket_id'], $channel, $r['answer'], $botName);
+            // GH #605: the analyst's copy says "[picture: ...]" where the visitor sees the picture.
+            $srcId   = webchatInsertOutbound($conn, (int) $conv['ticket_id'], $channel, webchatAnswerForTicket($r['answer']), $botName);
             webchatAddMessage($conn, (int) $conv['id'], 'ai', $r['answer'], $srcId);
         } else {
             webchatAddMessage($conn, (int) $conv['id'], 'ai', $r['answer']);
         }
+        // GH #605: the pictures this answer shows may now be fetched by this conversation only.
+        webchatRememberAnswerPictures($conn, (int) $conv['id'], $r['pictures'] ?? []);
     }
 } elseif (!$isOpen && $offline !== '') {
     // Closed: no live answer — acknowledge with the offline message.

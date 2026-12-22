@@ -2105,6 +2105,8 @@ return [
             'agent_name_full' => 'Deres fulde navn',
             'agent_name_widget' => 'Widgettens navn',
             'agent_name_help' => 'Det første svar fortæller også den besøgende, at medarbejderen er kommet med i chatten, og fra da af siger AI\'en ingenting.',
+            'show_pictures' => 'Vis billeder fra artiklerne i svar',
+            'show_pictures_help' => 'AI\'en kan vise op til tre billeder fra de offentlige artikler, svaret bygger på, og den besøgende kan klikke på et billede for at forstørre det. Et billede vises kun i den chat, det blev valgt til, og kun så længe artiklen er offentlig.',
             'end_heading' => 'Afslutning af chatten',
             'allow_end_chat' => 'Lad besøgende afslutte chatten',
             'allow_end_chat_help' => 'Viser en Afslut chat-knap, og AI\'en tilbyder at afslutte chatten, når problemet er løst, eller den besøgende siger farvel. En afsluttet chat modtager ikke flere beskeder; Start en ny chat begynder en ny samtale og en ny sag.',

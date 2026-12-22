@@ -32,6 +32,7 @@ try {
     $handoffCols = tenancyColumnExists($conn, 'webchat_widgets', 'agent_name_mode') ? ', w.ai_max_replies, w.agent_name_mode' : '';
     // GH #605: ending the chat, once Database Verification has added the columns.
     if (tenancyColumnExists($conn, 'webchat_widgets', 'allow_end_chat')) $handoffCols .= ', w.allow_end_chat, w.end_chat_status_id';
+    if (tenancyColumnExists($conn, 'webchat_widgets', 'show_article_images')) $handoffCols .= ', w.show_article_images';
     $rows = $conn->query(
         "SELECT w.id, w.channel_id, w.widget_key, w.allowed_origins, w.greeting,
                 w.accent_colour, w.launcher_text, w.offline_message, w.require_email,
@@ -82,6 +83,7 @@ try {
             'agent_name_mode' => (string) ($r['agent_name_mode'] ?? 'first'),        // GH #525
             'allow_end_chat'  => !empty($r['allow_end_chat']),                          // GH #605
             'end_chat_status_id' => isset($r['end_chat_status_id']) ? (int) $r['end_chat_status_id'] : null,
+            'show_article_images' => !empty($r['show_article_images']),                // GH #605
             'tenant_id'       => $r['tenant_id'] !== null ? (int) $r['tenant_id'] : null,
             'is_active'       => (bool) $r['is_active'],
             'created_datetime'=> $r['created_datetime'],

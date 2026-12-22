@@ -2105,6 +2105,8 @@ return [
             'agent_name_full' => 'Nama penuh mereka',
             'agent_name_widget' => 'Nama widget',
             'agent_name_help' => 'Balasan pertama juga memberitahu pelawat bahawa penganalisis telah menyertai sembang, dan selepas itu AI tidak berkata apa-apa lagi.',
+            'show_pictures' => 'Tunjukkan gambar daripada artikel dalam jawapan',
+            'show_pictures_help' => 'AI boleh menunjukkan sehingga tiga gambar daripada artikel awam yang menjadi asas jawapannya, dan pelawat boleh mengklik gambar untuk membesarkannya. Gambar hanya ditunjukkan dalam sembang yang dipilih untuknya, dan hanya selagi artikel itu kekal awam.',
             'end_heading' => 'Menamatkan sembang',
             'allow_end_chat' => 'Benarkan pelawat menamatkan sembang',
             'allow_end_chat_help' => 'Menunjukkan butang Tamatkan sembang, dan AI menawarkan untuk menamatkan sembang apabila masalah selesai atau pelawat mengucapkan selamat tinggal. Sembang yang tamat tidak menerima mesej lagi; Mulakan sembang baharu memulakan perbualan baharu dan tiket baharu.',

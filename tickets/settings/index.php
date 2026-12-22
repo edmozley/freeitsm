@@ -3727,6 +3727,11 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <div class="form-group widget-ai-fields" style="grid-column: span 2;">
                         <label><input type="checkbox" id="widgetAiOfferEmail"> <?php echo htmlspecialchars(t('tickets.settings.webchat.ai_offer_email')); ?></label>
                     </div>
+                    <?php /* GH #605: pictures from the public articles an answer is built from. */ ?>
+                    <div class="form-group widget-ai-fields" style="grid-column: span 2;">
+                        <label><input type="checkbox" id="widgetShowPictures"> <?php echo htmlspecialchars(t('tickets.settings.webchat.show_pictures')); ?></label>
+                        <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.webchat.show_pictures_help')); ?></small>
+                    </div>
                     <?php /* GH #525: a limit on the AI's answers, and whose name an analyst's reply shows. */ ?>
                     <div class="form-group widget-ai-fields">
                         <label for="widgetAiMaxReplies"><?php echo htmlspecialchars(t('tickets.settings.webchat.ai_max_replies')); ?></label>
@@ -6150,6 +6155,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             document.getElementById('widgetAgentNameMode').value = widget ? (widget.agent_name_mode || 'first') : 'first';
             // GH #605: ending the chat - off, and the ticket left as it is, by default.
             document.getElementById('widgetAllowEndChat').checked = widget ? !!widget.allow_end_chat : false;
+            document.getElementById('widgetShowPictures').checked = widget ? !!widget.show_article_images : false;   // GH #605
             const endSel = document.getElementById('widgetEndStatus');
             endSel.innerHTML = '<option value="">' + escapeHtml(t('tickets.settings.webchat.end_status_leave')) + '</option>'
                 + webchatStatuses.map(st => '<option value="' + st.id + '">' + escapeHtml(st.name) + '</option>').join('');
@@ -6233,6 +6239,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ai_max_replies: parseInt(document.getElementById('widgetAiMaxReplies').value, 10) || 0,   // GH #525
                 agent_name_mode: document.getElementById('widgetAgentNameMode').value,
                 allow_end_chat: document.getElementById('widgetAllowEndChat').checked,                     // GH #605
+                show_article_images: document.getElementById('widgetShowPictures').checked,
                 end_chat_status_id: parseInt(document.getElementById('widgetEndStatus').value, 10) || null
             };
             if (!payload.name) { showToast('Name is required', 'error'); return; }

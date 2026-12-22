@@ -2107,6 +2107,8 @@ return [
             'agent_name_full' => 'Seinen vollständigen Namen',
             'agent_name_widget' => 'Den Namen des Widgets',
             'agent_name_help' => 'Die erste Antwort teilt dem Besucher außerdem mit, dass der Agent dem Chat beigetreten ist, und ab dann sagt die KI nichts mehr.',
+            'show_pictures' => 'Bilder aus den Artikeln in Antworten zeigen',
+            'show_pictures_help' => 'Die KI kann bis zu drei Bilder aus den öffentlichen Artikeln zeigen, auf denen ihre Antwort beruht, und der Besucher kann ein Bild zum Vergrößern anklicken. Ein Bild wird nur in dem Chat gezeigt, für den es ausgewählt wurde, und nur solange der Artikel öffentlich bleibt.',
             'end_heading' => 'Chat beenden',
             'allow_end_chat' => 'Besucher dürfen den Chat beenden',
             'allow_end_chat_help' => 'Zeigt eine Schaltfläche Chat beenden, und die KI bietet an, den Chat zu beenden, sobald das Problem gelöst ist oder sich der Besucher verabschiedet. Ein beendeter Chat nimmt keine Nachrichten mehr an; Neuen Chat starten beginnt ein neues Gespräch und ein neues Ticket.',

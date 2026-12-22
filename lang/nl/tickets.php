@@ -2105,6 +2105,8 @@ return [
             'agent_name_full' => 'Diens volledige naam',
             'agent_name_widget' => 'De naam van de widget',
             'agent_name_help' => 'Het eerste antwoord laat de bezoeker ook weten dat de analist aan de chat heeft deelgenomen, en vanaf dan zegt de AI niets meer.',
+            'show_pictures' => 'Afbeeldingen uit de artikelen in antwoorden tonen',
+            'show_pictures_help' => 'De AI kan maximaal drie afbeeldingen tonen uit de openbare artikelen waarop het antwoord is gebaseerd, en de bezoeker kan op een afbeelding klikken om die te vergroten. Een afbeelding wordt alleen getoond in de chat waarvoor die is gekozen, en alleen zolang het artikel openbaar blijft.',
             'end_heading' => 'De chat beëindigen',
             'allow_end_chat' => 'De bezoeker de chat laten beëindigen',
             'allow_end_chat_help' => 'Toont een knop Chat beëindigen, en de AI biedt aan de chat te beëindigen zodra het probleem is opgelost of de bezoeker gedag zegt. Een beëindigde chat neemt geen berichten meer aan; Nieuwe chat starten begint een nieuw gesprek en een nieuw ticket.',

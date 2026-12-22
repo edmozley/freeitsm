@@ -28,6 +28,9 @@ try {
         // of any sort if you are not authenticated in some way." Image ids are
         // sequential, so an anonymous reader would be a walk through 1, 2, 3...
         // The PR as sent served public, shared articles' images here.
+        // The ONE exception (Ed, 22 Dec 2026, GH #605) is api/webchat/image.php: a picture
+        // the web chat AI chose for an answer, to that conversation only, with its token.
+        // It is a separate endpoint on purpose - this one stays signed-in only.
         throw new RuntimeException('Unavailable');
     }
     $row = KnowledgeImageService::load($conn, $viewer, (int)($_GET['id'] ?? 0), $lifecycle);

@@ -1339,6 +1339,7 @@ return [
         'agent_name_mode'  => "VARCHAR(10) NOT NULL DEFAULT 'first'",   // GH #525: an analyst's reply is shown as first / full / widget
         'allow_end_chat'     => 'TINYINT(1) NOT NULL DEFAULT 0',   // GH #605: the visitor may end the chat
         'end_chat_status_id' => 'INT NULL',                        // GH #605: the ticket's status when they do; NULL = leave it
+        'show_article_images' => 'TINYINT(1) NOT NULL DEFAULT 0',  // GH #605: pictures from the articles an answer used
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
@@ -8549,6 +8550,13 @@ return [
         'article_id'       => 'INT NOT NULL',
         'article_rank'     => 'TINYINT NOT NULL',
         'similarity'       => 'DECIMAL(5,4) NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // GH #605: the Knowledge pictures a web chat conversation may be shown (includes/webchat/images.php).
+    'webchat_answer_images' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'conversation_id'  => 'INT NOT NULL',
+        'image_id'         => 'INT NOT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
     // GH #505 stage 3: a portal decision waiting on the owner, or the owner's line manager.

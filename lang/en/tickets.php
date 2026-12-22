@@ -2455,7 +2455,9 @@ return [
             'agent_name_full'      => 'Their full name',
             'agent_name_widget'    => 'The widget\'s name',
             'agent_name_help'      => 'The first reply also tells the visitor that the analyst has joined the chat, and from then on the AI says nothing.',
-            // GH #605: ending the chat.
+            // GH #605: pictures from the articles, and ending the chat.
+            'show_pictures'        => 'Show pictures from the articles in answers',
+            'show_pictures_help'   => 'The AI may show up to three pictures from the public articles its answer is built from, and the visitor can click one to enlarge it. A picture is shown only to the chat it was chosen for, and only while its article stays public.',
             'end_heading'          => 'Ending the chat',
             'allow_end_chat'       => 'Let the visitor end the chat',
             'allow_end_chat_help'  => 'Shows an End chat button, and the AI offers to end the chat once the problem is solved or the visitor says goodbye. An ended chat takes no more messages; Start a new chat begins a new conversation and a new ticket.',

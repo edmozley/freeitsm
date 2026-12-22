@@ -2105,6 +2105,8 @@ return [
             'agent_name_full' => 'Il suo nome completo',
             'agent_name_widget' => 'Il nome del widget',
             'agent_name_help' => 'La prima risposta dice anche al visitatore che l\'analista si è unito alla chat, e da quel momento l\'IA non dice più nulla.',
+            'show_pictures' => 'Mostra immagini degli articoli nelle risposte',
+            'show_pictures_help' => 'L\'IA può mostrare fino a tre immagini degli articoli pubblici su cui si basa la risposta, e il visitatore può fare clic su un\'immagine per ingrandirla. Un\'immagine viene mostrata solo nella chat per cui è stata scelta, e solo finché l\'articolo resta pubblico.',
             'end_heading' => 'Chiusura della chat',
             'allow_end_chat' => 'Consenti al visitatore di chiudere la chat',
             'allow_end_chat_help' => 'Mostra un pulsante Chiudi chat, e l\'IA propone di chiudere la chat quando il problema è risolto o il visitatore saluta. Una chat chiusa non accetta altri messaggi; Nuova chat avvia una nuova conversazione e un nuovo ticket.',

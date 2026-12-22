@@ -73,6 +73,16 @@ $script = <<<'JS'
     h = pl('Hi **there** - see https://example.com/x\nThanks <b>!</b>');
     d.innerHTML = h;
     ok('a person\'s reply: link made, nothing else formatted, HTML shown as text', d.querySelector('a') && !d.querySelector('strong, b') && d.textContent.includes('**there**') && d.textContent.includes('<b>'), h);
+    // GH #605: a picture reference becomes a slot (the widget then fetches the picture);
+    // anything else in that shape is left alone, and a person's reply never gets one.
+    h = md('See:\n![Router lights](picture:12)\n![x](https://evil.example/x.png)');
+    d.innerHTML = h;
+    const slot = d.querySelector('.pic');
+    ok('an AI picture reference becomes a picture slot - and an outside image does not', slot && slot.getAttribute('data-pic') === '12' && slot.getAttribute('data-alt') === 'Router lights'
+        && d.querySelectorAll('.pic').length === 1 && !d.querySelector('img'), h);
+    h = pl('![Router lights](picture:12)');
+    d.innerHTML = h;
+    ok('a person\'s reply never gets a picture slot', !d.querySelector('.pic') && d.textContent === '![Router lights](picture:12)', h);
     document.getElementById('out').textContent = res.join('\n');
 })().catch(e => { document.getElementById('out').textContent = 'ERROR ' + e.message; });
 JS;

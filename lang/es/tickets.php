@@ -2105,6 +2105,8 @@ return [
             'agent_name_full' => 'Su nombre completo',
             'agent_name_widget' => 'El nombre del widget',
             'agent_name_help' => 'La primera respuesta también le dice al visitante que el analista se ha unido al chat y, a partir de ahí, la IA no dice nada.',
+            'show_pictures' => 'Mostrar imágenes de los artículos en las respuestas',
+            'show_pictures_help' => 'La IA puede mostrar hasta tres imágenes de los artículos públicos en los que se basa su respuesta, y el visitante puede hacer clic en una para ampliarla. Una imagen solo se muestra en el chat para el que se eligió, y solo mientras el artículo siga siendo público.',
             'end_heading' => 'Terminar el chat',
             'allow_end_chat' => 'Permitir que el visitante termine el chat',
             'allow_end_chat_help' => 'Muestra un botón Terminar chat, y la IA ofrece terminar el chat cuando el problema está resuelto o el visitante se despide. Un chat terminado no admite más mensajes; Iniciar un chat nuevo comienza una conversación nueva y un ticket nuevo.',

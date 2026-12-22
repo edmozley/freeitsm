@@ -840,6 +840,7 @@ return [
     ['ai_text_reads', 'idx_ai_text_reads_analyst', 'key', '(`analyst_id`,`created_datetime`)'],
     ['webchat_ai_articles', 'idx_webchat_ai_articles_article', 'key', '(`article_id`,`article_rank`,`created_datetime`)'],
     ['webchat_ai_articles', 'idx_webchat_ai_articles_conversation', 'key', '(`conversation_id`)'],
+    ['webchat_answer_images', 'uq_webchat_answer_image', 'unique', '(`conversation_id`,`image_id`)'],
     ['access_requests', 'idx_access_requests_service', 'key', '(`service_id`,`state`)'],
     ['access_requests', 'idx_access_requests_approver', 'key', '(`approver_user_id`,`state`)'],
     ['access_requests', 'idx_access_requests_grant', 'key', '(`grant_id`)'],
