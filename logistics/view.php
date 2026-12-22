@@ -35,7 +35,7 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('logistics.
     <title><?php echo htmlspecialchars(pageTitle('logistics', $id ? LogisticsService::reference($id) : t('logistics.form.new_title'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/logistics.css?v=4">
+    <link rel="stylesheet" href="../assets/css/logistics.css?v=6">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -51,9 +51,11 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('logistics.
 <?php if (!$ready): ?>
         <div class="lg-empty"><?php echo $L('not_ready'); ?></div>
 <?php else: ?>
-        <div class="lg-view">
-            <section class="lg-card">
-                <h1 id="lgTitle"><?php echo $id ? htmlspecialchars(LogisticsService::reference($id)) : $L('form.new_title'); ?></h1>
+        <?php /* A new shipment has no side panel (state, assets, history) - its form takes the full width (lg-view-new) */ ?>
+        <div class="lg-view<?php echo $id ? '' : ' lg-view-new'; ?>">
+            <section class="lg-card lg-card-form">
+                <div class="lg-card-head"><h1 id="lgTitle"><?php echo $id ? htmlspecialchars(LogisticsService::reference($id)) : $L('form.new_title'); ?></h1></div>
+                <div class="lg-card-body">
                 <form id="lgForm" autocomplete="off">
                     <fieldset class="lg-dirs" id="lgDirs">
                         <legend><?php echo $L('form.direction'); ?></legend>
@@ -67,7 +69,7 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('logistics.
                             <option value=""><?php echo $L('form.mode_none'); ?></option>
                             <?php foreach (LogisticsService::MODES as $m): ?><option value="<?php echo $m; ?>"><?php echo $L('mode.' . $m); ?></option><?php endforeach; ?>
                         </select></div>
-                        <div class="form-group lg-span2"><label for="lgTitleIn"><?php echo $L('form.title'); ?></label><input type="text" id="lgTitleIn" maxlength="200"><div class="form-hint"><?php echo $L('form.title_hint'); ?></div></div>
+                        <div class="form-group lg-span2 lg-title-group"><label for="lgTitleIn"><?php echo $L('form.title'); ?></label><input type="text" id="lgTitleIn" maxlength="200"><div class="form-hint"><?php echo $L('form.title_hint'); ?></div></div>
                         <?php foreach (['from', 'to'] as $side): ?>
                         <div class="form-group lg-end" data-side="<?php echo $side; ?>">
                             <label for="lg_<?php echo $side; ?>_type"><?php echo $L('form.' . $side); ?></label>
@@ -88,18 +90,20 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('logistics.
                         <?php endforeach; ?>
                         <div class="form-group"><label for="lgService"><?php echo $L('form.service'); ?></label><select id="lgService"></select></div>
                         <div class="form-group"><label for="lgRef"><?php echo $L('form.tracking_ref'); ?></label><input type="text" id="lgRef" maxlength="100"></div>
-                        <?php foreach (['dispatched_date', 'expected_date', 'delivered_date', 'received_date'] as $d): ?>
-                        <div class="form-group"><label for="lg_<?php echo $d; ?>"><?php echo $L('form.' . $d); ?></label><input type="date" id="lg_<?php echo $d; ?>"></div>
+                        <?php // The dispatched, delivered and received dates are stamped by the states - a new shipment only asks when it is expected.
+                        foreach (['dispatched_date', 'expected_date', 'delivered_date', 'received_date'] as $d): ?>
+                        <div class="form-group"<?php echo !$id && $d !== 'expected_date' ? ' hidden' : ''; ?>><label for="lg_<?php echo $d; ?>"><?php echo $L('form.' . $d); ?></label><input type="date" id="lg_<?php echo $d; ?>"></div>
                         <?php endforeach; ?>
                         <div class="form-group lg-span2"><label for="lgNotes"><?php echo $L('form.notes'); ?></label><textarea id="lgNotes" rows="3" maxlength="10000"></textarea></div>
                     </div>
                     <p class="lg-dim" id="lgRule"><?php echo $L('form.receipt_rule'); ?></p>
                     <div class="lg-error" id="lgError" hidden></div>
                     <div class="lg-actions" id="lgFormActions">
-                        <a class="btn btn-secondary" href="./"><?php echo $L('form.cancel'); ?></a>
                         <button type="submit" class="btn btn-primary" id="lgSave"><?php echo $L('form.save'); ?></button>
+                        <a class="btn btn-secondary" href="./"><?php echo $L('form.cancel'); ?></a>
                     </div>
                 </form>
+                </div>
             </section>
             <aside class="lg-side" id="lgSide" hidden>
                 <section class="lg-card" id="lgStateCard"></section>
@@ -110,7 +114,7 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('logistics.
 <?php endif; ?>
     </div>
 <?php if ($ready): ?>
-    <script src="../assets/js/logistics.js?v=2"></script>
+    <script src="../assets/js/logistics.js?v=4"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

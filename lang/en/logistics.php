@@ -306,7 +306,7 @@ return [
             'lead' => 'By hostname, asset tag or serial number - before it leaves.',
             's1' => 'Open the shipment. Under <strong>Assets</strong>, type a hostname, asset tag or serial number.',
             's2' => 'Pick the asset from the list and press <strong>Add</strong>. Repeat for each one.',
-            's3' => 'To take one out, press <strong>Remove</strong> on its row.',
+            's3' => 'To take one out, press the <strong>x</strong> at the end of its row.',
             'p1' => 'Only assets of the same company can go in, and an asset can be in only one open shipment at a time. Assets can be added or removed while the shipment is Draft or Ready; once it is dispatched the list is fixed.',
         ],
         'moving' => [

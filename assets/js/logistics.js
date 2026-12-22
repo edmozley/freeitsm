@@ -25,6 +25,8 @@
     // A tracking link opens the courier's own public page - never anything else (the service checks http(s)).
     const trackLink = s => s.tracking_url ? `<a href="${esc(s.tracking_url)}" target="_blank" rel="noopener noreferrer">${esc(s.tracking_ref)}</a>` : esc(s.tracking_ref || '');
     let meta = { purposes: [], states: [], services: [], locations: [] };
+    // Remove an asset from a shipment: the house table action (an x, red on hover), as on settings pages.
+    const ICON_REMOVE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
     // ============================================================= the Dashboard
     // Each tile is a link to the list filtered the same way (the service builds count and filter
@@ -207,9 +209,9 @@
         const can = s.may_edit_assets && window.LG_SHIP;
         return `<h2>${esc(T('view.assets'))}</h2>
             ${s.assets.length ? `<table class="lg-table"><thead><tr><th>${esc(T('view.col_asset'))}</th><th>${esc(T('view.col_location'))}</th><th>${esc(T('view.col_status'))}</th>${can ? '<th></th>' : ''}</tr></thead><tbody>`
-                + s.assets.map(a => `<tr><td><a href="../asset-management/?asset_id=${a.id}">${esc(a.name)}</a><span class="lg-sub">${esc([a.asset_tag, a.model].filter(Boolean).join(' - '))}</span></td>
+                + s.assets.map(a => `<tr><td><a class="lg-name" href="../asset-management/?asset_id=${a.id}">${esc(a.name)}</a><span class="lg-sub">${esc([a.asset_tag, a.model].filter(Boolean).join(' - '))}</span></td>
                     <td>${esc(a.location || '')}</td><td>${esc(a.status || '')}</td>
-                    ${can ? `<td><button type="button" class="lg-link" data-remove="${a.id}">${esc(T('view.asset_remove'))}</button></td>` : ''}</tr>`).join('') + '</tbody></table>'
+                    ${can ? `<td class="n"><button type="button" class="table-action-btn delete" data-remove="${a.id}" title="${esc(T('view.asset_remove'))}" aria-label="${esc(T('view.asset_remove'))}">${ICON_REMOVE}</button></td>` : ''}</tr>`).join('') + '</tbody></table>'
               : `<p class="lg-dim">${esc(T('view.assets_none'))}</p>`}
             ${can ? `<div class="lg-pick"><input type="text" id="lgAssetQ" placeholder="${esc(T('view.asset_search'))}" aria-label="${esc(T('view.asset_add'))}">
                 <div class="lg-pick-list" id="lgAssetList" hidden></div></div>` : ''}

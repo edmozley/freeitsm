@@ -8,20 +8,22 @@
 .lg-card h2 { font-size: var(--font-size-lg, 15px); margin: 0 0 var(--space-2, 8px); }
 .lg-bar { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); align-items: center; margin-bottom: var(--space-3, 12px); }
 .lg-bar input[type=search], .lg-bar input[type=text] { flex: 1 1 260px; min-width: 0; }
-.lg-bar input, .lg-bar select, .lg-grid input, .lg-grid select, .lg-grid textarea, .lg-end select, .lg-end textarea {
+.lg-bar input, .lg-bar select, .lg-grid input, .lg-grid select, .lg-grid textarea, .lg-end select, .lg-end textarea, .lg-pick input {
     padding: var(--space-2, 8px) var(--space-2, 8px); border: 1px solid var(--border, #ccc); border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); box-sizing: border-box; }
 .lg-check { display: inline-flex; align-items: center; gap: var(--space-1, 4px); font-size: var(--font-size-md, 13px); }
 .lg-dim { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
 .lg-empty { padding: var(--space-6, 24px); text-align: center; color: var(--text-muted, #666); }
 .lg-error { color: var(--danger-text, #b91c1c); margin: var(--space-2, 8px) 0; }
-.lg-back { display: inline-block; margin-bottom: var(--space-3, 12px); color: var(--text-muted, #666); text-decoration: none; }
+.lg-back { display: inline-block; margin-bottom: var(--space-2, 8px); color: var(--text-muted, #666); text-decoration: none; font-size: var(--font-size-md, 13px); }
 
 .lg-table { width: 100%; border-collapse: collapse; background: var(--surface, #fff); font-size: var(--font-size-md, 13px); }
 .lg-table th { text-align: left; color: var(--text-muted, #666); font-weight: 600; padding: var(--space-2, 8px); border-bottom: 1px solid var(--border, #e5e7eb); }
 .lg-table td { padding: var(--space-2, 8px); border-bottom: 1px solid var(--border, #e5e7eb); vertical-align: top; }
 .lg-table .n { text-align: right; }
 .lg-name { font-weight: 600; }
+a.lg-name { color: var(--text); text-decoration: none; }
+a.lg-name:hover { text-decoration: underline; }
 .lg-sub { display: block; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
 /* A state pill in the state's own colour (Settings), on a tinted background. */
 .lg-pill { --lg-pill: var(--text-muted, #64748b); display: inline-block; padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: var(--radius-full, 999px);
@@ -40,7 +42,7 @@
 .lg-dir { flex: 1 1 180px; display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-2, 8px); align-items: baseline; padding: var(--space-2, 8px) var(--space-3, 12px);
     border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-md, 6px); cursor: pointer; }
 .lg-dir .lg-dim { flex-basis: 100%; }
-.lg-actions { display: flex; justify-content: flex-end; gap: var(--space-2, 8px); margin-top: var(--space-3, 12px); }
+.lg-actions { display: flex; justify-content: flex-start; gap: var(--space-2, 8px); margin-top: var(--space-3, 12px); }
 .lg-pick { position: relative; }
 .lg-pick input { width: 100%; }
 .lg-pick-list { position: absolute; z-index: 20; left: 0; right: 0; background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb);
@@ -57,7 +59,8 @@
 
 @media (max-width: 900px) {
     .lg-view { grid-template-columns: 1fr; }
-    .lg-grid { grid-template-columns: 1fr; }
+    .lg-grid, .lg-view-new .lg-grid { grid-template-columns: 1fr; }
+    .lg-view-new .lg-end { grid-column: auto; }
     .lg-wrap { padding: var(--space-3, 12px); }
 }
 
@@ -108,3 +111,20 @@
 .lg-set-types { margin-top: var(--space-6, 24px); padding-top: var(--space-4, 16px); border-top: 1px solid var(--border); }
 .lg-set-types h3 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-xl, 16px); }
 .lg-set-typelist { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-5, 20px); }
+
+/* ---- One shipment (view.php): the form card as Purchase orders' (head band, tight 4-column grid when new) */
+.lg-card-form { padding: 0; overflow: hidden; }
+.lg-card-head { display: flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-3, 12px) var(--space-4, 16px); border-bottom: 1px solid var(--border); }
+.lg-card .lg-card-head h1 { margin: 0; font-size: var(--font-size-xl, 16px); }
+.lg-card-body { padding: var(--space-3, 12px) var(--space-4, 16px) var(--space-4, 16px); }
+.lg-grid .form-group { margin: 0; }              /* the shared .form-group margin doubled the grid's gap */
+.lg-grid > [hidden] { display: none; }           /* .lg-grid .form-group is flex, which would beat [hidden] */
+.lg-view-new { grid-template-columns: minmax(0, 1fr); }
+.lg-view-new .lg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lg-view-new .lg-end { grid-column: span 2; }
+.lg-view-new .lg-title-group { grid-column: span 2; }   /* beside Purpose and How it is handed over */
+.lg-pick { margin-top: var(--space-2, 8px); }
+@media (max-width: 900px) {   /* after the rules above, so a phone gets one column */
+    .lg-view-new .lg-grid { grid-template-columns: 1fr; }
+    .lg-view-new .lg-end, .lg-view-new .lg-title-group { grid-column: auto; }
+}
