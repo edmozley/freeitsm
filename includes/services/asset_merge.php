@@ -73,6 +73,8 @@ final class AssetMergeService
         ['asset_ci_links',             'asset_id',           'ci_links'],
         // GH #437: licence seats given to the device - and their history - follow it.
         ['software_licence_assignments', 'asset_id',         'move'],
+        // #554: the shipments the device travelled in follow it (one row per shipment).
+        ['logistics_shipment_assets',  'asset_id',           'unique', ['shipment_id']],
     ];
 
     /** References that are not an asset_id column: handled in polymorphic(). */

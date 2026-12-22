@@ -256,6 +256,10 @@ class AssetsService
     {
         $current = self::loadRow($conn, $assetId);   // 404 if gone
         self::assertScope($conn, $ctx, $current);    // 404 if in another company
+        // #554: not while a courier has it - its status and Location belong to the shipment.
+        if (array_key_exists('asset_status_id', $in) || array_key_exists('location_id', $in)) {
+            self::assertNotInTransit($conn, $ctx, $assetId, 'status or location');
+        }
         $customValues = self::customValues($in);
         if (!$in) {
             throw new ServiceError('validation', 'missing_field', 'No fields to update.');
@@ -421,6 +425,7 @@ class AssetsService
     {
         // The asset's company, as updateFields() checks it: 404 if gone or out of reach.
         self::assertScope($conn, $ctx, self::loadRow($conn, $assetId));
+        self::assertNotInTransit($conn, $ctx, $assetId, 'assigned to an analyst');   // #554
         $actorId = $ctx->actorId;
 
         if (isset($in['analyst_id']) && $in['analyst_id'] !== '') {
@@ -517,6 +522,7 @@ class AssetsService
     {
         // The asset's company, as updateFields() checks it: 404 if gone or out of reach.
         self::assertScope($conn, $ctx, self::loadRow($conn, $assetId));
+        self::assertNotInTransit($conn, $ctx, $assetId, 'assigned to a person');   // #554
         $actorId = $ctx->actorId;
 
         // Accept user_id or user_email (must be an existing requester).
@@ -598,6 +604,7 @@ class AssetsService
     {
         // The asset's company, as updateFields() checks it: 404 if gone or out of reach.
         self::assertScope($conn, $ctx, self::loadRow($conn, $assetId));
+        self::assertNotInTransit($conn, $ctx, $assetId, 'taken from a person');   // #554
         $actorId = $ctx->actorId;
 
         // Snapshot holder + due-back before removal, for the custody trail + audit.
@@ -646,6 +653,7 @@ class AssetsService
     {
         // The asset's company, as updateFields() checks it: 404 if gone or out of reach.
         self::assertScope($conn, $ctx, self::loadRow($conn, $assetId));
+        self::assertNotInTransit($conn, $ctx, $assetId, 'taken from an analyst');   // #554
         $actorId = $ctx->actorId;
 
         $snap = $conn->prepare(
@@ -732,6 +740,7 @@ class AssetsService
     public static function moveToCompany(PDO $conn, ActorContext $ctx, int $assetId, int $targetTenantId): array
     {
         require_once __DIR__ . '/../asset_locations.php';
+        self::assertNotInTransit($conn, $ctx, $assetId, 'moved to another company');   // #554
 
         $row = self::loadRow($conn, $assetId);
         self::assertScope($conn, $ctx, $row);                    // 404 if out of scope
@@ -899,6 +908,19 @@ class AssetsService
     }
 
     /** Load the base asset row for write guards + change detection; 404 if unknown. */
+    /**
+     * #554 THE LOCK: an asset in a shipment that is under way cannot have its status, Location,
+     * holder or company changed - LogisticsService::assertAssetFree() decides (Logistics' own
+     * changes pass; Cap::LOGISTICS_OVERRIDE passes and is recorded on the shipment). Nothing
+     * happens before Database Verification has made the Logistics tables.
+     * TRAP: every method that changes those four calls this FIRST - a new one must too.
+     */
+    private static function assertNotInTransit(PDO $conn, ActorContext $ctx, int $assetId, string $what): void
+    {
+        require_once __DIR__ . '/logistics.php';
+        if (LogisticsService::ready($conn)) LogisticsService::assertAssetFree($conn, $ctx, $assetId, $what);
+    }
+
     private static function loadRow(PDO $conn, int $assetId): array
     {
         $stmt = $conn->prepare("SELECT * FROM assets WHERE id = ?");

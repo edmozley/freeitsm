@@ -362,6 +362,7 @@ return [
         'access'         => ['name' => 'Access',      'description' => 'Who has access to what - access services, their owners and the directory groups behind them'],
         'contracts'      => ['name' => 'Contracts',   'description' => 'Manage suppliers, contacts and contracts'],
         'purchase-orders' => ['name' => 'Purchase orders', 'description' => 'Register, track and find purchase orders you receive or issue, with their documents'],
+        'logistics' => ['name' => 'Logistics', 'description' => 'Send, collect and move assets - couriers, tracking, and where each asset is while it travels'],   // #554
         'domains'        => ['name' => 'Domains',     'description' => 'Track domain names, renewals, DNS, email security and certificates'],
         'files'          => ['name' => 'Files',       'description' => 'Share files and folders securely, with a record of who opened what and when'],
         'people'         => ['name' => 'People',      'description' => 'Everything about a person or a company, from every module, on one page'],

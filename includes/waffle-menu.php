@@ -128,6 +128,12 @@ $modules = [
         'path' => 'purchase-orders/',
         'icon' => '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><line x1="9" y1="7" x2="15" y2="7"></line><polyline points="9 13 11 15 15 11"></polyline>'
     ],
+    // Logistics (#554): beside Purchase orders - goods ordered, then moved. A delivery van.
+    'logistics' => [
+        'name' => t('common.modules.logistics.name'),
+        'path' => 'logistics/',
+        'icon' => '<rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle>'
+    ],
     'domains' => [
         'name' => t('common.modules.domains.name'),
         'path' => 'domains/',

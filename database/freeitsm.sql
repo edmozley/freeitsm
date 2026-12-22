@@ -11808,6 +11808,117 @@ CREATE TABLE IF NOT EXISTS `project_number_counters` (
     PRIMARY KEY (`counter_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ==========================================================
+-- LOGISTICS (#554, wiki Asset-Logistics-Design): shipments - one consignment, one tracking
+-- reference - In, Out or Transfer (between two FreeITSM Locations), with the assets in them,
+-- a courier (a Supplier) and one of its services, a purpose and a state. The service is the
+-- only writer: includes/services/logistics.php.
+-- ==========================================================
+
+-- A courier's service ("Blue Dart - Express"): the courier is a Supplier (Contracts), so no
+-- courier list of its own. tracking_url holds {ref} where the tracking reference goes.
+CREATE TABLE IF NOT EXISTS `logistics_services` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `supplier_id`      INT NOT NULL,
+    `name`             VARCHAR(100) NOT NULL,
+    `tracking_url`     VARCHAR(500) NULL,
+    `is_default`       TINYINT(1) NOT NULL DEFAULT 0,
+    `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
+    `display_order`    INT NOT NULL DEFAULT 0,
+    `created_datetime` DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_logistics_services_supplier` (`supplier_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Why something is shipped, per direction (in | out | transfer). needs_ack: the person must
+-- acknowledge receipt before the shipment can close (agreed 21 Dec: per purpose, off by default).
+CREATE TABLE IF NOT EXISTS `logistics_purposes` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `name`             VARCHAR(100) NOT NULL,
+    `direction`        VARCHAR(10) NOT NULL,
+    `needs_ack`        TINYINT(1) NOT NULL DEFAULT 0,
+    `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
+    `display_order`    INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- States carry a fixed MEANING the module acts on, so they can be renamed and added to:
+-- draft | ready | in_transit | delivered (the courier says so) | received (physically, by
+-- your staff) | exception | closed | cancelled. asset_status_id: what the shipment's assets'
+-- status becomes on reaching it (NULL = leave it).
+CREATE TABLE IF NOT EXISTS `logistics_states` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `name`             VARCHAR(60) NOT NULL,
+    `meaning`          VARCHAR(20) NOT NULL,
+    `asset_status_id`  INT NULL,
+    `colour`           VARCHAR(7) NULL,
+    `is_default`       TINYINT(1) NOT NULL DEFAULT 0,
+    `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
+    `display_order`    INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- A shipment. Each end is a Location, a person or a typed address (from_type / to_type).
+-- received_applied: the assets' Location / holder were changed on receipt - once.
+CREATE TABLE IF NOT EXISTS `logistics_shipments` (
+    `id`                    INT NOT NULL AUTO_INCREMENT,
+    `tenant_id`             INT NULL,
+    `direction`             VARCHAR(10) NOT NULL,
+    `purpose_id`            INT NULL,
+    `state_id`              INT NULL,
+    `mode`                  VARCHAR(20) NULL,
+    `title`                 VARCHAR(200) NULL,
+    `from_type`             VARCHAR(10) NULL,
+    `from_location_id`      INT NULL,
+    `from_user_id`          INT NULL,
+    `from_address`          VARCHAR(1000) NULL,
+    `to_type`               VARCHAR(10) NULL,
+    `to_location_id`        INT NULL,
+    `to_user_id`            INT NULL,
+    `to_address`            VARCHAR(1000) NULL,
+    `service_id`            INT NULL,
+    `supplier_id`           INT NULL,
+    `tracking_ref`          VARCHAR(100) NULL,
+    `dispatched_date`       DATE NULL,
+    `expected_date`         DATE NULL,
+    `delivered_date`        DATE NULL,
+    `received_date`         DATE NULL,
+    `acknowledged_datetime` DATETIME NULL,
+    `received_applied`      TINYINT(1) NOT NULL DEFAULT 0,
+    `notes`                 TEXT NULL,
+    `created_by_analyst_id` INT NULL,
+    `created_datetime`      DATETIME NOT NULL,
+    `updated_datetime`      DATETIME NULL,
+    `closed_datetime`       DATETIME NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_logistics_shipments_tenant` (`tenant_id`),
+    KEY `idx_logistics_shipments_state` (`state_id`),
+    KEY `idx_logistics_shipments_tracking` (`tracking_ref`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The assets in a shipment.
+CREATE TABLE IF NOT EXISTS `logistics_shipment_assets` (
+    `shipment_id`      INT NOT NULL,
+    `asset_id`         INT NOT NULL,
+    `added_datetime`   DATETIME NULL,
+    PRIMARY KEY (`shipment_id`, `asset_id`),
+    KEY `idx_logistics_shipment_assets_asset` (`asset_id`),
+    CONSTRAINT `fk_logistics_shipment_assets_shipment` FOREIGN KEY (`shipment_id`) REFERENCES `logistics_shipments` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Every change to a shipment, field by field.
+CREATE TABLE IF NOT EXISTS `logistics_audit` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `shipment_id`      INT NOT NULL,
+    `analyst_id`       INT NULL,
+    `field_name`       VARCHAR(100) NOT NULL,
+    `old_value`        VARCHAR(1000) NULL,
+    `new_value`        VARCHAR(1000) NULL,
+    `created_datetime` DATETIME NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_logistics_audit_shipment` (`shipment_id`, `id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---- Purchase orders (6.10.0, discussion #559) - includes/services/purchase_orders.php ----
 -- Statuses carry a fixed STAGE the module acts on (like change_statuses.stage), so they can
 -- be renamed and added to without breaking anything: new | documents | approval | returned |

@@ -320,6 +320,18 @@ enum Cap: string
     // 7.0.0 stage 4: the PO assistant's AI provider (its API key) and what it may read.
     case PURCHASE_ORDERS_AI         = 'purchase_orders.ai';
 
+    // ---- Logistics (#554, wiki Asset-Logistics-Design) -------------------------
+    // Seeing shipments is module access (System -> Modules). SHIP creates and edits them and
+    // moves their state; OVERRIDE changes an asset while it is in transit (sensitive - it
+    // breaks the lock that stops an asset being reassigned while a courier has it). The
+    // settings tabs: couriers' services, purposes, states.
+    case LOGISTICS_MANAGE   = 'logistics.manage';      // umbrella
+    case LOGISTICS_SERVICES = 'logistics.services';
+    case LOGISTICS_PURPOSES = 'logistics.purposes';
+    case LOGISTICS_STATES   = 'logistics.states';
+    case LOGISTICS_SHIP     = 'logistics.ship';
+    case LOGISTICS_OVERRIDE = 'logistics.override';
+
     // ---- Files -------------------------------------------------------------
     // ⚠️ None of these lets anybody READ a file. Files is pessimistic: content is
     // reached only through a grant on the folder (files_permissions). FOLDERS is

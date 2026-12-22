@@ -26,6 +26,9 @@ $defaultModuleColors = [
     // Purchase orders (7.0.0): a deep money-green, apart from Assets' bright green and
     // Domains' olive, dark enough to carry white text in the header.
     'purchase-orders' => ['#065f46', '#064e3b'],
+    // Logistics (#554): a deep transport blue-grey, apart from Purchase orders' green and
+    // Contracts' amber, dark enough to carry white text in the header.
+    'logistics'      => ['#334e68', '#243b53'],
     // Domains: a deep lime-olive, distinct from Assets' green and Service
     // Status' emerald, and dark enough to carry white text in the header.
     'domains'        => ['#4d7c0f', '#3f6212'],

@@ -88,6 +88,7 @@ $primaryKeys = [
     'ai_activity_text'          => 'log_id',        // the AI activity log's optional prompt store
     'ticket_message_translations' => ['email_id', 'lang'],   // one translation per message per language
     'catalogue_item_audiences' => ['item_id', 'principal_type', 'principal_id'],   // #598
+    'logistics_shipment_assets' => ['shipment_id', 'asset_id'],   // #554
     'system_settings'           => 'setting_key',
     'morningChecks_Checks'      => 'CheckID',
     'morningChecks_Results'     => 'ResultID',
@@ -980,6 +981,43 @@ try {
                 ('Team member', 'Does the work', 8),
                 ('Stakeholder', 'Needs to be kept informed', 9)");
             $results[] = ['table' => 'project_roles', 'status' => 'seeded', 'details' => ['Inserted 9 default project roles']];
+        }
+    }
+
+    // Logistics (#554): the purposes, per direction, and the states with the MEANING the
+    // module acts on (wiki Asset-Logistics-Design). Into empty tables only, like the others -
+    // a team renames, adds and switches off its own.
+    if ($tableExists('logistics_purposes')) {
+        if ((int) $conn->query("SELECT COUNT(*) FROM logistics_purposes")->fetchColumn() === 0) {
+            $conn->exec("INSERT INTO logistics_purposes (name, direction, needs_ack, display_order) VALUES
+                ('New joiner',          'out',      0, 10),
+                ('Repair',              'out',      0, 20),
+                ('Replacement',         'out',      0, 30),
+                ('Lease / rental return','out',     0, 40),
+                ('Other',               'out',      0, 50),
+                ('Employee exit / asset recovery', 'in', 0, 60),
+                ('Repair return',       'in',       0, 70),
+                ('Purchase',            'in',       0, 80),
+                ('Lease',               'in',       0, 90),
+                ('Other',               'in',       0, 100),
+                ('Between offices',     'transfer', 0, 110)");
+            $results[] = ['table' => 'logistics_purposes', 'status' => 'seeded', 'details' => ['Inserted 11 default shipment purposes']];
+        }
+    }
+    if ($tableExists('logistics_states')) {
+        if ((int) $conn->query("SELECT COUNT(*) FROM logistics_states")->fetchColumn() === 0) {
+            $conn->exec("INSERT INTO logistics_states (name, meaning, colour, is_default, display_order) VALUES
+                ('Draft',              'draft',      '#64748b', 1, 10),
+                ('Ready for dispatch', 'ready',      '#2563eb', 0, 20),
+                ('Dispatched',         'in_transit', '#7c3aed', 0, 30),
+                ('In transit',         'in_transit', '#9333ea', 0, 40),
+                ('Out for delivery',   'in_transit', '#a855f7', 0, 50),
+                ('Delivered',          'delivered',  '#0891b2', 0, 60),
+                ('Received',           'received',   '#16a34a', 0, 70),
+                ('Delivery exception', 'exception',  '#dc2626', 0, 80),
+                ('Closed',             'closed',     '#475569', 0, 90),
+                ('Cancelled',          'cancelled',  '#94a3b8', 0, 100)");
+            $results[] = ['table' => 'logistics_states', 'status' => 'seeded', 'details' => ['Inserted 10 default shipment states']];
         }
     }
 
@@ -3570,6 +3608,7 @@ try {
         ['project_raid', 'fk_praid_escalated_by', "ALTER TABLE project_raid ADD CONSTRAINT fk_praid_escalated_by FOREIGN KEY (escalated_by_id) REFERENCES analysts (id) ON DELETE SET NULL"],
         ['change_checklists', 'fk_change_checklists_change', "ALTER TABLE change_checklists ADD CONSTRAINT fk_change_checklists_change FOREIGN KEY (change_id) REFERENCES changes (id) ON DELETE CASCADE"],   // GH #558
         ['catalogue_item_audiences', 'fk_catalogue_item_aud_item', "ALTER TABLE catalogue_item_audiences ADD CONSTRAINT fk_catalogue_item_aud_item FOREIGN KEY (item_id) REFERENCES catalogue_items (id) ON DELETE CASCADE"],   // #598
+        ['logistics_shipment_assets', 'fk_logistics_shipment_assets_shipment', "ALTER TABLE logistics_shipment_assets ADD CONSTRAINT fk_logistics_shipment_assets_shipment FOREIGN KEY (shipment_id) REFERENCES logistics_shipments(id) ON DELETE CASCADE"],   // #554
         ['ticket_message_translations', 'fk_ticket_msg_tr_email', "ALTER TABLE ticket_message_translations ADD CONSTRAINT fk_ticket_msg_tr_email FOREIGN KEY (email_id) REFERENCES emails (id) ON DELETE CASCADE"],   // translate a message
         ['ai_activity_text', 'fk_ai_activity_text_log', "ALTER TABLE ai_activity_text ADD CONSTRAINT fk_ai_activity_text_log FOREIGN KEY (log_id) REFERENCES ai_activity_log (id) ON DELETE CASCADE"],   // AI activity log
         ['contract_transfers', 'fk_contract_transfers_contract', "ALTER TABLE contract_transfers ADD CONSTRAINT fk_contract_transfers_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE CASCADE"],

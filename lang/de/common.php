@@ -327,6 +327,10 @@ return [
             'name' => 'Bestellungen',
             'description' => 'Erfassen, verfolgen und finden Sie Bestellungen, die Sie erhalten oder ausstellen, samt ihren Dokumenten',
         ],
+        'logistics' => [
+            'name' => 'Logistik',
+            'description' => 'Assets versenden, abholen und umziehen - Kuriere, Sendungsverfolgung und wo jedes Asset unterwegs ist',
+        ],
         'domains' => [
             'name' => 'Domänen',
             'description' => 'Domänennamen, Verlängerungen, DNS, E-Mail-Sicherheit und Zertifikate verfolgen',

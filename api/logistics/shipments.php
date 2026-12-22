@@ -1,0 +1,132 @@
+<?php
+/**
+ * API: Logistics - shipments (#554, wiki Asset-Logistics-Design). Every read and write goes
+ * through LogisticsService (includes/services/logistics.php), the tables' only writer.
+ *
+ *   GET  ?action=list&q=&state=&direction=&open=1    the active company's shipments
+ *   GET  ?action=get&id=N                            one shipment, its assets and history
+ *   GET  ?action=meta                                directions, purposes, states, services, locations, may_ship
+ *   GET  ?action=quick&ref=                          Quick Track
+ *   GET  ?action=assets&q=&id=N                      assets to add (the company's, in no other open shipment)
+ *   GET  ?action=people&q=                           people for a From / To
+ *
+ *   POST {action: save | state | add_assets | remove_asset | acknowledge, ...}
+ *
+ * Reading needs the module. Writing needs WRITE access to it and Cap::LOGISTICS_SHIP.
+ */
+session_start(['read_and_close' => true]);
+require_once '../../config.php';
+require_once '../../includes/functions.php';
+require_once '../../includes/rbac.php';
+require_once '../../includes/service_context.php';
+require_once '../../includes/services/logistics.php';
+
+header('Content-Type: application/json');
+
+if (!isset($_SESSION['analyst_id'])) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'error' => 'Not authenticated']);
+    exit;
+}
+requireModuleAccessJson('logistics');
+
+try {
+    $conn = connectToDatabase();
+    if (!LogisticsService::ready($conn)) {
+        echo json_encode(['success' => false, 'error' => 'Run System -> Database Verification to set up Logistics.', 'code' => 'schema_not_ready']);
+        exit;
+    }
+    $ctx = ActorContext::fromSession($conn);
+    $aid = (int)$_SESSION['analyst_id'];
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $int = function (string $k) { return is_scalar($_GET[$k] ?? null) ? (int)$_GET[$k] : 0; };
+        $str = function (string $k) { return is_scalar($_GET[$k] ?? null) ? trim((string)$_GET[$k]) : ''; };
+        switch ($_GET['action'] ?? 'list') {
+            case 'list':
+                $out = ['shipments' => LogisticsService::listShipments($conn, $ctx, [
+                    'q' => $str('q'), 'state' => $int('state'), 'direction' => $str('direction'), 'open' => $str('open') === '1',
+                ])];
+                break;
+            case 'get':
+                $out = ['shipment' => LogisticsService::getShipment($conn, $ctx, $int('id'))];
+                break;
+            case 'meta':
+                $out = [
+                    'purposes'  => LogisticsService::purposes($conn, true),
+                    'states'    => LogisticsService::states($conn, true),
+                    'services'  => LogisticsService::services($conn, true),
+                    'locations' => recordLocationOptions($conn, LogisticsService::tenantFor($conn, $ctx)),
+                    'may_ship'  => analystHasCapability($conn, $aid, Cap::LOGISTICS_SHIP),
+                ];
+                break;
+            case 'quick':
+                $out = LogisticsService::quickTrack($conn, $ctx, $str('ref'));
+                break;
+            case 'assets':
+                // The company's assets matching the words, each saying if it is in another open shipment.
+                $q = $str('q');
+                $rows = [];
+                if (mb_strlen($q) >= 2) {
+                    $tenant = LogisticsService::tenantFor($conn, $ctx);
+                    $like = likeContainsPattern($q);
+                    $st = $conn->prepare("SELECT id, hostname, asset_tag, service_tag, manufacturer, model FROM assets
+                                           WHERE COALESCE(tenant_id, ?) = ? AND (hostname LIKE ? OR asset_tag LIKE ? OR service_tag LIKE ?)
+                                           ORDER BY hostname LIMIT 20");
+                    $st->execute([getDefaultTenantId($conn), $tenant, $like, $like, $like]);
+                    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                        $busy = LogisticsService::openShipmentFor($conn, (int)$r['id'], $int('id'));
+                        $rows[] = ['id' => (int)$r['id'], 'name' => $r['hostname'] ?: ($r['asset_tag'] ?: '#' . $r['id']),
+                                   'sub' => trim(implode(' - ', array_filter([$r['asset_tag'], $r['service_tag'], trim(($r['manufacturer'] ?? '') . ' ' . ($r['model'] ?? ''))]))),
+                                   'busy' => $busy ? $busy['reference'] : null];
+                    }
+                }
+                $out = ['assets' => $rows];
+                break;
+            case 'people':
+                require_once '../../includes/people.php';
+                $q = $str('q');
+                $rows = mb_strlen($q) >= 2 ? peopleListRows($conn, $aid, ['q' => $q], 15) : [];
+                $out = ['people' => array_map(function ($p) { return ['id' => (int)$p['id'], 'name' => $p['name'] ?? '', 'email' => $p['email'] ?? null]; }, $rows)];
+                break;
+            default:
+                throw new ServiceError('validation', 'invalid_field', 'Unknown action.');
+        }
+        echo json_encode(['success' => true] + $out);
+        exit;
+    }
+
+    csrfRequireWriteMethod();
+    requireModuleWriteJson('logistics');
+    requireCapabilityJson(Cap::LOGISTICS_SHIP, $conn);
+    $in = json_decode(file_get_contents('php://input'), true) ?: [];
+    $id = (int)($in['id'] ?? 0);
+    switch ($in['action'] ?? '') {
+        case 'save':
+            $out = ['id' => LogisticsService::saveShipment($conn, $ctx, (array)($in['shipment'] ?? []))];
+            break;
+        case 'state':
+            $out = ['shipment' => LogisticsService::setState($conn, $ctx, $id, (int)($in['state_id'] ?? 0))];
+            break;
+        case 'add_assets':
+            $out = ['added' => LogisticsService::addAssets($conn, $ctx, $id, (array)($in['asset_ids'] ?? []))];
+            break;
+        case 'remove_asset':
+            LogisticsService::removeAsset($conn, $ctx, $id, (int)($in['asset_id'] ?? 0));
+            $out = [];
+            break;
+        case 'acknowledge':
+            LogisticsService::acknowledge($conn, $ctx, $id);
+            $out = [];
+            break;
+        default:
+            throw new ServiceError('validation', 'invalid_field', 'Unknown action.');
+    }
+    echo json_encode(['success' => true] + $out);
+} catch (ServiceError $e) {
+    if ($e->kind === 'forbidden') http_response_code(403);
+    echo json_encode(['success' => false, 'error' => $e->getMessage(), 'code' => $e->errorCode]);
+} catch (Throwable $e) {
+    error_log('api/logistics/shipments.php: ' . $e->getMessage());
+    echo json_encode(['success' => false, 'error' => 'Something went wrong. Please try again.']);
+}

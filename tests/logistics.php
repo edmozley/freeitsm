@@ -1,0 +1,164 @@
+<?php
+/* 🔴 NEVER OVER THE WEB. See tests/README.md. */
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+
+/**
+ * Logistics (#554, stage 1): the rules the agreed design promises (wiki Asset-Logistics-Design).
+ * Couriers' services (http(s) only, {ref}); a Transfer is Location to Location; a purpose fits its
+ * direction; an asset is in one open shipment; assets only change before dispatch; THE LOCK
+ * (an in-transit asset cannot be changed, an override is recorded); a shipment that has left
+ * cannot be cancelled; courier-delivered changes nothing on the asset; ON RECEIPT the asset's
+ * Location becomes the To Location (only then) or it is assigned to the To person; closing needs
+ * receipt / acknowledgement / no exception; Quick Track.
+ * Everything runs inside a transaction that is ALWAYS rolled back.
+ * Run:  FREEITSM_TEST_DATABASE=<throwaway db> php tests/logistics.php
+ */
+
+require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/services/logistics.php';
+require_once __DIR__ . '/../includes/services/assets.php';
+
+$pass = 0; $fail = 0;
+function ok(string $what, bool $cond, string $detail = ''): void {
+    global $pass, $fail;
+    if ($cond) { $pass++; echo "  PASS  {$what}\n"; }
+    else       { $fail++; echo "  FAIL  {$what}" . ($detail !== '' ? "  <- {$detail}" : '') . "\n"; }
+}
+function refused(callable $fn): string {
+    try { $fn(); return ''; } catch (ServiceError $e) { return $e->errorCode; }
+}
+
+echo "\nLogistics (#554)\n" . str_repeat('=', 70) . "\n";
+$conn = connectToDatabase();
+$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$expected = getenv('FREEITSM_TEST_DATABASE');
+if (!$expected || $conn->query('SELECT DATABASE()')->fetchColumn() !== $expected) {
+    exit("Set FREEITSM_TEST_DATABASE to the throwaway database config.php points at - this test writes.\n");
+}
+if (!LogisticsService::ready($conn)) { echo "  SKIP  run Database Verification first\n"; exit(0); }
+
+$admin = (int)$conn->query("SELECT id FROM analysts WHERE is_active = 1 AND is_admin = 1 ORDER BY id LIMIT 1")->fetchColumn();
+// An analyst without the override: not an administrator, and no role that grants it.
+$plain = (int)$conn->query("SELECT a.id FROM analysts a WHERE a.is_active = 1 AND (a.is_admin = 0 OR a.is_admin IS NULL)
+                              AND NOT EXISTS (SELECT 1 FROM rbac_analyst_roles r WHERE r.analyst_id = a.id) ORDER BY a.id LIMIT 1")->fetchColumn();
+$person = (int)$conn->query("SELECT id FROM users WHERE is_active = 1 ORDER BY id LIMIT 1")->fetchColumn();
+if (!$admin || !$plain || !$person) { echo "  SKIP  needs an administrator, an analyst with no roles and a person\n"; exit(0); }
+$ctx = new ActorContext($admin, null, 'ui', 'en', 'ZZ tester');
+$pctx = new ActorContext($plain, null, 'ui', 'en', 'ZZ plain');
+$tag = 'ZZLG' . bin2hex(random_bytes(2));
+$state = function (string $meaning) use ($conn): int {
+    return (int)$conn->query("SELECT id FROM logistics_states WHERE meaning = " . $conn->quote($meaning) . " AND is_active = 1 ORDER BY display_order LIMIT 1")->fetchColumn();
+};
+
+$conn->beginTransaction();
+try {
+    $tenant = LogisticsService::tenantFor($conn, $ctx);
+    $loc = $conn->prepare("INSERT INTO asset_locations (name, parent_id, tenant_id) VALUES (?, NULL, ?)");
+    $loc->execute(["$tag Head office", $tenant]); $hq = (int)$conn->lastInsertId();
+    $loc->execute(["$tag Cottbus", $tenant]); $cot = (int)$conn->lastInsertId();
+    $asset = function (string $name) use ($conn, $tenant, $hq): int {
+        $conn->prepare("INSERT INTO assets (hostname, tenant_id, location_id) VALUES (?, ?, ?)")->execute([$name, $tenant, $hq]);
+        return (int)$conn->lastInsertId();
+    };
+    $a1 = $asset("$tag-LT1"); $a2 = $asset("$tag-LT2"); $a3 = $asset("$tag-LT3");
+    $locOf = function (int $id) use ($conn) { return (int)$conn->query("SELECT location_id FROM assets WHERE id = $id")->fetchColumn(); };
+    $sup = (int)$conn->query("SELECT id FROM suppliers ORDER BY id LIMIT 1")->fetchColumn();
+    if (!$sup) { $conn->exec("INSERT INTO suppliers (legal_name) VALUES ('$tag Courier Ltd')"); $sup = (int)$conn->lastInsertId(); }
+
+    echo "Couriers' services\n";
+    ok('a tracking page must be http(s)', refused(fn() => LogisticsService::saveService($conn, $ctx, ['supplier_id' => $sup, 'name' => 'X', 'tracking_url' => 'javascript:alert(1)'])) === 'invalid_field');
+    $svc = LogisticsService::saveService($conn, $ctx, ['supplier_id' => $sup, 'name' => "$tag Express", 'tracking_url' => 'https://track.example/awb?id={ref}']);
+    ok('{ref} is replaced, and encoded', LogisticsService::trackingUrl('https://track.example/awb?id={ref}', 'AB 12/3') === 'https://track.example/awb?id=AB%2012%2F3');
+    ok('without {ref} the reference is added at the end', LogisticsService::trackingUrl('https://t.example/', 'Z9') === 'https://t.example/Z9');
+
+    echo "Shipments\n";
+    ok('a transfer is Location to Location', refused(fn() => LogisticsService::saveShipment($conn, $ctx, ['direction' => 'transfer', 'from_type' => 'location', 'from_location_id' => $hq, 'to_type' => 'person', 'to_user_id' => $person])) === 'invalid_field');
+    ok('...to a different Location', refused(fn() => LogisticsService::saveShipment($conn, $ctx, ['direction' => 'transfer', 'from_type' => 'location', 'from_location_id' => $hq, 'to_type' => 'location', 'to_location_id' => $hq])) === 'invalid_field');
+    $inPurpose = (int)$conn->query("SELECT id FROM logistics_purposes WHERE direction = 'in' ORDER BY id LIMIT 1")->fetchColumn();
+    ok('a purpose fits its direction', refused(fn() => LogisticsService::saveShipment($conn, $ctx, ['direction' => 'out', 'purpose_id' => $inPurpose])) === 'invalid_field');
+    $t = LogisticsService::saveShipment($conn, $ctx, ['direction' => 'transfer', 'from_type' => 'location', 'from_location_id' => $hq,
+        'to_type' => 'location', 'to_location_id' => $cot, 'service_id' => $svc, 'tracking_ref' => "$tag-AWB1"]);
+    $g = LogisticsService::getShipment($conn, $ctx, $t);
+    ok('a new shipment starts in Draft, with its reference and tracking link', $g['meaning'] === 'draft' && $g['reference'] === LogisticsService::reference($t)
+        && $g['tracking_url'] === 'https://track.example/awb?id=' . rawurlencode("$tag-AWB1"), json_encode([$g['meaning'], $g['tracking_url']]));
+    ok('nothing in it cannot be dispatched', refused(fn() => LogisticsService::setState($conn, $ctx, $t, $state('in_transit'))) === 'empty');
+    LogisticsService::addAssets($conn, $ctx, $t, [$a1, $a2]);
+    $other = LogisticsService::saveShipment($conn, $ctx, ['direction' => 'out', 'to_type' => 'address', 'to_address' => 'ZZ Repairs, 1 High St']);
+    ok('an asset is in one open shipment at a time', refused(fn() => LogisticsService::addAssets($conn, $ctx, $other, [$a1])) === 'in_other');
+
+    echo "Dispatch and the lock\n";
+    LogisticsService::setState($conn, $ctx, $t, $state('in_transit'));
+    $g = LogisticsService::getShipment($conn, $ctx, $t);
+    ok('dispatching stamps the dispatch date', !empty($g['dispatched_date']));
+    ok('the Location does NOT change on dispatch', $locOf($a1) === $hq);
+    ok('assets cannot be added once it has left', refused(fn() => LogisticsService::addAssets($conn, $ctx, $t, [$a3])) === 'not_editable');
+    ok('an in-transit asset\'s Location cannot be changed', refused(fn() => AssetsService::updateFields($conn, $pctx, $a1, ['location_id' => $cot])) === 'in_transit');
+    ok('...nor its holder', refused(fn() => AssetsService::assignUser($conn, $pctx, $a1, ['user_id' => $person])) === 'in_transit');
+    ok('other fields still can', refused(fn() => AssetsService::updateFields($conn, $pctx, $a1, ['model' => 'ZZ Model'])) === '');
+    AssetsService::updateFields($conn, $ctx, $a2, ['location_id' => $hq]);   // the administrator holds the override
+    $ov = $conn->prepare("SELECT COUNT(*) FROM logistics_audit WHERE shipment_id = ? AND field_name = 'override'");
+    $ov->execute([$t]);
+    ok('the override is allowed, and recorded on the shipment', (int)$ov->fetchColumn() === 1);
+    ok('a shipment that has left cannot be cancelled', refused(fn() => LogisticsService::setState($conn, $ctx, $t, $state('cancelled'))) === 'not_cancellable');
+
+    echo "Delivered is not received\n";
+    LogisticsService::setState($conn, $ctx, $t, $state('delivered'));
+    ok('courier-delivered leaves the Location alone', $locOf($a1) === $hq);
+    ok('a shipment to a Location cannot close before it is received', refused(fn() => LogisticsService::setState($conn, $ctx, $t, $state('closed'))) === 'not_received');
+    LogisticsService::setState($conn, $ctx, $t, $state('received'));
+    ok('ON RECEIPT the asset\'s Location becomes the To Location', $locOf($a1) === $cot && $locOf($a2) === $cot);
+    $hist = $conn->prepare("SELECT new_value FROM logistics_audit WHERE shipment_id = ? AND field_name = 'received_applied'");
+    $hist->execute([$t]);
+    ok('...recorded on the shipment', str_contains((string)$hist->fetchColumn(), 'moved to'));
+    // A valid transfer the other way round - refused only because the shipment was received.
+    ok('its destination can no longer change', refused(fn() => LogisticsService::saveShipment($conn, $ctx, ['id' => $t, 'direction' => 'transfer',
+        'from_type' => 'location', 'from_location_id' => $cot, 'to_type' => 'location', 'to_location_id' => $hq])) === 'received');
+    LogisticsService::setState($conn, $ctx, $t, $state('closed'));
+    ok('closed once received', LogisticsService::getShipment($conn, $ctx, $t)['meaning'] === 'closed');
+    ok('closed releases the lock', refused(fn() => AssetsService::updateFields($conn, $pctx, $a1, ['location_id' => $hq])) === '');
+    ok('nothing moves after closing', refused(fn() => LogisticsService::setState($conn, $ctx, $t, $state('in_transit'))) === 'closed');
+
+    echo "To a person, with acknowledgement\n";
+    $ack = (int)$conn->query("SELECT id FROM logistics_purposes WHERE direction = 'out' ORDER BY id LIMIT 1")->fetchColumn();
+    $conn->prepare("UPDATE logistics_purposes SET needs_ack = 1 WHERE id = ?")->execute([$ack]);
+    $p = LogisticsService::saveShipment($conn, $ctx, ['direction' => 'out', 'purpose_id' => $ack, 'from_type' => 'location', 'from_location_id' => $hq,
+        'to_type' => 'person', 'to_user_id' => $person, 'tracking_ref' => "$tag-AWB2"]);
+    LogisticsService::addAssets($conn, $ctx, $p, [$a3]);
+    LogisticsService::setState($conn, $ctx, $p, $state('in_transit'));
+    LogisticsService::setState($conn, $ctx, $p, $state('received'));
+    $held = $conn->prepare("SELECT COUNT(*) FROM users_assets WHERE asset_id = ? AND user_id = ?");
+    $held->execute([$a3, $person]);
+    ok('on receipt the asset is assigned to the person', (int)$held->fetchColumn() === 1);
+    ok('...and its Location is left alone (To is not a Location)', $locOf($a3) === $hq);
+    ok('a purpose needing acknowledgement cannot close without it', refused(fn() => LogisticsService::setState($conn, $ctx, $p, $state('closed'))) === 'not_acknowledged');
+    LogisticsService::acknowledge($conn, $ctx, $p);
+    LogisticsService::setState($conn, $ctx, $p, $state('closed'));
+    ok('acknowledged, it closes', LogisticsService::getShipment($conn, $ctx, $p)['meaning'] === 'closed');
+
+    echo "Exceptions and cancelling\n";
+    LogisticsService::addAssets($conn, $ctx, $other, [$a1]);
+    LogisticsService::setState($conn, $ctx, $other, $state('in_transit'));
+    LogisticsService::setState($conn, $ctx, $other, $state('exception'));
+    ok('a shipment in exception cannot close', refused(fn() => LogisticsService::setState($conn, $ctx, $other, $state('closed'))) === 'exception');
+    $d = LogisticsService::saveShipment($conn, $ctx, ['direction' => 'in']);
+    LogisticsService::setState($conn, $ctx, $d, $state('cancelled'));
+    ok('a draft can be cancelled', LogisticsService::getShipment($conn, $ctx, $d)['meaning'] === 'cancelled');
+
+    echo "Quick Track and the list\n";
+    $q = LogisticsService::quickTrack($conn, $ctx, "$tag-AWB2");
+    ok('Quick Track finds the shipment by its tracking reference', count($q['shipments']) === 1 && $q['shipments'][0]['id'] === $p);
+    ok('...and offers each courier service\'s tracking page', (bool)array_filter($q['links'], fn($l) => $l['service_id'] === $svc));
+    ok('the list finds a shipment by an asset in it', (bool)array_filter(LogisticsService::listShipments($conn, $ctx, ['q' => "$tag-LT3"]), fn($s) => $s['id'] === $p));
+    ok('...and by its reference', (bool)array_filter(LogisticsService::listShipments($conn, $ctx, ['q' => LogisticsService::reference($t)]), fn($s) => $s['id'] === $t));
+    ok('Open leaves out closed ones', !array_filter(LogisticsService::listShipments($conn, $ctx, ['open' => 1]), fn($s) => $s['id'] === $t));
+} catch (Throwable $e) {
+    ok('no exception', false, get_class($e) . ': ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine());
+} finally {
+    if ($conn->inTransaction()) $conn->rollBack();
+    $left = (int)$conn->query("SELECT COUNT(*) FROM assets WHERE hostname LIKE '$tag%'")->fetchColumn()
+          + (int)$conn->query("SELECT COUNT(*) FROM logistics_services WHERE name LIKE '$tag%'")->fetchColumn();
+    ok('rolled back - nothing left', $left === 0, "$left left");
+}
+echo "\n$pass passed, $fail failed\n";
+exit($fail ? 1 : 0);

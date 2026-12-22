@@ -122,6 +122,7 @@ $DB_VERIFY_MODULE_PREFIXES = [
     'contract'         => 'contracts',
     'payment_schedules'=> 'contracts',
     'supplier'         => 'contracts',
+    'logistics'        => 'logistics',          // logistics_* (#554)
     'purchase_order'   => 'purchase-orders',   // purchase_orders, purchase_order_statuses, _lines, _audit, _links, _number_* (7.0.0)
     'domain_'          => 'domains',    // domains, domain_statuses, domain_audit… (tenant_domains is caught by 'tenant' first)
     'domains'          => 'domains',
@@ -155,6 +156,7 @@ function dbVerifyModuleLabels(): array {
         'forms'          => 'Forms',
         'access'         => 'Access',
         'contracts'      => 'Contracts',
+        'logistics'       => 'Logistics',
         'purchase-orders' => 'Purchase orders',
         'domains'        => 'Domains',
         'files'          => 'Files',

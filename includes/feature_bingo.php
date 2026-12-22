@@ -91,6 +91,7 @@ function featureBingoModules(): array
         'calendar'       => 'Calendar',
         'contracts'      => 'Contracts',
         'purchase-orders' => 'Purchase orders',
+        'logistics'       => 'Logistics',
         'domains'        => 'Domains',
         'files'          => 'Files',
         'software'       => 'Software',

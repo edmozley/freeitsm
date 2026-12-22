@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3669 | Logistics | Feature | Logistics, a new module (#554, stage 1): shipments - one consignment, one tracking reference - In, Out or Transfer (Location to Location), each end a Location, a person or an address, with purpose, mode, courier (a supplier) and service, tracking reference, dates and notes; couriers' services with a public tracking-page pattern ({ref}, http(s) only), purposes per direction (with an acknowledgement rule, off by default) and states with a fixed meaning and an optional asset status, all in Logistics -> Settings; the assets in a shipment, one open shipment per asset, added only before dispatch; THE LOCK - AssetsService refuses status, Location, holder and company changes to an asset while its shipment is under way, except Logistics itself or Cap::LOGISTICS_OVERRIDE (recorded on the shipment); on receipt (never on dispatch) the Location becomes the To Location (only when To is a Location) or the asset is assigned to the To person, once; closing needs receipt / acknowledgement / no exception, and a shipment that has left cannot be cancelled; Quick Track; history; asset merge carries shipments; tables logistics_services, _purposes, _states, _shipments, _shipment_assets, _audit; help; tests/logistics.php. |
 
 
 
