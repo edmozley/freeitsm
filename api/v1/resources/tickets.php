@@ -352,6 +352,26 @@ function apiTicketsCreate(PDO $conn, array $apiKey, array $params, array $body):
         }
     }
 
+    // Roadmap item 1: a migration's original dates - only with tickets.import, checked BEFORE the
+    // ticket exists so a refusal leaves nothing behind (includes/ticket_import.php).
+    $importDates = [null, null];
+    if (($body['created_at'] ?? '') !== '' || ($body['closed_at'] ?? '') !== '') {
+        apiRequirePermission($apiKey, 'tickets', 'import');
+        require_once dirname(__DIR__, 3) . '/includes/ticket_import.php';
+        try {
+            $importDates = [ticketImportDate($body['created_at'] ?? null, 'created_at'), ticketImportDate($body['closed_at'] ?? null, 'closed_at')];
+            $statusForCheck = isset($body['status_id']) ? (int)$body['status_id'] : null;
+            if (!$statusForCheck && !empty($body['status'])) {
+                $sq = $conn->prepare("SELECT id FROM ticket_statuses WHERE name = ? LIMIT 1");
+                $sq->execute([(string)$body['status']]);
+                $statusForCheck = (int)$sq->fetchColumn() ?: null;
+            }
+            ticketImportCheckDates($conn, $importDates[0], $importDates[1], $statusForCheck);
+        } catch (InvalidArgumentException $e) {
+            apiError(422, 'invalid_field', $e->getMessage());
+        }
+    }
+
     // Custom fields (#179). Always passed, so the fields required when a ticket
     // is logged are enforced for the API exactly as for the New ticket form - an
     // integration that leaves one out gets a 422 naming it, not a ticket missing it.
@@ -360,8 +380,37 @@ function apiTicketsCreate(PDO $conn, array $apiKey, array $params, array $body):
         $ticketId = TicketsService::createTicket($conn, ActorContext::fromApiKey($apiKey), $tenantId, $body, null,
             'Created via API (key: ' . $apiKey['name'] . ')');
     } catch (ServiceError $e) { apiFailFromService($e); }
+    if ($importDates[0] !== null || $importDates[1] !== null) {
+        ticketImportApplyDates($conn, $ticketId, $importDates[0], $importDates[1], (string)$apiKey['name']);
+    }
     $row = apiLoadTicket($conn, $apiKey, $ticketId);
     apiRespond(apiSerializeTicket($row) + ['custom_fields' => apiTicketCustomFields($conn, $row)], 201);
+}
+
+// ---------------------------------------------------------------------------
+// POST /tickets/{id}/attachments - roadmap item 1: a migrated ticket's files
+// ---------------------------------------------------------------------------
+/**
+ * Attach one file, sent as base64, to the ticket's opening message - through the same checks as
+ * every upload (includes/ticket_import.php -> uploadStoreBytes()). Needs tickets.import.
+ *
+ * @param array $body  filename, content_base64
+ */
+function apiTicketAttachmentsCreate(PDO $conn, array $apiKey, array $params, array $body): void {
+    $ticketId = (int)$params[0];
+    apiLoadTicket($conn, $apiKey, $ticketId);   // 404 outside the key's companies or departments
+    $name = trim((string)($body['filename'] ?? ''));
+    $b64 = (string)($body['content_base64'] ?? '');
+    if ($name === '' || $b64 === '') apiError(422, 'missing_field', "'filename' and 'content_base64' are required.");
+    $bytes = base64_decode($b64, true);
+    if ($bytes === false || $bytes === '') apiError(422, 'invalid_field', "'content_base64' is not base64.");
+    require_once dirname(__DIR__, 3) . '/includes/ticket_import.php';
+    try {
+        $out = ticketImportAttachment($conn, $ticketId, $name, $bytes);
+    } catch (InvalidArgumentException $e) {
+        apiError(422, 'invalid_field', $e->getMessage());
+    }
+    apiRespond($out, 201);
 }
 
 // ---------------------------------------------------------------------------

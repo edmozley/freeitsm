@@ -297,6 +297,18 @@
                             "in": "body",
                             "desc": "Where the ticket is about (default: the requester's location, when Tickets -> Settings says so): a location id from System -> Locations - one of the record's company's or a shared one; null clears it. Read back as location {id, name, path}",
                             "req": false
+                        },
+                        {
+                            "name": "created_at",
+                            "in": "body",
+                            "req": false,
+                            "desc": "Migrating tickets: the ticket's original created date-time (ISO 8601, not in the future). Needs tickets.import as well. The ticket, its opening message and its history take this date, and one history row records that it was imported."
+                        },
+                        {
+                            "name": "closed_at",
+                            "in": "body",
+                            "req": false,
+                            "desc": "Migrating tickets: when it was closed (ISO 8601, not before created_at). Needs tickets.import, and a closed status in status \/ status_id."
                         }
                     ],
                     "body": {
@@ -363,6 +375,16 @@
                                 "code": 403,
                                 "slug": "forbidden",
                                 "when": "company_id is set but the key isn't scoped to that company."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "created_at or closed_at sent by a key without tickets.import."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "created_at \/ closed_at unreadable or in the future, closed before created, or closed_at without a closed status."
                             }
                         ]
                     }
@@ -626,6 +648,53 @@
                                 "code": 409,
                                 "slug": "conflict",
                                 "when": "The ticket is not in the trash."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "POST",
+                    "p": "\/tickets\/{id}\/attachments",
+                    "perm": "tickets.import",
+                    "s": "Attach a file (migration)",
+                    "d": "Attaches one file to the ticket's opening message - for bringing tickets over from another service desk. The file goes through the same checks as any upload: its extension and its content, the install's blocked types and quarantine policy; FreeITSM names the stored file. Answers the attachment's id, filename, content_type, size and whether it was quarantined.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Ticket id",
+                            "req": true
+                        },
+                        {
+                            "name": "filename",
+                            "in": "body",
+                            "desc": "The file name to show, e.g. invoice.pdf",
+                            "req": true
+                        },
+                        {
+                            "name": "content_base64",
+                            "in": "body",
+                            "desc": "The file's bytes, base64-encoded",
+                            "req": true
+                        }
+                    ],
+                    "body": {
+                        "filename": "invoice.pdf",
+                        "content_base64": "JVBERi0xLjQK..."
+                    },
+                    "section": "Tickets",
+                    "slug": "post-tickets-id-attachments",
+                    "extras": {
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The ticket does not exist or is outside the key's companies."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "The content is not base64, or the file was refused (its type, its content or its size)."
                             }
                         ]
                     }

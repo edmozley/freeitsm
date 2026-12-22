@@ -22,6 +22,9 @@ function apiV1PermissionCatalog(): array {
                 'update'  => 'Update ticket fields (status, priority, assignment, company, …)',
                 'delete'  => 'Move tickets to the trash (soft delete)',
                 'restore' => 'Restore tickets from the trash',
+                // Enterprise readiness roadmap item 1: migrating from another service desk. Back-dating
+                // changes SLA figures and reports, so it is never part of "create" (includes/ticket_import.php).
+                'import'  => 'Migrate tickets: set their original created and closed dates, and attach files',
             ],
         ],
         'ticket_notes' => [

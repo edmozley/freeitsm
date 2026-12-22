@@ -16,6 +16,8 @@ return [
     ['PATCH',  '#^/tickets/(\d+)$#',                       ['tickets', 'update'],             'apiTicketsUpdate'],
     ['DELETE', '#^/tickets/(\d+)$#',                       ['tickets', 'delete'],             'apiTicketsDelete'],
     ['POST',   '#^/tickets/(\d+)/restore$#',               ['tickets', 'restore'],            'apiTicketsRestore'],
+    // Enterprise readiness roadmap item 1: a migrated ticket's attachments.
+    ['POST',   '#^/tickets/(\d+)/attachments$#',           ['tickets', 'import'],             'apiTicketAttachmentsCreate'],
 
     ['GET',    '#^/tickets/(\d+)/notes$#',                 ['ticket_notes', 'read'],          'apiTicketNotesList'],
     ['POST',   '#^/tickets/(\d+)/notes$#',                 ['ticket_notes', 'create'],        'apiTicketNotesCreate'],
