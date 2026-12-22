@@ -21,7 +21,7 @@
     const toast = (m, k) => { if (typeof window.showToast === 'function') window.showToast(m, k || 'success'); };
     // A state as a pill in its own colour - the colour is the state's, set in Settings (validated #rrggbb).
     const pill = s => `<span class="lg-pill" style="${s.state_colour ? '--lg-pill:' + esc(s.state_colour) : ''}">${esc(s.state_name || T('meaning.' + (s.meaning || 'draft')))}</span>`;
-    const endText = e => !e || !e.type ? '' : (e.label || T('end.' + e.type));
+    const endText = e => !e || !e.type ? '-' : (e.label || T('end.' + e.type));
     // A tracking link opens the courier's own public page - never anything else (the service checks http(s)).
     const trackLink = s => s.tracking_url ? `<a href="${esc(s.tracking_url)}" target="_blank" rel="noopener noreferrer">${esc(s.tracking_ref)}</a>` : esc(s.tracking_ref || '');
     let meta = { purposes: [], states: [], services: [], locations: [] };

@@ -324,6 +324,11 @@ function demoImportModule(PDO $conn, string $module): array {
             'purchase_orders' => [
                 ['status',      'status_id',      'purchase_order_statuses'],
             ],
+            // Logistics (#554): the seeded state and purpose names.
+            'logistics_shipments' => [
+                ['state',       'state_id',       'logistics_states'],
+                ['purpose',     'purpose_id',     'logistics_purposes'],
+            ],
         ];
 
         $idMap = [];

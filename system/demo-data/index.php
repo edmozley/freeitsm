@@ -447,7 +447,7 @@ if (!isset($_SESSION['analyst_id'])) {
 
             <div class="module-card" data-module="contracts">
                 <h4>Contracts</h4>
-                <p class="module-desc">3 suppliers, 5 contacts, 3 contracts with SLA terms, plus lookup tables.</p>
+                <p class="module-desc">4 suppliers (one a courier, for the Logistics demo), 5 contacts, 3 contracts with SLA terms, plus lookup tables.</p>
                 <div class="module-footer">
                     <span class="record-count">~25 records</span>
                     <button class="import-btn" id="btn-contracts" onclick="importModule('contracts', this)" disabled><?php echo htmlspecialchars(t('system.demo.import')); ?></button>
@@ -463,6 +463,16 @@ if (!isset($_SESSION['analyst_id'])) {
                     <button class="import-btn" id="btn-purchase-orders" onclick="importModule('purchase-orders', this)" disabled><?php echo htmlspecialchars(t('system.demo.import')); ?></button>
                 </div>
                 <div class="error-text" id="err-purchase-orders" style="display:none"></div>
+            </div>
+
+            <div class="module-card" data-module="logistics">
+                <h4>Logistics</h4>
+                <p class="module-desc">A demo courier with an example tracking page, and 6 shipments in the states a team sees most - on the road, delivered but not yet received, a delivery exception, closed, a draft and a late delivery - with their history. Import <strong>Core</strong> first. The courier comes from the <strong>Contracts</strong> demo and the laptops and monitor from <strong>Assets</strong> - each is used when that demo is there.</p>
+                <div class="module-footer">
+                    <span class="record-count">~25 records</span>
+                    <button class="import-btn" id="btn-logistics" onclick="importModule('logistics', this)" disabled><?php echo htmlspecialchars(t('system.demo.import')); ?></button>
+                </div>
+                <div class="error-text" id="err-logistics" style="display:none"></div>
             </div>
 
             <div class="module-card" data-module="domains">

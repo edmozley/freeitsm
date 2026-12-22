@@ -7793,6 +7793,7 @@ return [
         'is_active'        => 'TINYINT(1) NOT NULL DEFAULT 1',
         'display_order'    => 'INT NOT NULL DEFAULT 0',
         'created_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer
     ],
     'logistics_purposes' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',
@@ -7842,11 +7843,13 @@ return [
         'created_datetime'      => 'DATETIME NOT NULL',
         'updated_datetime'      => 'DATETIME NULL',
         'closed_datetime'       => 'DATETIME NULL',
+        'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer
     ],
     'logistics_shipment_assets' => [
         'shipment_id'      => 'INT NOT NULL',
         'asset_id'         => 'INT NOT NULL',
         'added_datetime'   => 'DATETIME NULL',
+        'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer
     ],
     'logistics_audit' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',
@@ -7856,6 +7859,7 @@ return [
         'old_value'        => 'VARCHAR(1000) NULL',
         'new_value'        => 'VARCHAR(1000) NULL',
         'created_datetime' => 'DATETIME NOT NULL',
+        'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer
     ],
     // A shipment linked to a ticket, a purchase order or a Starters & leavers case (22 Dec 2026).
     'logistics_shipment_links' => [

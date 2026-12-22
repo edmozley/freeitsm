@@ -18,7 +18,7 @@
 const DEMO_MODULES = [
     'core', 'tickets', 'problems', 'assets', 'consumables', 'knowledge', 'changes', 'calendar', 'checks',
     'checklists',
-    'contracts', 'purchase-orders', 'domains', 'cost-centres', 'services', 'software', 'forms', 'software-assets',
+    'contracts', 'purchase-orders', 'logistics', 'domains', 'cost-centres', 'services', 'software', 'forms', 'software-assets',
     'dashboards', 'tasks', 'starters', 'process-mapper', 'cmdb', 'lms', 'workflow',
     'network-mapper', 'war-room', 'files',
     // Access (Access-Module-Design). TRAP: every demo group is 'manual' (By hand) - never

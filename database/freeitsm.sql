@@ -11838,6 +11838,7 @@ CREATE TABLE IF NOT EXISTS `logistics_services` (
     `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
     `display_order`    INT NOT NULL DEFAULT 0,
     `created_datetime` DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     KEY `idx_logistics_services_supplier` (`supplier_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -11902,6 +11903,7 @@ CREATE TABLE IF NOT EXISTS `logistics_shipments` (
     `created_datetime`      DATETIME NOT NULL,
     `updated_datetime`      DATETIME NULL,
     `closed_datetime`       DATETIME NULL,
+    `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     KEY `idx_logistics_shipments_tenant` (`tenant_id`),
     KEY `idx_logistics_shipments_state` (`state_id`),
@@ -11913,6 +11915,7 @@ CREATE TABLE IF NOT EXISTS `logistics_shipment_assets` (
     `shipment_id`      INT NOT NULL,
     `asset_id`         INT NOT NULL,
     `added_datetime`   DATETIME NULL,
+    `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`shipment_id`, `asset_id`),
     KEY `idx_logistics_shipment_assets_asset` (`asset_id`),
     CONSTRAINT `fk_logistics_shipment_assets_shipment` FOREIGN KEY (`shipment_id`) REFERENCES `logistics_shipments` (`id`) ON DELETE CASCADE
@@ -11927,6 +11930,7 @@ CREATE TABLE IF NOT EXISTS `logistics_audit` (
     `old_value`        VARCHAR(1000) NULL,
     `new_value`        VARCHAR(1000) NULL,
     `created_datetime` DATETIME NOT NULL,
+    `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     KEY `idx_logistics_audit_shipment` (`shipment_id`, `id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

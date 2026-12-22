@@ -1,0 +1,359 @@
+{
+    "_note": "Logistics demo (#554): six shipments in the states a team sees most - on the road, delivered but not yet received, a delivery exception, closed on time, a draft for next month and a late delivery received. Import Core first (the people). The courier (Northline, a supplier) comes from the Contracts demo and the laptops from the Assets demo: each is used when that demo is there and left out when it is not. States and purposes are found by their names, so rename them after importing, not before.",
+    "tier1": {
+        "tenants": [
+            {
+                "_ref": "default",
+                "_skip_insert": true,
+                "_match_by": "is_default",
+                "_match_value": 1
+            }
+        ],
+        "analysts": [
+            {
+                "_ref": "jsmith",
+                "_skip_insert": true,
+                "_match_by": "username",
+                "_match_value": "jsmith"
+            },
+            {
+                "_ref": "swilliams",
+                "_skip_insert": true,
+                "_match_by": "username",
+                "_match_value": "swilliams"
+            }
+        ],
+        "users": [
+            {
+                "_ref": "emma",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "emma.thomas@example.com"
+            },
+            {
+                "_ref": "frank",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "frank.roberts@example.com"
+            },
+            {
+                "_ref": "bob",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "bob.taylor@example.com"
+            },
+            {
+                "_ref": "grace",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "grace.walker@example.com"
+            }
+        ],
+        "assets": [
+            {
+                "_ref": "lt005",
+                "_skip_insert": true,
+                "_match_by": "hostname",
+                "_match_value": "LT-005"
+            },
+            {
+                "_ref": "lt006",
+                "_skip_insert": true,
+                "_match_by": "hostname",
+                "_match_value": "LT-006"
+            },
+            {
+                "_ref": "mon001",
+                "_skip_insert": true,
+                "_match_by": "hostname",
+                "_match_value": "MON-001"
+            },
+            {
+                "_ref": "lt003",
+                "_skip_insert": true,
+                "_match_by": "hostname",
+                "_match_value": "LT-003"
+            }
+        ],
+        "suppliers": [
+            {
+                "_ref": "northline",
+                "_skip_insert": true,
+                "_match_by": "legal_name",
+                "_match_value": "Northline Couriers Ltd"
+            }
+        ]
+    },
+    "tier3": {
+        "logistics_services": [
+            {
+                "_ref": "express",
+                "_optional": true,
+                "supplier_id": "@suppliers.northline",
+                "name": "Express",
+                "tracking_url": "https://track.example.com/parcel?ref={ref}",
+                "is_default": 0,
+                "is_active": 1,
+                "display_order": 10
+            }
+        ]
+    },
+    "tier4": {
+        "logistics_shipments": [
+            {
+                "_ref": "starter",
+                "_optional_fields": [
+                    "service_id",
+                    "supplier_id"
+                ],
+                "tenant_id": "@tenants.default",
+                "direction": "out",
+                "purpose": "New joiner",
+                "state": "Dispatched",
+                "mode": "door_pickup",
+                "title": "Laptop and dock for a new starter",
+                "from_type": "address",
+                "from_address": "IT office, 1 Example Street",
+                "to_type": "person",
+                "to_user_id": "@users.emma",
+                "service_id": "@logistics_services.express",
+                "supplier_id": "@suppliers.northline",
+                "tracking_ref": "NL4471902",
+                "dispatched_date": "__RELATIVE_DATEONLY:-1d__",
+                "expected_date": "__RELATIVE_DATEONLY:1d__",
+                "created_by_analyst_id": "@analysts.jsmith",
+                "created_datetime": "__RELATIVE_DATE:-2d__",
+                "updated_datetime": "__RELATIVE_DATE:-1d__"
+            },
+            {
+                "_ref": "leaver",
+                "_optional_fields": [
+                    "service_id",
+                    "supplier_id"
+                ],
+                "tenant_id": "@tenants.default",
+                "direction": "in",
+                "purpose": "Employee exit / asset recovery",
+                "state": "Delivered",
+                "mode": "door_pickup",
+                "title": "Returned laptop from a leaver",
+                "from_type": "person",
+                "from_user_id": "@users.frank",
+                "to_type": "address",
+                "to_address": "IT office, 1 Example Street",
+                "service_id": "@logistics_services.express",
+                "supplier_id": "@suppliers.northline",
+                "tracking_ref": "NL4470318",
+                "dispatched_date": "__RELATIVE_DATEONLY:-4d__",
+                "expected_date": "__RELATIVE_DATEONLY:-2d__",
+                "delivered_date": "__RELATIVE_DATEONLY:-1d__",
+                "created_by_analyst_id": "@analysts.swilliams",
+                "created_datetime": "__RELATIVE_DATE:-5d__",
+                "updated_datetime": "__RELATIVE_DATE:-1d__"
+            },
+            {
+                "_ref": "repair",
+                "_optional_fields": [
+                    "service_id",
+                    "supplier_id"
+                ],
+                "tenant_id": "@tenants.default",
+                "direction": "out",
+                "purpose": "Repair",
+                "state": "Delivery exception",
+                "mode": "courier_dropoff",
+                "title": "Monitor with a dead pixel line, out for repair",
+                "from_type": "address",
+                "from_address": "IT office, 1 Example Street",
+                "to_type": "address",
+                "to_address": "Example Repairs Ltd, Unit 4, Sample Park",
+                "service_id": "@logistics_services.express",
+                "supplier_id": "@suppliers.northline",
+                "tracking_ref": "NL4469755",
+                "dispatched_date": "__RELATIVE_DATEONLY:-6d__",
+                "expected_date": "__RELATIVE_DATEONLY:-3d__",
+                "notes": "Courier reports the address could not be found. Call the repairer for directions.",
+                "created_by_analyst_id": "@analysts.jsmith",
+                "created_datetime": "__RELATIVE_DATE:-7d__",
+                "updated_datetime": "__RELATIVE_DATE:-2d__"
+            },
+            {
+                "_ref": "replacement",
+                "tenant_id": "@tenants.default",
+                "direction": "out",
+                "purpose": "Replacement",
+                "state": "Closed",
+                "mode": "handover",
+                "title": "Replacement laptop",
+                "from_type": "address",
+                "from_address": "IT office, 1 Example Street",
+                "to_type": "person",
+                "to_user_id": "@users.bob",
+                "dispatched_date": "__RELATIVE_DATEONLY:-20d__",
+                "expected_date": "__RELATIVE_DATEONLY:-18d__",
+                "received_date": "__RELATIVE_DATEONLY:-18d__",
+                "received_applied": 1,
+                "created_by_analyst_id": "@analysts.swilliams",
+                "created_datetime": "__RELATIVE_DATE:-21d__",
+                "updated_datetime": "__RELATIVE_DATE:-17d__",
+                "closed_datetime": "__RELATIVE_DATE:-17d__"
+            },
+            {
+                "_ref": "nextmonth",
+                "_optional_fields": [
+                    "service_id",
+                    "supplier_id"
+                ],
+                "tenant_id": "@tenants.default",
+                "direction": "out",
+                "purpose": "New joiner",
+                "state": "Draft",
+                "title": "Kit for next month's starter",
+                "to_type": "person",
+                "to_user_id": "@users.grace",
+                "service_id": "@logistics_services.express",
+                "supplier_id": "@suppliers.northline",
+                "expected_date": "__RELATIVE_DATEONLY:14d__",
+                "created_by_analyst_id": "@analysts.jsmith",
+                "created_datetime": "__RELATIVE_DATE:-1d__",
+                "updated_datetime": "__RELATIVE_DATE:-1d__"
+            },
+            {
+                "_ref": "purchase",
+                "_optional_fields": [
+                    "service_id",
+                    "supplier_id"
+                ],
+                "tenant_id": "@tenants.default",
+                "direction": "in",
+                "purpose": "Purchase",
+                "state": "Received",
+                "mode": "door_pickup",
+                "title": "Docking stations from the supplier",
+                "from_type": "address",
+                "from_address": "Supplier warehouse, Example Industrial Estate",
+                "to_type": "address",
+                "to_address": "IT office, 1 Example Street",
+                "service_id": "@logistics_services.express",
+                "supplier_id": "@suppliers.northline",
+                "tracking_ref": "NL4466210",
+                "dispatched_date": "__RELATIVE_DATEONLY:-9d__",
+                "expected_date": "__RELATIVE_DATEONLY:-8d__",
+                "delivered_date": "__RELATIVE_DATEONLY:-7d__",
+                "received_date": "__RELATIVE_DATEONLY:-7d__",
+                "received_applied": 1,
+                "created_by_analyst_id": "@analysts.swilliams",
+                "created_datetime": "__RELATIVE_DATE:-10d__",
+                "updated_datetime": "__RELATIVE_DATE:-7d__"
+            }
+        ]
+    },
+    "tier5": {
+        "logistics_shipment_assets": [
+            {
+                "_optional": true,
+                "shipment_id": "@logistics_shipments.starter",
+                "asset_id": "@assets.lt005"
+            },
+            {
+                "_optional": true,
+                "shipment_id": "@logistics_shipments.leaver",
+                "asset_id": "@assets.lt006"
+            },
+            {
+                "_optional": true,
+                "shipment_id": "@logistics_shipments.repair",
+                "asset_id": "@assets.mon001"
+            },
+            {
+                "_optional": true,
+                "shipment_id": "@logistics_shipments.replacement",
+                "asset_id": "@assets.lt003"
+            }
+        ],
+        "logistics_audit": [
+            {
+                "shipment_id": "@logistics_shipments.starter",
+                "analyst_id": "@analysts.jsmith",
+                "field_name": "created",
+                "new_value": "Laptop and dock for a new starter",
+                "created_datetime": "__RELATIVE_DATE:-2d__"
+            },
+            {
+                "shipment_id": "@logistics_shipments.starter",
+                "analyst_id": "@analysts.jsmith",
+                "field_name": "state",
+                "old_value": "Draft",
+                "new_value": "Dispatched",
+                "created_datetime": "__RELATIVE_DATE:-1d__"
+            },
+            {
+                "shipment_id": "@logistics_shipments.leaver",
+                "analyst_id": "@analysts.swilliams",
+                "field_name": "created",
+                "new_value": "Returned laptop from a leaver",
+                "created_datetime": "__RELATIVE_DATE:-5d__"
+            },
+            {
+                "shipment_id": "@logistics_shipments.leaver",
+                "analyst_id": "@analysts.swilliams",
+                "field_name": "state",
+                "old_value": "In transit",
+                "new_value": "Delivered",
+                "created_datetime": "__RELATIVE_DATE:-1d__"
+            },
+            {
+                "shipment_id": "@logistics_shipments.repair",
+                "analyst_id": "@analysts.jsmith",
+                "field_name": "created",
+                "new_value": "Monitor with a dead pixel line, out for repair",
+                "created_datetime": "__RELATIVE_DATE:-7d__"
+            },
+            {
+                "shipment_id": "@logistics_shipments.repair",
+                "analyst_id": "@analysts.jsmith",
+                "field_name": "state",
+                "old_value": "In transit",
+                "new_value": "Delivery exception",
+                "created_datetime": "__RELATIVE_DATE:-2d__"
+            },
+            {
+                "shipment_id": "@logistics_shipments.replacement",
+                "analyst_id": "@analysts.swilliams",
+                "field_name": "created",
+                "new_value": "Replacement laptop",
+                "created_datetime": "__RELATIVE_DATE:-21d__"
+            },
+            {
+                "shipment_id": "@logistics_shipments.replacement",
+                "analyst_id": "@analysts.swilliams",
+                "field_name": "state",
+                "old_value": "Received",
+                "new_value": "Closed",
+                "created_datetime": "__RELATIVE_DATE:-17d__"
+            },
+            {
+                "shipment_id": "@logistics_shipments.nextmonth",
+                "analyst_id": "@analysts.jsmith",
+                "field_name": "created",
+                "new_value": "Kit for next month's starter",
+                "created_datetime": "__RELATIVE_DATE:-1d__"
+            },
+            {
+                "shipment_id": "@logistics_shipments.purchase",
+                "analyst_id": "@analysts.swilliams",
+                "field_name": "created",
+                "new_value": "Docking stations from the supplier",
+                "created_datetime": "__RELATIVE_DATE:-10d__"
+            },
+            {
+                "shipment_id": "@logistics_shipments.purchase",
+                "analyst_id": "@analysts.swilliams",
+                "field_name": "state",
+                "old_value": "Delivered",
+                "new_value": "Received",
+                "created_datetime": "__RELATIVE_DATE:-7d__"
+            }
+        ]
+    }
+}

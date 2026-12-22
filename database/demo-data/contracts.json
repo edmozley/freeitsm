@@ -22,6 +22,12 @@
         ],
         "supplier_types": [
             {
+                "_ref": "courier",
+                "_skip_insert": true,
+                "_match_by": "name",
+                "_match_value": "Courier"
+            },
+            {
                 "_ref": "hardware",
                 "name": "Hardware Vendor",
                 "description": "IT hardware and equipment suppliers",
@@ -131,6 +137,17 @@
     },
     "tier2": {
         "suppliers": [
+            {
+                "_ref": "northline",
+                "_optional_fields": ["supplier_type_id"],
+                "legal_name": "Northline Couriers Ltd",
+                "trading_name": "Northline",
+                "supplier_type_id": "@supplier_types.courier",
+                "address_line_1": "1 Example Way",
+                "city": "Example Town",
+                "country": "United Kingdom",
+                "is_active": 1
+            },
             {
                 "_ref": "sup1",
                 "legal_name": "TechDirect Solutions Ltd",

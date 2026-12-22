@@ -67,7 +67,7 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('logistics.
 <?php endif; ?>
     </div>
 <?php if ($ready): ?>
-    <script src="../assets/js/logistics.js?v=5"></script>
+    <script src="../assets/js/logistics.js?v=6"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
