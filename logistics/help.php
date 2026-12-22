@@ -44,7 +44,7 @@ $groups = [
                  'moving' => 'logistics.ship', 'lock' => null, 'dashboard' => null, 'finding' => null, 'quick_track' => null, 'history' => null],
     'arrive' => ['receiving' => 'logistics.ship', 'ack' => 'logistics.ship', 'closing' => 'logistics.ship', 'cancel' => 'logistics.ship'],
     'setup'  => ['services' => 'logistics.services', 'purposes_setup' => 'logistics.purposes', 'states_setup' => 'logistics.states'],
-    'more'   => ['in_assets' => null, 'ask_ai' => null, 'trouble' => null],
+    'more'   => ['in_assets' => null, 'reports' => null, 'ask_ai' => null, 'trouble' => null],
 ];
 $en = (require '../lang/en/logistics.php')['help'];
 

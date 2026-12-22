@@ -425,6 +425,17 @@ return [
             'lead' => 'What the rest of FreeITSM sees.',
             'p1' => 'Assets are not copied into Logistics - a shipment points at them. Their status, Location and holder are changed by the shipment as described above, and those changes appear in each asset\'s own history as usual. While an asset is locked, trying to change it in Assets explains which shipment holds it.',
         ],
+        'reports' => [
+            'title' => 'Reports',
+            'lead' => 'Logistics in a Report Pack - for a monthly pack, or to compare couriers.',
+            'p1' => 'In <strong>Reporting -> Report Packs</strong>, the <strong>Logistics</strong> group of blocks gives:',
+            'u1' => '<strong>Logistics summary</strong> - shipments created, dispatched, arrived and closed in the period, how many arrived late, the average days to arrive, and how many are in a delivery exception now;',
+            'u2' => '<strong>Courier performance</strong> - for each courier service, the shipments it carried, how many were late or are in exception, and how long they took;',
+            'u3' => '<strong>Shipments by purpose</strong> (or by direction) and <strong>Shipments over time</strong>;',
+            'u4' => '<strong>Delivery times</strong> - shipment by shipment, on time or late;',
+            'u5' => '<strong>Shipments</strong> - a list: those created in the period, or what stands now (open, in exception, past the expected date).',
+            'note1' => '<strong>Arrived</strong> means delivered by the courier, or received when it was handed over in person. <strong>Late</strong> means it arrived after its Expected date - so fill in Expected when you create a shipment if you want courier performance to mean something.',
+        ],
         'ask_ai' => [
             'title' => 'Asking Talk or an AI assistant',
             'lead' => 'Ask about shipments out loud, or from an AI tool connected to FreeITSM.',
