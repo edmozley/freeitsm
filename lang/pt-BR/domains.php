@@ -65,6 +65,7 @@ return [
         'weak' => 'Nota C ou inferior',
         'lookalikes' => 'Semelhantes e novos certificados',
         'unchecked' => 'Ainda não verificados',
+        'accepted'    => 'Constatações aceitas',
     ],
     'stat' => [
         'total' => 'Domínios',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Diga por que a descoberta é de propósito.',
         'review_invalid' => 'A data de revisão deve ser hoje ou depois.',
         'gone' => 'Essa descoberta não está mais na última verificação do domínio - verifique novamente e veja-a lá.',
+        'marker'          => 'Constatações aceitas de propósito: {n}. Os pontos delas estão nesta nota.',
     ],
     'move' => [
         'button' => 'Mover',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Os custos estão em mais de uma moeda; os totais os somam como estão.',
         'nothing' => 'Nada ainda.',
         'all_clear' => 'Nada precisa de atenção. Ótimo.',
+        'accepted'       => 'Constatações aceitas de propósito',
+        'accepted_none'  => 'Nenhuma constatação foi aceita.',
+        'accepted_line'  => 'Aceita por {name} em {date}',
+        'accepted_more'  => 'As {n} mais recentes de {total}.',
+        'review_due'     => 'Revisão pendente',
         'spf_ok' => 'SPF configurado',
         'spf_bad' => 'SPF ausente ou quebrado',
         'dmarc_enforced' => 'DMARC em vigor',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Pressione Verificar agora em um domínio depois de corrigir algo para ver a nova nota imediatamente, sem esperar a execução de amanhã.',
             'p5' => 'As consultas DNS são feitas por este servidor ou, no Windows e quando ele não consegue responder, pelo Google ou pela Cloudflare. Se os seus domínios incluem nomes internos que você prefere não enviar para fora, defina Domains → Settings → Monitoring → DNS resolver como This server only: nada é então consultado em um serviço de DNS público, e o DNSSEC (que precisa de um) aparece como não verificado, sem custo algum. As consultas a registros, o monitoramento do Certificate Transparency e a varredura de nomes parecidos são separados e têm seus próprios interruptores.',
             'p6' => '**Aceitar uma descoberta de propósito.** Alguns alertas descrevem algo que você fez de propósito - um domínio classificado como Redirecionamento que ainda recebe e-mail enquanto uma empresa se muda, por exemplo. O responsável pelo domínio, ou o contato técnico dele quando é um dos seus analistas, pode clicar em **Aceitar** nessa descoberta, dizer o motivo e escolher uma data para revisá-la (sugere-se um ano depois). Os pontos dela voltam; ela continua na aba, em cinza, com quem a aceitou, quando e por quê. Se a descoberta mudar - outro servidor de e-mail, outro registro - ela volta a contar e informa que já foi aceita antes. Quando a data de revisão passa, ela volta a contar e o responsável é avisado. Registros vencidos, caducados e inexistentes nunca podem ser aceitos. Domínios → Configurações → Monitoramento → Quem pode aceitar uma descoberta permite ampliar isso a qualquer pessoa que possa editar o domínio.',
+            'p7'    => 'Para ver em um só lugar todas as constatações aceitas de propósito, o **Painel** tem um cartão que as lista em todo o registro - primeiro aquelas cuja data de revisão já passou, marcadas como **Revisão pendente** - com quem aceitou cada uma, quando e por quê. No registro, uma nota com um asterisco (*) tem constatações aceitas entre seus pontos, e a visão **Constatações aceitas** lista esses domínios.',
         ],
         'email' => [
             'nav' => 'Segurança de e-mail',
@@ -1397,6 +1405,7 @@ return [
             'p6' => 'Os **Certificados registrados** são aqueles que as verificações não alcançam: um servidor interno, um appliance de VPN, um certificado de assinatura SAML ou ADFS, um certificado de assinatura de código. Adicione-os na aba Certificados do domínio (ou subdomínio): para que servem, o tipo, o provedor - um dos seus fornecedores em Contratos, ou digitado -, a data de expiração e onde é usado. Cada um recebe o mesmo alerta de certificado, evento no Calendário e contagem no Watchtower que os verificados, nomeados para que você saiba qual é qual.',
             'p7' => 'A lista de tipos de certificado é sua para alterar em Configurações → Tipos de certificado. Desative um tipo para parar de oferecê-lo; os certificados que já o têm o mantêm.',
             'p8' => 'Na lista de Certificate Transparency um certificado aparece **uma vez**, mesmo quando aparece duas vezes nos logs (um pré-certificado e seu certificado). Cada novo recebe um rótulo: **Renovação** - os mesmos nomes do mesmo emissor de antes, o que é rotina, então é registrado como já visto; **Nome novo** - um nome de host nunca visto antes no domínio; **Emissor novo** - nomes conhecidos de um emissor nunca visto antes. O responsável pelo domínio recebe uma notificação apenas por um nome novo ou um emissor novo (desative em Preferências → Notificações). A lista mostra os certificados que ainda são válidos; **Todos** mostra também os vencidos.',
+            'p9'    => 'As entradas registradas antes de existir este agrupamento não têm número de série, e os logs não são consultados novamente sobre certificados expirados. Elas são pareadas pelo que um pré-certificado e seu certificado sempre compartilham - os mesmos nomes, emissor e datas de validade - para que o histórico mais antigo também mostre cada certificado uma única vez.',
         ],
         'lookalikes' => [
             'nav' => 'Semelhantes',

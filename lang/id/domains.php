@@ -65,6 +65,7 @@ return [
         'weak' => 'Nilai C atau lebih rendah',
         'lookalikes' => 'Domain mirip dan sertifikat baru',
         'unchecked' => 'Belum diperiksa',
+        'accepted'    => 'Temuan yang diterima',
     ],
     'stat' => [
         'total' => 'Domain',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Jelaskan mengapa temuan ini disengaja.',
         'review_invalid' => 'Tanggal tinjauan harus hari ini atau setelahnya.',
         'gone' => 'Temuan itu sudah tidak ada pada pemeriksaan terakhir domain - periksa lagi dan lihat di sana.',
+        'marker'          => 'Temuan yang diterima dengan sengaja: {n}. Poinnya ada dalam nilai ini.',
     ],
     'move' => [
         'button' => 'Pindahkan',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Biaya dalam lebih dari satu mata uang; total menjumlahkannya apa adanya.',
         'nothing' => 'Belum ada.',
         'all_clear' => 'Tidak ada yang perlu perhatian. Bagus.',
+        'accepted'       => 'Temuan yang diterima dengan sengaja',
+        'accepted_none'  => 'Belum ada temuan yang diterima.',
+        'accepted_line'  => 'Diterima oleh {name} pada {date}',
+        'accepted_more'  => '{n} terbaru dari {total}.',
+        'review_due'     => 'Tinjauan jatuh tempo',
         'spf_ok' => 'SPF terpasang',
         'spf_bad' => 'SPF hilang atau rusak',
         'dmarc_enforced' => 'DMARC diberlakukan',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Tekan Periksa sekarang pada sebuah domain setelah memperbaiki sesuatu untuk melihat nilai barunya langsung, tanpa menunggu proses besok.',
             'p5' => 'Pertanyaan DNS diajukan oleh server ini atau, pada Windows dan saat server tidak dapat menjawab, oleh Google atau Cloudflare. Jika domain Anda mencakup nama internal yang tidak ingin Anda kirim ke luar, atur Domain → Pengaturan → Pemantauan → DNS resolver ke Hanya server ini: tidak ada yang ditanyakan ke layanan DNS publik, dan DNSSEC (yang membutuhkannya) ditampilkan sebagai belum diperiksa, tanpa merugikan apa pun. Pencarian registry, pemantauan Certificate Transparency, dan pemindaian nama tiruan terpisah dan memiliki sakelar sendiri.',
             'p6' => '**Menerima temuan dengan sengaja.** Beberapa peringatan menggambarkan sesuatu yang Anda lakukan dengan sengaja - misalnya domain yang digolongkan sebagai Hanya pengalihan tetapi masih menerima email selama sebuah bisnis pindah. Pemilik domain, atau kontak teknisnya jika itu salah satu analis Anda, dapat menekan **Terima** pada temuan itu, menjelaskan alasannya, dan memilih tanggal untuk meninjaunya lagi (disarankan satu tahun ke depan). Poinnya kembali; temuan tetap ada di tab, berwarna abu-abu, beserta siapa yang menerimanya, kapan, dan mengapa. Jika temuan berubah - server email lain, record lain - temuan dihitung lagi dan menyebutkan bahwa sebelumnya pernah diterima. Saat tanggal tinjauan lewat, temuan dihitung lagi dan pemilik diberi tahu. Pendaftaran yang kedaluwarsa, telah lewat masa berlakunya, atau tidak ada tidak pernah dapat diterima. Domain → Pengaturan → Pemantauan → Siapa yang boleh menerima temuan dapat memperluasnya ke siapa pun yang dapat mengubah domain.',
+            'p7'    => 'Untuk melihat setiap temuan yang diterima dengan sengaja di satu tempat, **Dasbor** memiliki kartu yang mencantumkannya di seluruh register - yang tanggal tinjauannya sudah lewat lebih dulu, ditandai **Tinjauan jatuh tempo** - beserta siapa yang menerima masing-masing, kapan dan mengapa. Di register, nilai dengan tanda bintang (*) memiliki temuan yang diterima di antara poinnya, dan tampilan **Temuan yang diterima** mencantumkan domain tersebut.',
         ],
         'email' => [
             'nav' => 'Keamanan email',
@@ -1397,6 +1405,7 @@ return [
             'p6' => '**Sertifikat tercatat** adalah sertifikat yang tidak dapat dijangkau pemeriksaan: server internal, appliance VPN, sertifikat penandatanganan SAML atau ADFS, sertifikat penandatanganan kode. Tambahkan di tab Sertifikat milik domain (atau subdomain): untuk apa sertifikat itu, tipenya, penyedia - salah satu pemasok Kontrak Anda, atau diketik sendiri - tanggal kedaluwarsa, dan tempat dipakai. Masing-masing mendapat peringatan sertifikat, entri Kalender, dan hitungan Watchtower yang sama seperti yang diperiksa, diberi nama agar Anda tahu mana yang mana.',
             'p7' => 'Daftar tipe sertifikat dapat Anda ubah di Pengaturan → Tipe sertifikat. Nonaktifkan sebuah tipe untuk berhenti menawarkannya; sertifikat yang sudah memilikinya tetap memakainya.',
             'p8' => 'Dalam daftar Certificate Transparency, sertifikat ditampilkan **sekali**, bahkan jika muncul dua kali di log (prasertifikat dan sertifikatnya). Setiap sertifikat baru diberi label: **Perpanjangan** - nama yang sama dari penerbit yang sama seperti sebelumnya, yang merupakan hal rutin, sehingga dicatat sebagai sudah terlihat; **Nama baru** - nama host yang belum pernah terlihat di domain; **Penerbit baru** - nama yang sudah dikenal dari penerbit yang belum pernah terlihat. Pemilik domain menerima notifikasi hanya untuk nama baru atau penerbit baru (matikan di Preferensi → Notifikasi). Daftar menampilkan sertifikat yang masih berlaku; **Semua** juga menampilkan yang sudah kedaluwarsa.',
+            'p9'    => 'Entri yang dicatat sebelum pengelompokan ini ada tidak memiliki nomor seri, dan log tidak ditanya lagi tentang sertifikat yang kedaluwarsa. Entri itu dipasangkan berdasarkan apa yang selalu dimiliki bersama oleh prasertifikat dan sertifikatnya - nama, penerbit, dan tanggal berlaku yang sama - sehingga riwayat lama juga menampilkan setiap sertifikat sekali saja.',
         ],
         'lookalikes' => [
             'nav' => 'Domain mirip',

@@ -65,6 +65,7 @@ return [
         'weak' => 'Karakter C eller lavere',
         'lookalikes' => 'Look-alikes og nye certifikater',
         'unchecked' => 'Ikke tjekket endnu',
+        'accepted'    => 'Accepterede fund',
     ],
     'stat' => [
         'total' => 'Domæner',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Angiv, hvorfor fundet er med vilje.',
         'review_invalid' => 'Gennemgangsdatoen skal være i dag eller senere.',
         'gone' => 'Det fund er ikke længere med i domænets seneste tjek - tjek igen, og se på det der.',
+        'marker'          => 'Fund accepteret med vilje: {n}. Deres point indgår i denne karakter.',
     ],
     'move' => [
         'button' => 'Flyt',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Priserne er i mere end én valuta; totalerne lægger dem sammen, som de står.',
         'nothing' => 'Intet endnu.',
         'all_clear' => 'Intet kræver opmærksomhed. Godt.',
+        'accepted'       => 'Fund accepteret med vilje',
+        'accepted_none'  => 'Ingen fund er accepteret.',
+        'accepted_line'  => 'Accepteret af {name} den {date}',
+        'accepted_more'  => 'De {n} seneste af {total}.',
+        'review_due'     => 'Gennemgang forfalden',
         'spf_ok' => 'SPF på plads',
         'spf_bad' => 'SPF mangler eller er ødelagt',
         'dmarc_enforced' => 'DMARC håndhæver',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Tryk på Tjek nu på et domæne, når du har rettet noget, for at se den nye karakter med det samme i stedet for at vente på morgendagens kørsel.',
             'p5' => 'DNS-spørgsmålene stilles af denne server eller, på Windows og når den ikke kan svare, af Google eller Cloudflare. Hvis dine domæner omfatter interne navne, du helst ikke vil sende ud, så sæt Domæner → Indstillinger → Overvågning → DNS-resolver til Kun denne server: så spørges der ikke en offentlig DNS-tjeneste om noget, og DNSSEC (som kræver en) vises som ikke tjekket, uden at det koster noget. Registeropslag, overvågning af Certificate Transparency og lookalike-scanningen er separate og har deres egne kontakter.',
             'p6' => '**Acceptér et fund med vilje.** Nogle advarsler beskriver noget, du har gjort med vilje - fx et domæne klassificeret som Omdirigering, der stadig modtager mail, mens en virksomhed flytter. Domænets ejer, eller dets tekniske kontakt, når det er en af jeres medarbejdere, kan trykke **Acceptér** på fundet, skrive hvorfor og vælge en dato for at se på det igen (et år frem foreslås). Dets point kommer tilbage; det bliver på fanen, nedtonet, med hvem der accepterede det, hvornår og hvorfor. Hvis fundet ændrer sig - en anden mailserver, en anden post - tæller det igen og viser, at det tidligere var accepteret. Når datoen for gennemgang er passeret, tæller det igen, og ejeren får besked. Udløbne, bortfaldne og ikke-eksisterende registreringer kan aldrig accepteres. Domæner → Indstillinger → Overvågning → Hvem må acceptere et fund kan udvide det til alle, der kan redigere domænet.',
+            'p7'    => 'For at se alle fund, der er accepteret med vilje, ét sted, har **Oversigten** et kort, der viser dem på tværs af registret - dem, hvis gennemgangsdato er passeret, først, markeret **Gennemgang forfalden** - med hvem der accepterede hvert, hvornår og hvorfor. I registret har en karakter med en stjerne (*) accepterede fund blandt sine point, og visningen **Accepterede fund** viser de domæner.',
         ],
         'email' => [
             'nav' => 'E-mailsikkerhed',
@@ -1397,6 +1405,7 @@ return [
             'p6' => '**Registrerede certifikater** er dem, tjekkene ikke kan nå: en intern server, et VPN-apparat, et SAML- eller ADFS-signeringscertifikat, et kodesigneringscertifikat. Tilføj dem på domænets (eller underdomænets) fane Certifikater: hvad det bruges til, dets type, udbyderen - en af dine leverandører under Kontrakter, eller skrevet ind - dets udløbsdato og hvor det bruges. Hver får den samme certifikatalarm, kalenderpost og Watchtower-optælling som de tjekkede, navngivet så du ved hvilke.',
             'p7' => 'Listen over certifikattyper kan du selv ændre under Indstillinger → Certifikattyper. Slå en type fra for at stoppe med at tilbyde den; certifikater, der allerede har den, beholder den.',
             'p8' => 'I Certificate Transparency-listen vises et certifikat **én gang**, også når det står to gange i logfilerne (et præcertifikat og dets certifikat). Hvert nyt får en mærkat: **Fornyelse** - de samme navne fra den samme udsteder som før, hvilket er rutine, så det registreres som allerede set; **Nyt navn** - et værtsnavn, der aldrig er set på domænet før; **Ny udsteder** - kendte navne fra en udsteder, der aldrig er set før. Domænets ejer får kun en notifikation ved et nyt navn eller en ny udsteder (slå det fra i Indstillinger → Notifikationer). Listen viser de certifikater, der stadig er gyldige; **Alle** viser også de udløbne.',
+            'p9'    => 'Poster, der blev gemt, før denne gruppering fandtes, har intet serienummer, og logfilerne bliver ikke spurgt om udløbne certifikater igen. De parres efter det, et præcertifikat og dets certifikat altid har til fælles - de samme navne, udsteder og gyldighedsdatoer - så den ældre historik også vises én gang pr. certifikat.',
         ],
         'lookalikes' => [
             'nav' => 'Look-alikes',

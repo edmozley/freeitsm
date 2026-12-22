@@ -24,7 +24,7 @@ domainApiRun(function () use ($conn, $analystId) {
         $k = gmdate('Y-m', strtotime(gmdate('Y-m-01') . " +$i month"));
         $months[$k] = ['month' => $k, 'count' => 0, 'cost' => 0.0];
     }
-    $byRegistrar = []; $byCompany = []; $byPurpose = []; $attention = [];
+    $byRegistrar = []; $byCompany = []; $byPurpose = []; $attention = []; $accepted = [];
     $email = ['spf_ok' => 0, 'spf_bad' => 0, 'dmarc_enforced' => 0, 'dmarc_monitor' => 0, 'dmarc_missing' => 0, 'lockdown_ok' => 0, 'lockdown_bad' => 0];
 
     $findingsSt = $conn->prepare("SELECT check_results FROM domains WHERE id = ?");
@@ -85,6 +85,13 @@ domainApiRun(function () use ($conn, $analystId) {
         $findingsSt->execute([$r['id']]);
         $cr = json_decode((string)$findingsSt->fetchColumn(), true);
         $keys = array_column($cr['findings'] ?? [], 'key');
+        // Follow-up to GH #551: findings accepted on purpose, across the register.
+        foreach (domainAcceptedInForce(is_array($cr) ? $cr : null) as $f) {
+            $a = $f['acceptance'];
+            $accepted[] = ['id' => $r['id'], 'domain_name' => $r['display_name'] ?: $r['domain_name'], 'company_name' => $r['company_name'],
+                           'key' => (string)$f['key'], 'params' => $f['params'] ?? new stdClass(), 'state' => $a['state'],
+                           'reason' => $a['reason'] ?? '', 'by' => $a['by'] ?? '', 'at' => $a['at'] ?? null, 'review_date' => $a['review_date'] ?? null];
+        }
         if (array_intersect($keys, ['spf_hardfail', 'spf_softfail'])) $email['spf_ok']++;
         if (array_intersect($keys, ['spf_missing', 'spf_multiple', 'spf_pass_all', 'spf_neutral', 'spf_too_many_lookups'])) $email['spf_bad']++;
         if (array_intersect($keys, ['dmarc_reject', 'dmarc_quarantine'])) $email['dmarc_enforced']++;
@@ -114,6 +121,12 @@ domainApiRun(function () use ($conn, $analystId) {
         'by_purpose'   => $byPurpose,
         'email'        => $email,
         'attention'    => array_slice($attention, 0, 50),
+        // Review due first, then the most recently accepted.
+        'accepted'     => (function (array $x) {
+            usort($x, fn($a, $b) => [$b['state'] === 'review_due', (string)$b['at']] <=> [$a['state'] === 'review_due', (string)$a['at']]);
+            return array_slice($x, 0, 50);
+        })($accepted),
+        'accepted_total' => count($accepted),
         'multi_company'=> isMultiTenant($conn),
     ]);
 });

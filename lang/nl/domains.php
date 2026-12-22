@@ -65,6 +65,7 @@ return [
         'weak' => 'Graad C of lager',
         'lookalikes' => 'Lookalikes en nieuwe certificaten',
         'unchecked' => 'Nog niet gecontroleerd',
+        'accepted'    => 'Geaccepteerde bevindingen',
     ],
     'stat' => [
         'total' => 'Domeinen',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Geef aan waarom de bevinding bewust is.',
         'review_invalid' => 'De herbeoordelingsdatum moet vandaag of later zijn.',
         'gone' => 'Die bevinding staat niet meer in de laatste controle van het domein - controleer opnieuw en bekijk haar daar.',
+        'marker'          => 'Bewust geaccepteerde bevindingen: {n}. Hun punten tellen mee in dit cijfer.',
     ],
     'move' => [
         'button' => 'Verplaatsen',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Kosten zijn in meer dan één valuta; totalen tellen ze op zoals ze zijn.',
         'nothing' => 'Nog niets.',
         'all_clear' => 'Niets heeft aandacht nodig. Goed zo.',
+        'accepted'       => 'Bewust geaccepteerde bevindingen',
+        'accepted_none'  => 'Er zijn geen bevindingen geaccepteerd.',
+        'accepted_line'  => 'Geaccepteerd door {name} op {date}',
+        'accepted_more'  => 'De {n} meest recente van {total}.',
+        'review_due'     => 'Herziening verlopen',
         'spf_ok' => 'SPF aanwezig',
         'spf_bad' => 'SPF ontbreekt of is defect',
         'dmarc_enforced' => 'DMARC dwingt af',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Druk na een reparatie op Nu controleren bij een domein om meteen de nieuwe graad te zien in plaats van op de run van morgen te wachten.',
             'p5' => 'De DNS-vragen worden gesteld door deze server of, op Windows en wanneer die niet kan antwoorden, door Google of Cloudflare. Als je domeinen interne namen bevatten die je liever niet naar buiten stuurt, stel dan Domeinen → Instellingen → Bewaking → DNS-resolver in op Alleen deze server: er wordt dan niets gevraagd aan een openbare DNS-service, en DNSSEC (dat er een nodig heeft) wordt getoond als niet gecontroleerd, wat niets kost. Registeropvragen, de Certificate Transparency-bewaking en de look-alikescan zijn afzonderlijk en hebben hun eigen schakelaars.',
             'p6' => '**Een bevinding bewust accepteren.** Sommige waarschuwingen beschrijven iets wat je bewust zo hebt gedaan - bijvoorbeeld een domein ingedeeld als Doorverwijzing dat nog mail ontvangt terwijl een bedrijf verhuist. De eigenaar van het domein, of het technisch contact als dat een van je analisten is, kan bij die bevinding op **Accepteren** drukken, de reden opgeven en een datum kiezen om er opnieuw naar te kijken (een jaar later wordt voorgesteld). De punten komen terug; de bevinding blijft grijs op het tabblad staan, met wie haar heeft geaccepteerd, wanneer en waarom. Als de bevinding verandert - een andere mailserver, een ander record - telt ze weer mee en staat erbij dat ze eerder is geaccepteerd. Als de herzieningsdatum voorbij is, telt ze weer mee en krijgt de eigenaar een melding. Verlopen, vervallen en niet-bestaande registraties kunnen nooit worden geaccepteerd. Met Domeinen → Instellingen → Bewaking → Wie een bevinding mag accepteren kun je het uitbreiden naar iedereen die het domein mag bewerken.',
+            'p7'    => 'Om alle bewust geaccepteerde bevindingen op één plek te zien, heeft het **Dashboard** een kaart die ze over het hele register toont - die waarvan de herzieningsdatum verstreken is eerst, gemarkeerd met **Herziening verlopen** - met wie ze elk accepteerde, wanneer en waarom. In het register heeft een cijfer met een sterretje (*) geaccepteerde bevindingen in zijn punten, en de weergave **Geaccepteerde bevindingen** toont die domeinen.',
         ],
         'email' => [
             'nav' => 'E-mailbeveiliging',
@@ -1397,6 +1405,7 @@ return [
             'p6' => '**Vastgelegde certificaten** zijn die welke de controles niet kunnen bereiken: een interne server, een VPN-appliance, een SAML- of ADFS-ondertekeningscertificaat, een codeondertekeningscertificaat. Voeg ze toe op het tabblad Certificaten van het domein (of subdomein): waarvoor het dient, het type, de provider - een van je leveranciers bij Contracten, of getypt - de verloopdatum en waar het wordt gebruikt. Elk krijgt dezelfde certificaatmelding, Agenda-item en Watchtower-telling als de gecontroleerde, zo benoemd dat je weet welke.',
             'p7' => 'De lijst met certificaattypes kun je zelf wijzigen onder Instellingen → Certificaattypes. Zet een type uit om het niet meer aan te bieden; certificaten die het al hebben behouden het.',
             'p8' => 'In de Certificate Transparency-lijst staat een certificaat **één keer**, ook als het twee keer in de logs voorkomt (een precertificaat en zijn certificaat). Elk nieuw certificaat krijgt een label: **Verlenging** - dezelfde namen van dezelfde uitgever als eerder, wat routine is, dus het wordt vastgelegd als al gezien; **Nieuwe naam** - een hostnaam die nooit eerder op het domein is gezien; **Nieuwe uitgever** - bekende namen van een uitgever die nooit eerder is gezien. De eigenaar van het domein krijgt alleen een melding bij een nieuwe naam of een nieuwe uitgever (uit te zetten bij Voorkeuren → Meldingen). De lijst toont de certificaten die nog geldig zijn; **Alle** toont ook de verlopen certificaten.',
+            'p9'    => 'Vermeldingen die zijn vastgelegd voordat deze groepering bestond, hebben geen serienummer, en de logs worden niet opnieuw bevraagd over verlopen certificaten. Ze worden gekoppeld op wat een precertificaat en zijn certificaat altijd delen - dezelfde namen, uitgever en geldigheidsdata - zodat ook de oudere geschiedenis elk certificaat één keer toont.',
         ],
         'lookalikes' => [
             'nav' => 'Lookalikes',

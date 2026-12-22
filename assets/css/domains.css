@@ -277,3 +277,6 @@ body { --accent: var(--dom-accent, #4d7c0f); --accent-hover: var(--dom-accent-ho
 .dom-ctx-parent:hover > .dom-ctx-sub, .dom-ctx-parent:focus-within > .dom-ctx-sub { display: block; }
 .dom-ctx.flip-sub .dom-ctx-sub { left: auto; right: 100%; }
 .dom-ctx.flip-sub-v .dom-ctx-sub { top: auto; bottom: -6px; }
+
+/* Follow-up to GH #551: the grade of a domain with findings accepted on purpose. */
+.dom-accepted-mark { margin-left: var(--space-1, 4px); color: var(--text-dim, #888); font-weight: 700; cursor: help; }

@@ -65,6 +65,7 @@ return [
         'weak' => 'Grad C eller lågare',
         'lookalikes' => 'Liknande namn og nye sertifikat',
         'unchecked' => 'Ikkje sjekka enno',
+        'accepted'    => 'Aksepterte funn',
     ],
     'stat' => [
         'total' => 'Domene',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Skriv kvifor funnet er med vilje.',
         'review_invalid' => 'Gjennomgangsdatoen må vere i dag eller seinare.',
         'gone' => 'Det funnet er ikkje lenger med i den siste sjekken av domenet - sjekk på nytt og sjå på det der.',
+        'marker'          => 'Funn akseptert med vilje: {n}. Poenga deira er med i denne karakteren.',
     ],
     'move' => [
         'button' => 'Flytt',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Kostnadene er i fleire valutaer; summane legg dei saman slik dei står.',
         'nothing' => 'Ingenting enno.',
         'all_clear' => 'Ingenting treng merksemd. Bra.',
+        'accepted'       => 'Funn akseptert med vilje',
+        'accepted_none'  => 'Ingen funn er aksepterte.',
+        'accepted_line'  => 'Akseptert av {name} den {date}',
+        'accepted_more'  => 'Dei {n} nyaste av {total}.',
+        'review_due'     => 'Gjennomgang forfallen',
         'spf_ok' => 'SPF på plass',
         'spf_bad' => 'SPF manglar eller er øydelagd',
         'dmarc_enforced' => 'DMARC handhevar',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Trykk Sjekk no på eit domene etter at du har retta noko, for å sjå den nye graden med éin gong i staden for å vente på køyringa i morgon.',
             'p5' => 'DNS-spørsmåla blir stilte av denne serveren eller, på Windows og når han ikkje kan svare, av Google eller Cloudflare. Viss domena dine omfattar interne namn du helst ikkje vil sende ut, set Domene → Innstillingar → Overvaking → DNS-oppslag til Berre denne serveren: då blir ingenting spurt hos ei offentleg DNS-teneste, og DNSSEC (som treng ei) blir vist som ikkje sjekka, utan kostnad. Registeroppslag, Certificate Transparency-overvaking og skanninga etter liknande namn er separate og har eigne brytarar.',
             'p6' => '**Godta eit funn med vilje.** Nokre åtvaringar skildrar noko du har gjort med vilje - til dømes eit domene klassifisert som Vidaresending som framleis tek imot e-post medan ei verksemd flyttar. Eigaren av domenet, eller den tekniske kontakten når det er ein av analytikarane dykkar, kan trykkje **Godta** på funnet, seie kvifor og velje ein dato for å sjå på det igjen (eitt år fram blir føreslått). Poenga kjem tilbake; funnet blir verande på fana, nedtona, med kven som godtok det, når og kvifor. Om funnet endrar seg - ein annan e-postserver, ein annan post - tel det igjen og viser at det var godteke tidlegare. Når gjennomgangsdatoen er passert, tel det igjen, og eigaren får beskjed. Utgåtte, bortfalne og ikkje-eksisterande registreringar kan aldri godtakast. Domene → Innstillingar → Overvaking → Kven kan godta eit funn kan utvide det til alle som kan redigere domenet.',
+            'p7'    => 'For å sjå alle funn som er aksepterte med vilje på éin stad, har **Oversikta** eit kort som viser dei på tvers av registeret - dei med passert gjennomgangsdato først, merka **Gjennomgang forfallen** - med kven som aksepterte kvart, når og kvifor. I registeret har ein karakter med ei stjerne (*) aksepterte funn blant poenga sine, og visinga **Aksepterte funn** viser desse domena.',
         ],
         'email' => [
             'nav' => 'E-posttryggleik',
@@ -1397,6 +1405,7 @@ return [
             'p6' => '**Registrerte sertifikat** er dei sjekkane ikkje når: ein intern server, eit VPN-apparat, eit SAML- eller ADFS-signeringssertifikat, eit kodesigneringssertifikat. Legg dei til på fana Sertifikat for domenet (eller underdomenet): kva det er til for, typen, leverandøren - ein av Kontraktar-leverandørane dine, eller skrive inn - utløpsdatoen og kvar det blir brukt. Kvart får same sertifikatvarsel, Kalender-oppføring og Watchtower-teljing som dei sjekka, namngjevne slik at du ser kva som er kva.',
             'p7' => 'Lista over sertifikattypar kan du endre under Innstillingar → Sertifikattypar. Slå ein type av for å slutte å tilby han; sertifikat som allereie har han, beheld han.',
             'p8' => 'I Certificate Transparency-lista blir eit sertifikat vist **éin gong**, sjølv når det står to gonger i loggane (eit førehandssertifikat og sertifikatet). Kvart nytt får ein merkelapp: **Fornying** - dei same namna frå same utstedar som før, noko som er rutine, så det blir registrert som alt sett; **Nytt namn** - eit vertsnamn som aldri er sett på domenet før; **Ny utstedar** - kjende namn frå ein utstedar som aldri er sett før. Eigaren av domenet får berre eit varsel ved eit nytt namn eller ein ny utstedar (slå det av i Innstillingar → Varsel). Lista viser sertifikata som framleis er gyldige; **Alle** viser òg dei utgåtte.',
+            'p9'    => 'Oppføringar som vart lagra før denne grupperinga fanst, har ikkje serienummer, og loggane vert ikkje spurde om utgåtte sertifikat igjen. Dei vert para etter det eit førehandssertifikat og sertifikatet alltid har felles - dei same namna, utferdaren og gyldigheitsdatoane - slik at også den eldre historikken viser kvart sertifikat éin gong.',
         ],
         'lookalikes' => [
             'nav' => 'Liknande namn',

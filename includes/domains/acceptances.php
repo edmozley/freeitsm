@@ -139,6 +139,57 @@ function domainApplyAcceptances(PDO $conn, int $domainId, array $findings): arra
 }
 
 /**
+ * The findings on a stored check that are accepted on purpose (follow-up to GH #551):
+ * state 'accepted', plus 'review_due' (still accepted, but its review date has passed).
+ * Read from the stored check, NOT from domain_finding_acceptances - a row there may no
+ * longer fit its finding (state 'changed') or the finding may have gone, and neither is
+ * "accepted" any more. Pure: no database.
+ *
+ * TRAP: keep reading the stored markers. Counting acceptance rows instead would show a
+ * finding as accepted after it changed - the one thing the requester asked never to happen.
+ *
+ * @param array|null $checkResults  domains.check_results, decoded
+ * @return array  the findings, each with its 'acceptance'
+ */
+function domainAcceptedInForce(?array $checkResults): array
+{
+    $out = [];
+    foreach (($checkResults['findings'] ?? []) as $f) {
+        $state = $f['acceptance']['state'] ?? null;
+        if ($state === 'accepted' || $state === 'review_due') $out[] = $f;
+    }
+    return $out;
+}
+
+/**
+ * How many findings are accepted on each domain, for the register (follow-up to GH #551).
+ * Counts state 'accepted' only - the ones whose points are back in the grade, which is
+ * what the marker beside the grade explains. One whose review date has passed counts
+ * against the grade again, so it is not counted here (the dashboard card lists it).
+ * One query over the listed ids; a domain with none is left out of the answer.
+ *
+ * @param int[] $ids
+ * @return array<int,int>  domain id => count
+ */
+function domainAcceptedCounts(PDO $conn, array $ids): array
+{
+    $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+    if (!$ids) return [];
+    $counts = [];
+    foreach (array_chunk($ids, 500) as $chunk) {
+        $st = $conn->prepare("SELECT id, check_results FROM domains WHERE check_results LIKE '%\"acceptance\"%' AND id IN ("
+                             . implode(',', array_fill(0, count($chunk), '?')) . ')');
+        $st->execute($chunk);
+        while ($row = $st->fetch(PDO::FETCH_ASSOC)) {
+            $n = count(array_filter(domainAcceptedInForce(json_decode((string)$row['check_results'], true)),
+                                    fn($f) => $f['acceptance']['state'] === 'accepted'));
+            if ($n) $counts[(int)$row['id']] = $n;
+        }
+    }
+    return $counts;
+}
+
+/**
  * Re-applies the acceptances to the domain's STORED check and re-grades it - after
  * somebody accepts or withdraws one, so the grade moves without asking DNS again.
  * A check whose DNS failed has no grade and keeps none.

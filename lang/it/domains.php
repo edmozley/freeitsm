@@ -65,6 +65,7 @@ return [
         'weak' => 'Voto C o inferiore',
         'lookalikes' => 'Domini simili e nuovi certificati',
         'unchecked' => 'Non ancora controllati',
+        'accepted'    => 'Rilievi accettati',
     ],
     'stat' => [
         'total' => 'Domini',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Indica perché il risultato è voluto.',
         'review_invalid' => 'La data di revisione deve essere oggi o successiva.',
         'gone' => 'Quel risultato non è più nell\'ultimo controllo del dominio - ricontrolla ed esaminalo lì.',
+        'marker'          => 'Rilievi accettati di proposito: {n}. I loro punti sono in questo voto.',
     ],
     'move' => [
         'button' => 'Sposta',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'I costi sono in più di una valuta; i totali li sommano così come sono.',
         'nothing' => 'Ancora nulla.',
         'all_clear' => 'Nulla richiede attenzione. Bene.',
+        'accepted'       => 'Rilievi accettati di proposito',
+        'accepted_none'  => 'Nessun rilievo è stato accettato.',
+        'accepted_line'  => 'Accettato da {name} il {date}',
+        'accepted_more'  => 'I {n} più recenti su {total}.',
+        'review_due'     => 'Revisione scaduta',
         'spf_ok' => 'SPF presente',
         'spf_bad' => 'SPF mancante o non valido',
         'dmarc_enforced' => 'DMARC in applicazione',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Premi Controlla ora su un dominio dopo aver sistemato qualcosa per vedere subito il nuovo voto, senza aspettare l\'esecuzione di domani.',
             'p5' => 'Le richieste DNS vengono fatte da questo server o, su Windows e quando non può rispondere, da Google o Cloudflare. Se tra i tuoi domini ci sono nomi interni che preferisci non inviare all\'esterno, imposta Domini → Impostazioni → Monitoraggio → Resolver DNS su Solo questo server: nulla viene allora richiesto a un servizio DNS pubblico, e DNSSEC (che ne ha bisogno) risulta non controllato, senza alcun costo. Le ricerche nei registri, il controllo Certificate Transparency e la scansione di nomi simili sono separati e hanno i propri interruttori.',
             'p6' => '**Accettare un risultato di proposito.** Alcuni avvisi descrivono qualcosa che hai fatto di proposito - ad esempio un dominio classificato come Reindirizzamento che riceve ancora posta mentre un\'azienda si trasferisce. Il proprietario del dominio, o il suo contatto tecnico quando è uno dei tuoi analisti, può premere **Accetta** su quel risultato, indicarne il motivo e scegliere una data per riesaminarlo (viene suggerito un anno dopo). I suoi punti tornano; resta sulla scheda, in grigio, con chi l\'ha accettato, quando e perché. Se il risultato cambia - un altro server di posta, un altro record - conta di nuovo e indica che era già stato accettato. Superata la data di revisione conta di nuovo e il proprietario viene avvisato. Le registrazioni scadute, decadute e inesistenti non possono mai essere accettate. Domini → Impostazioni → Monitoraggio → Chi può accettare un risultato permette di estenderlo a chiunque possa modificare il dominio.',
+            'p7'    => 'Per vedere in un unico posto tutti i rilievi accettati di proposito, la **Dashboard** ha una scheda che li elenca in tutto il registro - prima quelli la cui data di revisione è passata, contrassegnati **Revisione scaduta** - con chi ha accettato ciascuno, quando e perché. Nel registro, un voto con un asterisco (*) ha rilievi accettati tra i suoi punti, e la vista **Rilievi accettati** elenca quei domini.',
         ],
         'email' => [
             'nav' => 'Sicurezza email',
@@ -1397,6 +1405,7 @@ return [
             'p6' => 'I **Certificati registrati** sono quelli che i controlli non possono raggiungere: un server interno, un\'appliance VPN, un certificato di firma SAML o ADFS, un certificato di firma del codice. Aggiungili nella scheda Certificati del dominio (o del sottodominio): a cosa serve, il suo tipo, il provider - uno dei fornitori dei tuoi Contratti, oppure digitato - la sua data di scadenza e dove viene usato. Ognuno ottiene lo stesso avviso di certificato, la stessa voce di Calendario e lo stesso conteggio in Watchtower di quelli controllati, con un nome che indica di quale si tratta.',
             'p7' => 'L\'elenco dei tipi di certificato lo modifichi tu in Impostazioni → Tipi di certificato. Disattiva un tipo per smettere di proporlo; i certificati che lo hanno già lo mantengono.',
             'p8' => 'Nell\'elenco Certificate Transparency un certificato compare **una volta**, anche quando appare due volte nei log (un precertificato e il suo certificato). Ogni nuovo viene etichettato: **Rinnovo** - gli stessi nomi dallo stesso emittente di prima, cosa di routine, quindi viene registrato come già visto; **Nuovo nome** - un nome host mai visto prima sul dominio; **Nuovo emittente** - nomi noti da un emittente mai visto prima. Il proprietario del dominio riceve una notifica solo per un nuovo nome o un nuovo emittente (disattivala in Preferenze → Notifiche). L\'elenco mostra i certificati ancora validi; **Tutti** mostra anche quelli scaduti.',
+            'p9'    => 'Le voci registrate prima che esistesse questo raggruppamento non hanno numero di serie, e i log non vengono più interrogati sui certificati scaduti. Vengono abbinate in base a ciò che un precertificato e il suo certificato hanno sempre in comune - gli stessi nomi, emittente e date di validità - così anche la cronologia più vecchia mostra ogni certificato una sola volta.',
         ],
         'lookalikes' => [
             'nav' => 'Domini simili',

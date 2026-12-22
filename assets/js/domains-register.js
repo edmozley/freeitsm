@@ -41,8 +41,13 @@
         ['weak',       r => r.scope !== 'internal' && ['C', 'D', 'F'].includes(r.security_grade)],
         ['lookalikes', r => r.lookalike_count > 0 || r.new_certificate_count > 0],
         ['unchecked',  r => !r.last_check_datetime],
+        ['accepted',   r => r.accepted_count > 0],   // follow-up to GH #551
     ];
     const ALERT_VIEWS = ['attention', 'expired', 'unlocked', 'certificate'];
+
+    // Follow-up to GH #551: a grade helped by findings accepted on purpose says so.
+    const acceptedMark = r => r.accepted_count > 0
+        ? '<sup class="dom-accepted-mark" title="' + esc(T('accept.marker', { n: r.accepted_count })) + '">*</sup>' : '';
 
     // ---- columns ---------------------------------------------------------------
     // GH #203: what an internal domain does not have - registration, renewal, locks.
@@ -59,7 +64,7 @@
         { key: 'renewal', head: () => T('col.renewal'), val: r => r.renewal_mode, cell: r => r.scope === 'internal' ? NA : esc(renewal(r.renewal_mode)) },
         { key: 'registrar', head: () => T('col.registrar'), val: r => (r.supplier_name || r.registrar_name || ''),
           cell: r => esc(r.supplier_name || r.registrar_name || '—') + (r.account_name ? '<div class="dom-sub">' + esc(r.account_name) + '</div>' : '') },
-        { key: 'grade', head: () => T('col.grade'), val: r => r.scope === 'internal' ? -2 : (r.security_score === null ? -1 : r.security_score), cell: r => gradeOrHealth(r) },
+        { key: 'grade', head: () => T('col.grade'), val: r => r.scope === 'internal' ? -2 : (r.security_score === null ? -1 : r.security_score), cell: r => gradeOrHealth(r) + acceptedMark(r) },
         { key: 'locks', head: () => T('col.protection'), val: r => (r.transfer_lock ? 2 : 0) + (r.registry_lock ? 1 : 0), cell: r => r.scope === 'internal' ? NA : locks(r) },
         { key: 'ssl', head: () => T('col.certificate'), val: r => r.ssl_days_left === null ? 1e9 : r.ssl_days_left,
           cell: r => r.ssl_days_left === null ? '<span class="dom-sub">—</span>' : daysPill(r.ssl_days_left, 21) },

@@ -67,6 +67,7 @@ return [
         'weak'        => 'Grade C or below',
         'lookalikes'  => 'Look-alikes and new certificates',
         'unchecked'   => 'Not checked yet',
+        'accepted'    => 'Accepted findings',
     ],
     'stat' => [
         'total'       => 'Domains',
@@ -636,6 +637,7 @@ return [
         'reason_required' => 'Say why the finding is on purpose.',
         'review_invalid'  => 'The review date must be a date from today on.',
         'gone'            => 'That finding is not on the domain\'s last check any more - check again and look at it there.',
+        'marker'          => 'Findings accepted on purpose: {n}. Their points are in this grade.',
     ],
 
     'move' => [
@@ -1109,6 +1111,11 @@ return [
         'mixed_currency' => 'Costs are in more than one currency; totals add them as they stand.',
         'nothing'        => 'Nothing yet.',
         'all_clear'      => 'Nothing needs attention. Good.',
+        'accepted'       => 'Findings accepted on purpose',
+        'accepted_none'  => 'No findings have been accepted.',
+        'accepted_line'  => 'Accepted by {name} on {date}',
+        'accepted_more'  => 'The {n} most recent of {total}.',
+        'review_due'     => 'Review due',
         'spf_ok'         => 'SPF in place',
         'spf_bad'        => 'SPF missing or broken',
         'dmarc_enforced' => 'DMARC enforcing',
@@ -1221,6 +1228,7 @@ return [
             'p4'    => 'Press Check now on a domain after fixing something to see the new grade straight away rather than waiting for tomorrow\'s run.',
             'p5'    => 'The DNS questions are asked by this server or, on Windows and when it cannot answer, by Google or Cloudflare. If your domains include internal names you would rather not send outside, set Domains → Settings → Monitoring → DNS resolver to This server only: nothing is then asked of a public DNS service, and DNSSEC (which needs one) shows as not checked, costing nothing. Registry lookups, the Certificate Transparency watch and the look-alike scan are separate and have their own switches.',
             'p6'    => '**Accepting a finding on purpose.** Some warnings describe something you did on purpose - a domain classed as Redirect that still receives mail while a business moves, for example. The domain\'s owner, or its technical contact when that is one of your analysts, can press **Accept** on that finding, say why, and choose a date to look at it again (a year ahead is suggested). Its points come back; it stays on the tab, greyed, with who accepted it, when and why. If the finding changes - a different mail server, another record - it counts again and says it was accepted before. When the review date passes it counts again and the owner is told. Expired, lapsed and non-existent registrations can never be accepted. Domains → Settings → Monitoring → Who may accept a finding can widen it to anyone who can edit the domain.',
+            'p7'    => 'To see every finding accepted on purpose in one place, the **Dashboard** has a card that lists them across the register - those whose review date has passed first, marked **Review due** - with who accepted each, when and why. On the register, a grade with an asterisk (*) has accepted findings among its points, and the **Accepted findings** view lists those domains.',
         ],
         'email' => [
             'nav'   => 'Email security',
@@ -1245,6 +1253,7 @@ return [
             'p6'    => '**Recorded certificates** are the ones the checks cannot reach: an internal server, a VPN appliance, a SAML or ADFS signing certificate, a code-signing certificate. Add them on the domain\'s (or subdomain\'s) Certificates tab: what it is for, its type, the provider - one of your Contracts suppliers, or typed in - its expiry date and where it is used. Each gets the same certificate alert, Calendar entry and Watchtower count as the checked ones, named so you know which.',
             'p7'    => 'The list of certificate types is yours to change in Settings → Certificate types. Switch a type off to stop offering it; certificates that already have it keep it.',
             'p8'    => 'In the Certificate Transparency list a certificate shows **once**, even when it appears in the logs twice (a precertificate and its certificate). Each new one is labelled: **Renewal** - the same names from the same issuer as before, which is routine, so it is recorded as already seen; **New name** - a host name never seen on the domain before; **New issuer** - known names from an issuer never seen before. The domain\'s owner gets a notification for a new name or a new issuer only (switch it off in Preferences → Notifications). The list shows the certificates that are still valid; **All** shows the expired ones too.',
+            'p9'    => 'Entries recorded before this grouping existed have no serial number, and the logs are not asked about expired certificates again. Those are paired by what a precertificate and its certificate always share - the same names, issuer and validity dates - so the older history also shows once per certificate.',
         ],
         'lookalikes' => [
             'nav'   => 'Look-alikes',

@@ -65,6 +65,7 @@ return [
         'weak' => 'Karakter C eller lavere',
         'lookalikes' => 'Lignende domener og nye sertifikater',
         'unchecked' => 'Ikke kontrollert ennå',
+        'accepted'    => 'Aksepterte funn',
     ],
     'stat' => [
         'total' => 'Domener',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Oppgi hvorfor funnet er med vilje.',
         'review_invalid' => 'Gjennomgangsdatoen må være i dag eller senere.',
         'gone' => 'Det funnet er ikke lenger med i domenets siste sjekk - sjekk på nytt og se på det der.',
+        'marker'          => 'Funn akseptert med vilje: {n}. Poengene deres er med i denne karakteren.',
     ],
     'move' => [
         'button' => 'Flytt',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Kostnadene er i mer enn én valuta; summene legger dem sammen som de står.',
         'nothing' => 'Ingenting ennå.',
         'all_clear' => 'Ingenting trenger oppmerksomhet. Bra.',
+        'accepted'       => 'Funn akseptert med vilje',
+        'accepted_none'  => 'Ingen funn er akseptert.',
+        'accepted_line'  => 'Akseptert av {name} den {date}',
+        'accepted_more'  => 'De {n} nyeste av {total}.',
+        'review_due'     => 'Gjennomgang forfalt',
         'spf_ok' => 'SPF på plass',
         'spf_bad' => 'SPF mangler eller er ødelagt',
         'dmarc_enforced' => 'DMARC håndheves',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Trykk Kontroller nå på et domene etter at du har fikset noe, for å se den nye karakteren med en gang i stedet for å vente på morgendagens kjøring.',
             'p5' => 'DNS-spørsmålene stilles av denne serveren eller, på Windows og når den ikke kan svare, av Google eller Cloudflare. Hvis domenene dine inkluderer interne navn du helst ikke vil sende utenfor, sett Domener → Innstillinger → Overvåking → DNS-resolver til Bare denne serveren: da spørres ingen offentlig DNS-tjeneste, og DNSSEC (som trenger en) vises som ikke kontrollert, uten at det koster noe. Registeroppslag, overvåkingen av Certificate Transparency og skanningen etter lignende navn er separate og har egne brytere.',
             'p6' => '**Godta et funn med vilje.** Noen advarsler beskriver noe du har gjort med vilje - for eksempel et domene klassifisert som Videresending som fortsatt tar imot e-post mens en virksomhet flytter. Domenets eier, eller den tekniske kontakten når det er en av analytikerne deres, kan trykke **Godta** på funnet, si hvorfor og velge en dato for å se på det igjen (ett år frem foreslås). Poengene kommer tilbake; funnet blir værende på fanen, nedtonet, med hvem som godtok det, når og hvorfor. Hvis funnet endrer seg - en annen e-postserver, en annen post - teller det igjen og viser at det var godtatt tidligere. Når gjennomgangsdatoen er passert, teller det igjen, og eieren får beskjed. Utløpte, bortfalte og ikke-eksisterende registreringer kan aldri godtas. Domener → Innstillinger → Overvåking → Hvem kan godta et funn kan utvide det til alle som kan redigere domenet.',
+            'p7'    => 'For å se alle funn som er akseptert med vilje på ett sted, har **Oversikten** et kort som viser dem på tvers av registeret - de med passert gjennomgangsdato først, merket **Gjennomgang forfalt** - med hvem som aksepterte hvert, når og hvorfor. I registeret har en karakter med en stjerne (*) aksepterte funn blant poengene sine, og visningen **Aksepterte funn** viser disse domenene.',
         ],
         'email' => [
             'nav' => 'E-postsikkerhet',
@@ -1397,6 +1405,7 @@ return [
             'p6' => '**Registrerte sertifikater** er de kontrollene ikke kan nå: en intern server, et VPN-apparat, et SAML- eller ADFS-signeringssertifikat, et kodesigneringssertifikat. Legg dem til på domenets (eller underdomenets) fane Sertifikater: hva det brukes til, typen, leverandøren - en av leverandørene dine under Kontrakter, eller skrevet inn - utløpsdatoen og hvor det brukes. Hvert får samme sertifikatvarsel, Kalender-oppføring og Watchtower-telling som de kontrollerte, navngitt slik at du vet hvilket.',
             'p7' => 'Listen over sertifikattyper kan du selv endre i Innstillinger → Sertifikattyper. Slå av en type for å slutte å tilby den; sertifikater som allerede har den, beholder den.',
             'p8' => 'I Certificate Transparency-listen vises et sertifikat **én gang**, selv når det står to ganger i loggene (et forhåndssertifikat og sertifikatet). Hvert nytt får en merkelapp: **Fornyelse** - de samme navnene fra samme utsteder som før, noe som er rutine, så det registreres som allerede sett; **Nytt navn** - et vertsnavn som aldri er sett på domenet før; **Ny utsteder** - kjente navn fra en utsteder som aldri er sett før. Domenets eier får bare et varsel ved et nytt navn eller en ny utsteder (slå det av i Preferanser → Varsler). Listen viser sertifikatene som fortsatt er gyldige; **Alle** viser også de utløpte.',
+            'p9'    => 'Oppføringer som ble lagret før denne grupperingen fantes, har ikke serienummer, og loggene blir ikke spurt om utløpte sertifikater igjen. De pares etter det et forhåndssertifikat og sertifikatet alltid har felles - de samme navnene, utstederen og gyldighetsdatoene - slik at også den eldre historikken viser hvert sertifikat én gang.',
         ],
         'lookalikes' => [
             'nav' => 'Lignende domener',

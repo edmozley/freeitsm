@@ -65,6 +65,7 @@ return [
         'weak' => 'Gred C atau lebih rendah',
         'lookalikes' => 'Domain menyerupai dan sijil baharu',
         'unchecked' => 'Belum disemak',
+        'accepted'    => 'Penemuan yang diterima',
     ],
     'stat' => [
         'total' => 'Domain',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Nyatakan mengapa penemuan ini disengajakan.',
         'review_invalid' => 'Tarikh semakan mesti hari ini atau selepasnya.',
         'gone' => 'Penemuan itu tiada lagi pada semakan terakhir domain - semak semula dan lihat di sana.',
+        'marker'          => 'Penemuan yang diterima dengan sengaja: {n}. Matanya ada dalam gred ini.',
     ],
     'move' => [
         'button' => 'Alih',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Kos dalam lebih daripada satu mata wang; jumlah menambahnya seadanya.',
         'nothing' => 'Belum ada apa-apa.',
         'all_clear' => 'Tiada yang perlu perhatian. Bagus.',
+        'accepted'       => 'Penemuan yang diterima dengan sengaja',
+        'accepted_none'  => 'Tiada penemuan telah diterima.',
+        'accepted_line'  => 'Diterima oleh {name} pada {date}',
+        'accepted_more'  => '{n} terkini daripada {total}.',
+        'review_due'     => 'Semakan tertunggak',
         'spf_ok' => 'SPF disediakan',
         'spf_bad' => 'SPF tiada atau rosak',
         'dmarc_enforced' => 'DMARC dikuatkuasakan',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Tekan Semak sekarang pada domain selepas membetulkan sesuatu untuk melihat gred baharu serta-merta tanpa menunggu larian esok.',
             'p5' => 'Soalan DNS ditanya oleh pelayan ini atau, pada Windows dan apabila ia tidak dapat menjawab, oleh Google atau Cloudflare. Jika domain anda termasuk nama dalaman yang anda lebih suka tidak hantar ke luar, tetapkan Domain → Tetapan → Pemantauan → Penyelesai DNS kepada Pelayan ini sahaja: tiada apa-apa ditanya kepada perkhidmatan DNS awam, dan DNSSEC (yang memerlukannya) dipaparkan sebagai tidak disemak, tanpa merugikan apa-apa. Carian pendaftar, pemantauan Certificate Transparency dan imbasan nama serupa adalah berasingan dan mempunyai suis sendiri.',
             'p6' => '**Menerima penemuan dengan sengaja.** Sesetengah amaran menerangkan sesuatu yang anda lakukan dengan sengaja - contohnya domain yang dikelaskan sebagai Ubah hala sahaja tetapi masih menerima e-mel semasa sesebuah perniagaan berpindah. Pemilik domain, atau kenalan teknikalnya apabila itu salah seorang penganalisis anda, boleh menekan **Terima** pada penemuan itu, menyatakan sebabnya dan memilih tarikh untuk menyemaknya semula (setahun ke hadapan dicadangkan). Matanya dikembalikan; ia kekal pada tab, dikelabukan, bersama siapa yang menerimanya, bila dan mengapa. Jika penemuan berubah - pelayan mel lain, rekod lain - ia dikira semula dan menyatakan bahawa ia pernah diterima sebelum ini. Apabila tarikh semakan berlalu, ia dikira semula dan pemilik diberitahu. Pendaftaran yang telah tamat tempoh, luput atau tidak wujud tidak boleh diterima sama sekali. Domain → Tetapan → Pemantauan → Siapa boleh menerima penemuan boleh meluaskannya kepada sesiapa yang boleh menyunting domain.',
+            'p7'    => 'Untuk melihat setiap penemuan yang diterima dengan sengaja di satu tempat, **Papan pemuka** mempunyai kad yang menyenaraikannya merentasi daftar - yang tarikh semakannya telah berlalu dahulu, ditanda **Semakan tertunggak** - bersama siapa yang menerima setiap satu, bila dan mengapa. Dalam daftar, gred dengan asterisk (*) mempunyai penemuan yang diterima dalam matanya, dan paparan **Penemuan yang diterima** menyenaraikan domain tersebut.',
         ],
         'email' => [
             'nav' => 'Keselamatan e-mel',
@@ -1397,6 +1405,7 @@ return [
             'p6' => '**Sijil direkodkan** ialah sijil yang tidak dapat dicapai oleh semakan: pelayan dalaman, perkakas VPN, sijil tandatangan SAML atau ADFS, sijil tandatangan kod. Tambahkannya pada tab Sijil domain (atau subdomain): untuk apa ia digunakan, jenisnya, pembekal - salah satu pembekal Kontrak anda, atau ditaip - tarikh tamat tempohnya dan tempat ia digunakan. Setiap satu mendapat makluman sijil, entri Kalendar dan kiraan Watchtower yang sama seperti yang disemak, dinamakan supaya anda tahu yang mana.',
             'p7' => 'Senarai jenis sijil boleh anda ubah di Tetapan → Jenis sijil. Matikan satu jenis untuk berhenti menawarkannya; sijil yang sudah memilikinya mengekalkannya.',
             'p8' => 'Dalam senarai Certificate Transparency, sijil ditunjukkan **sekali**, walaupun ia muncul dua kali dalam log (prasijil dan sijilnya). Setiap sijil baharu dilabelkan: **Pembaharuan** - nama yang sama daripada pengeluar yang sama seperti sebelum ini, yang merupakan perkara rutin, jadi ia direkodkan sebagai sudah dilihat; **Nama baharu** - nama hos yang belum pernah dilihat pada domain; **Pengeluar baharu** - nama yang dikenali daripada pengeluar yang belum pernah dilihat. Pemilik domain menerima pemberitahuan hanya untuk nama baharu atau pengeluar baharu (matikannya dalam Keutamaan → Pemberitahuan). Senarai menunjukkan sijil yang masih sah; **Semua** menunjukkan yang telah tamat tempoh juga.',
+            'p9'    => 'Entri yang direkodkan sebelum pengumpulan ini wujud tiada nombor siri, dan log tidak ditanya lagi tentang sijil yang telah tamat tempoh. Entri itu dipasangkan mengikut apa yang sentiasa dikongsi oleh prasijil dan sijilnya - nama, pengeluar dan tarikh sah yang sama - supaya sejarah lama juga menunjukkan setiap sijil sekali sahaja.',
         ],
         'lookalikes' => [
             'nav' => 'Menyerupai',

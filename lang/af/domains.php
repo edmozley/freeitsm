@@ -65,6 +65,7 @@ return [
         'weak' => 'Graad C of laer',
         'lookalikes' => 'Soortgelykes en nuwe sertifikate',
         'unchecked' => 'Nog nie gekontroleer nie',
+        'accepted'    => 'Aanvaarde bevindings',
     ],
     'stat' => [
         'total' => 'Domeine',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Sê waarom die bevinding doelbewus is.',
         'review_invalid' => 'Die hersieningsdatum moet vandag of later wees.',
         'gone' => 'Daardie bevinding is nie meer op die domein se laaste kontrole nie - kontroleer weer en kyk daar daarna.',
+        'marker'          => 'Bevindings doelbewus aanvaar: {n}. Hulle punte is in hierdie graad.',
     ],
     'move' => [
         'button' => 'Skuif',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Koste is in meer as een geldeenheid; totale tel hulle op soos hulle is.',
         'nothing' => 'Nog niks.',
         'all_clear' => 'Niks benodig aandag nie. Goed.',
+        'accepted'       => 'Bevindings doelbewus aanvaar',
+        'accepted_none'  => 'Geen bevindings is aanvaar nie.',
+        'accepted_line'  => 'Aanvaar deur {name} op {date}',
+        'accepted_more'  => 'Die {n} mees onlangse van {total}.',
+        'review_due'     => 'Hersiening agterstallig',
         'spf_ok' => 'SPF in plek',
         'spf_bad' => 'SPF ontbreek of is gebreek',
         'dmarc_enforced' => 'DMARC dwing af',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Druk Kontroleer nou op \'n domein nadat jy iets reggemaak het om die nuwe graad dadelik te sien eerder as om vir môre se uitvoering te wag.',
             'p5' => 'Die DNS-vrae word deur hierdie bediener gevra of, op Windows en wanneer dit nie kan antwoord nie, deur Google of Cloudflare. As jou domeine interne name insluit wat jy liewer nie buite wil stuur nie, stel Domeine → Instellings → Monitering → DNS-oplosser op Slegs hierdie bediener: niks word dan by \'n openbare DNS-diens gevra nie, en DNSSEC (wat een nodig het) wys as nie gekontroleer nie, wat niks kos nie. Registeropsoeke, die Certificate Transparency-dophouding en die soortgelyke-naam-skandering is apart en het hul eie skakelaars.',
             'p6' => '**\'n Bevinding doelbewus aanvaar.** Sommige waarskuwings beskryf iets wat jy doelbewus gedoen het - byvoorbeeld \'n domein wat as Slegs herleiding geklassifiseer is en steeds e-pos ontvang terwyl \'n besigheid verhuis. Die domein se eienaar, of sy tegniese kontak wanneer dit een van jou ontleders is, kan op daardie bevinding **Aanvaar** druk, sê waarom, en \'n datum kies om weer daarna te kyk (\'n jaar vorentoe word voorgestel). Sy punte kom terug; dit bly op die oortjie, grys, met wie dit aanvaar het, wanneer en waarom. As die bevinding verander - \'n ander posbediener, \'n ander rekord - tel dit weer en sê dit dat dit voorheen aanvaar is. Wanneer die hersieningsdatum verby is, tel dit weer en word die eienaar ingelig. Verstreke, vervalle en nie-bestaande registrasies kan nooit aanvaar word nie. Domeine → Instellings → Monitering → Wie mag \'n bevinding aanvaar kan dit uitbrei na enigiemand wat die domein kan wysig.',
+            'p7'    => 'Om elke doelbewus aanvaarde bevinding op een plek te sien, het die **Paneelbord** \'n kaart wat hulle oor die register lys - dié waarvan die hersieningsdatum verby is eerste, gemerk **Hersiening agterstallig** - met wie elkeen aanvaar het, wanneer en hoekom. Op die register het \'n graad met \'n sterretjie (*) aanvaarde bevindings onder sy punte, en die aansig **Aanvaarde bevindings** lys daardie domeine.',
         ],
         'email' => [
             'nav' => 'E-posveiligheid',
@@ -1397,6 +1405,7 @@ return [
             'p6' => '**Aangetekende sertifikate** is dié wat die kontroles nie kan bereik nie: \'n interne bediener, \'n VPN-toestel, \'n SAML- of ADFS-ondertekeningsertifikaat, \'n kodeondertekeningsertifikaat. Voeg hulle by op die domein (of subdomein) se Sertifikate-oortjie: waarvoor dit is, sy tipe, die verskaffer - een van jou Kontrakte-verskaffers, of ingetik - sy vervaldatum en waar dit gebruik word. Elkeen kry dieselfde sertifikaatwaarskuwing, Kalender-inskrywing en Watchtower-telling as die nagegane een, so benoem dat jy weet watter een.',
             'p7' => 'Die lys sertifikaattipes is joune om te verander in Instellings → Sertifikaattipes. Skakel \'n tipe af om op te hou om dit aan te bied; sertifikate wat dit reeds het, behou dit.',
             'p8' => 'In die Certificate Transparency-lys wys \'n sertifikaat **een keer**, selfs wanneer dit twee keer in die logboeke verskyn (\'n voorsertifikaat en sy sertifikaat). Elke nuwe een kry \'n etiket: **Hernuwing** - dieselfde name van dieselfde uitreiker as voorheen, wat roetine is, dus word dit as reeds gesien aangeteken; **Nuwe naam** - \'n gasheernaam wat nog nooit op die domein gesien is nie; **Nuwe uitreiker** - bekende name van \'n uitreiker wat nog nooit gesien is nie. Die domein se eienaar kry slegs \'n kennisgewing vir \'n nuwe naam of \'n nuwe uitreiker (skakel dit af in Voorkeure → Kennisgewings). Die lys wys die sertifikate wat nog geldig is; **Alle** wys ook die verstreke ene.',
+            'p9'    => 'Inskrywings wat aangeteken is voordat hierdie groepering bestaan het, het geen reeksnommer nie, en die logs word nie weer oor verstreke sertifikate gevra nie. Dié word gepaar volgens wat \'n voorsertifikaat en sy sertifikaat altyd deel - dieselfde name, uitreiker en geldigheidsdatums - sodat die ouer geskiedenis ook een keer per sertifikaat wys.',
         ],
         'lookalikes' => [
             'nav' => 'Soortgelykes',

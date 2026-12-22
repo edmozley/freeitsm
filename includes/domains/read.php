@@ -16,6 +16,7 @@ require_once __DIR__ . '/customer.php';
 require_once __DIR__ . '/subdomains.php';
 require_once __DIR__ . '/../cost_centre_assign.php';   // GH #188
 require_once __DIR__ . '/settings.php';   // GH #203: scope, health and the interval
+require_once __DIR__ . '/acceptances.php';   // #551 follow-up: accepted findings per domain
 
 /** The columns + joins every register read uses. */
 function domainListSelect(?PDO $conn = null): string
@@ -108,8 +109,13 @@ function domainListRows(PDO $conn, int $analystId, array $f = []): array
     $sql = domainListSelect($conn) . ' WHERE ' . implode(' AND ', $where) . $tSql . ' ORDER BY d.expiry_date IS NULL, d.expiry_date, d.domain_name';
     $st = $conn->prepare($sql);
     $st->execute(array_merge($args, $tArgs));
-    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
-    return array_map('domainShapeRow', $rows);
+    $rows = array_map('domainShapeRow', $st->fetchAll(PDO::FETCH_ASSOC));
+    // Follow-up to GH #551: how many findings each domain has accepted on purpose, for
+    // the marker beside the grade and the "Accepted findings" view.
+    $accepted = domainAcceptedCounts($conn, array_column($rows, 'id'));
+    foreach ($rows as &$r) $r['accepted_count'] = $accepted[$r['id']] ?? 0;
+    unset($r);
+    return $rows;
 }
 
 /**

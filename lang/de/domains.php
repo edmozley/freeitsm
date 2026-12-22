@@ -65,6 +65,7 @@ return [
         'weak' => 'Note C oder schlechter',
         'lookalikes' => 'Ähnliche Domains und neue Zertifikate',
         'unchecked' => 'Noch nicht geprüft',
+        'accepted'    => 'Akzeptierte Befunde',
     ],
     'stat' => [
         'total' => 'Domains',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Geben Sie an, warum der Befund Absicht ist.',
         'review_invalid' => 'Das Prüfdatum muss heute oder später liegen.',
         'gone' => 'Dieser Befund ist nicht mehr in der letzten Prüfung der Domain - prüfen Sie erneut und sehen Sie ihn sich dort an.',
+        'marker'          => 'Bewusst akzeptierte Befunde: {n}. Ihre Punkte sind in dieser Note enthalten.',
     ],
     'move' => [
         'button' => 'Verschieben',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Die Kosten liegen in mehr als einer Währung vor; die Summen addieren sie unverändert.',
         'nothing' => 'Noch nichts.',
         'all_clear' => 'Nichts erfordert Aufmerksamkeit. Gut.',
+        'accepted'       => 'Bewusst akzeptierte Befunde',
+        'accepted_none'  => 'Es wurden keine Befunde akzeptiert.',
+        'accepted_line'  => 'Akzeptiert von {name} am {date}',
+        'accepted_more'  => 'Die {n} neuesten von {total}.',
+        'review_due'     => 'Überprüfung fällig',
         'spf_ok' => 'SPF vorhanden',
         'spf_bad' => 'SPF fehlt oder ist defekt',
         'dmarc_enforced' => 'DMARC wird durchgesetzt',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Klicken Sie nach einer Korrektur bei der Domain auf Jetzt prüfen, um die neue Note sofort zu sehen, statt auf den Lauf von morgen zu warten.',
             'p5' => 'Die DNS-Abfragen stellt dieser Server oder, unter Windows und wenn er nicht antworten kann, Google oder Cloudflare. Wenn Ihre Domains interne Namen enthalten, die Sie lieber nicht nach außen senden, setzen Sie Domains → Einstellungen → Überwachung → DNS-Resolver auf Nur dieser Server: Dann wird nichts bei einem öffentlichen DNS-Dienst angefragt, und DNSSEC (das einen braucht) wird als nicht geprüft angezeigt, ohne dass es etwas kostet. Registry-Abfragen, die Überwachung der Certificate Transparency und die Suche nach ähnlich aussehenden Namen sind getrennt und haben eigene Schalter.',
             'p6' => '**Einen Befund absichtlich akzeptieren.** Manche Warnungen beschreiben etwas, das Sie absichtlich so eingerichtet haben - zum Beispiel eine als Weiterleitung eingestufte Domain, die während eines Firmenumzugs noch E-Mails empfängt. Der Eigentümer der Domain oder ihr technischer Kontakt, wenn dieser einer Ihrer Agenten ist, kann bei diesem Befund auf **Akzeptieren** klicken, den Grund angeben und ein Datum wählen, an dem er erneut geprüft wird (vorgeschlagen wird ein Jahr später). Seine Punkte kommen zurück; er bleibt ausgegraut auf dem Tab, mit der Angabe, wer ihn wann und warum akzeptiert hat. Ändert sich der Befund - ein anderer Mailserver, ein anderer Eintrag -, zählt er wieder und zeigt an, dass er zuvor akzeptiert wurde. Ist das Prüfdatum überschritten, zählt er wieder, und der Eigentümer wird benachrichtigt. Abgelaufene, verfallene und nicht existierende Registrierungen können nie akzeptiert werden. Unter Domains → Einstellungen → Überwachung → Wer einen Befund akzeptieren darf lässt sich das auf alle erweitern, die die Domain bearbeiten dürfen.',
+            'p7'    => 'Um alle bewusst akzeptierten Befunde an einem Ort zu sehen, hat das **Dashboard** eine Karte, die sie über das gesamte Register auflistet - die mit überschrittenem Überprüfungsdatum zuerst, markiert mit **Überprüfung fällig** - mit wer sie jeweils akzeptiert hat, wann und warum. Im Register hat eine Note mit einem Sternchen (*) akzeptierte Befunde in ihren Punkten, und die Ansicht **Akzeptierte Befunde** listet diese Domains auf.',
         ],
         'email' => [
             'nav' => 'E-Mail-Sicherheit',
@@ -1397,6 +1405,7 @@ return [
             'p6' => '**Erfasste Zertifikate** sind die, die die Prüfungen nicht erreichen können: ein interner Server, eine VPN-Appliance, ein SAML- oder ADFS-Signaturzertifikat, ein Codesignatur-Zertifikat. Fügen Sie sie auf dem Tab Zertifikate der Domain (oder Subdomain) hinzu: wofür es dient, sein Typ, der Anbieter - einer Ihrer Lieferanten aus den Verträgen oder von Hand eingegeben -, sein Ablaufdatum und wo es verwendet wird. Jedes löst dieselbe Zertifikatwarnung, denselben Kalendereintrag und denselben Watchtower-Zähler aus wie die geprüften und ist so benannt, dass Sie wissen, welches es ist.',
             'p7' => 'Die Liste der Zertifikattypen können Sie unter Einstellungen → Zertifikattypen ändern. Schalten Sie einen Typ aus, um ihn nicht mehr anzubieten; Zertifikate, die ihn bereits haben, behalten ihn.',
             'p8' => 'In der Certificate-Transparency-Liste erscheint ein Zertifikat **einmal**, auch wenn es zweimal in den Logs steht (ein Präzertifikat und sein Zertifikat). Jedes neue wird gekennzeichnet: **Verlängerung** - dieselben Namen vom selben Aussteller wie zuvor, also Routine, daher wird es als bereits gesehen erfasst; **Neuer Name** - ein Hostname, der auf der Domain noch nie gesehen wurde; **Neuer Aussteller** - bekannte Namen von einem Aussteller, der noch nie gesehen wurde. Der Eigentümer der Domain wird nur bei einem neuen Namen oder einem neuen Aussteller benachrichtigt (ausschalten unter Einstellungen → Benachrichtigungen). Die Liste zeigt die Zertifikate, die noch gültig sind; **Alle** zeigt auch die abgelaufenen.',
+            'p9'    => 'Einträge, die gespeichert wurden, bevor es diese Gruppierung gab, haben keine Seriennummer, und die Logs werden zu abgelaufenen Zertifikaten nicht erneut abgefragt. Sie werden über das gepaart, was ein Vorzertifikat und sein Zertifikat immer gemeinsam haben - dieselben Namen, derselbe Aussteller und dieselben Gültigkeitsdaten -, sodass auch der ältere Verlauf jedes Zertifikat nur einmal zeigt.',
         ],
         'lookalikes' => [
             'nav' => 'Ähnliche Domains',

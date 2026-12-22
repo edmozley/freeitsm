@@ -358,7 +358,7 @@ return [
         'tier'     => 'extra',
         'category' => 'governance',
         'title'    => 'Accept a finding on purpose',
-        'what'     => 'On a domain\'s Security tab, accept a warning that describes something you chose - a redirect domain that still receives mail - with a reason and a date to look at it again. Its points come back and it stays visible, greyed, with who and why.',
+        'what'     => 'On a domain\'s Security tab, accept a warning that describes something you chose - a redirect domain that still receives mail - with a reason and a date to look at it again. Its points come back and it stays visible, greyed, with who and why. The Dashboard lists every accepted finding across the register, and the register marks an accepted grade with an asterisk.',
         'why'      => 'The grade shows what needs fixing rather than what was decided, and the decision is on the record - reviewed when its date comes, and reassessed if the finding changes.',
         'done'     => 'At least one finding has been accepted on a domain.',
         'link'     => 'domains/',

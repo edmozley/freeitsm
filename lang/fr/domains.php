@@ -65,6 +65,7 @@ return [
         'weak' => 'Note C ou inférieure',
         'lookalikes' => 'Domaines similaires et nouveaux certificats',
         'unchecked' => 'Pas encore contrôlés',
+        'accepted'    => 'Constats acceptés',
     ],
     'stat' => [
         'total' => 'Domaines',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Indiquez pourquoi le constat est voulu.',
         'review_invalid' => 'La date de revue doit être aujourd\'hui ou plus tard.',
         'gone' => 'Ce constat ne figure plus dans le dernier contrôle du domaine - relancez le contrôle et examinez-le là.',
+        'marker'          => 'Constats acceptés volontairement : {n}. Leurs points sont dans cette note.',
     ],
     'move' => [
         'button' => 'Déplacer',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Les coûts sont dans plusieurs devises ; les totaux les additionnent telles quelles.',
         'nothing' => 'Rien pour l\'instant.',
         'all_clear' => 'Rien ne demande votre attention. Parfait.',
+        'accepted'       => 'Constats acceptés volontairement',
+        'accepted_none'  => 'Aucun constat n\'a été accepté.',
+        'accepted_line'  => 'Accepté par {name} le {date}',
+        'accepted_more'  => 'Les {n} plus récents sur {total}.',
+        'review_due'     => 'Révision due',
         'spf_ok' => 'SPF en place',
         'spf_bad' => 'SPF manquant ou défaillant',
         'dmarc_enforced' => 'DMARC appliqué',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Appuyez sur Contrôler maintenant sur un domaine après avoir corrigé quelque chose pour voir la nouvelle note tout de suite, sans attendre l\'exécution de demain.',
             'p5' => 'Les questions DNS sont posées par ce serveur ou, sous Windows et lorsqu\'il ne peut pas répondre, par Google ou Cloudflare. Si vos domaines comprennent des noms internes que vous préférez ne pas envoyer à l\'extérieur, définissez Domaines → Paramètres → Surveillance → Résolveur DNS sur Ce serveur uniquement : plus rien n\'est alors demandé à un service DNS public, et DNSSEC (qui en a besoin) s\'affiche comme non vérifié, sans pénalité. Les interrogations de registre, la surveillance Certificate Transparency et l\'analyse des noms similaires sont séparées et ont leurs propres interrupteurs.',
             'p6' => '**Accepter un constat volontairement.** Certains avertissements décrivent quelque chose que vous avez fait exprès - par exemple un domaine classé Redirection qui reçoit encore du courrier pendant le déménagement d\'une entreprise. Le propriétaire du domaine, ou son contact technique quand c\'est l\'un de vos analystes, peut cliquer sur **Accepter** pour ce constat, indiquer pourquoi et choisir une date pour le revoir (un an plus tard est proposé). Ses points sont rendus ; il reste sur l\'onglet, grisé, avec qui l\'a accepté, quand et pourquoi. Si le constat change - un autre serveur de messagerie, un autre enregistrement - il compte à nouveau et indique qu\'il avait été accepté. Une fois la date de révision passée, il compte à nouveau et le propriétaire est prévenu. Les enregistrements expirés, échus et inexistants ne peuvent jamais être acceptés. Domaines → Paramètres → Surveillance → Qui peut accepter un constat permet de l\'ouvrir à toute personne pouvant modifier le domaine.',
+            'p7'    => 'Pour voir au même endroit tous les constats acceptés volontairement, le **Tableau de bord** propose une carte qui les liste sur tout le registre - ceux dont la date de révision est passée en premier, marqués **Révision due** - avec qui a accepté chacun, quand et pourquoi. Dans le registre, une note suivie d\'un astérisque (*) compte des constats acceptés dans ses points, et la vue **Constats acceptés** liste ces domaines.',
         ],
         'email' => [
             'nav' => 'Sécurité e-mail',
@@ -1397,6 +1405,7 @@ return [
             'p6' => 'Les **certificats enregistrés** sont ceux que les contrôles ne peuvent pas atteindre : un serveur interne, un équipement VPN, un certificat de signature SAML ou ADFS, un certificat de signature de code. Ajoutez-les dans l\'onglet Certificats du domaine (ou du sous-domaine) : à quoi il sert, son type, le fournisseur - l\'un de vos fournisseurs de Contrats, ou saisi à la main - sa date d\'expiration et où il est utilisé. Chacun reçoit la même alerte de certificat, la même entrée de Calendrier et le même compteur Watchtower que ceux contrôlés, nommé pour que vous sachiez lequel.',
             'p7' => 'La liste des types de certificat est à vous de la modifier dans Paramètres → Types de certificat. Désactivez un type pour cesser de le proposer ; les certificats qui l\'ont déjà le conservent.',
             'p8' => 'Dans la liste Certificate Transparency, un certificat apparaît **une seule fois**, même s\'il figure deux fois dans les journaux (un précertificat et son certificat). Chaque nouveau est étiqueté : **Renouvellement** - les mêmes noms du même émetteur qu\'avant, ce qui est routinier, donc il est enregistré comme déjà vu ; **Nouveau nom** - un nom d\'hôte jamais vu sur le domaine ; **Nouvel émetteur** - des noms connus d\'un émetteur jamais vu. Le propriétaire du domaine reçoit une notification uniquement pour un nouveau nom ou un nouvel émetteur (désactivable dans Préférences → Notifications). La liste affiche les certificats encore valides ; **Tous** affiche aussi ceux qui ont expiré.',
+            'p9'    => 'Les entrées enregistrées avant l\'existence de ce regroupement n\'ont pas de numéro de série, et les journaux ne sont plus interrogés sur les certificats expirés. Elles sont appariées selon ce qu\'un précertificat et son certificat ont toujours en commun - les mêmes noms, le même émetteur et les mêmes dates de validité - afin que l\'historique ancien affiche lui aussi chaque certificat une seule fois.',
         ],
         'lookalikes' => [
             'nav' => 'Domaines similaires',

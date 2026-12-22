@@ -35,7 +35,7 @@ $translationNamespaces = ['common', 'domains'];
     <script src="../../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/domains.css?v=9">
+    <link rel="stylesheet" href="../../assets/css/domains.css?v=10">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="domains" data-mobile-page="domains-accounts">

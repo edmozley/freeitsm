@@ -65,6 +65,7 @@ return [
         'weak' => 'Ocena C lub niższa',
         'lookalikes' => 'Podobne nazwy i nowe certyfikaty',
         'unchecked' => 'Jeszcze niesprawdzone',
+        'accepted'    => 'Zaakceptowane ustalenia',
     ],
     'stat' => [
         'total' => 'Domeny',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Podaj, dlaczego ustalenie jest celowe.',
         'review_invalid' => 'Data przeglądu musi przypadać dziś lub później.',
         'gone' => 'Tego ustalenia nie ma już w ostatnim sprawdzeniu domeny - sprawdź ponownie i zobacz je tam.',
+        'marker'          => 'Ustalenia zaakceptowane celowo: {n}. Ich punkty są w tej ocenie.',
     ],
     'move' => [
         'button' => 'Przenieś',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Koszty są w więcej niż jednej walucie; sumy dodają je bez przeliczania.',
         'nothing' => 'Na razie nic.',
         'all_clear' => 'Nic nie wymaga uwagi. Dobrze.',
+        'accepted'       => 'Ustalenia zaakceptowane celowo',
+        'accepted_none'  => 'Nie zaakceptowano żadnych ustaleń.',
+        'accepted_line'  => 'Zaakceptowane przez {name} dnia {date}',
+        'accepted_more'  => '{n} najnowszych z {total}.',
+        'review_due'     => 'Przegląd zaległy',
         'spf_ok' => 'SPF na miejscu',
         'spf_bad' => 'SPF brakuje lub jest uszkodzony',
         'dmarc_enforced' => 'DMARC egzekwowany',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Po poprawieniu czegoś naciśnij Sprawdź teraz przy domenie, aby od razu zobaczyć nową ocenę, zamiast czekać na jutrzejsze uruchomienie.',
             'p5' => 'Zapytania DNS są wysyłane przez ten serwer albo, w systemie Windows i gdy nie potrafi odpowiedzieć, przez Google lub Cloudflare. Jeśli wśród Twoich domen są nazwy wewnętrzne, których wolisz nie wysyłać na zewnątrz, ustaw Domeny → Ustawienia → Monitorowanie → Resolver DNS na Tylko ten serwer: wtedy nic nie jest pytane w publicznej usłudze DNS, a DNSSEC (który jej wymaga) jest pokazywany jako niesprawdzony, bez żadnego kosztu. Zapytania do rejestru, obserwowanie Certificate Transparency i skan podobnych nazw są osobne i mają własne przełączniki.',
             'p6' => '**Celowe akceptowanie ustalenia.** Niektóre ostrzeżenia opisują coś, co zrobiono celowo - na przykład domenę oznaczoną jako Przekierowanie, która nadal odbiera pocztę w trakcie przeprowadzki firmy. Właściciel domeny albo jej kontakt techniczny, jeśli jest jednym z Twoich analityków, może kliknąć **Akceptuj** przy tym ustaleniu, podać powód i wybrać datę ponownego sprawdzenia (proponowany jest rok później). Jego punkty wracają; zostaje na karcie, wyszarzone, z informacją, kto je zaakceptował, kiedy i dlaczego. Jeśli ustalenie się zmieni - inny serwer poczty, inny rekord - znów się liczy i pokazuje, że wcześniej było zaakceptowane. Po upływie daty przeglądu znów się liczy, a właściciel dostaje powiadomienie. Rejestracji wygasłych, przedawnionych i nieistniejących nigdy nie można zaakceptować. W Domeny → Ustawienia → Monitorowanie → Kto może akceptować ustalenia można to rozszerzyć na każdego, kto może edytować domenę.',
+            'p7'    => 'Aby zobaczyć w jednym miejscu wszystkie ustalenia zaakceptowane celowo, **Pulpit** ma kartę, która wymienia je w całym rejestrze - najpierw te, których data przeglądu minęła, oznaczone **Przegląd zaległy** - wraz z tym, kto zaakceptował każde z nich, kiedy i dlaczego. W rejestrze ocena z gwiazdką (*) ma zaakceptowane ustalenia wśród swoich punktów, a widok **Zaakceptowane ustalenia** wymienia te domeny.',
         ],
         'email' => [
             'nav' => 'Bezpieczeństwo poczty',
@@ -1397,6 +1405,7 @@ return [
             'p6' => '**Zapisane certyfikaty** to te, do których kontrole nie sięgają: serwer wewnętrzny, urządzenie VPN, certyfikat podpisujący SAML lub ADFS, certyfikat do podpisywania kodu. Dodaj je na karcie Certyfikaty domeny (lub subdomeny): do czego służy, jego typ, dostawca - jeden z Twoich dostawców z Kontraktów albo wpisany ręcznie - data wygaśnięcia i gdzie jest używany. Każdy dostaje ten sam alert o certyfikacie, wpis w Kalendarzu i licznik w Watchtower co sprawdzane, nazwany tak, byś wiedział, który to.',
             'p7' => 'Listę typów certyfikatów zmieniasz w Ustawienia → Typy certyfikatów. Wyłącz typ, aby przestać go oferować; certyfikaty, które już go mają, zachowują go.',
             'p8' => 'Na liście Certificate Transparency certyfikat pojawia się **raz**, nawet jeśli w dziennikach występuje dwa razy (precertyfikat i jego certyfikat). Każdy nowy dostaje etykietę: **Odnowienie** - te same nazwy od tego samego wystawcy co wcześniej, czyli rutyna, więc jest zapisywany jako już widziany; **Nowa nazwa** - nazwa hosta nigdy wcześniej niewidziana w domenie; **Nowy wystawca** - znane nazwy od wystawcy nigdy wcześniej niewidzianego. Właściciel domeny dostaje powiadomienie tylko o nowej nazwie lub nowym wystawcy (wyłącz w Preferencje → Powiadomienia). Lista pokazuje certyfikaty, które są nadal ważne; **Wszystkie** pokazuje też wygasłe.',
+            'p9'    => 'Wpisy zapisane, zanim istniało to grupowanie, nie mają numeru seryjnego, a dzienniki nie są ponownie odpytywane o wygasłe certyfikaty. Są one łączone w pary według tego, co precertyfikat i jego certyfikat zawsze mają wspólne - tych samych nazw, wystawcy i dat ważności - dzięki czemu także starsza historia pokazuje każdy certyfikat raz.',
         ],
         'lookalikes' => [
             'nav' => 'Podobne nazwy',

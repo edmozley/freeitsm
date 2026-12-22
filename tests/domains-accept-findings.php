@@ -105,6 +105,23 @@ try {
     [$fs] = domainApplyAcceptances($conn, $domainId, $after['findings']);
     ok('applying twice changes nothing (markers are taken off first)', (int)$find($fs, 'zz_mx_on_redirect')['accepted_weight'] === 10);
 
+    echo "\nSeen across the register (follow-up)\n";
+    $inForce = domainAcceptedInForce(['findings' => $after['findings']]);
+    ok('the stored check lists the one accepted finding', count($inForce) === 1 && $inForce[0]['key'] === 'zz_mx_on_redirect');
+    ok('the register count says 1', (domainAcceptedCounts($conn, [$domainId])[$domainId] ?? 0) === 1);
+    require_once __DIR__ . '/../includes/domains/read.php';
+    $listed = array_values(array_filter(domainListRows($conn, $owner), fn($r) => (int)$r['id'] === $domainId));
+    ok('the register row carries accepted_count = 1', ($listed[0]['accepted_count'] ?? null) === 1);
+    $due = $after['findings'];
+    foreach ($due as &$x) if (($x['acceptance']['state'] ?? '') === 'accepted') $x['acceptance']['state'] = 'review_due';
+    unset($x);
+    ok('review due: still listed for the dashboard', count(domainAcceptedInForce(['findings' => $due])) === 1);
+    $changed = $after['findings'];
+    foreach ($changed as &$x) if (isset($x['acceptance'])) $x['acceptance']['state'] = 'changed';
+    unset($x);
+    ok('changed: not listed - it is not accepted any more', domainAcceptedInForce(['findings' => $changed]) === []);
+    ok('a domain with nothing accepted is left out of the counts', !array_key_exists(-1, domainAcceptedCounts($conn, [-1])));
+
     echo "\nWhen the finding changes, or the review date passes\n";
     $mx2 = ['params' => ['host' => 'mx9.other.example']] + $mx;
     [$fs] = domainApplyAcceptances($conn, $domainId, [$mx2, $spf]);

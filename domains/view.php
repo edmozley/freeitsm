@@ -52,7 +52,7 @@ $translationNamespaces = ['common', 'domains'];
     <script src="../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/domains.css?v=9">
+    <link rel="stylesheet" href="../assets/css/domains.css?v=10">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="domains" data-mobile-page="domains-view">
@@ -290,7 +290,7 @@ $translationNamespaces = ['common', 'domains'];
     // Supplier and contact pages in People (#162) also need Contracts, which owns those records.
     window.DOM_PEOPLE_SUPPLIERS = <?php echo json_encode(analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'people') && analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'contracts')); ?>;</script>
     <script src="../assets/js/domains.js?v=5"></script>
-    <script src="../assets/js/domains-view.js?v=19"></script>
+    <script src="../assets/js/domains-view.js?v=20"></script>
     <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

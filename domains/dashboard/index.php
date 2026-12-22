@@ -37,7 +37,7 @@ $translationNamespaces = ['common', 'domains'];
     <script src="../../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/domains.css?v=9">
+    <link rel="stylesheet" href="../../assets/css/domains.css?v=10">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <script src="../../assets/js/chart.min.js?v=4.6.1"></script>
 </head>
@@ -53,6 +53,8 @@ $translationNamespaces = ['common', 'domains'];
                     <div class="dom-card-b" style="height:290px"><canvas id="cGrades"></canvas></div></div>
                 <div class="dom-card w6"><div class="dom-card-h"><h3><?php echo htmlspecialchars(t('domains.dash.attention')); ?></h3><a class="dom-sub" href="../?view=attention"><?php echo htmlspecialchars(t('domains.dash.see_all')); ?></a></div>
                     <div class="dom-card-b" id="dAttention" style="max-height:340px;overflow-y:auto"></div></div>
+                <div class="dom-card w6"><div class="dom-card-h"><h3><?php echo htmlspecialchars(t('domains.dash.accepted')); ?></h3><a class="dom-sub" href="../?view=accepted"><?php echo htmlspecialchars(t('domains.dash.see_all')); ?></a></div>
+                    <div class="dom-card-b" id="dAccepted" style="max-height:340px;overflow-y:auto"></div></div>
                 <div class="dom-card w6"><div class="dom-card-h"><h3><?php echo htmlspecialchars(t('domains.dash.email')); ?></h3></div>
                     <div class="dom-card-b" id="dEmail"></div></div>
                 <div class="dom-card w6"><div class="dom-card-h"><h3><?php echo htmlspecialchars(t('domains.dash.by_registrar')); ?></h3></div>
@@ -69,7 +71,7 @@ $translationNamespaces = ['common', 'domains'];
     <script>
     (function () {
         'use strict';
-        const { T, esc, api, grade, health, daysPill, money, purpose } = window.Dom;
+        const { T, esc, api, grade, health, daysPill, money, purpose, fmtDate } = window.Dom;
         const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
         function bars(list, total, fmt) {
@@ -128,6 +130,20 @@ $translationNamespaces = ['common', 'domains'];
                 + '<div class="dom-sub">' + a.reasons.map(r => esc(T('reason.' + r))).join(' · ') + '</div></div>'
                 + (a.days_left !== null ? daysPill(a.days_left) : '') + '</div>').join('')
                 : '<div class="dom-empty" style="padding:var(--space-5, 20px)">' + esc(T('dash.all_clear')) + '</div>';
+
+            // Follow-up to GH #551: findings accepted on purpose, across the register.
+            const acc = d.accepted || [];
+            document.getElementById('dAccepted').innerHTML = acc.length ? acc.map(a =>
+                '<div style="padding:var(--space-2, 8px) 0;border-bottom:1px solid var(--border-soft,#eee)">'
+                + '<div style="display:flex;gap:var(--space-2, 8px);align-items:baseline"><a href="../view.php?id=' + a.id + '" style="font-weight:600;text-decoration:none;color:var(--text,#222)">' + esc(a.domain_name) + '</a>'
+                + (a.company_name && d.multi_company ? ' <span class="dom-sub">' + esc(a.company_name) + '</span>' : '')
+                + '<span style="flex:1"></span>' + (a.state === 'review_due' ? '<span class="dom-pill amber">' + esc(T('dash.review_due')) + '</span>' : '') + '</div>'
+                + '<div>' + esc(T('check.' + a.key + '.title', a.params)) + '</div>'
+                + '<div class="dom-sub">' + esc(T('dash.accepted_line', { name: a.by || '-', date: fmtDate(a.at) }))
+                + (a.review_date ? ' · ' + esc(T('accept.review_on', { date: fmtDate(a.review_date) })) : '')
+                + (a.reason ? ' · ' + esc(a.reason) : '') + '</div></div>').join('')
+                + (d.accepted_total > acc.length ? '<div class="dom-sub" style="padding-top:var(--space-2, 8px)">' + esc(T('dash.accepted_more', { n: acc.length, total: d.accepted_total })) + '</div>' : '')
+                : '<div class="dom-empty" style="padding:var(--space-5, 20px)">' + esc(T('dash.accepted_none')) + '</div>';
 
             const e = d.email;
             const line = (l, n, cls) => '<div class="dom-bar-row" style="grid-template-columns:1fr 60px"><div>' + esc(l) + '</div><div style="text-align:right"><span class="dom-pill ' + cls + '">' + n + '</span></div></div>';

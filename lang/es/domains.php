@@ -65,6 +65,7 @@ return [
         'weak' => 'Calificación C o inferior',
         'lookalikes' => 'Parecidos y certificados nuevos',
         'unchecked' => 'Aún sin comprobar',
+        'accepted'    => 'Hallazgos aceptados',
     ],
     'stat' => [
         'total' => 'Dominios',
@@ -811,6 +812,7 @@ return [
         'reason_required' => 'Indique por qué el hallazgo es a propósito.',
         'review_invalid' => 'La fecha de revisión debe ser hoy o posterior.',
         'gone' => 'Ese hallazgo ya no está en la última comprobación del dominio: vuelva a comprobarlo y revíselo allí.',
+        'marker'          => 'Hallazgos aceptados a propósito: {n}. Sus puntos están en esta nota.',
     ],
     'move' => [
         'button' => 'Mover',
@@ -1269,6 +1271,11 @@ return [
         'mixed_currency' => 'Los costes están en más de una moneda; los totales los suman tal cual.',
         'nothing' => 'Aún no hay nada.',
         'all_clear' => 'Nada requiere atención. Bien.',
+        'accepted'       => 'Hallazgos aceptados a propósito',
+        'accepted_none'  => 'No se ha aceptado ningún hallazgo.',
+        'accepted_line'  => 'Aceptado por {name} el {date}',
+        'accepted_more'  => 'Los {n} más recientes de {total}.',
+        'review_due'     => 'Revisión pendiente',
         'spf_ok' => 'SPF configurado',
         'spf_bad' => 'SPF ausente o defectuoso',
         'dmarc_enforced' => 'DMARC en vigor',
@@ -1373,6 +1380,7 @@ return [
             'p4' => 'Pulse Comprobar ahora en un dominio después de corregir algo para ver la nueva calificación al instante, en lugar de esperar a la ejecución de mañana.',
             'p5' => 'Las consultas DNS las hace este servidor o, en Windows y cuando no puede responder, Google o Cloudflare. Si sus dominios incluyen nombres internos que prefiere no enviar fuera, establezca Dominios → Ajustes → Supervisión → Resolvedor DNS en Solo este servidor: entonces no se pide nada a un servicio DNS público, y DNSSEC (que necesita uno) aparece como sin comprobar, sin coste alguno. Las consultas a registros, la vigilancia de Certificate Transparency y el análisis de nombres parecidos son independientes y tienen sus propios interruptores.',
             'p6' => '**Aceptar un hallazgo a propósito.** Algunas advertencias describen algo que hizo a propósito, por ejemplo un dominio clasificado como Redirección que todavía recibe correo mientras una empresa se traslada. El responsable del dominio, o su contacto técnico cuando es uno de sus analistas, puede pulsar **Aceptar** en ese hallazgo, indicar por qué y elegir una fecha para volver a revisarlo (se sugiere un año después). Sus puntos se recuperan; sigue en la pestaña, atenuado, con quién lo aceptó, cuándo y por qué. Si el hallazgo cambia - otro servidor de correo, otro registro - vuelve a contar e indica que ya se aceptó antes. Cuando pasa la fecha de revisión vuelve a contar y se avisa al responsable. Los registros caducados, vencidos e inexistentes nunca se pueden aceptar. Dominios → Ajustes → Supervisión → Quién puede aceptar un hallazgo permite ampliarlo a cualquiera que pueda editar el dominio.',
+            'p7'    => 'Para ver en un solo lugar todos los hallazgos aceptados a propósito, el **Panel** tiene una tarjeta que los enumera en todo el registro - primero aquellos cuya fecha de revisión ha pasado, marcados como **Revisión pendiente** - con quién aceptó cada uno, cuándo y por qué. En el registro, una nota con un asterisco (*) tiene hallazgos aceptados entre sus puntos, y la vista **Hallazgos aceptados** enumera esos dominios.',
         ],
         'email' => [
             'nav' => 'Seguridad del correo',
@@ -1397,6 +1405,7 @@ return [
             'p6' => 'Los **certificados registrados** son aquellos a los que las comprobaciones no llegan: un servidor interno, un dispositivo VPN, un certificado de firma SAML o ADFS, un certificado de firma de código. Se añaden en la pestaña Certificados del dominio (o subdominio): para qué sirve, su tipo, el proveedor (uno de los proveedores de Contratos, o escrito a mano), su fecha de vencimiento y dónde se usa. Cada uno genera la misma alerta de certificado, entrada de Calendario y recuento de Watchtower que los comprobados, con un nombre que indica cuál es.',
             'p7' => 'La lista de tipos de certificado se cambia en Ajustes → Tipos de certificado. Desactive un tipo para dejar de ofrecerlo; los certificados que ya lo tienen lo conservan.',
             'p8' => 'En la lista de Certificate Transparency un certificado aparece **una vez**, aunque figure dos veces en los logs (un precertificado y su certificado). Cada uno nuevo se etiqueta: **Renovación** - los mismos nombres del mismo emisor que antes, algo rutinario, así que se registra como ya visto; **Nombre nuevo** - un nombre de host nunca visto antes en el dominio; **Emisor nuevo** - nombres conocidos de un emisor nunca visto antes. El responsable del dominio recibe una notificación solo por un nombre nuevo o un emisor nuevo (desactívela en Preferencias → Notificaciones). La lista muestra los certificados que siguen siendo válidos; **Todos** muestra también los caducados.',
+            'p9'    => 'Las entradas registradas antes de que existiera esta agrupación no tienen número de serie, y no se vuelve a consultar los registros sobre certificados caducados. Se emparejan por lo que un precertificado y su certificado siempre comparten - los mismos nombres, emisor y fechas de validez - para que el historial antiguo también muestre cada certificado una sola vez.',
         ],
         'lookalikes' => [
             'nav' => 'Parecidos',

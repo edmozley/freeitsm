@@ -495,22 +495,48 @@
     }
 
     /**
-     * GH #551: crt.sh's log entries grouped into certificates - by serial number; entries
-     * stored before #551 have none yet and stand alone until the next scan fills it in.
+     * GH #551: crt.sh's log entries grouped into certificates - by serial number.
+     * Entries stored before #551 have no serial, and the next scan only fills it in for
+     * entries crt.sh still returns (it is asked for unexpired ones), so an old pair would
+     * stand apart for good. Those are paired by what a precertificate and its certificate
+     * always share: the same names, issuer and validity dates (the "look" key). An entry
+     * with a serial also claims that look, so a serial-less entry joins its pair either way.
+     * Display only - nothing is stored and crt.sh is not asked again.
      * The group shows its first entry's kind (a later entry of it is 'same') and is "new"
      * while any of its entries is.
+     *
+     * TRAP: the look key must use the validity dates to the second. Names + issuer alone
+     * would fold every renewal of a certificate into one row.
      */
     function ctGroups(rows) {
         const by = new Map();
-        rows.forEach(r => {
-            const k = r.serial_number ? 's:' + r.serial_number : 'i:' + r.id;
+        const byLook = new Map();
+        const look = r => 'l:' + String(r.name_value || r.common_name || '').toLowerCase().split('\n').map(x => x.trim()).filter(Boolean).sort().join(',')
+            + '|' + (r.issuer || '') + '|' + (r.not_before || '') + '|' + (r.not_after || '');
+        const add = (k, r) => {
             const g = by.get(k);
             if (!g) { by.set(k, Object.assign({}, r, { entries: 1 })); return; }
             g.entries++;
             if (r.acknowledged == 0) g.acknowledged = 0;
             if (g.ct_kind === 'same' && r.ct_kind && r.ct_kind !== 'same') g.ct_kind = r.ct_kind;
+        };
+        // Serials first, so a serial-less entry can join the pair it belongs to.
+        rows.forEach(r => {
+            if (!r.serial_number) return;
+            const k = 's:' + r.serial_number;
+            add(k, r);
+            if (!byLook.has(look(r))) byLook.set(look(r), k);
         });
-        return [...by.values()];
+        rows.forEach(r => {
+            if (r.serial_number) return;
+            const l = look(r);
+            const k = byLook.get(l) || l;
+            byLook.set(l, k);
+            add(k, r);
+        });
+        // Back in the order the scan listed them (newest first).
+        const order = new Map(rows.map((r, i) => [r.id, i]));
+        return [...by.values()].sort((x, y) => order.get(x.id) - order.get(y.id));
     }
     /** Current (the default) or All - remembered in this browser. */
     function ctShowAll() { try { return localStorage.getItem('freeitsm.domains.ctView') === 'all'; } catch (e) { return false; } }
