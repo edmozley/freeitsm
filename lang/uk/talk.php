@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'витрати на замовлення на закупівлю',
         'purchase_orders_waiting_for_me' => 'замовлення на закупівлю, що очікують на ваше погодження',
         'purchase_order_budgets' => 'бюджети замовлень на закупівлю',
+        'search_shipments'   => 'відправлення',   // Logistics (#554)
+        'get_shipment'       => 'це відправлення',
+        'logistics_attention' => 'що потрібно проконтролювати в Logistics',
         'find_file' => 'Файли',
         'search_wiki' => 'інженерна вікі',
         'job_run' => 'запуски фонових завдань',

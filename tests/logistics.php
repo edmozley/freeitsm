@@ -170,6 +170,36 @@ try {
     $cs = LogisticsService::courierSuppliers($conn);
     ok('with no courier-type supplier, every supplier is offered (never an empty list)', !$cs['filtered'] && in_array($notCourier, array_column($cs['suppliers'], 'id'), true));
 
+    echo "AI tools (MCP and Talk)\n";
+    require_once __DIR__ . '/../includes/mcp/tools.php';
+    $tools = mcpTools();
+    $aiKey = fn(int $who, ?array $scope = null) => ['analyst_id' => $who, 'company_scope' => $scope, 'permissions' => ['mcp' => ['read']], 'analyst_name' => 'ZZ'];
+    foreach (['search_shipments', 'get_shipment', 'logistics_attention'] as $tn) {
+        ok("$tn is a Logistics tool, company safe, read only", ($tools[$tn]['module'] ?? '') === 'logistics' && !empty($tools[$tn]['company_safe']));
+    }
+    $pRef = LogisticsService::reference($p);
+    $txt = mcpToolSearchShipments($conn, ['q' => "$tag-LT3", 'filter' => 'all'], $admin, $aiKey($admin));
+    ok('search_shipments finds a shipment by an asset in it', strpos($txt, $pRef) !== false, $txt);
+    $txt = mcpToolGetShipment($conn, ['shipment' => $pRef], $admin, $aiKey($admin));
+    ok('get_shipment reads it by its reference, with its assets', strpos($txt, "Shipment $pRef") === 0 && strpos($txt, "$tag-LT3") !== false, $txt);
+    ok('...and by its tracking reference', strpos(mcpToolGetShipment($conn, ['shipment' => "$tag-AWB2"], $admin, $aiKey($admin)), "Shipment $pRef") === 0);
+    ok('...and an unknown one is "not found", not an error', strpos(mcpToolGetShipment($conn, ['shipment' => 'SHP-99999999'], $admin, $aiKey($admin)), 'No shipment') === 0);
+    $txt = mcpToolLogisticsAttention($conn, [], $admin, $aiKey($admin));
+    ok('logistics_attention lists the shipment in exception', strpos($txt, 'In delivery exception:') !== false && strpos($txt, LogisticsService::reference($other)) !== false, $txt);
+    $open = LogisticsService::openShipmentFor($conn, $a3);
+    if ($open) {
+        $txt = warbotToolAssetLookup($conn, ['query' => "$tag-LT3"], $admin);
+        ok('asset_lookup says which shipment an asset is in', strpos($txt, 'in shipment ' . $open['reference']) !== false, $txt);
+    }
+    if (isMultiTenant($conn)) {
+        $elsewhere = (int)$conn->query("SELECT id FROM tenants WHERE id <> " . (int)$tenant . " ORDER BY id LIMIT 1")->fetchColumn();
+        if ($elsewhere) {
+            ok('a key limited to another company does not see the shipment', strpos(mcpToolGetShipment($conn, ['shipment' => $pRef], $admin, $aiKey($admin, [$elsewhere])), 'No shipment') === 0);
+            ok('POSITIVE CONTROL: ...a key limited to its own company does', strpos(mcpToolGetShipment($conn, ['shipment' => $pRef], $admin, $aiKey($admin, [$tenant])), "Shipment $pRef") === 0);
+            ok('...and an empty company scope sees nothing', strpos(mcpToolSearchShipments($conn, ['filter' => 'all'], $admin, $aiKey($admin, [])), 'No shipments') === 0);
+        }
+    }
+
     echo "The Dashboard\n";
     $tiles = array_column(LogisticsService::dashboard($conn, $ctx), 'count', 'key');
     ok('every tile is counted, in order', array_keys($tiles) === LogisticsService::TILES);

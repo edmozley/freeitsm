@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'spesa degli ordini d\'acquisto',
         'purchase_orders_waiting_for_me' => 'ordini d\'acquisto in attesa della tua approvazione',
         'purchase_order_budgets' => 'budget degli ordini d\'acquisto',
+        'search_shipments'   => 'spedizioni',   // Logistics (#554)
+        'get_shipment'       => 'la spedizione',
+        'logistics_attention' => 'cosa sollecitare in Logistics',
         'find_file' => 'File',
         'search_wiki' => 'la wiki tecnica',
         'job_run' => 'esecuzioni dei processi in background',

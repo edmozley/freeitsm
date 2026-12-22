@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'les dépenses en bons de commande',
         'purchase_orders_waiting_for_me' => 'bons de commande en attente de votre approbation',
         'purchase_order_budgets' => 'budgets des bons de commande',
+        'search_shipments'   => 'expéditions',   // Logistics (#554)
+        'get_shipment'       => 'l\'expédition',
+        'logistics_attention' => 'ce qu\'il faut relancer dans Logistics',
         'find_file' => 'Fichiers',
         'search_wiki' => 'le wiki d\'ingénierie',
         'job_run' => 'exécutions des travaux d\'arrière-plan',

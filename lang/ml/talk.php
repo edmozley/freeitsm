@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'പർച്ചേസ് ഓർഡർ ചെലവ്',
         'purchase_orders_waiting_for_me' => 'നിങ്ങളുടെ അനുമതിക്കായി കാത്തിരിക്കുന്ന പർച്ചേസ് ഓർഡറുകൾ',
         'purchase_order_budgets' => 'പർച്ചേസ് ഓർഡർ ബജറ്റുകൾ',
+        'search_shipments'   => 'ഷിപ്പ്മെന്റുകൾ',   // Logistics (#554)
+        'get_shipment'       => 'ആ ഷിപ്പ്മെന്റ്',
+        'logistics_attention' => 'Logistics-ൽ പിന്തുടരേണ്ടവ',
         'find_file' => 'ഫയലുകൾ',
         'search_wiki' => 'Engineering wiki',
         'job_run' => 'ബാക്ക്ഗ്രൗണ്ട് ജോബ് റണ്ണുകൾ',

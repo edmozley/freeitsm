@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'પરચેઝ ઓર્ડરનો ખર્ચ',
         'purchase_orders_waiting_for_me' => 'તમારી મંજૂરીની રાહ જોતા પરચેઝ ઓર્ડર',
         'purchase_order_budgets' => 'પરચેઝ ઓર્ડર બજેટ',
+        'search_shipments'   => 'શિપમેન્ટ્સ',   // Logistics (#554)
+        'get_shipment'       => 'શિપમેન્ટ',
+        'logistics_attention' => 'Logistics માં શું ફોલો-અપ કરવાનું છે',
         'find_file' => 'ફાઇલો',
         'search_wiki' => 'એન્જિનિયરિંગ વિકિ',
         'job_run' => 'બેકગ્રાઉન્ડ જોબ રન',

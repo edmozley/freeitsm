@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'perbelanjaan pesanan belian',
         'purchase_orders_waiting_for_me' => 'pesanan belian yang menunggu kelulusan anda',
         'purchase_order_budgets' => 'bajet pesanan belian',
+        'search_shipments'   => 'penghantaran',   // Logistics (#554)
+        'get_shipment'       => 'penghantaran itu',
+        'logistics_attention' => 'perkara yang perlu disusuli dalam Logistics',
         'find_file' => 'Fail',
         'search_wiki' => 'wiki kejuruteraan',
         'job_run' => 'larian kerja latar belakang',

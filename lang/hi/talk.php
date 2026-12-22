@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'खरीद ऑर्डर का खर्च',
         'purchase_orders_waiting_for_me' => 'आपके अनुमोदन की प्रतीक्षा में खरीद ऑर्डर',
         'purchase_order_budgets' => 'खरीद ऑर्डर बजट',
+        'search_shipments'   => 'शिपमेंट',   // Logistics (#554)
+        'get_shipment'       => 'वह शिपमेंट',
+        'logistics_attention' => 'Logistics में किस पर फ़ॉलो-अप करना है',
         'find_file' => 'फ़ाइलें',
         'search_wiki' => 'Engineering wiki',
         'job_run' => 'बैकग्राउंड जॉब रन',

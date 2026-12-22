@@ -97,6 +97,9 @@ return [
         'purchase_order_spend'   => 'purchase order spend',
         'purchase_orders_waiting_for_me' => 'purchase orders waiting for your approval',   // 7.0.0
         'purchase_order_budgets' => 'purchase order budgets',   // 7.0.0 stage 3
+        'search_shipments'   => 'shipments',   // Logistics (#554)
+        'get_shipment'       => 'the shipment',
+        'logistics_attention' => 'what needs chasing in Logistics',
         'find_file'        => 'Files',
         'search_wiki'      => 'the Engineering wiki',
         'job_run'          => 'background job runs',

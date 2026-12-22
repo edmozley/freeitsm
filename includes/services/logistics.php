@@ -335,13 +335,31 @@ final class LogisticsService
     }
 
     /** A shipment the analyst may see, as its raw row, or not_found. */
+    /**
+     * Which shipments a read covers. On the screens (source 'ui'): the company the analyst is
+     * working in (the switcher). Anywhere else - MCP, Talk (includes/mcp/tools.php): every
+     * company the reader may see, narrowed by an API key's company scope (readerCompanySql,
+     * which fails closed on an empty scope).
+     * TRAP: a non-ui read must not fall back to the active company - a company-limited key
+     * would then read whatever company its analyst last switched to.
+     * Returns [sql, args] for a WHERE clause over the alias sh.
+     */
+    private static function companyWhere(PDO $conn, ActorContext $ctx): array
+    {
+        if ($ctx->source === 'ui') return ["COALESCE(sh.tenant_id, ?) = ?", [getDefaultTenantId($conn), self::tenantFor($conn, $ctx)]];
+        [$sql, $args] = readerCompanySql($conn, ['analyst_id' => $ctx->actorId, 'company_scope' => $ctx->companyScope], 'sh.tenant_id');
+        return ['1 = 1' . $sql, $args];
+    }
+
     private static function load(PDO $conn, ActorContext $ctx, int $id): array
     {
         $st = $conn->prepare(self::baseSelect() . " WHERE sh.id = ?");
         $st->execute([$id]);
         $r = $st->fetch(PDO::FETCH_ASSOC);
         $tenant = $r ? ((int)$r['tenant_id'] ?: getDefaultTenantId($conn)) : 0;
-        if (!$r || ($ctx->actorId > 0 && !analystCanAccessTenant($conn, $ctx->actorId, $tenant))) {
+        // A key's company scope narrows it further (readerCompanyScope never widens).
+        $scope = $r && $ctx->source !== 'ui' ? readerCompanyScope($conn, $ctx->actorId, $ctx->companyScope) : null;
+        if (!$r || ($ctx->actorId > 0 && !analystCanAccessTenant($conn, $ctx->actorId, $tenant)) || ($scope !== null && !in_array($tenant, $scope, true))) {
             throw new ServiceError('not_found', 'not_found', 'That shipment does not exist, or is in a company you cannot see.');
         }
         return $r;
@@ -355,8 +373,7 @@ final class LogisticsService
      */
     public static function listShipments(PDO $conn, ActorContext $ctx, array $f = []): array
     {
-        $tenant = self::tenantFor($conn, $ctx);
-        $where = "COALESCE(sh.tenant_id, ?) = ?"; $args = [getDefaultTenantId($conn), $tenant];
+        [$where, $args] = self::companyWhere($conn, $ctx);
         if (in_array($f['tile'] ?? '', self::TILES, true)) $where .= ' AND (' . self::tileSql($f['tile']) . ')';
         if (!empty($f['state'])) { $where .= " AND sh.state_id = ?"; $args[] = (int)$f['state']; }
         if (in_array($f['direction'] ?? '', self::DIRECTIONS, true)) { $where .= " AND sh.direction = ?"; $args[] = $f['direction']; }
@@ -406,12 +423,13 @@ final class LogisticsService
     public static function dashboard(PDO $conn, ActorContext $ctx): array
     {
         $cols = array_map(fn($k) => "SUM(CASE WHEN " . self::tileSql($k) . " THEN 1 ELSE 0 END) AS `$k`", self::TILES);
+        [$where, $args] = self::companyWhere($conn, $ctx);
         $st = $conn->prepare("SELECT " . implode(', ', $cols) . "
                                 FROM logistics_shipments sh
                                 LEFT JOIN logistics_states ls ON ls.id = sh.state_id
                                 LEFT JOIN logistics_purposes lp ON lp.id = sh.purpose_id
-                               WHERE COALESCE(sh.tenant_id, ?) = ?");
-        $st->execute([getDefaultTenantId($conn), self::tenantFor($conn, $ctx)]);
+                               WHERE $where");
+        $st->execute($args);
         $r = $st->fetch(PDO::FETCH_ASSOC) ?: [];
         return array_map(fn($k) => ['key' => $k, 'count' => (int)($r[$k] ?? 0)], self::TILES);
     }
@@ -736,9 +754,9 @@ final class LogisticsService
     {
         $ref = trim($ref);
         if ($ref === '') return ['shipments' => [], 'links' => []];
-        $tenant = self::tenantFor($conn, $ctx);
-        $st = $conn->prepare(self::baseSelect() . " WHERE COALESCE(sh.tenant_id, ?) = ? AND sh.tracking_ref = ? ORDER BY sh.id DESC LIMIT 20");
-        $st->execute([getDefaultTenantId($conn), $tenant, $ref]);
+        [$where, $wargs] = self::companyWhere($conn, $ctx);
+        $st = $conn->prepare(self::baseSelect() . " WHERE $where AND sh.tracking_ref = ? ORDER BY sh.id DESC LIMIT 20");
+        $st->execute(array_merge($wargs, [$ref]));
         $found = array_map(fn($r) => self::shape($conn, $r), $st->fetchAll(PDO::FETCH_ASSOC));
         $links = [];
         foreach (self::services($conn, true) as $sv) {

@@ -425,6 +425,16 @@ return [
             'lead' => 'What the rest of FreeITSM sees.',
             'p1' => 'Assets are not copied into Logistics - a shipment points at them. Their status, Location and holder are changed by the shipment as described above, and those changes appear in each asset\'s own history as usual. While an asset is locked, trying to change it in Assets explains which shipment holds it.',
         ],
+        'ask_ai' => [
+            'title' => 'Asking Talk or an AI assistant',
+            'lead' => 'Ask about shipments out loud, or from an AI tool connected to FreeITSM.',
+            'p1' => 'Talk (the microphone in the header) and AI assistants connected through FreeITSM\'s MCP server can read Logistics for anyone with the Logistics module. They only read - nothing is created, moved or changed. For example:',
+            'u1' => '"Anything I need to chase in Logistics?" - the Dashboard counts, then the shipments in exception, past their expected date, delivered but not received, or waiting for acknowledgement.',
+            'u2' => '"Which shipments are in transit?", "Shipments to Jo Bloggs", "What is overdue?"',
+            'u3' => '"What is in SHP-00012?" or "Where is the parcel with tracking number 1Z999...?" - one shipment with its assets, courier, tracking link and history.',
+            'u4' => '"Where is LAPTOP-042?" - the asset, and the shipment it is in if it is travelling.',
+            'note1' => 'Talk and an AI assistant see the shipments of every company you may see (an API key limited to some companies sees only those) - not only the company chosen on screen.',
+        ],
         'trouble' => [
             'title' => 'If something does not work',
             'lead' => 'The messages you may see, and what to do.',

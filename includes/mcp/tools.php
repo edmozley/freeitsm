@@ -597,6 +597,36 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'reporting', 'company_safe' => false, 'capability' => 'reporting.job_health', 'sensitive' => true, 'handler' => 'mcpToolJobRun',
         ],
+
+        // Logistics (#554, 22 Dec 2026). Read only, through LogisticsService with a non-ui
+        // ActorContext - so every company the reader may see, narrowed by the key's companies
+        // (LogisticsService::companyWhere), never the analyst's last-switched company.
+        'search_shipments' => [
+            'description' => 'Find Logistics shipments (assets being sent, collected or moved between offices): reference, direction, from and to, courier, tracking reference, state, how many assets, dates. '
+                           . 'Use it for "any shipments in transit", "what is overdue in Logistics", "shipments to Jo Bloggs", "the laptop going to the Leeds office", "delivery exceptions".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'q'         => ['type' => 'string', 'description' => 'Words in the reference (SHP-00012), tracking reference, what is in it, a person at either end, or an asset\'s hostname, tag or serial.'],
+                'filter'    => ['type' => 'string', 'enum' => ['open', 'preparing', 'in_transit', 'arrived', 'exception', 'awaiting_ack', 'overdue', 'closed_30', 'all'],
+                                'description' => 'open (not closed or cancelled - the default), preparing (draft or ready), in_transit, arrived (the courier delivered it, nobody has confirmed receipt), exception, awaiting_ack (waiting for the person to acknowledge receipt), overdue (past the expected date, not delivered), closed_30 (closed in the last 30 days), or all.'],
+                'direction' => ['type' => 'string', 'enum' => ['in', 'out', 'transfer'], 'description' => 'in (coming into the organisation), out (leaving it) or transfer (between two of its Locations).'],
+                'limit'     => ['type' => 'integer', 'description' => 'How many (default 15, max 50).'],
+            ], 'required' => []],
+            'module' => 'logistics', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolSearchShipments',
+        ],
+        'get_shipment' => [
+            'description' => 'One Logistics shipment in full: where it goes, how, the courier and its tracking link, its state, dates, the assets in it and its history. '
+                           . 'Use it for "what is in SHP-00012", "where is the parcel with tracking number 1Z999", "has the new starter\'s laptop arrived".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'shipment' => ['type' => 'string', 'description' => 'Its reference (SHP-00012), its number, or its courier tracking reference.'],
+            ], 'required' => ['shipment']],
+            'module' => 'logistics', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolGetShipment',
+        ],
+        'logistics_attention' => [
+            'description' => 'What needs chasing in Logistics: the Dashboard counts, and the shipments delivered but not confirmed received, in delivery exception, past their expected date, or waiting for the person to acknowledge receipt. '
+                           . 'Use it for "anything I need to chase in Logistics", "what is stuck with the courier".',
+            'schema' => ['type' => 'object', 'properties' => [], 'required' => []],
+            'module' => 'logistics', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolLogisticsAttention',
+        ],
     ];
     // Every tool knows its own name and says whether it is sensitive (System -> AI -> Tools).
     foreach ($tools as $n => &$def) { $def['name'] = $n; $def['sensitive'] = $def['sensitive'] ?? false; }
@@ -2523,4 +2553,140 @@ function mcpToolJobRun(PDO $conn, array $args, int $analystId, array $apiKey): s
     $d = jobRunDigest($conn, $run);
     if (!$d) return "There is no run #$run.";
     return jobRunDigestForAi($d);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LOGISTICS (#554) - read only, through LogisticsService. The reader is a
+   non-ui ActorContext carrying the key's company scope, so the service reads
+   every company the reader may see, narrowed by the key (companyWhere()).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+function mcpLogisticsReader(int $analystId, array $apiKey): ActorContext
+{
+    require_once __DIR__ . '/../services/logistics.php';
+    return new ActorContext($analystId, $apiKey['company_scope'] ?? null, 'api', 'en', (string)($apiKey['analyst_name'] ?? ''));
+}
+
+/** One end of a shipment in words: a Location's path, a person's name, an address's first line. */
+function mcpShipmentEnd(?array $e): string
+{
+    if (!$e || empty($e['type'])) return '(not set)';
+    $label = trim((string)($e['label'] ?? ''));
+    if ($e['type'] === 'address') $label = trim(strtok($label, "\n") ?: '');
+    return $label !== '' ? $label : '(' . $e['type'] . ' not set)';
+}
+
+/** One shipment as a line of text. */
+function mcpShipmentLine(array $s): string
+{
+    $courier = trim(implode(' - ', array_filter([$s['supplier_name'] ?? '', $s['service_name'] ?? ''])));
+    $bits = [
+        $s['reference'] . ($s['title'] ? ' "' . $s['title'] . '"' : ''),
+        ucfirst($s['direction']) . ($s['purpose_name'] ? ' (' . $s['purpose_name'] . ')' : ''),
+        mcpShipmentEnd($s['from']) . ' -> ' . mcpShipmentEnd($s['to']),
+        $s['state_name'] ?: 'Draft',
+    ];
+    if ($courier !== '') $bits[] = $courier;
+    if ($s['tracking_ref']) $bits[] = 'tracking ' . $s['tracking_ref'] . ($s['tracking_url'] ? ' (' . $s['tracking_url'] . ')' : '');
+    $bits[] = $s['asset_count'] . ' asset' . ($s['asset_count'] === 1 ? '' : 's');
+    if ($s['dispatched_date']) $bits[] = 'dispatched ' . date('j M Y', strtotime($s['dispatched_date']));
+    if ($s['expected_date'] && !in_array($s['meaning'], ['delivered', 'received', 'closed', 'cancelled'], true)) $bits[] = 'expected ' . date('j M Y', strtotime($s['expected_date']));
+    return '- ' . implode(', ', $bits);
+}
+
+/**
+ * MCP tool: find shipments.
+ *
+ * @param array $args  q, filter, direction, limit - untrusted, each checked here
+ */
+function mcpToolSearchShipments(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $ctx = mcpLogisticsReader($analystId, $apiKey);
+    if (!LogisticsService::ready($conn)) return 'Logistics is not set up on this install yet.';
+    $f = [];
+    if (isset($args['q']) && is_string($args['q']) && trim($args['q']) !== '') $f['q'] = mb_substr(trim($args['q']), 0, 200);
+    if (in_array($args['direction'] ?? '', LogisticsService::DIRECTIONS, true)) $f['direction'] = $args['direction'];
+    $filter = (string)($args['filter'] ?? 'open');
+    if (in_array($filter, LogisticsService::TILES, true)) $f['tile'] = $filter;
+    elseif ($filter !== 'all') $f['tile'] = $filter = 'open';
+    $rows = LogisticsService::listShipments($conn, $ctx, $f);
+    $limit = max(1, min(50, (int)($args['limit'] ?? 15)));
+    $label = ['open' => 'open', 'preparing' => 'being prepared', 'in_transit' => 'in transit', 'arrived' => 'delivered but not yet received',
+              'exception' => 'in delivery exception', 'awaiting_ack' => 'waiting for acknowledgement', 'overdue' => 'past their expected date',
+              'closed_30' => 'closed in the last 30 days', 'all' => ''][$filter];
+    if (!$rows) return 'No shipments' . ($label !== '' ? " $label" : '') . (isset($f['q']) ? ' match "' . $f['q'] . '"' : '') . ' that you can see.';
+    $out = [count($rows) . ' shipment(s)' . ($label !== '' ? " $label" : '') . (count($rows) > $limit ? ", the newest $limit:" : ':')];
+    foreach (array_slice($rows, 0, $limit) as $s) $out[] = mcpShipmentLine($s);
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: one shipment in full - by reference (SHP-00012), number, or tracking reference.
+ *
+ * @param array $args  shipment - untrusted
+ */
+function mcpToolGetShipment(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $ctx = mcpLogisticsReader($analystId, $apiKey);
+    if (!LogisticsService::ready($conn)) return 'Logistics is not set up on this install yet.';
+    $ref = mb_substr(trim((string)($args['shipment'] ?? '')), 0, 100);
+    if ($ref === '') return 'Say which shipment - its reference (SHP-00012) or its tracking reference.';
+    // A reference or number first (through the scoped list), else a tracking reference (Quick Track).
+    $id = preg_match('/^(?:SHP-?)?0*(\d+)$/i', $ref, $m) ? (int)$m[1] : 0;
+    if ($id) {
+        $hit = array_filter(LogisticsService::listShipments($conn, $ctx, ['q' => $ref]), fn($s) => $s['id'] === $id);
+        if (!$hit) $id = 0;
+    }
+    if (!$id) {
+        $q = LogisticsService::quickTrack($conn, $ctx, $ref)['shipments'];
+        if (count($q) > 1) {
+            return count($q) . " shipments have the tracking reference \"$ref\":\n" . implode("\n", array_map('mcpShipmentLine', $q));
+        }
+        $id = $q ? $q[0]['id'] : 0;
+    }
+    if (!$id) return "No shipment \"$ref\" that you can see.";
+    try {
+        $s = LogisticsService::getShipment($conn, $ctx, $id);
+    } catch (ServiceError $e) {
+        return "No shipment \"$ref\" that you can see.";
+    }
+    $lines = ['Shipment ' . $s['reference'] . ($s['title'] ? ' - ' . $s['title'] : ''), mcpShipmentLine($s)];
+    if ($s['needs_ack']) $lines[] = $s['acknowledged_datetime'] ? 'Receipt acknowledged ' . $s['acknowledged_datetime'] . ' (UTC).' : 'Its purpose needs the person to acknowledge receipt - not yet recorded.';
+    if (in_array($s['meaning'], LogisticsService::LOCKED, true)) $lines[] = 'Its assets are locked while it is under way (status, Location, holder and company cannot change).';
+    foreach (['delivered_date' => 'Delivered (courier)', 'received_date' => 'Received'] as $k => $w) if ($s[$k]) $lines[] = "$w: " . date('j M Y', strtotime($s[$k]));
+    if ($s['notes']) $lines[] = 'Notes: ' . mb_substr(preg_replace('/\s+/', ' ', $s['notes']), 0, 500);
+    $lines[] = $s['assets'] ? 'Assets:' : 'No assets in it.';
+    foreach ($s['assets'] as $a) {
+        $lines[] = '- ' . $a['name'] . ($a['asset_tag'] ? ' (' . $a['asset_tag'] . ')' : '') . ($a['model'] ? ', ' . $a['model'] : '')
+                 . ($a['location'] ? ', at ' . $a['location'] : '') . ($a['status'] ? ', ' . $a['status'] : '');
+    }
+    if ($s['history']) {
+        $lines[] = 'History, newest first:';
+        foreach (array_slice($s['history'], 0, 15) as $h) {
+            $lines[] = '- ' . $h['created_datetime'] . ' ' . $h['field_name'] . ': ' . ($h['old_value'] !== null ? $h['old_value'] . ' -> ' : '') . ($h['new_value'] ?? '')
+                     . ($h['analyst_name'] ? ' (' . $h['analyst_name'] . ')' : '');
+        }
+    }
+    return implode("\n", $lines);
+}
+
+/** MCP tool: what needs chasing - the Dashboard counts, then the shipments behind the four that need action. */
+function mcpToolLogisticsAttention(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $ctx = mcpLogisticsReader($analystId, $apiKey);
+    if (!LogisticsService::ready($conn)) return 'Logistics is not set up on this install yet.';
+    $words = ['open' => 'open', 'preparing' => 'being prepared', 'in_transit' => 'in transit', 'arrived' => 'delivered, not yet received',
+              'exception' => 'in delivery exception', 'awaiting_ack' => 'waiting for acknowledgement', 'overdue' => 'past their expected date',
+              'closed_30' => 'closed in the last 30 days'];
+    $counts = array_column(LogisticsService::dashboard($conn, $ctx), 'count', 'key');
+    $out = ['Logistics: ' . implode(', ', array_map(fn($k) => $counts[$k] . ' ' . $words[$k], array_keys($words))) . '.'];
+    foreach (['exception', 'overdue', 'arrived', 'awaiting_ack'] as $k) {
+        if (!$counts[$k]) continue;
+        $rows = LogisticsService::listShipments($conn, $ctx, ['tile' => $k]);
+        $out[] = ucfirst($words[$k]) . ':';
+        foreach (array_slice($rows, 0, 10) as $s) $out[] = mcpShipmentLine($s);
+        if (count($rows) > 10) $out[] = '- ... and ' . (count($rows) - 10) . ' more';
+    }
+    if (count($out) === 1) $out[] = 'Nothing needs chasing.';
+    return implode("\n", $out);
 }

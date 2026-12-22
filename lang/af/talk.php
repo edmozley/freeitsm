@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'aankoopbestellingbestedings',
         'purchase_orders_waiting_for_me' => 'aankoopbestellings wat vir jou goedkeuring wag',
         'purchase_order_budgets' => 'begrotings vir aankoopbestellings',
+        'search_shipments'   => 'besendings',   // Logistics (#554)
+        'get_shipment'       => 'die besending',
+        'logistics_attention' => 'wat in Logistics opgevolg moet word',
         'find_file' => 'Lêers',
         'search_wiki' => 'die Ingenieurswiki',
         'job_run' => 'agtergrondtaaklopies',

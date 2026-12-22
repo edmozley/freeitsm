@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'forbrug på indkøbsordrer',
         'purchase_orders_waiting_for_me' => 'indkøbsordrer, der venter på din godkendelse',
         'purchase_order_budgets' => 'budgetter for indkøbsordrer',
+        'search_shipments'   => 'forsendelser',   // Logistics (#554)
+        'get_shipment'       => 'forsendelsen',
+        'logistics_attention' => 'hvad der skal følges op i Logistics',
         'find_file' => 'Filer',
         'search_wiki' => 'den tekniske wiki',
         'job_run' => 'kørsler af baggrundsjob',

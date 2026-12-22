@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'pengeluaran pesanan pembelian',
         'purchase_orders_waiting_for_me' => 'pesanan pembelian yang menunggu persetujuan Anda',
         'purchase_order_budgets' => 'anggaran pesanan pembelian',
+        'search_shipments'   => 'pengiriman',   // Logistics (#554)
+        'get_shipment'       => 'pengiriman itu',
+        'logistics_attention' => 'yang perlu ditindaklanjuti di Logistics',
         'find_file' => 'File',
         'search_wiki' => 'wiki rekayasa',
         'job_run' => 'jalannya job latar belakang',

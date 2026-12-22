@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'o gasto com pedidos de compra',
         'purchase_orders_waiting_for_me' => 'pedidos de compra aguardando sua aprovação',
         'purchase_order_budgets' => 'os orçamentos de pedidos de compra',
+        'search_shipments'   => 'remessas',   // Logistics (#554)
+        'get_shipment'       => 'a remessa',
+        'logistics_attention' => 'o que precisa de acompanhamento em Logistics',
         'find_file' => 'Arquivos',
         'search_wiki' => 'a wiki de engenharia',
         'job_run' => 'execuções de jobs em segundo plano',

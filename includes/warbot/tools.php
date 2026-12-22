@@ -572,6 +572,8 @@ function warbotToolOnCall(PDO $conn, array $args, int $analystId): string
 
 /**
  * asset_lookup: up to eight assets whose hostname, asset tag or service tag contains the query, with type, status, OS, location, last user and last seen.
+ * For a reader with the Logistics module, an asset in an open shipment says so (#554, 22 Dec 2026) - "the laptop is
+ * in SHP-00012 (In transit)" is usually the answer to "where is it?".
  *
  * @param array $args  the model's arguments - untrusted: query (part of a hostname, asset tag or service tag)
  */
@@ -582,7 +584,7 @@ function warbotToolAssetLookup(PDO $conn, array $args, int $analystId): string
     $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
 
     $stmt = $conn->prepare(
-        "SELECT a.hostname, a.asset_tag, a.service_tag, a.operating_system, a.logged_in_user,
+        "SELECT a.id, a.hostname, a.asset_tag, a.service_tag, a.operating_system, a.logged_in_user,
                 a.last_seen, a.warranty_expiry, t.name AS type, s.name AS status, l.name AS location
            FROM assets a
            LEFT JOIN asset_types        t ON t.id = a.asset_type_id
@@ -595,14 +597,18 @@ function warbotToolAssetLookup(PDO $conn, array $args, int $analystId): string
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     if (!$rows) return "No asset matches \"$q\".";
+    require_once __DIR__ . '/../services/logistics.php';
+    $logistics = LogisticsService::ready($conn) && analystCanAccessModule($conn, $analystId, 'logistics');
     $lines = [count($rows) . " asset(s) matching \"$q\":"];
     foreach ($rows as $r) {
-        $lines[] = sprintf('- %s [%s/%s] %s%s%s%s',
+        $sh = $logistics ? LogisticsService::openShipmentFor($conn, (int)$r['id']) : null;
+        $lines[] = sprintf('- %s [%s/%s] %s%s%s%s%s',
             $r['hostname'] ?: '(no hostname)', $r['type'] ?: '?', $r['status'] ?: '?',
             $r['operating_system'] ?: 'OS unknown',
             $r['location'] ? ', at ' . $r['location'] : '',
             $r['logged_in_user'] ? ', last user ' . $r['logged_in_user'] : '',
-            $r['last_seen'] ? ', last seen ' . $r['last_seen'] : '');
+            $r['last_seen'] ? ', last seen ' . $r['last_seen'] : '',
+            $sh ? ', in shipment ' . $sh['reference'] . ' (' . ($sh['state'] ?: 'Draft') . (in_array($sh['meaning'], LogisticsService::LOCKED, true) ? ', locked while under way' : '') . ')' : '');
     }
     return implode("\n", $lines);
 }

@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'Bestellausgaben',
         'purchase_orders_waiting_for_me' => 'Bestellungen, die auf Ihre Genehmigung warten',
         'purchase_order_budgets' => 'Bestellbudgets',
+        'search_shipments'   => 'Sendungen',   // Logistics (#554)
+        'get_shipment'       => 'die Sendung',
+        'logistics_attention' => 'was in Logistik nachverfolgt werden muss',
         'find_file' => 'Dateien',
         'search_wiki' => 'das Engineering-Wiki',
         'job_run' => 'Läufe von Hintergrundjobs',

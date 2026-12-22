@@ -103,6 +103,9 @@ return [
         'purchase_order_spend' => 'δαπάνη εντολών αγοράς',
         'purchase_orders_waiting_for_me' => 'εντολές αγοράς που αναμένουν την έγκρισή σας',
         'purchase_order_budgets' => 'προϋπολογισμοί εντολών αγοράς',
+        'search_shipments'   => 'αποστολές',   // Logistics (#554)
+        'get_shipment'       => 'την αποστολή',
+        'logistics_attention' => 'τι χρειάζεται παρακολούθηση στα Logistics',
         'find_file' => 'Αρχεία',
         'search_wiki' => 'το Engineering wiki',
         'job_run' => 'εκτελέσεις διεργασιών παρασκηνίου',
