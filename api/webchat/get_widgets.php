@@ -30,6 +30,8 @@ try {
 
     // GH #525: read once Database Verification has added them.
     $handoffCols = tenancyColumnExists($conn, 'webchat_widgets', 'agent_name_mode') ? ', w.ai_max_replies, w.agent_name_mode' : '';
+    // GH #605: ending the chat, once Database Verification has added the columns.
+    if (tenancyColumnExists($conn, 'webchat_widgets', 'allow_end_chat')) $handoffCols .= ', w.allow_end_chat, w.end_chat_status_id';
     $rows = $conn->query(
         "SELECT w.id, w.channel_id, w.widget_key, w.allowed_origins, w.greeting,
                 w.accent_colour, w.launcher_text, w.offline_message, w.require_email,
@@ -78,6 +80,8 @@ try {
             'ai_offer_email'  => (bool) $r['ai_offer_email'],
             'ai_max_replies'  => (int) ($r['ai_max_replies'] ?? 0),                 // GH #525
             'agent_name_mode' => (string) ($r['agent_name_mode'] ?? 'first'),        // GH #525
+            'allow_end_chat'  => !empty($r['allow_end_chat']),                          // GH #605
+            'end_chat_status_id' => isset($r['end_chat_status_id']) ? (int) $r['end_chat_status_id'] : null,
             'tenant_id'       => $r['tenant_id'] !== null ? (int) $r['tenant_id'] : null,
             'is_active'       => (bool) $r['is_active'],
             'created_datetime'=> $r['created_datetime'],
@@ -85,7 +89,15 @@ try {
         ];
     }, $rows);
 
-    echo json_encode(['success' => true, 'widgets' => $widgets, 'calendars' => $calendars]);
+    // GH #605: the statuses a ticket can take when the visitor ends the chat.
+    $statuses = [];
+    try {
+        foreach ($conn->query('SELECT id, name, is_closed FROM ticket_statuses WHERE is_active = 1 ORDER BY display_order, name')->fetchAll(PDO::FETCH_ASSOC) as $s) {
+            $statuses[] = ['id' => (int) $s['id'], 'name' => $s['name'], 'is_closed' => (bool) $s['is_closed']];
+        }
+    } catch (Exception $e) { /* no statuses offered */ }
+
+    echo json_encode(['success' => true, 'widgets' => $widgets, 'calendars' => $calendars, 'statuses' => $statuses]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);

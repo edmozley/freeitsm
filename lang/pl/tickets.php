@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'Jego imię i nazwisko',
             'agent_name_widget' => 'Nazwę widżetu',
             'agent_name_help' => 'Pierwsza odpowiedź informuje też odwiedzającego, że analityk dołączył do czatu, a od tej chwili AI nic nie mówi.',
+            'end_heading' => 'Kończenie czatu',
+            'allow_end_chat' => 'Pozwól odwiedzającemu zakończyć czat',
+            'allow_end_chat_help' => 'Pokazuje przycisk Zakończ czat, a AI proponuje zakończenie czatu, gdy problem zostanie rozwiązany lub odwiedzający się pożegna. Zakończony czat nie przyjmuje już wiadomości; Rozpocznij nowy czat zaczyna nową rozmowę i nowe zgłoszenie.',
+            'end_status' => 'Gdy odwiedzający zakończy czat, ustaw zgłoszenie na',
+            'end_status_leave' => 'Pozostaw bez zmian',
+            'end_status_help' => 'Tylko dopóki nikt z zespołu nie został poproszony ani nie dołączył - zgłoszenie, nad którym ktoś pracuje, nigdy nie jest zmieniane. W każdym przypadku historia zgłoszenia odnotowuje, że odwiedzający zakończył czat.',
         ],
         'oauth' => [
             'success_title' => 'Uwierzytelnianie zakończone powodzeniem!',

@@ -2074,6 +2074,12 @@ return [
             'agent_name_full' => 'Họ và tên của họ',
             'agent_name_widget' => 'Tên của tiện ích',
             'agent_name_help' => 'Câu trả lời đầu tiên cũng cho khách truy cập biết nhân viên hỗ trợ đã tham gia cuộc trò chuyện, và từ đó AI không nói gì nữa.',
+            'end_heading' => 'Kết thúc cuộc trò chuyện',
+            'allow_end_chat' => 'Cho phép khách kết thúc cuộc trò chuyện',
+            'allow_end_chat_help' => 'Hiển thị nút Kết thúc trò chuyện, và AI đề nghị kết thúc khi vấn đề đã được giải quyết hoặc khách chào tạm biệt. Cuộc trò chuyện đã kết thúc không nhận thêm tin nhắn; Bắt đầu cuộc trò chuyện mới sẽ mở một cuộc trò chuyện mới và một phiếu mới.',
+            'end_status' => 'Khi khách kết thúc cuộc trò chuyện, đặt phiếu thành',
+            'end_status_leave' => 'Giữ nguyên',
+            'end_status_help' => 'Chỉ khi chưa có ai trong nhóm được yêu cầu hoặc tham gia - phiếu đang có người xử lý không bao giờ bị thay đổi. Dù thế nào, lịch sử phiếu cũng ghi lại việc khách đã kết thúc cuộc trò chuyện.',
         ],
         'oauth' => [
             'success_title' => 'Xác thực thành công!',

@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'Det fulle navnet deres',
             'agent_name_widget' => 'Vinduets navn',
             'agent_name_help' => 'Det første svaret forteller også den besøkende at analytikeren har blitt med i praten, og fra da av sier KI-en ingenting.',
+            'end_heading' => 'Avslutte chatten',
+            'allow_end_chat' => 'La besøkende avslutte chatten',
+            'allow_end_chat_help' => 'Viser en Avslutt chat-knapp, og KI-en tilbyr å avslutte chatten når problemet er løst eller den besøkende sier ha det. En avsluttet chat tar ikke imot flere meldinger; Start en ny chat begynner en ny samtale og en ny sak.',
+            'end_status' => 'Når den besøkende avslutter chatten, sett saken til',
+            'end_status_leave' => 'La den være som den er',
+            'end_status_help' => 'Bare så lenge ingen fra teamet er bedt om å hjelpe eller har blitt med - en sak noen jobber med, endres aldri. Uansett står det i sakens historikk at den besøkende avsluttet chatten.',
         ],
         'oauth' => [
             'success_title' => 'Autentiseringen lyktes!',

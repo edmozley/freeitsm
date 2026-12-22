@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'Son nom complet',
             'agent_name_widget' => 'Le nom du widget',
             'agent_name_help' => 'La première réponse indique aussi au visiteur que l\'analyste a rejoint la discussion, et à partir de là l\'IA ne dit plus rien.',
+            'end_heading' => 'Fin de la discussion',
+            'allow_end_chat' => 'Permettre au visiteur de mettre fin à la discussion',
+            'allow_end_chat_help' => 'Affiche un bouton Terminer la discussion, et l\'IA propose de terminer la discussion une fois le problème résolu ou quand le visiteur dit au revoir. Une discussion terminée n\'accepte plus de messages ; Nouvelle discussion ouvre une nouvelle conversation et un nouveau ticket.',
+            'end_status' => 'Quand le visiteur met fin à la discussion, passer le ticket à',
+            'end_status_leave' => 'Le laisser tel quel',
+            'end_status_help' => 'Seulement tant que personne de l\'équipe n\'a été demandé ni n\'a rejoint la discussion - un ticket sur lequel une personne travaille n\'est jamais modifié. Dans tous les cas, l\'historique du ticket indique que le visiteur a mis fin à la discussion.',
         ],
         'oauth' => [
             'success_title' => 'Authentification réussie !',

@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'Il suo nome completo',
             'agent_name_widget' => 'Il nome del widget',
             'agent_name_help' => 'La prima risposta dice anche al visitatore che l\'analista si è unito alla chat, e da quel momento l\'IA non dice più nulla.',
+            'end_heading' => 'Chiusura della chat',
+            'allow_end_chat' => 'Consenti al visitatore di chiudere la chat',
+            'allow_end_chat_help' => 'Mostra un pulsante Chiudi chat, e l\'IA propone di chiudere la chat quando il problema è risolto o il visitatore saluta. Una chat chiusa non accetta altri messaggi; Nuova chat avvia una nuova conversazione e un nuovo ticket.',
+            'end_status' => 'Quando il visitatore chiude la chat, imposta il ticket su',
+            'end_status_leave' => 'Lascialo com\'è',
+            'end_status_help' => 'Solo finché nessuno del team è stato chiamato o si è unito - un ticket su cui lavora una persona non viene mai modificato. In ogni caso, la cronologia del ticket indica che il visitatore ha chiuso la chat.',
         ],
         'oauth' => [
             'success_title' => 'Autenticazione riuscita!',

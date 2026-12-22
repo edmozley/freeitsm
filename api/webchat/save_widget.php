@@ -65,10 +65,21 @@ try {
     $aiMaxReplies  = max(0, min(50, (int) ($data['ai_max_replies'] ?? 0)));
     $agentNameMode = in_array($data['agent_name_mode'] ?? '', ['first', 'full', 'widget'], true) ? $data['agent_name_mode'] : 'first';
     // Written apart, and only once Database Verification has added the columns.
-    $saveHandoffSettings = function (int $widgetId) use ($conn, $aiMaxReplies, $agentNameMode): void {
+    // GH #605: may the visitor end the chat, and the status the ticket takes then (null = leave it).
+    $allowEndChat = !empty($data['allow_end_chat']) ? 1 : 0;
+    $endStatusId  = (int) ($data['end_chat_status_id'] ?? 0);
+    if ($endStatusId > 0) {
+        $chk = $conn->prepare('SELECT id FROM ticket_statuses WHERE id = ? AND is_active = 1');
+        $chk->execute([$endStatusId]);
+        if (!$chk->fetchColumn()) throw new Exception('That ticket status no longer exists');
+    }
+    $saveHandoffSettings = function (int $widgetId) use ($conn, $aiMaxReplies, $agentNameMode, $allowEndChat, $endStatusId): void {
         if (!tenancyColumnExists($conn, 'webchat_widgets', 'agent_name_mode')) return;
         $conn->prepare("UPDATE webchat_widgets SET ai_max_replies = ?, agent_name_mode = ? WHERE id = ?")
              ->execute([$aiMaxReplies, $agentNameMode, $widgetId]);
+        if (!tenancyColumnExists($conn, 'webchat_widgets', 'allow_end_chat')) return;
+        $conn->prepare("UPDATE webchat_widgets SET allow_end_chat = ?, end_chat_status_id = ? WHERE id = ?")
+             ->execute([$allowEndChat, $endStatusId > 0 ? $endStatusId : null, $widgetId]);
     };
 
     if ($name === '') {

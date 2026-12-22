@@ -15,6 +15,7 @@ require_once __DIR__ . '/../knowledge/kb_ai.php';
 require_once __DIR__ . '/../knowledge/audience.php';   // Audience:: is used directly below
 require_once __DIR__ . '/../knowledge/ai_rules.php';   // GH #525: the service desk's rules
 require_once __DIR__ . '/handoff.php';                 // GH #525: WEBCHAT_HANDOFF_TOKEN
+require_once __DIR__ . '/end_chat.php';                // GH #605: the end-offer instruction
 
 /** GH #580: how much of the conversation the AI sees - enough to count its own steps. */
 const WEBCHAT_AI_HISTORY_MESSAGES = 20;
@@ -50,7 +51,7 @@ function webchatAiConfigured(PDO $conn): bool
  * @param bool $personOffered  the widget lets visitors ask for a person (GH #525): the AI is told to answer
  *                             WEBCHAT_HANDOFF_TOKEN when they ask for one or agree to one
  */
-function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $tenantId = null, bool $personOffered = false): array
+function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $tenantId = null, bool $personOffered = false, bool $endAllowed = false): array
 {
     $cfg = aiSettingsLoad($conn, 'knowledge_ai');
     if (!aiConfigured($cfg)) {
@@ -74,6 +75,8 @@ function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $
         // GH #525: a request for a person is handled by the code, not by words.
         . ($personOffered ? " If the visitor asks to speak to a person, a human or an agent, or says yes when you have "
             . "offered one, reply with exactly " . WEBCHAT_HANDOFF_TOKEN . " and nothing else." : "")
+        // GH #605: offering to end the chat, when the widget lets the visitor end it.
+        . ($endAllowed ? webchatEndOfferPrompt() : "")
         . "\n\nKNOWLEDGE BASE ARTICLES:\n" . $context
         // GH #525: the service desk's own rules (Knowledge -> Settings -> AI), last so they win.
         . knowledgeAiRulesPrompt($conn);

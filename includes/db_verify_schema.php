@@ -1337,6 +1337,8 @@ return [
         'ai_offer_email'   => 'TINYINT(1) NOT NULL DEFAULT 1',
         'ai_max_replies'   => 'INT NOT NULL DEFAULT 0',   // GH #525: AI answers before it offers a person; 0 = no limit
         'agent_name_mode'  => "VARCHAR(10) NOT NULL DEFAULT 'first'",   // GH #525: an analyst's reply is shown as first / full / widget
+        'allow_end_chat'     => 'TINYINT(1) NOT NULL DEFAULT 0',   // GH #605: the visitor may end the chat
+        'end_chat_status_id' => 'INT NULL',                        // GH #605: the ticket's status when they do; NULL = leave it
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
@@ -1501,6 +1503,8 @@ return [
         'handoff_datetime'         => 'DATETIME NULL',
         'handoff_offered_datetime' => 'DATETIME NULL',
         'agent_joined_datetime'    => 'DATETIME NULL',
+        'end_offered_datetime'     => 'DATETIME NULL',   // GH #605: the AI offered to end the chat
+        'ended_datetime'           => 'DATETIME NULL',   // GH #605: the visitor ended it
     ],
 
     // Which analysts may access which tenants (only consulted when an analyst

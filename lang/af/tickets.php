@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'Hul volle naam',
             'agent_name_widget' => 'Die legstuk se naam',
             'agent_name_help' => 'Die eerste antwoord laat die besoeker ook weet dat die ontleder by die klets aangesluit het, en van dan af sê die KI niks meer nie.',
+            'end_heading' => 'Die klets beëindig',
+            'allow_end_chat' => 'Laat die besoeker die klets beëindig',
+            'allow_end_chat_help' => 'Wys \'n Beëindig klets-knoppie, en die KI bied aan om die klets te beëindig sodra die probleem opgelos is of die besoeker totsiens sê. \'n Beëindigde klets neem nie meer boodskappe nie; Begin \'n nuwe klets begin \'n nuwe gesprek en \'n nuwe kaartjie.',
+            'end_status' => 'Wanneer die besoeker die klets beëindig, stel die kaartjie op',
+            'end_status_leave' => 'Los dit soos dit is',
+            'end_status_help' => 'Slegs solank niemand van die span gevra is of aangesluit het nie - \'n kaartjie waaraan iemand werk, word nooit verander nie. Hoe ook al, die kaartjie se geskiedenis sê dat die besoeker die klets beëindig het.',
         ],
         'oauth' => [
             'success_title' => 'Verifikasie suksesvol!',

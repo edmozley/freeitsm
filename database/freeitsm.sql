@@ -2927,6 +2927,11 @@ CREATE TABLE IF NOT EXISTS `webchat_widgets` (
     -- GH #525: whose name an analyst's reply shows in the chat - their first name, their
     -- full name, or the widget's name (as before 5.20).
     `agent_name_mode`  VARCHAR(10) NOT NULL DEFAULT 'first',
+    -- GH #605: may the visitor end the chat (an End chat button, and the AI offers it when
+    -- the problem is solved), and the status the ticket takes when they do - only while no
+    -- person has been asked for or has joined. NULL = leave the ticket as it is.
+    `allow_end_chat`     TINYINT(1) NOT NULL DEFAULT 0,
+    `end_chat_status_id` INT NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_webchat_widget_key` (`widget_key`),
@@ -3177,6 +3182,9 @@ CREATE TABLE IF NOT EXISTS `webchat_conversations` (
     `handoff_datetime`         DATETIME NULL,
     `handoff_offered_datetime` DATETIME NULL,
     `agent_joined_datetime`    DATETIME NULL,
+    -- GH #605: the AI offered to end the chat, and the visitor ended it (no more messages).
+    `end_offered_datetime`     DATETIME NULL,
+    `ended_datetime`           DATETIME NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_webchat_conversation_token` (`token`),
     KEY `ix_webchat_conversation_channel` (`channel_id`),

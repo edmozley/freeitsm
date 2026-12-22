@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'Nama penuh mereka',
             'agent_name_widget' => 'Nama widget',
             'agent_name_help' => 'Balasan pertama juga memberitahu pelawat bahawa penganalisis telah menyertai sembang, dan selepas itu AI tidak berkata apa-apa lagi.',
+            'end_heading' => 'Menamatkan sembang',
+            'allow_end_chat' => 'Benarkan pelawat menamatkan sembang',
+            'allow_end_chat_help' => 'Menunjukkan butang Tamatkan sembang, dan AI menawarkan untuk menamatkan sembang apabila masalah selesai atau pelawat mengucapkan selamat tinggal. Sembang yang tamat tidak menerima mesej lagi; Mulakan sembang baharu memulakan perbualan baharu dan tiket baharu.',
+            'end_status' => 'Apabila pelawat menamatkan sembang, tetapkan tiket kepada',
+            'end_status_leave' => 'Biarkan seperti sedia ada',
+            'end_status_help' => 'Hanya selagi tiada sesiapa daripada pasukan diminta atau telah menyertai - tiket yang sedang diusahakan seseorang tidak pernah diubah. Walau apa pun, sejarah tiket menyatakan bahawa pelawat menamatkan sembang.',
         ],
         'oauth' => [
             'success_title' => 'Pengesahan berjaya!',

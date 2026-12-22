@@ -40,6 +40,8 @@
     // GH #580: true once a person has been asked for or has joined (poll.php's handed_off).
     // From then on the AI says nothing, so the visitor must not see its typing dots.
     var handedOff = false;
+    // GH #605: the AI's offer to end the chat is shown once, as a button under its answer.
+    var endOfferShown = false;
 
     /** The full address of one of the web chat endpoints, next to this script. */
     function api(path) { return BASE + path; }
@@ -189,13 +191,13 @@
         '.msg.agent .bubble { background: #fff; color: #1a1a1a; border: 1px solid #e3e6ea; border-bottom-left-radius: 4px; }' +
         '.msg .who { display: block; font-size: 11px; opacity: .6; margin: 0 0 2px 2px; }' +
         // GH #605: formatted AI answers and clickable links.
-        '.msg .bubble.rich { white-space: normal; }' +
+        '.msg .bubble.rich { white-space: normal; max-width: 88%; }' +
         '.md p { margin: 0 0 6px; } .md p:last-child { margin-bottom: 0; }' +
         '.md .mh { font-weight: 700; }' +
         '.md ul, .md ol { margin: 2px 0 6px; padding-left: 20px; } .md li { margin: 2px 0; }' +
         '.md li > ul, .md li > ol { margin: 2px 0; }' +
         '.md code { font: 12px/1.4 Consolas, Menlo, monospace; background: #f1f3f5; border-radius: 4px; padding: 1px 4px; }' +
-        '.bubble a { color: inherit; text-decoration: underline; word-break: break-all; }' +
+        '.bubble a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }' +
         '.msg.agent .bubble a { color: ' + accent + '; }' +
         '.foot { border-top: 1px solid #e8eaed; padding: 10px; background: #fff; }' +
         '.foot form { display: flex; gap: 8px; align-items: flex-end; }' +
@@ -210,6 +212,13 @@
         '  border-radius: 10px; padding: 8px 10px; cursor: pointer; font: 600 13px inherit; }' +
         '.esc button:hover { background: #f2f6ff; }' +
         '.esc button:disabled { opacity: .5; cursor: default; }' +
+        // GH #605: the AI's End chat offer under its answer, and Start a new chat.
+        '.end-offer { display: flex; justify-content: flex-start; margin: -4px 0 10px; }' +
+        '.end-offer button, .foot .new-chat { border: 1px solid ' + accent + '; background: #fff; color: ' + accent + ';' +
+        '  border-radius: 10px; padding: 7px 12px; cursor: pointer; font: 600 13px inherit; }' +
+        '.end-offer button:hover, .foot .new-chat:hover { background: #f2f6ff; }' +
+        '.end-offer button:disabled { opacity: .5; cursor: default; }' +
+        '.foot .new-chat { width: 100%; padding: 10px; }' +
         '.intro { padding: 16px; }' +
         '.intro p { margin: 0 0 12px; color: #444; }' +
         '.intro label { display: block; font-size: 12px; font-weight: 600; color: #333; margin: 10px 0 4px; }' +
@@ -281,11 +290,14 @@
      * the widget offers them - empty otherwise.
      */
     function escBarHtml() {
-        if (!cfg || !cfg.ai_enabled || (!cfg.ai_offer_agent && !cfg.ai_offer_email)) { return ''; }
-        var b = '<div class="esc">';
-        if (cfg.ai_offer_agent) { b += '<button class="esc-agent">Talk to a person</button>'; }
-        if (cfg.ai_offer_email) { b += '<button class="esc-email">Email me back</button>'; }
-        return b + '</div>';
+        if (!cfg) { return ''; }
+        var ai = cfg.ai_enabled && !handedOff;
+        var b = '';
+        if (ai && cfg.ai_offer_agent) { b += '<button class="esc-agent">Talk to a person</button>'; }
+        if (ai && cfg.ai_offer_email) { b += '<button class="esc-email">Email me back</button>'; }
+        // GH #605: End chat, when the widget lets the visitor end it - with or without AI.
+        if (cfg.allow_end_chat) { b += '<button class="esc-end">End chat</button>'; }
+        return b ? '<div class="esc">' + b + '</div>' : '';
     }
 
     /**
@@ -309,6 +321,7 @@
         });
         var ea = el('.esc-agent'); if (ea) { ea.addEventListener('click', function () { onEscalate('agent'); }); }
         var ee = el('.esc-email'); if (ee) { ee.addEventListener('click', function () { onEscalate('email'); }); }
+        var en = el('.esc-end'); if (en) { en.addEventListener('click', onEndChat); }
         ta.focus();
         if (cfg && cfg.greeting) {
             addMessage({ from: 'agent', name: cfg.name, body: cfg.greeting }, false);
@@ -319,10 +332,91 @@
         }
     }
 
-    /** Removes the escalation buttons once the visitor has chosen one. */
+    /**
+     * Removes the Talk to a person / Email me back offer once the visitor has chosen one or a
+     * person has been asked for - End chat stays (GH #605); the bar goes when it is empty.
+     */
     function hideEscBar() {
+        ['.esc-agent', '.esc-email'].forEach(function (sel) {
+            var b = el(sel);
+            if (b && b.parentNode) { b.parentNode.removeChild(b); }
+        });
+        var bar = el('.esc');
+        if (bar && !bar.children.length && bar.parentNode) { bar.parentNode.removeChild(bar); }
+    }
+
+    /** Takes the whole button bar away - the chat has ended or been closed. */
+    function removeEscBar() {
         var bar = el('.esc');
         if (bar && bar.parentNode) { bar.parentNode.removeChild(bar); }
+    }
+
+    /**
+     * GH #605: the AI offered to end the chat - an End chat button under its answer, once.
+     */
+    function showEndOffer() {
+        if (endOfferShown || closed || !cfg || !cfg.allow_end_chat) { return; }
+        var body = el('.body');
+        if (!body) { return; }
+        endOfferShown = true;
+        var row = document.createElement('div');
+        row.className = 'end-offer';
+        row.innerHTML = '<button class="end-offer-btn">End chat</button>';
+        body.appendChild(row);
+        row.querySelector('button').addEventListener('click', onEndChat);
+        scrollDown();
+    }
+
+    /**
+     * GH #605: the visitor ends the chat through end.php. The conversation then takes no
+     * more messages, and Start a new chat begins a new one (a new ticket).
+     */
+    function onEndChat() {
+        if (!token || closed) { return; }
+        if (!window.confirm('End this chat?')) { return; }
+        var buttons = root.querySelectorAll('.esc-end, .end-offer-btn');
+        for (var i = 0; i < buttons.length; i++) { buttons[i].disabled = true; }
+        fetch(api('end.php'), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key: KEY, token: token })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+            if (!d.success) {
+                for (var j = 0; j < buttons.length; j++) { buttons[j].disabled = false; }
+                addMessage({ kind: 'system', body: d.error || 'Could not end the chat just now.' });
+                return;
+            }
+            poll();   // brings the "You ended the chat." note and the ended state
+        }).catch(function () {
+            for (var k = 0; k < buttons.length; k++) { buttons[k].disabled = false; }
+            addMessage({ kind: 'system', body: 'Network error \u2014 please try again.' });
+        });
+    }
+
+    /**
+     * The chat is over - ended by the visitor, or closed by the service desk: the message box
+     * becomes Start a new chat, and this browser forgets the old conversation.
+     */
+    function showEndedState(note) {
+        closed = true;
+        stopPolling();
+        hideTyping();
+        removeEscBar();
+        var offers = root.querySelectorAll('.end-offer');
+        for (var i = 0; i < offers.length; i++) { offers[i].parentNode.removeChild(offers[i]); }
+        if (note) { addMessage({ kind: 'system', body: note }); }
+        try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+        var foot = el('.foot');
+        if (foot) {
+            foot.innerHTML = '<button class="new-chat">Start a new chat</button>';
+            foot.querySelector('.new-chat').addEventListener('click', startNewChat);
+        }
+    }
+
+    /** GH #605: a fresh conversation - and so a new ticket - after the last one ended. */
+    function startNewChat() {
+        token = null; lastId = 0; closed = false; handedOff = false; endOfferShown = false; started = false;
+        pollInFlight = false; sendInFlight = false;
+        if (cfg && cfg.require_email) { renderIntro(); } else { onStart(); }
     }
 
     /** Draws the start form that asks for the visitor's name and email before the chat begins. */
@@ -482,6 +576,7 @@
             if (d.ai === false) { hideTyping(); }
             if (d.handed_off) { handedOff = true; }
             poll(); // pull the reply straight back so it shows immediately
+            // GH #605: the AI's End chat offer shows after its answer (the poll adds the answer).
         }).catch(function () {
             if (btn) { btn.disabled = false; }
             sendInFlight = false;
@@ -517,19 +612,12 @@
                 // GH #525: once a person has been asked for (or has joined), the offer goes.
                 if (d.handed_off) { handedOff = true; hideEscBar(); }
                 if (typeof d.last_id === 'number') { lastId = d.last_id; }
+                if (d.end_offered && !d.closed) { showEndOffer(); }   // GH #605
                 if (d.closed && !closed) {
-                    closed = true;
-                    var body = el('.body');
-                    if (body) {
-                        var n = document.createElement('div');
-                        n.className = 'notice';
-                        n.textContent = 'This conversation has been closed.';
-                        body.appendChild(n);
-                        scrollDown();
-                    }
-                    var ta = el('.foot textarea'); if (ta) { ta.disabled = true; }
-                    var sb = el('.foot .send'); if (sb) { sb.disabled = true; }
-                    stopPolling();
+                    // GH #605: "You ended the chat." is already in the transcript when the
+                    // visitor ended it; a chat closed by the service desk says so here.
+                    // A widget without AI reads the ticket's messages, not the transcript, so it says it here.
+                    showEndedState(d.ended ? (cfg && cfg.ai_enabled ? '' : 'You ended the chat.') : 'This conversation has been closed.');
                 }
             }).catch(function () { pollInFlight = false; /* transient */ });
     }

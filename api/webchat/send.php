@@ -40,6 +40,11 @@ $conv = webchatLoadConversation($conn, $token, (int) $widget['channel_id']);
 if (!$conv) {
     webchatFail('Chat session not found — please refresh and start again', 404);
 }
+// GH #605: an ended chat takes no more messages - a new chat is a new ticket.
+require_once '../../includes/webchat/end_chat.php';
+if (webchatIsEnded($conv)) {
+    webchatFail('This chat has ended. Start a new chat to carry on.', 409);
+}
 
 webchatRateLimitSend($conn, (int) ($conv['ticket_id'] ?? 0));
 
@@ -125,7 +130,16 @@ if ($aiShouldAnswer) {
     // already routes the ticket (see webchatIngestMessage). Otherwise this client's
     // visitor can be answered out of another client's knowledge base.
     $aiTenantId = ($channel['tenant_id'] ?? null) !== null ? (int) $channel['tenant_id'] : null;
-    $r = webchatAiReply($conn, $message, $history, $aiTenantId, $personOffered);
+    $endAllowed = webchatEndAllowed($conn, $widget);   // GH #605
+    $r = webchatAiReply($conn, $message, $history, $aiTenantId, $personOffered, $endAllowed);
+    // GH #605: the AI offers to end the chat with a token the code acts on - never shown.
+    if ($r['ok']) {
+        [$r['answer'], $offersEnd] = webchatStripEndOffer($r['answer']);
+        if ($offersEnd && $endAllowed && str_contains($r['answer'], WEBCHAT_HANDOFF_TOKEN) === false) {
+            webchatMarkEndOffered($conn, $conv);
+            $resp['end_offered'] = true;
+        }
+    }
     // GH #525: the visitor asked for a person, or agreed to one - the AI answers with the
     // hand-off token instead of words, and the code does the handing over.
     if ($r['ok'] && str_contains($r['answer'], WEBCHAT_HANDOFF_TOKEN)) {

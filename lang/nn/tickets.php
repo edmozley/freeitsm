@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'Det fulle namnet deira',
             'agent_name_widget' => 'Namnet på vindauget',
             'agent_name_help' => 'Det første svaret fortel òg den besøkjande at analytikaren har vorte med i praten, og frå då av seier KI-en ingenting.',
+            'end_heading' => 'Avslutte chatten',
+            'allow_end_chat' => 'La den besøkande avslutte chatten',
+            'allow_end_chat_help' => 'Viser ein Avslutt chat-knapp, og KI-en tilbyr å avslutte chatten når problemet er løyst eller den besøkande seier ha det. Ein avslutta chat tek ikkje imot fleire meldingar; Start ein ny chat byrjar ein ny samtale og ei ny sak.',
+            'end_status' => 'Når den besøkande avsluttar chatten, set saka til',
+            'end_status_leave' => 'La ho vere som ho er',
+            'end_status_help' => 'Berre så lenge ingen frå teamet er bedne om å hjelpe eller har vorte med - ei sak nokon jobbar med, vert aldri endra. Uansett står det i historikken til saka at den besøkande avslutta chatten.',
         ],
         'oauth' => [
             'success_title' => 'Autentiseringa lukkast!',

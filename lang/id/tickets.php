@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'Nama lengkapnya',
             'agent_name_widget' => 'Nama widget',
             'agent_name_help' => 'Balasan pertama juga memberi tahu pengunjung bahwa analis telah bergabung dalam chat, dan sejak itu AI tidak berkata apa-apa lagi.',
+            'end_heading' => 'Mengakhiri obrolan',
+            'allow_end_chat' => 'Izinkan pengunjung mengakhiri obrolan',
+            'allow_end_chat_help' => 'Menampilkan tombol Akhiri obrolan, dan AI menawarkan untuk mengakhiri obrolan setelah masalah selesai atau pengunjung berpamitan. Obrolan yang sudah berakhir tidak menerima pesan lagi; Mulai obrolan baru memulai percakapan baru dan tiket baru.',
+            'end_status' => 'Saat pengunjung mengakhiri obrolan, ubah tiket menjadi',
+            'end_status_leave' => 'Biarkan apa adanya',
+            'end_status_help' => 'Hanya selama belum ada anggota tim yang diminta atau bergabung - tiket yang sedang dikerjakan seseorang tidak pernah diubah. Bagaimanapun, riwayat tiket mencatat bahwa pengunjung mengakhiri obrolan.',
         ],
         'oauth' => [
             'success_title' => 'Autentikasi berhasil!',

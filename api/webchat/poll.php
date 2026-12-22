@@ -23,6 +23,7 @@ $conv = webchatLoadConversation($conn, $token, (int) $widget['channel_id']);
 if (!$conv) {
     webchatFail('Chat session not found', 404);
 }
+require_once '../../includes/webchat/end_chat.php';   // GH #605
 
 $messages = [];
 $lastId   = $after;
@@ -94,11 +95,17 @@ if ($ticketId > 0) {
     } catch (Exception $e) { /* leave open */ }
 }
 
+// GH #605: the visitor ended it - the widget shows the same closed state, with Start a new chat.
+$ended = webchatIsEnded($conv);
+
 echo json_encode([
     'success'  => true,
     'messages' => $messages,
     'last_id'  => $lastId,
-    'closed'   => $closed,
+    'closed'   => $closed || $ended,
+    'ended'    => $ended,
+    // GH #605: the AI offered to end the chat - the widget puts an End chat button under its answer.
+    'end_offered' => !$ended && !empty($conv['end_offered_datetime']) && webchatEndAllowed($conn, $widget),
     // GH #525: a person was asked for - the widget takes its Talk to a person offer away.
     'handed_off' => !empty($conv['handoff_datetime']) || !empty($conv['agent_joined_datetime']),
 ]);

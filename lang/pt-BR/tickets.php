@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'O nome completo dele',
             'agent_name_widget' => 'O nome do widget',
             'agent_name_help' => 'A primeira resposta também avisa o visitante que o analista entrou no chat e, a partir daí, a IA não diz mais nada.',
+            'end_heading' => 'Encerrar o chat',
+            'allow_end_chat' => 'Permitir que o visitante encerre o chat',
+            'allow_end_chat_help' => 'Mostra um botão Encerrar chat, e a IA oferece encerrar o chat quando o problema é resolvido ou o visitante se despede. Um chat encerrado não aceita mais mensagens; Iniciar novo chat começa uma nova conversa e um novo chamado.',
+            'end_status' => 'Quando o visitante encerrar o chat, definir o chamado como',
+            'end_status_leave' => 'Deixar como está',
+            'end_status_help' => 'Somente enquanto ninguém da equipe tiver sido solicitado ou entrado - um chamado em que alguém está trabalhando nunca é alterado. De qualquer forma, o histórico do chamado registra que o visitante encerrou o chat.',
         ],
         'oauth' => [
             'success_title' => 'Autenticação bem-sucedida!',

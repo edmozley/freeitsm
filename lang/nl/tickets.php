@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'Diens volledige naam',
             'agent_name_widget' => 'De naam van de widget',
             'agent_name_help' => 'Het eerste antwoord laat de bezoeker ook weten dat de analist aan de chat heeft deelgenomen, en vanaf dan zegt de AI niets meer.',
+            'end_heading' => 'De chat beëindigen',
+            'allow_end_chat' => 'De bezoeker de chat laten beëindigen',
+            'allow_end_chat_help' => 'Toont een knop Chat beëindigen, en de AI biedt aan de chat te beëindigen zodra het probleem is opgelost of de bezoeker gedag zegt. Een beëindigde chat neemt geen berichten meer aan; Nieuwe chat starten begint een nieuw gesprek en een nieuw ticket.',
+            'end_status' => 'Als de bezoeker de chat beëindigt, het ticket zetten op',
+            'end_status_leave' => 'Laten zoals het is',
+            'end_status_help' => 'Alleen zolang niemand van het team is gevraagd of erbij is gekomen - een ticket waar iemand aan werkt, wordt nooit gewijzigd. Hoe dan ook staat in de geschiedenis van het ticket dat de bezoeker de chat heeft beëindigd.',
         ],
         'oauth' => [
             'success_title' => 'Verificatie geslaagd!',

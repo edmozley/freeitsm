@@ -2107,6 +2107,12 @@ return [
             'agent_name_full' => 'Seinen vollständigen Namen',
             'agent_name_widget' => 'Den Namen des Widgets',
             'agent_name_help' => 'Die erste Antwort teilt dem Besucher außerdem mit, dass der Agent dem Chat beigetreten ist, und ab dann sagt die KI nichts mehr.',
+            'end_heading' => 'Chat beenden',
+            'allow_end_chat' => 'Besucher dürfen den Chat beenden',
+            'allow_end_chat_help' => 'Zeigt eine Schaltfläche Chat beenden, und die KI bietet an, den Chat zu beenden, sobald das Problem gelöst ist oder sich der Besucher verabschiedet. Ein beendeter Chat nimmt keine Nachrichten mehr an; Neuen Chat starten beginnt ein neues Gespräch und ein neues Ticket.',
+            'end_status' => 'Wenn der Besucher den Chat beendet, das Ticket setzen auf',
+            'end_status_leave' => 'Unverändert lassen',
+            'end_status_help' => 'Nur solange niemand aus dem Team angefragt wurde oder beigetreten ist - ein Ticket, an dem jemand arbeitet, wird nie geändert. In jedem Fall vermerkt der Verlauf des Tickets, dass der Besucher den Chat beendet hat.',
         ],
         'oauth' => [
             'success_title' => 'Authentifizierung erfolgreich!',

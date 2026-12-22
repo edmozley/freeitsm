@@ -3743,6 +3743,20 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.webchat.agent_name_help')); ?></small>
                     </div>
 
+                    <?php /* GH #605: the visitor may end the chat, and the status the ticket takes then. */ ?>
+                    <div class="form-group" style="grid-column: span 2; border-top:1px solid var(--border, #e5e7eb); padding-top:var(--space-3, 12px); margin-bottom:0;">
+                        <strong><?php echo htmlspecialchars(t('tickets.settings.webchat.end_heading')); ?></strong>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label><input type="checkbox" id="widgetAllowEndChat" onchange="toggleWidgetEndFields()"> <?php echo htmlspecialchars(t('tickets.settings.webchat.allow_end_chat')); ?></label>
+                        <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.webchat.allow_end_chat_help')); ?></small>
+                    </div>
+                    <div class="form-group widget-end-fields" style="grid-column: span 2;">
+                        <label for="widgetEndStatus"><?php echo htmlspecialchars(t('tickets.settings.webchat.end_status')); ?></label>
+                        <select id="widgetEndStatus"><option value=""><?php echo htmlspecialchars(t('tickets.settings.webchat.end_status_leave')); ?></option></select>
+                        <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.webchat.end_status_help')); ?></small>
+                    </div>
+
                     <div class="form-group">
                         <label><input type="checkbox" id="widgetActive" checked> <?php echo htmlspecialchars(t('tickets.settings.webchat.active')); ?></label>
                     </div>
@@ -6029,6 +6043,13 @@ function renderOversizeFields(string $px, bool $withLimits): void
         const WEBCHAT_API = '../../api/webchat/';
         let widgets = [];
         let webchatCalendars = [];
+        let webchatStatuses = [];   // GH #605: for "When the visitor ends the chat, set the ticket to"
+
+        /** GH #605: the status choice only matters when the visitor may end the chat. */
+        function toggleWidgetEndFields() {
+            const on = document.getElementById('widgetAllowEndChat').checked;
+            document.querySelectorAll('.widget-end-fields').forEach(el => { el.style.display = on ? '' : 'none'; });
+        }
 
         async function loadWidgets() {
             const tbody = document.getElementById('widgets-list');
@@ -6040,6 +6061,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 if (data.success) {
                     widgets = data.widgets;
                     webchatCalendars = data.calendars || [];
+                    webchatStatuses = data.statuses || [];
                     renderWidgets(widgets);
                 } else {
                     tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:red;">Error: ${escapeHtml(data.error || '')}</td></tr>`;
@@ -6126,6 +6148,13 @@ function renderOversizeFields(string $px, bool $withLimits): void
             document.getElementById('widgetAiOfferEmail').checked = widget ? !!widget.ai_offer_email : true;
             document.getElementById('widgetAiMaxReplies').value = widget ? (widget.ai_max_replies || 0) : 0;            // GH #525
             document.getElementById('widgetAgentNameMode').value = widget ? (widget.agent_name_mode || 'first') : 'first';
+            // GH #605: ending the chat - off, and the ticket left as it is, by default.
+            document.getElementById('widgetAllowEndChat').checked = widget ? !!widget.allow_end_chat : false;
+            const endSel = document.getElementById('widgetEndStatus');
+            endSel.innerHTML = '<option value="">' + escapeHtml(t('tickets.settings.webchat.end_status_leave')) + '</option>'
+                + webchatStatuses.map(st => '<option value="' + st.id + '">' + escapeHtml(st.name) + '</option>').join('');
+            endSel.value = widget && widget.end_chat_status_id ? String(widget.end_chat_status_id) : '';
+            toggleWidgetEndFields();
             toggleWidgetAiFields();
 
             const embedGroup = document.getElementById('widgetEmbedGroup');
@@ -6202,7 +6231,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ai_offer_agent: document.getElementById('widgetAiOfferAgent').checked,
                 ai_offer_email: document.getElementById('widgetAiOfferEmail').checked,
                 ai_max_replies: parseInt(document.getElementById('widgetAiMaxReplies').value, 10) || 0,   // GH #525
-                agent_name_mode: document.getElementById('widgetAgentNameMode').value
+                agent_name_mode: document.getElementById('widgetAgentNameMode').value,
+                allow_end_chat: document.getElementById('widgetAllowEndChat').checked,                     // GH #605
+                end_chat_status_id: parseInt(document.getElementById('widgetEndStatus').value, 10) || null
             };
             if (!payload.name) { showToast('Name is required', 'error'); return; }
             try {

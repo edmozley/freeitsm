@@ -2455,6 +2455,13 @@ return [
             'agent_name_full'      => 'Their full name',
             'agent_name_widget'    => 'The widget\'s name',
             'agent_name_help'      => 'The first reply also tells the visitor that the analyst has joined the chat, and from then on the AI says nothing.',
+            // GH #605: ending the chat.
+            'end_heading'          => 'Ending the chat',
+            'allow_end_chat'       => 'Let the visitor end the chat',
+            'allow_end_chat_help'  => 'Shows an End chat button, and the AI offers to end the chat once the problem is solved or the visitor says goodbye. An ended chat takes no more messages; Start a new chat begins a new conversation and a new ticket.',
+            'end_status'           => 'When the visitor ends the chat, set the ticket to',
+            'end_status_leave'     => 'Leave it as it is',
+            'end_status_help'      => 'Only while nobody from the team has been asked for or has joined - a ticket a person is working on is never changed. Either way, the ticket\'s history says the visitor ended the chat.',
         ],
 
         // Mailboxes tab — OAuth success banner.

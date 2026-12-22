@@ -48,6 +48,11 @@ $channel = loadMessagingChannel($conn, (int) $widget['channel_id']);
 if (!$channel) {
     webchatFail('This chat widget is no longer available', 410);
 }
+// GH #605: an ended chat cannot be escalated - a new chat is a new ticket.
+require_once '../../includes/webchat/end_chat.php';
+if (webchatIsEnded($conv)) {
+    webchatFail('This chat has ended. Start a new chat to carry on.', 409);
+}
 
 // GH #525: asking for a person goes through webchatHandOff() in BOTH modes - it makes
 // the ticket if there is none yet (deflect), stops the AI (assist kept answering

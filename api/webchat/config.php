@@ -36,5 +36,7 @@ echo json_encode([
         'ai_enabled'      => $aiEnabled,
         'ai_offer_agent'  => $aiEnabled && !empty($widget['ai_offer_agent']),
         'ai_offer_email'  => $aiEnabled && !empty($widget['ai_offer_email']),
+        // GH #605: an End chat button (and the AI may offer it).
+        'allow_end_chat'  => !empty($widget['allow_end_chat']),
     ],
 ]);

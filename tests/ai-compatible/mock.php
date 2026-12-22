@@ -152,6 +152,23 @@ if ($model === 'translate') {
         ? ['lang' => $target, 'same' => true]
         : ['lang' => 'fr', 'same' => false, 'text' => '[' . $target . '] ' . $text], JSON_UNESCAPED_UNICODE)]);
 }
+/* A web chat answer (tests/webchat-end-chat.php, GH #605): offers to end the chat - with the
+   end token - only when the system prompt carries the end instruction AND the visitor says
+   thanks; otherwise a step in Markdown. Proves the instruction is sent only when allowed. */
+if ($model === 'webchat-end') {
+    $sys = '';
+    foreach ($body['messages'] ?? [] as $m) if (($m['role'] ?? '') === 'system') $sys .= is_string($m['content'] ?? null) ? $m['content'] : '';
+    $thanks = stripos($userText, 'thanks') !== false;
+    // The example from the issue - nested steps, as a model writes them.
+    if (stripos($userText, 'citrix') !== false) {
+        $reply(['content' => "* **Step 1: Log off from Citrix Workspace**\n        + Right-click the Citrix Workspace icon on the Windows taskbar\n        + Select Connection Center\n        + Highlight the active connection\n        + Click Log Off\n"
+            . "* **Step 2: Sign out of the Citrix Portal**\n        + Open the Citrix website portal\n        + Click Sign Out\n"
+            . "* **Step 3: Sign back in to Citrix**\n        + Reopen your browser and go to https://citrix.example.com\n        + Sign in using your credentials"]);
+    }
+    $reply(['content' => ($thanks && strpos($sys, '[[END_OFFER]]') !== false)
+        ? "Glad that sorted it!\n[[END_OFFER]]"
+        : "Try this:\n1. Restart **the router**\n2. Wait a minute"]);
+}
 if ($model === 'help-answer') {
     preg_match('/^\[1\] (.*)$/m', $userText, $first);
     $reply(['content' => "The help explains it: **" . trim($first[1] ?? '?') . "** [1]\nSOURCES: 1"]);

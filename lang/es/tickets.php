@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'Su nombre completo',
             'agent_name_widget' => 'El nombre del widget',
             'agent_name_help' => 'La primera respuesta también le dice al visitante que el analista se ha unido al chat y, a partir de ahí, la IA no dice nada.',
+            'end_heading' => 'Terminar el chat',
+            'allow_end_chat' => 'Permitir que el visitante termine el chat',
+            'allow_end_chat_help' => 'Muestra un botón Terminar chat, y la IA ofrece terminar el chat cuando el problema está resuelto o el visitante se despide. Un chat terminado no admite más mensajes; Iniciar un chat nuevo comienza una conversación nueva y un ticket nuevo.',
+            'end_status' => 'Cuando el visitante termine el chat, poner el ticket en',
+            'end_status_leave' => 'Dejarlo como está',
+            'end_status_help' => 'Solo mientras nadie del equipo haya sido solicitado ni se haya unido - un ticket en el que trabaja una persona nunca se cambia. En cualquier caso, el historial del ticket indica que el visitante terminó el chat.',
         ],
         'oauth' => [
             'success_title' => '¡Autenticación correcta!',

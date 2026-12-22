@@ -2105,6 +2105,12 @@ return [
             'agent_name_full' => 'Deres fulde navn',
             'agent_name_widget' => 'Widgettens navn',
             'agent_name_help' => 'Det første svar fortæller også den besøgende, at medarbejderen er kommet med i chatten, og fra da af siger AI\'en ingenting.',
+            'end_heading' => 'Afslutning af chatten',
+            'allow_end_chat' => 'Lad besøgende afslutte chatten',
+            'allow_end_chat_help' => 'Viser en Afslut chat-knap, og AI\'en tilbyder at afslutte chatten, når problemet er løst, eller den besøgende siger farvel. En afsluttet chat modtager ikke flere beskeder; Start en ny chat begynder en ny samtale og en ny sag.',
+            'end_status' => 'Når den besøgende afslutter chatten, sæt sagen til',
+            'end_status_leave' => 'Lad den være som den er',
+            'end_status_help' => 'Kun så længe ingen fra teamet er blevet bedt om at hjælpe eller er kommet med - en sag, som en person arbejder på, ændres aldrig. Under alle omstændigheder står det i sagens historik, at den besøgende afsluttede chatten.',
         ],
         'oauth' => [
             'success_title' => 'Godkendelse gennemført!',
