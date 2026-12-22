@@ -41,7 +41,7 @@ $translationNamespaces = ['common', 'logistics'];
 $groups = [
     'start'  => ['overview' => null, 'first_steps' => 'logistics.manage', 'perms' => null],
     'ship'   => ['create' => 'logistics.ship', 'ends' => 'logistics.ship', 'handover' => 'logistics.ship', 'assets' => 'logistics.ship',
-                 'moving' => 'logistics.ship', 'lock' => null, 'dashboard' => null, 'finding' => null, 'quick_track' => null, 'history' => null],
+                 'links' => 'logistics.ship', 'moving' => 'logistics.ship', 'lock' => null, 'dashboard' => null, 'finding' => null, 'quick_track' => null, 'history' => null],
     'arrive' => ['receiving' => 'logistics.ship', 'ack' => 'logistics.ship', 'closing' => 'logistics.ship', 'cancel' => 'logistics.ship'],
     'setup'  => ['services' => 'logistics.services', 'purposes_setup' => 'logistics.purposes', 'states_setup' => 'logistics.states'],
     'more'   => ['in_assets' => null, 'reports' => null, 'ask_ai' => null, 'trouble' => null],

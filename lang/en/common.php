@@ -1082,6 +1082,7 @@ return [
         'end_location' => 'a Location',
         'end_person'   => 'a person',
         'end_address'  => 'an address',
+        'pill_tip'     => 'Shipment: {title}',
     ],
     'po_panel' => [
         'title'    => 'Purchase orders',

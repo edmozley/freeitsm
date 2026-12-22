@@ -193,6 +193,33 @@ try {
         && in_array("$tag-AWB2", array_column($pv['fields'], 'value'), true) && $pv['url'] === 'logistics/view.php?id=' . $p, json_encode($pv));
     ok('...and nothing for one that does not exist', recordPreview($conn, $admin, 'shipment', 999999999) === null);
 
+    echo "Linked records (a ticket, a purchase order, a starter or leaver)\n";
+    if (LogisticsService::linksReady($conn)) {
+        $tk = $conn->query("SELECT id, ticket_number FROM tickets WHERE deleted_datetime IS NULL AND ticket_number IS NOT NULL ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+        if ($tk) {
+            $tid = (int)$tk['id'];
+            ok('linkSearch offers the ticket by its number', (bool)array_filter(LogisticsService::linkSearch($conn, $ctx, $p, 'ticket', (string)$tk['ticket_number']), fn($r) => $r['id'] === $tid));
+            $links = LogisticsService::addLink($conn, $ctx, $p, 'ticket', '', $tid);
+            ok('a picked ticket is linked, with its label and link', (bool)array_filter($links, fn($l) => $l['type'] === 'ticket' && $l['entity_id'] === $tid && strpos($l['label'], (string)$tk['ticket_number']) === 0 && $l['url'] !== null));
+            ok('...and the ticket lists the shipment (its Links strip)', in_array($p, array_column(LogisticsService::linkedTo($conn, $admin, 'ticket', $tid), 'id'), true));
+            ok('...linking it again changes nothing', count(LogisticsService::addLink($conn, $ctx, $p, 'ticket', (string)$tk['ticket_number'])) === count($links));
+            ok('...and the search no longer offers it', !array_filter(LogisticsService::linkSearch($conn, $ctx, $p, 'ticket', (string)$tk['ticket_number']), fn($r) => $r['id'] === $tid));
+            ok('getShipment carries the links', (bool)array_filter(LogisticsService::getShipment($conn, $ctx, $p)['links'], fn($l) => $l['entity_id'] === $tid));
+            $lid = array_values(array_filter($links, fn($l) => $l['entity_id'] === $tid))[0]['id'];
+            LogisticsService::removeLink($conn, $ctx, $p, $lid);
+            ok('removing the link takes it off both sides', !LogisticsService::linkedTo($conn, $admin, 'ticket', $tid) || !in_array($p, array_column(LogisticsService::linkedTo($conn, $admin, 'ticket', $tid), 'id'), true));
+            $hist = array_column(LogisticsService::getShipment($conn, $ctx, $p)['history'], 'field_name');
+            ok('...and both are in the history', in_array('link_added', $hist, true) && in_array('link_removed', $hist, true));
+        }
+        $conn->prepare("INSERT INTO jml_cases (tenant_id, kind, person_name, effective_date, status, created_datetime) VALUES (?, 'starter', ?, '2026-12-30', 'open', UTC_TIMESTAMP())")->execute([$tenant, "$tag New Starter"]);
+        $case = (int)$conn->lastInsertId();
+        $links = LogisticsService::addLink($conn, $ctx, $p, 'jml_case', '', $case);
+        ok('a starter\'s case can be linked, named by the person', (bool)array_filter($links, fn($l) => $l['type'] === 'jml_case' && strpos($l['label'], "$tag New Starter") === 0));
+        ok('...and the case page lists the shipment', in_array($p, array_column(LogisticsService::linkedTo($conn, $admin, 'jml_case', $case), 'id'), true));
+        ok('linking something that does not exist is refused', refused(fn() => LogisticsService::addLink($conn, $ctx, $p, 'ticket', 'ZZ-NO-SUCH-TICKET')) === 'not_found');
+        ok('an unknown type is refused', refused(fn() => LogisticsService::addLink($conn, $ctx, $p, 'domain', '', 1)) === 'invalid_field');
+    }
+
     echo "AI tools (MCP and Talk)\n";
     require_once __DIR__ . '/../includes/mcp/tools.php';
     $tools = mcpTools();

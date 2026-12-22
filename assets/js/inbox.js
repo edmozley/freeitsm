@@ -3788,6 +3788,7 @@ function displayEmail(email, recordings) {
     loadCmdbObjects(email.ticket_id);
     loadTicketDomains(email.ticket_id);
     loadTicketPurchaseOrders(email.ticket_id);   // 7.0.0
+    loadTicketShipments(email.ticket_id);   // Logistics #554
     loadTicketArticles(email.ticket_id);   // GH #467: the Knowledge articles it used
     loadTicketProjects(email.ticket_id);
     loadTicketAssets(email.ticket_id);
@@ -4283,6 +4284,7 @@ function buildLinksSection(email, workspace = false) {
             <span class="strip-pill-group" id="stripProjectPills"></span>
             <span class="strip-pill-group" id="stripTaskPills"></span>
             <span class="strip-pill-group" id="stripPurchaseOrderPills"></span>
+            <span class="strip-pill-group" id="stripShipmentPills"></span>
         </span>
         ${workspace ? '' : '<button type="button" class="links-strip-more" hidden onclick="toggleLinksStripMore(this)"></button>'}
         ${workspace ? '' : buildLinkActions()}
@@ -4337,7 +4339,8 @@ function syncLinksStripEmpty() {
     const cs = document.getElementById('stripConsumablePills');
     const ka = document.getElementById('stripArticlePills');   // GH #467
     const po = document.getElementById('stripPurchaseOrderPills');   // 7.0.0
-    const has = (a && a.children.length) || (c && c.children.length) || (dm && dm.children.length) || (pj && pj.children.length) || (cs && cs.children.length) || (ka && ka.children.length) || (po && po.children.length);
+    const sh = document.getElementById('stripShipmentPills');   // Logistics #554
+    const has = (a && a.children.length) || (c && c.children.length) || (dm && dm.children.length) || (pj && pj.children.length) || (cs && cs.children.length) || (ka && ka.children.length) || (po && po.children.length) || (sh && sh.children.length);
     note.hidden = !!has;
 }
 
@@ -7169,6 +7172,34 @@ async function loadTicketPurchaseOrders(ticketId) {
     live.innerHTML = items.map(po => `<a class="pm-ticket-badge" href="../purchase-orders/view.php?id=${po.id}" target="_blank" title="${escapeHtml(window.tf ? window.tf('common.po_panel.pill_tip', 'Purchase order: {title}', { title: po.title }) : po.title)}">
         🧾 <span class="pill-text">${escapeHtml(po.number)}${po.status ? ' · ' + escapeHtml(po.status) : ''}</span>
         ${rpBadge('purchase_order', po.id)}
+    </a>`).join('');
+    syncLinksStripEmpty();
+}
+
+/**
+ * The Logistics shipments linked to a ticket (#554) as pills - reference and state, with the hover
+ * preview. List only: a shipment is linked from its own page (Logistics -> a shipment -> Linked
+ * records), where the Ship permission is checked. Only for analysts who can open Logistics
+ * (TICKETS_SHOW_SHIPMENTS); the endpoint applies the module's company rule.
+ */
+async function loadTicketShipments(ticketId) {
+    const isCurrent = ticketReadGuard(ticketId);
+    const host = document.getElementById('stripShipmentPills');
+    if (!host || !window.TICKETS_SHOW_SHIPMENTS) return;
+    let items = [];
+    try {
+        const res = await fetch('../api/logistics/shipments.php?action=involving&kind=ticket&id=' + ticketId);
+        const data = await res.json();
+        if (!isCurrent()) return;
+        items = data.success ? (data.shipments || []) : [];
+    } catch (e) {
+        if (!isCurrent()) return;   // silent: the strip simply shows no shipment pills
+    }
+    const live = document.getElementById('stripShipmentPills');
+    if (!live) return;
+    live.innerHTML = items.map(s => `<a class="pm-ticket-badge" href="../logistics/view.php?id=${s.id}" target="_blank" title="${escapeHtml(window.tf ? window.tf('common.shipment_panel.pill_tip', 'Shipment: {title}', { title: s.title || s.reference }) : (s.title || s.reference))}">
+        📦 <span class="pill-text">${escapeHtml(s.reference)}${s.state_name ? ' · ' + escapeHtml(s.state_name) : ''}</span>
+        ${rpBadge('shipment', s.id)}
     </a>`).join('');
     syncLinksStripEmpty();
 }

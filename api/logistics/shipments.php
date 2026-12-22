@@ -5,15 +5,17 @@
  *
  *   GET  ?action=list&q=&state=&direction=&open=1&tile=   the active company's shipments (tile: a Dashboard tile)
  *   GET  ?action=dashboard                           the Dashboard's tile counts
- *   GET  ?action=involving&kind=asset&id=N           the shipments an asset was in (the asset page's Shipments tab),
- *                                                    every company the analyst may see
+ *   GET  ?action=involving&kind=asset|ticket|purchase_order|jml_case&id=N
+ *                                                    the shipments a record is on (an asset's journeys; the shipments
+ *                                                    LINKED to a ticket, PO or case) - every company the analyst may see
+ *   GET  ?action=link_search&id=N&type=&q=           records to link a shipment to (LogisticsService::linkSearch)
  *   GET  ?action=get&id=N                            one shipment, its assets and history
  *   GET  ?action=meta                                directions, purposes, states, services, locations, may_ship
  *   GET  ?action=quick&ref=                          Quick Track
  *   GET  ?action=assets&q=&id=N                      assets to add (the company's, in no other open shipment)
  *   GET  ?action=people&q=                           people for a From / To
  *
- *   POST {action: save | state | add_assets | remove_asset | acknowledge, ...}
+ *   POST {action: save | state | add_assets | remove_asset | add_link | remove_link | acknowledge, ...}
  *
  * Reading needs the module. Writing needs WRITE access to it and Cap::LOGISTICS_SHIP.
  */
@@ -56,9 +58,14 @@ try {
                 $out = ['tiles' => LogisticsService::dashboard($conn, $ctx)];
                 break;
             case 'involving':
-                // Another module's page (the asset page): every company the analyst may see, as there.
-                $kind = $str('kind') === 'asset' ? 'asset' : '';
-                $out = ['shipments' => LogisticsService::involving($conn, new ActorContext($aid, null, 'module'), $kind, $int('id'), 100)['rows']];
+                // Another module's page (the asset page; a ticket, PO or case): every company the analyst may see, as there.
+                $kind = $str('kind');
+                $out = ['shipments' => $kind === 'asset'
+                    ? LogisticsService::involving($conn, new ActorContext($aid, null, 'module'), 'asset', $int('id'), 100)['rows']
+                    : LogisticsService::linkedTo($conn, $aid, $kind, $int('id'))];
+                break;
+            case 'link_search':
+                $out = ['items' => LogisticsService::linkSearch($conn, $ctx, $int('id'), $str('type'), $str('q'))];
                 break;
             case 'get':
                 $out = ['shipment' => LogisticsService::getShipment($conn, $ctx, $int('id'))];
@@ -70,6 +77,9 @@ try {
                     'services'  => LogisticsService::services($conn, true),
                     'locations' => recordLocationOptions($conn, LogisticsService::tenantFor($conn, $ctx)),
                     'may_ship'  => analystHasCapability($conn, $aid, Cap::LOGISTICS_SHIP),
+                    // What this analyst may link a shipment to: the link types whose module they can open.
+                    'link_types' => LogisticsService::linksReady($conn) ? array_values(array_filter(array_keys(LogisticsService::LINK_TYPES),
+                        function ($t) use ($conn, $aid) { return analystCanAccessModule($conn, $aid, LogisticsService::LINK_TYPES[$t]['module']); })) : [],
                 ];
                 break;
             case 'quick':
@@ -126,6 +136,12 @@ try {
         case 'remove_asset':
             LogisticsService::removeAsset($conn, $ctx, $id, (int)($in['asset_id'] ?? 0));
             $out = [];
+            break;
+        case 'add_link':
+            $out = ['links' => LogisticsService::addLink($conn, $ctx, $id, (string)($in['type'] ?? ''), (string)($in['ref'] ?? ''), !empty($in['entity_id']) ? (int)$in['entity_id'] : null)];
+            break;
+        case 'remove_link':
+            $out = ['links' => LogisticsService::removeLink($conn, $ctx, $id, (int)($in['link_id'] ?? 0))];
             break;
         case 'acknowledge':
             LogisticsService::acknowledge($conn, $ctx, $id);

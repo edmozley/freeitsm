@@ -767,6 +767,8 @@ return [
     ['logistics_shipments', 'idx_logistics_shipments_tracking', 'key', '(`tracking_ref`)'],
     ['logistics_shipment_assets', 'idx_logistics_shipment_assets_asset', 'key', '(`asset_id`)'],
     ['logistics_audit', 'idx_logistics_audit_shipment', 'key', '(`shipment_id`,`id`)'],
+    ['logistics_shipment_links', 'uq_logistics_links', 'unique', '(`shipment_id`,`entity_type`,`entity_id`)'],
+    ['logistics_shipment_links', 'idx_logistics_links_entity', 'key', '(`entity_type`,`entity_id`)'],
     ['purchase_orders', 'uq_purchase_orders_number', 'unique', '(`number`)'],
     ['purchase_orders', 'idx_purchase_orders_tenant', 'key', '(`tenant_id`)'],
     ['purchase_orders', 'idx_purchase_orders_status', 'key', '(`status_id`)'],

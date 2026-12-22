@@ -226,6 +226,59 @@
             : `<p class="lg-dim">${esc(T('view.history_none'))}</p>`);
     }
 
+    // Linked records (the design's "Linked to"): a ticket, a purchase order, a starter or leaver.
+    // The types offered are the ones whose module this analyst can open (meta.link_types); every
+    // rule is the service's (LogisticsService::addLink / linkLabel).
+    function linksCard(s) {
+        const types = meta.link_types || [];
+        const can = window.LG_SHIP && types.length;
+        const list = (s.links || []).length
+            ? '<ul class="lg-links">' + s.links.map(l => `<li><span class="lg-link-type">${esc(T('view.link_' + l.type))}</span>
+                ${l.url ? `<a class="lg-name" href="../${esc(l.url)}">${esc(l.label)}</a>` : esc(l.label)}
+                ${window.FreeITSMPreview ? window.FreeITSMPreview.badge(l.type, l.entity_id) : ''}
+                ${window.LG_SHIP ? `<button type="button" class="table-action-btn delete" data-unlink="${l.id}" title="${esc(T('view.link_remove'))}" aria-label="${esc(T('view.link_remove'))}">${ICON_REMOVE}</button>` : ''}</li>`).join('') + '</ul>'
+            : `<p class="lg-dim">${esc(T('view.links_none'))}</p>`;
+        const add = can ? `<div class="lg-link-add">
+                <select id="lgLinkType" aria-label="${esc(T('view.link_type'))}">${types.map(t => `<option value="${t}">${esc(T('view.link_' + t))}</option>`).join('')}</select>
+                <div class="lg-pick"><input type="text" id="lgLinkQ" autocomplete="off" placeholder="${esc(T('view.link_search'))}" aria-label="${esc(T('view.link_search'))}">
+                <div class="lg-pick-list" id="lgLinkList" hidden></div></div></div>` : '';
+        return `<h2>${esc(T('view.links'))}</h2>${list}${add}<p class="lg-dim">${esc(T('view.links_hint'))}</p>`;
+    }
+
+    function wireLinks() {
+        const card = $('lgLinksCard');
+        card.querySelectorAll('[data-unlink]').forEach(b => b.onclick = async () => {
+            const d = await post({ action: 'remove_link', id: ship.id, link_id: b.dataset.unlink });
+            if (!d.success) { toast(d.error, 'error'); return; }
+            load(ship.id);
+        });
+        const q = $('lgLinkQ'), box = $('lgLinkList'), type = $('lgLinkType');
+        if (!q) return;
+        let timer;
+        const search = () => {
+            clearTimeout(timer);
+            timer = setTimeout(async () => {
+                const d = await get('action=link_search&id=' + ship.id + '&type=' + encodeURIComponent(type.value) + '&q=' + encodeURIComponent(q.value.trim()));
+                const rows = d.success ? d.items : [];
+                box.innerHTML = rows.map(r => `<button type="button" data-id="${r.id}">${esc(r.label)}<span>${esc(r.sub || '')}</span></button>`).join('');
+                box.hidden = !rows.length;
+            }, 200);
+        };
+        q.addEventListener('input', search);
+        q.addEventListener('focus', search);   // the latest ones, before anything is typed
+        type.addEventListener('change', () => { q.value = ''; box.hidden = true; });
+        q.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 150));
+        box.addEventListener('mousedown', async e => {   // mousedown: before the input's blur closes the list
+            const b = e.target.closest('[data-id]');
+            if (!b) return;
+            e.preventDefault();
+            const d = await post({ action: 'add_link', id: ship.id, type: type.value, entity_id: b.dataset.id });
+            if (!d.success) { toast(d.error, 'error'); return; }
+            toast(T('view.link_added'));
+            load(ship.id);
+        });
+    }
+
     async function load(id) {
         const d = await get('action=get&id=' + id);
         if (!d.success) { $('lgError').textContent = d.error; $('lgError').hidden = false; return; }
@@ -234,9 +287,11 @@
         fillForm(ship);
         $('lgStateCard').innerHTML = stateCard(ship);
         $('lgAssetsCard').innerHTML = assetsCard(ship);
+        $('lgLinksCard').innerHTML = linksCard(ship);
         $('lgHistoryCard').innerHTML = historyCard(ship);
         $('lgSide').hidden = false;
         wireSide();
+        wireLinks();
     }
 
     function wireSide() {

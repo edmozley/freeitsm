@@ -49,6 +49,12 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.' . $k));
         <div class="jml-shell-pad">
             <a class="jml-back" href="./"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><?php echo $tt('view.back'); ?></a>
             <div id="jmlCase" aria-live="polite"></div>
+            <?php if ($caseId > 0 && analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'logistics')): /* Logistics #554: the shipments linked to this record (linked from the shipment's own page) */ ?>
+        <div id="jmlShipments" class="lg-linked-shipments"></div>
+        <link rel="stylesheet" href="../assets/css/po-links.css?v=1">
+        <script src="../assets/js/shipment-links.js?v=3"></script>
+        <script>ShipmentLinks.mount(document.getElementById('jmlShipments'), { kind: 'jml_case', id: <?php echo (int)$caseId; ?>, base: '../', hideEmpty: true });</script>
+        <?php endif; ?>
         </div>
     </div>
 

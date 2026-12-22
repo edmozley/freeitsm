@@ -4,7 +4,9 @@
  * state in its own colour and the dispatched date. Laid out with the Purchase orders panel's
  * classes (po-links.css), so the two tabs on the asset page look the same.
  *
- *   ShipmentLinks.mount(hostEl, { kind: 'asset', id: the asset's id, base: BASE_URL, bare: true });
+ *   ShipmentLinks.mount(hostEl, { kind: 'asset' | 'ticket' | 'purchase_order' | 'jml_case', id, base: BASE_URL,
+ *                                 bare: true (just the body), hideEmpty: true (nothing at all when there are none) });
+ * An asset lists every shipment it was in; a ticket, PO or case the shipments LINKED to it.
  *
  * List only. Every rule - the module, the companies the analyst may see - lives in
  * LogisticsService::involving(), behind api/logistics/shipments.php (action=involving). A host
@@ -50,6 +52,8 @@
             .catch(() => draw([]));
 
         function draw(rows) {
+            if (!rows.length && o.hideEmpty) { host.innerHTML = ''; host.hidden = true; return; }
+            host.hidden = false;
             const body = rows.length
                 ? '<ul class="pol-list">' + rows.map(s => row(s, base)).join('') + '</ul>'
                 : '<p class="pol-empty">' + esc(L('none', 'Not in any shipment yet.')) + '</p>';

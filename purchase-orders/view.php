@@ -76,6 +76,12 @@ if ($poId > 0) {
     <div class="po-wrap page-shell-main">
         <a class="po-back" href="./">&larr; <?php echo htmlspecialchars(t('purchase-orders.view.back')); ?></a>
         <div id="poView"><div class="po-card"><div class="po-empty small">...</div></div></div>
+        <?php if ($poId > 0 && analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'logistics')): /* Logistics #554: the shipments linked to this record (linked from the shipment's own page) */ ?>
+        <div id="poShipments" class="lg-linked-shipments"></div>
+        <link rel="stylesheet" href="../assets/css/po-links.css?v=1">
+        <script src="../assets/js/shipment-links.js?v=3"></script>
+        <script>ShipmentLinks.mount(document.getElementById('poShipments'), { kind: 'purchase_order', id: <?php echo (int)$poId; ?>, base: '../', hideEmpty: true });</script>
+        <?php endif; ?>
     </div>
     <script src="../assets/js/pdf-writer.js?v=4"></script><?php /* 7.0.0 slice 6: the signed approval PDF, made from the record's own data */ ?>
     <script src="../assets/js/purchase-orders.js?v=34"></script>

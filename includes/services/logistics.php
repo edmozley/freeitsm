@@ -488,6 +488,188 @@ final class LogisticsService
         return analystCanAccessTenant($conn, $analystId, (int)$t ?: getDefaultTenantId($conn));
     }
 
+    // ====================================================================
+    //  Linked records (the design's "Linked to"): a ticket, a purchase order,
+    //  a Starters & leavers case. Each side shows the other.
+    // ====================================================================
+
+    /** What a shipment can be linked to: the module, the label as SQL, and the column people type. */
+    public const LINK_TYPES = [
+        'ticket'         => ['module' => 'tickets',         'table' => 'tickets',         'label' => "CONCAT(ticket_number, ' - ', COALESCE(subject, ''))", 'find' => 'ticket_number'],
+        'purchase_order' => ['module' => 'purchase-orders', 'table' => 'purchase_orders', 'label' => "CONCAT(COALESCE(number, CONCAT('PO #', id)), ' - ', COALESCE(title, ''))", 'find' => 'number'],
+        'jml_case'       => ['module' => 'starters',        'table' => 'jml_cases',       'label' => "CONCAT(COALESCE(NULLIF(person_name, ''), 'Case'), ' (', kind, ', ', COALESCE(effective_date, ''), ')')", 'find' => null],
+    ];
+
+    /** True once Database Verification has made the links table. */
+    public static function linksReady(PDO $conn): bool
+    {
+        static $ok = null;
+        if ($ok !== null) return $ok;
+        try { $conn->query("SELECT entity_type FROM logistics_shipment_links LIMIT 0"); return $ok = true; }
+        catch (Throwable $e) { return $ok = false; }
+    }
+
+    /**
+     * A linked record's label, or null when this analyst may not see it (or it is gone) - its
+     * module, then its own rule: a ticket's scope (departments and companies), a purchase
+     * order's (PurchaseOrdersService::canSee), a case's company.
+     * TRAP: the SQL pieces come only from LINK_TYPES, chosen by a key checked against it.
+     */
+    public static function linkLabel(PDO $conn, int $analystId, string $type, int $entityId): ?string
+    {
+        $def = self::LINK_TYPES[$type] ?? null;
+        if (!$def || $entityId <= 0 || !analystCanAccessModule($conn, $analystId, $def['module'])) return null;
+        if ($type === 'ticket' && !analystCanAccessTicket($conn, $analystId, $entityId)) return null;
+        if ($type === 'purchase_order') {
+            require_once __DIR__ . '/purchase_orders.php';
+            if (!PurchaseOrdersService::canSee($conn, $analystId, $entityId)) return null;
+        }
+        $sql = "SELECT {$def['label']} FROM {$def['table']} WHERE id = ?";
+        $args = [$entityId];
+        if ($type === 'jml_case') {
+            [$tSql, $tArgs] = allAccessibleTenantsFilter($conn, $analystId, 'jml_cases.tenant_id');
+            $sql .= $tSql;
+            $args = array_merge($args, $tArgs);
+        }
+        try {
+            $st = $conn->prepare($sql);
+            $st->execute($args);
+            $v = $st->fetchColumn();
+        } catch (Throwable $e) {
+            return null;
+        }
+        return $v === false ? null : (string)$v;
+    }
+
+    /** A shipment's links that this analyst may see (the others are left out, not named). */
+    public static function links(PDO $conn, ActorContext $ctx, int $id): array
+    {
+        self::load($conn, $ctx, $id);
+        if (!self::linksReady($conn)) return [];
+        require_once __DIR__ . '/../entity_links.php';
+        $st = $conn->prepare("SELECT id, entity_type, entity_id FROM logistics_shipment_links WHERE shipment_id = ? ORDER BY entity_type, id");
+        $st->execute([$id]);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $l) {
+            $label = self::linkLabel($conn, $ctx->actorId, $l['entity_type'], (int)$l['entity_id']);
+            if ($label === null) continue;
+            $out[] = ['id' => (int)$l['id'], 'type' => $l['entity_type'], 'entity_id' => (int)$l['entity_id'], 'label' => $label,
+                      'url' => entityLink($l['entity_type'], (int)$l['entity_id'])];
+        }
+        return $out;
+    }
+
+    /**
+     * The records a shipment could be linked to, for the search on its Linked records card -
+     * what people type (a ticket number or subject, a PO number or title, a person's name for
+     * a case), newest first, the ones already linked left out.
+     * TRAP: the same visibility as linking (the module, the ticket scope, the companies), so it
+     * never offers a record linkLabel() would then refuse.
+     */
+    public static function linkSearch(PDO $conn, ActorContext $ctx, int $id, string $type, string $q, int $limit = 10): array
+    {
+        self::load($conn, $ctx, $id);
+        $def = self::LINK_TYPES[$type] ?? null;
+        if (!$def || !self::linksReady($conn) || !analystCanAccessModule($conn, $ctx->actorId, $def['module'])) return [];
+        $aid = $ctx->actorId;
+        $q = trim($q);
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+        $limit = max(1, min(25, $limit));
+        switch ($type) {
+            case 'ticket':
+                require_once __DIR__ . '/../ticket_department_scope.php';
+                [$scope, $args] = ticketScopeFilterForCompanies($conn, $aid, getAccessibleTenantIds($conn, $aid), 't');
+                $sql = "SELECT t.id, CONCAT(t.ticket_number, ' - ', COALESCE(t.subject, '')) AS label, COALESCE(s.name, '') AS sub
+                          FROM tickets t LEFT JOIN ticket_statuses s ON s.id = t.status_id
+                         WHERE t.deleted_datetime IS NULL" . ($q !== '' ? " AND (t.ticket_number LIKE ? OR t.subject LIKE ?)" : '') . $scope . "
+                         ORDER BY t.updated_datetime DESC";
+                $args = array_merge($q !== '' ? [$like, $like] : [], $args);
+                break;
+            case 'purchase_order':
+                require_once __DIR__ . '/purchase_orders.php';
+                $rows = PurchaseOrdersService::list($conn, new ActorContext($aid, null, 'ui'), ['q' => $q, 'limit' => $limit + 20]);
+                $sql = null;
+                $found = array_map(fn($p) => ['id' => (int)$p['id'], 'label' => $p['number'] . ' - ' . $p['title'], 'sub' => (string)$p['status']], $rows);
+                break;
+            case 'jml_case':
+                [$scope, $args] = allAccessibleTenantsFilter($conn, $aid, 'c.tenant_id');
+                $sql = "SELECT c.id, CONCAT(COALESCE(NULLIF(c.person_name, ''), 'Case'), ' (', c.kind, ', ', COALESCE(c.effective_date, ''), ')') AS label, c.status AS sub
+                          FROM jml_cases c WHERE 1 = 1" . ($q !== '' ? " AND (c.person_name LIKE ? OR c.person_email LIKE ?)" : '') . $scope . " ORDER BY c.id DESC";
+                $args = array_merge($q !== '' ? [$like, $like] : [], $args);
+                break;
+            default:
+                return [];
+        }
+        $have = $conn->prepare("SELECT entity_id FROM logistics_shipment_links WHERE shipment_id = ? AND entity_type = ?");
+        $have->execute([$id, $type]);
+        $skip = array_map('intval', $have->fetchAll(PDO::FETCH_COLUMN));
+        if ($sql !== null) {
+            try {
+                $st = $conn->prepare($sql . " LIMIT " . ($limit + count($skip)));
+                $st->execute($args);
+                $found = array_map(fn($r) => ['id' => (int)$r['id'], 'label' => (string)$r['label'], 'sub' => (string)$r['sub']], $st->fetchAll(PDO::FETCH_ASSOC));
+            } catch (Throwable $e) {
+                error_log('logistics link search (' . $type . '): ' . $e->getMessage());
+                return [];
+            }
+        }
+        return array_slice(array_values(array_filter($found, fn($r) => !in_array($r['id'], $skip, true))), 0, $limit);
+    }
+
+    /**
+     * Link a shipment to a record - picked from linkSearch() (its id, used as it is) or typed
+     * (a ticket number, a PO number). The person must be able to see both sides. Closed
+     * shipments can still be linked: a link records what a shipment was for, and adds nothing to it.
+     */
+    public static function addLink(PDO $conn, ActorContext $ctx, int $id, string $type, string $ref, ?int $entityId = null): array
+    {
+        self::load($conn, $ctx, $id);
+        $def = self::LINK_TYPES[$type] ?? null;
+        if (!$def) throw new ServiceError('validation', 'invalid_field', 'Choose what to link to.');
+        if (!self::linksReady($conn)) throw new ServiceError('validation', 'not_ready', 'Run Database Verification first.');
+        $entityId = (int)$entityId;
+        $ref = trim($ref);
+        if (!$entityId && $def['find'] && $ref !== '') {
+            $st = $conn->prepare("SELECT id FROM {$def['table']} WHERE {$def['find']} = ? LIMIT 1");
+            $st->execute([$ref]);
+            $entityId = (int)$st->fetchColumn();
+        }
+        $label = $entityId ? self::linkLabel($conn, $ctx->actorId, $type, $entityId) : null;
+        if ($label === null) throw new ServiceError('validation', 'not_found', 'Nothing you can see matches that.');
+        $ins = $conn->prepare("INSERT IGNORE INTO logistics_shipment_links (shipment_id, entity_type, entity_id, linked_by) VALUES (?, ?, ?, ?)");
+        $ins->execute([$id, $type, $entityId, $ctx->actorId ?: null]);
+        if ($ins->rowCount()) self::audit($conn, $ctx, $id, 'link_added', null, $label);
+        return self::links($conn, $ctx, $id);
+    }
+
+    public static function removeLink(PDO $conn, ActorContext $ctx, int $id, int $linkId): array
+    {
+        self::load($conn, $ctx, $id);
+        $st = $conn->prepare("SELECT entity_type, entity_id FROM logistics_shipment_links WHERE id = ? AND shipment_id = ?");
+        $st->execute([$linkId, $id]);
+        if ($l = $st->fetch(PDO::FETCH_ASSOC)) {
+            $label = self::linkLabel($conn, $ctx->actorId, $l['entity_type'], (int)$l['entity_id']) ?? ($l['entity_type'] . ' #' . $l['entity_id']);
+            $conn->prepare("DELETE FROM logistics_shipment_links WHERE id = ?")->execute([$linkId]);
+            self::audit($conn, $ctx, $id, 'link_removed', $label, null);
+        }
+        return self::links($conn, $ctx, $id);
+    }
+
+    /**
+     * The shipments linked to a record (a ticket's, a PO's, a case's) that this analyst may see -
+     * every company they can reach, as on those records' own pages. Newest first.
+     */
+    public static function linkedTo(PDO $conn, int $analystId, string $type, int $entityId): array
+    {
+        if (!isset(self::LINK_TYPES[$type]) || $entityId <= 0 || !self::ready($conn) || !self::linksReady($conn)
+            || !analystCanAccessModule($conn, $analystId, 'logistics')) return [];
+        [$where, $args] = self::companyWhere($conn, new ActorContext($analystId, null, 'module'));
+        $st = $conn->prepare(self::baseSelect() . " JOIN logistics_shipment_links lk ON lk.shipment_id = sh.id
+                               WHERE lk.entity_type = ? AND lk.entity_id = ? AND $where ORDER BY sh.id DESC LIMIT 100");
+        $st->execute(array_merge([$type, $entityId], $args));
+        return array_map(fn($r) => self::shape($conn, $r), $st->fetchAll(PDO::FETCH_ASSOC));
+    }
+
     /** One shipment: the row, its assets and its history. */
     public static function getShipment(PDO $conn, ActorContext $ctx, int $id): array
     {
@@ -507,6 +689,7 @@ final class LogisticsService
                                FROM logistics_audit l LEFT JOIN analysts an ON an.id = l.analyst_id WHERE l.shipment_id = ? ORDER BY l.id DESC LIMIT 300");
         $h->execute([$id]);
         $s['history'] = $h->fetchAll(PDO::FETCH_ASSOC);
+        $s['links'] = self::links($conn, $ctx, $id);   // the records it is linked to that this reader may see
         $s['may_cancel'] = in_array($s['meaning'], self::CANCELLABLE, true);
         $s['may_edit_assets'] = in_array($s['meaning'], self::EDITABLE, true);
         return $s;

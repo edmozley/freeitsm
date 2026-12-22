@@ -128,3 +128,13 @@ a.lg-name:hover { text-decoration: underline; }
     .lg-view-new .lg-grid { grid-template-columns: 1fr; }
     .lg-view-new .lg-end, .lg-view-new .lg-title-group { grid-column: auto; }
 }
+
+/* ---- One shipment: Linked records (a ticket, a purchase order, a starter or leaver) */
+.lg-links { list-style: none; margin: 0 0 var(--space-2, 8px); padding: 0; }
+.lg-links li { display: flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border); }
+.lg-links li a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-md, 13px); }
+.lg-link-type { flex-shrink: 0; font-size: var(--font-size-sm, 12px); color: var(--text-muted); min-width: 92px; }
+.lg-link-add { display: flex; gap: var(--space-2, 8px); align-items: flex-start; margin-bottom: var(--space-2, 8px); }
+.lg-link-add select { flex: 0 0 auto; }
+.lg-link-add .lg-pick { flex: 1; margin-top: 0; }
+.lg-link-add select, .lg-link-add input { padding: var(--space-2, 8px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface); color: var(--text); font-size: var(--font-size-md, 13px); box-sizing: border-box; }

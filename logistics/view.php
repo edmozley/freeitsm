@@ -40,7 +40,7 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('logistics.
     <title><?php echo htmlspecialchars(pageTitle('logistics', $id ? LogisticsService::reference($id) : t('logistics.form.new_title'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/logistics.css?v=6">
+    <link rel="stylesheet" href="../assets/css/logistics.css?v=8">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -113,13 +113,14 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('logistics.
             <aside class="lg-side" id="lgSide" hidden>
                 <section class="lg-card" id="lgStateCard"></section>
                 <section class="lg-card" id="lgAssetsCard"></section>
+                <section class="lg-card" id="lgLinksCard"></section>
                 <section class="lg-card" id="lgHistoryCard"></section>
             </aside>
         </div>
 <?php endif; ?>
     </div>
 <?php if ($ready): ?>
-    <script src="../assets/js/logistics.js?v=4"></script>
+    <script src="../assets/js/logistics.js?v=5"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

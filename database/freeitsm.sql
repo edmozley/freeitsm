@@ -11931,6 +11931,23 @@ CREATE TABLE IF NOT EXISTS `logistics_audit` (
     KEY `idx_logistics_audit_shipment` (`shipment_id`, `id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- What a shipment is linked to (22 Dec 2026, the design's "Linked to"): a ticket, a purchase
+-- order or a Starters & leavers case - LogisticsService::LINK_TYPES. Each side is shown on the
+-- other (the ticket's Links strip, the PO and case pages).
+CREATE TABLE IF NOT EXISTS `logistics_shipment_links` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `shipment_id`      INT NOT NULL,
+    `entity_type`      VARCHAR(30) NOT NULL,
+    `entity_id`        INT NOT NULL,
+    `linked_by`        INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_logistics_links` (`shipment_id`, `entity_type`, `entity_id`),
+    KEY `idx_logistics_links_entity` (`entity_type`, `entity_id`),
+    CONSTRAINT `fk_logistics_links_shipment` FOREIGN KEY (`shipment_id`) REFERENCES `logistics_shipments` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---- Purchase orders (6.10.0, discussion #559) - includes/services/purchase_orders.php ----
 -- Statuses carry a fixed STAGE the module acts on (like change_statuses.stage), so they can
 -- be renamed and added to without breaking anything: new | documents | approval | returned |

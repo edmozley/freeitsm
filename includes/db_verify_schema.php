@@ -7857,6 +7857,16 @@ return [
         'new_value'        => 'VARCHAR(1000) NULL',
         'created_datetime' => 'DATETIME NOT NULL',
     ],
+    // A shipment linked to a ticket, a purchase order or a Starters & leavers case (22 Dec 2026).
+    'logistics_shipment_links' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'shipment_id'      => 'INT NOT NULL',
+        'entity_type'      => 'VARCHAR(30) NOT NULL',
+        'entity_id'        => 'INT NOT NULL',
+        'linked_by'        => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
     'purchase_order_statuses' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
         'name'              => 'VARCHAR(60) NOT NULL',

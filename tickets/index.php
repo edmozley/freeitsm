@@ -1275,6 +1275,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
         window.TICKETS_SHOW_PROJECTS = <?php echo analystCanAccessModule(connectToDatabase(), (int)($_SESSION['analyst_id'] ?? 0), 'projects') ? 'true' : 'false'; ?>;
         // Purchase orders on a ticket (7.0.0): listed only for analysts who can open Purchase orders.
         window.TICKETS_SHOW_POS = <?php echo analystCanAccessModule(connectToDatabase(), (int)($_SESSION['analyst_id'] ?? 0), 'purchase-orders') ? 'true' : 'false'; ?>;
+        window.TICKETS_SHOW_SHIPMENTS = <?php echo analystCanAccessModule(connectToDatabase(), (int)($_SESSION['analyst_id'] ?? 0), 'logistics') ? 'true' : 'false'; ?>;   // Logistics #554
         // The other modules this pane offers parts of (GH #217) - see $ticketsModuleOn.
         window.TICKETS_MODULE_ON = <?php echo json_encode($ticketsModuleOn); ?>;
         window.KB_BASE = '../api/knowledge/';
@@ -1341,7 +1342,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
     <script src="../assets/js/task-side-panel.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=247"></script>
+    <script src="../assets/js/inbox.js?v=248"></script>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>
