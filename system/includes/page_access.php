@@ -13,7 +13,8 @@ require_once __DIR__ . '/../../includes/functions.php';
  * before requiring this file, and an analyst with that module and capability may
  * open it too. Its endpoints check the same capability, as they always did.
  *
- * @param ?array $grant  ['module' => string, 'cap' => capability key string] or null - the page's own exception.
+ * @param ?array $grant  ['module' => string, 'cap' => capability key string], ['trust_center' => true]
+ *   (the Trust Center's own setting decides), or null - the page's own exception.
  *   TRAP: the key, not the Cap enum - an enum held in an array is what tests/cap-enum-usage.php
  *   forbids (compared with a string it is silently false); Cap::from() turns it back below.
  */
@@ -21,6 +22,12 @@ function systemPageAllowed(PDO $conn, int $analystId, string $page, ?array $gran
 {
     if ($page === 'preferences') return true;
     if (analystIsAdmin($conn, $analystId)) return true;
+    // The Trust Center (roadmap item 5): opened by whoever its own setting allows -
+    // administrators only by default, or named people, or every analyst.
+    if (!empty($grant['trust_center'])) {
+        require_once __DIR__ . '/../../includes/trust_center.php';
+        return trustCenterAllowed($conn, $analystId);
+    }
     if ($grant === null || empty($grant['module']) || !isset($grant['cap'])) return false;
     require_once __DIR__ . '/../../includes/rbac.php';
     try {

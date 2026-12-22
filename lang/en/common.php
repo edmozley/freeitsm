@@ -908,6 +908,7 @@ return [
     'account' => [
         'mail_check'      => 'Check for new emails',
         'preferences'     => 'Preferences',
+        'trust_center'    => 'Trust Center',
         'appearance'      => 'Appearance',
         'change_password' => 'Change Password',
         'mfa'             => 'Multi-Factor Auth',

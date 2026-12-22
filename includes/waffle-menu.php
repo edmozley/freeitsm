@@ -1751,6 +1751,20 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         }
     }
 
+    // The Trust Center (roadmap item 5) for the people its setting lets in when that is
+    // wider than administrators - they have no System card to reach it from. One query;
+    // the page's own gate (trustCenterAllowed) still decides.
+    $__trustLink = false;
+    if (!empty($_SESSION['analyst_id'])) {
+        try {
+            require_once __DIR__ . '/trust_center.php';
+            $__ts = trustCenterSettings(connectToDatabase());
+            $__trustLink = $__ts['access'] === 'all' || ($__ts['access'] === 'named' && in_array((int)$_SESSION['analyst_id'], $__ts['people'], true));
+        } catch (Throwable) {
+            $__trustLink = false;
+        }
+    }
+
     // Company switcher (multi-tenancy). Captured defensively — it renders an
     // empty string unless a second company exists, so single-company installs
     // see no change to the header at all. Any error renders nothing.
@@ -2203,6 +2217,12 @@ function renderHeaderRight($analyst_name, $path_prefix) {
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                 <span><?php echo htmlspecialchars(t('common.account.preferences')); ?></span>
             </button>
+            <?php if ($__trustLink): ?>
+            <button class="user-menu-item" onclick="window.location.href='<?php echo BASE_URL; ?>system/trust-center/'">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                <span><?php echo htmlspecialchars(t('common.account.trust_center')); ?></span>
+            </button>
+            <?php endif; ?>
             <button class="user-menu-item<?php echo $__pwElsewhere ? ' is-muted' : ''; ?>" onclick="openPasswordModal()">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 <span><?php echo htmlspecialchars(t('common.account.change_password')); ?></span>

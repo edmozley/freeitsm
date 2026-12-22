@@ -89,6 +89,19 @@ return [
         'check'    => ['rows', 'system_settings', "setting_key = 'ai_activity_keep_days'"],
     ],
     [
+        // The Trust Center (Enterprise readiness roadmap item 5, 22 Dec 2026)
+        'id'       => 'system.trust_center',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'ai',
+        'title'    => 'Given your auditor the facts in one page',
+        'what'     => 'System -> Trust Center: which AI features are on and where each sends, what the AI activity log keeps, confidential tickets and AI, two-step sign-in, encryption and the ways in - read live from your settings, printable as a PDF, and openable by people you name without making them administrators.',
+        'why'      => 'A DPIA, a supplier questionnaire or an AI Act review asks the same questions every time. The answers are already in your settings; this page reads them out.',
+        'done'     => 'Someone has chosen who can open the Trust Center and saved it.',
+        'link'     => 'system/trust-center/',
+        'check'    => ['rows', 'system_settings', "setting_key = 'trust_center_access'"],
+    ],
+    [
         'id'       => 'system.api_key_expiry',
         'module'   => 'system',
         'tier'     => 'extra',
