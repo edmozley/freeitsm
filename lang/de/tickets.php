@@ -3018,6 +3018,8 @@ return [
         'next' => 'Weiter',
     ],
     'dashboard' => [
+        'sla_response_met' => 'Reaktionsziel erreicht (%)',
+        'sla_resolution_met' => 'Lösungsziel erreicht (%)',
         'page_title' => 'Service Desk - Ticket-Dashboard',
         'empty_title' => 'Noch keine Widgets',
         'empty_body' => 'Über die Schaltfläche <strong>Hinzufügen</strong> oben rechts wählen Sie Widgets aus der Bibliothek.',

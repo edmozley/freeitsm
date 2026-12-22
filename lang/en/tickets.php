@@ -3540,6 +3540,8 @@ return [
 
     // tickets/dashboard/index.php + library.php — ticket dashboard + widget library
     'dashboard' => [
+        'sla_response_met' => 'Response target met (%)',   // roadmap item 6: the SLA compliance widget
+        'sla_resolution_met' => 'Resolution target met (%)',
         'page_title'              => 'Service Desk - Ticket Dashboard',
         'empty_title'             => 'No widgets yet',
         'empty_body'              => 'Use the <strong>Add</strong> button in the top right to pick widgets from the library.',

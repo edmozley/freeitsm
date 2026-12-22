@@ -9,6 +9,8 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/timezone.php';   // DateFmt - the analyst's date format
+require_once '../../includes/i18n.php';       // the SLA compliance widget's series names, in the analyst's language
+I18n::initFromSession();
 
 header('Content-Type: application/json');
 
@@ -89,6 +91,37 @@ try {
     $whereClauses[] = 't.deleted_datetime IS NULL';
 
     $where = count($whereClauses) > 0 ? ' WHERE ' . implode(' AND ', $whereClauses) : '';
+
+    // --- SLA compliance (Enterprise readiness roadmap item 6) ---
+    // Of the tickets CLOSED in the widget's range (30 days unless set), the % that met their
+    // response and resolution targets, per priority - two series. Counted per ticket by
+    // sla_ticket_outcome(), as the Report Pack's SLA compliance block counts them.
+    if ($prop === 'sla_compliance') {
+        require_once __DIR__ . '/../../includes/sla.php';
+        $sw = $whereClauses; $sp = $params;
+        [$cw, $cp] = buildDateRangeWhere($dateRange ?: '30d', 'closed_datetime');
+        if ($cw) { $sw[] = $cw; $sp[] = $cp; }
+        $sw[] = 't.closed_datetime IS NOT NULL';
+        $st = $conn->prepare("SELECT t.id, tp.name AS priority, tp.display_order FROM tickets t
+                                LEFT JOIN ticket_statuses ts ON ts.id = t.status_id LEFT JOIN ticket_priorities tp ON tp.id = t.priority_id
+                               WHERE " . implode(' AND ', $sw) . " ORDER BY tp.display_order, tp.name LIMIT 5000");
+        $st->execute($sp);
+        $agg = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $k = (string)($r['priority'] ?? 'No priority');
+            $agg[$k] ??= ['rn' => 0, 'rm' => 0, 'sn' => 0, 'sm' => 0];
+            $oc = sla_ticket_outcome($conn, (int)$r['id']);
+            if ($oc['response'] !== null) { $agg[$k]['rn']++; if ($oc['response']) $agg[$k]['rm']++; }
+            if ($oc['resolution'] !== null) { $agg[$k]['sn']++; if ($oc['resolution']) $agg[$k]['sm']++; }
+        }
+        $agg = array_filter($agg, function ($a) { return $a['rn'] + $a['sn'] > 0; });   // priorities with a target only
+        $pct = function ($met, $n) { return $n > 0 ? round(100 * $met / $n, 1) : null; };
+        echo json_encode(['success' => true, 'labels' => array_keys($agg), 'series' => [
+            ['name' => t('tickets.dashboard.sla_response_met'), 'values' => array_values(array_map(function ($a) use ($pct) { return $pct($a['rm'], $a['rn']); }, $agg))],
+            ['name' => t('tickets.dashboard.sla_resolution_met'), 'values' => array_values(array_map(function ($a) use ($pct) { return $pct($a['sm'], $a['sn']); }, $agg))],
+        ]]);
+        exit;
+    }
 
     // --- Categorical aggregates (no series) ---
     if (!$seriesProp && !isTimeBased($prop) && !isCreatedVsClosed($prop)) {

@@ -1588,6 +1588,22 @@ return [
         ],
 
         // The toolbox: one title and description per item the designer offers.
+        // Enterprise readiness roadmap item 6: the SLA compliance block (rpTicketsSla()).
+        'sla' => [
+            'by_priority' => 'Priority', 'by_team' => 'Team', 'by_month' => 'Month closed',
+            'col_priority' => 'Priority', 'col_team' => 'Team', 'col_month' => 'Month closed',
+            'col_tickets' => 'Tickets closed', 'col_response' => 'Response target met', 'col_resolution' => 'Resolution target met', 'col_none' => 'No target',
+            'met' => '{pct}% ({met} of {n})',
+            'total' => 'All',
+            'no_priority' => 'No priority',
+            'note' => 'Tickets closed in the period. A target is met when the ticket did not breach it, counted in business hours with paused statuses left out - as on the ticket itself.',
+            'truncated' => 'The first {n} tickets closed in the period.',
+            'empty' => 'No tickets were closed in the period.',
+            'off' => 'SLA is switched off (System -> Modules).',
+            'month' => '{m} {y}',
+            'mon1' => 'Jan', 'mon2' => 'Feb', 'mon3' => 'Mar', 'mon4' => 'Apr', 'mon5' => 'May', 'mon6' => 'Jun',
+            'mon7' => 'Jul', 'mon8' => 'Aug', 'mon9' => 'Sep', 'mon10' => 'Oct', 'mon11' => 'Nov', 'mon12' => 'Dec',
+        ],
         'tool' => [
             'assets_tickets_kpis'        => ['title' => 'Assets and tickets summary', 'desc' => 'How many of the period\'s tickets name an asset, how many assets had tickets, and the asset with the most.'],
             'assets_tickets_top'         => ['title' => 'Assets with the most tickets', 'desc' => 'The assets with the most tickets in the period - type, model, location, the number of tickets and the latest. Choose how many.'],
@@ -1616,6 +1632,7 @@ return [
             'tickets_by_department' => ['title' => 'Tickets by department',   'desc' => 'Tickets by department.'],
             'tickets_by_origin'     => ['title' => 'Tickets by origin',       'desc' => 'Where tickets came from: email, phone, portal and so on.'],
             'tickets_list'          => ['title' => 'Ticket list',             'desc' => 'A table of the period\'s tickets. Runs over as many pages as it needs.'],
+            'tickets_sla'           => ['title' => 'SLA compliance',          'desc' => 'Of the tickets closed in the period, the share that met their response target and their resolution target - by priority, team or month, with a total. Worked out exactly as each ticket\'s own SLA, with your business hours, holidays and paused statuses.'],
 
             'status_kpis'             => ['title' => 'Service summary',        'desc' => 'Average uptime, incidents, services with downtime and total downtime for the period.'],
             'status_uptime'           => ['title' => 'Service uptime',         'desc' => 'Each service\'s uptime with a bar for every day, and the incidents that affected it.'],

@@ -160,6 +160,23 @@ function sla_get_state(PDO $conn, int $ticket_id): array {
 }
 
 /**
+ * Did a ticket meet its SLA targets? For reporting (Enterprise readiness roadmap item 6): the
+ * Report Pack's SLA compliance block and the dashboard's SLA compliance widget both count
+ * through this, so they always agree with each other and with the ticket's own SLA pane.
+ *
+ * @return array{response: ?bool, resolution: ?bool}  true = met, false = breached, null = no target
+ *                                                     (or SLA not applying to this ticket)
+ */
+function sla_ticket_outcome(PDO $conn, int $ticket_id): array {
+    $st = sla_get_state($conn, $ticket_id);
+    $out = ['response' => null, 'resolution' => null];
+    if (empty($st['enabled'])) return $out;
+    if (is_array($st['response'] ?? null))   $out['response'] = empty($st['response']['breached']);
+    if (is_array($st['resolution'] ?? null)) $out['resolution'] = empty($st['resolution']['breached']);
+    return $out;
+}
+
+/**
  * Compute response-time SLA state. The clock stops at the first response,
  * where "first response" is defined per the sla_first_response_definition
  * setting. v1 supports 'status_change' (first audit row that moves status

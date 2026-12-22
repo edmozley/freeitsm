@@ -870,6 +870,20 @@ try {
         }
     }
 
+    // Enterprise readiness roadmap item 6: the SLA compliance widget, offered in the dashboard's
+    // widget library on existing installs too - once, by its aggregate, never twice.
+    // TRAP: this sits above $tableExists (defined further down), so the table is probed directly.
+    $slaWidgetTable = false;
+    try { $conn->query("SELECT 1 FROM ticket_dashboard_widgets LIMIT 0"); $slaWidgetTable = true; } catch (Throwable $e) {}
+    if ($slaWidgetTable) {
+        if (!(int)$conn->query("SELECT COUNT(*) FROM ticket_dashboard_widgets WHERE aggregate_property = 'sla_compliance'")->fetchColumn()) {
+            $ord = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 1 FROM ticket_dashboard_widgets")->fetchColumn();
+            $conn->prepare("INSERT INTO ticket_dashboard_widgets (title, description, chart_type, aggregate_property, is_status_filterable, date_range, display_order)
+                            VALUES ('SLA compliance by priority', '% of response and resolution targets met, tickets closed in the last 30 days', 'bar', 'sla_compliance', 0, '30d', ?)")->execute([$ord]);
+            $results[] = ['table' => 'ticket_dashboard_widgets', 'status' => 'seeded', 'details' => ['Added the SLA compliance widget']];
+        }
+    }
+
     // Migration: convert old aggregate_property values to new format with time_grouping
     $tktWidgetCheck = $conn->prepare("SELECT COUNT(*) as cnt FROM information_schema.tables WHERE table_schema = ? AND table_name = 'ticket_dashboard_widgets'");
     $tktWidgetCheck->execute([DB_NAME]);

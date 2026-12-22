@@ -4773,7 +4773,8 @@ INSERT IGNORE INTO `ticket_dashboard_widgets` (`id`, `title`, `description`, `ch
 (12, 'Created vs closed (monthly)',   'Compare ticket creation and closure rates by month',        'line',     'created_vs_closed', NULL,       0, NULL, '12m',        NULL, 'month', 12),
 (13, 'Monthly created by status',     'Monthly ticket creation broken down by current status',     'bar',      'created',           'status',   0, NULL, '12m',        NULL, 'month', 13),
 (14, 'Monthly created by priority',   'Monthly ticket creation broken down by priority',           'bar',      'created',           'priority', 0, NULL, '12m',        NULL, 'month', 14),
-(15, 'Dept breakdown by priority',    'Tickets per department broken down by priority level',      'bar',      'department',        'priority', 1, NULL, NULL,         NULL, NULL,    15);
+(15, 'Dept breakdown by priority',    'Tickets per department broken down by priority level',      'bar',      'department',        'priority', 1, NULL, NULL,         NULL, NULL,    15),
+(16, 'SLA compliance by priority',    '% of response and resolution targets met, tickets closed in the last 30 days', 'bar', 'sla_compliance', NULL, 0, NULL, '30d', NULL, NULL, 16);   -- roadmap item 6
 
 CREATE TABLE IF NOT EXISTS `software_dashboard_widgets` (
     `id`                        INT NOT NULL AUTO_INCREMENT,

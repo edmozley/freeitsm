@@ -310,6 +310,95 @@ function rpTicketsList(PDO $conn, int $analystId, array $o, array $range, $tenan
             'empty' => t('reporting.packs.empty.tickets')];
 }
 
+/** The most tickets one SLA block works through - each is worked out from its history (includes/sla.php). */
+const RP_SLA_MAX_TICKETS = 5000;
+
+/**
+ * Tickets block: SLA compliance (Enterprise readiness roadmap, item 6) - of the tickets CLOSED in
+ * the period (so both measures are final), the share that met their response target and their
+ * resolution target, by priority, team or month, with a total row.
+ *
+ * Each ticket goes through sla_get_state() - the SAME computation as the ticket's own SLA pane,
+ * the list pill and the breach alert (business calendar, holidays, paused statuses) - so the
+ * report can never disagree with what the ticket showed. Tickets whose priority has no target
+ * (or with SLA switched off) are left out of that measure, and counted in "No target".
+ *
+ * @param array $o  the block's cleaned options: by (priority | team | month)
+ * @param array $range  the pack's range from rpResolveRange()
+ * @param mixed $tenant  the pack's company: 'active', 'all' or a company id
+ */
+function rpTicketsSla(PDO $conn, int $analystId, array $o, array $range, $tenant): array
+{
+    require_once __DIR__ . '/../sla.php';
+    $cols = [
+        ['key' => 'group',      'label' => t('reporting.packs.sla.col_' . $o['by']), 'w' => 28],
+        ['key' => 'tickets',    'label' => t('reporting.packs.sla.col_tickets'),     'w' => 12],
+        ['key' => 'response',   'label' => t('reporting.packs.sla.col_response'),    'w' => 22],
+        ['key' => 'resolution', 'label' => t('reporting.packs.sla.col_resolution'),  'w' => 22],
+        ['key' => 'none',       'label' => t('reporting.packs.sla.col_none'),        'w' => 16],
+    ];
+    if (function_exists('moduleIsEnabled') && !moduleIsEnabled($conn, 'sla')) {
+        return ['kind' => 'table', 'columns' => $cols, 'rows' => [], 'note' => null, 'empty' => t('reporting.packs.sla.off')];
+    }
+    [$where, $params] = rpTicketWhere($conn, $analystId, 'closed', $range, $tenant);
+    $s = $conn->prepare("SELECT t.id, t.closed_datetime, tp.name AS priority, tp.colour AS priority_colour, tp.display_order AS priority_order,
+                                tm.name AS team
+                           FROM tickets t " . RP_TICKET_LOOKUPS . " LEFT JOIN teams tm ON tm.id = t.assigned_team_id
+                          $where ORDER BY t.closed_datetime LIMIT " . (RP_SLA_MAX_TICKETS + 1));
+    $s->execute($params);
+    $rows = $s->fetchAll(PDO::FETCH_ASSOC);
+    $more = count($rows) > RP_SLA_MAX_TICKETS;
+    if ($more) array_pop($rows);
+
+    $blank = ['tickets' => 0, 'resp_n' => 0, 'resp_met' => 0, 'res_n' => 0, 'res_met' => 0, 'none' => 0];
+    $groups = []; $total = $blank;
+    foreach ($rows as $r) {
+        if ($o['by'] === 'priority') { $key = sprintf('%06d|%s', (int)$r['priority_order'], $r['priority'] ?? ''); $label = $r['priority'] ?? t('reporting.packs.sla.no_priority'); }
+        elseif ($o['by'] === 'team') { $key = mb_strtolower((string)($r['team'] ?? '~')); $label = $r['team'] ?? t('reporting.packs.unassigned'); }
+        else { $key = substr((string)$r['closed_datetime'], 0, 7); $label = $key; }
+        if (!isset($groups[$key])) $groups[$key] = $blank + ['label' => $label, 'colour' => $o['by'] === 'priority' ? $r['priority_colour'] : null];
+        $oc = sla_ticket_outcome($conn, (int)$r['id']);   // the same count as the dashboard widget
+        $g = &$groups[$key];
+        foreach ([&$g, &$total] as &$acc) {
+            $acc['tickets']++;
+            if ($oc['response'] !== null) { $acc['resp_n']++; if ($oc['response']) $acc['resp_met']++; }
+            if ($oc['resolution'] !== null) { $acc['res_n']++; if ($oc['resolution']) $acc['res_met']++; }
+            if ($oc['response'] === null && $oc['resolution'] === null) $acc['none']++;
+        }
+        unset($acc, $g);
+    }
+    ksort($groups);
+    $pct = function (int $met, int $n) {
+        return $n > 0 ? t('reporting.packs.sla.met', ['pct' => (int)round(100 * $met / $n), 'met' => $met, 'n' => $n]) : '-';
+    };
+    $line = function (array $g, $label) use ($pct, $o) {
+        return [
+            'group'      => $o['by'] === 'priority' && !empty($g['colour']) ? ['pill' => (string)$label, 'colour' => $g['colour']] : $label,
+            'tickets'    => number_format($g['tickets']),
+            'response'   => $pct($g['resp_met'], $g['resp_n']),
+            'resolution' => $pct($g['res_met'], $g['res_n']),
+            'none'       => number_format($g['none']),
+        ];
+    };
+    $out = [];
+    foreach ($groups as $k => $g) {
+        $label = $o['by'] === 'month' ? rpFmtMonth($k) : $g['label'];
+        $out[] = $line($g, $label);
+    }
+    if (count($out) > 1) $out[] = $line($total, t('reporting.packs.sla.total'));
+    return ['kind' => 'table', 'columns' => $cols, 'rows' => $out,
+            'note' => $more ? t('reporting.packs.sla.truncated', ['n' => RP_SLA_MAX_TICKETS]) : t('reporting.packs.sla.note'),
+            'empty' => t('reporting.packs.sla.empty')];
+}
+
+/** "2026-12" as "Dec 2026" in the viewer's language. */
+function rpFmtMonth(string $ym): string
+{
+    $d = DateTimeImmutable::createFromFormat('!Y-m', $ym);
+    if (!$d) return $ym;
+    return function_exists('t') ? t('reporting.packs.sla.month', ['m' => t('reporting.packs.sla.mon' . $d->format('n')), 'y' => $d->format('Y')]) : $d->format('M Y');
+}
+
 // ── Shared formatting (the viewer's own date format and timezone) ────────
 
 /**

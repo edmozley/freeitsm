@@ -180,6 +180,17 @@ function rpHandlers(): array
         'tickets.kpis' => [
             'module' => 'tickets', 'kind' => 'kpi', 'fn' => 'rpTicketsKpis', 'opts' => [],
         ],
+        // Enterprise readiness roadmap item 6: SLA compliance, by priority, team or month.
+        'tickets.sla' => [
+            'module' => 'tickets', 'kind' => 'table', 'fn' => 'rpTicketsSla',
+            'opts' => [
+                'by' => rpOptSelect(t('reporting.packs.opt.by'), [
+                    'priority' => t('reporting.packs.sla.by_priority'),
+                    'team'     => t('reporting.packs.sla.by_team'),
+                    'month'    => t('reporting.packs.sla.by_month'),
+                ], 'priority'),
+            ],
+        ],
         'tickets.list' => [
             'module' => 'tickets', 'kind' => 'table', 'fn' => 'rpTicketsList',
             'opts' => [
@@ -622,6 +633,7 @@ function rpToolboxItems(): array
         'tickets_by_department' => ['handler' => 'tickets.breakdown', 'area' => 'tickets', 'span' => 6, 'opts' => ['by' => 'department', 'chart' => 'bar'], 'kw' => 'department'],
         'tickets_by_origin'   => ['handler' => 'tickets.breakdown', 'area' => 'tickets', 'span' => 6,  'opts' => ['by' => 'origin',   'chart' => 'pie'], 'kw' => 'origin channel source email phone portal'],
         'tickets_list'        => ['handler' => 'tickets.list',      'area' => 'tickets', 'span' => 12, 'opts' => [], 'kw' => 'table list rows tickets'],
+        'tickets_sla'         => ['handler' => 'tickets.sla',       'area' => 'tickets', 'span' => 12, 'opts' => ['by' => 'priority'], 'kw' => 'sla service level response resolution target met breached compliance'],
 
         // Service Status
         'status_kpis'             => ['handler' => 'status.kpis',             'area' => 'status', 'span' => 12, 'opts' => [], 'kw' => 'summary outage downtime incidents availability'],
