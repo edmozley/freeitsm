@@ -1034,6 +1034,25 @@ try {
             $results[] = ['table' => 'logistics_states', 'status' => 'seeded', 'details' => ['Inserted 10 default shipment states']];
         }
     }
+    // Logistics: which Supplier types are couriers (LogisticsService::SETTING_COURIER_TYPES).
+    // ONCE - only while the setting has never been written: reuse a type already called Courier
+    // (or Couriers), else add one, and tick it. After that it is the team's choice, by id.
+    if ($tableExists('logistics_services') && $tableExists('supplier_types')) {
+        $set = $conn->prepare("SELECT COUNT(*) FROM system_settings WHERE setting_key = 'logistics_courier_supplier_types'");
+        $set->execute();
+        if ((int) $set->fetchColumn() === 0) {
+            $typeId = (int) $conn->query("SELECT id FROM supplier_types WHERE LOWER(TRIM(name)) IN ('courier', 'couriers') ORDER BY id LIMIT 1")->fetchColumn();
+            $made = false;
+            if ($typeId === 0) {
+                $order = (int) $conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM supplier_types")->fetchColumn();
+                $conn->prepare("INSERT INTO supplier_types (name, description, display_order) VALUES ('Courier', 'Carries shipments - offered as a courier in Logistics', ?)")->execute([$order]);
+                $typeId = (int) $conn->lastInsertId();
+                $made = true;
+            }
+            $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('logistics_courier_supplier_types', ?)")->execute([json_encode([$typeId])]);
+            $results[] = ['table' => 'supplier_types', 'status' => 'seeded', 'details' => [$made ? 'Added the Courier supplier type for Logistics' : 'Marked the existing Courier supplier type for Logistics']];
+        }
+    }
 
     // Purchase order statuses (7.0.0, discussion #559): @acelr22's nine, each with the
     // fixed STAGE the module acts on - so a team can rename them or add its own without

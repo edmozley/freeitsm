@@ -153,6 +153,23 @@ try {
     ok('...and by its reference', (bool)array_filter(LogisticsService::listShipments($conn, $ctx, ['q' => LogisticsService::reference($t)]), fn($s) => $s['id'] === $t));
     ok('Open leaves out closed ones', !array_filter(LogisticsService::listShipments($conn, $ctx, ['open' => 1]), fn($s) => $s['id'] === $t));
 
+    echo "Which suppliers are couriers\n";
+    $conn->exec("INSERT INTO supplier_types (name) VALUES ('$tag Courier')");
+    $ctype = (int)$conn->lastInsertId();
+    $conn->exec("INSERT INTO suppliers (legal_name, supplier_type_id, is_active) VALUES ('$tag Parcels', $ctype, 1)");
+    $parcels = (int)$conn->lastInsertId();
+    $conn->exec("INSERT INTO suppliers (legal_name, is_active) VALUES ('$tag Not A Courier', 1)");
+    $notCourier = (int)$conn->lastInsertId();
+    LogisticsService::saveCourierTypes($conn, $ctx, [$ctype, 999999999]);
+    ok('only supplier types that exist are kept', LogisticsService::courierTypeIds($conn) === [$ctype]);
+    $cs = LogisticsService::courierSuppliers($conn);
+    $ids = array_column($cs['suppliers'], 'id');
+    ok('with a courier-type supplier the list is the couriers', $cs['filtered'] && in_array($parcels, $ids, true) && !in_array($notCourier, $ids, true));
+    ok('...plus a supplier that already has a service, so editing it keeps its courier', in_array($sup, $ids, true));
+    $conn->exec("UPDATE suppliers SET supplier_type_id = NULL WHERE id = $parcels");
+    $cs = LogisticsService::courierSuppliers($conn);
+    ok('with no courier-type supplier, every supplier is offered (never an empty list)', !$cs['filtered'] && in_array($notCourier, array_column($cs['suppliers'], 'id'), true));
+
     echo "The Dashboard\n";
     $tiles = array_column(LogisticsService::dashboard($conn, $ctx), 'count', 'key');
     ok('every tile is counted, in order', array_keys($tiles) === LogisticsService::TILES);

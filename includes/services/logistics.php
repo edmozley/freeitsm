@@ -81,6 +81,65 @@ final class LogisticsService
     //  Settings: couriers' services, purposes, states
     // ====================================================================
 
+    /**
+     * Which suppliers are couriers: those whose Supplier type is ticked in Logistics -> Settings ->
+     * Couriers' services (system_settings, a JSON list of supplier_types ids). Database
+     * Verification makes one "Courier" type and ticks it, once (api/system/db_verify.php).
+     * TRAP: by id, never by the type's name - a team renames its types (no typed config).
+     */
+    public const SETTING_COURIER_TYPES = 'logistics_courier_supplier_types';
+
+    public static function courierTypeIds(PDO $conn): array
+    {
+        $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
+        $st->execute([self::SETTING_COURIER_TYPES]);
+        $v = json_decode((string)$st->fetchColumn(), true);
+        return is_array($v) ? array_values(array_unique(array_filter(array_map('intval', $v)))) : [];
+    }
+
+    /** Tick the supplier types that are couriers (only types that exist are kept). */
+    public static function saveCourierTypes(PDO $conn, ActorContext $ctx, array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        if ($ids) {
+            $st = $conn->prepare("SELECT id FROM supplier_types WHERE id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")");
+            $st->execute($ids);
+            $ids = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+            sort($ids);
+        }
+        $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")
+             ->execute([self::SETTING_COURIER_TYPES, json_encode($ids)]);
+        return $ids;
+    }
+
+    /**
+     * The suppliers offered as the courier of a service: those of a courier type, plus any that
+     * already has a service (so editing an older one never loses its courier). When no supplier
+     * is of a courier type yet, every active supplier - the list is never empty.
+     * Returns ['suppliers' => [{id, name}], 'filtered' => bool].
+     */
+    public static function courierSuppliers(PDO $conn): array
+    {
+        $types = self::courierTypeIds($conn);
+        $name = "COALESCE(NULLIF(trading_name, ''), legal_name)";
+        if ($types) {
+            $in = implode(',', array_fill(0, count($types), '?'));
+            $st = $conn->prepare("SELECT id, $name AS name FROM suppliers
+                                   WHERE (is_active = 1 AND supplier_type_id IN ($in))
+                                      OR id IN (SELECT supplier_id FROM logistics_services)
+                                   ORDER BY name LIMIT 2000");
+            $st->execute($types);
+            $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+            $typed = $conn->prepare("SELECT COUNT(*) FROM suppliers WHERE is_active = 1 AND supplier_type_id IN ($in)");
+            $typed->execute($types);
+            if ((int)$typed->fetchColumn() > 0) {
+                return ['suppliers' => array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['name']], $rows), 'filtered' => true];
+            }
+        }
+        $rows = $conn->query("SELECT id, $name AS name FROM suppliers WHERE is_active = 1 ORDER BY name LIMIT 2000")->fetchAll(PDO::FETCH_ASSOC);
+        return ['suppliers' => array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['name']], $rows), 'filtered' => false];
+    }
+
     /** The services, with their courier's name. */
     public static function services(PDO $conn, bool $activeOnly = false): array
     {

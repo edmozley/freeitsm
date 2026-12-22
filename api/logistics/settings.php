@@ -4,8 +4,9 @@
  * the SAME capability as its tab (logistics/settings/manifest.php) - the only way these are
  * written; the manifest declares no setting_keys, so the generic settings endpoint cannot.
  *
- *   GET  ?action=all                    services, purposes, states, suppliers, asset statuses
- *   POST {action: save_service | save_purpose | save_state, item: {...}}
+ *   GET  ?action=all                    services, purposes, states, suppliers (the couriers - see
+ *                                       LogisticsService::courierSuppliers), supplier types + which are couriers, asset statuses
+ *   POST {action: save_service | save_purpose | save_state, item: {...}}  |  {action: save_courier_types, ids: [...]}
  */
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
@@ -32,11 +33,14 @@ try {
     $ctx = ActorContext::fromSession($conn);
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $sup = $conn->query("SELECT id, COALESCE(NULLIF(trading_name, ''), legal_name) AS name FROM suppliers WHERE is_active = 1 ORDER BY name LIMIT 2000")->fetchAll(PDO::FETCH_ASSOC);
+        $couriers = LogisticsService::courierSuppliers($conn);
+        $types = $conn->query("SELECT id, name FROM supplier_types WHERE is_active = 1 ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC);
         $ast = $conn->query("SELECT id, name FROM asset_status_types WHERE is_active = 1 ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC);
         echo json_encode(['success' => true,
             'services' => LogisticsService::services($conn), 'purposes' => LogisticsService::purposes($conn), 'states' => LogisticsService::states($conn),
-            'suppliers' => array_map(function ($r) { return ['id' => (int)$r['id'], 'name' => $r['name']]; }, $sup),
+            'suppliers' => $couriers['suppliers'], 'suppliers_filtered' => $couriers['filtered'],
+            'supplier_types' => array_map(function ($r) { return ['id' => (int)$r['id'], 'name' => $r['name']]; }, $types),
+            'courier_type_ids' => LogisticsService::courierTypeIds($conn),
             'asset_statuses' => array_map(function ($r) { return ['id' => (int)$r['id'], 'name' => $r['name']]; }, $ast),
             'meanings' => LogisticsService::MEANINGS, 'directions' => LogisticsService::DIRECTIONS]);
         exit;
@@ -50,6 +54,10 @@ try {
         case 'save_service':
             requireCapabilityJson(Cap::LOGISTICS_SERVICES, $conn);
             $out = ['id' => LogisticsService::saveService($conn, $ctx, $item)];
+            break;
+        case 'save_courier_types':
+            requireCapabilityJson(Cap::LOGISTICS_SERVICES, $conn);
+            $out = ['ids' => LogisticsService::saveCourierTypes($conn, $ctx, (array)($in['ids'] ?? []))];
             break;
         case 'save_purpose':
             requireCapabilityJson(Cap::LOGISTICS_PURPOSES, $conn);

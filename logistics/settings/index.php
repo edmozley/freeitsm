@@ -50,7 +50,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('logistics', t('logistics.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/logistics.css?v=3">
+    <link rel="stylesheet" href="../../assets/css/logistics.css?v=4">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -77,6 +77,12 @@ $panel = function (string $id) use ($activeTabId) {
                     <th><?php echo $S('col_active'); ?></th><th><?php echo $S('col_actions'); ?></th></tr></thead>
                 <tbody id="lsServices"></tbody>
             </table>
+            <?php /* Which Supplier types are couriers - the courier list in the dialog is made of these (LogisticsService::courierSuppliers) */ ?>
+            <div class="lg-set-types">
+                <h3><?php echo $S('courier_types'); ?></h3>
+                <p class="lg-set-intro"><?php echo $S('courier_types_intro'); ?></p>
+                <div class="lg-set-typelist" id="lsCourierTypes"></div>
+            </div>
         </div>
         <?php endif; ?>
         <?php if (settingsTabVisible($visibleTabs, 'purposes')): ?>
@@ -116,7 +122,7 @@ $panel = function (string $id) use ($activeTabId) {
             <div class="modal-body">
                 <input type="hidden" id="lsvId">
                 <div class="form-group"><label for="lsvSupplier"><?php echo $S('col_courier'); ?></label><select id="lsvSupplier"></select>
-                    <p class="lg-set-hint"><?php echo $S('courier_hint'); ?></p></div>
+                    <p class="lg-set-hint" id="lsvSupplierHint"></p></div>
                 <div class="form-group"><label for="lsvName"><?php echo $S('col_service'); ?></label><input type="text" id="lsvName" maxlength="100" placeholder="<?php echo $S('service_ph'); ?>"></div>
                 <div class="form-group"><label for="lsvTracking"><?php echo $S('col_tracking'); ?></label><input type="text" id="lsvTracking" maxlength="500" placeholder="<?php echo $S('tracking_ph'); ?>">
                     <p class="lg-set-hint"><?php echo $S('tracking_hint'); ?></p></div>
@@ -170,7 +176,7 @@ $panel = function (string $id) use ($activeTabId) {
             </div>
         </div>
     </div>
-    <script src="../../assets/js/logistics-settings.js?v=2"></script>
+    <script src="../../assets/js/logistics-settings.js?v=3"></script>
 <?php else: ?>
     <script>
     /** The switcher renderSettingsTabBar()'s buttons call - here only so the tabs work before Database Verification. */

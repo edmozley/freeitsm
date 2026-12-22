@@ -91,7 +91,25 @@
         if (!d.success) { toast(d.error, 'error'); return; }
         data = d;
         draw();
+        drawCourierTypes();
     }
+
+    // Which Supplier types are couriers: ticks, saved as soon as one changes.
+    function drawCourierTypes() {
+        const box = $('lsCourierTypes');
+        if (!box) return;
+        box.innerHTML = data.supplier_types.length
+            ? data.supplier_types.map(t => `<label class="lg-set-check"><input type="checkbox" value="${t.id}"${data.courier_type_ids.includes(t.id) ? ' checked' : ''}> ${esc(t.name)}</label>`).join('')
+            : `<span class="lg-set-dim">${esc(S('no_supplier_types'))}</span>`;
+    }
+    if ($('lsCourierTypes')) $('lsCourierTypes').addEventListener('change', async () => {
+        const ids = [...$('lsCourierTypes').querySelectorAll('input:checked')].map(i => parseInt(i.value, 10));
+        const d = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+                                     body: JSON.stringify({ action: 'save_courier_types', ids }) }).then(r => r.json());
+        if (!d.success) { toast(d.error, 'error'); return; }
+        toast(S('saved'));
+        load();
+    });
 
     async function save(action, item) {
         const d = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, item }) }).then(r => r.json());
@@ -104,6 +122,8 @@
         $('lsvTitle').textContent = s ? S('edit_service') : S('new_service');
         $('lsvId').value = s ? s.id : '';
         $('lsvSupplier').innerHTML = opts(data.suppliers, s ? s.supplier_id : '', S('courier_pick'));
+        // Only the couriers when some supplier has a courier type; otherwise every supplier, and say how to narrow it.
+        $('lsvSupplierHint').textContent = S(data.suppliers_filtered ? 'courier_hint' : 'courier_hint_all');
         $('lsvName').value = s ? s.name : '';
         $('lsvTracking').value = s ? (s.tracking_url || '') : '';
         $('lsvDefault').checked = !!(s && s.is_default);

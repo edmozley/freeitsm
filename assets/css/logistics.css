@@ -103,3 +103,8 @@
 /* The list's "Showing: <tile>" line, with Show all */
 .lg-showing { font-size: var(--font-size-md, 13px); color: var(--text-muted); }
 .lg-showing button { border: 0; background: none; color: var(--lgx-accent, var(--primary)); cursor: pointer; font: inherit; padding: 0 0 0 var(--space-1, 4px); }
+
+/* ---- Settings, Couriers' services: which Supplier types are couriers (ticks under the table) */
+.lg-set-types { margin-top: var(--space-6, 24px); padding-top: var(--space-4, 16px); border-top: 1px solid var(--border); }
+.lg-set-types h3 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-xl, 16px); }
+.lg-set-typelist { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-5, 20px); }
