@@ -980,7 +980,30 @@ final class LogisticsService
             if ($owns && $conn->inTransaction()) $conn->rollBack();
             throw $e;
         }
+        if ($m === 'delivered' || $m === 'exception') self::tellCreator($conn, $ctx, $s, $m, $to['name']);
         return self::getShipment($conn, $ctx, $id);
+    }
+
+    /**
+     * The bell (and email, by their Preferences) for whoever CREATED the shipment, when it is
+     * delivered (confirm receipt - that is what moves the assets) or hits a delivery exception.
+     * Never to the person who moved it, and never undoes the move.
+     */
+    private static function tellCreator(PDO $conn, ActorContext $ctx, array $s, string $meaning, string $stateName): void
+    {
+        $creator = (int)($s['created_by_analyst_id'] ?? 0);
+        if ($creator <= 0 || $creator === $ctx->actorId) return;
+        try {
+            require_once __DIR__ . '/notifications.php';
+            $type = 'shipment.' . $meaning;
+            if (!NotificationsService::typeEnabled($conn, $creator, $type)) return;
+            $ref = self::reference((int)$s['id']);
+            NotificationsService::notify($conn, ['analyst_id' => $creator, 'event_type' => $type, 'entity_type' => 'shipment',
+                'entity_id' => (int)$s['id'], 'entity_ref' => $ref, 'title' => trim($ref . ' ' . (string)$s['title']),
+                'body' => $stateName, 'actor_id' => $ctx->actorId ?: null, 'actor_name' => $ctx->actorName ?: null]);
+        } catch (Throwable $e) {
+            error_log('logistics notice: ' . $e->getMessage());   // a notice never undoes the move
+        }
     }
 
     /**

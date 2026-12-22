@@ -346,6 +346,7 @@ return [
             'd6t' => 'Closed, Cancelled',
             'd6d' => 'Finished. Nothing more can change on the shipment, and its assets are free again.',
             'p2' => 'A state can also set the status of every asset in the shipment (for example In transit or In repair) - that is chosen per state in Settings.',
+            'note1' => 'Whoever <strong>created</strong> the shipment is notified when someone else moves it to Delivered (so they can confirm it was received) or to an Exception. Each can be switched off in your <strong>Preferences</strong>.',
         ],
         'lock' => [
             'title' => 'The lock',

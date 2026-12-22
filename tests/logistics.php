@@ -220,6 +220,26 @@ try {
         ok('an unknown type is refused', refused(fn() => LogisticsService::addLink($conn, $ctx, $p, 'domain', '', 1)) === 'invalid_field');
     }
 
+    echo "Notifications to the creator\n";
+    $n = LogisticsService::saveShipment($conn, $ctx, ['direction' => 'out', 'to_type' => 'address', 'to_address' => 'ZZ Notice Rd', 'title' => "$tag notice"]);
+    $told = function (string $type) use ($conn, $admin, $n): int {
+        $st = $conn->prepare("SELECT COUNT(*) FROM notifications WHERE analyst_id = ? AND event_type = ? AND entity_type = 'shipment' AND entity_id = ?");
+        $st->execute([$admin, $type, $n]);
+        return (int)$st->fetchColumn();
+    };
+    LogisticsService::setState($conn, $pctx, $n, $state('in_transit'));
+    ok('in transit tells nobody', $told('shipment.delivered') === 0 && $told('shipment.exception') === 0);
+    LogisticsService::setState($conn, $pctx, $n, $state('delivered'));
+    ok('delivered by someone else tells the creator (confirm receipt)', $told('shipment.delivered') === 1);
+    LogisticsService::setState($conn, $pctx, $n, $state('exception'));
+    ok('an exception tells the creator', $told('shipment.exception') === 1);
+    $own = LogisticsService::saveShipment($conn, $ctx, ['direction' => 'out', 'to_type' => 'address', 'to_address' => 'ZZ Own Rd', 'title' => "$tag own"]);
+    LogisticsService::setState($conn, $ctx, $own, $state('in_transit'));
+    LogisticsService::setState($conn, $ctx, $own, $state('delivered'));
+    $st = $conn->prepare("SELECT COUNT(*) FROM notifications WHERE entity_type = 'shipment' AND entity_id = ?");
+    $st->execute([$own]);
+    ok('...but never the creator about their own move', (int)$st->fetchColumn() === 0);
+
     echo "AI tools (MCP and Talk)\n";
     require_once __DIR__ . '/../includes/mcp/tools.php';
     $tools = mcpTools();

@@ -274,6 +274,11 @@ class NotificationsService
             // silently otherwise. PurchaseOrdersService::tellApproval().
             'purchase_order.awaiting'    => ['default' => true,  'entity' => 'purchase_order'],
             'purchase_order.decided'     => ['default' => true,  'entity' => 'purchase_order'],
+            // Logistics (#554): a shipment you created was delivered by the courier (so confirm it
+            // was received - that is what moves the assets), or hit a delivery exception. To the
+            // creator, never to whoever moved it. LogisticsService::tellCreator().
+            'shipment.delivered'         => ['default' => true,  'entity' => 'shipment'],
+            'shipment.exception'         => ['default' => true,  'entity' => 'shipment'],
             // GH #505: adding somebody to (or taking them out of) a group for an access
             // service failed - to the analysts who manage access services, and to whoever
             // asked for it. On: a failed change is never silent (access_services.php).
@@ -562,6 +567,7 @@ class NotificationsService
         'project' => 'projects', 'person' => 'people', 'virt_connection' => 'assets',
         'catalogue_request' => 'forms',   // GH #160
         'purchase_order' => 'purchase-orders',   // 7.0.0 PO stage 2
+        'shipment' => 'logistics',   // #554
         'access_grant' => 'access',   // GH #572
         'access_service_owned' => 'access',   // GH #574
     ];

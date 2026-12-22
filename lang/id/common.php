@@ -727,6 +727,10 @@ return [
                 'awaiting' => 'Pesanan pembelian menunggu persetujuan Anda',
                 'decided' => 'Pesanan pembelian yang Anda kirim telah diputuskan',
             ],
+            'shipment' => [
+                'delivered' => 'Pengiriman yang Anda buat telah diantar - konfirmasikan bahwa sudah diterima',
+                'exception' => 'Pengiriman yang Anda buat mengalami masalah pengantaran',
+            ],
             'storage' => [
                 'changed' => 'Tempat penyimpanan berkas telah berubah',
             ],
@@ -819,6 +823,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Pesanan pembelian mencapai langkah persetujuan yang saya putuskan',
                 'decided' => 'Pesanan pembelian yang saya kirim untuk persetujuan atau saya daftarkan disetujui, dikembalikan untuk diperbaiki, atau ditolak',
+            ],
+            'shipment' => [
+                'delivered' => 'Pengiriman yang saya buat diantar oleh kurir (agar saya dapat mengonfirmasi penerimaannya)',
+                'exception' => 'Pengiriman yang saya buat mengalami masalah pengantaran',
             ],
             'storage' => [
                 'changed' => 'Tempat penyimpanan berkas berubah, atau pemindahan antar lokasi penyimpanan dimulai atau selesai (administrator)',

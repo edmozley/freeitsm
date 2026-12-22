@@ -727,6 +727,10 @@ return [
                 'awaiting' => 'Un bon de commande attend votre approbation',
                 'decided' => 'Un bon de commande que vous avez envoyé a été tranché',
             ],
+            'shipment' => [
+                'delivered' => 'Une expédition que vous avez créée a été livrée - confirmez sa réception',
+                'exception' => 'Une expédition que vous avez créée a un incident de livraison',
+            ],
             'storage' => [
                 'changed' => 'L\'emplacement des fichiers stockés a changé',
             ],
@@ -819,6 +823,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Un bon de commande atteint une étape d\'approbation que je décide',
                 'decided' => 'Un bon de commande que j\'ai envoyé pour approbation ou enregistré est approuvé, renvoyé pour corrections ou refusé',
+            ],
+            'shipment' => [
+                'delivered' => 'Une expédition que j\'ai créée est livrée par le transporteur (pour que je puisse confirmer sa réception)',
+                'exception' => 'Une expédition que j\'ai créée passe en incident de livraison',
             ],
             'storage' => [
                 'changed' => 'L\'emplacement des fichiers stockés change, ou un déplacement entre emplacements de stockage commence ou se termine (administrateurs)',

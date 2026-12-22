@@ -760,6 +760,10 @@ return [
                 'awaiting' => 'A purchase order is waiting for your approval',
                 'decided'  => 'A purchase order you sent has been decided',
             ],
+            'shipment' => [   // Logistics #554
+                'delivered' => 'A shipment you created was delivered - confirm it was received',
+                'exception' => 'A shipment you created has a delivery exception',
+            ],
             // Storage series N1 - administrators only.
             'storage' => [
                 'changed' => 'Where stored files are kept has changed',
@@ -859,6 +863,10 @@ return [
             'purchase_order' => [   // 7.0.0 PO stage 2
                 'awaiting' => 'A purchase order reaches an approval step I decide',
                 'decided'  => 'A purchase order I sent for approval, or registered, is approved, returned for corrections or rejected',
+            ],
+            'shipment' => [   // Logistics #554
+                'delivered' => 'A shipment I created is delivered by the courier (so I can confirm it was received)',
+                'exception' => 'A shipment I created goes into a delivery exception',
             ],
             'storage' => [
                 'changed' => 'Where stored files are kept changes, or a move between storage locations starts or ends (administrators)',

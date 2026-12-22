@@ -727,6 +727,10 @@ return [
                 'awaiting' => 'Una orden de compra espera su aprobación',
                 'decided' => 'Se ha decidido una orden de compra que usted envió',
             ],
+            'shipment' => [
+                'delivered' => 'Un envío que creó ha sido entregado: confirme que se ha recibido',
+                'exception' => 'Un envío que creó tiene una incidencia de entrega',
+            ],
             'storage' => [
                 'changed' => 'Ha cambiado dónde se guardan los archivos almacenados',
             ],
@@ -819,6 +823,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Una orden de compra llega a un paso de aprobación que decido yo',
                 'decided' => 'Una orden de compra que envié a aprobación o registré se aprueba, se devuelve para correcciones o se rechaza',
+            ],
+            'shipment' => [
+                'delivered' => 'Un envío que he creado es entregado por el transportista (para que pueda confirmar que se ha recibido)',
+                'exception' => 'Un envío que he creado entra en una incidencia de entrega',
             ],
             'storage' => [
                 'changed' => 'Cambia dónde se guardan los archivos almacenados, o empieza o termina un traslado entre ubicaciones de almacenamiento (administradores)',

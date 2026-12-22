@@ -731,6 +731,10 @@ return [
                 'awaiting' => 'Eine Bestellung wartet auf Ihre Genehmigung',
                 'decided' => 'Über eine von Ihnen gesendete Bestellung wurde entschieden',
             ],
+            'shipment' => [
+                'delivered' => 'Eine von Ihnen erstellte Sendung wurde zugestellt - bestätigen Sie den Empfang',
+                'exception' => 'Eine von Ihnen erstellte Sendung hat ein Zustellproblem',
+            ],
             'storage' => [
                 'changed' => 'Der Speicherort gespeicherter Dateien hat sich geändert',
             ],
@@ -823,6 +827,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Eine Bestellung erreicht einen Genehmigungsschritt, über den ich entscheide',
                 'decided' => 'Eine Bestellung, die ich zur Genehmigung gesendet oder erfasst habe, wurde genehmigt, zur Korrektur zurückgegeben oder abgelehnt',
+            ],
+            'shipment' => [
+                'delivered' => 'Eine von mir erstellte Sendung wird vom Kurier zugestellt (damit ich den Empfang bestätigen kann)',
+                'exception' => 'Eine von mir erstellte Sendung bekommt ein Zustellproblem',
             ],
             'storage' => [
                 'changed' => 'Der Speicherort gespeicherter Dateien ändert sich, oder ein Umzug zwischen Speicherorten beginnt oder endet (Administratoren)',

@@ -727,6 +727,10 @@ return [
                 'awaiting' => 'Zamówienie zakupu czeka na Twoją akceptację',
                 'decided' => 'Podjęto decyzję w sprawie wysłanego przez Ciebie zamówienia zakupu',
             ],
+            'shipment' => [
+                'delivered' => 'Utworzona przez Ciebie przesyłka została dostarczona - potwierdź jej odbiór',
+                'exception' => 'Utworzona przez Ciebie przesyłka ma problem z doręczeniem',
+            ],
             'storage' => [
                 'changed' => 'Zmieniło się miejsce przechowywania zapisanych plików',
             ],
@@ -819,6 +823,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Zamówienie zakupu dociera do etapu akceptacji, o którym decyduję',
                 'decided' => 'Zamówienie zakupu, które wysłałem do akceptacji lub zarejestrowałem, zostało zaakceptowane, zwrócone do poprawy lub odrzucone',
+            ],
+            'shipment' => [
+                'delivered' => 'Utworzona przeze mnie przesyłka zostaje dostarczona przez kuriera (abym mógł potwierdzić odbiór)',
+                'exception' => 'Utworzona przeze mnie przesyłka ma problem z doręczeniem',
             ],
             'storage' => [
                 'changed' => 'Zmienia się miejsce przechowywania zapisanych plików albo zaczyna się lub kończy przenoszenie między lokalizacjami (administratorzy)',

@@ -727,6 +727,10 @@ return [
                 'awaiting' => 'En indkøbsordre venter på din godkendelse',
                 'decided' => 'En indkøbsordre, du har sendt, er afgjort',
             ],
+            'shipment' => [
+                'delivered' => 'En forsendelse, du har oprettet, er leveret - bekræft at den er modtaget',
+                'exception' => 'En forsendelse, du har oprettet, har en leveringsfejl',
+            ],
             'storage' => [
                 'changed' => 'Hvor gemte filer opbevares, er ændret',
             ],
@@ -819,6 +823,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'En indkøbsordre når et godkendelsestrin, som jeg afgør',
                 'decided' => 'En indkøbsordre, jeg har sendt til godkendelse eller registreret, er godkendt, sendt retur til rettelse eller afvist',
+            ],
+            'shipment' => [
+                'delivered' => 'En forsendelse, jeg har oprettet, leveres af kureren (så jeg kan bekræfte, at den er modtaget)',
+                'exception' => 'En forsendelse, jeg har oprettet, får en leveringsfejl',
             ],
             'storage' => [
                 'changed' => 'Hvor gemte filer opbevares, ændres, eller en flytning mellem lagringssteder starter eller slutter (administratorer)',
