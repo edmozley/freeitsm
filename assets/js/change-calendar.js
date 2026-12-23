@@ -62,8 +62,8 @@ function renderStatusFilters() {
     container.innerHTML = STATUSES.map(s => `
         <label class="category-filter-item">
             <input type="checkbox" ${selectedStatuses.has(s.name) ? 'checked' : ''}
-                   onchange="toggleStatus('${s.name}')">
-            <span class="category-color-dot" style="background-color: ${s.color}"></span>
+                   onchange="toggleStatus(${jsAttr(s.name)})">
+            <span class="category-color-dot" style="background-color: ${escapeHtml(s.color)}"></span>
             <span class="category-filter-name">${escapeHtml(s.name)}</span>
         </label>
     `).join('');
@@ -543,4 +543,19 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+/**
+ * Escape a value for use inside an inline event handler attribute.
+ * JSON.stringify handles JS string escaping (quotes, backslashes, newlines);
+ * the replace chain HTML-escapes the result for the attribute context.
+ * Use this instead of escapeHtml() inside onclick="..." etc.
+ */
+function jsAttr(value) {
+    return String(value === null || value === undefined ? '' : JSON.stringify(String(value)))
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }

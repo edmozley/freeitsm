@@ -1737,7 +1737,7 @@ function renderDetailPanel(task) {
 
         <div class="detail-field detail-description">
             <label>${esc(window.t('tasks.detail.description'))}</label>
-            <div id="descriptionEditor">${task.description || ''}</div>
+            <div id="descriptionEditor">${safeTaskHtml(task.description || '')}</div>
         </div>
 
         <!-- Repeats (#94) -->
@@ -3695,6 +3695,20 @@ function esc(text) {
     const div = document.createElement('div');
     div.textContent = String(text);
     return div.innerHTML;
+}
+
+/**
+ * Sanitise analyst-authored HTML (task descriptions) before rendering.
+ * Task descriptions are TinyMCE HTML stored verbatim — rendering raw into
+ * innerHTML is a stored XSS vector. Fails closed if safe-html.js didn't load.
+ */
+function safeTaskHtml(html) {
+    if (!html) return '';
+    if (typeof safeHtmlFragment !== 'function') {
+        console.error('FreeITSM: assets/js/safe-html.js did not load — description shown as plain text.');
+        return esc(html);
+    }
+    return safeHtmlFragment(html);
 }
 
 /**

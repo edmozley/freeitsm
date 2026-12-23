@@ -136,7 +136,7 @@
             : `<span style="color:#999;font-size:13px;">—</span>`;
 
         const descBlock = task.description
-            ? `<div class="cal-detail-desc-preview">${task.description}</div>
+            ? `<div class="cal-detail-desc-preview">${safeTaskHtml(task.description)}</div>
                <div style="font-size:12px;color:#999;margin-top:6px;">${esc(T('description_preview_hint'))}</div>`
             : `<div style="color:#999;font-size:13px;">${esc(T('no_description'))}</div>`;
 
@@ -191,6 +191,16 @@
         const div = document.createElement('div');
         div.textContent = String(text);
         return div.innerHTML;
+    }
+
+    /** Sanitise analyst-authored HTML before rendering. Fails closed. */
+    function safeTaskHtml(html) {
+        if (!html) return '';
+        if (typeof safeHtmlFragment !== 'function') {
+            console.error('FreeITSM: assets/js/safe-html.js did not load — description shown as plain text.');
+            return esc(html);
+        }
+        return safeHtmlFragment(html);
     }
 
     window.TasksQuickPanel = { init, open, close, saveField };

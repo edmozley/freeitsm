@@ -893,7 +893,8 @@ async function unlinkChangeIncident(ticketId) {
 
 /**
  * One titled rich-text section of the detail view, or a "not provided" placeholder when
- * it is empty. The content is the editor's HTML, inserted as it is.
+ * it is empty. The content is the editor's HTML, sanitised through safeChangeHtml()
+ * before insertion — raw insertion was a stored XSS vector.
  */
 function renderDetailSection(title, content) {
     if (!content || content.trim() === '') {
@@ -907,7 +908,7 @@ function renderDetailSection(title, content) {
     return `
         <div class="detail-section">
             <h3>${title}</h3>
-            <div class="detail-section-body">${content}</div>
+            <div class="detail-section-body">${safeChangeHtml(content)}</div>
         </div>
     `;
 }
@@ -2069,6 +2070,20 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
+/**
+ * Sanitise analyst-authored HTML (change description, reason, risk, etc.)
+ * before rendering. These are TinyMCE HTML stored verbatim — rendering raw
+ * into innerHTML is a stored XSS vector. Fails closed if safe-html.js didn't load.
+ */
+function safeChangeHtml(html) {
+    if (!html) return '';
+    if (typeof safeHtmlFragment !== 'function') {
+        console.error('FreeITSM: assets/js/safe-html.js did not load — content shown as plain text.');
+        return escapeHtml(html);
+    }
+    return safeHtmlFragment(html);
+}
+
 // NAIVE wall-clock scheduling date (only caller is work_start on the list card)
 // — shown exactly as typed, no zone conversion (parseNaiveDate from tz.js).
 function formatDate(dateStr) {
@@ -2360,7 +2375,7 @@ function buildPdfContent() {
         if (section.content && section.content.trim()) {
             html += `
                 <h3 style="color: #00897b; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-top: 20px;">${section.title}</h3>
-                <div style="line-height: 1.6;">${section.content}</div>
+                <div style="line-height: 1.6;">${safeChangeHtml(section.content)}</div>
             `;
         }
     });
