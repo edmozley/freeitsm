@@ -188,6 +188,11 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
             color: var(--text, #333);
         }
 
+        /* GH #611: a description typed on several lines keeps them - the same rule as a
+           supplier's comments (.view-value.multiline). TRAP: escapeHtml() keeps the line
+           breaks in the text, but HTML folds them into spaces unless this is set. */
+        .detail-group .value.multiline { white-space: pre-wrap; overflow-wrap: anywhere; }
+
         .detail-group.full-width { grid-column: span 2; }
 
         .section-divider {
@@ -563,7 +568,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
                     </div>
                     ${c.description ? `<div class="detail-group full-width">
                         <label>${escapeHtml(window.t('contracts.detail.description'))}</label>
-                        <div class="value">${escapeHtml(c.description)}</div>
+                        <div class="value multiline">${escapeHtml(c.description)}</div>
                     </div>` : ''}
                     ${c.party_type === 'customer' ? `<div class="detail-group">
                         <label>${escapeHtml(window.t('contracts.party.customer'))}</label>
