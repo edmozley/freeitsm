@@ -302,6 +302,15 @@ final class PurchaseOrdersService
         $active = !array_key_exists('is_active', $in) || !empty($in['is_active']) ? 1 : 0;
         $order = (int)($in['display_order'] ?? 0);
         if ($id) {
+            // Discussion #603: never take a status out of use - or give it another meaning -
+            // while the approvals depend on it.
+            $was = $conn->prepare("SELECT stage, is_active FROM purchase_order_statuses WHERE id = ?");
+            $was->execute([$id]);
+            $w = $was->fetch(PDO::FETCH_ASSOC);
+            if ($w && (int)$w['is_active'] === 1 && (!$active || $w['stage'] !== $stage)) {
+                $why = self::statusNeededBy($conn, $id, (string)$w['stage']);
+                if ($why !== null) throw new ServiceError('conflict', 'in_use', $why);
+            }
             $conn->prepare("UPDATE purchase_order_statuses SET name = ?, stage = ?, colour = ?, is_active = ?, display_order = ? WHERE id = ?")
                  ->execute([$name, $stage, $colour ?: null, $active, $order, $id]);
         } else {
@@ -317,11 +326,58 @@ final class PurchaseOrdersService
         return $id;
     }
 
+    /**
+     * Why a status cannot be taken out of use, or null when it can (discussion #603: "prevent
+     * administrators from disabling stages that are required for an active workflow").
+     *   - an ACTIVE approval chain names it for one of its steps - each step shows the PO in
+     *     its own status (Awaiting supervisor approval...), and a status out of use would make
+     *     the step quietly fall back to another one;
+     *   - it is the last status in use with a meaning the approvals move POs to (in approval,
+     *     approved, returned, rejected) while any chain is active.
+     * The meanings after approval (Ordered, Partially delivered, Delivered, Completed) are
+     * optional on purpose: a team that only registers, approves and completes switches the
+     * rest off. Nothing is ever deleted by switching a status off - its POs keep it.
+     *
+     * @param string $stage  the status's meaning as it is now
+     */
+    public static function statusNeededBy(PDO $conn, int $id, string $stage): ?string
+    {
+        try {
+            $chains = $conn->query("SELECT name, steps FROM approval_chains WHERE subject_type = 'purchase_order' AND is_active = 1")->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            return null;   // approvals not set up (before Database Verification)
+        }
+        foreach ($chains as $c) {
+            foreach ((json_decode((string)$c['steps'], true) ?: []) as $i => $step) {
+                if ((int)($step['status_id'] ?? 0) === $id) {
+                    return 'The approval chain "' . $c['name'] . '" uses this status for step ' . ($i + 1) . '. Choose another status for that step first (Settings -> Approvals).';
+                }
+            }
+        }
+        if ($chains && in_array($stage, ['approval', 'approved', 'returned', 'rejected'], true)) {
+            $others = $conn->prepare("SELECT COUNT(*) FROM purchase_order_statuses WHERE stage = ? AND is_active = 1 AND id <> ?");
+            $others->execute([$stage, $id]);
+            if ((int)$others->fetchColumn() === 0) {
+                $names = ['approval' => 'In approval', 'approved' => 'Approved', 'returned' => 'Returned for corrections', 'rejected' => 'Rejected'];
+                return 'Approvals need a status in use that means "' . $names[$stage] . '", and this is the last one. Add another first, or switch the approval chains off.';
+            }
+        }
+        return null;
+    }
+
     public static function deleteStatus(PDO $conn, int $id): void
     {
         $st = $conn->prepare("SELECT COUNT(*) FROM purchase_orders WHERE status_id = ?");
         $st->execute([$id]);
         if ((int)$st->fetchColumn() > 0) throw new ServiceError('conflict', 'in_use', 'POs use this status - switch it off instead, or move them to another status first.');
+        // #603: nor while the approvals depend on it.
+        $was = $conn->prepare("SELECT stage, is_active FROM purchase_order_statuses WHERE id = ?");
+        $was->execute([$id]);
+        $w = $was->fetch(PDO::FETCH_ASSOC);
+        if ($w && (int)$w['is_active'] === 1) {
+            $why = self::statusNeededBy($conn, $id, (string)$w['stage']);
+            if ($why !== null) throw new ServiceError('conflict', 'in_use', $why);
+        }
         $conn->prepare("DELETE FROM purchase_order_statuses WHERE id = ?")->execute([$id]);
     }
 

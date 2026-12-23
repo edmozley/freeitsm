@@ -25,6 +25,7 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/services/purchase_orders.php';
 require_once __DIR__ . '/../includes/services/purchase_order_budgets.php';
+require_once __DIR__ . '/../includes/approvals.php';
 
 $pass = 0; $fail = 0;
 function ok(string $what, bool $cond, string $detail = ''): void {
@@ -39,7 +40,7 @@ $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $ctx = new ActorContext(1, null, 'ui', 'en', 'Administrator');
 $q = function (string $sql, array $a = []) use ($conn) { $s = $conn->prepare($sql); $s->execute($a); return $s->fetchColumn(); };
 $saved = PurchaseOrdersService::settings($conn);
-$made = []; $budgetId = 0;
+$made = []; $budgetId = 0; $zzStatuses = []; $zzChain = 0;
 $status = fn(string $stage) => (int)$q("SELECT id FROM purchase_order_statuses WHERE stage = ? AND is_active = 1 ORDER BY display_order LIMIT 1", [$stage]);
 $stageOf = fn(int $id) => (string)$q("SELECT s.stage FROM purchase_orders po JOIN purchase_order_statuses s ON s.id = po.status_id WHERE po.id = ?", [$id]);
 $tile = function (string $key) use ($conn, $ctx) {
@@ -124,6 +125,25 @@ try {
         echo "  SKIP  receiving (line items not set up)\n";
     }
 
+    // Guard: a status the approvals depend on cannot be taken out of use (#603).
+    $zzA = PurchaseOrdersService::saveStatus($conn, ['name' => 'ZZPOL awaiting', 'stage' => 'approval']);
+    $zzB = PurchaseOrdersService::saveStatus($conn, ['name' => 'ZZPOL spare', 'stage' => 'approval']);
+    $zzOrd = PurchaseOrdersService::saveStatus($conn, ['name' => 'ZZPOL ordered', 'stage' => 'ordered']);
+    $zzStatuses = [$zzA, $zzB, $zzOrd];
+    $refused = function (callable $f) { try { $f(); return false; } catch (ServiceError $e) { return $e->getMessage(); } };
+    $zzChain = approvalSaveChain($conn, 'purchase_order', ['name' => 'ZZPOL chain',
+        'applies_when' => ['match' => 'all', 'rules' => [['question' => 'Supplier', 'op' => 'equals', 'value' => 'ZZPOL nobody']]],
+        'steps' => [['name' => 'Check', 'who' => 'person', 'approver_id' => 1, 'status_id' => $zzA]]]);
+    $why = $refused(fn() => PurchaseOrdersService::saveStatus($conn, ['name' => 'ZZPOL awaiting', 'stage' => 'approval', 'is_active' => 0], $zzA));
+    ok('switching off a status an active approval chain uses is refused, naming the chain', is_string($why) && strpos($why, 'ZZPOL chain') !== false, (string)$why);
+    ok('...so is giving it another meaning', is_string($refused(fn() => PurchaseOrdersService::saveStatus($conn, ['name' => 'ZZPOL awaiting', 'stage' => 'ordered'], $zzA))));
+    ok('...and deleting it', is_string($refused(fn() => PurchaseOrdersService::deleteStatus($conn, $zzA))));
+    ok('a status no chain uses can be switched off (the meanings after approval are optional)',
+        $refused(fn() => PurchaseOrdersService::saveStatus($conn, ['name' => 'ZZPOL ordered', 'stage' => 'ordered', 'is_active' => 0], $zzOrd)) === false);
+    ok('renaming a status a chain uses is fine', $refused(fn() => PurchaseOrdersService::saveStatus($conn, ['name' => 'ZZPOL awaiting (renamed)', 'stage' => 'approval'], $zzA)) === false);
+    $conn->prepare("UPDATE approval_chains SET is_active = 0 WHERE id = ?")->execute([$zzChain]);
+    ok('once the chain is switched off, the status can be too', $refused(fn() => PurchaseOrdersService::saveStatus($conn, ['name' => 'ZZPOL awaiting', 'stage' => 'approval', 'is_active' => 0], $zzA)) === false);
+
     // The AI tools use the same rule.
     $src = file_get_contents(__DIR__ . '/../includes/mcp/tools.php');
     ok('the AI tools\' "open" is the dashboard\'s (isOpenStage)', strpos($src, 'PurchaseOrdersService::isOpenStage') !== false);
@@ -132,7 +152,10 @@ try {
 } finally {
     PurchaseOrdersService::saveSettings($conn, ['finished_at' => $saved['finished_at'] ?? 'delivered', 'received_qty' => !empty($saved['received_qty']) ? 1 : 0, 'lines_enabled' => !empty($saved['lines_enabled']) ? 1 : 0]);
     foreach ($made as $id) { try { PurchaseOrdersService::delete($conn, $ctx, $id); } catch (Throwable $e) { echo "  note: cleanup $id " . $e->getMessage() . "\n"; } }
-    $left = (int)$q("SELECT COUNT(*) FROM purchase_orders WHERE title LIKE 'ZZPOL %'");
+    if ($zzChain) $conn->prepare("DELETE FROM approval_chains WHERE id = ?")->execute([$zzChain]);
+    foreach ($zzStatuses as $sid) $conn->prepare("DELETE FROM purchase_order_statuses WHERE id = ?")->execute([$sid]);
+    $left = (int)$q("SELECT COUNT(*) FROM purchase_orders WHERE title LIKE 'ZZPOL %'") + (int)$q("SELECT COUNT(*) FROM purchase_order_statuses WHERE name LIKE 'ZZPOL %'")
+          + (int)$q("SELECT COUNT(*) FROM approval_chains WHERE name LIKE 'ZZPOL %'");
     ok('cleanup: no ZZ purchase orders left', $left === 0, "$left left");
 }
 echo str_repeat('-', 70) . "\n  {$pass} passed, {$fail} failed\n";

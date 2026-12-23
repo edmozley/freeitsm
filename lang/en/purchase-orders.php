@@ -969,10 +969,12 @@ return [
         'statuses' => [
             'title' => 'Statuses and what they mean',
             'lead'  => 'Rename them, add your own and put them in order - each has a meaning the module acts on.',
-            'p1'    => 'On <strong>Purchase orders -> Settings -> Statuses</strong>, press <strong>Add</strong> or the pencil beside a status. Each status has a <strong>meaning</strong>: new, waiting for documents, in approval, returned for corrections, rejected, approved, ordered, delivered or archived. The dashboard, "overdue", budgets and the approval engine work from the meaning, so they keep working whatever you call it.',
+            'p1'    => 'On <strong>Purchase orders -> Settings -> Statuses</strong>, press <strong>Add</strong> or the pencil beside a status. Each status has a <strong>meaning</strong>: new, waiting for documents, in approval, returned for corrections, rejected, approved, ordered, partially delivered, delivered, completed or archived. The dashboard, "overdue", budgets and the approval engine work from the meaning, so they keep working whatever you call it.',
             'p2'    => 'Two statuses can share a meaning: <em>Awaiting supervisor approval</em> and <em>Awaiting manager approval</em> both mean "in approval", and an approval step can set which one a PO shows.',
             'p3'    => 'To move a PO, edit it and change <strong>Status</strong>. While it is in approval its status follows the approval and cannot be changed by hand.',
             'note1' => 'A status in use cannot be deleted - untick <strong>In use</strong> to retire it.',
+            // Discussion #603: use only the stages you need, safely.
+            'p4'    => '<strong>Use only the stages you need.</strong> Untick <strong>In use</strong> on any status you do not want - a team that only registers, approves and completes POs can switch off Ordered, Partially delivered and Delivered. Nothing is lost: POs already in a status keep it. FreeITSM refuses to switch off a status an active approval chain uses for one of its steps (it names the chain), or the last status in use that approvals need (in approval, approved, returned or rejected).',
         ],
 
         'overdue' => [
