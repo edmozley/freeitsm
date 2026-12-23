@@ -15,8 +15,11 @@
  * archived article / restore a live one / purge a live one → 409). Articles are
  * created *published* unless the caller passes is_published => false; the only
  * caller that does is the Knowledge assistant, whose AI-written drafts must
- * reach a human before a reader. Bodies are TinyMCE HTML stored verbatim (no
- * sanitisation exists anywhere).
+ * reach a human before a reader. Bodies are TinyMCE HTML, sanitised on the way
+ * in through sanitiseAnalystHtml() (includes/html_sanitise.php) — scripts,
+ * event handlers and javascript: URLs are stripped; legitimate formatting and
+ * embedded images survive. The client also renders through safeHtmlFragment()
+ * (assets/js/safe-html.js) as a second layer.
  *
  * ⚙️ Side effect: after a save, the OpenAI search embedding is regenerated so
  * AI chat / vector search keep working. It is deliberately BEST-EFFORT — it runs
@@ -38,6 +41,7 @@ require_once __DIR__ . '/../encryption.php';   // decryptValue() for the embeddi
 require_once __DIR__ . '/../knowledge/audience.php';
 require_once __DIR__ . '/../knowledge/audit.php';   // every write leaves a history row
 require_once __DIR__ . '/../tenancy.php';
+require_once __DIR__ . '/../html_sanitise.php';   // sanitiseAnalystHtml() for article bodies
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
 
 class KnowledgeService
@@ -185,7 +189,15 @@ class KnowledgeService
                     throw new ServiceError('validation', 'invalid_field', "'title' must be at most 255 characters.");
                 }
             }
-            $newBody = array_key_exists('body_html', $in) ? (string)$in['body_html'] : (string)$current['body'];
+            // Sanitise the body on the way IN — the database should never hold
+            // a payload. Article bodies are rendered raw into innerHTML on the
+            // client (knowledge.js), and public-audience articles are rendered
+            // to unauthenticated customers. sanitiseAnalystHtml() strips scripts,
+            // event handlers and javascript: URLs while keeping legitimate
+            // formatting and embedded images.
+            $newBody = array_key_exists('body_html', $in)
+                ? sanitiseAnalystHtml((string)$in['body_html'])
+                : (string)$current['body'];
 
             $updates = ['title = ?', 'body = ?', 'modified_datetime = UTC_TIMESTAMP()'];
             $args    = [$newTitle, $newBody];
@@ -266,7 +278,7 @@ class KnowledgeService
         if (mb_strlen($title) > 255) {
             throw new ServiceError('validation', 'invalid_field', "'title' must be at most 255 characters.");
         }
-        $bodyHtml = (string)($in['body_html'] ?? '');
+        $bodyHtml = sanitiseAnalystHtml((string)($in['body_html'] ?? ''));
 
         $ownerId = null;
         if (isset($in['owner_id']) && $in['owner_id'] !== '' && $in['owner_id'] !== null) {

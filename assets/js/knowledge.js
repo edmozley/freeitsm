@@ -2274,7 +2274,7 @@ function renderArticleDetail() {
             </div>
         </div>
         <div class="article-content-body">
-            ${currentArticle.body}
+            ${safeArticleHtml(currentArticle.body)}
         </div>
         <div id="kbDocuments" style="margin-top:24px;"></div>
         <div id="kbDomains" style="margin-top:16px;"></div>
@@ -2692,7 +2692,7 @@ async function viewArchivedArticle(id) {
             document.getElementById('archivedArticleMeta').innerHTML =
                 escapeHtml(window.t('knowledge.recycle.meta', { author: article.author_name, created: formatDate(article.created_datetime), modified: formatDate(article.modified_datetime) })) +
                 (article.tags && article.tags.length ? '<div style="margin-top: 8px;">' + article.tags.map(t => `<span class="article-tag">${escapeHtml(t.name)}</span>`).join(' ') + '</div>' : '');
-            document.getElementById('archivedArticleBody').innerHTML = article.body;
+            document.getElementById('archivedArticleBody').innerHTML = safeArticleHtml(article.body);
             document.getElementById('archivedArticleModal').classList.add('active');
 
             if (typeof Prism !== 'undefined') {
@@ -2928,6 +2928,27 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+/**
+ * Sanitise analyst-authored HTML (article bodies) before rendering.
+ *
+ * Article bodies are TinyMCE HTML stored verbatim — no server-side sanitisation
+ * exists. Rendering them raw into innerHTML is a stored XSS vector: anyone with
+ * article edit rights (or a direct POST to the save endpoint) can store
+ * <img src=x onerror=…> and execute it in every reader's session, including
+ * admins and — for public-audience articles — unauthenticated customers.
+ *
+ * Fails closed: if safe-html.js didn't load, show inert text rather than raw
+ * markup. Same pattern as self-service/help-centre.php.
+ */
+function safeArticleHtml(html) {
+    if (!html) return '';
+    if (typeof safeHtmlFragment !== 'function') {
+        console.error('FreeITSM: assets/js/safe-html.js did not load — article shown as plain text.');
+        return escapeHtml(html);
+    }
+    return safeHtmlFragment(html);
 }
 
 // Share dropdown functions
