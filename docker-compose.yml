@@ -27,9 +27,12 @@ services:
         condition: service_healthy
     environment:
       - DB_SERVER=db
-      - DB_NAME=freeitsm
-      - DB_USERNAME=freeitsm
-      - DB_PASSWORD=freeitsm
+      - DB_NAME=${DB_NAME:-freeitsm}
+      - DB_USERNAME=${DB_USER:-freeitsm}
+      # Password from .env (copy .env.example first). The :-freeitsm fallback
+      # preserves the old default for backward compatibility — set a real
+      # password in .env for any install people use.
+      - DB_PASSWORD=${DB_PASSWORD:-freeitsm}
       - ENCRYPTION_KEY_PATH=/var/www/encryption_keys/freeitsm.key
       # Your timezone, e.g. Europe/London or Asia/Ho_Chi_Minh. It is what analysts see
       # until they choose their own in Preferences, and what emails sent by scheduled
@@ -88,12 +91,18 @@ services:
     image: mysql:8.0
     restart: unless-stopped   # see app; app waits for db to be healthy (depends_on)
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: freeitsm
-      MYSQL_USER: freeitsm
-      MYSQL_PASSWORD: freeitsm
-    ports:
-      - "3307:3306"
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${DB_NAME:-freeitsm}
+      MYSQL_USER: ${DB_USER:-freeitsm}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-freeitsm}
+    # No host port mapping: the app reaches MySQL over the compose network, and
+    # the old "3307:3306" published the database on every host interface with
+    # the default credentials above. If host access is needed for debugging,
+    # add it in docker-compose.override.yml (git-ignored), bound to localhost:
+    #   services:
+    #     db:
+    #       ports:
+    #         - "127.0.0.1:3307:3306"
     volumes:
       - db-data:/var/lib/mysql
       - ./database/freeitsm.sql:/docker-entrypoint-initdb.d/01-schema.sql

@@ -34,6 +34,26 @@ Options -MultiViews -Indexes
 </IfModule>
 
 # ------------------------------------------------------------------
+# Sensitive files: never served as plain text.
+#
+# The nginx config (deploy/nginx/freeitsm.conf) has always blocked these;
+# Apache and IIS had no equivalent until now. On Apache (including the
+# official Docker image) /database/freeitsm.sql — the full schema plus the
+# seed admin hash — was downloadable by anyone who asked for it.
+# ------------------------------------------------------------------
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(sql|bak|orig|swp|dist|sample|log|ini|ldif|mso)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "\.(sql|bak|orig|swp|dist|sample|log|ini|ldif|mso)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+
+# ------------------------------------------------------------------
 # Session cookie hardening — the Apache/mod_php copy.
 #
 # Cookie parameters only apply BEFORE session_start(), and 809 of the 818 files

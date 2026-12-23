@@ -33,9 +33,17 @@ permissions:
   contents: read
   packages: write
 
+# Serialize publishes per tag and never cancel one mid-flight: a half-pushed
+# multi-arch manifest is worse than a queue.
+concurrency:
+  group: docker-publish-${{ github.event.inputs.tag || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # The arm64 half builds under QEMU emulation and is the slow part.
+    timeout-minutes: 60
 
     steps:
       - name: Check out the tagged commit
@@ -48,8 +56,12 @@ jobs:
       # bug report from it names the wrong version. Cheap to check, miserable to
       # discover later.
       - name: Version constant must match the tag
+        env:
+          # Hand the tag to the shell as an environment variable, not by
+          # interpolating it into the script: a crafted tag then reaches the
+          # shell as data, never as code (CWE-78).
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
           EXPECTED="${TAG#v}"
           ACTUAL=$(grep -oE "FREEITSM_VERSION', *'[^']+'" includes/version.php | grep -oE "'[^']+'$" | tr -d "'")
           echo "tag=$TAG  expected=$EXPECTED  includes/version.php=$ACTUAL"
@@ -136,8 +148,10 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Say what was published
+        env:
+          PUBLISHED_TAGS: ${{ steps.meta.outputs.tags }}
         run: |
           echo "### Published" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          echo "${{ steps.meta.outputs.tags }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "$PUBLISHED_TAGS" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"

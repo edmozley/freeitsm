@@ -26,9 +26,20 @@ on:
   pull_request:
   workflow_dispatch:
 
+
+# Read-only token: every check here reads files in the checked-out repo.
+permissions:
+  contents: read
+
+# A newer push supersedes a running check; cancel the stale one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   floor:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -45,6 +56,7 @@ jobs:
 
   old-php:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
