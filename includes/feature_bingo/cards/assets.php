@@ -255,6 +255,19 @@ return [
         'check'    => ['rows', 'virt_storage_volumes'],
     ],
     [
+        // #607: virtual machines as assets (Assets -> Servers).
+        'id'       => 'assets.vm_assets',
+        'module'   => 'assets',
+        'tier'     => 'extra',
+        'category' => 'integrations',
+        'title'    => 'Virtual machines are assets',
+        'what'     => 'VMs ticked on Assets -> Servers made into assets with Create assets - or linked to the asset that already had their name - so each asset shows its VM live on a Virtual machine tab.',
+        'why'      => 'A VM nobody recorded as an asset has no owner, no contract and no history. When a VM later disappears from vCenter, Proxmox, Cloud Director or Hyper-V, its asset says so and offers Retire, so the register does not fill up with machines that no longer exist.',
+        'done'     => 'At least one virtual machine is linked to an asset.',
+        'link'     => 'asset-management/servers/',
+        'check'    => ['rows', 'asset_vm_links'],
+    ],
+    [
         'id'       => 'assets.intune',
         'module'   => 'assets',
         'tier'     => 'extra',

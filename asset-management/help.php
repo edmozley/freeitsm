@@ -581,6 +581,18 @@ $translationNamespaces = ['common', 'asset-management'];
                             </div>
                         </div>
                     </div>
+
+                    <?php /* #607: VMs into assets - for every source on the page, not just vCenter. */ ?>
+                    <h4 id="vm-assets"><?php echo htmlspecialchars(t('asset-management.help.vm_assets.heading')); ?></h4>
+                    <p><?php echo htmlspecialchars(t('asset-management.help.vm_assets.intro')); ?></p>
+                    <ul>
+                        <li><?php echo t('asset-management.help.vm_assets.create'); ?></li>
+                        <li><?php echo t('asset-management.help.vm_assets.once'); ?></li>
+                        <li><?php echo t('asset-management.help.vm_assets.company'); ?></li>
+                        <li><?php echo t('asset-management.help.vm_assets.tab'); ?></li>
+                        <li><?php echo t('asset-management.help.vm_assets.gone'); ?></li>
+                        <li><?php echo t('asset-management.help.vm_assets.auto'); ?></li>
+                    </ul>
                 </div>
 
                 <!-- Section 11: proxmox (PR #167) -->

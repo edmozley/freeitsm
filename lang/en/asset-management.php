@@ -2298,6 +2298,17 @@ return [
     ],
 
     'help' => [
+        // #607: Help -> Servers, "Virtual machines as assets".
+        'vm_assets' => [
+            'heading' => 'Virtual machines as assets',
+            'intro'   => 'Every VM on the Servers page can become an asset - one at a time, or a hundred at once.',
+            'create'  => '<strong>Tick the VMs</strong> and press <strong>Create assets</strong>, or open one VM and press <strong>Create asset</strong>. Choose the asset type, and a status and location if you like. The dialog shows what will happen to each VM before anything is done.',
+            'once'    => '<strong>Nothing is made twice.</strong> A VM whose name is already an asset in that company - because it runs the inventory agent, or came from Intune - is linked to that asset instead. A VM that is already an asset says so. A name longer than 50 characters is skipped rather than cut short, and so is the second of two VMs with the same name.',
+            'company' => '<strong>Company</strong> - on an install with several companies, vCenter, Proxmox and Cloud Director VMs go in the company you choose, because those sources do not record one. A Hyper-V VM\'s asset goes in its connection\'s company.',
+            'tab'     => '<strong>The Asset column</strong> links each VM to its asset, and the asset gets a <strong>Virtual machine</strong> tab with the VM\'s details read live from its source: power, host, cluster, CPUs, memory, storage and address. <strong>Unlink</strong> ends the link; the asset stays as it is.',
+            'gone'    => '<strong>When a VM goes</strong> - its source stops reporting it while the connection is still set up - the asset says so and offers <strong>Retire</strong>, and Servers shows how many such assets there are, with a <strong>Review</strong> list for retiring several at once. Retire moves the asset into a status ticked Retired (Settings -> Asset statuses), with a reason. Nothing is ever retired for you.',
+            'auto'    => '<strong>After each sync</strong> - Settings -> Virtual machines can make every new VM an asset for you, with the type, status and company you choose. It is off by default and never retires anything; what it did is added to that sync\'s message.',
+        ],
         'missing' => [   // GH #404
             'nav' => 'Missing information',
             'heading' => 'Missing information',
