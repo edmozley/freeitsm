@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Offlinekopier i Filer',
         'name_knowledge_review_reminders' => 'Påmindelser om gennemgang af viden',
         'affects_knowledge_review_reminders' => 'Giver artikelejere besked, når deres gennemgange i Viden forfalder',
+        'name_knowledge_picture_descriptions' => 'Viden: billedbeskrivelser',
+        'affects_knowledge_picture_descriptions' => 'Beskrivelse af billederne i offentlige artikler, så webstedets chat kan vælge det rigtige',
         'affects_files_offline_sync' => 'Holder serverkopier af filer markeret "Gør tilgængelig offline" opdaterede',
         'name_lms_reminders' => 'Påmindelser om undervisning',
         'name_access_reviews' => 'Adgangsgennemgange',

@@ -279,6 +279,14 @@ function jobRegistry(): array
             'interval' => 1440, 'grace' => 360, 'max_runtime' => 5,
             'needed'  => fn(PDO $c) => in_array(jobSettingStrict($c, 'knowledge_review_reminders'), ['daily', 'weekly'], true),
         ],
+        // #605 follow-up: describe the pictures in public articles with the optional
+        // picture-description model (Knowledge -> Settings -> AI). Needed once one is set up.
+        'knowledge_picture_descriptions' => [
+            'command' => 'php cron/knowledge_picture_descriptions.php', 'web' => false,
+            'interval' => 30, 'grace' => 60, 'max_runtime' => 15,
+            'needed'  => fn(PDO $c) => jobSettingStrict($c, 'knowledge_vision_api_key') !== ''
+                                       || jobSettingStrict($c, 'knowledge_vision_compatible_base_url') !== '',
+        ],
         'lms_reminders' => [
             'command' => 'php cron/lms_reminders.php', 'web' => true,
             'interval' => 1440, 'grace' => 360, 'max_runtime' => 10,
@@ -351,7 +359,7 @@ function jobRegistry(): array
     // GH #217. A job whose module is switched off for the install is not needed:
     // it skips by design, and health must not call that overdue.
     $jobModules = [
-        'lms_reminders' => 'lms', 'access_reviews' => 'access', 'knowledge_review_reminders' => 'knowledge', 'domains' => 'domains', 'task_recurrence' => 'tasks',
+        'lms_reminders' => 'lms', 'access_reviews' => 'access', 'knowledge_review_reminders' => 'knowledge', 'knowledge_picture_descriptions' => 'knowledge', 'domains' => 'domains', 'task_recurrence' => 'tasks',
         'webhook_deliveries' => 'workflow', 'proxmox_sync' => 'assets', 'vcloud_sync' => 'assets',
         'intune_sync' => 'assets', 'intune_app_sync' => 'assets', 'virt_watch' => 'assets',
         'sla_breach' => 'sla',   // a Tickets feature (slice 2)

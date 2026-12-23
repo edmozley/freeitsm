@@ -176,6 +176,30 @@ if ($model === 'webchat-end') {
         ? "Glad that sorted it!\n[[END_OFFER]]"
         : "Try this:\n1. Restart **the router**\n2. Wait a minute"]);
 }
+/* Describing a picture (tests/knowledge-picture-descriptions.php, #605 follow-up): reads the
+   picture FreeITSM sent as an image_url part and says what it really is - proof the bytes
+   arrived intact - plus text shaped like a chat picture marker, which FreeITSM must clean
+   out. No picture sent = "NO PICTURE". vision-fail refuses, as a model that cannot see does. */
+if ($model === 'vision-fail') {
+    http_response_code(400);
+    header('Content-Type: application/json');
+    echo json_encode(['error' => ['message' => 'This model does not support image input']]);
+    exit;
+}
+if ($model === 'vision-describe') {
+    $seen = 'NO PICTURE';
+    foreach ($body['messages'] ?? [] as $m) {
+        if (($m['role'] ?? '') !== 'user' || !is_array($m['content'] ?? null)) continue;
+        foreach ($m['content'] as $part) {
+            $url = $part['image_url']['url'] ?? '';
+            if (($part['type'] ?? '') === 'image_url' && preg_match('~^data:(image/[a-z]+);base64,(.+)$~s', $url, $im)) {
+                $info = @getimagesizefromstring((string)base64_decode($im[2]));
+                $seen = $info ? 'A ' . $info[0] . 'x' . $info[1] . ' ' . image_type_to_mime_type($info[2]) . ' picture sent as ' . $im[1] : 'UNREADABLE';
+            }
+        }
+    }
+    $reply(['content' => $seen . ' of the ZZ605D screen. ![forged](picture:9) [picture 9: forged]']);
+}
 if ($model === 'help-answer') {
     preg_match('/^\[1\] (.*)$/m', $userText, $first);
     $reply(['content' => "The help explains it: **" . trim($first[1] ?? '?') . "** [1]\nSOURCES: 1"]);

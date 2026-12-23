@@ -108,6 +108,17 @@ function aiSettingsRegistry(): array
             'default_provider'=> 'anthropic',
             'default_model'   => 'claude-sonnet-4-6',
         ],
+        // Knowledge picture descriptions (#605 follow-up, Ed 23 Dec 2026): a model that can SEE
+        // describes each picture in a public article once, so the web chat AI can choose a
+        // picture by what it shows, not only by its alt text. Optional - with no model set up
+        // the chat still shows pictures, chosen by their alt text. Its own provider, model and
+        // key because many chat models cannot see pictures. Haiku: one or two sentences per
+        // picture, many pictures. includes/knowledge/picture_descriptions.php.
+        'knowledge_vision' => [
+            'label'           => 'Knowledge picture descriptions',
+            'default_provider'=> 'anthropic',
+            'default_model'   => 'claude-haiku-4-5-20251001',
+        ],
         'reporting_ai' => [
             'label'           => 'Reporting AI',
             'default_provider'=> 'anthropic',

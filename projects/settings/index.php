@@ -357,7 +357,7 @@ $row = function (string $label, string $desc, string $control) {
     <script src="../../assets/js/projects.js?v=14"></script>
     <script src="../../assets/js/projects-settings.js?v=20"></script>
     <script src="../../assets/js/projects-numbering.js?v=3"></script>
-    <script src="../../assets/js/ai-settings.js?v=5"></script>
+    <script src="../../assets/js/ai-settings.js?v=6"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

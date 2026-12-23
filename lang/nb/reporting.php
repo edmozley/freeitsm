@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Frakoblede kopier i Filer',
         'name_knowledge_review_reminders' => 'Påminnelser om Kunnskap-gjennomganger',
         'affects_knowledge_review_reminders' => 'Varsle artikkeleiere når Kunnskap-gjennomgangene deres forfaller',
+        'name_knowledge_picture_descriptions' => 'Bildebeskrivelser for kunnskapsartikler',
+        'affects_knowledge_picture_descriptions' => 'Beskriver bildene i offentlige artikler, slik at nettchatten kan velge riktig bilde',
         'affects_files_offline_sync' => 'Holde serverkopier av filer merket «Gjør tilgjengelig frakoblet» oppdatert',
         'name_lms_reminders' => 'Påminnelser om opplæring',
         'name_access_reviews' => 'Tilgangsgjennomganger',

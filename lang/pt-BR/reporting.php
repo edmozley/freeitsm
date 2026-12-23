@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Cópias offline de Arquivos',
         'name_knowledge_review_reminders' => 'Lembretes de revisão do Conhecimento',
         'affects_knowledge_review_reminders' => 'Avisar os responsáveis pelos artigos quando as revisões no Conhecimento vencem',
+        'name_knowledge_picture_descriptions' => 'Descrição de imagens da base de conhecimento',
+        'affects_knowledge_picture_descriptions' => 'Descrever as imagens dos artigos públicos, para que o chat do site escolha a imagem certa',
         'affects_files_offline_sync' => 'Manter atualizadas as cópias no servidor dos arquivos marcados como "Disponibilizar offline"',
         'name_lms_reminders' => 'Lembretes de treinamento',
         'name_access_reviews' => 'Revisões de acesso',

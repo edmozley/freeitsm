@@ -173,6 +173,9 @@ enum AiProvider: string
  * @param array $opts ['system','user','max_tokens'?=1024,'temperature'?=0.0,
  *                     'referer'?,'title'?]  (referer/title attribute the call on
  *                     OpenRouter's dashboard — defaults to FreeITSM)
+ *                     'image'? => ['mime' => 'image/png', 'base64' => '...'] - one picture sent
+ *                     with the user message, for a model that can see (aiUserContent()).
+ *                     Never logged: the activity log keeps the text prompts only.
  * @return array ['content','tokens_in','tokens_out','provider','model','duration_ms',
  *                'finish_reason','reasoning_tokens']
  * @throws RuntimeException on misconfiguration or API/network failure.
@@ -351,13 +354,36 @@ function aiAnthropicAcceptsTemperature(string $model): bool
  * @param array $opts  aiProviderChat()'s options with max_tokens and temperature filled in; system and user are read
  * @return array  {content, tokens_in, tokens_out, finish_reason, reasoning_tokens (always null here)}
  */
+/**
+ * The user message's content: the text, or - with $opts['image'] - the picture and the text
+ * in the provider's own shape (Knowledge picture descriptions, #605). Anthropic takes a
+ * base64 "image" block; the OpenAI wire format (OpenAI, Azure, OpenRouter, compatible
+ * servers) takes an "image_url" part holding a data: address.
+ *
+ * @param array $opts  aiProviderChat()'s options - user, image
+ * @param bool $anthropic  build Anthropic's shape rather than OpenAI's
+ * @return string|array  a plain string when there is no picture, so every other call is unchanged
+ */
+function aiUserContent(array $opts, bool $anthropic)
+{
+    $text = (string)($opts['user'] ?? '');
+    $img = $opts['image'] ?? null;
+    if (!is_array($img) || empty($img['base64']) || empty($img['mime'])) return $text;
+    if ($anthropic) {
+        return [['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => (string)$img['mime'], 'data' => (string)$img['base64']]],
+                ['type' => 'text', 'text' => $text]];
+    }
+    return [['type' => 'text', 'text' => $text],
+            ['type' => 'image_url', 'image_url' => ['url' => 'data:' . $img['mime'] . ';base64,' . $img['base64']]]];
+}
+
 function aiProviderCallAnthropic(string $model, string $apiKey, bool $verify, array $opts): array
 {
     $req = [
         'model'       => $model,
         'max_tokens'  => $opts['max_tokens'],
         'system'      => (string)($opts['system'] ?? ''),
-        'messages'    => [['role' => 'user', 'content' => (string)($opts['user'] ?? '')]],
+        'messages'    => [['role' => 'user', 'content' => aiUserContent($opts, true)]],
     ];
     // TRAP: the newer Claude models refuse `temperature` with a 400 - Haiku 5.5 and
     // Sonnet 5.5 accept only the default, Opus 4.7 onwards, Sonnet 5 and Fable not at
@@ -559,7 +585,7 @@ function aiProviderCallOpenAICompatible(string $url, string $model, array $authH
         'temperature' => $opts['temperature'],
         'messages'    => [
             ['role' => 'system', 'content' => (string)($opts['system'] ?? '')],
-            ['role' => 'user',   'content' => (string)($opts['user']   ?? '')],
+            ['role' => 'user',   'content' => aiUserContent($opts, false)],
         ],
     ];
     if ($model !== '') {

@@ -645,6 +645,19 @@ return [
         'ai_rules_placeholder' => 'Never suggest installing or uninstalling software - offer to put the person through to the service desk instead.',
         'ai_rules_help'        => 'Added to every answer the Knowledge AI gives - the web chat assistant and Ask AI - and they win over anything else it is told. Leave it empty for none. Rules ask the AI; they cannot force it - the web chat limit on answers and the hand-off to a person are enforced in the code itself.',
         'ai_rules_saved'       => 'Rules saved',
+        // #605 follow-up: the optional picture-description model.
+        'pic_desc_heading'      => 'Picture descriptions (optional)',
+        'pic_desc_intro'        => 'A model that can see pictures describes each picture in your public articles once, so the website chat can choose the right picture by what it shows - not only by its caption. Without it the chat still shows pictures. Only pictures in public articles are sent to this model.',
+        'pic_desc_status_label' => 'Pictures in public articles',
+        'pic_desc_button'       => 'Describe',
+        'pic_desc_help'         => 'New pictures are described in the background every 30 minutes (Reporting -> System logs -> Background jobs). Describe does the waiting ones now. Each picture is described once; a changed picture is described again.',
+        'pic_desc_off'          => 'No model set up - pictures are chosen by their captions.',
+        'pic_desc_none'         => 'There are no pictures in public articles yet.',
+        'pic_desc_counts'       => '{described} of {total} described, {waiting} waiting, {failed} could not be described.',
+        'pic_desc_working'      => 'Describing...',
+        'pic_desc_last_error'   => 'Last problem: {error}',
+        'pic_desc_verify'       => 'Run System -> Database Verification first.',
+        'pic_desc_request_failed' => 'The pictures could not be described.',
         // Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026).
         'chat_learn_label'        => 'Suggest articles from web chats a person answered',
         'chat_learn_off'          => 'Off',
@@ -1097,6 +1110,7 @@ return [
         'chat_improve_note' => 'Improve, beside Write, is for when an article nearly answered the chat: it finds the closest articles you can see, and the AI proposes a revised version of the one you choose, using the person\'s answer - or says there is nothing to add. You edit it beside the current text and Save keeps the old text as a version you can compare and restore. The same privacy check runs first.',
         'chat_saved_note' => 'Seeing it work: the From web chats tab counts the web chats an article written or improved there later answered without a person - chats where it was the closest article to the question, nobody asked for or was offered a person, and the chat has been quiet for half an hour. It needs search embeddings (Settings -> AI), and counts from when the setting is on.',
         'ai_rules_note'  => 'Settings -> AI -> Rules the assistant must follow: your own rules, one per line (for example "Never suggest installing or uninstalling software"), added to every Knowledge AI answer - here and in the web chat - and winning over anything else it is told. Rules ask the AI; they cannot force it.',
+        'ai_pictures_note' => 'Pictures in public articles can be shown in website chat answers (Tickets -> Settings -> Web chat, the widget\'s AI section). The chat chooses a picture by its caption; for better choices, set up an optional model that can see pictures in Knowledge -> Settings -> AI -> Picture descriptions, and it describes each picture once. Only pictures in public articles are sent to it.',
         // GH #467
         'tickets_help'   => '<strong>Used in tickets</strong> &mdash; when a reply or a note links an article, or an analyst links it by hand from the ticket&rsquo;s <em>Link to&hellip;</em> menu, the article shows <em>Used in N tickets</em> under it. The number counts every ticket; the list shows the ones you may open. In a reply, the article picker offers only what the requester can read in the portal, with the full portal address.',
         'feedback_help'  => '<strong>Was this helpful?</strong> &mdash; every article ends with <em>Yes</em> / <em>No</em>, here and in the portal&rsquo;s Help Centre. Each signed-in reader has one vote and can change it; a <em>No</em> can say what was missing. <em>Report as outdated</em> (analysts) needs a comment, makes the article due for review today and tells its owner in the bell. Comments are shown to analysts only, under the article, where the owner or a Knowledge manager can <em>Resolve</em> them. The Review page&rsquo;s <em>Feedback</em> tab lists every article with open feedback.',

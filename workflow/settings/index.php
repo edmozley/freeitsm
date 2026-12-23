@@ -168,7 +168,7 @@ $translationNamespaces = ['common', 'workflow'];
         </div>
     </div>
 
-    <script src="../../assets/js/ai-settings.js?v=5"></script>
+    <script src="../../assets/js/ai-settings.js?v=6"></script>
     <script>
     (() => {
         const API = '../../api/workflow/';

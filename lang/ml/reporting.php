@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'ഫയലുകളുടെ ഓഫ്‌ലൈൻ കോപ്പികൾ',
         'name_knowledge_review_reminders' => 'അറിവ് അവലോകന റിമൈൻഡറുകൾ',
         'affects_knowledge_review_reminders' => 'ലേഖന ഉടമകളെ അവരുടെ അറിവ് അവലോകനങ്ങൾ എപ്പോഴാണ് വേണ്ടതെന്ന് അറിയിക്കൽ',
+        'name_knowledge_picture_descriptions' => 'നോളജ് ചിത്ര വിവരണങ്ങൾ',
+        'affects_knowledge_picture_descriptions' => 'പൊതു ലേഖനങ്ങളിലെ ചിത്രങ്ങൾ വിവരിക്കൽ, അങ്ങനെ വെബ് ചാറ്റിന് ശരിയായ ചിത്രം തിരഞ്ഞെടുക്കാൻ കഴിയും',
         'affects_files_offline_sync' => '"ഓഫ്‌ലൈനിൽ ലഭ്യമാക്കുക" എന്ന് അടയാളപ്പെടുത്തിയ ഫയലുകളുടെ സെർവർ കോപ്പികൾ അപ്-ടു-ഡേറ്റായി സൂക്ഷിക്കൽ',
         'name_lms_reminders' => 'പരിശീലന ഓർമ്മപ്പെടുത്തലുകൾ',
         'name_access_reviews' => 'ആക്സസ് അവലോകനങ്ങൾ',

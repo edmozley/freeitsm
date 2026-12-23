@@ -279,6 +279,8 @@
                             .then(function (g) { if (g.success) setKeyState(g.has_key, g.masked_key); })
                             .catch(function () { /* the save itself succeeded */ });
                         toast(tr('saved', 'Saved'), 'success');
+                        // Lets the page around a panel react (Knowledge picture descriptions, #605).
+                        document.dispatchEvent(new CustomEvent('ai-settings-saved', { detail: { ns: ns } }));
                     } else {
                         toast(d.error || tr('save_failed', 'Failed to save'), 'error');
                     }

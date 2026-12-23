@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Copias sin conexión de Archivos',
         'name_knowledge_review_reminders' => 'Recordatorios de revisión de Conocimiento',
         'affects_knowledge_review_reminders' => 'Avisar a los responsables de artículos cuando vencen sus revisiones de Conocimiento',
+        'name_knowledge_picture_descriptions' => 'Conocimiento: descripciones de imágenes',
+        'affects_knowledge_picture_descriptions' => 'Descripción de las imágenes de artículos públicos, para que el chat del sitio web pueda elegir la correcta',
         'affects_files_offline_sync' => 'Mantener al día las copias en el servidor de los archivos marcados como "Disponible sin conexión"',
         'name_lms_reminders' => 'Recordatorios de formación',
         'name_access_reviews' => 'Revisiones de acceso',

@@ -40,22 +40,20 @@
  *  - An embedded picture is served only as PNG, JPEG, GIF or WebP whose bytes really are
  *    that format - never SVG or anything else a data: address could hold.
  *
+ * DESCRIPTIONS (optional, #605 follow-up): when a picture-description model is set up
+ * (includes/knowledge/picture_descriptions.php), a picture already described is offered
+ * as [picture N: <alt> - <what the model saw>]. The chat never waits for one: a picture
+ * not described yet is offered by its alt text, exactly as without the model.
+ *
  * TRAP: never serve a picture by its reference alone here, and never put the chat token in
  * a picture's address - the widget fetches pictures with the token in the request body.
  */
 require_once __DIR__ . '/webchat.php';
+// The picture finder and the optional descriptions are shared with Knowledge (#605 follow-up).
+require_once __DIR__ . '/../knowledge/picture_descriptions.php';
 
 /** The most pictures one answer may show. */
 const WEBCHAT_MAX_ANSWER_IMAGES = 3;
-
-/** The embedded picture formats a chat may be shown: data: type => getimagesize() type. */
-const WEBCHAT_EMBEDDED_TYPES = [
-    'image/png'  => IMAGETYPE_PNG,
-    'image/jpeg' => IMAGETYPE_JPEG,
-    'image/jpg'  => IMAGETYPE_JPEG,
-    'image/gif'  => IMAGETYPE_GIF,
-    'image/webp' => IMAGETYPE_WEBP,
-];
 
 /** Has Database Verification added the pictures column and tables? */
 function webchatImagesReady(PDO $conn): bool
@@ -112,24 +110,10 @@ function webchatPictureRef(string $tag, int $articleId): ?string
     return $embedded ? 'e' . $articleId . '-' . $embedded['hash'] : null;
 }
 
-/**
- * An embedded picture in an <img> tag: ['type', 'base64', 'hash'], or null. Only the
- * formats in WEBCHAT_EMBEDDED_TYPES, only base64 (what the editor writes), and only when
- * its first bytes are that format's signature - so the AI is never offered a picture the
- * endpoint would refuse (webchatEmbeddedPicture() checks the whole picture when serving).
- */
+/** An embedded picture in an <img> tag: ['type', 'base64', 'hash'], or null - kbEmbeddedPictureFromTag(). */
 function webchatEmbeddedFromTag(string $tag): ?array
 {
-    if (!preg_match('~\bsrc\s*+=\s*+["\']?\s*+data:(image/[a-z0-9.+-]++)\s*+;\s*+base64\s*+,([A-Za-z0-9+/=]++)~i', $tag, $m)) {
-        return null;
-    }
-    $type = strtolower($m[1]);
-    if (!isset(WEBCHAT_EMBEDDED_TYPES[$type])) return null;
-    $head = (string)base64_decode(substr($m[2], 0, 16));
-    $signature = [IMAGETYPE_PNG => "\x89PNG", IMAGETYPE_JPEG => "\xFF\xD8\xFF", IMAGETYPE_GIF => 'GIF8', IMAGETYPE_WEBP => 'RIFF'][WEBCHAT_EMBEDDED_TYPES[$type]];
-    if (strncmp($head, $signature, strlen($signature)) !== 0) return null;
-    if ($signature === 'RIFF' && substr($head, 8, 4) !== 'WEBP') return null;
-    return ['type' => $type, 'base64' => $m[2], 'hash' => sha1($m[2])];
+    return kbEmbeddedPictureFromTag($tag);
 }
 
 /** Splits a reference: ['stored', image id] / ['embedded', article id, sha1] / null. */
@@ -191,7 +175,27 @@ function webchatArticlePictures(PDO $conn, array $articles): array
             $out[$articleId][$ref] = mb_substr($alt !== '' ? $alt : 'picture', 0, 120);
         }
     }
+    // Optional: what a picture-description model saw in each picture (never waited for).
+    $keys = [];
+    foreach ($out as $pics) foreach (array_keys($pics) as $ref) $keys[(string)$ref] = webchatDescriptionKey((string)$ref);
+    $seen = kbPictureDescriptions($conn, array_filter($keys));
+    foreach ($out as $articleId => $pics) {
+        foreach ($pics as $ref => $label) {
+            $d = $seen[$keys[(string)$ref] ?? ''] ?? '';
+            if ($d === '') continue;
+            // A pasted picture's stand-in label says nothing the description does not.
+            $out[$articleId][$ref] = (str_starts_with($label, 'a picture in ') || $label === 'picture') ? $d : $label . ' - ' . $d;
+        }
+    }
     return $out;
+}
+
+/** The description key of a reference: "e:<sha1>" for an embedded picture, "s:<id>" for a stored one. */
+function webchatDescriptionKey(string $ref): ?string
+{
+    $p = webchatParsePictureRef($ref);
+    if (!$p) return null;
+    return $p[0] === 'stored' ? 's:' . $p[1] : 'e:' . $p[2];
 }
 
 /**
@@ -326,7 +330,7 @@ function webchatEmbeddedPicture(PDO $conn, int $articleId, string $hash): ?array
         $bytes = base64_decode($e['base64'], true);
         if ($bytes === false || $bytes === '') return null;
         $info = @getimagesizefromstring($bytes);
-        if (!$info || $info[2] !== WEBCHAT_EMBEDDED_TYPES[$e['type']]) return null;
+        if (!$info || $info[2] !== KB_PICTURE_TYPES[$e['type']]) return null;
         return ['mime' => image_type_to_mime_type($info[2]), 'bytes' => $bytes];
     }
     return null;

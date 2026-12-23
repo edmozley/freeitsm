@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'फाइल्सच्या ऑफलाइन प्रती',
         'name_knowledge_review_reminders' => 'ज्ञान पुनरावलोकन स्मरणपत्रे',
         'affects_knowledge_review_reminders' => 'लेख मालकांना त्यांची ज्ञान पुनरावलोकने कधी देय आहेत ते सांगणे',
+        'name_knowledge_picture_descriptions' => 'नॉलेज प्रतिमा वर्णने',
+        'affects_knowledge_picture_descriptions' => 'सार्वजनिक लेखांमधील प्रतिमांचे वर्णन करणे, जेणेकरून वेब चॅट योग्य प्रतिमा निवडू शकेल',
         'affects_files_offline_sync' => '"ऑफलाइन उपलब्ध करा" चिन्हांकित फाइल्सच्या सर्व्हर प्रती अद्ययावत ठेवणे',
         'name_lms_reminders' => 'प्रशिक्षण स्मरणपत्रे',
         'name_access_reviews' => 'प्रवेश पुनरावलोकने',

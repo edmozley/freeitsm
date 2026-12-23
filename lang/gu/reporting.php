@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'ફાઇલોની ઓફલાઇન કૉપી',
         'name_knowledge_review_reminders' => 'જ્ઞાન સમીક્ષા રિમાઇન્ડર',
         'affects_knowledge_review_reminders' => 'લેખના માલિકોને જણાવવું કે તેમની જ્ઞાન સમીક્ષા ક્યારે બાકી છે',
+        'name_knowledge_picture_descriptions' => 'નોલેજ ચિત્ર વર્ણનો',
+        'affects_knowledge_picture_descriptions' => 'સાર્વજનિક લેખોના ચિત્રોનું વર્ણન કરવું, જેથી વેબ ચેટ યોગ્ય ચિત્ર પસંદ કરી શકે',
         'affects_files_offline_sync' => '"ઓફલાઇન ઉપલબ્ધ કરો" ચિહ્નિત ફાઇલોની સર્વર કૉપી અપ-ટુ-ડેટ રાખવી',
         'name_lms_reminders' => 'તાલીમ રિમાઇન્ડર',
         'name_access_reviews' => 'એક્સેસ સમીક્ષાઓ',

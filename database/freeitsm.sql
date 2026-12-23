@@ -13037,6 +13037,24 @@ CREATE TABLE IF NOT EXISTS `webchat_answer_embedded_images` (
     UNIQUE KEY `uq_webchat_answer_embedded` (`conversation_id`, `article_id`, `picture_hash`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- #605 follow-up: what an optional picture-description model (Knowledge -> Settings -> AI,
+-- knowledge_vision) saw in each picture of a PUBLIC article, so the web chat AI can choose a
+-- picture by what it shows. Keyed by the PICTURE: "e:<sha1 of its base64>" (embedded in an
+-- article - every picture added in the editor) or "s:<knowledge_images id>". description NULL
+-- = not described yet / failed (error says why); tried at most 3 times.
+-- includes/knowledge/picture_descriptions.php, cron/knowledge_picture_descriptions.php
+CREATE TABLE IF NOT EXISTS `knowledge_picture_descriptions` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `picture_key`      VARCHAR(60) NOT NULL,
+    `description`      VARCHAR(400) NULL,
+    `model`            VARCHAR(150) NULL,
+    `error`            VARCHAR(255) NULL,
+    `attempts`         TINYINT NOT NULL DEFAULT 0,
+    `updated_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_knowledge_picture_key` (`picture_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #505 stage 3: a portal decision waiting on somebody - a member giving access up
 -- (waits for the owner), or an owner's own change on a service that needs a second
 -- approval (waits for the owner's line manager, approver_user_id). Approved, it becomes

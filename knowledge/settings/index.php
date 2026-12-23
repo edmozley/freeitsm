@@ -43,7 +43,7 @@ $translationNamespaces = ['common', 'knowledge'];
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
-    <script src="../../assets/js/ai-settings.js?v=5"></script>
+    <script src="../../assets/js/ai-settings.js?v=6"></script>
     <style>
         /* Page-specific overrides for settings page */
         .container {
@@ -426,6 +426,22 @@ $translationNamespaces = ['common', 'knowledge'];
                     <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('common.save')); ?></button>
                 </div>
             </form>
+
+            <?php /* #605 follow-up: the optional model that describes pictures in public articles,
+                     so the web chat can choose a picture by what it shows. Without it the chat
+                     still shows pictures, chosen by their alt text. */ ?>
+            <h3 style="font-size: var(--font-size-xl, 16px); margin: var(--space-6, 24px) 0 var(--space-4, 16px) 0; padding-top: var(--space-5, 20px); border-top: 1px solid var(--border, #e0e0e0);"><?php echo htmlspecialchars(t('knowledge.settings.pic_desc_heading')); ?></h3>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px); font-size: var(--font-size-md, 13px);"><?php echo htmlspecialchars(t('knowledge.settings.pic_desc_intro')); ?></p>
+            <?php renderAiSettingsPanel('knowledge_vision'); ?>
+            <div class="form-group" id="picDescBox" style="margin-top: var(--space-4, 16px);">
+                <label><?php echo htmlspecialchars(t('knowledge.settings.pic_desc_status_label')); ?></label>
+                <div id="picDescStatus" style="margin-bottom: var(--space-2, 8px);"><?php echo htmlspecialchars(t('common.loading')); ?></div>
+                <small id="picDescError" style="display:none; color: var(--danger, #c62828);"></small>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary" id="picDescBtn"><?php echo htmlspecialchars(t('knowledge.settings.pic_desc_button')); ?></button>
+                </div>
+                <small><?php echo htmlspecialchars(t('knowledge.settings.pic_desc_help')); ?></small>
+            </div>
 
             <!-- The assistant: judging whether a ticket contains an article, and
                  drafting it. Its own provider/model/key so the spend is its own
@@ -1208,6 +1224,57 @@ $translationNamespaces = ['common', 'knowledge'];
                     showToast(<?php echo json_encode(t('knowledge.settings.ai_rules_saved')); ?>, 'success');
                 } catch (err) { showToast('Could not save', 'error'); }
             });
+        })();
+
+        // #605 follow-up: picture descriptions - how many are done, and the Describe button.
+        (function initPictureDescriptions() {
+            const box = document.getElementById('picDescBox');
+            if (!box) return;
+            const statusEl = document.getElementById('picDescStatus');
+            const errorEl = document.getElementById('picDescError');
+            const btn = document.getElementById('picDescBtn');
+            const T = <?php echo json_encode([
+                'none'     => t('knowledge.settings.pic_desc_none'),
+                'off'      => t('knowledge.settings.pic_desc_off'),
+                'counts'   => t('knowledge.settings.pic_desc_counts'),
+                'working'  => t('knowledge.settings.pic_desc_working'),
+                'last'     => t('knowledge.settings.pic_desc_last_error'),
+                'verify'   => t('knowledge.settings.pic_desc_verify'),
+                'failed'   => t('knowledge.settings.pic_desc_request_failed'),
+            ]); ?>;
+            const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k] !== undefined ? v[k] : m);
+            function show(s) {
+                if (!s.ready) { statusEl.textContent = T.verify; btn.disabled = true; return; }
+                statusEl.textContent = !s.configured ? T.off : (s.total === 0 ? T.none : fill(T.counts, s));
+                btn.disabled = !s.configured || (s.waiting === 0 && s.failed === 0);
+                errorEl.style.display = s.last_error ? '' : 'none';
+                errorEl.textContent = s.last_error ? fill(T.last, { error: s.last_error }) : '';
+            }
+            async function load() {
+                try { const d = await (await fetch(API_BASE + 'picture_descriptions.php')).json(); if (d.success) show(d.status); }
+                catch (e) { /* the panel still works; the count just stays blank */ }
+            }
+            btn.addEventListener('click', async function () {
+                btn.disabled = true;
+                let retry = true;
+                // A few pictures per request, so the count moves and no request runs long.
+                for (let i = 0; i < 200; i++) {
+                    statusEl.textContent = T.working;
+                    let d;
+                    try {
+                        d = await (await fetch(API_BASE + 'picture_descriptions.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'describe', retry: retry }) })).json();
+                    } catch (e) { d = null; }
+                    retry = false;
+                    if (!d || !d.success) { showToast((d && d.error) || T.failed, 'error'); break; }
+                    show(d.status);
+                    if (d.status.waiting === 0 || (d.result.described + d.result.failed) === 0) break;
+                }
+                load();
+            });
+            // The panel's own Save sets the model up: look again once it has.
+            document.addEventListener('ai-settings-saved', load);
+            load();
         })();
 
         (function initAssistantSettings() {

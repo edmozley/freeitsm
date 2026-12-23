@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Salinan luar talian Fail',
         'name_knowledge_review_reminders' => 'Peringatan semakan Pengetahuan',
         'affects_knowledge_review_reminders' => 'Memberitahu pemilik artikel apabila semakan Pengetahuan mereka perlu dibuat',
+        'name_knowledge_picture_descriptions' => 'Penerangan imej Pengetahuan',
+        'affects_knowledge_picture_descriptions' => 'Menerangkan imej dalam artikel awam, supaya sembang web dapat memilih imej yang betul',
         'affects_files_offline_sync' => 'Memastikan salinan pelayan bagi fail yang ditanda "Sediakan di luar talian" sentiasa terkini',
         'name_lms_reminders' => 'Peringatan latihan',
         'name_access_reviews' => 'Semakan akses',

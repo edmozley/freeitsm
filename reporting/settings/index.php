@@ -252,7 +252,7 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
         loadImportsSetting();
     </script>
     <?php endif; ?>
-    <?php if ($mayAi): ?><script src="../../assets/js/ai-settings.js?v=5"></script><?php endif; ?>
+    <?php if ($mayAi): ?><script src="../../assets/js/ai-settings.js?v=6"></script><?php endif; ?>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

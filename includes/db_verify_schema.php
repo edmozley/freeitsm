@@ -8628,6 +8628,16 @@ return [
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
     // GH #605 follow-up: the same for pictures embedded in an article (every picture added in the editor).
+    // #605 follow-up: what the optional picture-description model saw in each public article's picture.
+    'knowledge_picture_descriptions' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'picture_key'      => 'VARCHAR(60) NOT NULL',
+        'description'      => 'VARCHAR(400) NULL',
+        'model'            => 'VARCHAR(150) NULL',
+        'error'            => 'VARCHAR(255) NULL',
+        'attempts'         => 'TINYINT NOT NULL DEFAULT 0',
+        'updated_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
     'webchat_answer_embedded_images' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',
         'conversation_id'  => 'INT NOT NULL',

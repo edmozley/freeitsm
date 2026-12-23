@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Офлайн-копии файлов',
         'name_knowledge_review_reminders' => 'Напоминания о проверке статей базы знаний',
         'affects_knowledge_review_reminders' => 'Уведомления владельцам статей о сроках проверки в базе знаний',
+        'name_knowledge_picture_descriptions' => 'Описания изображений в базе знаний',
+        'affects_knowledge_picture_descriptions' => 'Описание изображений в публичных статьях, чтобы чат на сайте мог выбрать нужное',
         'affects_files_offline_sync' => 'Поддержание актуальных копий на сервере для файлов с отметкой «Сделать доступным офлайн»',
         'name_lms_reminders' => 'Напоминания об обучении',
         'name_access_reviews' => 'Проверки доступа',

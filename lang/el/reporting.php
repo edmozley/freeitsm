@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Αντίγραφα εκτός σύνδεσης Αρχείων',
         'name_knowledge_review_reminders' => 'Υπενθυμίσεις επανεξέτασης γνωσιακής βάσης',
         'affects_knowledge_review_reminders' => 'Ειδοποίηση των υπευθύνων άρθρων όταν οι επανεξετάσεις τους στη Γνωσιακή βάση είναι σε εκκρεμότητα',
+        'name_knowledge_picture_descriptions' => 'Γνωσιακή βάση: περιγραφές εικόνων',
+        'affects_knowledge_picture_descriptions' => 'Περιγραφή των εικόνων στα δημόσια άρθρα, ώστε το chat του ιστότοπου να επιλέγει τη σωστή',
         'affects_files_offline_sync' => 'Ενημέρωση των αντιγράφων στον διακομιστή για αρχεία με την επισήμανση «Διαθέσιμο εκτός σύνδεσης»',
         'name_lms_reminders' => 'Υπενθυμίσεις εκπαίδευσης',
         'name_access_reviews' => 'Επανεξετάσεις πρόσβασης',

@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Copies hors ligne de Fichiers',
         'name_knowledge_review_reminders' => 'Rappels de revue des Connaissances',
         'affects_knowledge_review_reminders' => 'Prévenir les propriétaires d\'articles quand leurs revues des Connaissances arrivent à échéance',
+        'name_knowledge_picture_descriptions' => 'Connaissances : descriptions des images',
+        'affects_knowledge_picture_descriptions' => 'Description des images des articles publics, pour que le chat du site web puisse choisir la bonne',
         'affects_files_offline_sync' => 'Tenir à jour les copies sur le serveur des fichiers marqués « Rendre disponible hors ligne »',
         'name_lms_reminders' => 'Rappels de formation',
         'name_access_reviews' => 'Revues des accès',

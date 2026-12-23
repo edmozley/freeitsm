@@ -55,6 +55,9 @@ return [
             'setting_keys' => [
                 'knowledge_ai_provider', 'knowledge_ai_model',
                 'knowledge_ai_api_key', 'knowledge_ai_verify_ssl',
+                // #605 follow-up: the optional picture-description model, on the same tab.
+                'knowledge_vision_provider', 'knowledge_vision_model',
+                'knowledge_vision_api_key', 'knowledge_vision_verify_ssl',
             ],
         ],
         [

@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'फ़ाइलों की ऑफ़लाइन कॉपी',
         'name_knowledge_review_reminders' => 'ज्ञान समीक्षा रिमाइंडर',
         'affects_knowledge_review_reminders' => 'लेख स्वामियों को बताना कि उनकी ज्ञान समीक्षा कब देय है',
+        'name_knowledge_picture_descriptions' => 'नॉलेज चित्र विवरण',
+        'affects_knowledge_picture_descriptions' => 'सार्वजनिक लेखों के चित्रों का विवरण बनाना, ताकि वेब चैट सही चित्र चुन सके',
         'affects_files_offline_sync' => '"ऑफ़लाइन उपलब्ध कराएँ" चिह्नित फ़ाइलों की सर्वर कॉपी अप-टू-डेट रखना',
         'name_lms_reminders' => 'प्रशिक्षण रिमाइंडर',
         'name_access_reviews' => 'एक्सेस समीक्षाएँ',

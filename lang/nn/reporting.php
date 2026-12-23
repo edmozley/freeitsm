@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Fråkopla kopiar av filer',
         'name_knowledge_review_reminders' => 'Påminningar om gjennomgang i Kunnskap',
         'affects_knowledge_review_reminders' => 'Varsel til artikkeleigarar når gjennomgangane deira i Kunnskap forfell',
+        'name_knowledge_picture_descriptions' => 'Bilettekstar for kunnskapsartiklar',
+        'affects_knowledge_picture_descriptions' => 'Skildrar bileta i offentlege artiklar, slik at nettchatten kan velje rett bilete',
         'affects_files_offline_sync' => 'Held serverkopiar av filer merka «Gjer tilgjengeleg fråkopla» oppdaterte',
         'name_lms_reminders' => 'Opplæringspåminningar',
         'name_access_reviews' => 'Tilgangsgjennomgangar',

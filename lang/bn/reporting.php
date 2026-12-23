@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'ফাইলের অফলাইন কপি',
         'name_knowledge_review_reminders' => 'নলেজ পর্যালোচনার রিমাইন্ডার',
         'affects_knowledge_review_reminders' => 'নিবন্ধের মালিকদের জানানো কখন তাদের নলেজ পর্যালোচনা বাকি',
+        'name_knowledge_picture_descriptions' => 'নলেজ ছবির বর্ণনা',
+        'affects_knowledge_picture_descriptions' => 'সর্বজনীন নিবন্ধের ছবিগুলো বর্ণনা করা, যাতে ওয়েব চ্যাট সঠিক ছবিটি বেছে নিতে পারে',
         'affects_files_offline_sync' => '"অফলাইনে উপলব্ধ করুন" চিহ্নিত ফাইলের সার্ভার কপি হালনাগাদ রাখা',
         'name_lms_reminders' => 'প্রশিক্ষণের রিমাইন্ডার',
         'name_access_reviews' => 'অ্যাক্সেস পর্যালোচনা',

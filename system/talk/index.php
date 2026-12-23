@@ -256,7 +256,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.talk.' . $k, $p)
         fetch(API).then(r => r.json()).then(apply);
     })();
     </script>
-    <script src="../../assets/js/ai-settings.js?v=5"></script>
+    <script src="../../assets/js/ai-settings.js?v=6"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

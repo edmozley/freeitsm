@@ -264,6 +264,19 @@ return [
         'check'    => ['setting', 'knowledge_writeup_api_key', 'nonempty'],
     ],
     [
+        // #605 follow-up (23 Dec 2026): the optional model that describes pictures in public articles.
+        'id'       => 'knowledge.picture_descriptions',
+        'module'   => 'knowledge',
+        'tier'     => 'extra',
+        'category' => 'ai',
+        'title'    => 'Let the website chat see your pictures',
+        'what'     => 'An optional AI model that can see pictures describes each picture in your public articles once - the screen, the buttons, what is highlighted - so the website chat picks the right picture to show, even a pasted screenshot with no caption.',
+        'why'      => 'Without it the chat can only go by a picture\'s caption, and most screenshots have none. With it, "where is the Rota menu?" finds the screenshot of the menu bar.',
+        'done'     => 'A picture-description model has been set up in Knowledge -> Settings -> AI.',
+        'link'     => 'knowledge/settings/?tab=ai',
+        'check'    => ['setting', 'knowledge_vision_api_key', 'nonempty'],
+    ],
+    [
         'id'       => 'knowledge.gap_analysis',
         'module'   => 'knowledge',
         'tier'     => 'recommended',

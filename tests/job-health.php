@@ -231,7 +231,10 @@ $sel->code = 'HY000';
 
 $sel->fail = '/FROM job_run_sources/';
 $h = jobHealthAll($sel);
-$unk = array_filter($h, fn($j) => $j['status'] === 'unknown' && ($j['problems'][0]['what'] ?? '') === 'source health');
+// Registry jobs only: health also judges each active Hyper-V collector (jobRegistryAll()),
+// so an install with one counted one more than jobRegistry() and failed here.
+$reg = jobRegistry();
+$unk = array_filter($h, fn($j, $k) => isset($reg[$k]) && $j['status'] === 'unknown' && ($j['problems'][0]['what'] ?? '') === 'source health', ARRAY_FILTER_USE_BOTH);
 ok('a failed SOURCE HEALTH read: unknown, not "no failing sources"', count($unk) === count(jobRegistry()), count($unk) . ' of ' . count(jobRegistry()));
 
 $sel->fail = '/SELECT id FROM integration_connections WHERE is_active = 1$/';
@@ -242,7 +245,7 @@ if ($normal['integration_poll']['needed']) {
 
 $sel->fail = "/setting_key = \\?/";
 $h = jobHealthAll($sel);
-ok('a failed read of the job SETTINGS: every job unknown', count(array_filter($h, fn($j) => $j['status'] === 'unknown')) === count(jobRegistry()));
+ok('a failed read of the job SETTINGS: every job unknown', count(array_filter($h, fn($j, $k) => isset($reg[$k]) && $j['status'] === 'unknown', ARRAY_FILTER_USE_BOTH)) === count($reg));
 
 $sel->fail = '/FROM job_runs/';
 $s = jobHealthSummary($sel);

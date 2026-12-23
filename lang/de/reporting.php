@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Dateien: Offline-Kopien',
         'name_knowledge_review_reminders' => 'Erinnerungen an Wissensüberprüfungen',
         'affects_knowledge_review_reminders' => 'Benachrichtigt Artikelverantwortliche, wenn ihre Wissensüberprüfungen fällig sind',
+        'name_knowledge_picture_descriptions' => 'Wissen: Bildbeschreibungen',
+        'affects_knowledge_picture_descriptions' => 'Beschreiben der Bilder in öffentlichen Artikeln, damit der Website-Chat das richtige auswählen kann',
         'affects_files_offline_sync' => 'Hält Serverkopien von Dateien aktuell, die als „Offline verfügbar machen“ markiert sind',
         'name_lms_reminders' => 'Schulungserinnerungen',
         'name_access_reviews' => 'Zugriffsüberprüfungen',

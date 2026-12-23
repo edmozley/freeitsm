@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Lêers se vanlyn-kopieë',
         'name_knowledge_review_reminders' => 'Kennishersieningsherinneringe',
         'affects_knowledge_review_reminders' => 'Artikeleienaars laat weet wanneer hul Kennis-hersienings aan die beurt is',
+        'name_knowledge_picture_descriptions' => 'Kennis: beeldbeskrywings',
+        'affects_knowledge_picture_descriptions' => 'Beskryf die beelde in openbare artikels, sodat die webwerfklets die regte een kan kies',
         'affects_files_offline_sync' => 'Bedienerkopieë van lêers wat as "Maak vanlyn beskikbaar" gemerk is, op datum hou',
         'name_lms_reminders' => 'Opleidingsherinneringe',
         'name_access_reviews' => 'Toegangshersienings',

@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Copie offline di File',
         'name_knowledge_review_reminders' => 'Promemoria di revisione della Knowledge base',
         'affects_knowledge_review_reminders' => 'Avvisare i proprietari degli articoli quando le revisioni della Knowledge base sono in scadenza',
+        'name_knowledge_picture_descriptions' => 'Conoscenza: descrizioni delle immagini',
+        'affects_knowledge_picture_descriptions' => 'Descrizione delle immagini degli articoli pubblici, così la chat del sito web può scegliere quella giusta',
         'affects_files_offline_sync' => 'Mantenere aggiornate le copie sul server dei file contrassegnati "Rendi disponibile offline"',
         'name_lms_reminders' => 'Promemoria di formazione',
         'name_access_reviews' => 'Revisioni degli accessi',

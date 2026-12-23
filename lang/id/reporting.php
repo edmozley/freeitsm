@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Salinan offline Berkas',
         'name_knowledge_review_reminders' => 'Pengingat tinjauan Pengetahuan',
         'affects_knowledge_review_reminders' => 'Memberi tahu pemilik artikel saat tinjauan Pengetahuan mereka jatuh tempo',
+        'name_knowledge_picture_descriptions' => 'Deskripsi gambar Pengetahuan',
+        'affects_knowledge_picture_descriptions' => 'Mendeskripsikan gambar di artikel publik, agar chat web dapat memilih gambar yang tepat',
         'affects_files_offline_sync' => 'Menjaga salinan server dari berkas yang ditandai "Sediakan secara offline" tetap mutakhir',
         'name_lms_reminders' => 'Pengingat pelatihan',
         'name_access_reviews' => 'Peninjauan akses',

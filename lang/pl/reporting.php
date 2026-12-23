@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Kopie offline Plików',
         'name_knowledge_review_reminders' => 'Przypomnienia o przeglądach w Bazie wiedzy',
         'affects_knowledge_review_reminders' => 'Powiadamianie właścicieli artykułów o terminach przeglądów w Bazie wiedzy',
+        'name_knowledge_picture_descriptions' => 'Opisy obrazów w bazie wiedzy',
+        'affects_knowledge_picture_descriptions' => 'Opisywanie obrazów w publicznych artykułach, aby czat na stronie mógł wybrać właściwy',
         'affects_files_offline_sync' => 'Aktualizowanie kopii na serwerze dla plików oznaczonych „Udostępnij offline”',
         'name_lms_reminders' => 'Przypomnienia o szkoleniach',
         'name_access_reviews' => 'Przeglądy dostępu',

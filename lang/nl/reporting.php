@@ -397,6 +397,8 @@ return [
         'name_files_offline_sync' => 'Offline kopieën van Bestanden',
         'name_knowledge_review_reminders' => 'Herinneringen voor Kennis-beoordelingen',
         'affects_knowledge_review_reminders' => 'Artikeleigenaren laten weten wanneer hun Kennis-beoordelingen verlopen',
+        'name_knowledge_picture_descriptions' => 'Kennis: afbeeldingsbeschrijvingen',
+        'affects_knowledge_picture_descriptions' => 'Het beschrijven van de afbeeldingen in openbare artikelen, zodat de websitechat de juiste kan kiezen',
         'affects_files_offline_sync' => 'Serverkopieën van bestanden gemarkeerd met "Offline beschikbaar maken" actueel houden',
         'name_lms_reminders' => 'Trainingsherinneringen',
         'name_access_reviews' => 'Toegangsbeoordelingen',
