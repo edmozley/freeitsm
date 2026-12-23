@@ -24,9 +24,9 @@ services:
         condition: service_healthy
     environment:
       - DB_SERVER=db
-      - DB_NAME=freeitsm
-      - DB_USERNAME=freeitsm
-      - DB_PASSWORD=freeitsm
+      - DB_NAME=${DB_NAME:-freeitsm}
+      - DB_USERNAME=${DB_USER:-freeitsm}
+      - DB_PASSWORD=${DB_PASSWORD:-freeitsm}
       - ENCRYPTION_KEY_PATH=/var/www/encryption_keys/freeitsm.key
       # Your timezone, e.g. Europe/London or Asia/Ho_Chi_Minh. It is what analysts see
       # until they choose their own in Preferences, and what emails sent by scheduled
@@ -51,12 +51,13 @@ services:
   db:
     image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: freeitsm
-      MYSQL_USER: freeitsm
-      MYSQL_PASSWORD: freeitsm
-    ports:
-      - "3307:3306"
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${DB_NAME:-freeitsm}
+      MYSQL_USER: ${DB_USER:-freeitsm}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-freeitsm}
+    # No ports: mapping — the app reaches the database over the compose
+    # network. Publishing 3307 exposed MySQL on every host interface with
+    # the default credentials above.
     volumes:
       - db-data:/var/lib/mysql
       - ./database/freeitsm.sql:/docker-entrypoint-initdb.d/01-schema.sql

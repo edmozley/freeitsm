@@ -1,0 +1,11 @@
+# Nothing in this directory is meant to be web-reachable. The schema, seed data
+# and demo dataset are read from disk by the application and by Docker's
+# entrypoint — never over HTTP. This is defence in depth behind the root
+# .htaccess FilesMatch rule (which blocks .sql but not .json).
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

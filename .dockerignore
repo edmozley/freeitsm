@@ -23,3 +23,43 @@ node_modules/
 # the web root of the official image. Every one of them now refuses to run
 # unless PHP_SAPI is 'cli', but the cheapest defence is not shipping them at all.
 tests/
+
+# --- Security: never ship these in the image web root -----------------------
+# The Dockerfile's `COPY . /var/www/html/` puts everything not listed here into
+# the web root, where only the dotfile/extension deny rules stand between a
+# visitor and the file.
+
+# Schema, seed data and the demo dataset. docker-compose.yml bind-mounts
+# database/freeitsm.sql into the db container from the HOST, so the image needs
+# no copy of its own.
+database/
+
+# nginx deployment config — documentation for other installs, not part of the app.
+deploy/
+
+# Sample-data generators and their .docx output. A development tool, like tests/.
+samples/
+
+# CI workflows.
+.github/
+
+# Stray schema scripts. forms/create_tables.sql is a legacy SQL Server script
+# the application never reads.
+forms/*.sql
+
+# Local secrets. docker-compose.yml reads .env for DB passwords — WITHOUT this
+# line `COPY .` bakes it into the image and the web root.
+.env
+
+# Docker build assets. Only the files the Dockerfile COPYs explicitly remain in
+# the build context; the rest (carddav-test/, ldap-test/, proxy-test/) is
+# excluded entirely. `docker/*` rather than `docker/` because a file cannot be
+# re-included under an excluded directory (same gotcha as .gitignore). The
+# Dockerfile removes /var/www/html/docker after COPY so none of it is web-rooted.
+docker/*
+!docker/config.php
+!docker/db_config.php
+!docker/php.ini
+!docker/apache-ssl.conf
+!docker/apache-proxy.conf
+!docker/entrypoint.sh

@@ -30,6 +30,11 @@ RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/Allo
 # Copy application files
 COPY . /var/www/html/
 
+# `COPY .` also dropped the .dockerignore-reincluded docker/* files into the
+# web root; the explicit COPYs below put them where they belong. Remove the
+# stray copy so no build asset is web-reachable.
+RUN rm -rf /var/www/html/docker
+
 # Copy Docker-specific config files into place
 COPY docker/config.php /var/www/html/config.php
 COPY docker/db_config.php /var/www/html/db_config.php
@@ -53,13 +58,39 @@ COPY docker/apache-proxy.conf /etc/apache2/freeitsm-proxy.conf.available
 RUN sed -i 's#^\(\s*\)DocumentRoot .*#&\n\1IncludeOptional /etc/apache2/freeitsm-proxy.conf#' /etc/apache2/sites-available/000-default.conf \
     && grep -q freeitsm-proxy.conf /etc/apache2/sites-available/000-default.conf
 
-# Create directories for uploads, attachments, encryption keys and certificates
+# Create directories for uploads, attachments, encryption keys and certificates.
+#
+# 🔴 Only the runtime-writable directories belong to www-data — NOT the
+# application code. This previously did `chown -R www-data:www-data
+# /var/www/html`, making every PHP file writable by the web server process:
+# any file-write or code-execution bug in the app could then rewrite the
+# application itself. Code stays root-owned (COPY defaults to root:root) —
+# Apache can read it but never modify it.
 RUN mkdir -p /var/www/html/tickets/attachments \
     /var/www/html/change-management/attachments \
+    /var/www/html/war-room/attachments \
+    /var/www/html/contracts/rfp-builder/uploads \
     /var/www/html/uploads/files \
+    /var/www/html/uploads/documents \
+    /var/www/html/uploads/asset-imports \
+    /var/www/html/recordings \
+    /var/www/html/lms/content \
+    /var/www/html/system/uploads/branding \
+    /var/www/html/forms/images \
     /var/www/encryption_keys \
     /var/www/tls \
-    && chown -R www-data:www-data /var/www/html /var/www/encryption_keys /var/www/tls \
+    && chown -R www-data:www-data \
+       /var/www/html/tickets/attachments \
+       /var/www/html/change-management/attachments \
+       /var/www/html/war-room/attachments \
+       /var/www/html/contracts/rfp-builder/uploads \
+       /var/www/html/uploads \
+       /var/www/html/recordings \
+       /var/www/html/lms/content \
+       /var/www/html/system/uploads/branding \
+       /var/www/html/forms/images \
+       /var/www/encryption_keys \
+       /var/www/tls \
     && chmod -R 755 /var/www/html \
     && chmod 700 /var/www/encryption_keys /var/www/tls
 

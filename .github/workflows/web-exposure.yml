@@ -17,9 +17,19 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Read-only token: the guards are PHP scripts reading the checked-out files.
+permissions:
+  contents: read
+
+# A newer push supersedes a running check; cancel the stale one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   guard:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
