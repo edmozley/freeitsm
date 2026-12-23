@@ -68,13 +68,15 @@ try {
     // GH #605: may the visitor end the chat, and the status the ticket takes then (null = leave it).
     $allowEndChat = !empty($data['allow_end_chat']) ? 1 : 0;
     $showPictures = !empty($data['show_article_images']) ? 1 : 0;   // GH #605: pictures from the articles
+    // Tell visitors an answer came from AI. Missing from the body = on (the default).
+    $aiLabel      = (!array_key_exists('ai_label', $data) || !empty($data['ai_label'])) ? 1 : 0;
     $endStatusId  = (int) ($data['end_chat_status_id'] ?? 0);
     if ($endStatusId > 0) {
         $chk = $conn->prepare('SELECT id FROM ticket_statuses WHERE id = ? AND is_active = 1');
         $chk->execute([$endStatusId]);
         if (!$chk->fetchColumn()) throw new Exception('That ticket status no longer exists');
     }
-    $saveHandoffSettings = function (int $widgetId) use ($conn, $aiMaxReplies, $agentNameMode, $allowEndChat, $endStatusId, $showPictures): void {
+    $saveHandoffSettings = function (int $widgetId) use ($conn, $aiMaxReplies, $agentNameMode, $allowEndChat, $endStatusId, $showPictures, $aiLabel): void {
         if (!tenancyColumnExists($conn, 'webchat_widgets', 'agent_name_mode')) return;
         $conn->prepare("UPDATE webchat_widgets SET ai_max_replies = ?, agent_name_mode = ? WHERE id = ?")
              ->execute([$aiMaxReplies, $agentNameMode, $widgetId]);
@@ -83,6 +85,8 @@ try {
              ->execute([$allowEndChat, $endStatusId > 0 ? $endStatusId : null, $widgetId]);
         if (!tenancyColumnExists($conn, 'webchat_widgets', 'show_article_images')) return;
         $conn->prepare("UPDATE webchat_widgets SET show_article_images = ? WHERE id = ?")->execute([$showPictures, $widgetId]);
+        if (!tenancyColumnExists($conn, 'webchat_widgets', 'ai_label')) return;
+        $conn->prepare("UPDATE webchat_widgets SET ai_label = ? WHERE id = ?")->execute([$aiLabel, $widgetId]);
     };
 
     if ($name === '') {

@@ -197,6 +197,11 @@
         '.msg.visitor .bubble { background: ' + accent + '; color: #fff; border-bottom-right-radius: 4px; }' +
         '.msg.agent .bubble { background: #fff; color: #1a1a1a; border: 1px solid #e3e6ea; border-bottom-left-radius: 4px; }' +
         '.msg .who { display: block; font-size: 11px; opacity: .6; margin: 0 0 2px 2px; }' +
+        // Roadmap item 5 stage 2: the "AI" tag on an AI answer (cfg.ai_label). It sits BESIDE the
+        // name, not inside it - the name is faded (opacity) and a child cannot be less faded.
+        '.who-row { display: flex; align-items: center; gap: 6px; margin: 0 0 2px 2px; } .who-row .who { margin: 0; }' +
+        '.ai-tag { display: inline-block; padding: 0 5px; border-radius: 4px; font-size: 10px; font-weight: 700;' +
+        '  letter-spacing: .04em; line-height: 15px; vertical-align: 1px; background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }' +
         // GH #605: formatted AI answers and clickable links.
         '.msg .bubble.rich { white-space: normal; max-width: 88%; }' +
         '.md p { margin: 0 0 6px; } .md p:last-child { margin-bottom: 0; }' +
@@ -347,6 +352,13 @@
         // Out of hours — let the visitor know before they type.
         if (cfg && cfg.is_open === false && cfg.offline_message) {
             addMessage({ kind: 'system', body: cfg.offline_message }, false);
+        }
+        // Roadmap item 5 stage 2: before the first question, say who answers. Only while the
+        // AI answers at all - a closed widget takes the message as a ticket and the AI is silent.
+        if (cfg && cfg.ai_label && cfg.is_open !== false) {
+            addMessage({ kind: 'system', body: cfg.ai_offer_agent
+                ? 'Answers here come from an AI assistant. You can ask for a person at any time.'
+                : 'Answers here come from an AI assistant.' }, false);
         }
     }
 
@@ -539,6 +551,12 @@
         // GH #605: the AI writes Markdown - show it formatted. A person's words (the visitor's,
         // an analyst's) are shown as typed, with web addresses made clickable.
         if (m.kind === 'ai') {
+            // Roadmap item 5 stage 2: say the answer came from AI (on unless the widget turns it off).
+            // TRAP: the tag goes on kind 'ai' only - never on an analyst's reply, which is a person.
+            if (cfg && cfg.ai_label) {
+                var tag = '<span class="ai-tag" title="This answer was written by an AI assistant">AI</span>';
+                who = '<span class="who-row">' + (m.name ? '<span class="who">' + esc(m.name) + '</span>' : '') + tag + '</span>';
+            }
             row.innerHTML = '<div class="bubble rich">' + who + '<div class="md">' + markdownHtml(m.body) + '</div></div>';
             loadPictures(row);   // GH #605
         } else {

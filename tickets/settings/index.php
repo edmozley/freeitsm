@@ -3732,6 +3732,11 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <label><input type="checkbox" id="widgetShowPictures"> <?php echo htmlspecialchars(t('tickets.settings.webchat.show_pictures')); ?></label>
                         <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.webchat.show_pictures_help')); ?></small>
                     </div>
+                    <?php /* Roadmap item 5 stage 2: say an answer came from AI - on by default. */ ?>
+                    <div class="form-group widget-ai-fields" style="grid-column: span 2;">
+                        <label><input type="checkbox" id="widgetAiLabel"> <?php echo htmlspecialchars(t('tickets.settings.webchat.ai_label_visitors')); ?></label>
+                        <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.webchat.ai_label_visitors_help')); ?></small>
+                    </div>
                     <?php /* GH #525: a limit on the AI's answers, and whose name an analyst's reply shows. */ ?>
                     <div class="form-group widget-ai-fields">
                         <label for="widgetAiMaxReplies"><?php echo htmlspecialchars(t('tickets.settings.webchat.ai_max_replies')); ?></label>
@@ -6156,6 +6161,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             // GH #605: ending the chat - off, and the ticket left as it is, by default.
             document.getElementById('widgetAllowEndChat').checked = widget ? !!widget.allow_end_chat : false;
             document.getElementById('widgetShowPictures').checked = widget ? !!widget.show_article_images : false;   // GH #605
+            document.getElementById('widgetAiLabel').checked = widget ? widget.ai_label !== false : true;   // on by default
             const endSel = document.getElementById('widgetEndStatus');
             endSel.innerHTML = '<option value="">' + escapeHtml(t('tickets.settings.webchat.end_status_leave')) + '</option>'
                 + webchatStatuses.map(st => '<option value="' + st.id + '">' + escapeHtml(st.name) + '</option>').join('');
@@ -6240,6 +6246,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 agent_name_mode: document.getElementById('widgetAgentNameMode').value,
                 allow_end_chat: document.getElementById('widgetAllowEndChat').checked,                     // GH #605
                 show_article_images: document.getElementById('widgetShowPictures').checked,
+                ai_label: document.getElementById('widgetAiLabel').checked,
                 end_chat_status_id: parseInt(document.getElementById('widgetEndStatus').value, 10) || null
             };
             if (!payload.name) { showToast('Name is required', 'error'); return; }

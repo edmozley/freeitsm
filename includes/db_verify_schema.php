@@ -1340,6 +1340,7 @@ return [
         'allow_end_chat'     => 'TINYINT(1) NOT NULL DEFAULT 0',   // GH #605: the visitor may end the chat
         'end_chat_status_id' => 'INT NULL',                        // GH #605: the ticket's status when they do; NULL = leave it
         'show_article_images' => 'TINYINT(1) NOT NULL DEFAULT 0',  // GH #605: pictures from the articles an answer used
+        'ai_label'           => 'TINYINT(1) NOT NULL DEFAULT 1',   // tell visitors an answer came from AI (on by default)
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 

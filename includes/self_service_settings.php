@@ -74,6 +74,10 @@ function selfServicePortalSettings(PDO $conn, bool $fresh = false): array
         // progress only, as 5.11.0 did). Both defaults are today's behaviour.
         'self_service_jml_cases_scope'     => 'all',
         'self_service_jml_cases_steps'     => '0',
+        // Roadmap item 5 stage 2: a "How AI is used" page for the people the portal serves,
+        // the AI facts of System -> Trust Center in their words. Off: nothing new appears on
+        // a portal by surprise. See includes/portal_ai_page.php.
+        'self_service_ai_page'             => '0',
     ];
 
     $rows = [];
@@ -127,6 +131,7 @@ function selfServicePortalSettings(PDO $conn, bool $fresh = false): array
         'jml_cases_scope'     => in_array($get('self_service_jml_cases_scope'), SELF_SERVICE_JML_SCOPES, true)
                                  ? $get('self_service_jml_cases_scope') : 'all',
         'jml_cases_steps'     => $get('self_service_jml_cases_steps') === '1',
+        'ai_page'             => $get('self_service_ai_page') === '1',
     ];
 }
 

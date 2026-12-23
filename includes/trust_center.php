@@ -26,6 +26,7 @@
  * @wiki Trust-Center
  */
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/tenancy.php';   // tenancyColumnExists()
 
 const TRUST_CENTER_ACCESS_CHOICES = ['admins', 'named', 'all'];
 
@@ -121,6 +122,27 @@ function trustCenterAiFacts(PDO $conn): array
     $rows[] = ticketAiConfidentialPolicy($conn) === 'allow'
         ? trustCenterRow(trustT('ai.confidential_allow'), 'warn', 'tickets/settings/?tab=general')
         : trustCenterRow(trustT('ai.confidential_block'), 'ok', 'tickets/settings/?tab=general');
+
+    // Roadmap item 5 stage 2: are the people talking to AI told so? Web chat widgets that answer
+    // with AI, and whether each says an answer came from AI; then the portal's own AI page.
+    try {
+        $hasLabel = tenancyColumnExists($conn, 'webchat_widgets', 'ai_label');
+        $w = $conn->query('SELECT COUNT(*) AS n' . ($hasLabel ? ', SUM(w.ai_label = 0) AS unlabelled' : ', 0 AS unlabelled')
+            . ' FROM webchat_widgets w JOIN messaging_channels c ON c.id = w.channel_id WHERE c.is_active = 1 AND w.ai_enabled = 1')->fetch(PDO::FETCH_ASSOC);
+        $n = (int)($w['n'] ?? 0);
+        $unlabelled = (int)($w['unlabelled'] ?? 0);
+        if ($n) {
+            $rows[] = $unlabelled
+                ? trustCenterRow(trustT('ai.webchat_unlabelled', ['n' => $unlabelled, 'of' => $n]), 'warn', 'tickets/settings/?tab=webchat')
+                : trustCenterRow(trustT('ai.webchat_labelled', ['n' => $n]), 'ok', 'tickets/settings/?tab=webchat');
+        }
+    } catch (Throwable $e) { /* no web chat tables yet: nothing to say */ }
+    try {
+        require_once __DIR__ . '/self_service_settings.php';
+        $rows[] = !empty(selfServicePortalSettings($conn)['ai_page'])
+            ? trustCenterRow(trustT('ai.portal_page_on'), 'ok', 'system/self-service/')
+            : trustCenterRow(trustT('ai.portal_page_off'), 'info', 'system/self-service/');
+    } catch (Throwable $e) { /* the portal settings could not be read */ }
 
     if (aiActivityReady($conn)) {
         $s = aiActivitySettings($conn);

@@ -116,6 +116,29 @@ return [
         'save_failed'  => 'That could not be saved. Please try again.',
     ],
     // ── My equipment (the assets assigned to this person) ───────────────
+    // Roadmap item 5 stage 2: the AI facts of System -> Trust Center, for the people the
+    // team supports (self-service/ai.php, includes/portal_ai_page.php).
+    'ai_page' => [
+        'title'              => 'How AI is used',
+        'intro'              => 'Some features of the system behind this portal can use artificial intelligence (AI). This page shows which ones are switched on and what happens to your information. It is read from the settings as you open it, so it is always up to date.',
+        'features_heading'   => 'AI features switched on',
+        'features_none'      => 'No AI feature is switched on. Nothing you write here is sent to an AI provider.',
+        'features_on'        => 'Each one sends only what it needs, straight from this system to the provider shown - never through anyone else.',
+        'col_feature'        => 'Feature',
+        'col_provider'       => 'Provider',
+        'col_model'          => 'Model',
+        'col_host'           => 'Sends to',
+        'info_heading'       => 'Your information',
+        'no_telemetry'       => 'Nothing about you or your requests is sent to the makers of this software.',
+        'confidential_block' => 'Requests marked confidential are never sent to AI.',
+        'confidential_allow' => 'Requests marked confidential may also be sent to AI.',
+        'log_on'             => 'Every use of AI is recorded - which feature, which provider and which record - and the record is kept for {days} days.',
+        'log_forever'        => 'Every use of AI is recorded - which feature, which provider and which record - and the record is kept until it is deleted.',
+        'text_off'           => 'What is sent to the AI, and what it answers, is not kept.',
+        'text_kept'          => 'What is sent to the AI, and what it answers, is kept for {days} days, and only a few named people can read it.',
+        'footer'             => 'If you have a question about how your information is used, raise a ticket and the team will answer it.',
+        'could_not_read'     => 'This page could not be read just now. Please try again later.',
+    ],
     'equipment' => [
         'title'       => 'My equipment',
         'subtitle'    => 'The equipment assigned to you. If something here is wrong, or you have kit that is not listed, raise a ticket and the service desk will sort it out.',
@@ -229,6 +252,7 @@ return [
         'equipment'   => 'My equipment',
         'org_chart'   => 'Organisation',   // GH #414
         'starters'    => 'Starters & leavers',   // 5.11.0, chosen People groups only
+        'ai'          => 'How AI is used',       // shown only when switched on (System -> Self-service portal)
         'training'    => 'Training',
         'help'        => 'Help',
         // Screen-reader label for the phone nav drawer's toggle.

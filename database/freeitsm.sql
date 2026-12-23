@@ -2935,6 +2935,10 @@ CREATE TABLE IF NOT EXISTS `webchat_widgets` (
     -- GH #605: the AI may show pictures from the PUBLIC articles its answer was built from
     -- (served only to that conversation - webchat_answer_images, api/webchat/image.php).
     `show_article_images` TINYINT(1) NOT NULL DEFAULT 0,
+    -- Roadmap item 5 stage 2: tell visitors an answer came from AI - an "AI" tag on each AI
+    -- answer and a line as the chat opens. ON by default, existing widgets included: people
+    -- must be told they are talking to an AI (EU AI Act, article 50).
+    `ai_label`           TINYINT(1) NOT NULL DEFAULT 1,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_webchat_widget_key` (`widget_key`),

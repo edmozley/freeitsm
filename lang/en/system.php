@@ -960,6 +960,10 @@ return [
             'text_off'             => 'Prompts and responses are not kept.',
             'text_kept'            => 'Prompts and responses are kept for {days} days, readable only by the {n} people named for it, and every reading is logged.',
             'siem_on'              => 'AI calls are also written to a daily file for a security monitoring system (SIEM).',
+            'webchat_labelled'     => 'All {n} web chat widgets that answer with AI tell visitors an answer came from AI.',
+            'webchat_unlabelled'   => '{n} of {of} web chat widgets that answer with AI do not tell visitors an answer came from AI.',
+            'portal_page_on'       => 'The self-service portal has a "How AI is used" page for the people you support.',
+            'portal_page_off'      => 'The self-service portal has no "How AI is used" page (System -> Self-service portal).',
         ],
         'sec' => [
             'mfa'             => '{n} of {of} active analysts use two-step sign-in.',
@@ -3886,6 +3890,8 @@ return [
         // GH #437
         'my_licences_label' => 'Show licences and software on My equipment',
         'my_licences_desc'  => 'Adds the licences given to the person, and to their devices, and any software added to their devices by hand. Only the names: never a licence key or a cost. Needs My equipment.',
+        'ai_page_label'     => 'Show a "How AI is used" page',
+        'ai_page_desc'      => 'Adds a page to the portal telling the people you support which AI features are switched on, which provider each one sends to, whether confidential tickets are kept from AI and what is recorded - the AI facts of System -> Trust Center, read from the settings as the page opens. The security facts are never shown there.',
         // GH #414: the organisation chart on the portal
         'org_chart_label' => 'Organisation chart',
         'org_chart_desc' => 'Adds an <strong>Organisation</strong> page showing who reports to whom in the person\'s own company: names, job titles and departments only, current staff only. Built from each person\'s manager in People.',

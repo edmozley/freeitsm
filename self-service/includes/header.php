@@ -115,6 +115,9 @@ $portalNav = [
     // 5.11.0: Starters & leavers cases, for chosen People groups only (HR). The page and its
     // endpoint ask portalStartersAllowed() again - a hidden tab is not a permission.
     'starters'    => ['href' => 'starters.php',    'label' => t('self-service.nav.starters'), 'cap' => 'jml_cases'],
+    // Roadmap item 5 stage 2: "How AI is used", OFF unless an administrator switches it on
+    // (System -> Self-service portal). The page asks portalAiPageAllowed() again.
+    'ai'          => ['href' => 'ai.php',          'label' => t('self-service.nav.ai'), 'cap' => 'ai_page'],
     'help'        => ['href' => 'help.php',        'label' => t('self-service.nav.help')],
 ];
 
@@ -137,6 +140,14 @@ $portalNavCap = function (string $cap) use ($ss_user_id) {
             require_once __DIR__ . '/../../includes/portal_org_chart.php';
             return portalOrgChartAllowed(connectToDatabase(), (int)$ss_user_id);   // fails closed itself
         } catch (Throwable) {
+            return false;
+        }
+    }
+    if ($cap === 'ai_page') {
+        try {
+            require_once __DIR__ . '/../../includes/portal_ai_page.php';
+            return portalAiPageAllowed(connectToDatabase());   // fails closed itself
+        } catch (Throwable $e) {
             return false;
         }
     }

@@ -33,6 +33,7 @@ try {
     // GH #605: ending the chat, once Database Verification has added the columns.
     if (tenancyColumnExists($conn, 'webchat_widgets', 'allow_end_chat')) $handoffCols .= ', w.allow_end_chat, w.end_chat_status_id';
     if (tenancyColumnExists($conn, 'webchat_widgets', 'show_article_images')) $handoffCols .= ', w.show_article_images';
+    if (tenancyColumnExists($conn, 'webchat_widgets', 'ai_label')) $handoffCols .= ', w.ai_label';
     $rows = $conn->query(
         "SELECT w.id, w.channel_id, w.widget_key, w.allowed_origins, w.greeting,
                 w.accent_colour, w.launcher_text, w.offline_message, w.require_email,
@@ -84,6 +85,8 @@ try {
             'allow_end_chat'  => !empty($r['allow_end_chat']),                          // GH #605
             'end_chat_status_id' => isset($r['end_chat_status_id']) ? (int) $r['end_chat_status_id'] : null,
             'show_article_images' => !empty($r['show_article_images']),                // GH #605
+            // On unless switched off - and on before Database Verification adds the column.
+            'ai_label'        => !array_key_exists('ai_label', $r) || !empty($r['ai_label']),
             'tenant_id'       => $r['tenant_id'] !== null ? (int) $r['tenant_id'] : null,
             'is_active'       => (bool) $r['is_active'],
             'created_datetime'=> $r['created_datetime'],

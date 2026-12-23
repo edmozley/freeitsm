@@ -38,5 +38,8 @@ echo json_encode([
         'ai_offer_email'  => $aiEnabled && !empty($widget['ai_offer_email']),
         // GH #605: an End chat button (and the AI may offer it).
         'allow_end_chat'  => !empty($widget['allow_end_chat']),
+        // Tell the visitor an answer came from AI - on unless switched off, and on before
+        // Database Verification adds the column (people must be told they are talking to an AI).
+        'ai_label'        => $aiEnabled && (!array_key_exists('ai_label', $widget) || !empty($widget['ai_label'])),
     ],
 ]);
