@@ -1035,7 +1035,6 @@ return [
         'f_ip'             => 'IP address',
         'f_os'             => 'Guest OS',
         'f_last_synced'    => 'Last synced',
-        'f_linked'         => 'Linked',
         'how_created'      => 'Created from this VM by {name}, {date}',
         'how_matched'      => 'Linked to this existing asset by {name}, {date}',
         'how_auto'         => 'Created by a sync, {date}',
