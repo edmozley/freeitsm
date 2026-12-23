@@ -194,6 +194,19 @@ return [
         'check'    => ['sql', "SELECT COUNT(*) FROM purchase_orders WHERE delivered_date IS NOT NULL AND actual_cost IS NOT NULL AND $real", 1],
     ],
     [
+        // Discussion #603: the end of a PO's life, not just the middle.
+        'id'       => 'purchase-orders.completed',
+        'module'   => 'purchase-orders',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Seen through to Completed',
+        'what'     => 'A purchase order taken all the way to Completed - nothing more to do - so it leaves the Open tile, with Partially delivered in between when it arrived in parts.',
+        'why'      => 'The dashboard then tells apart what is waiting for approval, what is on its way and what is finished, so Open means open.',
+        'done'     => 'At least one purchase order is in a status that means Completed (demo data not counted).',
+        'link'     => 'purchase-orders/?tile=closed',
+        'check'    => ['sql', "SELECT COUNT(*) FROM purchase_orders p JOIN purchase_order_statuses s ON s.id = p.status_id WHERE s.stage = 'closed' AND p.is_demo = 0", 1],
+    ],
+    [
         'id'       => 'purchase-orders.sent_to_supplier',
         'module'   => 'purchase-orders',
         'tier'     => 'recommended',
