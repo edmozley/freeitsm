@@ -231,7 +231,9 @@ function apiPurchaseOrderStatusesList(PDO $conn, array $apiKey, array $params, a
     apiPurchaseOrdersReady($conn);
     apiRespond(array_map(function ($s) {
         return ['id' => (int)$s['id'], 'name' => $s['name'], 'stage' => $s['stage'], 'colour' => $s['colour'],
-                'is_default' => (bool)$s['is_default'], 'is_active' => (bool)$s['is_active']];
+                'is_default' => (bool)$s['is_default'], 'is_active' => (bool)$s['is_active'],
+                // #603: whose it is (null = every company's) and the companies that hide it
+                'company_id' => $s['tenant_id'], 'hidden_for_company_ids' => $s['hidden_in']];
     }, PurchaseOrdersService::statuses($conn)));
 }
 

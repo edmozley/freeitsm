@@ -137,6 +137,8 @@ return array (
         'id' => ['type' => 'integer'], 'name' => ['type' => 'string'],
         'stage' => ['type' => 'string', 'enum' => ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'ordered', 'part_delivered', 'delivered', 'closed', 'archived']],
         'colour' => ['type' => 'string', 'nullable' => true], 'is_default' => ['type' => 'boolean'], 'is_active' => ['type' => 'boolean'],
+        'company_id' => ['type' => 'integer', 'nullable' => true, 'description' => 'Discussion #603: null = shared by every company; set = that company\'s own status.'],
+        'hidden_for_company_ids' => ['type' => 'array', 'items' => ['type' => 'integer'], 'description' => 'The companies that hide this shared status - a PO of theirs cannot be moved into it.'],
       ],
     ],
     // 7.0.0 stage 3 (#533)

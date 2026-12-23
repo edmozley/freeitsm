@@ -12296,7 +12296,7 @@
                     "p": "\/purchase-order-statuses",
                     "perm": "purchase_orders.read",
                     "s": "List PO statuses",
-                    "d": "The statuses a PO can have, in their order, each with its stage - the fixed meaning the module acts on (new, documents, approval, returned, rejected, approved, archived) - so a renamed status still means the same thing.",
+                    "d": "The statuses a PO can have, in their order, each with its stage - the fixed meaning the module acts on (new, documents, approval, returned, rejected, approved, ordered, part_delivered, delivered, closed, archived) - so a renamed status still means the same thing. With several companies, company_id says whose a status is (null = every company's) and hidden_for_company_ids which companies hide it: a PO can only be moved into a status its own company uses.",
                     "params": [],
                     "extras": {
                         "examples": [],

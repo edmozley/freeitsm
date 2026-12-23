@@ -73,8 +73,45 @@
                 + (d.mailboxes || []).map(m => '<option value="' + m.id + '"' + (c.send_mailbox_id === Number(m.id) ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select></td>'
                 + '<td><textarea data-k="terms" rows="2" maxlength="4000" placeholder="' + esc(T('send_same')) + '" aria-label="' + esc(T('send_terms')) + '">' + esc(c.send_terms) + '</textarea></td></tr>').join('');
         }
+        // #603: Dashboard tiles. tileHidden: whose choice -> the tiles switched off, or null for a
+        // company that follows the install's choice (0). Only the choices touched are sent.
+        $('gOtherOrgs').checked = s.other_orgs !== false;
+        const tileHidden = { 0: (s.dashboard_hidden || []).slice() };
+        const touched = new Set();
+        let tileFor = 0;
+        if (d.multi && (d.companies || []).length) {
+            d.companies.forEach(c => { tileHidden[c.tenant_id] = c.dashboard_hidden == null ? null : c.dashboard_hidden.slice(); });
+            $('gTilesForRow').hidden = false;
+            $('gTilesFor').innerHTML = '<option value="0">' + esc(T('dashboard_tiles_every')) + '</option>'
+                + d.companies.map(c => '<option value="' + c.tenant_id + '">' + esc(c.name) + '</option>').join('');
+            $('gTilesFor').addEventListener('change', () => { tileFor = Number($('gTilesFor').value) || 0; drawTiles(); });
+        }
+        const tileName = (k) => k === 'approval' ? T('dashboard_tile_approval') : window.t('purchase-orders.tiles.' + k);
+        function drawTiles() {
+            const follow = tileFor !== 0 && tileHidden[tileFor] == null;
+            $('gTilesFollowRow').hidden = tileFor === 0;
+            $('gTilesFollow').checked = follow;
+            const off = follow ? tileHidden[0] : tileHidden[tileFor];
+            $('gTiles').innerHTML = (d.tiles || []).map(k => '<label class="po-set-check"><input type="checkbox" data-tile="' + esc(k) + '"'
+                + (off.includes(k) ? '' : ' checked') + (follow ? ' disabled' : '') + '> ' + esc(tileName(k)) + '</label>').join('');
+        }
+        $('gTiles').addEventListener('change', (e) => {
+            const k = e.target.dataset.tile;
+            if (!k) return;
+            const off = tileHidden[tileFor].filter(x => x !== k);
+            if (!e.target.checked) off.push(k);
+            tileHidden[tileFor] = off;
+            touched.add(tileFor);
+        });
+        $('gTilesFollow').addEventListener('change', () => {
+            tileHidden[tileFor] = $('gTilesFollow').checked ? null : tileHidden[0].slice();
+            touched.add(tileFor);
+            drawTiles();
+        });
+        drawTiles();
         $('gSave').addEventListener('click', async () => {
-            const r = await post({ action: 'save_general', lines_enabled: $('gLines').checked ? 1 : 0, calendar_deliveries: $('gCal').checked ? 1 : 0, default_currency: $('gCur').value,
+            const r = await post({ action: 'save_general', dashboard_hidden: tileHidden[0], other_orgs: $('gOtherOrgs').checked ? 1 : 0,
+                company_tiles: Array.from(touched).filter(t => t !== 0).map(t => ({ tenant_id: t, hidden: tileHidden[t] })), lines_enabled: $('gLines').checked ? 1 : 0, calendar_deliveries: $('gCal').checked ? 1 : 0, default_currency: $('gCur').value,
                 dir_code_received: $('gRcv').value, dir_code_issued: $('gIss').value, overdue_days: $('gDays').value,
                 send_mailbox_id: $('gSendMb').value, received_qty: $('gRecv').checked ? 1 : 0, finished_at: $('gFinished').value,
                 companies: $('gCompanies').hidden ? undefined : Array.from($('gCompaniesBody').querySelectorAll('tr')).map(tr => ({ tenant_id: Number(tr.dataset.tenant), send_mailbox_id: tr.querySelector('[data-k=mb]').value, send_terms: tr.querySelector('[data-k=terms]').value })), send_logo: $('gSendLogo').checked ? 1 : 0, send_terms: $('gSendTerms').value });
@@ -296,18 +333,32 @@
     }
 
     // ================================================================ Statuses
-    let statusRows = [];
+    // Discussion #603 (answer 2a): with several companies, a Company picker above the table.
+    // "Every company" is the shared list, edited as before. A company shows the shared
+    // statuses with Hide / Show, and its own, which Add makes. Nothing a company does changes
+    // the shared list: a shared status is only edited, moved or deleted from "Every company".
+    let allStatuses = [];        // every status, from the server
+    let statusRows = [];         // the rows on screen, in order
     let stages = [];
+    let stCompany = 0;           // 0 = the shared list
+    let stCompanies = [];
 
     async function statuses() {
         const d = await get('statuses');
         if (!d.success) { toast(d.error, 'error'); return; }
         stages = d.stages || [];
         $('smStage').innerHTML = stages.map(g => '<option value="' + esc(g) + '">' + esc(window.t('purchase-orders.stages.' + g)) + '</option>').join('');
+        stCompanies = d.companies || [];
+        if (d.multi && stCompanies.length) {
+            $('stCompanyRow').hidden = false;
+            $('stCompany').innerHTML = '<option value="0">' + esc(T('status_company_shared')) + '</option>'
+                + stCompanies.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('');
+            $('stCompany').addEventListener('change', () => { stCompany = Number($('stCompany').value) || 0; drawStatuses(); });
+        }
         drawStatuses(d.statuses);
         $('stAdd').addEventListener('click', () => statusDialog(null));
         $('stBody').addEventListener('click', async (e) => {
-            const ed = e.target.closest('[data-st-edit]'), del = e.target.closest('[data-st-del]'), mv = e.target.closest('[data-st-move]');
+            const ed = e.target.closest('[data-st-edit]'), del = e.target.closest('[data-st-del]'), mv = e.target.closest('[data-st-move]'), hide = e.target.closest('[data-st-hide]');
             if (ed) statusDialog(statusRows.find(s => s.id === Number(ed.dataset.stEdit)));
             if (del) {
                 const s = statusRows.find(x => x.id === Number(del.dataset.stDel));
@@ -316,12 +367,21 @@
                 if (r.success) drawStatuses(r.statuses); else toast(r.error, 'error');
             }
             if (mv) moveStatus(Number(mv.dataset.stMove), Number(mv.dataset.dir));
+            if (hide) {
+                const hidden = hide.dataset.hidden === '1';
+                const r = await post({ action: 'hide_status', id: Number(hide.dataset.stHide), tenant_id: stCompany, hidden: hidden ? 1 : 0 });
+                if (!r.success) { toast(r.error, 'error'); return; }
+                const c = stCompanies.find(x => x.id === stCompany);
+                toast(T(hidden ? 'status_hidden_done' : 'status_shown_done', { company: c ? c.name : '' }));
+                drawStatuses(r.statuses);
+            }
         });
         $('smSave').addEventListener('click', async () => {
             const id = Number($('smId').value) || 0;
             const cur = statusRows.find(s => s.id === id);
             const r = await post({ action: 'save_status', id: id, name: $('smName').value, stage: $('smStage').value, colour: $('smColour').value,
-                is_default: $('smDefault').checked ? 1 : 0, is_active: $('smActive').checked ? 1 : 0, display_order: cur ? cur.display_order : 0 });
+                is_default: $('smDefault').checked ? 1 : 0, is_active: $('smActive').checked ? 1 : 0, display_order: cur ? cur.display_order : 0,
+                tenant_id: id ? 0 : stCompany });   // a new status in a company's view is that company's own
             if (!r.success) { toast(r.error, 'error'); return; }
             closeModal('poStatusModal');
             toast(T('saved'));
@@ -329,13 +389,17 @@
         });
     }
 
-    /** Swaps a status with its neighbour: two saves, each with every field it already has. */
+    /**
+     * Moves a status past its neighbour by swapping their two order values - never by
+     * renumbering from positions on screen, which would reorder rows the screen is not showing
+     * (other companies' own statuses). Equal values (old data) are split first.
+     */
     async function moveStatus(id, dir) {
         const i = statusRows.findIndex(s => s.id === id), j = i + dir;
         if (i < 0 || j < 0 || j >= statusRows.length) return;
         const a = statusRows[i], b = statusRows[j];
-        // Orders may repeat (old data): give the pair distinct slots from their positions.
-        const oa = (j + 1) * 10, ob = (i + 1) * 10;
+        let oa = b.display_order, ob = a.display_order;
+        if (oa === ob) { oa = b.display_order + dir; ob = a.display_order; }
         const save = (s, order) => post({ action: 'save_status', id: s.id, name: s.name, stage: s.stage, colour: s.colour || '', is_default: 0, is_active: s.is_active ? 1 : 0, display_order: order });
         await save(a, oa);
         const r = await save(b, ob);
@@ -343,20 +407,31 @@
     }
 
     function drawStatuses(list) {
-        statusRows = list || [];
-        $('stBody').innerHTML = statusRows.map((s, i) => '<tr>'
-            + '<td><span class="po-set-dot" style="background:' + esc(/^#[0-9a-fA-F]{6}$/.test(s.colour || '') ? s.colour : 'var(--text-dim)') + '"></span><strong>' + esc(s.name) + '</strong>'
-            + (s.is_default ? ' <span class="po-pn-pill">' + esc(T('status_default')) + '</span>' : '') + '</td>'
-            + '<td>' + esc(window.t('purchase-orders.stages.' + s.stage)) + '</td>'
-            + '<td class="po-set-nowrap">'
-            + '<button type="button" class="table-action-btn" data-st-move="' + s.id + '" data-dir="-1" title="' + esc(T('move_up')) + '" aria-label="' + esc(T('move_up')) + '"' + (i === 0 ? ' disabled' : '') + '>' + ICON_UP + '</button>'
-            + '<button type="button" class="table-action-btn" data-st-move="' + s.id + '" data-dir="1" title="' + esc(T('move_down')) + '" aria-label="' + esc(T('move_down')) + '"' + (i === statusRows.length - 1 ? ' disabled' : '') + '>' + ICON_DOWN + '</button></td>'
-            + '<td>' + esc(s.in_use) + '</td>'
-            + '<td><span class="po-set-state' + (s.is_active ? ' on' : '') + '">' + esc(s.is_active ? T('status_on') : T('status_off')) + '</span></td>'
-            + '<td class="po-set-nowrap">'
-            + '<button type="button" class="table-action-btn" data-st-edit="' + s.id + '" title="' + esc(T('status_edit')) + '" aria-label="' + esc(T('status_edit')) + '">' + ICON_EDIT + '</button>'
-            + (s.in_use ? '' : '<button type="button" class="table-action-btn delete" data-st-del="' + s.id + '" title="' + esc(TC('delete')) + '" aria-label="' + esc(TC('delete')) + '">' + ICON_BIN + '</button>')
-            + '</td></tr>').join('');
+        if (list) allStatuses = list;
+        const co = stCompany;
+        // The shared list, or one company's: the shared ones (hidden or not) and its own.
+        statusRows = allStatuses.filter(s => co ? (s.tenant_id === null || s.tenant_id === co) : s.tenant_id === null || !stCompanies.length);
+        $('stCompanyHint').textContent = co ? T('status_company_hint_one') : T('status_company_hint');
+        $('stBody').innerHTML = statusRows.map((s, i) => {
+            const shared = s.tenant_id === null;
+            const hidden = co && shared && (s.hidden_in || []).includes(co);
+            // In a company's view only its own statuses move, edit and delete; a shared one hides.
+            const mine = !co || !shared;
+            const mv = (d, off) => '<button type="button" class="table-action-btn" data-st-move="' + s.id + '" data-dir="' + d + '" title="' + esc(T(d < 0 ? 'move_up' : 'move_down')) + '" aria-label="' + esc(T(d < 0 ? 'move_up' : 'move_down')) + '"' + (off ? ' disabled' : '') + '>' + (d < 0 ? ICON_UP : ICON_DOWN) + '</button>';
+            return '<tr' + (hidden ? ' class="po-set-dim"' : '') + '>'
+                + '<td><span class="po-set-dot" style="background:' + esc(/^#[0-9a-fA-F]{6}$/.test(s.colour || '') ? s.colour : 'var(--text-dim)') + '"></span><strong>' + esc(s.name) + '</strong>'
+                + (s.is_default ? ' <span class="po-pn-pill">' + esc(T('status_default')) + '</span>' : '')
+                + (co ? ' <span class="po-pn-pill">' + esc(T(shared ? 'status_shared' : 'status_own')) + '</span>' : '') + '</td>'
+                + '<td>' + esc(window.t('purchase-orders.stages.' + s.stage)) + '</td>'
+                + '<td class="po-set-nowrap">' + (mine ? mv(-1, i === 0) + mv(1, i === statusRows.length - 1) : '') + '</td>'
+                + '<td>' + esc(s.in_use) + '</td>'
+                + '<td><span class="po-set-state' + (s.is_active && !hidden ? ' on' : '') + '">' + esc(hidden ? T('status_hidden') : (s.is_active ? T('status_on') : T('status_off'))) + '</span></td>'
+                + '<td class="po-set-nowrap">'
+                + (mine ? '<button type="button" class="table-action-btn" data-st-edit="' + s.id + '" title="' + esc(T('status_edit')) + '" aria-label="' + esc(T('status_edit')) + '">' + ICON_EDIT + '</button>'
+                    + (s.in_use ? '' : '<button type="button" class="table-action-btn delete" data-st-del="' + s.id + '" title="' + esc(TC('delete')) + '" aria-label="' + esc(TC('delete')) + '">' + ICON_BIN + '</button>')
+                  : '<button type="button" class="btn btn-secondary po-set-small" data-st-hide="' + s.id + '" data-hidden="' + (hidden ? '0' : '1') + '">' + esc(T(hidden ? 'status_show' : 'status_hide')) + '</button>')
+                + '</td></tr>';
+        }).join('');
     }
 
     function statusDialog(s) {
@@ -366,6 +441,8 @@
         $('smStage').value = s ? s.stage : (stages[0] || 'new');
         $('smColour').value = s && /^#[0-9a-fA-F]{6}$/.test(s.colour || '') ? s.colour : '#64748b';
         $('smDefault').checked = !!(s && s.is_default);
+        // Only a shared status can be the default - a company's own one would leave the others without.
+        $('smDefaultRow').hidden = s ? s.tenant_id !== null : stCompany !== 0;
         $('smActive').checked = s ? !!s.is_active : true;
         openModal('poStatusModal');
     }

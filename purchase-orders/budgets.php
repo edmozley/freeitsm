@@ -38,7 +38,7 @@ $budgetId = (int)($_GET['id'] ?? 0);
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders', t('purchase-orders.nav.budgets'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=28">
+    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=29">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>

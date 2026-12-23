@@ -60,7 +60,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders', t('purchase-orders.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=28">
+    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=29">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -99,6 +99,16 @@ $panel = function (string $id) use ($activeTabId) {
             $row($S('finished_at'), $S('finished_at_desc'),
                 '<select id="gFinished"><option value="delivered">' . $S('finished_delivered') . '</option><option value="closed">' . $S('finished_closed') . '</option></select>'
                 . '<div class="dflt">' . $S('default_is', ['v' => $S('finished_delivered')]) . '</div>', 'gFinished');
+            // #603: the Dashboard tiles to show - the install's choice, and with several companies each one's own.
+            $row($S('dashboard_tiles'), $S('dashboard_tiles_desc'),
+                '<div class="po-set-row" id="gTilesForRow" hidden><label for="gTilesFor">' . $S('dashboard_tiles_for') . '</label> <select id="gTilesFor"></select></div>'
+                . '<label class="po-set-check" id="gTilesFollowRow" hidden><input type="checkbox" id="gTilesFollow"> ' . $S('dashboard_tiles_follow') . '</label>'
+                . '<div class="po-set-checks po-set-tiles" id="gTiles"></div>'
+                . '<div class="dflt">' . $S('default_is', ['v' => $S('dashboard_tiles_all')]) . '</div>');
+            // #603: other organisations on a PO - a reseller, the manufacturer, an installer.
+            $row($S('other_orgs'), $S('other_orgs_desc'),
+                '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="gOtherOrgs" aria-label="' . $S('other_orgs') . '"><span class="toggle-slider"></span></span></label>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.on')]) . '</div>');
             $row($S('calendar_deliveries'), $S('calendar_deliveries_desc'),
                 '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="gCal" aria-label="' . $S('calendar_deliveries') . '"><span class="toggle-slider"></span></span></label>'
                 . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.off')]) . '</div>');
@@ -156,6 +166,11 @@ $panel = function (string $id) use ($activeTabId) {
             <div class="section-header">
                 <div><h2><?php echo $S('tab_statuses'); ?></h2><p class="po-set-intro"><?php echo $S('statuses_intro'); ?></p></div>
                 <button type="button" class="btn btn-primary" id="stAdd"><?php echo $C('add'); ?></button>
+            </div>
+            <?php /* Discussion #603: several companies - whose list this is (assets/js/purchase-orders-settings.js) */ ?>
+            <div class="po-set-row" id="stCompanyRow" hidden>
+                <div class="form-group"><label for="stCompany"><?php echo $S('status_company'); ?></label><select id="stCompany"></select>
+                <p class="po-set-hint" id="stCompanyHint"></p></div>
             </div>
             <table class="po-set-table">
                 <thead><tr>
@@ -378,7 +393,7 @@ $panel = function (string $id) use ($activeTabId) {
                 <div class="form-group"><label for="smName"><?php echo $S('status_name'); ?></label><input type="text" id="smName" maxlength="60"></div>
                 <div class="form-group"><label for="smStage"><?php echo $S('status_stage'); ?></label><select id="smStage"></select><p class="po-set-hint"><?php echo $S('status_stage_hint'); ?></p></div>
                 <div class="form-group"><label for="smColour"><?php echo $S('status_colour'); ?></label><input type="color" id="smColour" class="po-set-colour"></div>
-                <label class="po-set-check"><input type="checkbox" id="smDefault"> <?php echo $S('status_default'); ?></label>
+                <label class="po-set-check" id="smDefaultRow"><input type="checkbox" id="smDefault"> <?php echo $S('status_default'); ?></label>
                 <label class="po-set-check"><input type="checkbox" id="smActive"> <?php echo $S('status_active'); ?></label>
                 <p class="po-set-hint"><?php echo $S('status_active_hint'); ?></p>
             </div>
@@ -424,7 +439,7 @@ $panel = function (string $id) use ($activeTabId) {
     </div>
 
     <script src="../../assets/js/ai-settings.js?v=5"></script>
-    <script src="../../assets/js/purchase-orders-settings.js?v=16"></script>
+    <script src="../../assets/js/purchase-orders-settings.js?v=17"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

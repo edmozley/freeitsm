@@ -996,6 +996,10 @@
         // Several companies: only the rates this PO's company uses (a rate with no companies is everyone's).
         const poCompany = Number(po.tenant_id || look.company_id || 0);
         const taxRates = (look.tax_rates || []).filter(x => !(x.companies || []).length || x.companies.includes(poCompany) || x.id === po.tax_rate_id);
+        // #603: the statuses this PO's company uses - the shared ones it has not hidden, and its
+        // own. The status it already has always stays (PurchaseOrdersService::statusesFor()).
+        const poStatuses = (look.statuses || []).filter(s => s.id === po.status_id
+            || (s.tenant_id == null ? !(s.hidden_in || []).includes(poCompany) : s.tenant_id === poCompany));
         if (po.tax_rate_id && !taxRates.some(x => x.id === po.tax_rate_id)) taxRates.push({ id: po.tax_rate_id, name: po.tax_rate || '?', percent: po.tax_percent });   // a retired rate stays on its PO
         (po.lines || []).forEach(l => { if (l.tax_rate_id && !taxRates.some(x => x.id === l.tax_rate_id)) taxRates.push({ id: l.tax_rate_id, name: pctText(l.tax_percent), percent: l.tax_percent }); });
         const taxOn = taxRates.length > 0;
@@ -1021,7 +1025,7 @@
             + '<label class="po-field">' + esc(T(taxOn && !lines ? (incl ? 'field.amount_gross' : 'field.amount_net') : 'field.total')) + '<input type="number" step="0.01" min="0" name="total" value="' + esc(lines ? po.total : entered) + '"' + (lines ? ' readonly title="' + esc(T('field.total_from_lines')) + '"' : '') + '></label>'
             + (taxOn && !lines ? '<label class="po-field">' + esc(T('field.tax_rate')) + rateSel('name="tax_rate_id"', window.PO_ID ? (po.tax_rate_id || (po.total_tax != null ? '' : startRate)) : startRate) + '</label>' : '')
             + (taxOn ? '<div class="po-field po-full po-dim" id="poTaxSum"></div>' : '')
-            + '<label class="po-field">' + esc(T('field.status')) + '<select name="status_id">' + look.statuses.map(s => '<option value="' + s.id + '"' + (s.id === po.status_id || (!po.status_id && s.is_default) ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></label>'
+            + '<label class="po-field">' + esc(T('field.status')) + '<select name="status_id">' + poStatuses.map(s => '<option value="' + s.id + '"' + (s.id === po.status_id || (!po.status_id && s.is_default) ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></label>'
             + '<label class="po-field">' + esc(T('field.cost_centre')) + '<select name="cost_centre_id"><option value="">' + esc(T('field.none')) + '</option></select></label>'
             + (look.budgets_ready ? '<div class="po-field" id="poBudgetBox"><label class="po-field">' + esc(T('field.budget')) + '<select name="budget_id"><option value="">' + esc(T('field.none')) + '</option></select></label><div class="po-dim">' + esc(T('field.budget_hint')) + '</div></div>' : '')
             + (look.actual_ready ? '<div class="po-field" id="poActualBox"><label class="po-field">' + esc(T(taxOn ? (incl ? 'field.actual_gross' : 'field.actual_net') : 'field.actual_cost'))

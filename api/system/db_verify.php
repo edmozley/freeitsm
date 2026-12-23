@@ -1098,6 +1098,19 @@ try {
         }
     }
 
+    // Discussion #603: starter lists for the roles another organisation can have on a PO, and
+    // what a supplier's contact does for us. Into an empty table only - renamed, added to or
+    // switched off in Purchase orders -> Settings and Contracts -> Settings.
+    foreach ([
+        'purchase_order_org_roles' => ['Reseller', 'Manufacturer', 'Service provider', 'Installer', 'Finance company'],
+        'contact_roles'            => ['Account manager', 'Sales', 'Service and support', 'Accounts and billing'],
+    ] as $tbl => $names) {
+        if (!$tableExists($tbl) || (int)$conn->query("SELECT COUNT(*) FROM $tbl")->fetchColumn() > 0) continue;
+        $ins = $conn->prepare("INSERT INTO $tbl (name, display_order) VALUES (?, ?)");
+        foreach ($names as $i => $n) $ins->execute([$n, ($i + 1) * 10]);
+        $results[] = ['table' => $tbl, 'status' => 'seeded', 'details' => ['Inserted ' . count($names) . ' starter roles']];
+    }
+
     // PO categories (7.0.0 stage 2): a short starter list, renamed or added to in
     // Purchase orders -> Settings. Into an empty table only, like the statuses.
     if ($tableExists('purchase_order_categories')) {
@@ -3573,6 +3586,16 @@ try {
         ['purchase_order_lines',         'fk_po_lines_po',            "ALTER TABLE purchase_order_lines ADD CONSTRAINT fk_po_lines_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],
         ['purchase_order_audit',         'fk_po_audit_po',            "ALTER TABLE purchase_order_audit ADD CONSTRAINT fk_po_audit_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],
         ['purchase_order_links',         'fk_po_links_po',            "ALTER TABLE purchase_order_links ADD CONSTRAINT fk_po_links_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],
+        // Discussion #603: a company's own statuses go with the company; the other organisations
+        // on a PO go with the PO; a contact, role or supplier removed just leaves the row without it.
+        ['purchase_order_statuses',      'fk_po_statuses_tenant',     "ALTER TABLE purchase_order_statuses ADD CONSTRAINT fk_po_statuses_tenant FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE CASCADE"],
+        ['purchase_orders',              'fk_purchase_orders_main_contact', "ALTER TABLE purchase_orders ADD CONSTRAINT fk_purchase_orders_main_contact FOREIGN KEY (main_contact_id) REFERENCES contacts (id) ON DELETE SET NULL"],
+        ['purchase_order_parties',       'fk_po_parties_po',          "ALTER TABLE purchase_order_parties ADD CONSTRAINT fk_po_parties_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],
+        ['purchase_order_parties',       'fk_po_parties_role',        "ALTER TABLE purchase_order_parties ADD CONSTRAINT fk_po_parties_role FOREIGN KEY (role_id) REFERENCES purchase_order_org_roles (id) ON DELETE SET NULL"],
+        ['purchase_order_parties',       'fk_po_parties_supplier',    "ALTER TABLE purchase_order_parties ADD CONSTRAINT fk_po_parties_supplier FOREIGN KEY (supplier_id) REFERENCES suppliers (id) ON DELETE SET NULL"],
+        ['purchase_order_parties',       'fk_po_parties_contact',     "ALTER TABLE purchase_order_parties ADD CONSTRAINT fk_po_parties_contact FOREIGN KEY (contact_id) REFERENCES contacts (id) ON DELETE SET NULL"],
+        ['contact_role_links',           'fk_contact_role_links_contact', "ALTER TABLE contact_role_links ADD CONSTRAINT fk_contact_role_links_contact FOREIGN KEY (contact_id) REFERENCES contacts (id) ON DELETE CASCADE"],
+        ['contact_role_links',           'fk_contact_role_links_role', "ALTER TABLE contact_role_links ADD CONSTRAINT fk_contact_role_links_role FOREIGN KEY (role_id) REFERENCES contact_roles (id) ON DELETE CASCADE"],
         // Approvals (7.0.0, PO stage 2): sign-offs and history go with their approval.
         ['approval_signoffs',            'fk_approval_signoffs_approval', "ALTER TABLE approval_signoffs ADD CONSTRAINT fk_approval_signoffs_approval FOREIGN KEY (approval_id) REFERENCES approvals (id) ON DELETE CASCADE"],
         ['approval_events',              'fk_approval_events_approval',   "ALTER TABLE approval_events ADD CONSTRAINT fk_approval_events_approval FOREIGN KEY (approval_id) REFERENCES approvals (id) ON DELETE CASCADE"],

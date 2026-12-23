@@ -5992,6 +5992,20 @@ return [
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
 
+    // Discussion #603: what a supplier's contact does for us (Contracts -> Settings -> Contact roles).
+    'contact_roles' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'name'              => 'VARCHAR(60) NOT NULL',
+        'display_order'     => 'INT NOT NULL DEFAULT 0',
+        'is_active'         => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    'contact_role_links' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'contact_id'        => 'INT NOT NULL',
+        'role_id'           => 'INT NOT NULL',
+    ],
+
     'contract_statuses' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
         'name'              => 'VARCHAR(100) NOT NULL',
@@ -7892,6 +7906,30 @@ return [
         'is_default'        => 'TINYINT(1) NOT NULL DEFAULT 0',
         'display_order'     => 'INT NOT NULL DEFAULT 0',
         'is_active'         => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'tenant_id'         => 'INT NULL',   // discussion #603: NULL = shared; set = a company's own (hides shared ones via tenant_config_hidden 'po_status')
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    // Discussion #603: the roles another organisation can have on a PO.
+    'purchase_order_org_roles' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'name'              => 'VARCHAR(60) NOT NULL',
+        'display_order'     => 'INT NOT NULL DEFAULT 0',
+        'is_active'         => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    // Discussion #603: the other organisations involved in a PO (no money - answer 1a).
+    'purchase_order_parties' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'purchase_order_id' => 'INT NOT NULL',
+        'role_id'           => 'INT NULL',
+        'supplier_id'       => 'INT NULL',
+        'name'              => 'VARCHAR(255) NULL',
+        'contact_id'        => 'INT NULL',
+        'contact_name'      => 'VARCHAR(150) NULL',
+        'contact_email'     => 'VARCHAR(255) NULL',
+        'contact_phone'     => 'VARCHAR(50) NULL',
+        'display_order'     => 'INT NOT NULL DEFAULT 0',
+        'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     'purchase_orders' => [
@@ -7931,6 +7969,7 @@ return [
         'actual_cost'              => 'DECIMAL(18,2) NULL',   // 7.0.0 stage 3 (#533): gross...
         'actual_net'               => 'DECIMAL(18,2) NULL',   // ...and net
         'delivered_date'           => 'DATE NULL',            // stamped on reaching Delivered - budgets' "spent"
+        'main_contact_id'          => 'INT NULL',             // discussion #603: the supplier's contact for this PO
         'created_datetime'         => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'         => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
         'is_demo'                  => 'TINYINT(1) NOT NULL DEFAULT 0',
@@ -8138,6 +8177,7 @@ return [
         'tenant_id'        => 'INT NOT NULL',
         'send_mailbox_id'  => 'INT NULL',
         'send_terms'       => 'TEXT NULL',
+        'dashboard_tiles'  => 'VARCHAR(500) NULL',   // discussion #603: tiles this company hides (JSON keys); NULL = the install's
         'updated_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
     ],
     // 7.0.0 stage 4: the PO assistant's conversations (includes/services/purchase_order_assistant.php).

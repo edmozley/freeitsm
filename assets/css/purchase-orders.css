@@ -230,6 +230,14 @@ a.po-tile { color: var(--text); text-decoration: none; }   /* 7.0.0: on the Dash
 .po-set-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: var(--space-2, 8px); vertical-align: 0; }
 .po-set-state { display: inline-block; font-size: var(--font-size-sm, 12px); font-weight: 600; padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: var(--radius-pill, 999px); background: var(--surface-hover); color: var(--text-muted); }
 .po-set-state.on { background: var(--success-bg); color: var(--success-text); }
+/* Discussion #603: a company's Statuses view - a shared status hidden there is dimmed, with Show. */
+.po-set-row { margin-bottom: var(--space-3, 12px); max-width: 420px; }
+.po-set-row[hidden], .po-set-check[hidden] { display: none; }
+.po-set-dim td { opacity: .55; }
+.po-set-dim td:last-child { opacity: 1; }
+.po-set-tiles { display: block; columns: 240px 2; column-gap: var(--space-4, 16px); }
+.po-set-tiles .po-set-check { break-inside: avoid; margin: 0 0 var(--space-2, 8px); }
+.po-set-table .btn.po-set-small { padding: var(--space-1, 4px) var(--space-2, 8px); font-size: var(--font-size-sm, 12px); }
 /* Numbering - the same chips and lists as Projects -> Settings -> Numbering. */
 .po-pn-parts { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); min-height: 36px; align-items: center; }
 .po-pn-part { flex: none; display: inline-flex; align-items: center; gap: var(--space-1, 4px); padding: var(--space-1, 4px) var(--space-2, 8px); border: 1px solid var(--border); border-radius: var(--radius-lg, 8px); background: var(--surface-hover); }

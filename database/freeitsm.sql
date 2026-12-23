@@ -7900,6 +7900,29 @@ CREATE TABLE IF NOT EXISTS `contacts` (
     CONSTRAINT `fk_contacts_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Discussion #603: what a supplier's contact does for us (Contracts -> Settings -> Contact
+-- roles). Seeded: Account manager, Sales, Service and support, Accounts and billing. A contact
+-- can have several roles, or none (contact_role_links).
+CREATE TABLE IF NOT EXISTS `contact_roles` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `name`              VARCHAR(60) NOT NULL,
+    `display_order`     INT NOT NULL DEFAULT 0,
+    `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `contact_role_links` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `contact_id`        INT NOT NULL,
+    `role_id`           INT NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_contact_role_links` (`contact_id`, `role_id`),
+    KEY `idx_contact_role_links_role` (`role_id`),
+    CONSTRAINT `fk_contact_role_links_contact` FOREIGN KEY (`contact_id`) REFERENCES `contacts` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_contact_role_links_role` FOREIGN KEY (`role_id`) REFERENCES `contact_roles` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `contract_statuses` (
     `id`                INT NOT NULL AUTO_INCREMENT,
     `name`              VARCHAR(100) NOT NULL,
@@ -11992,6 +12015,21 @@ CREATE TABLE IF NOT EXISTS `purchase_order_statuses` (
     `is_default`        TINYINT(1) NOT NULL DEFAULT 0,
     `display_order`     INT NOT NULL DEFAULT 0,
     `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
+    `tenant_id`         INT NULL,   -- discussion #603: NULL = shared by every company; set = that company's own (it hides shared ones in tenant_config_hidden, entity_type 'po_status')
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_po_statuses_tenant` (`tenant_id`),
+    CONSTRAINT `fk_po_statuses_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Discussion #603: the roles another organisation can have on a PO (Purchase orders ->
+-- Settings -> Organisation roles). Seeded: Reseller, Manufacturer, Service provider,
+-- Installer, Finance company.
+CREATE TABLE IF NOT EXISTS `purchase_order_org_roles` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `name`              VARCHAR(60) NOT NULL,
+    `display_order`     INT NOT NULL DEFAULT 0,
+    `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -12036,6 +12074,7 @@ CREATE TABLE IF NOT EXISTS `purchase_orders` (
     `actual_cost`              DECIMAL(18,2) NULL,  -- 7.0.0 stage 3 (#533): what it finally cost, gross...
     `actual_net`               DECIMAL(18,2) NULL,  --   ...and net (split by the PO's own net/total ratio)
     `delivered_date`           DATE NULL,           -- stamped when it reaches a Delivered status: what budgets count as spent
+    `main_contact_id`          INT NULL,            -- discussion #603: the supplier's contact for this PO (Send offers them first)
     `created_datetime`         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`         DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `is_demo`                  TINYINT(1) NOT NULL DEFAULT 0,
@@ -12051,7 +12090,37 @@ CREATE TABLE IF NOT EXISTS `purchase_orders` (
     KEY `idx_purchase_orders_category` (`category_id`),
     KEY `idx_purchase_orders_requested_by` (`requested_by_user_id`),
     KEY `idx_purchase_orders_budget` (`budget_id`),
-    CONSTRAINT `fk_purchase_orders_status` FOREIGN KEY (`status_id`) REFERENCES `purchase_order_statuses` (`id`) ON DELETE SET NULL
+    KEY `idx_purchase_orders_main_contact` (`main_contact_id`),
+    CONSTRAINT `fk_purchase_orders_status` FOREIGN KEY (`status_id`) REFERENCES `purchase_order_statuses` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_purchase_orders_main_contact` FOREIGN KEY (`main_contact_id`) REFERENCES `contacts` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Discussion #603: the other organisations involved in a PO besides the one it is with - a
+-- reseller, the manufacturer, an installer - each with a role and, optionally, a contact. Only
+-- the PO's own supplier is paid on it (answer 1a): these carry no money. A directory supplier
+-- (supplier_id) or a one-off typed on the PO (name + contact_* until Add to suppliers).
+CREATE TABLE IF NOT EXISTS `purchase_order_parties` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `purchase_order_id` INT NOT NULL,
+    `role_id`           INT NULL,
+    `supplier_id`       INT NULL,
+    `name`              VARCHAR(255) NULL,
+    `contact_id`        INT NULL,
+    `contact_name`      VARCHAR(150) NULL,
+    `contact_email`     VARCHAR(255) NULL,
+    `contact_phone`     VARCHAR(50) NULL,
+    `display_order`     INT NOT NULL DEFAULT 0,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_po_parties_po` (`purchase_order_id`),
+    KEY `idx_po_parties_supplier` (`supplier_id`),
+    KEY `idx_po_parties_role` (`role_id`),
+    KEY `idx_po_parties_contact` (`contact_id`),
+    CONSTRAINT `fk_po_parties_po` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_po_parties_role` FOREIGN KEY (`role_id`) REFERENCES `purchase_order_org_roles` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_po_parties_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_po_parties_contact` FOREIGN KEY (`contact_id`) REFERENCES `contacts` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Optional line items (Purchase orders -> Settings -> Use line items).
@@ -12365,6 +12434,7 @@ CREATE TABLE IF NOT EXISTS `purchase_order_company_settings` (
     `tenant_id`         INT NOT NULL,
     `send_mailbox_id`   INT NULL,
     `send_terms`        TEXT NULL,
+    `dashboard_tiles`   VARCHAR(500) NULL,   -- discussion #603: the tiles this company hides (JSON list of keys); NULL = the install's choice
     `updated_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`tenant_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -47,6 +47,14 @@ final class PurchaseOrdersService
     public const STAGES = ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'ordered', 'part_delivered', 'delivered', 'closed', 'archived'];
     /** Awaiting delivery: sent to the supplier, not all of it here yet (#603). */
     public const DELIVERY_STAGES = ['ordered', 'part_delivered'];
+    /**
+     * The Dashboard's tiles, in their order (#603: each can be switched off - Settings ->
+     * General -> Dashboard tiles). 'approval' is the group of one tile per In approval status.
+     */
+    public const DASHBOARD_TILES = ['mine', 'open', 'received', 'new', 'approval', 'returned', 'overdue', 'approved', 'ordered', 'delivered', 'closed'];
+    /** The meanings a tile counts - with none of them in use, and nothing in it, a tile hides itself (#603). */
+    private const TILE_STAGES = ['new' => ['new', 'documents'], 'returned' => ['returned'], 'approved' => ['approved'],
+                                 'ordered' => ['ordered', 'part_delivered'], 'delivered' => ['delivered'], 'closed' => ['closed']];
     /** The stages a PO is "waiting" in - what Overdue counts. */
     public const WAITING_STAGES = ['new', 'documents', 'approval', 'returned'];
     public const DIRECTIONS = ['received', 'issued'];
@@ -112,6 +120,8 @@ final class PurchaseOrdersService
             'po_send_terms'        => '',      // your terms, printed under the totals
             'po_received_qty'      => '0',     // 7.0.0 stage 3: record how many of each line arrived (off: delivered or not)
             'po_finished_at'       => 'delivered', // #603: a PO stops counting as open once Delivered, or only once Completed
+            'po_dashboard_tiles'   => '',      // #603: the Dashboard tiles switched off (JSON list of DASHBOARD_TILES keys); '' = every tile
+            'po_other_orgs'        => '1',     // #603: other organisations on a PO (a reseller, the manufacturer...) - on: nothing shows until one is added
             // 7.0.0 stage 4 - the PO assistant (wiki Purchase-Orders-Design "Stage 4"):
             'po_ai_documents'      => '0',     // let it read a supplier's quote or invoice - off: sending one to the AI is a disclosure
             'po_assistant_memory'  => 'person', // one conversation per person per PO, or 'po' - one the team shares
@@ -150,6 +160,8 @@ final class PurchaseOrdersService
             'send_terms'        => (string)$raw['po_send_terms'],
             'received_qty'      => $raw['po_received_qty'] === '1',
             'finished_at'       => $raw['po_finished_at'] === 'closed' ? 'closed' : 'delivered',
+            'dashboard_hidden'  => self::tileList($raw['po_dashboard_tiles']),
+            'other_orgs'        => $raw['po_other_orgs'] !== '0',
             'ai_documents'      => $raw['po_ai_documents'] === '1',
             'assistant_memory'  => $raw['po_assistant_memory'] === 'po' ? 'po' : 'person',
         ];
@@ -206,6 +218,8 @@ final class PurchaseOrdersService
         if (array_key_exists('send_logo', $in)) $vals['po_send_logo'] = !empty($in['send_logo']) ? '1' : '0';
         if (array_key_exists('received_qty', $in)) $vals['po_received_qty'] = !empty($in['received_qty']) ? '1' : '0';
         if (array_key_exists('finished_at', $in)) $vals['po_finished_at'] = $in['finished_at'] === 'closed' ? 'closed' : 'delivered';
+        if (array_key_exists('dashboard_hidden', $in)) $vals['po_dashboard_tiles'] = json_encode(self::tileList($in['dashboard_hidden']));
+        if (array_key_exists('other_orgs', $in)) $vals['po_other_orgs'] = !empty($in['other_orgs']) ? '1' : '0';
         if (array_key_exists('ai_documents', $in)) $vals['po_ai_documents'] = !empty($in['ai_documents']) ? '1' : '0';
         if (array_key_exists('assistant_memory', $in)) $vals['po_assistant_memory'] = $in['assistant_memory'] === 'po' ? 'po' : 'person';
         if (array_key_exists('send_terms', $in)) {
@@ -217,6 +231,39 @@ final class PurchaseOrdersService
         self::writeSettings($conn, $vals);
         if (array_key_exists('po_calendar_deliveries', $vals)) self::syncCalendar($conn);
         return self::settings($conn);
+    }
+
+    /** A list of Dashboard tile keys, kept to the known ones (stored JSON, or an array from the screen). */
+    private static function tileList($v): array
+    {
+        if (is_string($v)) $v = $v === '' ? [] : (json_decode($v, true) ?: []);
+        return is_array($v) ? array_values(array_intersect(self::DASHBOARD_TILES, array_map('strval', $v))) : [];
+    }
+
+    /** Every company's own Dashboard tile choice: tenant_id => hidden keys, or null = the install's (#603). */
+    public static function companyDashboardTiles(PDO $conn): array
+    {
+        $out = [];
+        try {
+            foreach ($conn->query("SELECT tenant_id, dashboard_tiles FROM purchase_order_company_settings WHERE dashboard_tiles IS NOT NULL")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $out[(int)$r['tenant_id']] = self::tileList((string)$r['dashboard_tiles']);
+            }
+        } catch (Throwable $e) { /* before Database Verification: the install's for everyone */ }
+        return $out;
+    }
+
+    /** Saves companies' own tile choices. @param array $rows  [{tenant_id, hidden: [keys] | null (= the install's)}] */
+    public static function saveCompanyDashboardTiles(PDO $conn, array $rows): void
+    {
+        $up = $conn->prepare("INSERT INTO purchase_order_company_settings (tenant_id, dashboard_tiles) VALUES (?, ?)
+                              ON DUPLICATE KEY UPDATE dashboard_tiles = VALUES(dashboard_tiles)");
+        foreach ($rows as $r) {
+            $tid = (int)($r['tenant_id'] ?? 0);
+            $chk = $conn->prepare("SELECT 1 FROM tenants WHERE id = ?");
+            $chk->execute([$tid]);
+            if (!$chk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose companies from the list.');
+            $up->execute([$tid, array_key_exists('hidden', $r) && is_array($r['hidden']) ? json_encode(self::tileList($r['hidden'])) : null]);
+        }
     }
 
     public static function writeSettings(PDO $conn, array $vals): void
@@ -271,26 +318,86 @@ final class PurchaseOrdersService
 
     // ---------------------------------------------------------------- statuses
 
+    /**
+     * Every status. Discussion #603 (answer 2a - one shared list, tailored per company): each
+     * also says whose it is (tenant_id: NULL = shared by every company, set = one company's own)
+     * and which companies hide it (hidden_in - a shared one only, kept in tenant_config_hidden
+     * as entity_type 'po_status', the add + hide model ticket types and asset statuses use).
+     * statusesFor() is one company's list.
+     */
     public static function statuses(PDO $conn, bool $activeOnly = false): array
     {
+        $own = self::statusCompaniesReady($conn);
         try {
-            $rows = $conn->query("SELECT id, name, stage, colour, is_default, display_order, is_active,
+            $rows = $conn->query("SELECT id, name, stage, colour, is_default, display_order, is_active" . ($own ? ', tenant_id' : ', NULL AS tenant_id') . ",
                                          (SELECT COUNT(*) FROM purchase_orders po WHERE po.status_id = s.id) AS in_use
                                     FROM purchase_order_statuses s ORDER BY display_order, id")->fetchAll(PDO::FETCH_ASSOC);
         } catch (Throwable $e) {
             return [];
+        }
+        $hidden = [];
+        if ($own) {
+            try {
+                foreach ($conn->query("SELECT entity_id, tenant_id FROM tenant_config_hidden WHERE entity_type = 'po_status'")->fetchAll(PDO::FETCH_ASSOC) as $h) {
+                    $hidden[(int)$h['entity_id']][] = (int)$h['tenant_id'];
+                }
+            } catch (Throwable $e) { /* no hide layer yet: nothing hidden */ }
         }
         $out = [];
         foreach ($rows as $r) {
             if ($activeOnly && !(int)$r['is_active']) continue;
             $out[] = ['id' => (int)$r['id'], 'name' => $r['name'], 'stage' => $r['stage'], 'colour' => $r['colour'],
                       'is_default' => (bool)$r['is_default'], 'display_order' => (int)$r['display_order'],
-                      'is_active' => (bool)$r['is_active'], 'in_use' => (int)$r['in_use']];
+                      'is_active' => (bool)$r['is_active'], 'in_use' => (int)$r['in_use'],
+                      'tenant_id' => $r['tenant_id'] !== null ? (int)$r['tenant_id'] : null,
+                      'hidden_in' => $hidden[(int)$r['id']] ?? []];
         }
         return $out;
     }
 
-    /** Adds or changes a status. @param ?int $id  null adds */
+    /** Has Database Verification added statuses per company (#603)? */
+    public static function statusCompaniesReady(PDO $conn): bool
+    {
+        static $known = null;
+        if ($known !== null) return $known;
+        try { $conn->query("SELECT tenant_id FROM purchase_order_statuses LIMIT 0"); return $known = true; }
+        catch (Throwable $e) { return $known = false; }
+    }
+
+    /**
+     * The statuses ONE company uses (#603): the shared ones it has not hidden, and its own.
+     * TRAP: every status a PO is MOVED to (send -> Ordered, receiving, approvals, a new PO's
+     * default) comes from here with the PO's company - never the first row of the whole table,
+     * or a company that hid "Ordered" for its own "Placed with supplier" gets the shared one.
+     *
+     * @param ?int $tenantId  the PO's company; null = the Default company
+     * @param ?int $keep  a status that stays in the list although hidden - the one the PO has now
+     */
+    public static function statusesFor(PDO $conn, ?int $tenantId, bool $activeOnly = true, ?int $keep = null): array
+    {
+        $all = self::statuses($conn, $activeOnly);
+        if (!isMultiTenant($conn)) return $all;   // one company: the whole list, as before
+        $tid = $tenantId ?: getDefaultTenantId($conn);
+        return array_values(array_filter($all, function ($s) use ($tid, $keep) {
+            if ($keep && $s['id'] === $keep) return true;
+            return $s['tenant_id'] === null ? !in_array($tid, $s['hidden_in'], true) : $s['tenant_id'] === $tid;
+        }));
+    }
+
+    /** The first status in use with this meaning in a PO's company, or null when it has none. */
+    public static function statusIdFor(PDO $conn, string $stage, ?int $tenantId): ?int
+    {
+        foreach (self::statusesFor($conn, $tenantId) as $s) if ($s['stage'] === $stage) return $s['id'];
+        return null;
+    }
+
+    /**
+     * Adds or changes a status. #603: a new one with tenant_id is that company's own (the
+     * Statuses tab with a company chosen); a status keeps its owner when changed. Only a shared
+     * status can be the default - a company's own one would leave every other company without.
+     *
+     * @param ?int $id  null adds
+     */
     public static function saveStatus(PDO $conn, array $in, ?int $id = null): int
     {
         $name = trim((string)($in['name'] ?? ''));
@@ -314,12 +421,20 @@ final class PurchaseOrdersService
             $conn->prepare("UPDATE purchase_order_statuses SET name = ?, stage = ?, colour = ?, is_active = ?, display_order = ? WHERE id = ?")
                  ->execute([$name, $stage, $colour ?: null, $active, $order, $id]);
         } else {
+            $owner = (int)($in['tenant_id'] ?? 0) ?: null;
+            if ($owner) {
+                if (!self::statusCompaniesReady($conn)) throw new ServiceError('validation', 'not_ready', 'Run System -> Database Verification first.');
+                $t = $conn->prepare("SELECT 1 FROM tenants WHERE id = ?");
+                $t->execute([$owner]);
+                if (!$t->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose a company from the list.');
+            }
             if (!$order) $order = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM purchase_order_statuses")->fetchColumn();
-            $conn->prepare("INSERT INTO purchase_order_statuses (name, stage, colour, is_active, display_order) VALUES (?, ?, ?, ?, ?)")
-                 ->execute([$name, $stage, $colour ?: null, $active, $order]);
+            $conn->prepare("INSERT INTO purchase_order_statuses (name, stage, colour, is_active, display_order" . ($owner ? ', tenant_id' : '') . ") VALUES (?, ?, ?, ?, ?" . ($owner ? ', ?' : '') . ")")
+                 ->execute(array_merge([$name, $stage, $colour ?: null, $active, $order], $owner ? [$owner] : []));
             $id = (int)$conn->lastInsertId();
         }
-        if (!empty($in['is_default'])) {
+        $mine = self::statusCompaniesReady($conn) ? $conn->query("SELECT tenant_id FROM purchase_order_statuses WHERE id = " . (int)$id)->fetchColumn() : null;
+        if (!empty($in['is_default']) && ($mine === null || $mine === false)) {
             $conn->exec("UPDATE purchase_order_statuses SET is_default = 0");
             $conn->prepare("UPDATE purchase_order_statuses SET is_default = 1, is_active = 1 WHERE id = ?")->execute([$id]);
         }
@@ -339,8 +454,9 @@ final class PurchaseOrdersService
      * rest off. Nothing is ever deleted by switching a status off - its POs keep it.
      *
      * @param string $stage  the status's meaning as it is now
+     * @param ?int $tenantId  #603: hiding it from ONE company - "the last one" counts that company's list
      */
-    public static function statusNeededBy(PDO $conn, int $id, string $stage): ?string
+    public static function statusNeededBy(PDO $conn, int $id, string $stage, ?int $tenantId = null): ?string
     {
         try {
             $chains = $conn->query("SELECT name, steps FROM approval_chains WHERE subject_type = 'purchase_order' AND is_active = 1")->fetchAll(PDO::FETCH_ASSOC);
@@ -355,9 +471,14 @@ final class PurchaseOrdersService
             }
         }
         if ($chains && in_array($stage, ['approval', 'approved', 'returned', 'rejected'], true)) {
-            $others = $conn->prepare("SELECT COUNT(*) FROM purchase_order_statuses WHERE stage = ? AND is_active = 1 AND id <> ?");
-            $others->execute([$stage, $id]);
-            if ((int)$others->fetchColumn() === 0) {
+            if ($tenantId !== null) {
+                $left = count(array_filter(self::statusesFor($conn, $tenantId), function ($s) use ($stage, $id) { return $s['stage'] === $stage && $s['id'] !== $id; }));
+            } else {
+                $others = $conn->prepare("SELECT COUNT(*) FROM purchase_order_statuses WHERE stage = ? AND is_active = 1 AND id <> ?");
+                $others->execute([$stage, $id]);
+                $left = (int)$others->fetchColumn();
+            }
+            if ($left === 0) {
                 $names = ['approval' => 'In approval', 'approved' => 'Approved', 'returned' => 'Returned for corrections', 'rejected' => 'Rejected'];
                 return 'Approvals need a status in use that means "' . $names[$stage] . '", and this is the last one. Add another first, or switch the approval chains off.';
             }
@@ -379,12 +500,41 @@ final class PurchaseOrdersService
             if ($why !== null) throw new ServiceError('conflict', 'in_use', $why);
         }
         $conn->prepare("DELETE FROM purchase_order_statuses WHERE id = ?")->execute([$id]);
+        try { $conn->prepare("DELETE FROM tenant_config_hidden WHERE entity_type = 'po_status' AND entity_id = ?")->execute([$id]); } catch (Throwable $e) { /* no hide layer */ }
     }
 
-    private static function defaultStatusId(PDO $conn): ?int
+    /**
+     * Hides a SHARED status from one company, or shows it again (#603, answer 2a). Nothing
+     * else changes: POs of that company already in it keep it (statusesFor's $keep), and the
+     * other companies still see it. Refused while that company's approvals depend on it - the
+     * same rule as switching it off (statusNeededBy).
+     */
+    public static function hideStatus(PDO $conn, int $id, int $tenantId, bool $hidden): void
     {
-        $id = $conn->query("SELECT id FROM purchase_order_statuses WHERE is_active = 1 ORDER BY is_default DESC, display_order, id LIMIT 1")->fetchColumn();
-        return $id === false ? null : (int)$id;
+        if (!self::statusCompaniesReady($conn)) throw new ServiceError('validation', 'not_ready', 'Run System -> Database Verification first.');
+        $st = $conn->prepare("SELECT stage, tenant_id FROM purchase_order_statuses WHERE id = ?");
+        $st->execute([$id]);
+        $s = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$s) throw new ServiceError('not_found', 'not_found', 'That status no longer exists.');
+        if ($s['tenant_id'] !== null) throw new ServiceError('validation', 'invalid_field', 'Only a shared status is hidden from a company - a company\'s own one is switched off or deleted.');
+        $t = $conn->prepare("SELECT 1 FROM tenants WHERE id = ?");
+        $t->execute([$tenantId]);
+        if (!$t->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose a company from the list.');
+        if ($hidden) {
+            $why = self::statusNeededBy($conn, $id, (string)$s['stage'], $tenantId);
+            if ($why !== null) throw new ServiceError('conflict', 'in_use', $why);
+            $conn->prepare("INSERT IGNORE INTO tenant_config_hidden (tenant_id, entity_type, entity_id) VALUES (?, 'po_status', ?)")->execute([$tenantId, $id]);
+        } else {
+            $conn->prepare("DELETE FROM tenant_config_hidden WHERE tenant_id = ? AND entity_type = 'po_status' AND entity_id = ?")->execute([$tenantId, $id]);
+        }
+    }
+
+    /** A new PO's status: the default, else the company's first (#603: a company may hide the default). */
+    private static function defaultStatusId(PDO $conn, ?int $tenantId = null): ?int
+    {
+        $list = self::statusesFor($conn, $tenantId);
+        foreach ($list as $s) if ($s['is_default']) return $s['id'];
+        return $list ? $list[0]['id'] : null;
     }
 
     // ---------------------------------------------------------------- visibility
@@ -615,30 +765,40 @@ final class PurchaseOrdersService
     public static function dashboard(PDO $conn, ActorContext $ctx): array
     {
         [$rows] = self::allRows($conn, $ctx, []);   // every PO, not just the latest 500
+        $settings = self::settings($conn);
+        // #603: whose tile choice and statuses - the company this person is working in (its own
+        // choice, else the install's); in the all-companies view, the install's.
+        $tid = null;
+        if (isMultiTenant($conn) && !isActiveTenantAll($conn)) $tid = getActiveTenantId($conn, $ctx->actorId);
+        $hidden = $settings['dashboard_hidden'];
+        if ($tid) { $own = self::companyDashboardTiles($conn); if (array_key_exists($tid, $own)) $hidden = $own[$tid]; }
+        $statuses = $tid ? self::statusesFor($conn, $tid) : self::statuses($conn, true);
+        $inUse = array_unique(array_column($statuses, 'stage'));
+        $finishedAt = $settings['finished_at'];
         $tiles = [];
-        if (self::stage2Ready($conn) && approvalsReady($conn)) {
-            // 7.0.0 stage 2: the POs whose current step this person may decide, first.
-            $mine = self::waitingOn($conn, $ctx->actorId);
-            $tiles[] = ['key' => 'mine', 'count' => count(array_filter($rows, function ($r) use ($mine) { return in_array($r['id'], $mine, true); }))];
+        foreach (self::DASHBOARD_TILES as $k) {
+            if (in_array($k, $hidden, true)) continue;
+            if ($k === 'mine') {
+                if (!self::stage2Ready($conn) || !approvalsReady($conn)) continue;
+                // 7.0.0 stage 2: the POs whose current step this person may decide, first.
+                $mine = self::waitingOn($conn, $ctx->actorId);
+                $tiles[] = ['key' => 'mine', 'count' => count(array_filter($rows, function ($r) use ($mine) { return in_array($r['id'], $mine, true); }))];
+            } elseif ($k === 'approval') {
+                // One tile per In approval status: supervisor and manager approval told apart.
+                foreach ($statuses as $s) {
+                    if ($s['stage'] !== 'approval') continue;
+                    $tiles[] = ['key' => 'status:' . $s['id'], 'label' => $s['name'], 'count' => count(array_filter($rows, function ($r) use ($s) { return $r['status_id'] === $s['id']; }))];
+                }
+            } else {
+                // #603: open = waiting, approved or on its way (Settings -> General says whether
+                // Delivered is finished); ordered / delivered / completed tell the rest apart.
+                $n = count(array_filter($rows, function ($r) use ($k, $finishedAt) { return self::inTile($r, $k, $finishedAt); }));
+                // A tile for a meaning with no status in use, and nothing in it, says nothing - hide it.
+                if ($n === 0 && isset(self::TILE_STAGES[$k]) && !array_intersect(self::TILE_STAGES[$k], $inUse)) continue;
+                $tiles[] = ['key' => $k, 'count' => $n];
+            }
         }
-        // #603: how many are still open - waiting, approved or on their way (Settings -> General
-        // decides whether Delivered is finished).
-        $finishedAt = self::settings($conn)['finished_at'];
-        $tiles[] = ['key' => 'open', 'count' => count(array_filter($rows, function ($r) use ($finishedAt) { return self::isOpenStage($r['stage'], $finishedAt); }))];
-        $tiles = array_merge($tiles, [
-            ['key' => 'received', 'count' => count(array_filter($rows, function ($r) { return $r['direction'] === 'received'; }))],
-            ['key' => 'new',      'count' => count(array_filter($rows, function ($r) { return self::inTile($r, 'new'); }))],
-        ]);
-        foreach (self::statuses($conn, true) as $s) {
-            if ($s['stage'] !== 'approval') continue;
-            $tiles[] = ['key' => 'status:' . $s['id'], 'label' => $s['name'], 'count' => count(array_filter($rows, function ($r) use ($s) { return $r['status_id'] === $s['id']; }))];
-        }
-        // 7.0.0 stage 3: ordered, waiting for delivery. #603: delivered and completed, so the
-        // dashboard tells waiting for approval, waiting for delivery and finished apart.
-        foreach (['returned', 'overdue', 'approved', 'ordered', 'delivered', 'closed'] as $k) {
-            $tiles[] = ['key' => $k, 'count' => count(array_filter($rows, function ($r) use ($k, $finishedAt) { return self::inTile($r, $k, $finishedAt); }))];
-        }
-        return ['tiles' => $tiles, 'overdue_days' => self::settings($conn)['overdue_days']];
+        return ['tiles' => $tiles, 'overdue_days' => $settings['overdue_days']];
     }
 
     /**
@@ -815,11 +975,17 @@ final class PurchaseOrdersService
         $currency = Money::normalise($get('currency', '')) ?: self::settings($conn)['default_currency'];
 
         $statusId = $get('status_id');
-        $statusId = $statusId ? (int)$statusId : self::defaultStatusId($conn);
+        $statusId = $statusId ? (int)$statusId : self::defaultStatusId($conn, $tenantId !== null ? (int)$tenantId : null);
         if ($statusId) {
             $chk = $conn->prepare("SELECT 1 FROM purchase_order_statuses WHERE id = ?");
             $chk->execute([$statusId]);
             if (!$chk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose a status from the list.');
+            // #603: a status the PO's company uses - its own or a shared one it has not hidden.
+            // The one it already has is always allowed, so hiding a status strands nothing.
+            $had = $before && $before['status_id'] !== null ? (int)$before['status_id'] : null;
+            if ($statusId !== $had && !in_array($statusId, array_column(self::statusesFor($conn, $tenantId !== null ? (int)$tenantId : null, false), 'id'), true)) {
+                throw new ServiceError('validation', 'invalid_field', 'That status is not used in this purchase order\'s company. Choose one from the list.');
+            }
         }
         $costCentre = costCentreCheck($conn, $tenantId, $get('cost_centre_id'), $before ? ($before['cost_centre_id'] !== null ? (int)$before['cost_centre_id'] : null) : null);
         $contractId = (int)$get('contract_id', 0) ?: null;
@@ -1207,11 +1373,13 @@ final class PurchaseOrdersService
             foreach ($conn->query("SELECT tenant_id, send_mailbox_id, send_terms FROM purchase_order_company_settings")->fetchAll(PDO::FETCH_ASSOC) as $r) $own[(int)$r['tenant_id']] = $r;
         } catch (Throwable $e) { return []; }
         $out = [];
+        $tiles = self::companyDashboardTiles($conn);   // #603
         foreach ($conn->query("SELECT id, name FROM tenants WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC) as $t) {
             $r = $own[(int)$t['id']] ?? null;
             $out[] = ['tenant_id' => (int)$t['id'], 'name' => $t['name'],
                       'send_mailbox_id' => $r && $r['send_mailbox_id'] !== null ? (int)$r['send_mailbox_id'] : null,
-                      'send_terms' => $r ? (string)($r['send_terms'] ?? '') : ''];
+                      'send_terms' => $r ? (string)($r['send_terms'] ?? '') : '',
+                      'dashboard_hidden' => $tiles[(int)$t['id']] ?? null];   // null = the install's choice
         }
         return $out;
     }
@@ -1305,7 +1473,7 @@ final class PurchaseOrdersService
         $before = (int)$conn->query("SELECT COALESCE(status_id, 0) FROM purchase_orders WHERE id = " . (int)$id)->fetchColumn();
         $moved = false;
         if (!in_array($po['stage'], ['ordered', 'part_delivered', 'delivered', 'closed', 'archived'], true)) {   // #603: never backwards
-            $ord = (int)$conn->query("SELECT id FROM purchase_order_statuses WHERE stage = 'ordered' AND is_active = 1 ORDER BY display_order LIMIT 1")->fetchColumn();
+            $ord = self::statusIdFor($conn, 'ordered', $po['tenant_id'] !== null ? (int)$po['tenant_id'] : null);   // #603: the company's own
             if ($ord) { self::save($conn, $ctx, ['status_id' => $ord], $id); $moved = true; }
         }
 
@@ -1491,9 +1659,7 @@ final class PurchaseOrdersService
             $to = $all && !in_array($po['stage'], ['delivered', 'closed', 'archived'], true) ? 'delivered'
                 : (!$all && $po['stage'] === 'ordered' ? 'part_delivered' : null);
             if ($to) {
-                $st = $conn->prepare("SELECT id FROM purchase_order_statuses WHERE stage = ? AND is_active = 1 ORDER BY display_order LIMIT 1");
-                $st->execute([$to]);
-                $sid = (int)$st->fetchColumn();
+                $sid = self::statusIdFor($conn, $to, $po['tenant_id'] !== null ? (int)$po['tenant_id'] : null);   // #603: the company's own
                 if ($sid) self::save($conn, $ctx, ['status_id' => $sid], $id);
             }
         }
@@ -1691,22 +1857,22 @@ final class PurchaseOrdersService
         $stage = ['started' => 'approval', 'step_passed' => 'approval', 'resubmitted' => 'approval',
                   'returned' => 'returned', 'rejected' => 'rejected', 'approved' => 'approved'][$event] ?? null;
         $target = null;
+        // #603: the PO's company's statuses - a step's status that company hides falls back to
+        // its own first status with that meaning, like a step's status taken out of use.
+        $tq = $conn->prepare("SELECT tenant_id FROM purchase_orders WHERE id = ?");
+        $tq->execute([$id]);
+        $tid = $tq->fetchColumn();
+        $tid = $tid !== false && $tid !== null ? (int)$tid : null;
         if ($event === 'withdrawn' || $event === 'reopened') {
-            $target = (int)($a['before_state'] ?? 0) ?: self::defaultStatusId($conn);
+            $target = (int)($a['before_state'] ?? 0) ?: self::defaultStatusId($conn, $tid);
         } elseif ($stage === 'approval') {
             $steps = json_decode((string)$a['steps'], true) ?: [];
             $want = (int)($steps[(int)$a['step_no'] - 1]['status_id'] ?? 0);
-            if ($want) {
-                $chk = $conn->prepare("SELECT id FROM purchase_order_statuses WHERE id = ? AND is_active = 1 AND stage = 'approval'");
-                $chk->execute([$want]);
-                $target = (int)$chk->fetchColumn() ?: null;
+            foreach ($want ? self::statusesFor($conn, $tid) : [] as $s) {
+                if ($s['id'] === $want && $s['stage'] === 'approval') { $target = $want; break; }
             }
         }
-        if ($target === null && $stage !== null) {
-            $st = $conn->prepare("SELECT id FROM purchase_order_statuses WHERE stage = ? AND is_active = 1 ORDER BY display_order, id LIMIT 1");
-            $st->execute([$stage]);
-            $target = (int)$st->fetchColumn() ?: null;
-        }
+        if ($target === null && $stage !== null) $target = self::statusIdFor($conn, $stage, $tid);
         $cur = $conn->prepare("SELECT status_id FROM purchase_orders WHERE id = ?");
         $cur->execute([$id]);
         $old = $cur->fetchColumn();
