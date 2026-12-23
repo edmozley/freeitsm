@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Bron',
+    'info_tip' => [
+        'more' => 'Meer hierover',
+    ],
     'task_panel' => [
         'title' => 'Taak',
         'open_in_tasks' => 'Openen in Taken',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Bedrijf',
         'type_supplier' => 'Leverancier',
         'type_purchase_order' => 'Inkooporder',
+        'type_shipment' => 'Zending',
         'type_supplier_contact' => 'Leverancierscontact',
         'type_ci' => 'Configuratie-item',
         'type_asset' => 'Asset',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Leveranciers',
         'group_supplier_contact' => 'Leverancierscontacten',
         'group_purchase_order' => 'Inkooporders',
+        'group_shipment' => 'Zendingen',
         'group_asset' => 'Assets',
         'group_ci' => 'Configuratie-items',
         'group_document' => 'Documenten',
@@ -326,6 +331,10 @@ return [
         'purchase-orders' => [
             'name' => 'Inkooporders',
             'description' => 'Registreer, volg en vind inkooporders die je ontvangt of uitgeeft, samen met hun documenten',
+        ],
+        'logistics' => [
+            'name' => 'Logistiek',
+            'description' => 'Verstuur, haal op en verplaats assets - koeriers, tracking en waar elk asset is tijdens het transport',
         ],
         'domains' => [
             'name' => 'Domeinen',
@@ -727,6 +736,10 @@ return [
                 'awaiting' => 'Een inkooporder wacht op jouw goedkeuring',
                 'decided' => 'Er is een beslissing genomen over een inkooporder die je hebt verstuurd',
             ],
+            'shipment' => [
+                'delivered' => 'Een zending die je hebt aangemaakt is afgeleverd - bevestig de ontvangst',
+                'exception' => 'Een zending die je hebt aangemaakt heeft een bezorgprobleem',
+            ],
             'storage' => [
                 'changed' => 'De opslaglocatie van bestanden is gewijzigd',
             ],
@@ -820,6 +833,10 @@ return [
                 'awaiting' => 'Een inkooporder bereikt een goedkeuringsstap waarover ik beslis',
                 'decided' => 'Een inkooporder die ik ter goedkeuring heb verstuurd of geregistreerd, is goedgekeurd, teruggestuurd voor correcties of afgewezen',
             ],
+            'shipment' => [
+                'delivered' => 'Een zending die ik heb aangemaakt wordt door de koerier afgeleverd (zodat ik de ontvangst kan bevestigen)',
+                'exception' => 'Een zending die ik heb aangemaakt krijgt een bezorgprobleem',
+            ],
             'storage' => [
                 'changed' => 'De opslaglocatie van bestanden verandert, of een verplaatsing tussen opslaglocaties begint of eindigt (beheerders)',
             ],
@@ -865,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Controleren op nieuwe e-mails',
         'preferences' => 'Voorkeuren',
+        'trust_center' => 'Trust Center',
         'appearance' => 'Uiterlijk',
         'change_password' => 'Wachtwoord wijzigen',
         'mfa' => 'Multi-factor authenticatie',
@@ -1003,6 +1021,14 @@ return [
         'cancel' => 'Annuleren',
         'failed' => 'Dat is niet gelukt.',
     ],
+    'shipment_panel' => [
+        'title' => 'Zendingen',
+        'none' => 'Nog in geen enkele zending.',
+        'end_location' => 'een locatie',
+        'end_person' => 'een persoon',
+        'end_address' => 'een adres',
+        'pill_tip' => 'Zending: {title}',
+    ],
     'po_panel' => [
         'title' => 'Inkooporders',
         'none' => 'Nog geen inkooporders.',
@@ -1043,6 +1069,11 @@ return [
         'their_ref' => 'Hun nummer',
         'po_date' => 'PO-datum',
         'total' => 'Totaal',
+        'ship_route' => 'Van -> Naar',
+        'ship_courier' => 'Koerier',
+        'ship_tracking' => 'Tracking',
+        'ship_expected' => 'Verwacht',
+        'ship_assets' => 'Assets',
         'health' => 'Gezondheid',
         'starts' => 'Begint',
         'target_end' => 'Geplande einddatum',

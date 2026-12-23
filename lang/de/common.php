@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Quelle',
+    'info_tip' => [
+        'more' => 'Mehr dazu',
+    ],
     'task_panel' => [
         'title' => 'Aufgabe',
         'open_in_tasks' => 'In Aufgaben öffnen',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Unternehmen',
         'type_supplier' => 'Lieferant',
         'type_purchase_order' => 'Bestellung',
+        'type_shipment' => 'Sendung',
         'type_supplier_contact' => 'Lieferantenkontakt',
         'type_ci' => 'Objekt',
         'type_asset' => 'Asset',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Lieferanten',
         'group_supplier_contact' => 'Lieferantenkontakte',
         'group_purchase_order' => 'Bestellungen',
+        'group_shipment' => 'Sendungen',
         'group_asset' => 'Assets',
         'group_ci' => 'Konfigurationsobjekte',
         'group_document' => 'Dokumente',
@@ -877,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Auf neue E-Mails prüfen',
         'preferences' => 'Einstellungen',
+        'trust_center' => 'Trust Center',
         'appearance' => 'Darstellung',
         'change_password' => 'Passwort ändern',
         'mfa' => 'Multi-Faktor-Auth.',
@@ -1015,6 +1021,14 @@ return [
         'cancel' => 'Abbrechen',
         'failed' => 'Das hat nicht funktioniert.',
     ],
+    'shipment_panel' => [
+        'title' => 'Sendungen',
+        'none' => 'Noch in keiner Sendung.',
+        'end_location' => 'ein Standort',
+        'end_person' => 'eine Person',
+        'end_address' => 'eine Adresse',
+        'pill_tip' => 'Sendung: {title}',
+    ],
     'po_panel' => [
         'title' => 'Bestellungen',
         'none' => 'Noch keine Bestellungen.',
@@ -1055,6 +1069,11 @@ return [
         'their_ref' => 'Deren Nummer',
         'po_date' => 'Bestelldatum',
         'total' => 'Gesamt',
+        'ship_route' => 'Von -> Nach',
+        'ship_courier' => 'Kurierdienst',
+        'ship_tracking' => 'Sendungsverfolgung',
+        'ship_expected' => 'Erwartet',
+        'ship_assets' => 'Assets',
         'health' => 'Zustand',
         'starts' => 'Beginnt',
         'target_end' => 'Geplantes Ende',

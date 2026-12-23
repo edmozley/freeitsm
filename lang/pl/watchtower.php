@@ -101,6 +101,7 @@ return [
         'domains' => 'Domeny',
         'access' => 'Dostęp',
         'purchase_orders' => 'Zamówienia zakupu',
+        'logistics' => 'Logistyka',
         'knowledge' => 'Baza wiedzy',
         'assets' => 'Zasoby',
         'tasks' => 'Zadania',
@@ -199,6 +200,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> zamówień zakupu czeka zbyt długo',
         'spend_month' => 'Wydatki w tym miesiącu: {amount}',
         'all_clear' => 'Nic nie czeka',
+    ],
+    'logistics' => [
+        'metric_exception' => 'Wyjątki',
+        'metric_overdue' => 'Po terminie',
+        'metric_arrived' => 'Do potwierdzenia',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> przesyłek czeka na potwierdzenie odbioru przez osobę',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> przesyłek w drodze',
+        'all_clear' => 'Nic do przypilnowania',
     ],
     'domains' => [
         'metric_30d' => '30 dni',

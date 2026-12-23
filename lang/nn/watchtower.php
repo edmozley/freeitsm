@@ -101,6 +101,7 @@ return [
         'domains' => 'Domene',
         'access' => 'Tilgang',
         'purchase_orders' => 'Innkjøpsordrar',
+        'logistics' => 'Logistikk',
         'knowledge' => 'Kunnskap',
         'assets' => 'Ressursar',
         'tasks' => 'Oppgåver',
@@ -199,6 +200,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> innkjøpsordre(r) har ventet for lenge',
         'spend_month' => 'Forbruk denne månaden: {amount}',
         'all_clear' => 'Ingenting ventar',
+    ],
+    'logistics' => [
+        'metric_exception' => 'Avvik',
+        'metric_overdue' => 'Forseinka',
+        'metric_arrived' => 'Å stadfeste',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> forsending(ar) ventar på at personen kvitterer for mottaket',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> forsending(ar) på vegen',
+        'all_clear' => 'Ingenting å purre på',
     ],
     'domains' => [
         'metric_30d' => '30 dagar',

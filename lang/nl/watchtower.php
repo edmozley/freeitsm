@@ -101,6 +101,7 @@ return [
         'domains' => 'Domeinen',
         'access' => 'Toegang',
         'purchase_orders' => 'Inkooporders',
+        'logistics' => 'Logistiek',
         'knowledge' => 'Kennis',
         'assets' => 'Assets',
         'tasks' => 'Taken',
@@ -199,6 +200,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> inkooporder(s) wachten te lang',
         'spend_month' => 'Uitgaven deze maand: {amount}',
         'all_clear' => 'Niets wacht',
+    ],
+    'logistics' => [
+        'metric_exception' => 'Uitzonderingen',
+        'metric_overdue' => 'Te laat',
+        'metric_arrived' => 'Te bevestigen',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> zending(en) wachten tot de persoon de ontvangst bevestigt',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> zending(en) onderweg',
+        'all_clear' => 'Niets op te volgen',
     ],
     'domains' => [
         'metric_30d' => '30 dagen',

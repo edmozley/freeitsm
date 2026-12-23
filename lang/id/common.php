@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Sumber',
+    'info_tip' => [
+        'more' => 'Selengkapnya',
+    ],
     'task_panel' => [
         'title' => 'Tugas',
         'open_in_tasks' => 'Buka di Tugas',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Perusahaan',
         'type_supplier' => 'Pemasok',
         'type_purchase_order' => 'Pesanan pembelian',
+        'type_shipment' => 'Pengiriman',
         'type_supplier_contact' => 'Kontak pemasok',
         'type_ci' => 'Item konfigurasi',
         'type_asset' => 'Aset',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Pemasok',
         'group_supplier_contact' => 'Kontak pemasok',
         'group_purchase_order' => 'Pesanan pembelian',
+        'group_shipment' => 'Pengiriman',
         'group_asset' => 'Aset',
         'group_ci' => 'Item konfigurasi',
         'group_document' => 'Dokumen',
@@ -326,6 +331,10 @@ return [
         'purchase-orders' => [
             'name' => 'Pesanan pembelian',
             'description' => 'Daftarkan, lacak, dan temukan pesanan pembelian yang Anda terima atau terbitkan, beserta dokumennya',
+        ],
+        'logistics' => [
+            'name' => 'Logistik',
+            'description' => 'Kirim, ambil, dan pindahkan aset - kurir, pelacakan, dan di mana setiap aset berada selama perjalanan',
         ],
         'domains' => [
             'name' => 'Domain',
@@ -873,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Periksa email baru',
         'preferences' => 'Preferensi',
+        'trust_center' => 'Pusat Kepercayaan',
         'appearance' => 'Tampilan',
         'change_password' => 'Ubah Kata Sandi',
         'mfa' => 'Multi-Factor Auth',
@@ -1011,6 +1021,14 @@ return [
         'cancel' => 'Batal',
         'failed' => 'Itu tidak berhasil.',
     ],
+    'shipment_panel' => [
+        'title' => 'Pengiriman',
+        'none' => 'Belum ada dalam pengiriman mana pun.',
+        'end_location' => 'sebuah Lokasi',
+        'end_person' => 'seseorang',
+        'end_address' => 'sebuah alamat',
+        'pill_tip' => 'Pengiriman: {title}',
+    ],
     'po_panel' => [
         'title' => 'Pesanan pembelian',
         'none' => 'Belum ada pesanan pembelian.',
@@ -1051,6 +1069,11 @@ return [
         'their_ref' => 'Nomor mereka',
         'po_date' => 'Tanggal PO',
         'total' => 'Total',
+        'ship_route' => 'Dari -> Ke',
+        'ship_courier' => 'Kurir',
+        'ship_tracking' => 'Pelacakan',
+        'ship_expected' => 'Perkiraan',
+        'ship_assets' => 'Aset',
         'health' => 'Kesehatan',
         'starts' => 'Mulai',
         'target_end' => 'Target selesai',

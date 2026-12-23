@@ -101,6 +101,7 @@ return [
         'domains' => 'Domini',
         'access' => 'Accessi',
         'purchase_orders' => 'Ordini d\'acquisto',
+        'logistics' => 'Logistica',
         'knowledge' => 'Knowledge base',
         'assets' => 'Asset',
         'tasks' => 'Attività',
@@ -199,6 +200,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> ordine/i d\'acquisto in attesa da troppo tempo',
         'spend_month' => 'Spesa di questo mese: {amount}',
         'all_clear' => 'Niente in attesa',
+    ],
+    'logistics' => [
+        'metric_exception' => 'Eccezioni',
+        'metric_overdue' => 'In ritardo',
+        'metric_arrived' => 'Da confermare',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> spedizioni in attesa che la persona confermi la ricezione',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> spedizioni in viaggio',
+        'all_clear' => 'Nulla da sollecitare',
     ],
     'domains' => [
         'metric_30d' => '30 giorni',

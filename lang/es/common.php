@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Fuente',
+    'info_tip' => [
+        'more' => 'Más información',
+    ],
     'task_panel' => [
         'title' => 'Tarea',
         'open_in_tasks' => 'Abrir en Tareas',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Empresa',
         'type_supplier' => 'Proveedor',
         'type_purchase_order' => 'Orden de compra',
+        'type_shipment' => 'Envío',
         'type_supplier_contact' => 'Contacto del proveedor',
         'type_ci' => 'Elemento de configuración',
         'type_asset' => 'Activo',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Proveedores',
         'group_supplier_contact' => 'Contactos de proveedores',
         'group_purchase_order' => 'Órdenes de compra',
+        'group_shipment' => 'Envíos',
         'group_asset' => 'Activos',
         'group_ci' => 'Elementos de configuración',
         'group_document' => 'Documentos',
@@ -326,6 +331,10 @@ return [
         'purchase-orders' => [
             'name' => 'Órdenes de compra',
             'description' => 'Registre, siga y encuentre las órdenes de compra que recibe o emite, con sus documentos',
+        ],
+        'logistics' => [
+            'name' => 'Logística',
+            'description' => 'Envíe, recoja y traslade activos: mensajerías, seguimiento y dónde está cada activo mientras viaja',
         ],
         'domains' => [
             'name' => 'Dominios',
@@ -873,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Comprobar correos nuevos',
         'preferences' => 'Preferencias',
+        'trust_center' => 'Centro de confianza',
         'appearance' => 'Apariencia',
         'change_password' => 'Cambiar contraseña',
         'mfa' => 'Autenticación multifactor',
@@ -1011,6 +1021,14 @@ return [
         'cancel' => 'Cancelar',
         'failed' => 'Eso no ha funcionado.',
     ],
+    'shipment_panel' => [
+        'title' => 'Envíos',
+        'none' => 'Aún no está en ningún envío.',
+        'end_location' => 'una ubicación',
+        'end_person' => 'una persona',
+        'end_address' => 'una dirección',
+        'pill_tip' => 'Envío: {title}',
+    ],
     'po_panel' => [
         'title' => 'Órdenes de compra',
         'none' => 'Aún no hay órdenes de compra.',
@@ -1051,6 +1069,11 @@ return [
         'their_ref' => 'Su número',
         'po_date' => 'Fecha de la OC',
         'total' => 'Total',
+        'ship_route' => 'Desde -> Hasta',
+        'ship_courier' => 'Mensajería',
+        'ship_tracking' => 'Seguimiento',
+        'ship_expected' => 'Previsto',
+        'ship_assets' => 'Activos',
         'health' => 'Estado de salud',
         'starts' => 'Comienza',
         'target_end' => 'Fin previsto',

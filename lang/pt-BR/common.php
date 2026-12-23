@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Origem',
+    'info_tip' => [
+        'more' => 'Mais sobre isto',
+    ],
     'task_panel' => [
         'title' => 'Tarefa',
         'open_in_tasks' => 'Abrir em Tarefas',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Empresa',
         'type_supplier' => 'Fornecedor',
         'type_purchase_order' => 'Pedido de compra',
+        'type_shipment' => 'Remessa',
         'type_supplier_contact' => 'Contato do fornecedor',
         'type_ci' => 'Item de configuração',
         'type_asset' => 'Ativo',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Fornecedores',
         'group_supplier_contact' => 'Contatos de fornecedores',
         'group_purchase_order' => 'Pedidos de compra',
+        'group_shipment' => 'Remessas',
         'group_asset' => 'Ativos',
         'group_ci' => 'Itens de configuração',
         'group_document' => 'Documentos',
@@ -326,6 +331,10 @@ return [
         'purchase-orders' => [
             'name' => 'Pedidos de compra',
             'description' => 'Registre, acompanhe e encontre os pedidos de compra que você recebe ou emite, com seus documentos',
+        ],
+        'logistics' => [
+            'name' => 'Logística',
+            'description' => 'Envie, retire e movimente ativos - transportadoras, rastreamento e onde está cada ativo durante o trajeto',
         ],
         'domains' => [
             'name' => 'Domínios',
@@ -727,6 +736,10 @@ return [
                 'awaiting' => 'Um pedido de compra está aguardando sua aprovação',
                 'decided' => 'Um pedido de compra que você enviou foi decidido',
             ],
+            'shipment' => [
+                'delivered' => 'Uma remessa que você criou foi entregue - confirme o recebimento',
+                'exception' => 'Uma remessa que você criou teve uma exceção de entrega',
+            ],
             'storage' => [
                 'changed' => 'O local onde os arquivos armazenados ficam mudou',
             ],
@@ -820,6 +833,10 @@ return [
                 'awaiting' => 'Um pedido de compra chega a uma etapa de aprovação que eu decido',
                 'decided' => 'Um pedido de compra que enviei para aprovação, ou registrei, é aprovado, devolvido para correções ou rejeitado',
             ],
+            'shipment' => [
+                'delivered' => 'Uma remessa que criei é entregue pela transportadora (para eu confirmar o recebimento)',
+                'exception' => 'Uma remessa que criei entra em exceção de entrega',
+            ],
             'storage' => [
                 'changed' => 'O local onde os arquivos armazenados ficam muda, ou uma movimentação entre locais de armazenamento começa ou termina (administradores)',
             ],
@@ -865,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Verificar novos e-mails',
         'preferences' => 'Preferências',
+        'trust_center' => 'Central de Confiança',
         'appearance' => 'Aparência',
         'change_password' => 'Alterar senha',
         'mfa' => 'Autenticação multifator',
@@ -1003,6 +1021,14 @@ return [
         'cancel' => 'Cancelar',
         'failed' => 'Isso não funcionou.',
     ],
+    'shipment_panel' => [
+        'title' => 'Remessas',
+        'none' => 'Ainda não está em nenhuma remessa.',
+        'end_location' => 'um local',
+        'end_person' => 'uma pessoa',
+        'end_address' => 'um endereço',
+        'pill_tip' => 'Remessa: {title}',
+    ],
     'po_panel' => [
         'title' => 'Pedidos de compra',
         'none' => 'Nenhum pedido de compra ainda.',
@@ -1043,6 +1069,11 @@ return [
         'their_ref' => 'Número deles',
         'po_date' => 'Data do PO',
         'total' => 'Total',
+        'ship_route' => 'De -> Para',
+        'ship_courier' => 'Transportadora',
+        'ship_tracking' => 'Rastreamento',
+        'ship_expected' => 'Previsto',
+        'ship_assets' => 'Ativos',
         'health' => 'Saúde',
         'starts' => 'Início',
         'target_end' => 'Término previsto',

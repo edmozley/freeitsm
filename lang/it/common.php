@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Origine',
+    'info_tip' => [
+        'more' => 'Maggiori informazioni',
+    ],
     'task_panel' => [
         'title' => 'Attività',
         'open_in_tasks' => 'Apri in Attività',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Azienda',
         'type_supplier' => 'Fornitore',
         'type_purchase_order' => 'Ordine d\'acquisto',
+        'type_shipment' => 'Spedizione',
         'type_supplier_contact' => 'Contatto fornitore',
         'type_ci' => 'Elemento di configurazione',
         'type_asset' => 'Asset',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Fornitori',
         'group_supplier_contact' => 'Contatti dei fornitori',
         'group_purchase_order' => 'Ordini d\'acquisto',
+        'group_shipment' => 'Spedizioni',
         'group_asset' => 'Asset',
         'group_ci' => 'Elementi di configurazione',
         'group_document' => 'Documenti',
@@ -326,6 +331,10 @@ return [
         'purchase-orders' => [
             'name' => 'Ordini d\'acquisto',
             'description' => 'Registra, monitora e trova gli ordini d\'acquisto che ricevi o emetti, con i loro documenti',
+        ],
+        'logistics' => [
+            'name' => 'Logistica',
+            'description' => 'Invia, ritira e sposta asset - corrieri, tracking e dove si trova ogni asset mentre viaggia',
         ],
         'domains' => [
             'name' => 'Domini',
@@ -727,6 +736,10 @@ return [
                 'awaiting' => 'Un ordine d\'acquisto attende la tua approvazione',
                 'decided' => 'Un ordine d\'acquisto che hai inviato è stato deciso',
             ],
+            'shipment' => [
+                'delivered' => 'Una spedizione da te creata è stata consegnata - conferma che è stata ricevuta',
+                'exception' => 'Una spedizione da te creata ha un\'eccezione di consegna',
+            ],
             'storage' => [
                 'changed' => 'Il luogo in cui sono conservati i file archiviati è cambiato',
             ],
@@ -820,6 +833,10 @@ return [
                 'awaiting' => 'Un ordine d\'acquisto arriva a un passaggio di approvazione che decido io',
                 'decided' => 'Un ordine d\'acquisto che ho inviato in approvazione, o registrato, viene approvato, restituito per correzioni o rifiutato',
             ],
+            'shipment' => [
+                'delivered' => 'Una spedizione che ho creato viene consegnata dal corriere (così posso confermare che è stata ricevuta)',
+                'exception' => 'Una spedizione che ho creato va in eccezione di consegna',
+            ],
             'storage' => [
                 'changed' => 'Il luogo in cui sono conservati i file archiviati cambia, o uno spostamento tra posizioni di archiviazione inizia o finisce (amministratori)',
             ],
@@ -865,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Controlla nuove email',
         'preferences' => 'Preferenze',
+        'trust_center' => 'Trust Center',
         'appearance' => 'Aspetto',
         'change_password' => 'Cambia password',
         'mfa' => 'Autenticazione multifattore',
@@ -1003,6 +1021,14 @@ return [
         'cancel' => 'Annulla',
         'failed' => 'Non ha funzionato.',
     ],
+    'shipment_panel' => [
+        'title' => 'Spedizioni',
+        'none' => 'Non è ancora in nessuna spedizione.',
+        'end_location' => 'una Sede',
+        'end_person' => 'una persona',
+        'end_address' => 'un indirizzo',
+        'pill_tip' => 'Spedizione: {title}',
+    ],
     'po_panel' => [
         'title' => 'Ordini d\'acquisto',
         'none' => 'Ancora nessun ordine d\'acquisto.',
@@ -1043,6 +1069,11 @@ return [
         'their_ref' => 'Loro numero',
         'po_date' => 'Data dell\'ordine',
         'total' => 'Totale',
+        'ship_route' => 'Da -> A',
+        'ship_courier' => 'Corriere',
+        'ship_tracking' => 'Tracking',
+        'ship_expected' => 'Prevista',
+        'ship_assets' => 'Asset',
         'health' => 'Stato di salute',
         'starts' => 'Inizio',
         'target_end' => 'Fine prevista',

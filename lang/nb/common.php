@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Kilde',
+    'info_tip' => [
+        'more' => 'Mer om dette',
+    ],
     'task_panel' => [
         'title' => 'Oppgave',
         'open_in_tasks' => 'Åpne i Oppgaver',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Selskap',
         'type_supplier' => 'Leverandør',
         'type_purchase_order' => 'Innkjøpsordre',
+        'type_shipment' => 'Forsendelse',
         'type_supplier_contact' => 'Leverandørkontakt',
         'type_ci' => 'Konfig.element',
         'type_asset' => 'Ressurs',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Leverandører',
         'group_supplier_contact' => 'Leverandørkontakter',
         'group_purchase_order' => 'Innkjøpsordrer',
+        'group_shipment' => 'Forsendelser',
         'group_asset' => 'Ressurser',
         'group_ci' => 'Konfigurasjonselementer',
         'group_document' => 'Dokumenter',
@@ -326,6 +331,10 @@ return [
         'purchase-orders' => [
             'name' => 'Innkjøpsordrer',
             'description' => 'Registrer, følg opp og finn innkjøpsordrer du mottar eller utsteder, med tilhørende dokumenter',
+        ],
+        'logistics' => [
+            'name' => 'Logistikk',
+            'description' => 'Send, hent og flytt ressurser - transportører, sporing og hvor hver ressurs er mens den er på reise',
         ],
         'domains' => [
             'name' => 'Domener',
@@ -727,6 +736,10 @@ return [
                 'awaiting' => 'En innkjøpsordre venter på godkjenningen din',
                 'decided' => 'En innkjøpsordre du sendte er avgjort',
             ],
+            'shipment' => [
+                'delivered' => 'En forsendelse du opprettet er levert - bekreft at den er mottatt',
+                'exception' => 'En forsendelse du opprettet har et leveringsavvik',
+            ],
             'storage' => [
                 'changed' => 'Hvor lagrede filer oppbevares, er endret',
             ],
@@ -820,6 +833,10 @@ return [
                 'awaiting' => 'En innkjøpsordre når et godkjenningstrinn jeg avgjør',
                 'decided' => 'En innkjøpsordre jeg sendte til godkjenning, eller registrerte, er godkjent, sendt tilbake for rettinger eller avvist',
             ],
+            'shipment' => [
+                'delivered' => 'En forsendelse jeg opprettet er levert av transportøren (slik at jeg kan bekrefte mottak)',
+                'exception' => 'En forsendelse jeg opprettet får et leveringsavvik',
+            ],
             'storage' => [
                 'changed' => 'Hvor lagrede filer oppbevares endres, eller en flytting mellom lagringssteder starter eller slutter (administratorer)',
             ],
@@ -865,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Se etter ny e-post',
         'preferences' => 'Preferanser',
+        'trust_center' => 'Trust Center',
         'appearance' => 'Utseende',
         'change_password' => 'Bytt passord',
         'mfa' => 'Tofaktorpålogging',
@@ -1003,6 +1021,14 @@ return [
         'cancel' => 'Avbryt',
         'failed' => 'Det fungerte ikke.',
     ],
+    'shipment_panel' => [
+        'title' => 'Forsendelser',
+        'none' => 'Ikke i noen forsendelse ennå.',
+        'end_location' => 'et sted',
+        'end_person' => 'en person',
+        'end_address' => 'en adresse',
+        'pill_tip' => 'Forsendelse: {title}',
+    ],
     'po_panel' => [
         'title' => 'Innkjøpsordrer',
         'none' => 'Ingen innkjøpsordrer ennå.',
@@ -1043,6 +1069,11 @@ return [
         'their_ref' => 'Deres nummer',
         'po_date' => 'Ordredato',
         'total' => 'Totalt',
+        'ship_route' => 'Fra -> Til',
+        'ship_courier' => 'Transportør',
+        'ship_tracking' => 'Sporing',
+        'ship_expected' => 'Forventet',
+        'ship_assets' => 'Ressurser',
         'health' => 'Tilstand',
         'starts' => 'Starter',
         'target_end' => 'Planlagt slutt',

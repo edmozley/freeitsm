@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Sumber',
+    'info_tip' => [
+        'more' => 'Lebih lanjut tentang ini',
+    ],
     'task_panel' => [
         'title' => 'Tugasan',
         'open_in_tasks' => 'Buka dalam Tugasan',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Syarikat',
         'type_supplier' => 'Pembekal',
         'type_purchase_order' => 'Pesanan belian',
+        'type_shipment' => 'Penghantaran',
         'type_supplier_contact' => 'Kenalan pembekal',
         'type_ci' => 'Item konfigurasi',
         'type_asset' => 'Aset',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Pembekal',
         'group_supplier_contact' => 'Kenalan pembekal',
         'group_purchase_order' => 'Pesanan belian',
+        'group_shipment' => 'Penghantaran',
         'group_asset' => 'Aset',
         'group_ci' => 'Item konfigurasi',
         'group_document' => 'Dokumen',
@@ -326,6 +331,10 @@ return [
         'purchase-orders' => [
             'name' => 'Pesanan belian',
             'description' => 'Daftar, jejak dan cari pesanan belian yang anda terima atau keluarkan, bersama dokumennya',
+        ],
+        'logistics' => [
+            'name' => 'Logistik',
+            'description' => 'Hantar, ambil dan alihkan aset - kurier, penjejakan, dan di mana setiap aset berada semasa dalam perjalanan',
         ],
         'domains' => [
             'name' => 'Domain',
@@ -727,6 +736,10 @@ return [
                 'awaiting' => 'Sebuah pesanan belian menunggu kelulusan anda',
                 'decided' => 'Pesanan belian yang anda hantar telah diputuskan',
             ],
+            'shipment' => [
+                'delivered' => 'Penghantaran yang anda cipta telah sampai - sahkan ia diterima',
+                'exception' => 'Penghantaran yang anda cipta mengalami pengecualian penghantaran',
+            ],
             'storage' => [
                 'changed' => 'Lokasi simpanan fail telah berubah',
             ],
@@ -820,6 +833,10 @@ return [
                 'awaiting' => 'Pesanan belian sampai ke langkah kelulusan yang saya putuskan',
                 'decided' => 'Pesanan belian yang saya hantar untuk kelulusan, atau daftarkan, diluluskan, dikembalikan untuk pembetulan atau ditolak',
             ],
+            'shipment' => [
+                'delivered' => 'Penghantaran yang saya cipta telah disampaikan oleh kurier (supaya saya boleh mengesahkan ia diterima)',
+                'exception' => 'Penghantaran yang saya cipta mengalami pengecualian penghantaran',
+            ],
             'storage' => [
                 'changed' => 'Lokasi simpanan fail berubah, atau pemindahan antara lokasi storan bermula atau tamat (pentadbir)',
             ],
@@ -865,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Semak e-mel baharu',
         'preferences' => 'Keutamaan',
+        'trust_center' => 'Trust Center',
         'appearance' => 'Rupa',
         'change_password' => 'Tukar Kata Laluan',
         'mfa' => 'Pengesahan Berbilang Faktor',
@@ -1003,6 +1021,14 @@ return [
         'cancel' => 'Batal',
         'failed' => 'Itu tidak berfungsi.',
     ],
+    'shipment_panel' => [
+        'title' => 'Penghantaran',
+        'none' => 'Belum ada dalam sebarang penghantaran.',
+        'end_location' => 'Lokasi',
+        'end_person' => 'seorang individu',
+        'end_address' => 'satu alamat',
+        'pill_tip' => 'Penghantaran: {title}',
+    ],
     'po_panel' => [
         'title' => 'Pesanan belian',
         'none' => 'Belum ada pesanan belian.',
@@ -1043,6 +1069,11 @@ return [
         'their_ref' => 'Nombor mereka',
         'po_date' => 'Tarikh PO',
         'total' => 'Jumlah',
+        'ship_route' => 'Daripada -> Kepada',
+        'ship_courier' => 'Kurier',
+        'ship_tracking' => 'Penjejakan',
+        'ship_expected' => 'Dijangka',
+        'ship_assets' => 'Aset',
         'health' => 'Kesihatan',
         'starts' => 'Bermula',
         'target_end' => 'Sasaran tamat',

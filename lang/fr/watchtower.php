@@ -101,6 +101,7 @@ return [
         'domains' => 'Domaines',
         'access' => 'Accès',
         'purchase_orders' => 'Bons de commande',
+        'logistics' => 'Logistique',
         'knowledge' => 'Connaissances',
         'assets' => 'Actifs',
         'tasks' => 'Tâches',
@@ -199,6 +200,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> bon(s) de commande en attente depuis trop longtemps',
         'spend_month' => 'Dépenses du mois : {amount}',
         'all_clear' => 'Rien en attente',
+    ],
+    'logistics' => [
+        'metric_exception' => 'Exceptions',
+        'metric_overdue' => 'En retard',
+        'metric_arrived' => 'À confirmer',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> expédition(s) en attente de l\'accusé de réception de la personne',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> expédition(s) en route',
+        'all_clear' => 'Rien à relancer',
     ],
     'domains' => [
         'metric_30d' => '30 jours',

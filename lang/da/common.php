@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Kilde',
+    'info_tip' => [
+        'more' => 'Mere om dette',
+    ],
     'task_panel' => [
         'title' => 'Opgave',
         'open_in_tasks' => 'Åbn i Opgaver',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Virksomhed',
         'type_supplier' => 'Leverandør',
         'type_purchase_order' => 'Indkøbsordre',
+        'type_shipment' => 'Forsendelse',
         'type_supplier_contact' => 'Leverandørkontakt',
         'type_ci' => 'Konfig.element',
         'type_asset' => 'Aktiv',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Leverandører',
         'group_supplier_contact' => 'Leverandørkontakter',
         'group_purchase_order' => 'Indkøbsordrer',
+        'group_shipment' => 'Forsendelser',
         'group_asset' => 'Aktiver',
         'group_ci' => 'Konfigurationselementer',
         'group_document' => 'Dokumenter',
@@ -326,6 +331,10 @@ return [
         'purchase-orders' => [
             'name' => 'Indkøbsordrer',
             'description' => 'Registrér, følg og find indkøbsordrer, du modtager eller udsteder, med deres dokumenter',
+        ],
+        'logistics' => [
+            'name' => 'Logistik',
+            'description' => 'Send, hent og flyt aktiver - kurerer, sporing, og hvor hvert aktiv befinder sig undervejs',
         ],
         'domains' => [
             'name' => 'Domæner',
@@ -873,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Se efter nye e-mails',
         'preferences' => 'Indstillinger',
+        'trust_center' => 'Trust Center',
         'appearance' => 'Udseende',
         'change_password' => 'Skift adgangskode',
         'mfa' => 'Flerfaktorgodkendelse',
@@ -1011,6 +1021,14 @@ return [
         'cancel' => 'Annuller',
         'failed' => 'Det virkede ikke.',
     ],
+    'shipment_panel' => [
+        'title' => 'Forsendelser',
+        'none' => 'Endnu ikke i nogen forsendelse.',
+        'end_location' => 'en lokation',
+        'end_person' => 'en person',
+        'end_address' => 'en adresse',
+        'pill_tip' => 'Forsendelse: {title}',
+    ],
     'po_panel' => [
         'title' => 'Indkøbsordrer',
         'none' => 'Ingen indkøbsordrer endnu.',
@@ -1051,6 +1069,11 @@ return [
         'their_ref' => 'Deres nummer',
         'po_date' => 'PO-dato',
         'total' => 'I alt',
+        'ship_route' => 'Fra -> Til',
+        'ship_courier' => 'Kurer',
+        'ship_tracking' => 'Sporing',
+        'ship_expected' => 'Forventet',
+        'ship_assets' => 'Aktiver',
         'health' => 'Tilstand',
         'starts' => 'Starter',
         'target_end' => 'Planlagt slut',

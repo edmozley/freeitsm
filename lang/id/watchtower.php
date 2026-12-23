@@ -101,6 +101,7 @@ return [
         'domains' => 'Domain',
         'access' => 'Akses',
         'purchase_orders' => 'Pesanan pembelian',
+        'logistics' => 'Logistik',
         'knowledge' => 'Pengetahuan',
         'assets' => 'Aset',
         'tasks' => 'Tugas',
@@ -199,6 +200,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> pesanan pembelian menunggu terlalu lama',
         'spend_month' => 'Pengeluaran bulan ini: {amount}',
         'all_clear' => 'Tidak ada yang menunggu',
+    ],
+    'logistics' => [
+        'metric_exception' => 'Pengecualian',
+        'metric_overdue' => 'Terlambat',
+        'metric_arrived' => 'Perlu dikonfirmasi',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> pengiriman menunggu orangnya mengonfirmasi penerimaan',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> pengiriman dalam perjalanan',
+        'all_clear' => 'Tidak ada yang perlu ditindaklanjuti',
     ],
     'domains' => [
         'metric_30d' => '30 hari',

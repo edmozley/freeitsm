@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Źródło',
+    'info_tip' => [
+        'more' => 'Więcej na ten temat',
+    ],
     'task_panel' => [
         'title' => 'Zadanie',
         'open_in_tasks' => 'Otwórz w Zadaniach',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Firma',
         'type_supplier' => 'Dostawca',
         'type_purchase_order' => 'Zamówienie zakupu',
+        'type_shipment' => 'Przesyłka',
         'type_supplier_contact' => 'Kontakt dostawcy',
         'type_ci' => 'Element konfiguracji',
         'type_asset' => 'Zasób',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Dostawcy',
         'group_supplier_contact' => 'Kontakty dostawców',
         'group_purchase_order' => 'Zamówienia zakupu',
+        'group_shipment' => 'Przesyłki',
         'group_asset' => 'Zasoby',
         'group_ci' => 'Elementy konfiguracji',
         'group_document' => 'Dokumenty',
@@ -326,6 +331,10 @@ return [
         'purchase-orders' => [
             'name' => 'Zamówienia zakupu',
             'description' => 'Rejestruj, śledź i wyszukuj zamówienia zakupu, które otrzymujesz lub wystawiasz, wraz z ich dokumentami',
+        ],
+        'logistics' => [
+            'name' => 'Logistyka',
+            'description' => 'Wysyłaj, odbieraj i przemieszczaj zasoby - kurierzy, śledzenie i miejsce pobytu każdego zasobu w czasie transportu',
         ],
         'domains' => [
             'name' => 'Domeny',
@@ -873,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Sprawdź nowe e-maile',
         'preferences' => 'Preferencje',
+        'trust_center' => 'Trust Center',
         'appearance' => 'Wygląd',
         'change_password' => 'Zmień hasło',
         'mfa' => 'Uwierzytelnianie wieloskładnikowe',
@@ -1025,6 +1035,14 @@ return [
         'cancel' => 'Anuluj',
         'failed' => 'To się nie udało.',
     ],
+    'shipment_panel' => [
+        'title' => 'Przesyłki',
+        'none' => 'Jeszcze nie w żadnej przesyłce.',
+        'end_location' => 'lokalizacja',
+        'end_person' => 'osoba',
+        'end_address' => 'adres',
+        'pill_tip' => 'Przesyłka: {title}',
+    ],
     'po_panel' => [
         'title' => 'Zamówienia zakupu',
         'none' => 'Brak zamówień zakupu.',
@@ -1065,6 +1083,11 @@ return [
         'their_ref' => 'Ich numer',
         'po_date' => 'Data PO',
         'total' => 'Łącznie',
+        'ship_route' => 'Z -> Do',
+        'ship_courier' => 'Kurier',
+        'ship_tracking' => 'Śledzenie',
+        'ship_expected' => 'Oczekiwana',
+        'ship_assets' => 'Zasoby',
         'health' => 'Kondycja',
         'starts' => 'Początek',
         'target_end' => 'Planowany koniec',
