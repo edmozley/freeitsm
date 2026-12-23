@@ -37,6 +37,18 @@ function getContributors(): array
 {
     return [
         [
+            // As they asked on PR #609 (2026-12-23): "Yes I would love to be on the GitHub contributor
+            // list" - credited by their GitHub handle; they gave no other name to use.
+            'name'   => 'cyber-nexus-75',
+            'github' => 'cyber-nexus-75',
+            'date'   => '2026-12-23',
+            'what'   => 'A security review of FreeITSM, checked finding by finding against the latest code, '
+                      . 'sent as a pull request with the fixes (#609): an LMS lesson that could run script for '
+                      . 'whoever opened it (advisory GHSA-rjwp-grcp-q4hf), database dumps and backups the web '
+                      . 'server would hand out, a Docker image whose code the web server could rewrite, and a '
+                      . 'sign-out page that failed. Shipped in 7.6.0.',
+        ],
+        [
             // As they asked on #578 (2026-12-18), answering the offer in advisory GHSA-wvg2-6j79-h353:
             // "please credit us as an organisation: BWS Consulting Group GmbH. No individual names, please."
             'name'   => 'BWS Consulting Group GmbH',

@@ -7,11 +7,12 @@ be treated as a priority.
 
 ## Am I affected?
 
-**If you run 6.6.1 or later, none of the published advisories below affect you.**
+**If you run 7.6.0 or later, none of the published advisories below affect you.**
 Your version is shown on the System page, and in `includes/version.php`.
 
 | Problem | Affected versions | Fixed in | Severity | Reported by | Advisory |
 |---|---|---|---|---|---|
+| LMS lesson text could run script in viewers' browsers | up to 7.5.0 | [7.6.0](https://github.com/edmozley/freeitsm/releases/tag/v7.6.0) | Moderate | @cyber-nexus-75 | [GHSA-rjwp-grcp-q4hf](https://github.com/edmozley/freeitsm/security/advisories/GHSA-rjwp-grcp-q4hf) |
 | Password-reset links, email links, SCORM uploads and webhooks (4 issues) | up to 6.6.0 | [6.6.1](https://github.com/edmozley/freeitsm/releases/tag/v6.6.1) | High | @BWS-Support | [GHSA-wvg2-6j79-h353](https://github.com/edmozley/freeitsm/security/advisories/GHSA-wvg2-6j79-h353) |
 | Contract terms readable across companies | up to 6.6.0 | [6.6.1](https://github.com/edmozley/freeitsm/releases/tag/v6.6.1) | Moderate | @arpitjain099 | [GHSA-c533-738p-wrgj](https://github.com/edmozley/freeitsm/security/advisories/GHSA-c533-738p-wrgj) |
 | Asset custom fields readable and editable across companies | up to 5.9.0 | [5.9.1](https://github.com/edmozley/freeitsm/releases/tag/v5.9.1) | Moderate | @M4ru-0x03 | [GHSA-33pg-6935-h22c](https://github.com/edmozley/freeitsm/security/advisories/GHSA-33pg-6935-h22c) |
