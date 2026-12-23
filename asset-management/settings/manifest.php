@@ -198,6 +198,15 @@ return [
             'setting_keys' => [],
         ],
         [
+            // #607: virtual machines as assets. The person-led part (Assets -> Servers) is
+            // plain module access; this tab only decides what happens after each sync.
+            'id'           => 'vm-assets',
+            'cap'          => capKey(Cap::ASSETS_VM_ASSETS),
+            'label_key'    => 'asset-management.settings.tab_vm_assets',
+            'grant'        => 'Choose whether new virtual machines become assets after each sync',
+            'setting_keys' => ['vm_assets_auto', 'vm_assets_auto_tenant_id', 'vm_assets_auto_type_id', 'vm_assets_auto_status_id'],
+        ],
+        [
             // Consumables (5.8.0): the types, who is told when stock runs low, the reorder form.
             'id'           => 'consumables',
             'cap'          => capKey(Cap::ASSETS_CONSUMABLES),

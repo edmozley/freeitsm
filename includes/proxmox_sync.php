@@ -289,6 +289,14 @@ function proxmoxSyncConnection(PDO $conn, int $connectionId): array
         $summary['message'] = $e->getMessage();
     }
 
+    // #607: VMs not yet assets become assets, when the setting says so. Its result goes in
+    // the connection's sync message, where a failure is seen. Never on a failed sync.
+    if ($summary['status'] !== 'error') {
+        require_once __DIR__ . '/services/vm_assets.php';
+        $summary['vm_assets'] = VmAssetsService::afterSync($conn, 'proxmox', $connectionId);
+        $summary['message'] .= VmAssetsService::afterSyncSentence($summary['vm_assets']);
+    }
+
     $conn->prepare(
         "UPDATE proxmox_connections SET last_sync_datetime = UTC_TIMESTAMP(), last_sync_status = ?, last_sync_message = ? WHERE id = ?"
     )->execute([$summary['status'], $summary['message'], $connectionId]);

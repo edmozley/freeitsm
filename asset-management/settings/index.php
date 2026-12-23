@@ -1911,6 +1911,51 @@ $translationNamespaces = ['common', 'asset-management'];
             </div>
         </div>
 
+        <?php /* #607: virtual machines as assets - the after-sync setting. Off by default; the
+                 person-led part is on Assets -> Servers and needs no setting. */ ?>
+        <div class="tab-content<?php echo $activeTabId === 'vm-assets' ? ' active' : ''; ?>" id="vm-assets-tab" data-capability="<?php echo capKey(Cap::ASSETS_VM_ASSETS); ?>">
+            <div class="settings-section">
+                <div class="settings-section-header">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                        <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                        <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                    </svg>
+                    <h2><?php echo htmlspecialchars(t('asset-management.vm_assets.settings_heading')); ?></h2>
+                </div>
+                <div class="settings-section-body">
+                    <p class="settings-description"><?php echo htmlspecialchars(t('asset-management.vm_assets.settings_intro')); ?></p>
+                    <form id="vmAssetsForm" onsubmit="saveVmAssetsSettings(event)">
+                        <div class="form-group">
+                            <label class="form-label" style="display:flex; align-items:center; gap: var(--space-2, 8px); font-weight: 600;">
+                                <input type="checkbox" id="vmAssetsAuto">
+                                <?php echo htmlspecialchars(t('asset-management.vm_assets.auto_label')); ?>
+                            </label>
+                            <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.vm_assets.auto_hint')); ?></div>
+                        </div>
+                        <div class="form-group" id="vmAssetsCompanyGroup" hidden>
+                            <label class="form-label" for="vmAssetsCompany"><?php echo htmlspecialchars(t('asset-management.vm_assets.auto_company')); ?></label>
+                            <select class="form-input" id="vmAssetsCompany" style="max-width: 340px;"></select>
+                            <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.vm_assets.auto_company_hint')); ?></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="vmAssetsType"><?php echo htmlspecialchars(t('asset-management.vm_assets.auto_type')); ?></label>
+                            <select class="form-input" id="vmAssetsType" style="max-width: 340px;"></select>
+                            <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.vm_assets.auto_type_hint')); ?></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="vmAssetsStatus"><?php echo htmlspecialchars(t('asset-management.vm_assets.auto_status')); ?></label>
+                            <select class="form-input" id="vmAssetsStatus" style="max-width: 340px;"></select>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="vmAssetsSaveBtn"><?php echo htmlspecialchars(t('asset-management.common.save')); ?></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <!-- vCloud Director server form -->
         <div class="modal" id="vcloudModal">
             <div class="modal-content" style="max-width: 560px;">
@@ -2347,6 +2392,7 @@ $translationNamespaces = ['common', 'asset-management'];
             loadIntegrationSettings();
             loadAssetTagSettings();
             loadAssetLabelSettings();
+            if (document.getElementById('vm-assets-tab')) loadVmAssetsSettings();   // #607
 
             // Hash / Query parameter tab deep-linking
             const wantHash = decodeURIComponent((location.hash || '').slice(1));
@@ -3239,6 +3285,65 @@ $translationNamespaces = ['common', 'asset-management'];
             }
             btn.disabled = false; btn.textContent = window.t('asset-management.common.save');
         }
+        // ── #607: Virtual machines - the after-sync setting ───────────────────
+        let vmAssetsSaved = {};
+        /** The type and status lists for one company (the same endpoints as the New asset dialog). */
+        async function vmAssetsLists(tenantId) {
+            const q = tenantId ? '?for_tenant=' + encodeURIComponent(tenantId) : '';
+            const [ty, st] = await Promise.all([fetch(API_BASE + 'get_asset_types.php' + q).then(r => r.json()).catch(() => ({})),
+                                                fetch(API_BASE + 'get_asset_status_types.php' + q).then(r => r.json()).catch(() => ({}))]);
+            const o = (v, label, sel) => `<option value="${escapeHtml(String(v))}"${String(v) === String(sel || '') ? ' selected' : ''}>${escapeHtml(label)}</option>`;
+            document.getElementById('vmAssetsType').innerHTML = o('', window.t('asset-management.vm_assets.choose'), '')
+                + (ty.asset_types || []).filter(x => x.is_active !== false && x.is_active !== 0).map(x => o(x.id, x.name, vmAssetsSaved.vm_assets_auto_type_id)).join('');
+            document.getElementById('vmAssetsStatus').innerHTML = o('', window.t('asset-management.vm_assets.none'), '')
+                + (st.asset_status_types || []).filter(x => x.is_active !== false && x.is_active !== 0 && !Number(x.is_retired)).map(x => o(x.id, x.name, vmAssetsSaved.vm_assets_auto_status_id)).join('');
+        }
+        async function loadVmAssetsSettings() {
+            const s = await fetch(API_SETTINGS + 'get_system_settings.php').then(r => r.json()).catch(() => null);
+            vmAssetsSaved = (s && s.settings) || {};
+            document.getElementById('vmAssetsAuto').checked = vmAssetsSaved.vm_assets_auto === '1';
+            let companies = [];
+            try { const d = await (await fetch('../../api/system/get_tenants.php?accessible=1')).json(); companies = (d && d.success && d.companies) || []; } catch (e) {}
+            const group = document.getElementById('vmAssetsCompanyGroup');
+            const sel = document.getElementById('vmAssetsCompany');
+            group.hidden = companies.length < 2;
+            if (companies.length >= 2) {
+                sel.innerHTML = companies.map(c => `<option value="${Number(c.id)}"${String(c.id) === String(vmAssetsSaved.vm_assets_auto_tenant_id || '') ? ' selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+                sel.onchange = () => vmAssetsLists(sel.value);
+            }
+            await vmAssetsLists(companies.length >= 2 ? sel.value : '');
+        }
+        async function saveVmAssetsSettings(e) {
+            e.preventDefault();
+            const on = document.getElementById('vmAssetsAuto').checked;
+            const type = document.getElementById('vmAssetsType').value;
+            if (on && !type) {
+                showToast(window.t('asset-management.vm_assets.need_type'), 'error');
+                document.getElementById('vmAssetsType').focus();
+                return;
+            }
+            const btn = document.getElementById('vmAssetsSaveBtn');
+            btn.disabled = true;
+            const group = document.getElementById('vmAssetsCompanyGroup');
+            try {
+                const res = await fetch(API_SETTINGS + 'save_system_settings.php', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ settings: {
+                        vm_assets_auto: on ? '1' : '0',
+                        vm_assets_auto_tenant_id: group.hidden ? '' : document.getElementById('vmAssetsCompany').value,
+                        vm_assets_auto_type_id: type,
+                        vm_assets_auto_status_id: document.getElementById('vmAssetsStatus').value
+                    }})
+                });
+                const data = await res.json();
+                if (data.success) showToast(window.t('asset-management.settings.settings_saved'), 'success');
+                else showToast(window.t('asset-management.toast.error', { error: data.error }), 'error');
+            } catch (err) {
+                showToast(window.t('asset-management.settings.save_settings_failed'), 'error');
+            }
+            btn.disabled = false;
+        }
+
         async function saveWarrantySettings(e) {
             e.preventDefault();
             const btn = document.getElementById('warrantySaveBtn');

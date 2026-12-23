@@ -96,6 +96,8 @@ enum Cap: string
     case ASSETS_VCLOUD    = 'assets.vcloud';      // VMware Cloud Director servers, credentials and syncs
     // GH #199: Hyper-V connections - mints the collector's API key and decides identity changes.
     case ASSETS_HYPERV    = 'assets.hyperv';
+    // #607: whether every new VM becomes an asset after each sync, and what it is given.
+    case ASSETS_VM_ASSETS = 'assets.vm_assets';
     // PR #164. Numbering and the label designer are separate grants: whoever
     // designs a sticker is not necessarily allowed to change how every future
     // asset is numbered.

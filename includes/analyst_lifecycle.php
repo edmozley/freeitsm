@@ -338,6 +338,7 @@ function analystReferenceRegistry(): array {
         ['asset_label_designs', 'updated_by', 'history'],
         ['asset_label_fonts', 'created_by', 'history'],
         ['asset_ci_links', 'linked_by_id', 'history'],
+        ['asset_vm_links', 'linked_by_id', 'history'],   // #607
         ['virt_connections', 'created_by_id', 'history'],
         ['virt_identity_reviews', 'decided_by_id', 'history'],
         ['virt_cmdb_mappings', 'updated_by_id', 'history'],

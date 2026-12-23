@@ -2636,6 +2636,18 @@ return [
         'is_demo'                    => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the Virtualisation demo (System -> Demo Data)
     ],
 
+    // #607: virtual machines turned into assets (Assets -> Servers). One VM, one asset.
+    'asset_vm_links' => [
+        'id'              => 'INT NOT NULL AUTO_INCREMENT',
+        'asset_id'        => 'INT NOT NULL',
+        'vm_key'          => 'VARCHAR(191) NOT NULL',
+        'source'          => 'VARCHAR(20) NOT NULL',
+        'vm_name'         => 'VARCHAR(255) NULL',
+        'linked_how'      => "VARCHAR(10) NOT NULL DEFAULT 'created'",
+        'linked_by_id'    => 'INT NULL',
+        'linked_datetime' => 'DATETIME NOT NULL',
+    ],
+
     // GH #200 part D: matching cases kept for a person to decide.
     'asset_review_items' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',

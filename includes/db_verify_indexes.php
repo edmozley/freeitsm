@@ -278,6 +278,8 @@ return [
     ['asset_connections', 'idx_asset_connections_other', 'key', '(`connected_asset_id`,`disconnected_at`)'],
     ['asset_ci_links', 'idx_asset_ci_links_asset', 'key', '(`asset_id`,`unlinked_at`)'],
     ['asset_ci_links', 'idx_asset_ci_links_ci', 'key', '(`cmdb_object_id`,`unlinked_at`)'],
+    ['asset_vm_links', 'uq_asset_vm_links_vm', 'unique', '(`vm_key`)'],
+    ['asset_vm_links', 'uq_asset_vm_links_asset', 'unique', '(`asset_id`)'],
     ['asset_review_items', 'uq_asset_review_key', 'unique', '(`tenant_id`,`match_key`)'],
     ['asset_review_items', 'idx_asset_review_status', 'key', '(`tenant_id`,`status`)'],
     ['asset_name_mappings', 'uq_asset_name_mapping', 'unique', '(`field`,`from_value`)'],

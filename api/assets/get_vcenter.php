@@ -245,9 +245,14 @@ try {
     // 6. Logout
     vcenterLogout($baseUrl, $sessionToken);
 
+    // #607: VMs not yet assets become assets, when Assets -> Settings -> Virtual machines says so.
+    require_once '../../includes/services/vm_assets.php';
+    $vmAssets = VmAssetsService::afterSync($conn, 'vcenter');
+
     echo json_encode([
         'success' => true,
-        'message' => 'Synced ' . count($serverData) . ' servers from vCenter',
+        'message' => 'Synced ' . count($serverData) . ' servers from vCenter' . (VmAssetsService::afterSyncSentence($vmAssets) !== '' ? '.' . VmAssetsService::afterSyncSentence($vmAssets) : ''),
+        'vm_assets' => $vmAssets,
         'count' => count($serverData)
     ]);
 

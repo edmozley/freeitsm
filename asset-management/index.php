@@ -2583,6 +2583,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     <div class="atl-notice atl-hidden" id="layoutNotice" role="status"></div>
                     <div class="atl-notice atl-hidden" id="reviewNotice" role="status"></div>
                     <div class="atl-notice atl-hidden" id="missingNotice" role="status"></div>   <!-- GH #404 -->
+                    <div id="vmNotice" hidden></div>   <!-- #607: its virtual machine has gone - Retire? -->
                     <div class="asset-info-grid">
                         <?php /* The number printed on the label. Saved on change through its
                                  own endpoint, because it is unique per company and the generic
@@ -2862,6 +2863,19 @@ $translationNamespaces = ['common', 'asset-management'];
             loadMissingNotice(assetId);   // GH #404
             loadConnections(assetId);
             loadIntuneDevice(assetId);
+            // #607: the Virtual machine tab, and the Retire notice when the VM has gone.
+            if (window.VmAssets) {
+                VmAssets.init({ base: '../' });
+                VmAssets.mountAsset(assetId, {
+                    tabsEl: document.getElementById('detailTabs'), bodyEl: document.getElementById('detailBody'),
+                    noticeEl: document.getElementById('vmNotice'), switchTab: switchDetailTab,
+                    isCurrent: () => String(assetId) === String(selectedAssetId),
+                    assetName: selectedAsset ? selectedAsset.hostname : '',
+                    // A retired asset leaves the list; the address bar still holds ?asset_id, so a
+                    // reload lands back on it, retired or not.
+                    onChange: () => window.location.reload()
+                });
+            }
             loadAssetTickets(assetId);
             if (window.ASSET_MODULE_ON.contracts) loadAssetContracts(assetId);
             loadAssetCostCentres(selectedAsset);
@@ -5626,7 +5640,7 @@ $translationNamespaces = ['common', 'asset-management'];
             // — those don't match a key, so we show them as-is.
             const FIELD_KEYS = ['type','status','location','supplier','purchase_date',
                 'purchase_cost','purchase_cost_basis','order_number','warranty_expiry','lease_start','lease_expiry','cost_centre','assigned_user',
-                'hostname','asset_created','asset_discovered','hostname_reused','connection','review','merged','protected','released','cmdb_link'];
+                'hostname','asset_created','asset_discovered','hostname_reused','connection','review','merged','protected','released','cmdb_link','vm_link'];
 
             history.forEach(entry => {
                 const noneEm = `<em style="color:#999;">${window.t('asset-management.common.none')}</em>`;
@@ -5778,6 +5792,7 @@ $translationNamespaces = ['common', 'asset-management'];
     <script src="../assets/js/po-links.js?v=2"></script>
     <script src="../assets/js/shipment-links.js?v=3"></script>
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
+    <script src="../assets/js/vm-assets.js?v=1"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

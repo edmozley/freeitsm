@@ -4419,6 +4419,30 @@ CREATE TABLE IF NOT EXISTS `asset_ci_links` (
     CONSTRAINT `fk_asset_ci_links_asset` FOREIGN KEY (`asset_id`) REFERENCES `assets` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Virtual machines turned into assets (#607), from Assets -> Servers or, when the
+-- setting is on, after each sync. One VM, one asset, both ways (the two UNIQUE keys).
+-- vm_key is the Servers page's own vm_id for the row, unique across every source:
+-- vCenter's VM id (vm-123), proxmox-<connection>-<vmid>, vcloud-<connection>-<uuid>,
+-- hyperv-<connection>-<VM Id>. vm_name is the VM's name when it was linked, kept so
+-- the asset can still say which VM it was after the source stops reporting it.
+-- linked_how: created (a person made the asset) | matched (a person's run found an
+-- asset of the same name and linked it) | auto (the after-sync setting).
+-- Facts about the VM are NEVER copied here: the asset page reads them live.
+CREATE TABLE IF NOT EXISTS `asset_vm_links` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `asset_id`         INT NOT NULL,
+    `vm_key`           VARCHAR(191) NOT NULL,
+    `source`           VARCHAR(20) NOT NULL,
+    `vm_name`          VARCHAR(255) NULL,
+    `linked_how`       VARCHAR(10) NOT NULL DEFAULT 'created',
+    `linked_by_id`     INT NULL,
+    `linked_datetime`  DATETIME NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_asset_vm_links_vm` (`vm_key`),
+    UNIQUE KEY `uq_asset_vm_links_asset` (`asset_id`),
+    CONSTRAINT `fk_asset_vm_links_asset` FOREIGN KEY (`asset_id`) REFERENCES `assets` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Reconciliation you can review (GH #200 part D): the cases matching already refuses
 -- to guess about - two assets sharing a serial, a reused hostname, an ambiguous match,
 -- a peripheral a tool reported that matches no asset - kept for a person to decide.

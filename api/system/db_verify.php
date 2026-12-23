@@ -1473,6 +1473,8 @@ try {
         ['virt_placements',       'fk_virt_placements_vm',     'virt_vms',         'vm_id',                 'id', 'CASCADE'],
         // GH #201: the link history goes only if the asset itself does (a merge moves it first).
         ['asset_ci_links',         'fk_asset_ci_links_asset',      'assets',            'asset_id',              'id', 'CASCADE'],
+        // #607: a VM's asset link goes with the asset (a merge moves it first).
+        ['asset_vm_links',         'fk_asset_vm_links_asset',      'assets',            'asset_id',              'id', 'CASCADE'],
         ['asset_review_items',     'fk_asset_review_other',        'assets',            'other_asset_id',        'id', 'CASCADE'],
         ['asset_merges',           'fk_asset_merges_into',         'assets',            'into_asset_id',         'id', 'CASCADE'],
         ['asset_protected_fields', 'fk_asset_protected_asset',     'assets',            'asset_id',              'id', 'CASCADE'],

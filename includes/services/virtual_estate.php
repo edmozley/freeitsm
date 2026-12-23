@@ -149,6 +149,13 @@ final class VirtualEstateService
             error_log('virtual estate CMDB sync, connection ' . $connectionId . ': ' . $e->getMessage());
             $out['cmdb'] = ['error' => 'The CMDB could not be updated from this report; see the server log.'];
         }
+        // #607: VMs not yet assets become assets, when Assets -> Settings -> Virtual machines
+        // says so. After the report and the CMDB, and it never throws (afterSync logs).
+        if ($outcome !== 'failed') {
+            require_once __DIR__ . '/vm_assets.php';
+            $vmAssets = VmAssetsService::afterSync($conn, 'hyperv', $connectionId);
+            if ($vmAssets !== null) { $out['vm_assets'] = $vmAssets; }
+        }
         return $out;
     }
 

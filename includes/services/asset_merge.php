@@ -71,6 +71,10 @@ final class AssetMergeService
         ['asset_protected_fields',     'asset_id',           'unique', ['field_name']],
         ['asset_field_not_applicable', 'asset_id',           'unique', ['field_key']],   // GH #404: a Not applicable mark follows the merge
         ['asset_ci_links',             'asset_id',           'ci_links'],
+        // #607: one VM per asset - agent_only's rule is exactly that: kept when the kept
+        // asset has no VM of its own, otherwise the other's link is dropped (its VM can be
+        // linked again from Assets -> Servers).
+        ['asset_vm_links',             'asset_id',           'agent_only'],
         // GH #437: licence seats given to the device - and their history - follow it.
         ['software_licence_assignments', 'asset_id',         'move'],
         // #554: the shipments the device travelled in follow it (one row per shipment).

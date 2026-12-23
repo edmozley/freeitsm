@@ -14,6 +14,18 @@ requireModuleAccess('assets');
 
 $current_page = 'servers';
 $path_prefix = '../../';
+// #607: the Create assets dialog asks for a company only when there is a choice to make.
+$serversTenancy = ['multi' => false, 'active' => 0, 'all' => false, 'default' => 0];
+try {
+    require_once '../../includes/tenancy.php';
+    $tconn = connectToDatabase();
+    $serversTenancy = [
+        'multi'   => isMultiTenant($tconn),
+        'active'  => getActiveTenantId($tconn, (int)($_SESSION['analyst_id'] ?? 0)),
+        'all'     => isActiveTenantAll($tconn),
+        'default' => getDefaultTenantId($tconn),
+    ];
+} catch (Exception $e) { /* single company: no picker */ }
 $translationNamespaces = ['common', 'asset-management'];
 ?>
 <!DOCTYPE html>
@@ -587,6 +599,14 @@ $translationNamespaces = ['common', 'asset-management'];
             color: var(--text, #333);
             border-bottom: 1px solid var(--app-bg, #f5f5f5);
         }
+        /* #607: tick boxes, the selection bar and the Asset column. */
+        .servers-table .col-tick { width: 36px; text-align: center; cursor: default; }
+        .servers-table .col-tick input { width: 16px; height: 16px; cursor: pointer; }
+        .vm-select-bar[hidden] { display: none; }   /* TRAP: display:flex below would beat [hidden] */
+        .vm-select-bar { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+        .vm-asset-link { color: var(--accent, #2563eb); text-decoration: none; }
+        .vm-asset-link:hover { text-decoration: underline; }
+        .vm-asset-tag { font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666); margin-left: var(--space-1, 4px); }
     </style>
     <?php /* Mobile-friendly opt-in (#937). AFTER this page's own <style> so its
              @media rules win on ties. Every rule inside is gated at 768px. */ ?>
@@ -741,6 +761,9 @@ $translationNamespaces = ['common', 'asset-management'];
                 <div id="hvStorage"></div>
             </div>
 
+            <?php /* #607: live assets whose VM has gone - offered for retirement, never retired for you. */ ?>
+            <div id="vmGoneNotice" hidden></div>
+
             <!-- Toolbar -->
             <div class="servers-toolbar">
                 <input type="text" class="search-box" id="searchBox" placeholder="<?php echo htmlspecialchars(t('asset-management.servers.search_placeholder')); ?>">
@@ -751,6 +774,12 @@ $translationNamespaces = ['common', 'asset-management'];
                     <span class="filter-chip active host-chip" id="hostChip" style="display:none;" onclick="setHostFilter(null)"></span>
                 </div>
                 <div class="toolbar-right">
+                    <?php /* #607: shown while VMs are ticked. */ ?>
+                    <span class="vm-select-bar" id="vmSelectBar" hidden>
+                        <span id="vmSelectCount"></span>
+                        <button type="button" class="btn btn-secondary" onclick="clearVmSelection()"><?php echo htmlspecialchars(t('asset-management.vm_assets.clear')); ?></button>
+                        <button type="button" class="btn btn-primary" id="vmCreateBtn" onclick="openVmCreate()"><?php echo htmlspecialchars(t('asset-management.vm_assets.create_btn')); ?></button>
+                    </span>
                     <span class="sync-info" id="syncInfo"></span>
                     <button class="btn btn-sync" id="syncBtn" onclick="syncVCenter()">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -768,6 +797,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 <table class="servers-table" id="serversTable">
                     <thead>
                         <tr>
+                            <th class="col-tick" scope="col"><input type="checkbox" id="vmTickAll" onclick="tickAllVms(this.checked)" aria-label="<?php echo htmlspecialchars(t('asset-management.vm_assets.select_all')); ?>"></th>
                             <th onclick="sortTable('name')"><?php echo htmlspecialchars(t('asset-management.servers.col_name')); ?> <span class="sort-arrow">&#9650;</span></th>
                             <th onclick="sortTable('source_name')"><?php echo htmlspecialchars(t('asset-management.servers.col_source')); ?> <span class="sort-arrow">&#9650;</span></th>
                             <th onclick="sortTable('power_state')"><?php echo htmlspecialchars(t('asset-management.servers.col_status')); ?> <span class="sort-arrow">&#9650;</span></th>
@@ -778,10 +808,11 @@ $translationNamespaces = ['common', 'asset-management'];
                             <th onclick="sortTable('host')"><?php echo htmlspecialchars(t('asset-management.servers.col_host')); ?> <span class="sort-arrow">&#9650;</span></th>
                             <th onclick="sortTable('cluster')"><?php echo htmlspecialchars(t('asset-management.servers.col_cluster')); ?> <span class="sort-arrow">&#9650;</span></th>
                             <th onclick="sortTable('guest_os')"><?php echo htmlspecialchars(t('asset-management.servers.col_guest_os')); ?> <span class="sort-arrow">&#9650;</span></th>
+                            <th onclick="sortTable('asset_name')"><?php echo htmlspecialchars(t('asset-management.vm_assets.col_asset')); ?> <span class="sort-arrow">&#9650;</span></th>
                         </tr>
                     </thead>
                     <tbody id="serversBody">
-                        <tr><td colspan="10" style="text-align: center; padding: 40px; color: #888;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></td></tr>
+                        <tr><td colspan="12" style="text-align: center; padding: 40px; color: #888;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -810,6 +841,10 @@ $translationNamespaces = ['common', 'asset-management'];
         let searchTimeout = null;
 
         document.addEventListener('DOMContentLoaded', function() {
+            VmAssets.init({ base: '../../' });
+            // #607: the asset page's "Open in Servers" link searches for its VM.
+            const q = new URLSearchParams(window.location.search).get('q');
+            if (q) document.getElementById('searchBox').value = q;
             loadServers();
 
             document.getElementById('searchBox').addEventListener('input', function() {
@@ -825,6 +860,13 @@ $translationNamespaces = ['common', 'asset-management'];
 
                 if (data.success) {
                     allServers = data.servers;
+                    vmAssetsReady = !!data.vm_assets_ready;
+                    // #607: sortable by asset name; ticks for VMs no longer listed are dropped.
+                    allServers.forEach(s => { s.asset_name = s.asset && !s.asset.restricted ? s.asset.name : ''; });
+                    const listed = new Set(allServers.map(s => s.vm_id));
+                    [...vmSelected].forEach(k => { if (!listed.has(k)) vmSelected.delete(k); });
+                    updateVmSelectBar();
+                    if (vmAssetsReady) VmAssets.loadGoneNotice(document.getElementById('vmGoneNotice'), loadServers);
                     updateSummary(data.summary);
                     renderHyperv(data.hyperv || null);
                     estateData = data.estate || [];
@@ -837,6 +879,51 @@ $translationNamespaces = ['common', 'asset-management'];
                 console.error('Error loading servers:', error);
                 showEmptyState(window.t('asset-management.servers.load_failed'));
             }
+        }
+
+        // ── #607: virtual machines -> assets ─────────────────────────────────
+        const SERVERS_TENANCY = <?php echo json_encode($serversTenancy); ?>;
+        let vmAssetsReady = false;
+        const vmSelected = new Set();   // vm_id of every VM ticked (kept across filters and sorts)
+
+        /** The Asset cell: a link to the asset, "In another company", or nothing yet. */
+        function vmAssetCell(s) {
+            const a = s.asset;
+            if (!a) return '<span class="text-muted">-</span>';
+            if (a.restricted) return `<span class="text-muted">${escapeHtml(window.t('asset-management.vm_assets.restricted'))}</span>`;
+            return `<a class="vm-asset-link" href="../?asset_id=${Number(a.id)}">${escapeHtml(a.name)}</a>`
+                + (a.tag ? `<span class="vm-asset-tag">${escapeHtml(a.tag)}</span>` : '')
+                + (a.retired ? `<span class="vm-asset-tag">${escapeHtml(window.t('asset-management.vm_assets.retired_tag'))}</span>` : '');
+        }
+        function tickVm(box) {
+            box.checked ? vmSelected.add(box.dataset.key) : vmSelected.delete(box.dataset.key);
+            updateVmSelectBar(); syncTickAll();
+        }
+        /** Ticks or clears every VM the filters show - never ones hidden by a search. */
+        function tickAllVms(on) {
+            filteredServers.forEach(s => { on ? vmSelected.add(s.vm_id) : vmSelected.delete(s.vm_id); });
+            document.querySelectorAll('.vm-tick').forEach(b => { b.checked = on; });
+            updateVmSelectBar();
+        }
+        function syncTickAll() {
+            const all = document.getElementById('vmTickAll');
+            if (!all) return;
+            all.disabled = !vmAssetsReady || !filteredServers.length;
+            const n = filteredServers.filter(s => vmSelected.has(s.vm_id)).length;
+            all.checked = n > 0 && n === filteredServers.length;
+            all.indeterminate = n > 0 && n < filteredServers.length;
+        }
+        function clearVmSelection() { vmSelected.clear(); document.querySelectorAll('.vm-tick').forEach(b => { b.checked = false; }); updateVmSelectBar(); syncTickAll(); }
+        function updateVmSelectBar() {
+            const bar = document.getElementById('vmSelectBar');
+            bar.hidden = vmSelected.size === 0;
+            document.getElementById('vmSelectCount').textContent = vmSelected.size === 1
+                ? window.t('asset-management.vm_assets.n_selected_one') : window.t('asset-management.vm_assets.n_selected', { n: vmSelected.size });
+        }
+        function openVmCreate(rows) {
+            rows = rows || allServers.filter(s => vmSelected.has(s.vm_id));
+            if (!rows.length) return;
+            VmAssets.openCreate(rows, { tenancy: SERVERS_TENANCY, onDone: () => { clearVmSelection(); loadServers(); } });
         }
 
         function updateSummary(summary) {
@@ -930,7 +1017,7 @@ $translationNamespaces = ['common', 'asset-management'];
             if (filteredServers.length === 0) {
                 if (allServers.length === 0) {
                     tbody.innerHTML = `
-                        <tr><td colspan="10">
+                        <tr><td colspan="12">
                             <div class="empty-state">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
@@ -943,13 +1030,14 @@ $translationNamespaces = ['common', 'asset-management'];
                             </div>
                         </td></tr>`;
                 } else {
-                    tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; padding: 30px; color: #888;">${window.t('asset-management.servers.no_match')}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="12" style="text-align: center; padding: 30px; color: #888;">${window.t('asset-management.servers.no_match')}</td></tr>`;
                 }
                 return;
             }
 
             tbody.innerHTML = filteredServers.map((s, i) => `
                 <tr onclick="showDetail(${i})">
+                    <td class="col-tick" onclick="event.stopPropagation()">${vmAssetsReady ? `<input type="checkbox" class="vm-tick" data-key="${escapeHtml(s.vm_id)}" ${vmSelected.has(s.vm_id) ? 'checked' : ''} onchange="tickVm(this)" aria-label="${escapeHtml(window.t('asset-management.vm_assets.select_vm', { name: s.name }))}">` : ''}</td>
                     <td><span class="server-name">${escapeHtml(s.name)}</span></td>
                     <td><span class="status-badge" style="background:${s.source === 'vcenter' || !s.source ? 'var(--surface-2)' : 'var(--accent-soft)'};color:${s.source === 'vcenter' || !s.source ? 'var(--text-muted)' : 'var(--accent)'};">${escapeHtml(s.source_name || 'vCenter')}</span></td>
                     <td>
@@ -965,8 +1053,10 @@ $translationNamespaces = ['common', 'asset-management'];
                     <td>${escapeHtml(s.host || '-')}</td>
                     <td>${escapeHtml(s.cluster || '-')}${hvVmFlags(s)}</td>
                     <td>${formatGuestOS(s.guest_os)}</td>
+                    <td onclick="event.stopPropagation()">${vmAssetCell(s)}</td>
                 </tr>
             `).join('');
+            syncTickAll();
         }
 
         // ── Hyper-V (GH #199) ─────────────────────────────────────────────
@@ -1252,6 +1342,8 @@ $translationNamespaces = ['common', 'asset-management'];
                     <div class="detail-item"><span class="label">${window.t('asset-management.servers.esxi_host')}</span><span class="value">${escapeHtml(s.host || '-')}</span></div>
                     <div class="detail-item"><span class="label">${window.t('asset-management.servers.col_cluster')}</span><span class="value">${escapeHtml(s.cluster || '-')}</span></div>
                     <div class="detail-item"><span class="label">${window.t('asset-management.servers.last_synced_label')}</span><span class="value">${escapeHtml(s.last_synced || '-')}</span></div>
+                    ${vmAssetsReady ? `<div class="detail-item"><span class="label">${escapeHtml(window.t('asset-management.vm_assets.col_asset'))}</span><span class="value">${s.asset ? vmAssetCell(s)
+                        : `<button type="button" class="btn btn-primary" onclick="closeDetail(); openVmCreate([filteredServers[${index}]])">${escapeHtml(window.t('asset-management.vm_assets.detail_create'))}</button>`}</span></div>` : ''}
                 </div>
             </div>`;
 
@@ -1395,6 +1487,7 @@ $translationNamespaces = ['common', 'asset-management'];
         });
     </script>
     <?php /* Loaded last so it can wrap this page's globals; inert on desktop. */ ?>
+    <script src="../../assets/js/vm-assets.js?v=1"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
