@@ -2119,6 +2119,8 @@ return [
             'agent_name_help' => 'A primeira resposta também avisa o visitante que o analista entrou no chat e, a partir daí, a IA não diz mais nada.',
             'show_pictures' => 'Mostrar imagens dos artigos nas respostas',
             'show_pictures_help' => 'A IA pode mostrar até três imagens dos artigos públicos em que a resposta se baseia, e o visitante pode clicar em uma imagem para ampliá-la. Uma imagem só é mostrada no chat para o qual foi escolhida, e só enquanto o artigo continuar público.',
+            'ai_label_visitors' => 'Avisar os visitantes quando uma resposta vem da IA',
+            'ai_label_visitors_help' => 'Ativado por padrão. Cada resposta da IA traz uma pequena etiqueta "AI", e o chat abre com uma frase dizendo que as respostas vêm de um assistente de IA. Muitas leis, entre elas a Lei de IA da UE, exigem avisar as pessoas quando estão falando com uma IA - pense bem antes de desativar.',
             'end_heading' => 'Encerrar o chat',
             'allow_end_chat' => 'Permitir que o visitante encerre o chat',
             'allow_end_chat_help' => 'Mostra um botão Encerrar chat, e a IA oferece encerrar o chat quando o problema é resolvido ou o visitante se despede. Um chat encerrado não aceita mais mensagens; Iniciar novo chat começa uma nova conversa e um novo chamado.',

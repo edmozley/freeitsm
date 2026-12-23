@@ -2119,6 +2119,8 @@ return [
             'agent_name_help' => 'Die eerste antwoord laat die besoeker ook weet dat die ontleder by die klets aangesluit het, en van dan af sê die KI niks meer nie.',
             'show_pictures' => 'Wys prente uit die artikels in antwoorde',
             'show_pictures_help' => 'Die KI kan tot drie prente wys uit die openbare artikels waarop sy antwoord gebou is, en die besoeker kan op een klik om dit te vergroot. \'n Prent word net gewys aan die klets waarvoor dit gekies is, en net solank die artikel openbaar bly.',
+            'ai_label_visitors' => 'Sê vir besoekers wanneer \'n antwoord van KI af kom',
+            'ai_label_visitors_help' => 'Standaard aan. Elke KI-antwoord dra \'n klein "AI"-etiket, en die klets begin met \'n reël wat sê antwoorde kom van \'n KI-assistent. Baie wette, onder meer die EU-KI-wet, vereis dat mense gesê word wanneer hulle met \'n KI praat - dink mooi voordat jy dit afskakel.',
             'end_heading' => 'Die klets beëindig',
             'allow_end_chat' => 'Laat die besoeker die klets beëindig',
             'allow_end_chat_help' => 'Wys \'n Beëindig klets-knoppie, en die KI bied aan om die klets te beëindig sodra die probleem opgelos is of die besoeker totsiens sê. \'n Beëindigde klets neem nie meer boodskappe nie; Begin \'n nuwe klets begin \'n nuwe gesprek en \'n nuwe kaartjie.',

@@ -2119,6 +2119,8 @@ return [
             'agent_name_help' => 'La primera respuesta también le dice al visitante que el analista se ha unido al chat y, a partir de ahí, la IA no dice nada.',
             'show_pictures' => 'Mostrar imágenes de los artículos en las respuestas',
             'show_pictures_help' => 'La IA puede mostrar hasta tres imágenes de los artículos públicos en los que se basa su respuesta, y el visitante puede hacer clic en una para ampliarla. Una imagen solo se muestra en el chat para el que se eligió, y solo mientras el artículo siga siendo público.',
+            'ai_label_visitors' => 'Avisar a los visitantes cuando una respuesta procede de la IA',
+            'ai_label_visitors_help' => 'Activado por defecto. Cada respuesta de la IA lleva una pequeña etiqueta "AI", y el chat se abre con una línea que dice que las respuestas proceden de un asistente de IA. Muchas leyes, entre ellas la Ley de IA de la UE, exigen informar a las personas cuando hablan con una IA: piénselo bien antes de desactivarlo.',
             'end_heading' => 'Terminar el chat',
             'allow_end_chat' => 'Permitir que el visitante termine el chat',
             'allow_end_chat_help' => 'Muestra un botón Terminar chat, y la IA ofrece terminar el chat cuando el problema está resuelto o el visitante se despide. Un chat terminado no admite más mensajes; Iniciar un chat nuevo comienza una conversación nueva y un ticket nuevo.',

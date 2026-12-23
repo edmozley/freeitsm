@@ -2119,6 +2119,8 @@ return [
             'agent_name_help' => 'Die erste Antwort teilt dem Besucher außerdem mit, dass der Agent dem Chat beigetreten ist, und ab dann sagt die KI nichts mehr.',
             'show_pictures' => 'Bilder aus den Artikeln in Antworten zeigen',
             'show_pictures_help' => 'Die KI kann bis zu drei Bilder aus den öffentlichen Artikeln zeigen, auf denen ihre Antwort beruht, und der Besucher kann ein Bild zum Vergrößern anklicken. Ein Bild wird nur in dem Chat gezeigt, für den es ausgewählt wurde, und nur solange der Artikel öffentlich bleibt.',
+            'ai_label_visitors' => 'Besucher informieren, wenn eine Antwort von KI stammt',
+            'ai_label_visitors_help' => 'Standardmäßig eingeschaltet. Jede KI-Antwort trägt ein kleines "AI"-Kennzeichen, und der Chat beginnt mit einer Zeile, die sagt, dass die Antworten von einem KI-Assistenten stammen. Viele Gesetze, darunter der EU AI Act, verlangen, dass Menschen informiert werden, wenn sie mit einer KI sprechen - überlegen Sie gut, bevor Sie dies ausschalten.',
             'end_heading' => 'Chat beenden',
             'allow_end_chat' => 'Besucher dürfen den Chat beenden',
             'allow_end_chat_help' => 'Zeigt eine Schaltfläche Chat beenden, und die KI bietet an, den Chat zu beenden, sobald das Problem gelöst ist oder sich der Besucher verabschiedet. Ein beendeter Chat nimmt keine Nachrichten mehr an; Neuen Chat starten beginnt ein neues Gespräch und ein neues Ticket.',

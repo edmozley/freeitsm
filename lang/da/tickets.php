@@ -2119,6 +2119,8 @@ return [
             'agent_name_help' => 'Det første svar fortæller også den besøgende, at medarbejderen er kommet med i chatten, og fra da af siger AI\'en ingenting.',
             'show_pictures' => 'Vis billeder fra artiklerne i svar',
             'show_pictures_help' => 'AI\'en kan vise op til tre billeder fra de offentlige artikler, svaret bygger på, og den besøgende kan klikke på et billede for at forstørre det. Et billede vises kun i den chat, det blev valgt til, og kun så længe artiklen er offentlig.',
+            'ai_label_visitors' => 'Fortæl besøgende, når et svar kommer fra AI',
+            'ai_label_visitors_help' => 'Slået til som standard. Hvert AI-svar får et lille "AI"-mærke, og chatten åbner med en linje om, at svarene kommer fra en AI-assistent. Mange love, bl.a. EU\'s AI-forordning, kræver, at folk får at vide, når de taler med en AI - tænk dig godt om, før du slår det fra.',
             'end_heading' => 'Afslutning af chatten',
             'allow_end_chat' => 'Lad besøgende afslutte chatten',
             'allow_end_chat_help' => 'Viser en Afslut chat-knap, og AI\'en tilbyder at afslutte chatten, når problemet er løst, eller den besøgende siger farvel. En afsluttet chat modtager ikke flere beskeder; Start en ny chat begynder en ny samtale og en ny sag.',

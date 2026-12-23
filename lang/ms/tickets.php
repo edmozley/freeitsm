@@ -2119,6 +2119,8 @@ return [
             'agent_name_help' => 'Balasan pertama juga memberitahu pelawat bahawa penganalisis telah menyertai sembang, dan selepas itu AI tidak berkata apa-apa lagi.',
             'show_pictures' => 'Tunjukkan gambar daripada artikel dalam jawapan',
             'show_pictures_help' => 'AI boleh menunjukkan sehingga tiga gambar daripada artikel awam yang menjadi asas jawapannya, dan pelawat boleh mengklik gambar untuk membesarkannya. Gambar hanya ditunjukkan dalam sembang yang dipilih untuknya, dan hanya selagi artikel itu kekal awam.',
+            'ai_label_visitors' => 'Beritahu pelawat apabila jawapan datang daripada AI',
+            'ai_label_visitors_help' => 'Dihidupkan secara lalai. Setiap jawapan AI membawa tag kecil "AI", dan sembang dibuka dengan satu baris yang menyatakan jawapan datang daripada pembantu AI. Banyak undang-undang, termasuk Akta AI EU, menghendaki orang diberitahu apabila mereka bercakap dengan AI - fikirkan dengan teliti sebelum mematikannya.',
             'end_heading' => 'Menamatkan sembang',
             'allow_end_chat' => 'Benarkan pelawat menamatkan sembang',
             'allow_end_chat_help' => 'Menunjukkan butang Tamatkan sembang, dan AI menawarkan untuk menamatkan sembang apabila masalah selesai atau pelawat mengucapkan selamat tinggal. Sembang yang tamat tidak menerima mesej lagi; Mulakan sembang baharu memulakan perbualan baharu dan tiket baharu.',

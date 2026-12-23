@@ -2119,6 +2119,8 @@ return [
             'agent_name_help' => 'Det første svaret fortel òg den besøkjande at analytikaren har vorte med i praten, og frå då av seier KI-en ingenting.',
             'show_pictures' => 'Vis bilete frå artiklane i svar',
             'show_pictures_help' => 'KI-en kan vise opptil tre bilete frå dei offentlege artiklane svaret byggjer på, og den besøkande kan klikke på eit bilete for å forstørre det. Eit bilete vert berre vist i chatten det vart valt for, og berre så lenge artikkelen er offentleg.',
+            'ai_label_visitors' => 'Fortel besøkande når eit svar kjem frå KI',
+            'ai_label_visitors_help' => 'På som standard. Kvart KI-svar får ei lita merkelapp "AI", og chatten opnar med ei line som seier at svara kjem frå ein KI-assistent. Mange lover, mellom dei EUs AI-forordning, krev at folk får vite når dei snakkar med ein KI - tenk deg godt om før du slår dette av.',
             'end_heading' => 'Avslutte chatten',
             'allow_end_chat' => 'La den besøkande avslutte chatten',
             'allow_end_chat_help' => 'Viser ein Avslutt chat-knapp, og KI-en tilbyr å avslutte chatten når problemet er løyst eller den besøkande seier ha det. Ein avslutta chat tek ikkje imot fleire meldingar; Start ein ny chat byrjar ein ny samtale og ei ny sak.',

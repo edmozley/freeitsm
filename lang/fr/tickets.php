@@ -2119,6 +2119,8 @@ return [
             'agent_name_help' => 'La première réponse indique aussi au visiteur que l\'analyste a rejoint la discussion, et à partir de là l\'IA ne dit plus rien.',
             'show_pictures' => 'Afficher des images des articles dans les réponses',
             'show_pictures_help' => 'L\'IA peut afficher jusqu\'à trois images des articles publics sur lesquels sa réponse s\'appuie, et le visiteur peut cliquer sur une image pour l\'agrandir. Une image n\'est montrée que dans la discussion pour laquelle elle a été choisie, et seulement tant que l\'article reste public.',
+            'ai_label_visitors' => 'Indiquer aux visiteurs quand une réponse vient de l\'IA',
+            'ai_label_visitors_help' => 'Activé par défaut. Chaque réponse de l\'IA porte une petite étiquette « AI », et le chat s\'ouvre sur une ligne indiquant que les réponses viennent d\'un assistant IA. De nombreuses lois, dont le règlement européen sur l\'IA, exigent d\'informer les personnes qu\'elles s\'adressent à une IA - réfléchissez bien avant de le désactiver.',
             'end_heading' => 'Fin de la discussion',
             'allow_end_chat' => 'Permettre au visiteur de mettre fin à la discussion',
             'allow_end_chat_help' => 'Affiche un bouton Terminer la discussion, et l\'IA propose de terminer la discussion une fois le problème résolu ou quand le visiteur dit au revoir. Une discussion terminée n\'accepte plus de messages ; Nouvelle discussion ouvre une nouvelle conversation et un nouveau ticket.',

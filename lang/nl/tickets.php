@@ -2119,6 +2119,8 @@ return [
             'agent_name_help' => 'Het eerste antwoord laat de bezoeker ook weten dat de analist aan de chat heeft deelgenomen, en vanaf dan zegt de AI niets meer.',
             'show_pictures' => 'Afbeeldingen uit de artikelen in antwoorden tonen',
             'show_pictures_help' => 'De AI kan maximaal drie afbeeldingen tonen uit de openbare artikelen waarop het antwoord is gebaseerd, en de bezoeker kan op een afbeelding klikken om die te vergroten. Een afbeelding wordt alleen getoond in de chat waarvoor die is gekozen, en alleen zolang het artikel openbaar blijft.',
+            'ai_label_visitors' => 'Bezoekers laten weten wanneer een antwoord van AI komt',
+            'ai_label_visitors_help' => 'Standaard aan. Elk AI-antwoord krijgt een klein label "AI" en de chat opent met een regel die zegt dat antwoorden van een AI-assistent komen. Veel wetten, waaronder de EU AI Act, schrijven voor dat mensen te horen krijgen wanneer ze met een AI praten - denk goed na voordat je dit uitzet.',
             'end_heading' => 'De chat beëindigen',
             'allow_end_chat' => 'De bezoeker de chat laten beëindigen',
             'allow_end_chat_help' => 'Toont een knop Chat beëindigen, en de AI biedt aan de chat te beëindigen zodra het probleem is opgelost of de bezoeker gedag zegt. Een beëindigde chat neemt geen berichten meer aan; Nieuwe chat starten begint een nieuw gesprek en een nieuw ticket.',

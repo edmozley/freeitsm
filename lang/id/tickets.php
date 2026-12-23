@@ -2119,6 +2119,8 @@ return [
             'agent_name_help' => 'Balasan pertama juga memberi tahu pengunjung bahwa analis telah bergabung dalam chat, dan sejak itu AI tidak berkata apa-apa lagi.',
             'show_pictures' => 'Tampilkan gambar dari artikel dalam jawaban',
             'show_pictures_help' => 'AI dapat menampilkan hingga tiga gambar dari artikel publik yang menjadi dasar jawabannya, dan pengunjung dapat mengeklik gambar untuk memperbesarnya. Gambar hanya ditampilkan di obrolan tempat gambar itu dipilih, dan hanya selama artikelnya tetap publik.',
+            'ai_label_visitors' => 'Beri tahu pengunjung saat jawaban berasal dari AI',
+            'ai_label_visitors_help' => 'Aktif secara default. Setiap jawaban AI diberi tag kecil "AI", dan obrolan dibuka dengan satu baris yang menyatakan bahwa jawaban berasal dari asisten AI. Banyak undang-undang, termasuk EU AI Act, mewajibkan orang diberi tahu saat mereka berbicara dengan AI - pertimbangkan baik-baik sebelum menonaktifkannya.',
             'end_heading' => 'Mengakhiri obrolan',
             'allow_end_chat' => 'Izinkan pengunjung mengakhiri obrolan',
             'allow_end_chat_help' => 'Menampilkan tombol Akhiri obrolan, dan AI menawarkan untuk mengakhiri obrolan setelah masalah selesai atau pengunjung berpamitan. Obrolan yang sudah berakhir tidak menerima pesan lagi; Mulai obrolan baru memulai percakapan baru dan tiket baru.',
