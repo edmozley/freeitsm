@@ -8965,7 +8965,7 @@ async function performSearch() {
         if (data.success) {
             renderSearchResults(data.results);
         } else {
-            resultsContainer.innerHTML = `<div class="search-results-empty">Error: ${data.error}</div>`;
+            resultsContainer.innerHTML = `<div class="search-results-empty">Error: ${escapeHtml(data.error || '')}</div>`;
         }
     } catch (error) {
         console.error('Search error:', error);

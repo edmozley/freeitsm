@@ -776,11 +776,11 @@ function showTicketDetail(ticketId) {
             </div>
             <div class="ticket-detail-row">
                 <div class="ticket-detail-label">${escapeHtml(tr('tickets.calendar.modal.status'))}</div>
-                <div class="ticket-detail-value">${ticket.status}</div>
+                <div class="ticket-detail-value">${escapeHtml(ticket.status || '')}</div>
             </div>
             <div class="ticket-detail-row">
                 <div class="ticket-detail-label">${escapeHtml(tr('tickets.calendar.modal.priority'))}</div>
-                <div class="ticket-detail-value">${ticket.priority}</div>
+                <div class="ticket-detail-value">${escapeHtml(ticket.priority || '')}</div>
             </div>
             <div class="ticket-detail-row">
                 <div class="ticket-detail-label">${escapeHtml(tr('tickets.calendar.modal.requester'))}</div>

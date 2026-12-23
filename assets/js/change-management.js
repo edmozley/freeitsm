@@ -545,9 +545,15 @@ function renderChangeList() {
 
     container.innerHTML = changes.map(c => {
         const ref = 'CHG-' + String(c.id).padStart(4, '0');
-        const statusClass = c.status.toLowerCase().replace(/\s+/g, '-');
-        const typeClass = c.change_type.toLowerCase();
-        const priorityClass = c.priority.toLowerCase();
+        // Null-safe: a NULL status/priority/change_type must not blank the whole
+        // list — one bad row used to throw and take every card with it.
+        const statusRaw   = String(c.status || '');
+        const typeRaw     = String(c.change_type || '');
+        const priorityRaw = String(c.priority || '');
+        const riskRaw     = String(c.risk_level || '');
+        const statusClass   = statusRaw.toLowerCase().replace(/\s+/g, '-');
+        const typeClass     = typeRaw.toLowerCase().replace(/\s+/g, '-');
+        const priorityClass = priorityRaw.toLowerCase().replace(/\s+/g, '-');
         const assignedName = c.assigned_to_name || window.t('change-management.list.unassigned');
         const workStart = c.work_start_datetime ? formatDate(c.work_start_datetime) : '';
 
@@ -557,15 +563,15 @@ function renderChangeList() {
                 <div class="change-card-info">
                     <div class="change-card-title">${escapeHtml(c.title)}</div>
                     <div class="change-card-meta">
-                        <span>${assignedName}</span>
+                        <span>${escapeHtml(assignedName)}</span>
                         ${workStart ? `<span>${window.t('change-management.list.work', { date: workStart })}</span>` : ''}
                     </div>
                 </div>
                 <div class="change-card-badges">
-                    ${c.risk_level ? `<span class="risk-badge risk-${c.risk_level.toLowerCase().replace(/\s+/g, '-')}">${c.risk_level}</span>` : ''}
-                    <span class="type-badge ${typeClass}">${c.change_type}</span>
-                    <span class="priority-badge ${priorityClass}">${c.priority}</span>
-                    <span class="status-badge ${statusClass}">${c.status}</span>
+                    ${riskRaw ? `<span class="risk-badge risk-${riskRaw.toLowerCase().replace(/\s+/g, '-')}">${escapeHtml(riskRaw)}</span>` : ''}
+                    <span class="type-badge ${typeClass}">${escapeHtml(typeRaw)}</span>
+                    <span class="priority-badge ${priorityClass}">${escapeHtml(priorityRaw)}</span>
+                    <span class="status-badge ${statusClass}">${escapeHtml(statusRaw)}</span>
                 </div>
             </div>
         `;
