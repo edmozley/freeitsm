@@ -2,15 +2,19 @@
 /**
  * PUBLIC endpoint: one Knowledge picture for a web chat conversation (GH #605).
  *
- * POST {"key", "token", "id"} - the widget fetches the picture with the chat's token in the
+ * POST {"key", "token", "id"} - id is the picture's reference: "N" for a stored picture
+ * (knowledge_images), "e<article id>-<sha1>" for one embedded in the article, which is
+ * every picture added in the editor (includes/webchat/images.php). The widget fetches the picture with the chat's token in the
  * body (never in an address, which would end up in logs and history) and shows it from a
  * blob. A picture is served only when ALL of these hold (includes/webchat/images.php):
  *   - the widget is active and the request comes from an allowed website (the usual guard);
  *   - the token is a conversation of this widget;
  *   - the widget's "Show pictures from the articles in answers" is on;
- *   - the picture was chosen for one of THIS conversation's answers (webchat_answer_images);
+ *   - the picture was chosen for one of THIS conversation's answers (webchat_answer_images,
+ *     webchat_answer_embedded_images);
  *   - a web chat visitor may still read its article - live, public, the widget's company
- *     (KnowledgeImageService::load() with KnowledgeViewer::forWebChat()).
+ *     (KnowledgeViewer::forWebChat());
+ *   - an embedded picture is still in the article and really is PNG, JPEG, GIF or WebP.
  * Anything else is the same plain 404, so nothing can be learned by trying ids.
  */
 require_once '../../config.php';
@@ -26,21 +30,39 @@ $conn = connectToDatabase();
 $data = json_decode(file_get_contents('php://input'), true) ?: [];
 $key     = trim((string) ($data['key'] ?? ''));
 $token   = trim((string) ($data['token'] ?? ''));
-$imageId = (int) ($data['id'] ?? 0);
+$ref     = webchatParsePictureRef(trim((string) ($data['id'] ?? '')));
 
 $widget = webchatPublicResolve($conn, $key);
 
 try {
-    if ($imageId <= 0 || !webchatImagesAllowed($conn, $widget) || !moduleIsEnabled($conn, 'knowledge')) {
+    if (!$ref || !webchatImagesAllowed($conn, $widget) || !moduleIsEnabled($conn, 'knowledge')) {
         throw new RuntimeException('Unavailable');
     }
     $conv = webchatLoadConversation($conn, $token, (int) $widget['channel_id']);
-    if (!$conv || !webchatConversationMayView($conn, (int) $conv['id'], $imageId)) {
-        throw new RuntimeException('Unavailable');
-    }
+    if (!$conv) throw new RuntimeException('Unavailable');
     $tenantId = ($widget['tenant_id'] ?? null) !== null ? (int) $widget['tenant_id'] : null;
-    $row = KnowledgeImageService::load($conn, KnowledgeViewer::forWebChat($conn, $tenantId), $imageId, 'live');
-    KnowledgeImageService::serve($row);
+    $viewer   = KnowledgeViewer::forWebChat($conn, $tenantId);
+    if ($ref[0] === 'stored') {
+        if (!webchatConversationMayView($conn, (int) $conv['id'], $ref[1])) throw new RuntimeException('Unavailable');
+        $row = KnowledgeImageService::load($conn, $viewer, $ref[1], 'live');
+        KnowledgeImageService::serve($row);
+    } else {
+        [, $articleId, $hash] = $ref;
+        if (!webchatConversationMayViewEmbedded($conn, (int) $conv['id'], $articleId, $hash)
+            || !knowledgeCanRead($conn, $viewer, $articleId, ['lifecycle' => 'live'])) {
+            throw new RuntimeException('Unavailable');
+        }
+        $pic = webchatEmbeddedPicture($conn, $articleId, $hash);
+        if (!$pic) throw new RuntimeException('Unavailable');
+        // The same headers as KnowledgeImageService::serve().
+        header('Content-Type: ' . $pic['mime']);
+        header('Content-Length: ' . strlen($pic['bytes']));
+        header('Content-Disposition: inline');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        header('Content-Security-Policy: default-src \'none\'; sandbox');
+        echo $pic['bytes'];
+    }
 } catch (Throwable $e) {
     http_response_code(404);
     header('Content-Type: text/plain; charset=utf-8');

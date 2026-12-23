@@ -73,9 +73,11 @@
         var keep = [];
         function hold(html) { keep.push(html); return '\u0000' + (keep.length - 1) + '\u0000'; }
         if (withEmphasis) {
-            // GH #605: ![description](picture:N) - a Knowledge picture the server chose for this
-            // answer. Drawn as a slot; loadPictures() fetches it through image.php with the token.
-            s = s.replace(/!\[([^\]\n]*)\]\(picture:(\d{1,10})\)/g, function (m, alt, id) {
+            // GH #605: ![description](picture:REF) - a Knowledge picture the server chose for this
+            // answer: REF is N (a stored picture) or eA-HASH (one embedded in article A, which
+            // is every picture added in the editor). Drawn as a slot; loadPictures() fetches it
+            // through image.php with the token.
+            s = s.replace(/!\[([^\]\n]*)\]\(picture:(\d{1,10}|e\d{1,10}-[0-9a-f]{40})\)/g, function (m, alt, id) {
                 return hold('<span class="pic" data-pic="' + id + '" data-alt="' + alt + '"><span class="pic-alt">' + (alt || 'Picture') + '</span></span>');
             });
         }
@@ -473,7 +475,7 @@
         if (picCache[id]) { return picCache[id]; }
         picCache[id] = fetch(api('image.php'), {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ key: KEY, token: token, id: Number(id) })
+            body: JSON.stringify({ key: KEY, token: token, id: String(id) })
         }).then(function (r) {
             if (!r.ok) { return null; }
             return r.blob().then(function (b) { return /^image\//.test(b.type) ? URL.createObjectURL(b) : null; });

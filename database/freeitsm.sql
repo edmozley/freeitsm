@@ -13024,6 +13024,19 @@ CREATE TABLE IF NOT EXISTS `webchat_answer_images` (
     UNIQUE KEY `uq_webchat_answer_image` (`conversation_id`, `image_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #605 follow-up: the same for pictures EMBEDDED in an article (data: addresses - every
+-- picture added in the article editor), named by the article and the sha1 of the picture's
+-- base64. Served by decoding it from the article as it is now. includes/webchat/images.php
+CREATE TABLE IF NOT EXISTS `webchat_answer_embedded_images` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `conversation_id`  INT NOT NULL,
+    `article_id`       INT NOT NULL,
+    `picture_hash`     CHAR(40) NOT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_webchat_answer_embedded` (`conversation_id`, `article_id`, `picture_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #505 stage 3: a portal decision waiting on somebody - a member giving access up
 -- (waits for the owner), or an owner's own change on a service that needs a second
 -- approval (waits for the owner's line manager, approver_user_id). Approved, it becomes

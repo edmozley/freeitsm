@@ -8627,6 +8627,14 @@ return [
         'image_id'         => 'INT NOT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
+    // GH #605 follow-up: the same for pictures embedded in an article (every picture added in the editor).
+    'webchat_answer_embedded_images' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'conversation_id'  => 'INT NOT NULL',
+        'article_id'       => 'INT NOT NULL',
+        'picture_hash'     => 'CHAR(40) NOT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
     // GH #505 stage 3: a portal decision waiting on the owner, or the owner's line manager.
     'access_requests' => [
         'id'                   => 'INT NOT NULL AUTO_INCREMENT',

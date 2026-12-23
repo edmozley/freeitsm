@@ -66,9 +66,9 @@ function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $
     // GH #605: with the widget's "Show pictures" on, the articles' pictures are marked in
     // the context, and only those may appear in the answer (webchatFilterAnswerPictures()).
     $pictures = $withPictures ? webchatArticlePictures($conn, $ret['articles']) : [];
-    $context  = $pictures ? webchatContextWithPictures($ret['articles'], $pictures) : kbBuildContext($ret['articles']);
-    $offered  = [];
-    foreach ($pictures as $pics) foreach (array_keys($pics) as $pid) $offered[] = $pid;
+    // The AI numbers them 1, 2, 3... for this answer (webchatNumberPictures()).
+    $offered  = webchatNumberPictures($pictures);
+    $context  = $pictures ? webchatContextWithPictures($ret['articles'], $pictures, $offered) : kbBuildContext($ret['articles']);
 
     $system = "You are a friendly website support assistant. Answer the visitor's question using ONLY the "
         . "knowledge base articles below. If the answer is not clearly in them, say you're not certain and suggest "

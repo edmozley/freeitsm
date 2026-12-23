@@ -8,8 +8,10 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *
  *   FREEITSM_TEST_DATABASE=<throwaway db> FREEITSM_TEST_URL=http://localhost/<install> php tests/webchat-article-images.php
  *
- *   - which pictures the AI is offered: only <img> of this install's Knowledge image
- *     endpoint that really belong to the article they are in;
+ *   - which pictures the AI is offered: real PNG, JPEG, GIF and WebP pictures EMBEDDED as
+ *     the article editor embeds them (data: addresses - 7.4.0 missed every one of these),
+ *     and stored ones (this install's Knowledge image endpoint) that really belong to the
+ *     article they are in; never an SVG or a fake picture; numbered 1, 2, 3 for the AI;
  *   - what survives in an answer: only pictures offered for that answer, at most three;
  *   - api/webchat/image.php serves a picture to the chat it was chosen for - and to
  *     nothing else: a wrong token, another chat, a picture never chosen, the widget's
@@ -39,10 +41,11 @@ function ok(string $what, bool $cond, string $detail = ''): void {
 }
 
 echo "\nWeb chat: pictures from the articles (GH #605)\n" . str_repeat('=', 72) . "\n";
-[$a1, $s1] = webchatFilterAnswerPictures("A\n![one](picture:5)\n![two](picture:6)\n![bad](picture:7)", [5, 6]);
-ok('an answer keeps only pictures it was offered', $s1 === [5, 6] && strpos($a1, 'picture:7') === false && strpos($a1, 'picture:5') !== false, $a1);
-[$a2, $s2] = webchatFilterAnswerPictures("![a](picture:1) ![b](picture:2) ![c](picture:3) ![d](picture:4)", [1, 2, 3, 4]);
-ok('...at most three', $s2 === [1, 2, 3] && strpos($a2, 'picture:4') === false, $a2);
+// The AI's numbers (1, 2...) => the pictures' references (webchatNumberPictures()).
+[$a1, $s1] = webchatFilterAnswerPictures("A\n![one](picture:1)\n![two](picture:2)\n![bad](picture:7)", [1 => '5', 2 => '6']);
+ok('an answer keeps only pictures it was offered', $s1 === ['5', '6'] && strpos($a1, 'picture:7') === false && strpos($a1, 'picture:5') !== false, $a1);
+[$a2, $s2] = webchatFilterAnswerPictures("![a](picture:1) ![b](picture:2) ![c](picture:3) ![d](picture:4)", [1 => '1', 2 => '2', 3 => '3', 4 => '4']);
+ok('...at most three', $s2 === ['1', '2', '3'] && strpos($a2, 'picture:4') === false, $a2);
 [$a3, $s3] = webchatFilterAnswerPictures("Text ![x](picture:9)", []);
 ok('...and none at all when none were offered (the setting off)', $s3 === [] && strpos($a3, 'picture:') === false, $a3);
 ok('the analyst\'s ticket copy says [picture: ...]', webchatAnswerForTicket('See ![Router lights](picture:12)') === 'See [picture: Router lights]');
@@ -84,6 +87,20 @@ $mkImage = function (int $articleId) use ($conn, $png, $admin, &$files) {
          ->execute([$articleId, $stored, 'zz-router.png', 'image/png', strlen($png), hash('sha256', $png), $admin]);
     return (int)$conn->lastInsertId();
 };
+// Real pictures in each format, drawn with GD (a router with a row of lights), as the bytes
+// a browser would embed.
+$realPictures = function (): array {
+    $im = imagecreatetruecolor(120, 60);
+    imagefill($im, 0, 0, imagecolorallocate($im, 40, 44, 52));
+    imagefilledrectangle($im, 10, 20, 110, 45, imagecolorallocate($im, 90, 96, 110));
+    foreach ([25, 45, 65, 85] as $i => $x) imagefilledellipse($im, $x, 32, 9, 9, imagecolorallocate($im, $i === 2 ? 240 : 60, $i === 2 ? 150 : 200, 40));
+    $out = [];
+    foreach (['image/png' => 'imagepng', 'image/jpeg' => 'imagejpeg', 'image/gif' => 'imagegif', 'image/webp' => 'imagewebp'] as $type => $fn) {
+        ob_start(); $fn($im); $out[$type] = ob_get_clean();
+    }
+    imagedestroy($im);
+    return $out;
+};
 $ns = 'knowledge_ai';
 $nsOrig = [];
 $st = $conn->prepare('SELECT setting_value FROM system_settings WHERE setting_key = ?');
@@ -99,17 +116,44 @@ try {
     $img1 = $images[] = $mkImage($a1);          // belongs to article 1
     $img2 = $images[] = $mkImage($a2);          // belongs to article 2
     $img3 = $images[] = $mkImage($a1);          // article 1, never chosen
-    $body1 = '<p>If the router\'s lights are orange, restart it.</p><p><img src="' . BASE_URL . 'api/knowledge/image.php?id=' . $img1 . '" alt="Router lights"></p>'
+    // Real pictures, embedded the way the article editor embeds them (knowledge.js
+    // kbEmbedImage(): a data: address) - Upload, paste, drag and Insert picture from Files
+    // all do this. 7.4.0 missed every one of them (23 Dec 2026, @acelr22).
+    $real = $realPictures();
+    $dataUrl = fn(string $type) => 'data:' . $type . ';base64,' . base64_encode($real[$type]);
+    $svg = 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+    $fakePng = 'data:image/png;base64,' . base64_encode('this is not a picture at all');
+    $body1 = '<p>If the router\'s lights are orange, restart it.</p><p><img src="' . $dataUrl('image/png') . '" alt="Router lights from above"></p>'
+           . '<p><img src="' . BASE_URL . 'api/knowledge/image.php?id=' . $img1 . '" alt="Router lights"></p>'
+           . '<p><img src="' . $dataUrl('image/jpeg') . '"></p><p><img src="' . $dataUrl('image/gif') . '" alt="Blinking light"></p>'
+           . '<p><img src="' . $dataUrl('image/webp') . '" alt="Back panel"></p><p><img src="' . $svg . '" alt="Drawing"></p>'
+           . '<p><img src="' . $fakePng . '" alt="Fake"></p>'
            . '<p><img src="' . BASE_URL . 'api/knowledge/image.php?id=' . $img2 . '" alt="Borrowed"></p><p><img src="https://elsewhere.example/x.png" alt="Outside"></p>';
     $conn->prepare('UPDATE knowledge_articles SET body = ? WHERE id = ?')->execute([$body1, $a1]);
+    $ref = fn(string $type) => 'e' . $a1 . '-' . sha1(base64_encode($real[$type]));
+    $fakeRef = 'e' . $a1 . '-' . sha1(base64_encode('this is not a picture at all'));
 
     echo "\nWhat the AI is offered\n";
     $rows = [['id' => $a1, 'title' => 'ZZ605P Router lights', 'body' => $body1]];
     $pics = webchatArticlePictures($conn, $rows);
-    ok('the article\'s own picture is offered, with its description', isset($pics[$a1][$img1]) && $pics[$a1][$img1] === 'Router lights', json_encode($pics));
-    ok('...not another article\'s picture pasted into it, nor an outside address', !isset($pics[$a1][$img2]) && count($pics[$a1]) === 1, json_encode($pics));
-    $ctxText = webchatContextWithPictures($rows, $pics);
-    ok('the AI\'s context marks it [picture N: description], and nothing else', strpos($ctxText, "[picture $img1: Router lights]") !== false && strpos($ctxText, "picture $img2") === false, $ctxText);
+    ok('the article\'s own stored picture is offered, with its description', ($pics[$a1][$img1] ?? '') === 'Router lights', json_encode($pics));
+    ok('EMBEDDED pictures are offered - PNG, JPEG, GIF and WebP (the 7.4.0 gap)',
+        isset($pics[$a1][$ref('image/png')], $pics[$a1][$ref('image/jpeg')], $pics[$a1][$ref('image/gif')], $pics[$a1][$ref('image/webp')]), json_encode($pics));
+    ok('...with its description, or "a picture in <title>" when it has none (a pasted picture)',
+        $pics[$a1][$ref('image/png')] === 'Router lights from above' && $pics[$a1][$ref('image/jpeg')] === 'a picture in ZZ605P Router lights', json_encode($pics));
+    ok('...never an SVG, a "PNG" that is not one, another article\'s picture pasted in, or an outside address',
+        !isset($pics[$a1][$img2]) && !in_array('Drawing', $pics[$a1], true) && !in_array('Fake', $pics[$a1], true)
+        && !in_array('Outside', $pics[$a1], true) && count($pics[$a1]) === 5, json_encode($pics));
+    $offered = webchatNumberPictures($pics);
+    ok('the AI numbers them 1, 2, 3... in the order they appear', ($offered[1] ?? '') === $ref('image/png') && ($offered[2] ?? '') === (string)$img1, json_encode($offered));
+    $ctxText = webchatContextWithPictures($rows, $pics, $offered);
+    ok('the AI\'s context marks them [picture N: description], and nothing else',
+        strpos($ctxText, '[picture 1: Router lights from above]') !== false && strpos($ctxText, '[picture 2: Router lights]') !== false
+        && strpos($ctxText, 'Drawing') === false && strpos($ctxText, 'Borrowed') === false && strpos($ctxText, 'base64') === false, $ctxText);
+    [$fa, $fs] = webchatFilterAnswerPictures("Look:\n![Lights](picture:1)\n![Panel](picture:2)\n![x](picture:99)", $offered);
+    ok('an answer\'s numbers become the pictures\' own references', $fs === [$ref('image/png'), (string)$img1]
+        && strpos($fa, 'picture:' . $ref('image/png')) !== false && strpos($fa, 'picture:99') === false, $fa);
+    ok('the ticket copy says [picture: ...] for an embedded one too', webchatAnswerForTicket($fa) === "Look:\n[picture: Lights]\n[picture: Panel]", webchatAnswerForTicket($fa));
 
     echo "\nThe picture endpoint\n";
     $conn->prepare("INSERT INTO messaging_channels (name, channel_type, provider, tenant_id, is_active) VALUES ('ZZ605P Help', 'webchat', 'freeitsm', ?, 1)")->execute([getDefaultTenantId($conn)]);
@@ -140,6 +184,27 @@ try {
     $r = $api('image.php', ['key' => $key, 'token' => $t1, 'id' => $img1], true);
     ok('...and public again: served again', $r['code'] === 200, (string)$r['code']);
 
+    echo "\nThe picture endpoint - embedded pictures\n";
+    webchatRememberAnswerPictures($conn, (int)$c1['id'], [$ref('image/png'), $ref('image/jpeg'), $ref('image/gif'), $ref('image/webp'), $fakeRef]);
+    foreach (['image/png', 'image/jpeg', 'image/gif', 'image/webp'] as $type) {
+        $r = $api('image.php', ['key' => $key, 'token' => $t1, 'id' => $ref($type)], true);
+        ok("POSITIVE CONTROL: an embedded $type is served to its chat, byte for byte", $r['code'] === 200 && str_starts_with($r['type'], $type) && $r['body'] === $real[$type], $r['code'] . ' ' . $r['type']);
+    }
+    $r = $api('image.php', ['key' => $key, 'token' => $t2, 'id' => $ref('image/png')], true);
+    ok('another chat: 404', $r['code'] === 404, (string)$r['code']);
+    $r = $api('image.php', ['key' => $key, 'token' => $t1, 'id' => $fakeRef], true);
+    ok('a "PNG" whose bytes are not a picture: 404, even though it was remembered', $r['code'] === 404, (string)$r['code']);
+    $r = $api('image.php', ['key' => $key, 'token' => $t1, 'id' => 'e' . $a2 . '-' . sha1(base64_encode($real['image/png']))], true);
+    ok('the same picture named under another article: 404', $r['code'] === 404, (string)$r['code']);
+    $conn->prepare("UPDATE knowledge_articles SET audience = 'internal' WHERE id = ?")->execute([$a1]);
+    $r = $api('image.php', ['key' => $key, 'token' => $t1, 'id' => $ref('image/png')], true);
+    ok('the article no longer public: 404', $r['code'] === 404, (string)$r['code']);
+    $conn->prepare("UPDATE knowledge_articles SET audience = 'public' WHERE id = ?")->execute([$a1]);
+    $conn->prepare('UPDATE knowledge_articles SET body = ? WHERE id = ?')->execute([str_replace($dataUrl('image/gif'), 'x.gif', $body1), $a1]);
+    $r = $api('image.php', ['key' => $key, 'token' => $t1, 'id' => $ref('image/gif')], true);
+    ok('a picture since taken out of the article: 404', $r['code'] === 404, (string)$r['code']);
+    $conn->prepare('UPDATE knowledge_articles SET body = ? WHERE id = ?')->execute([$body1, $a1]);
+
     echo "\nEnd to end, with the stand-in model\n";
     $mock = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", 'tests/ai-compatible/mock.php'],
         [1 => ['file', sys_get_temp_dir() . "/wc605p-$port.out", 'w'], 2 => ['file', sys_get_temp_dir() . "/wc605p-$port.err", 'w']], $pipes, dirname(__DIR__));
@@ -152,8 +217,11 @@ try {
     if (strpos($ai, 'no picture') !== false) {
         echo "  SKIP  the test article did not reach the AI on this install (articles found by embeddings) - the parts above still prove the rules\n";
     } else {
-        ok('the answer keeps the picture it was offered, and drops the one it was not', strpos($ai, "picture:$img1") !== false && strpos($ai, 'picture:999999') === false, $ai);
-        ok('...and that picture is now this chat\'s to fetch', webchatConversationMayView($conn, (int)$c3['id'], $img1) && !webchatConversationMayView($conn, (int)$c3['id'], 999999));
+        ok('the answer keeps the picture it was offered (the embedded PNG, picture 1), and drops the one it was not',
+            strpos($ai, 'picture:' . $ref('image/png')) !== false && strpos($ai, 'picture:999999') === false, $ai);
+        ok('...and that picture is now this chat\'s to fetch', webchatConversationMayViewEmbedded($conn, (int)$c3['id'], $a1, sha1(base64_encode($real['image/png']))));
+        $r = $api('image.php', ['key' => $key, 'token' => $t3, 'id' => $ref('image/png')], true);
+        ok('...and the endpoint serves it to that chat', $r['code'] === 200 && $r['body'] === $real['image/png'], (string)$r['code']);
         $tk = (int)$c3['ticket_id'];
         $tb = (string)$conn->query("SELECT GROUP_CONCAT(body_content SEPARATOR '\n') FROM emails WHERE ticket_id = $tk AND direction = 'Outbound'")->fetchColumn();
         ok('the analyst\'s ticket says [picture: Router lights], with no raw reference', strpos($tb, '[picture: Router lights]') !== false && strpos($tb, '](picture:') === false, $tb);
@@ -177,7 +245,7 @@ try {
                 try { $conn->exec($sql); } catch (Throwable $e) {}
             }
         }
-        foreach (['webchat_answer_images', 'webchat_ai_articles', 'webchat_messages'] as $tbl) {
+        foreach (['webchat_answer_images', 'webchat_answer_embedded_images', 'webchat_ai_articles', 'webchat_messages'] as $tbl) {
             try { $conn->exec("DELETE FROM $tbl WHERE conversation_id = " . (int)$c['id']); } catch (Throwable $e) {}
         }
         $conn->exec("DELETE FROM webchat_conversations WHERE id = " . (int)$c['id']);
