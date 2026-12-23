@@ -85,6 +85,13 @@ RUN sed -i 's#^\(\s*\)DocumentRoot .*#&\n\1IncludeOptional /etc/apache2/freeitsm
 # Every folder docker-compose.yml puts a volume on is made here, so it exists and
 # is www-data's in the image - a new volume copies both, and one on a folder the
 # image lacks would be root's, which PHP cannot write to.
+#
+# 🔴 Only the runtime-writable directories belong to www-data — NOT the
+# application code. This previously did `chown -R www-data:www-data
+# /var/www/html`, making every PHP file writable by the web server process:
+# any file-write or code-execution bug in the app could then rewrite the
+# application itself. Code stays root-owned (COPY defaults to root:root) —
+# Apache can read it but never modify it.
 RUN mkdir -p /var/www/html/tickets/attachments \
     /var/www/html/change-management/attachments \
     /var/www/html/uploads/files \
@@ -97,7 +104,19 @@ RUN mkdir -p /var/www/html/tickets/attachments \
     /var/www/html/forms/images \
     /var/www/encryption_keys \
     /var/www/tls \
-    && chown -R www-data:www-data /var/www/html /var/www/encryption_keys /var/www/tls \
+    && chown -R www-data:www-data \
+       /var/www/html/tickets/attachments \
+       /var/www/html/change-management/attachments \
+       /var/www/html/uploads \
+       /var/www/html/recordings \
+       /var/www/html/lms/content \
+       /var/www/html/contracts/rfp-builder/uploads \
+       /var/www/html/system/uploads/branding \
+       /var/www/html/system/uploads/label-fonts \
+       /var/www/html/war-room/attachments \
+       /var/www/html/forms/images \
+       /var/www/encryption_keys \
+       /var/www/tls \
     && chmod -R 755 /var/www/html \
     && chmod 700 /var/www/encryption_keys /var/www/tls
 

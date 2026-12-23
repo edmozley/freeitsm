@@ -224,11 +224,13 @@ try {
         }
     }
 
-    // Mark email as read if not already
-    if (!$email['is_read']) {
+    // Mark email as read if not already.
+    // ⚠️ Use $email['id'], NOT $emailId: when the lookup was by ticket_id,
+    // $emailId is null and "WHERE id = NULL" silently updates nothing.
+    if (!$email['is_read'] && !empty($email['id'])) {
         $updateSql = "UPDATE emails SET is_read = 1 WHERE id = ?";
         $updateStmt = $conn->prepare($updateSql);
-        $updateStmt->execute([$emailId]);
+        $updateStmt->execute([(int)$email['id']]);
     }
 
     // Problem Management: problems this incident is linked to (badge + link in the

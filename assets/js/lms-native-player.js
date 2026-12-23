@@ -34,6 +34,16 @@ const LMSPlayer = (() => {
 
     /** Escapes text for safe use in HTML. */
     const esc = (s) => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+
+    /** Sanitise analyst-authored HTML (lesson bodies) before rendering. Fails closed. */
+    const safeLessonHtml = (html) => {
+        if (!html) return '';
+        if (typeof safeHtmlFragment !== 'function') {
+            console.error('FreeITSM: assets/js/safe-html.js did not load — lesson shown as plain text.');
+            return esc(html);
+        }
+        return safeHtmlFragment(html);
+    };
     /** Seconds since the time count was last sent to the server. */
     const elapsed = () => Math.round((Date.now() - startedAt) / 1000);
 
@@ -101,8 +111,9 @@ const LMSPlayer = (() => {
         const l = lessons[index];
 
         // The body is HTML written by an analyst in TinyMCE — the same trust level
-        // as a knowledge article, and rendered the same way.
-        let html = `<article class="lms-lesson-body"><h1>${esc(l.title)}</h1>${l.body || ''}</article>`;
+        // as a knowledge article. Sanitised through safeLessonHtml() before rendering;
+        // raw insertion was a stored XSS vector.
+        let html = `<article class="lms-lesson-body"><h1>${esc(l.title)}</h1>${safeLessonHtml(l.body || '')}</article>`;
 
         if (l.questions && l.questions.length) {
             html += `<section class="lms-quiz"><h2>${esc(window.t('lms.player.check'))}</h2>`;

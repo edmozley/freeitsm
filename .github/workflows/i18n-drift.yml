@@ -33,9 +33,20 @@ on:
   pull_request:
   workflow_dispatch:
 
+
+# Read-only token: every check here reads files in the checked-out repo.
+permissions:
+  contents: read
+
+# A newer push supersedes a running check; cancel the stale one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   drift:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       # fetch-depth: 0 because the baseline is the last release TAG, and a
       # shallow clone has no tags - the script would exit 2 rather than

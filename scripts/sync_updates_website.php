@@ -88,7 +88,13 @@ function md_inline(string $s): string {
     $s = preg_replace('/`([^`]+)`/s', '<code>$1</code>', $s);
     return $s;
 }
-function strip_markdown(string $s): string { return trim(preg_replace(['/\*\*/', '/\*/', '/`/'], '', $s)); }
+function strip_markdown(string $s): string {
+    // Decode entities BEFORE stripping markdown, same rule as md_inline(): a
+    // title carrying &mdash; must become a real character, not literal entity
+    // text. Without this, changelog rows ship titles with visible entity text.
+    $s = html_entity_decode($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    return trim(preg_replace(['/\\*\\*/', '/\\*/', '/`/'], '', $s));
+}
 function split_desc(string $desc): array {
     $desc = trim($desc);
     if (preg_match('/^\*\*(.+?)\*\*\s*(.*)$/s', $desc, $m)) {

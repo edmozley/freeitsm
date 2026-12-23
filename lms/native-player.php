@@ -83,7 +83,8 @@ $translationNamespaces = ['common', 'lms'];
         window.API_BASE  = '../api/lms/';
         window.COURSE_ID = <?php echo (int)$courseId; ?>;
     </script>
-    <script src="../assets/js/lms-native-player.js?v=4"></script>
+    <script src="../assets/js/safe-html.js?v=5"></script>
+    <script src="../assets/js/lms-native-player.js?v=5"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
