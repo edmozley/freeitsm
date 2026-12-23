@@ -29,10 +29,12 @@ tests/
 # the web root, where only the dotfile/extension deny rules stand between a
 # visitor and the file.
 
-# Schema, seed data and the demo dataset. docker-compose.yml bind-mounts
-# database/freeitsm.sql into the db container from the HOST, so the image needs
-# no copy of its own.
-database/
+# TRAP: database/ is NOT listed here, and must not be. The app reads it at run
+# time inside the image: Database Verification parses database/freeitsm.sql
+# (includes/db_verify_column_parse.php, db_verify_index_parse.php), deleting a
+# record reads its foreign keys from it (includes/record_delete.php), and
+# System -> Demo Data imports database/demo-data/. It is kept off the WEB by
+# database/.htaccess and database/web.config instead (PR #609 review).
 
 # nginx deployment config — documentation for other installs, not part of the app.
 deploy/

@@ -13,7 +13,9 @@ database/backups/
 
 # Real database credentials. Only the sample template ships — db_config.php
 # holds the live password for the local install and must never be committed.
-db_config.php
+# TRAP: anchored to the root - unanchored it also matched docker/db_config.php, the
+# TRACKED file the Docker image uses (it reads the password from the environment).
+/db_config.php
 
 # Encryption keys and TLS material
 *.key
@@ -28,6 +30,8 @@ db_config.php
 .env.*.local
 # Every other variant too (.env.production, .env.staging, .env.testing, ...).
 .env.*
+# ...except the template docker-compose.yml tells people to copy. It holds no secrets.
+!.env.example
 
 # ============================================
 # DEVELOPMENT & IDE FILES

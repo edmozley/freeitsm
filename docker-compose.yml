@@ -30,8 +30,12 @@ services:
       - DB_NAME=${DB_NAME:-freeitsm}
       - DB_USERNAME=${DB_USER:-freeitsm}
       # Password from .env (copy .env.example first). The :-freeitsm fallback
-      # preserves the old default for backward compatibility — set a real
+      # preserves the old default for backward compatibility - set a real
       # password in .env for any install people use.
+      # TRAP: MySQL takes these passwords only when it FIRST creates the db-data
+      # volume. On an install that is already running, changing them in .env makes
+      # the app use a password the database has never heard of - FreeITSM cannot
+      # connect. Change it inside MySQL first (ALTER USER), then in .env.
       - DB_PASSWORD=${DB_PASSWORD:-freeitsm}
       - ENCRYPTION_KEY_PATH=/var/www/encryption_keys/freeitsm.key
       # Your timezone, e.g. Europe/London or Asia/Ho_Chi_Minh. It is what analysts see
@@ -95,14 +99,14 @@ services:
       MYSQL_DATABASE: ${DB_NAME:-freeitsm}
       MYSQL_USER: ${DB_USER:-freeitsm}
       MYSQL_PASSWORD: ${DB_PASSWORD:-freeitsm}
-    # No host port mapping: the app reaches MySQL over the compose network, and
-    # the old "3307:3306" published the database on every host interface with
-    # the default credentials above. If host access is needed for debugging,
-    # add it in docker-compose.override.yml (git-ignored), bound to localhost:
-    #   services:
-    #     db:
-    #       ports:
-    #         - "127.0.0.1:3307:3306"
+    # This computer only (PR #609 review). The app reaches MySQL over the compose
+    # network and needs no port at all; 3307 is kept for tools on the host itself
+    # (a backup script, a database client), as it always was - but no longer on
+    # every network interface, where anyone who could reach the machine could try
+    # the default passwords above. To reach it from another machine, change this in
+    # docker-compose.override.yml - and set real passwords first.
+    ports:
+      - "127.0.0.1:3307:3306"
     volumes:
       - db-data:/var/lib/mysql
       - ./database/freeitsm.sql:/docker-entrypoint-initdb.d/01-schema.sql

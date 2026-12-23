@@ -22,10 +22,12 @@ on:
 permissions:
   contents: read
 
-# A newer push supersedes a running check; cancel the stale one.
+# A newer push to a pull request supersedes its running check; cancel the stale one.
+# TRAP: never on main - every commit pushed to main gets its own complete run, so a
+# failure is always pinned to the commit that caused it (PR #609 review).
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   guard:
@@ -50,6 +52,11 @@ jobs:
 
       - name: no .htaccess breaks Apache with PHP-FPM
         run: php tests/htaccess-php-guard.php
+
+      # PR #609: the Docker image hands www-data only the folders the app writes to.
+      # A folder missing from that list breaks its feature in Docker only.
+      - name: the Docker image can write every folder the app writes to
+        run: php tests/docker-writable-dirs.php
 
       # A link on another site can make a signed-in browser send a GET, and the
       # CSRF check only covers the other methods - so an endpoint that writes must

@@ -31,10 +31,12 @@ on:
 permissions:
   contents: read
 
-# A newer push supersedes a running check; cancel the stale one.
+# A newer push to a pull request supersedes its running check; cancel the stale one.
+# TRAP: never on main - every commit pushed to main gets its own complete run, so a
+# failure is always pinned to the commit that caused it (PR #609 review).
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   floor:

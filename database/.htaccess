@@ -1,0 +1,12 @@
+# The schema (freeitsm.sql) and the demo dataset (demo-data/). PHP reads them from
+# disk - Database Verification, record deletion, System -> Demo Data - and nothing
+# fetches them over HTTP, so they are never served (PR #609 review; nginx:
+# deploy/nginx/freeitsm.conf "location ^~ /database/").
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order Deny,Allow
+    Deny from all
+</IfModule>
