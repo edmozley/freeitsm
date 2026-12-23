@@ -433,6 +433,7 @@ $translationNamespaces = ['common', 'knowledge'];
             <h3 style="font-size: var(--font-size-xl, 16px); margin: var(--space-6, 24px) 0 var(--space-4, 16px) 0; padding-top: var(--space-5, 20px); border-top: 1px solid var(--border, #e0e0e0);"><?php echo htmlspecialchars(t('knowledge.settings.pic_desc_heading')); ?></h3>
             <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px); font-size: var(--font-size-md, 13px);"><?php echo htmlspecialchars(t('knowledge.settings.pic_desc_intro')); ?></p>
             <?php renderAiSettingsPanel('knowledge_vision'); ?>
+            <style>#picDescBtn:disabled { opacity: .5; cursor: default; }</style>
             <div class="form-group" id="picDescBox" style="margin-top: var(--space-4, 16px);">
                 <label><?php echo htmlspecialchars(t('knowledge.settings.pic_desc_status_label')); ?></label>
                 <div id="picDescStatus" style="margin-bottom: var(--space-2, 8px);"><?php echo htmlspecialchars(t('common.loading')); ?></div>
