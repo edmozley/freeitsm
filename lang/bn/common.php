@@ -1035,6 +1035,8 @@ return [
         'spent' => 'এ পর্যন্ত খরচ: {spent}',
         'spent_of' => 'এ পর্যন্ত খরচ: {value}-এর মধ্যে {spent}',
         'pill_tip' => 'পারচেজ অর্ডার: {title}',
+        'involved_as' => '{role} হিসেবে',
+        'involved' => 'জড়িত',
     ],
     'preview' => [
         'unavailable' => 'এই রেকর্ড এখানে দেখানো যাচ্ছে না।',

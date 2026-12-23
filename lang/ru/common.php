@@ -1049,6 +1049,8 @@ return [
         'spent' => 'Потрачено: {spent}',
         'spent_of' => 'Потрачено: {spent} из {value}',
         'pill_tip' => 'Заказ на закупку: {title}',
+        'involved_as' => 'Как {role}',
+        'involved' => 'Участвует',
     ],
     'preview' => [
         'unavailable' => 'Эту запись здесь показать нельзя.',

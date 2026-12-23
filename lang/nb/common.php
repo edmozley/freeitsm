@@ -1035,6 +1035,8 @@ return [
         'spent' => 'Brukt så langt: {spent}',
         'spent_of' => 'Brukt så langt: {spent} av {value}',
         'pill_tip' => 'Innkjøpsordre: {title}',
+        'involved_as' => 'Som {role}',
+        'involved' => 'Involvert',
     ],
     'preview' => [
         'unavailable' => 'Den posten kan ikke vises her.',

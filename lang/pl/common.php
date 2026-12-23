@@ -1049,6 +1049,8 @@ return [
         'spent' => 'Wydano dotąd: {spent}',
         'spent_of' => 'Wydano dotąd: {spent} z {value}',
         'pill_tip' => 'Zamówienie zakupu: {title}',
+        'involved_as' => 'Jako {role}',
+        'involved' => 'Zaangażowany',
     ],
     'preview' => [
         'unavailable' => 'Tego rekordu nie można tu wyświetlić.',

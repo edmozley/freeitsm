@@ -1035,6 +1035,8 @@ return [
         'spent' => 'Bisher ausgegeben: {spent}',
         'spent_of' => 'Bisher ausgegeben: {spent} von {value}',
         'pill_tip' => 'Bestellung: {title}',
+        'involved_as' => 'Als {role}',
+        'involved' => 'Beteiligt',
     ],
     'preview' => [
         'unavailable' => 'Dieser Datensatz kann hier nicht angezeigt werden.',

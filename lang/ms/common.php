@@ -1035,6 +1035,8 @@ return [
         'spent' => 'Dibelanjakan setakat ini: {spent}',
         'spent_of' => 'Dibelanjakan setakat ini: {spent} daripada {value}',
         'pill_tip' => 'Pesanan belian: {title}',
+        'involved_as' => 'Sebagai {role}',
+        'involved' => 'Terlibat',
     ],
     'preview' => [
         'unavailable' => 'Rekod itu tidak dapat dipaparkan di sini.',

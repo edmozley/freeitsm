@@ -1035,6 +1035,8 @@ return [
         'spent' => 'Tot dusver bestee: {spent}',
         'spent_of' => 'Tot dusver bestee: {spent} van {value}',
         'pill_tip' => 'Aankoopbestelling: {title}',
+        'involved_as' => 'As {role}',
+        'involved' => 'Betrokke',
     ],
     'preview' => [
         'unavailable' => 'Daardie rekord kan nie hier gewys word nie.',

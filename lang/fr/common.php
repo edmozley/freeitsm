@@ -1035,6 +1035,8 @@ return [
         'spent' => 'Dépensé à ce jour : {spent}',
         'spent_of' => 'Dépensé à ce jour : {spent} sur {value}',
         'pill_tip' => 'Bon de commande : {title}',
+        'involved_as' => 'En tant que {role}',
+        'involved' => 'Concerné',
     ],
     'preview' => [
         'unavailable' => 'Cet enregistrement ne peut pas être affiché ici.',

@@ -1035,6 +1035,8 @@ return [
         'spent' => 'Speso finora: {spent}',
         'spent_of' => 'Speso finora: {spent} su {value}',
         'pill_tip' => 'Ordine d\'acquisto: {title}',
+        'involved_as' => 'Come {role}',
+        'involved' => 'Coinvolto',
     ],
     'preview' => [
         'unavailable' => 'Quel record non può essere mostrato qui.',

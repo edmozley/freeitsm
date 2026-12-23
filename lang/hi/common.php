@@ -1035,6 +1035,8 @@ return [
         'spent' => 'अब तक खर्च: {spent}',
         'spent_of' => 'अब तक खर्च: {value} में से {spent}',
         'pill_tip' => 'खरीद ऑर्डर: {title}',
+        'involved_as' => '{role} के रूप में',
+        'involved' => 'शामिल',
     ],
     'preview' => [
         'unavailable' => 'वह रिकॉर्ड यहां नहीं दिखाया जा सकता।',

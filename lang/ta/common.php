@@ -1035,6 +1035,8 @@ return [
         'spent' => 'இதுவரை செலவு: {spent}',
         'spent_of' => 'இதுவரை செலவு: {spent} / {value}',
         'pill_tip' => 'கொள்முதல் ஆணை: {title}',
+        'involved_as' => '{role} ஆக',
+        'involved' => 'தொடர்புடையது',
     ],
     'preview' => [
         'unavailable' => 'அந்தப் பதிவை இங்கே காட்ட முடியாது.',

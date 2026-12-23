@@ -1035,6 +1035,8 @@ return [
         'spent' => 'Tot nu toe uitgegeven: {spent}',
         'spent_of' => 'Tot nu toe uitgegeven: {spent} van {value}',
         'pill_tip' => 'Inkooporder: {title}',
+        'involved_as' => 'Als {role}',
+        'involved' => 'Betrokken',
     ],
     'preview' => [
         'unavailable' => 'Dat record kan hier niet worden getoond.',

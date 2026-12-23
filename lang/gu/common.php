@@ -1035,6 +1035,8 @@ return [
         'spent' => 'અત્યાર સુધીનો ખર્ચ: {spent}',
         'spent_of' => 'અત્યાર સુધીનો ખર્ચ: {value} માંથી {spent}',
         'pill_tip' => 'પરચેઝ ઓર્ડર: {title}',
+        'involved_as' => '{role} તરીકે',
+        'involved' => 'સંકળાયેલ',
     ],
     'preview' => [
         'unavailable' => 'તે રેકોર્ડ અહીં બતાવી શકાતો નથી.',

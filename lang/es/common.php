@@ -1035,6 +1035,8 @@ return [
         'spent' => 'Gastado hasta ahora: {spent}',
         'spent_of' => 'Gastado hasta ahora: {spent} de {value}',
         'pill_tip' => 'Orden de compra: {title}',
+        'involved_as' => 'Como {role}',
+        'involved' => 'Participa',
     ],
     'preview' => [
         'unavailable' => 'Ese registro no se puede mostrar aquí.',

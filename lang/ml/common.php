@@ -1035,6 +1035,8 @@ return [
         'spent' => 'ഇതുവരെ ചെലവായത്: {spent}',
         'spent_of' => 'ഇതുവരെ ചെലവായത്: {value}-ൽ {spent}',
         'pill_tip' => 'പർച്ചേസ് ഓർഡർ: {title}',
+        'involved_as' => '{role} ആയി',
+        'involved' => 'ഉൾപ്പെട്ടത്',
     ],
     'preview' => [
         'unavailable' => 'ആ റെക്കോർഡ് ഇവിടെ കാണിക്കാൻ കഴിയില്ല.',

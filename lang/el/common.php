@@ -1035,6 +1035,8 @@ return [
         'spent' => 'Δαπάνη μέχρι τώρα: {spent}',
         'spent_of' => 'Δαπάνη μέχρι τώρα: {spent} από {value}',
         'pill_tip' => 'Εντολή αγοράς: {title}',
+        'involved_as' => 'Ως {role}',
+        'involved' => 'Εμπλεκόμενος',
     ],
     'preview' => [
         'unavailable' => 'Αυτή η εγγραφή δεν μπορεί να εμφανιστεί εδώ.',
