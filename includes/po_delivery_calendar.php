@@ -46,7 +46,7 @@ if (!function_exists('syncPurchaseOrderCalendar')) {
                    LEFT JOIN suppliers sp ON sp.id = po.supplier_id
                    LEFT JOIN tenants ct ON ct.id = po.customer_tenant_id
                   WHERE po.expected_delivery_date IS NOT NULL
-                    AND (s.stage IS NULL OR s.stage NOT IN ('rejected', 'delivered', 'archived'))"
+                    AND (s.stage IS NULL OR s.stage NOT IN ('rejected', 'delivered', 'closed', 'archived'))"
             )->fetchAll(PDO::FETCH_ASSOC);
             if (!$rows) return ['success' => true, 'synced' => 0];
 

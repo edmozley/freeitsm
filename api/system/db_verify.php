@@ -1075,11 +1075,24 @@ try {
         // 7.0.0 stage 3 (#533): Ordered and Delivered. A status for each meaning the list does
         // not have yet, at the end - a team that already made its own (or renamed ours) is
         // left alone, because this looks for the MEANING, not the name.
-        foreach ([['ordered', 'Ordered', '#0891b2'], ['delivered', 'Delivered', '#0d9488']] as [$stage, $name, $colour]) {
+        // Discussion #603: Partially delivered (after Ordered) and Completed (after Delivered),
+        // the same way - by meaning, placed straight after the status they follow.
+        foreach ([['ordered', 'Ordered', '#0891b2', null], ['delivered', 'Delivered', '#0d9488', null],
+                  ['part_delivered', 'Partially delivered', '#0e7490', 'ordered'], ['closed', 'Completed', '#15803d', 'delivered']] as [$stage, $name, $colour, $after]) {
             $has = $conn->prepare("SELECT 1 FROM purchase_order_statuses WHERE stage = ? LIMIT 1");
             $has->execute([$stage]);
             if ($has->fetchColumn()) continue;
             $pos = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM purchase_order_statuses")->fetchColumn();
+            if ($after) {
+                $prev = $conn->prepare("SELECT MAX(display_order) FROM purchase_order_statuses WHERE stage = ?");
+                $prev->execute([$after]);
+                $p = $prev->fetchColumn();
+                if ($p !== null && $p !== false) {
+                    // Make room: everything after the one it follows moves down one place.
+                    $conn->prepare("UPDATE purchase_order_statuses SET display_order = display_order + 1 WHERE display_order > ?")->execute([(int)$p]);
+                    $pos = (int)$p + 1;
+                }
+            }
             $conn->prepare("INSERT INTO purchase_order_statuses (name, stage, colour, is_default, display_order) VALUES (?, ?, ?, 0, ?)")->execute([$name, $stage, $colour, $pos]);
             $results[] = ['table' => 'purchase_order_statuses', 'status' => 'seeded', 'details' => ["Added the status $name"]];
         }

@@ -95,6 +95,10 @@ $panel = function (string $id) use ($activeTabId) {
             $row($S('received_qty'), $S('received_qty_desc'),
                 '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="gRecv" aria-label="' . $S('received_qty') . '"><span class="toggle-slider"></span></span></label>'
                 . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.off')]) . '</div>');
+            // #603: when a PO stops counting as open - Delivered (as before) or only once Completed.
+            $row($S('finished_at'), $S('finished_at_desc'),
+                '<select id="gFinished"><option value="delivered">' . $S('finished_delivered') . '</option><option value="closed">' . $S('finished_closed') . '</option></select>'
+                . '<div class="dflt">' . $S('default_is', ['v' => $S('finished_delivered')]) . '</div>', 'gFinished');
             $row($S('calendar_deliveries'), $S('calendar_deliveries_desc'),
                 '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="gCal" aria-label="' . $S('calendar_deliveries') . '"><span class="toggle-slider"></span></span></label>'
                 . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.off')]) . '</div>');
@@ -420,7 +424,7 @@ $panel = function (string $id) use ($activeTabId) {
     </div>
 
     <script src="../../assets/js/ai-settings.js?v=5"></script>
-    <script src="../../assets/js/purchase-orders-settings.js?v=15"></script>
+    <script src="../../assets/js/purchase-orders-settings.js?v=16"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

@@ -31,13 +31,8 @@ require_once __DIR__ . '/../../includes/files/api_bootstrap.php';
 
 const FILES_VIEW_TTL = 4 * 3600;   // long enough to watch a training video, short enough to be useless tomorrow
 
-/** Media types we hand over as themselves, so <img>/<video>/<audio> can play them. SVG is NOT here: it can carry script. */
-const FILES_VIEW_INLINE_TYPES = [
-    'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'gif' => 'image/gif', 'webp' => 'image/webp', 'bmp' => 'image/bmp',
-    'mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'webm' => 'video/webm', 'mov' => 'video/quicktime', 'ogv' => 'video/ogg',
-    'mp3' => 'audio/mpeg', 'm4a' => 'audio/mp4', 'aac' => 'audio/aac', 'wav' => 'audio/wav', 'ogg' => 'audio/ogg', 'flac' => 'audio/flac',
-    'pdf' => 'application/pdf',
-];
+/** Media types we hand over as themselves (FILES_VIEW_INLINE_TYPES) - shared with Purchase orders since discussion #603. SVG is NOT there: it can carry script. */
+require_once __DIR__ . '/../../includes/files/view_types.php';
 
 /**
  * Which viewer draws a file, by extension. Anything else gets "no preview".

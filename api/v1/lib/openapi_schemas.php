@@ -135,7 +135,7 @@ return array (
       'type' => 'object',
       'properties' => [
         'id' => ['type' => 'integer'], 'name' => ['type' => 'string'],
-        'stage' => ['type' => 'string', 'enum' => ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'ordered', 'delivered', 'archived']],
+        'stage' => ['type' => 'string', 'enum' => ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'ordered', 'part_delivered', 'delivered', 'closed', 'archived']],
         'colour' => ['type' => 'string', 'nullable' => true], 'is_default' => ['type' => 'boolean'], 'is_active' => ['type' => 'boolean'],
       ],
     ],

@@ -123,7 +123,10 @@ try {
     ok('with the setting off, Receive is refused', refused(function () use ($conn, $ctx, $po, $toner) { PurchaseOrdersService::receiveLines($conn, $ctx, $po, [$toner['id'] => 10]); }));
     PurchaseOrdersService::writeSettings($conn, ['po_received_qty' => '1']);
     $r = PurchaseOrdersService::receiveLines($conn, $ctx, $po, [$toner['id'] => 10, $mouse => 2], true);
-    ok('part delivered: not everything is in, and it stays Ordered', $r['all_received'] === false && $get($po)['stage'] === 'ordered');
+    // Discussion #603: with a status that means Partially delivered (Database Verification adds
+    // one), a part delivery moves the PO there; without one it stays Ordered, as before.
+    $hasPart = (bool)$conn->query("SELECT 1 FROM purchase_order_statuses WHERE stage = 'part_delivered' AND is_active = 1 LIMIT 1")->fetchColumn();
+    ok('part delivered: not everything is in - Partially delivered (or Ordered with no such status)', $r['all_received'] === false && $get($po)['stage'] === ($hasPart ? 'part_delivered' : 'ordered'));
     ok('more than ordered is refused', refused(function () use ($conn, $ctx, $po, $mouse) { PurchaseOrdersService::receiveLines($conn, $ctx, $po, [$mouse => 5]); }));
     $r = PurchaseOrdersService::receiveLines($conn, $ctx, $po, [$mouse => 4], true);
     ok('everything in, with "mark it delivered": Delivered', $r['all_received'] === true && $get($po)['stage'] === 'delivered' && $get($po)['delivered_date'] !== null);

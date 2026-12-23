@@ -155,7 +155,7 @@ function mcpTools(): array
                            . 'Use it for "have we got any open purchase orders", "which POs are waiting for approval", "what is overdue", "POs with Dell this year", "the PO for the new starter\'s laptop".',
             'schema' => ['type' => 'object', 'properties' => [
                 'q'         => ['type' => 'string', 'description' => 'Words in the number, their number, title, notes, the other party or the lines.'],
-                'status'    => ['type' => 'string', 'enum' => ['open', 'waiting', 'overdue', 'new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'ordered', 'delivered', 'archived', 'all'],
+                'status'    => ['type' => 'string', 'enum' => ['open', 'waiting', 'overdue', 'new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'ordered', 'part_delivered', 'delivered', 'closed', 'archived', 'all'],
                                 'description' => 'open (not archived or rejected - the default), waiting (in a waiting stage), overdue, a stage, or all.'],
                 'direction' => ['type' => 'string', 'enum' => ['received', 'issued'], 'description' => 'received (sent to us) or issued (we sent it).'],
                 'from'      => ['type' => 'string', 'description' => 'PO date on or after, YYYY-MM-DD.'],
@@ -1515,7 +1515,8 @@ function mcpToolSearchPurchaseOrders(PDO $conn, array $args, int $analystId, arr
     if (in_array($status, PurchaseOrdersService::STAGES, true)) $f['stage'] = $status;
     if ($status === 'overdue') $f['overdue'] = 1;
     $rows = PurchaseOrdersService::list($conn, $ctx, $f);
-    if ($status === 'open') $rows = array_values(array_filter($rows, fn($p) => !in_array($p['stage'], ['archived', 'rejected'], true)));
+    // #603: the same "open" as the dashboard (PurchaseOrdersService::isOpenStage + the setting).
+    if ($status === 'open') { $fin = PurchaseOrdersService::settings($conn)['finished_at']; $rows = array_values(array_filter($rows, fn($p) => PurchaseOrdersService::isOpenStage($p['stage'], $fin))); }
     if ($status === 'waiting') $rows = array_values(array_filter($rows, fn($p) => in_array($p['stage'], PurchaseOrdersService::WAITING_STAGES, true)));
     $limit = max(1, min(50, (int)($args['limit'] ?? 15)));
     $label = ['open' => 'open', 'waiting' => 'waiting', 'overdue' => 'overdue', 'all' => ''][$status] ?? "in the $status stage";

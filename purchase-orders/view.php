@@ -84,7 +84,12 @@ if ($poId > 0) {
         <?php endif; ?>
     </div>
     <script src="../assets/js/pdf-writer.js?v=4"></script><?php /* 7.0.0 slice 6: the signed approval PDF, made from the record's own data */ ?>
-    <script src="../assets/js/purchase-orders.js?v=34"></script>
+    <?php /* Discussion #603: the shared viewer, for opening a document in a floating window instead of downloading it. */ ?>
+    <link rel="stylesheet" href="../assets/css/float-window.css?v=3">
+    <script src="../assets/js/float-window.js?v=3"></script>
+    <script src="../assets/js/files-icons.js?v=4"></script>
+    <script src="../assets/js/files-viewer.js?v=13"></script>
+    <script src="../assets/js/purchase-orders.js?v=35"></script>
     <script src="../assets/js/purchase-orders-assistant.js?v=2"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

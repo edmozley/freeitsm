@@ -155,12 +155,27 @@ try {
             require_once '../../includes/files/storage.php';
             $size = (int)$v['size_bytes'];
             while (ob_get_level()) ob_end_clean();
-            $begin = function () use ($conn, $analystId, $v, $size) {
-                filesAudit($conn, $analystId, 'download', ['folder_id' => null, 'item_id' => (int)$v['item_id'], 'version_id' => (int)$v['id'], 'item_name' => $v['name']],
+            // Discussion #603: ?inline=1 is the document opened in the shared viewer (FilesViewer,
+            // a floating window) instead of downloaded. Same permission check (documentVersion),
+            // audited as a view. Only the Files allowlist goes out as its own type - everything
+            // else stays an attachment the viewer fetches and draws itself (Word, Excel, text).
+            // TRAP: keep the sandbox CSP and nosniff - this URL can be opened directly.
+            $inline = !empty($_GET['inline']);
+            $begin = function () use ($conn, $analystId, $v, $size, $inline) {
+                filesAudit($conn, $analystId, $inline ? 'view' : 'download', ['folder_id' => null, 'item_id' => (int)$v['item_id'], 'version_id' => (int)$v['id'], 'item_name' => $v['name']],
                            ['version' => (int)$v['version_no'], 'size' => $size, 'via' => 'purchase-orders']);
                 $safe = str_replace(['"', "\r", "\n"], '', $v['name']) ?: 'file';
-                header('Content-Type: application/octet-stream');
-                header('Content-Disposition: attachment; filename="' . $safe . '"');
+                if ($inline) {
+                    require_once '../../includes/files/view_types.php';
+                    $type = FILES_VIEW_INLINE_TYPES[strtolower((string)pathinfo($v['name'], PATHINFO_EXTENSION))] ?? null;
+                    header('Content-Type: ' . ($type ?: 'application/octet-stream'));
+                    header('Content-Disposition: ' . ($type ? 'inline' : 'attachment'));
+                    header("Content-Security-Policy: sandbox; default-src 'none'; media-src 'self'; img-src 'self'");
+                    header('Cache-Control: private, no-store');
+                } else {
+                    header('Content-Type: application/octet-stream');
+                    header('Content-Disposition: attachment; filename="' . $safe . '"');
+                }
                 header('X-Content-Type-Options: nosniff');
                 header('Content-Length: ' . $size);
             };

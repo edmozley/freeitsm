@@ -42,7 +42,11 @@ final class PurchaseOrdersService
 {
     // 7.0.0 stage 3 (#533): ordered (sent to the supplier) and delivered (it arrived) - an
     // issued PO's life after approval, and what budgets count as committed and spent.
-    public const STAGES = ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'ordered', 'delivered', 'archived'];
+    // Discussion #603: part_delivered (some of it has arrived - still awaiting the rest) and
+    // closed (Completed: nothing more to do, e.g. the invoice is paid). In the order a PO lives them.
+    public const STAGES = ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'ordered', 'part_delivered', 'delivered', 'closed', 'archived'];
+    /** Awaiting delivery: sent to the supplier, not all of it here yet (#603). */
+    public const DELIVERY_STAGES = ['ordered', 'part_delivered'];
     /** The stages a PO is "waiting" in - what Overdue counts. */
     public const WAITING_STAGES = ['new', 'documents', 'approval', 'returned'];
     public const DIRECTIONS = ['received', 'issued'];
@@ -107,6 +111,7 @@ final class PurchaseOrdersService
             'po_send_logo'         => '1',     // your own logo on it (System -> Branding), or none
             'po_send_terms'        => '',      // your terms, printed under the totals
             'po_received_qty'      => '0',     // 7.0.0 stage 3: record how many of each line arrived (off: delivered or not)
+            'po_finished_at'       => 'delivered', // #603: a PO stops counting as open once Delivered, or only once Completed
             // 7.0.0 stage 4 - the PO assistant (wiki Purchase-Orders-Design "Stage 4"):
             'po_ai_documents'      => '0',     // let it read a supplier's quote or invoice - off: sending one to the AI is a disclosure
             'po_assistant_memory'  => 'person', // one conversation per person per PO, or 'po' - one the team shares
@@ -144,6 +149,7 @@ final class PurchaseOrdersService
             'send_logo'         => $raw['po_send_logo'] !== '0',
             'send_terms'        => (string)$raw['po_send_terms'],
             'received_qty'      => $raw['po_received_qty'] === '1',
+            'finished_at'       => $raw['po_finished_at'] === 'closed' ? 'closed' : 'delivered',
             'ai_documents'      => $raw['po_ai_documents'] === '1',
             'assistant_memory'  => $raw['po_assistant_memory'] === 'po' ? 'po' : 'person',
         ];
@@ -199,6 +205,7 @@ final class PurchaseOrdersService
         }
         if (array_key_exists('send_logo', $in)) $vals['po_send_logo'] = !empty($in['send_logo']) ? '1' : '0';
         if (array_key_exists('received_qty', $in)) $vals['po_received_qty'] = !empty($in['received_qty']) ? '1' : '0';
+        if (array_key_exists('finished_at', $in)) $vals['po_finished_at'] = $in['finished_at'] === 'closed' ? 'closed' : 'delivered';
         if (array_key_exists('ai_documents', $in)) $vals['po_ai_documents'] = !empty($in['ai_documents']) ? '1' : '0';
         if (array_key_exists('assistant_memory', $in)) $vals['po_assistant_memory'] = $in['assistant_memory'] === 'po' ? 'po' : 'person';
         if (array_key_exists('send_terms', $in)) {
@@ -537,7 +544,8 @@ final class PurchaseOrdersService
             $mine = self::waitingOn($conn, $ctx->actorId);
             $rows = array_values(array_filter($rows, function ($r) use ($mine) { return in_array($r['id'], $mine, true); }));
         } elseif (!empty($f['tile'])) {
-            $rows = array_values(array_filter($rows, function ($r) use ($f) { return self::inTile($r, (string)$f['tile']); }));
+            $fin = self::settings($conn)['finished_at'];
+            $rows = array_values(array_filter($rows, function ($r) use ($f, $fin) { return self::inTile($r, (string)$f['tile'], $fin); }));
         }
         return $rows;
     }
@@ -557,6 +565,10 @@ final class PurchaseOrdersService
             $mine = self::waitingOn($conn, $ctx->actorId);
             $tiles[] = ['key' => 'mine', 'count' => count(array_filter($rows, function ($r) use ($mine) { return in_array($r['id'], $mine, true); }))];
         }
+        // #603: how many are still open - waiting, approved or on their way (Settings -> General
+        // decides whether Delivered is finished).
+        $finishedAt = self::settings($conn)['finished_at'];
+        $tiles[] = ['key' => 'open', 'count' => count(array_filter($rows, function ($r) use ($finishedAt) { return self::isOpenStage($r['stage'], $finishedAt); }))];
         $tiles = array_merge($tiles, [
             ['key' => 'received', 'count' => count(array_filter($rows, function ($r) { return $r['direction'] === 'received'; }))],
             ['key' => 'new',      'count' => count(array_filter($rows, function ($r) { return self::inTile($r, 'new'); }))],
@@ -565,22 +577,42 @@ final class PurchaseOrdersService
             if ($s['stage'] !== 'approval') continue;
             $tiles[] = ['key' => 'status:' . $s['id'], 'label' => $s['name'], 'count' => count(array_filter($rows, function ($r) use ($s) { return $r['status_id'] === $s['id']; }))];
         }
-        foreach (['returned', 'overdue', 'approved', 'ordered'] as $k) {   // 7.0.0 stage 3: ordered, waiting for delivery
-            $tiles[] = ['key' => $k, 'count' => count(array_filter($rows, function ($r) use ($k) { return self::inTile($r, $k); }))];
+        // 7.0.0 stage 3: ordered, waiting for delivery. #603: delivered and completed, so the
+        // dashboard tells waiting for approval, waiting for delivery and finished apart.
+        foreach (['returned', 'overdue', 'approved', 'ordered', 'delivered', 'closed'] as $k) {
+            $tiles[] = ['key' => $k, 'count' => count(array_filter($rows, function ($r) use ($k, $finishedAt) { return self::inTile($r, $k, $finishedAt); }))];
         }
         return ['tiles' => $tiles, 'overdue_days' => self::settings($conn)['overdue_days']];
     }
 
-    private static function inTile(array $r, string $tile): bool
+    /**
+     * Is a PO in this stage still OPEN (discussion #603)? Rejected, Completed and Archived never
+     * are. Delivered is finished by default (what the dashboard has always counted), or still
+     * open until someone marks it Completed - the "finished when" setting (Settings -> General).
+     * TRAP: every "open" count asks this - the dashboard figure and the AI tools disagreed
+     * about Delivered until #603 made them one rule.
+     *
+     * @param string $finishedAt  settings()['finished_at']: 'delivered' or 'closed'
+     */
+    public static function isOpenStage(?string $stage, string $finishedAt): bool
+    {
+        if (in_array($stage, ['rejected', 'closed', 'archived'], true)) return false;
+        return !($stage === 'delivered' && $finishedAt !== 'closed');
+    }
+
+    private static function inTile(array $r, string $tile, string $finishedAt = 'delivered'): bool
     {
         if (strpos($tile, 'status:') === 0) return $r['status_id'] === (int)substr($tile, 7);
         switch ($tile) {
+            case 'open':      return self::isOpenStage($r['stage'], $finishedAt);   // #603
+            case 'delivered': return $r['stage'] === 'delivered';
+            case 'closed':    return $r['stage'] === 'closed';
             case 'received': return $r['direction'] === 'received';
             case 'new':      return in_array($r['stage'], ['new', 'documents'], true);
             case 'returned': return $r['stage'] === 'returned';
             case 'overdue':  return $r['overdue'];
             case 'approved': return $r['stage'] === 'approved';
-            case 'ordered':  return $r['stage'] === 'ordered';
+            case 'ordered':  return in_array($r['stage'], self::DELIVERY_STAGES, true);   // #603: and partially delivered
         }
         return true;
     }
@@ -776,10 +808,13 @@ final class PurchaseOrdersService
             $newStage = $statusId ? self::stageOf($conn, $statusId) : null;
             $oldStage = $before && $before['status_id'] !== null ? self::stageOf($conn, (int)$before['status_id']) : null;
             // Delivered stamps the day (what budgets count as spent); going back to anything but
-            // Delivered or Archived takes it off again - a mistake undone.
+            // Delivered, Completed or Archived takes it off again - a mistake undone.
+            // TRAP (#603): Completed stamps it too when the PO skipped Delivered - a finished PO
+            // is spent. Without the stamp it would fall out of its budget altogether (Completed
+            // is neither committed nor, undated, spent).
             $delivered = $before['delivered_date'] ?? null;
-            if ($newStage === 'delivered' && !$delivered) $delivered = gmdate('Y-m-d');
-            elseif (!in_array($newStage, ['delivered', 'archived'], true)) $delivered = null;
+            if (in_array($newStage, ['delivered', 'closed'], true) && !$delivered) $delivered = gmdate('Y-m-d');
+            elseif (!in_array($newStage, ['delivered', 'closed', 'archived'], true)) $delivered = null;
             $taxRow['delivered_date'] = $delivered;
             // The actual cost, typed like the PO's amounts (net, or including tax) and kept both
             // ways, split by the PO's own net/total ratio (mixed line rates included).
@@ -1213,7 +1248,7 @@ final class PurchaseOrdersService
         // 1. Ordered - before anything leaves, so a budget on Block stops it here.
         $before = (int)$conn->query("SELECT COALESCE(status_id, 0) FROM purchase_orders WHERE id = " . (int)$id)->fetchColumn();
         $moved = false;
-        if (!in_array($po['stage'], ['ordered', 'delivered', 'archived'], true)) {
+        if (!in_array($po['stage'], ['ordered', 'part_delivered', 'delivered', 'closed', 'archived'], true)) {   // #603: never backwards
             $ord = (int)$conn->query("SELECT id FROM purchase_order_statuses WHERE stage = 'ordered' AND is_active = 1 ORDER BY display_order LIMIT 1")->fetchColumn();
             if ($ord) { self::save($conn, $ctx, ['status_id' => $ord], $id); $moved = true; }
         }
@@ -1392,11 +1427,18 @@ final class PurchaseOrdersService
             $lines[$lineId]['received_qty'] = $q;
         }
         $all = $lines && !array_filter($lines, function ($l) { return ($l['received_qty'] ?? 0) + 0.001 < $l['quantity']; });
-        if ($all && $markDelivered) {
+        $some = !$all && array_filter($lines, function ($l) { return ($l['received_qty'] ?? 0) > 0.001; });
+        if (($all || $some) && $markDelivered) {
             $po = self::summaryRow($conn, $id);
-            if (!in_array($po['stage'], ['delivered', 'archived'], true)) {
-                $del = (int)$conn->query("SELECT id FROM purchase_order_statuses WHERE stage = 'delivered' AND is_active = 1 ORDER BY display_order LIMIT 1")->fetchColumn();
-                if ($del) self::save($conn, $ctx, ['status_id' => $del], $id);
+            // All of it: Delivered. Some of it (#603): Partially delivered - but only forward, from
+            // Ordered, and only when the team has a status with that meaning in use.
+            $to = $all && !in_array($po['stage'], ['delivered', 'closed', 'archived'], true) ? 'delivered'
+                : (!$all && $po['stage'] === 'ordered' ? 'part_delivered' : null);
+            if ($to) {
+                $st = $conn->prepare("SELECT id FROM purchase_order_statuses WHERE stage = ? AND is_active = 1 ORDER BY display_order LIMIT 1");
+                $st->execute([$to]);
+                $sid = (int)$st->fetchColumn();
+                if ($sid) self::save($conn, $ctx, ['status_id' => $sid], $id);
             }
         }
         return ['all_received' => $all, 'lines' => self::lines($conn, $id)];
@@ -2736,8 +2778,9 @@ final class PurchaseOrdersService
         [$cy, $cm] = [(int)gmdate('Y'), (int)gmdate('n')];
         for ($i = 11; $i >= 0; $i--) { $k = $cy * 12 + ($cm - 1) - $i; $months[] = sprintf('%04d-%02d', intdiv($k, 12), $k % 12 + 1); }
         $money = []; $statuses = []; $open = 0; $waiting = 0; $orgs = []; $customerIds = [];
+        $finishedAt = self::settings($conn)['finished_at'];
         foreach ($rows as $r) {
-            if (!in_array($r['stage'], ['rejected', 'archived', 'delivered'], true)) $open++;
+            if (self::isOpenStage($r['stage'], $finishedAt)) $open++;   // #603: one rule for "open"
             if (in_array($r['stage'], self::WAITING_STAGES, true)) $waiting++;
             $sk = (string)($r['status'] ?? '');
             if (!isset($statuses[$sk])) $statuses[$sk] = ['status' => $sk, 'stage' => $r['stage'], 'colour' => $r['status_colour'], 'count' => 0];

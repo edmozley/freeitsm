@@ -322,7 +322,9 @@
 
         const hasOriginal = po.documents.some(x => x.original);
         html += '<div class="po-cols"><div><div class="po-card"><div class="po-card-head"><h2>' + esc(T('view.documents')) + '</h2></div>'
-            + (po.documents.length ? '<table class="po-table"><tbody>' + po.documents.map(x => '<tr><td><a href="' + API + '?action=download&id=' + po.id + '&item=' + x.id + '">' + esc(x.name) + '</a>'
+            // Discussion #603: the name opens the document in the shared viewer (FilesViewer in a
+            // floating window - PDF, Word, Excel, pictures, text) instead of downloading it.
+            + (po.documents.length ? '<table class="po-table"><tbody>' + po.documents.map(x => '<tr><td><a href="' + API + '?action=download&id=' + po.id + '&item=' + x.id + '" data-po-doc="' + x.id + '" data-po-doc-name="' + esc(x.name) + '">' + esc(x.name) + '</a>'
                 + (x.original ? ' <span class="po-badge accent">' + esc(T('view.original')) + '</span>' : '')
                 + '<div class="po-dim">' + esc(T('view.uploaded')) + ' ' + esc(when(x.uploaded)) + (x.uploaded_by ? ' &middot; ' + esc(x.uploaded_by) : '')
                 + (x.versions > 1 ? ' &middot; ' + esc(T('view.versions', { n: x.versions })) : '') + '</div></td>'
@@ -375,6 +377,15 @@
             if (r.success) initView(); else toast(r.error, 'error');
         });
         if ($('poLinkOpen')) $('poLinkOpen').addEventListener('click', () => linkSearchDialog(po, drawLinks, history));
+        // Discussion #603: a document opens in the shared viewer, in a window you can drag and
+        // resize (FilesViewer.openUrl) - the same viewer tickets and Documents panels use. A type
+        // it cannot show, or no viewer on the page, falls back to the download link.
+        document.querySelectorAll('[data-po-doc]').forEach(a => a.addEventListener('click', (e) => {
+            if (!window.FilesViewer || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            const dl = API + '?action=download&id=' + po.id + '&item=' + a.dataset.poDoc;
+            const w = window.FilesViewer.openUrl({ name: a.dataset.poDocName, src: dl + '&inline=1', downloadUrl: dl, key: 'po-doc-' + a.dataset.poDoc });
+            if (w) e.preventDefault();
+        }));
         wireApproval(d.approval, po);
         if (d.send) wireSend(d);   // 7.0.0 stage 3
         if ($('poAskAi')) { window.PoAssistant.bind({ poId: po.id }); $('poAskAi').addEventListener('click', () => window.PoAssistant.open()); }   // 7.0.0 stage 4

@@ -52,6 +52,7 @@
         $('gLines').checked = !!s.lines_enabled;
         $('gCal').checked = !!s.calendar_deliveries;   // 7.0.0
         $('gRecv').checked = !!s.received_qty;         // 7.0.0 stage 3
+        $('gFinished').value = s.finished_at || 'delivered';   // #603
         // Every current currency (favourites first) after "the install's currency" - assets/js/money.js.
         $('gCur').insertAdjacentHTML('beforeend', window.Money && window.Money.optionsHtml ? window.Money.optionsHtml(s.default_currency || '')
             : (Array.isArray(d.currencies) ? d.currencies : Object.keys(d.currencies || {})).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join(''));
@@ -75,7 +76,7 @@
         $('gSave').addEventListener('click', async () => {
             const r = await post({ action: 'save_general', lines_enabled: $('gLines').checked ? 1 : 0, calendar_deliveries: $('gCal').checked ? 1 : 0, default_currency: $('gCur').value,
                 dir_code_received: $('gRcv').value, dir_code_issued: $('gIss').value, overdue_days: $('gDays').value,
-                send_mailbox_id: $('gSendMb').value, received_qty: $('gRecv').checked ? 1 : 0,
+                send_mailbox_id: $('gSendMb').value, received_qty: $('gRecv').checked ? 1 : 0, finished_at: $('gFinished').value,
                 companies: $('gCompanies').hidden ? undefined : Array.from($('gCompaniesBody').querySelectorAll('tr')).map(tr => ({ tenant_id: Number(tr.dataset.tenant), send_mailbox_id: tr.querySelector('[data-k=mb]').value, send_terms: tr.querySelector('[data-k=terms]').value })), send_logo: $('gSendLogo').checked ? 1 : 0, send_terms: $('gSendTerms').value });
             if (r.success) toast(T('saved')); else toast(r.error, 'error');
         });

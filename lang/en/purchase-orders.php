@@ -126,7 +126,7 @@ return [
         'book'           => 'Book',
         'booked_toast'   => 'Booked into stock',
         'receive_title'  => 'What has arrived',
-        'mark_delivered' => 'Mark it delivered once everything has arrived',
+        'mark_delivered' => 'Move its status along - Partially delivered until everything has arrived, then Delivered',   // #603
         'received_toast' => 'Saved',
     ],
     // 7.0.0 stage 3: an issued PO sent to its supplier
@@ -253,7 +253,10 @@ return [
         'returned' => 'Returned for corrections',
         'overdue'  => 'Overdue',
         'approved' => 'Fully approved',
-        'ordered'  => 'Ordered, awaiting delivery',   // 7.0.0 stage 3
+        'ordered'  => 'Ordered, awaiting delivery',   // 7.0.0 stage 3 (and Partially delivered, #603)
+        'open'      => 'Open',                        // #603: not finished - see Settings -> General
+        'delivered' => 'Delivered',                   // #603
+        'closed'    => 'Completed',                   // #603
         'overdue_hint' => 'Waiting more than {n} working days',
     ],
     'direction' => [
@@ -514,6 +517,11 @@ return [
         // 7.0.0 stage 3: received quantity per line (General tab)
         'received_qty'   => 'Received quantity per line',
         'received_qty_desc' => 'Record how many of each line item arrived, so a purchase order can be part delivered. Off: it is delivered or it is not. Needs line items.',
+        // #603: when a PO stops counting as open.
+        'finished_at'       => 'A purchase order is finished when it is',
+        'finished_at_desc'  => 'Finished purchase orders leave the Open tile and the open count. Choose Completed if you close a PO yourself after delivery - once the invoice is paid, say - so a delivered PO stays open until then. Rejected and Archived are always finished.',
+        'finished_delivered' => 'Delivered',
+        'finished_closed'    => 'Completed',
         // 7.0.0 stage 3: sending an issued PO to its supplier (General tab)
         'send_mailbox'   => 'Send purchase orders from',
         'send_mailbox_desc' => 'The mailbox an issued purchase order is emailed to its supplier from, as a PDF. Until one is chosen, Send explains what to set up.',
@@ -768,7 +776,9 @@ return [
         'rejected'  => 'Rejected',
         'approved'  => 'Approved',
         'ordered'   => 'Ordered - sent to the supplier',      // 7.0.0 stage 3
+        'part_delivered' => 'Partially delivered - some of it has arrived',   // #603
         'delivered' => 'Delivered - it has arrived',         // 7.0.0 stage 3
+        'closed'    => 'Completed - nothing more to do',     // #603
         'archived'  => 'Archived',
     ],
     // The help page (purchase-orders/help.php): one array per section, the page's own structure
@@ -805,7 +815,9 @@ return [
             'f3'    => 'In approval',
             'f4'    => 'Fully approved',
             'f5'    => 'Ordered',
+            'f10'   => 'Partially delivered',   // #603 - placed by order, numbered to stay clear of f6/f7's translations
             'f6'    => 'Delivered',
+            'f11'   => 'Completed',             // #603
             'f7'    => 'Archived',
             'p1'    => 'The main path, left to right. A received PO usually stops at Fully approved (or goes straight to Archived); an issued PO goes on to Ordered and Delivered. Approval is skipped altogether if you have no approval chains.',
             'h_loops' => 'The loops back',
@@ -836,8 +848,12 @@ return [
             'c5b'   => 'A signed record is filed in its documents. What it was approved on stays locked - press <strong>Reopen</strong> with a reason to change it. An issued PO can now be sent to the supplier: <strong>PDF</strong> and <strong>Send</strong>. It counts as committed against its budget.',
             'c6t'   => 'Ordered',
             'c6b'   => 'It has gone to the supplier (Send moves it here, or set the status yourself). It waits on the "Ordered, awaiting delivery" tile. With a budget on Block, it cannot be marked Ordered until it fits.',
+            'c10t'  => 'Partially delivered',   // #603
+            'c10b'  => 'Some of it has arrived. It still waits on the "Ordered, awaiting delivery" tile and still counts as <em>committed</em> on its budget. With <strong>Received quantity per line</strong> on, receiving some lines moves it here, and the rest moves it on to Delivered.',
             'c7t'   => 'Delivered',
             'c7b'   => 'The goods arrived: the day is stamped and it now counts as <em>spent</em>. Type the <strong>Actual cost</strong> from the invoice; turn its lines into <strong>Assets</strong> or <strong>Stock</strong>.',
+            'c11t'  => 'Completed',             // #603
+            'c11b'  => 'Nothing more to do - the invoice is paid, say. It leaves the Open tile and is on the <strong>Completed</strong> tile. If it never went through Delivered, the day is stamped now, so its budget counts it as spent. Settings -> General decides whether a Delivered PO is already finished (the default) or stays open until it is Completed.',
             'c8t'   => 'Archived',
             'c8b'   => 'Finished with. Still found by search and still counted as spend if it was delivered.',
             'note1' => 'The stage names here are the <em>meanings</em>. Your own statuses can be called anything (Settings -> Statuses); each has one of these meanings, and that is what the module acts on.',
@@ -975,6 +991,8 @@ return [
             's3'    => 'Press <strong>Add</strong>.',
             'p1'    => 'The <strong>original is locked</strong>: a later file - even one with the same name - is kept beside it and never replaces it. Every document is kept in Files, in a folder only people who can see the PO may open, with its versions and SHA-256 fingerprint, and every download is recorded.',
             'note1' => 'The PO\'s folder in Files cannot be shared by hand - who can open the documents always follows who can see the PO.',
+            // Discussion #603: open a document without downloading it.
+            'p2'    => '<strong>Click a document\'s name to open it on the page</strong>, in a window you can move and resize - PDFs, Word documents, spreadsheets, pictures and text files, without downloading them. Open several side by side to compare a quote with an invoice. <strong>Download</strong>, beside each document and in the window, still saves a copy. Opening one is recorded on the Files audit trail as a view.',
         ],
 
         'links' => [
@@ -1142,7 +1160,7 @@ return [
             'lead'  => 'After approval, for an issued PO.',
             'p1'    => '<strong>Ordered</strong> means it has gone to the supplier - Send moves it there, or edit the PO and set the status. <strong>Delivered</strong> means it arrived: set the status (or tick it when receiving lines). Reaching Delivered stamps the day, and from then the PO counts as <em>spent</em> on its budget.',
             'p2'    => 'When the invoice comes, edit the PO and type the <strong>Actual cost</strong>. The PO shows the saving (or the overspend) against its total, and its budget counts the actual cost.',
-            'p3'    => 'The dashboard has an <strong>Ordered, awaiting delivery</strong> tile.',
+            'p3'    => 'The dashboard has an <strong>Ordered, awaiting delivery</strong> tile (Ordered and Partially delivered), a <strong>Delivered</strong> tile and a <strong>Completed</strong> tile, so what is waiting for approval, what is on its way and what is finished are told apart. <strong>Open</strong> counts every PO not finished yet.',
         ],
 
         'sending' => [
@@ -1169,7 +1187,7 @@ return [
         'received' => [
             'title' => 'Part deliveries (received quantity per line)',
             'lead'  => 'Recording what arrived, line by line.',
-            'p1'    => 'Switch on <strong>Received quantity per line</strong> (Purchase orders -> Settings -> General, off to start with; needs line items). An issued PO then has <strong>Receive</strong>: type how many of each line arrived. The PO shows <em>Part delivered</em> until everything is in, and you can mark it Delivered in the same step.',
+            'p1'    => 'Switch on <strong>Received quantity per line</strong> (Purchase orders -> Settings -> General, off to start with; needs line items). An issued PO then has <strong>Receive</strong>: type how many of each line arrived. The PO shows <em>Part delivered</em> until everything is in. Leave <strong>Move its status along</strong> ticked and the same step moves it to <strong>Partially delivered</strong> while something is missing, and to <strong>Delivered</strong> once everything is in (never backwards - a Completed PO stays Completed).',
         ],
 
         'companies' => [

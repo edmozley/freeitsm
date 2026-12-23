@@ -42,7 +42,8 @@ require_once __DIR__ . '/../rbac.php';
 final class PurchaseOrderBudgets
 {
     /** The status stages a PO is committed in, by the "count once it is" setting. */
-    public const COMMIT_STAGES = ['approved' => ['approved', 'ordered'], 'ordered' => ['ordered']];
+    // #603: Partially delivered is still on its way - committed, like Ordered.
+    public const COMMIT_STAGES = ['approved' => ['approved', 'ordered', 'part_delivered'], 'ordered' => ['ordered', 'part_delivered']];
     /** The status stages a PO is spent in. */
     public const SPENT_STAGES = ['delivered'];
 
