@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Πηγή',
+    'info_tip' => [
+        'more' => 'Περισσότερα για αυτό',
+    ],
     'task_panel' => [
         'title' => 'Εργασία',
         'open_in_tasks' => 'Άνοιγμα στις Εργασίες',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Εταιρεία',
         'type_supplier' => 'Προμηθευτής',
         'type_purchase_order' => 'Εντολή αγοράς',
+        'type_shipment' => 'Αποστολή',
         'type_supplier_contact' => 'Επαφή προμηθευτή',
         'type_ci' => 'Στοιχείο διαμόρφωσης',
         'type_asset' => 'Πάγιο',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Προμηθευτές',
         'group_supplier_contact' => 'Επαφές προμηθευτών',
         'group_purchase_order' => 'Εντολές αγοράς',
+        'group_shipment' => 'Αποστολές',
         'group_asset' => 'Πάγια',
         'group_ci' => 'Στοιχεία διαμόρφωσης',
         'group_document' => 'Έγγραφα',
@@ -326,6 +331,10 @@ return [
         'purchase-orders' => [
             'name' => 'Εντολές αγοράς',
             'description' => 'Καταχωρίστε, παρακολουθήστε και βρείτε εντολές αγοράς που λαμβάνετε ή εκδίδετε, μαζί με τα έγγραφά τους',
+        ],
+        'logistics' => [
+            'name' => 'Εφοδιαστική',
+            'description' => 'Στείλτε, παραλάβετε και μετακινήστε πάγια - courier, παρακολούθηση και πού βρίσκεται κάθε πάγιο όσο ταξιδεύει',
         ],
         'domains' => [
             'name' => 'Τομείς',
@@ -873,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Έλεγχος για νέα email',
         'preferences' => 'Προτιμήσεις',
+        'trust_center' => 'Trust Center',
         'appearance' => 'Εμφάνιση',
         'change_password' => 'Αλλαγή κωδικού πρόσβασης',
         'mfa' => 'Έλεγχος ταυτότητας πολλαπλών παραγόντων',
@@ -1011,6 +1021,14 @@ return [
         'cancel' => 'Ακύρωση',
         'failed' => 'Αυτό δεν λειτούργησε.',
     ],
+    'shipment_panel' => [
+        'title' => 'Αποστολές',
+        'none' => 'Δεν ανήκει ακόμη σε καμία αποστολή.',
+        'end_location' => 'μια τοποθεσία',
+        'end_person' => 'ένα άτομο',
+        'end_address' => 'μια διεύθυνση',
+        'pill_tip' => 'Αποστολή: {title}',
+    ],
     'po_panel' => [
         'title' => 'Εντολές αγοράς',
         'none' => 'Δεν υπάρχουν ακόμη εντολές αγοράς.',
@@ -1051,6 +1069,11 @@ return [
         'their_ref' => 'Ο αριθμός τους',
         'po_date' => 'Ημερομηνία PO',
         'total' => 'Σύνολο',
+        'ship_route' => 'Από -> Προς',
+        'ship_courier' => 'Courier',
+        'ship_tracking' => 'Παρακολούθηση',
+        'ship_expected' => 'Αναμένεται',
+        'ship_assets' => 'Πάγια',
         'health' => 'Υγεία',
         'starts' => 'Έναρξη',
         'target_end' => 'Προβλεπόμενη λήξη',

@@ -12,6 +12,9 @@
 
 return [
     'inventory_source' => 'Bron',
+    'info_tip' => [
+        'more' => 'Meer hieroor',
+    ],
     'task_panel' => [
         'title' => 'Taak',
         'open_in_tasks' => 'Open in Take',
@@ -224,6 +227,7 @@ return [
         'type_company' => 'Maatskappy',
         'type_supplier' => 'Verskaffer',
         'type_purchase_order' => 'Aankoopbestelling',
+        'type_shipment' => 'Besending',
         'type_supplier_contact' => 'Verskaffer-kontak',
         'type_ci' => 'Konfigurasie-item',
         'type_asset' => 'Bate',
@@ -240,6 +244,7 @@ return [
         'group_supplier' => 'Verskaffers',
         'group_supplier_contact' => 'Verskaffer-kontakte',
         'group_purchase_order' => 'Aankoopbestellings',
+        'group_shipment' => 'Besendings',
         'group_asset' => 'Bates',
         'group_ci' => 'Konfigurasie-items',
         'group_document' => 'Dokumente',
@@ -326,6 +331,10 @@ return [
         'purchase-orders' => [
             'name' => 'Aankoopbestellings',
             'description' => 'Registreer, volg en vind aankoopbestellings wat jy ontvang of uitreik, saam met hul dokumente',
+        ],
+        'logistics' => [
+            'name' => 'Logistiek',
+            'description' => 'Stuur, haal en skuif bates - koeriers, naspoor, en waar elke bate is terwyl dit reis',
         ],
         'domains' => [
             'name' => 'Domeine',
@@ -727,6 +736,10 @@ return [
                 'awaiting' => '\'n Aankoopbestelling wag vir jou goedkeuring',
                 'decided' => 'Daar is oor \'n aankoopbestelling wat jy gestuur het, besluit',
             ],
+            'shipment' => [
+                'delivered' => '\'n Besending wat jy geskep het, is afgelewer - bevestig dat dit ontvang is',
+                'exception' => '\'n Besending wat jy geskep het, het \'n afleweringsuitsondering',
+            ],
             'storage' => [
                 'changed' => 'Waar gebergde lêers gehou word, het verander',
             ],
@@ -820,6 +833,10 @@ return [
                 'awaiting' => '\'n Aankoopbestelling bereik \'n goedkeuringstap waaroor ek besluit',
                 'decided' => '\'n Aankoopbestelling wat ek vir goedkeuring gestuur of geregistreer het, is goedgekeur, vir regstellings teruggestuur of verwerp',
             ],
+            'shipment' => [
+                'delivered' => '\'n Besending wat ek geskep het, word deur die koerier afgelewer (sodat ek kan bevestig dat dit ontvang is)',
+                'exception' => '\'n Besending wat ek geskep het, gaan in \'n afleweringsuitsondering',
+            ],
             'storage' => [
                 'changed' => 'Waar gebergde lêers gehou word verander, of \'n skuif tussen bergingsplekke begin of eindig (administrateurs)',
             ],
@@ -865,6 +882,7 @@ return [
     'account' => [
         'mail_check' => 'Kyk vir nuwe e-posse',
         'preferences' => 'Voorkeure',
+        'trust_center' => 'Vertrouesentrum',
         'appearance' => 'Voorkoms',
         'change_password' => 'Verander wagwoord',
         'mfa' => 'Multi-faktor-verifikasie',
@@ -1003,6 +1021,14 @@ return [
         'cancel' => 'Kanselleer',
         'failed' => 'Dit het nie gewerk nie.',
     ],
+    'shipment_panel' => [
+        'title' => 'Besendings',
+        'none' => 'Nog in geen besending nie.',
+        'end_location' => '\'n Ligging',
+        'end_person' => '\'n persoon',
+        'end_address' => '\'n adres',
+        'pill_tip' => 'Besending: {title}',
+    ],
     'po_panel' => [
         'title' => 'Aankoopbestellings',
         'none' => 'Nog geen aankoopbestellings nie.',
@@ -1043,6 +1069,11 @@ return [
         'their_ref' => 'Hul nommer',
         'po_date' => 'PO-datum',
         'total' => 'Totaal',
+        'ship_route' => 'Van -> Na',
+        'ship_courier' => 'Koerier',
+        'ship_tracking' => 'Naspoor',
+        'ship_expected' => 'Verwag',
+        'ship_assets' => 'Bates',
         'health' => 'Gesondheid',
         'starts' => 'Begin',
         'target_end' => 'Beoogde einde',

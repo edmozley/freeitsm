@@ -101,6 +101,7 @@ return [
         'domains' => 'डोमेन',
         'access' => 'एक्सेस',
         'purchase_orders' => 'खरीद ऑर्डर',
+        'logistics' => 'लॉजिस्टिक्स',
         'knowledge' => 'ज्ञान',
         'assets' => 'संपत्तियाँ',
         'tasks' => 'कार्य',
@@ -199,6 +200,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> खरीद ऑर्डर बहुत देर से प्रतीक्षा में हैं',
         'spend_month' => 'इस महीने का खर्च: {amount}',
         'all_clear' => 'कुछ भी प्रतीक्षा में नहीं',
+    ],
+    'logistics' => [
+        'metric_exception' => 'एक्सेप्शन',
+        'metric_overdue' => 'अतिदेय',
+        'metric_arrived' => 'पुष्टि बाकी',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> शिपमेंट में व्यक्ति की प्राप्ति की पावती का इंतज़ार है',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> शिपमेंट रास्ते में हैं',
+        'all_clear' => 'पीछा करने को कुछ नहीं',
     ],
     'domains' => [
         'metric_30d' => '30 दिन',

@@ -101,6 +101,7 @@ return [
         'domains' => 'டொமைன்கள்',
         'access' => 'அணுகல்',
         'purchase_orders' => 'கொள்முதல் ஆணைகள்',
+        'logistics' => 'Logistics',
         'knowledge' => 'அறிவுத்தளம்',
         'assets' => 'சொத்துகள்',
         'tasks' => 'பணிகள்',
@@ -199,6 +200,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> கொள்முதல் ஆணை(கள்) மிக நீண்ட நேரமாகக் காத்திருக்கின்றன',
         'spend_month' => 'இந்த மாத செலவு: {amount}',
         'all_clear' => 'காத்திருப்பது எதுவுமில்லை',
+    ],
+    'logistics' => [
+        'metric_exception' => 'சிக்கல்கள்',
+        'metric_overdue' => 'தாமதமானவை',
+        'metric_arrived' => 'உறுதிப்படுத்த',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> ஷிப்மென்ட்(கள்) பெற்றதற்கு நபரின் ஒப்புகைக்காகக் காத்திருக்கின்றன',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> ஷிப்மென்ட்(கள்) பயணத்தில் உள்ளன',
+        'all_clear' => 'பின்தொடர எதுவுமில்லை',
     ],
     'domains' => [
         'metric_30d' => '30 நாட்கள்',

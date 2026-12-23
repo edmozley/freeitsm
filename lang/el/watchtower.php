@@ -101,6 +101,7 @@ return [
         'domains' => 'Τομείς',
         'access' => 'Πρόσβαση',
         'purchase_orders' => 'Εντολές αγοράς',
+        'logistics' => 'Εφοδιαστική',
         'knowledge' => 'Γνωσιακή βάση',
         'assets' => 'Πάγια',
         'tasks' => 'Εργασίες',
@@ -187,6 +188,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> εντολή/ές αγοράς αναμένουν πολύ',
         'spend_month' => 'Έξοδα αυτού του μήνα: {amount}',
         'all_clear' => 'Τίποτα σε αναμονή',
+    ],
+    'logistics' => [
+        'metric_exception' => 'Εξαιρέσεις',
+        'metric_overdue' => 'Εκπρόθεσμες',
+        'metric_arrived' => 'Προς επιβεβαίωση',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> αποστολή/ές αναμένουν να επιβεβαιώσει το άτομο την παραλαβή',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> αποστολή/ές καθ\' οδόν',
+        'all_clear' => 'Δεν υπάρχει τίποτα να παρακολουθήσετε',
     ],
     'domains' => [
         'metric_30d' => '30 ημέρες',

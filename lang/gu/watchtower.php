@@ -101,6 +101,7 @@ return [
         'domains' => 'ડોમેન',
         'access' => 'એક્સેસ',
         'purchase_orders' => 'પરચેઝ ઓર્ડર',
+        'logistics' => 'Logistics',
         'knowledge' => 'જ્ઞાન',
         'assets' => 'સંપત્તિઓ',
         'tasks' => 'કાર્યો',
@@ -199,6 +200,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> પરચેઝ ઓર્ડર બહુ લાંબા સમયથી રાહ જોઈ રહ્યા છે',
         'spend_month' => 'આ મહિનાનો ખર્ચ: {amount}',
         'all_clear' => 'કંઈ બાકી નથી',
+    ],
+    'logistics' => [
+        'metric_exception' => 'અપવાદો',
+        'metric_overdue' => 'મોડા',
+        'metric_arrived' => 'પુષ્ટિ કરવાના',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> શિપમેન્ટ વ્યક્તિ પ્રાપ્તિની સ્વીકૃતિ આપે તેની રાહ જુએ છે',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> શિપમેન્ટ રસ્તા પર છે',
+        'all_clear' => 'ફોલો-અપ કરવાનું કંઈ નથી',
     ],
     'domains' => [
         'metric_30d' => '30 દિવસ',

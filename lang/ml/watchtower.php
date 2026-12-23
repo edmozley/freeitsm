@@ -101,6 +101,7 @@ return [
         'domains' => 'ഡൊമെയ്നുകൾ',
         'access' => 'ആക്സസ്',
         'purchase_orders' => 'പർച്ചേസ് ഓർഡറുകൾ',
+        'logistics' => 'ലോജിസ്റ്റിക്സ്',
         'knowledge' => 'അറിവ്',
         'assets' => 'ആസ്തികൾ',
         'tasks' => 'ടാസ്‌കുകൾ',
@@ -199,6 +200,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> പർച്ചേസ് ഓർഡർ(കൾ) വളരെ നേരമായി കാത്തിരിക്കുന്നു',
         'spend_month' => 'ഈ മാസത്തെ ചെലവ്: {amount}',
         'all_clear' => 'കാത്തിരിക്കുന്നതൊന്നുമില്ല',
+    ],
+    'logistics' => [
+        'metric_exception' => 'എക്സെപ്ഷനുകൾ',
+        'metric_overdue' => 'കാലാവധി കഴിഞ്ഞത്',
+        'metric_arrived' => 'സ്ഥിരീകരിക്കാൻ',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> ഷിപ്പ്മെന്റ്(കൾ) ലഭിച്ചത് ആ വ്യക്തി അക്നോളജ് ചെയ്യാൻ കാത്തിരിക്കുന്നു',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> ഷിപ്പ്മെന്റ്(കൾ) വഴിയിൽ',
+        'all_clear' => 'പിന്തുടരാൻ ഒന്നുമില്ല',
     ],
     'domains' => [
         'metric_30d' => '30 ദിവസം',

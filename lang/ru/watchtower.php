@@ -101,6 +101,7 @@ return [
         'domains' => 'Домены',
         'access' => 'Доступ',
         'purchase_orders' => 'Заказы на закупку',
+        'logistics' => 'Логистика',
         'knowledge' => 'База знаний',
         'assets' => 'Активы',
         'tasks' => 'Задачи',
@@ -199,6 +200,14 @@ return [
         'overdue' => 'Заказов на закупку, ожидающих слишком долго: <span class="wt-attention-bold">{count}</span>',
         'spend_month' => 'Расходы за этот месяц: {amount}',
         'all_clear' => 'Ничего не ждёт',
+    ],
+    'logistics' => [
+        'metric_exception' => 'Проблемы',
+        'metric_overdue' => 'Просрочено',
+        'metric_arrived' => 'Ждут подтверждения',
+        'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> отправл. ожидают подтверждения получения от человека',
+        'in_transit' => '<span class="wt-attention-bold">{count}</span> отправл. в пути',
+        'all_clear' => 'Ничего не требует внимания',
     ],
     'domains' => [
         'metric_30d' => '30 дней',
