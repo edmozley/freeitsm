@@ -111,7 +111,7 @@ try {
     $sent = ssSendSystemEmail(
         $conn, $email,
         'Confirm your account',
-        ssVerifyEmailBody($displayName, ssBuildVerifyUrl($rawToken))
+        ssVerifyEmailBody($displayName, ssBuildVerifyUrl($conn, $rawToken))
     );
 
     if (!$sent) {

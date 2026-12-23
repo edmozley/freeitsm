@@ -62,9 +62,13 @@ if (!defined('SSL_CA_BUNDLE')) {
     define('SSL_CA_BUNDLE', sslResolveCaBundle());
 }
 
-// Error reporting (set to 0 in production)
+// Error reporting. Errors are always logged (error_log); display_errors controls
+// whether they also reach the browser. Keep this OFF — a stack trace or SQL
+// fragment rendered to a visitor leaks paths, table names and query structure.
+// docker/config.php ships 0; this template must agree. Set to 1 only while
+// actively debugging a specific problem on a non-public install.
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 
 /**
  * BASE_URL — absolute URL path prefix for the app's deployment root.

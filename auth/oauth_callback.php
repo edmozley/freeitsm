@@ -8,6 +8,7 @@
  * Supports mailbox-specific authentication via state parameter.
  */
 
+session_start();
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/base_url.php';  // BASE_URL - this file does not load functions.php, see GH #129
 require_once __DIR__ . '/../includes/db.php';   // dbConnectionOptions() — NOT in config.php, see GH #129
@@ -27,10 +28,29 @@ if (!isset($_GET['code'])) {
 $authCode = $_GET['code'];
 $state = $_GET['state'] ?? '';
 
-// Parse state to get mailbox ID (format: mailbox_ID_randomhex)
-$mailboxId = null;
-if (preg_match('/^mailbox_(\d+)_/', $state, $matches)) {
-    $mailboxId = (int)$matches[1];
+// ⚠️ STATE VALIDATION — this is the CSRF protection for the OAuth flow.
+//
+// The state was generated server-side by api/tickets/mailbox_oauth_start.php
+// and stored in the session. It must match exactly, and it must be fresh.
+// Previously the state was generated client-side with Math.random() and only
+// its FORMAT was checked here — anyone who obtained an auth code for the
+// app's public client ID could bind their own account to ANY mailbox by
+// crafting the callback URL.
+$oauthState = $_SESSION['mailbox_oauth_state'] ?? null;
+unset($_SESSION['mailbox_oauth_state']);   // one-time use
+
+if (!$oauthState
+    || !hash_equals($oauthState['state'], $state)
+    || (time() - (int)($oauthState['created'] ?? 0)) > 600
+) {
+    die('Invalid or expired OAuth state. Please start the authentication again from Settings > Mailboxes.');
+}
+
+$mailboxId = (int)$oauthState['mailbox_id'];
+
+// Parse the mailbox ID from the state as a consistency check.
+if (!preg_match('/^mailbox_(\d+)_/', $state, $matches) || (int)$matches[1] !== $mailboxId) {
+    die('OAuth state mismatch. Please start the authentication again.');
 }
 
 try {

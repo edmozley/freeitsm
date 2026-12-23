@@ -99,34 +99,31 @@ function ssSendSystemEmail(PDO $conn, string $to, string $subject, string $htmlB
 /**
  * Absolute URL to the self-service email-verification page for a raw token.
  *
+ * Uses publicAbsoluteUrl() rather than $_SERVER['HTTP_HOST']: the Host header is
+ * attacker-controllable, and this URL is emailed to the account owner — a spoofed
+ * Host would send the valid token to the attacker's domain (host header injection).
+ *
+ * @param PDO    $conn      database connection (for the configured public URL)
  * @param string $rawToken  the unhashed verification token that goes in the link
  */
-function ssBuildVerifyUrl(string $rawToken): string {
-    $scheme = requestScheme();
-    $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $docRoot = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
-    $appRoot = rtrim(str_replace('\\', '/', realpath(__DIR__ . '/..')), '/');
-    $appPath = ($docRoot && strpos($appRoot, $docRoot) === 0) ? substr($appRoot, strlen($docRoot)) : '';
-    return $scheme . '://' . $host . $appPath . '/self-service/verify-email.php?token=' . urlencode($rawToken);
+function ssBuildVerifyUrl(PDO $conn, string $rawToken): string {
+    require_once __DIR__ . '/public_url.php';
+    return publicAbsoluteUrl($conn, 'self-service/verify-email.php?token=' . urlencode($rawToken));
 }
 
 /**
  * Absolute URL to the self-service password-reset page for a raw token.
  *
- * Built exactly as ssBuildVerifyUrl() does rather than from BASE_URL: these two
- * links are sent by the same code to the same people, and a reset that lands on
- * a different host from the confirmation is the sort of thing that gets read as
- * a phishing attempt.
+ * Built exactly as ssBuildVerifyUrl() does: these two links are sent by the same
+ * code to the same people, and a reset that lands on a different host from the
+ * confirmation is the sort of thing that gets read as a phishing attempt.
  *
+ * @param PDO    $conn      database connection (for the configured public URL)
  * @param string $rawToken  the unhashed password-reset token that goes in the link
  */
-function ssBuildResetUrl(string $rawToken): string {
-    $scheme = requestScheme();
-    $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $docRoot = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
-    $appRoot = rtrim(str_replace('\\', '/', realpath(__DIR__ . '/..')), '/');
-    $appPath = ($docRoot && strpos($appRoot, $docRoot) === 0) ? substr($appRoot, strlen($docRoot)) : '';
-    return $scheme . '://' . $host . $appPath . '/self-service/reset-password.php?token=' . urlencode($rawToken);
+function ssBuildResetUrl(PDO $conn, string $rawToken): string {
+    require_once __DIR__ . '/public_url.php';
+    return publicAbsoluteUrl($conn, 'self-service/reset-password.php?token=' . urlencode($rawToken));
 }
 
 /**

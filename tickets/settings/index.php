@@ -5716,40 +5716,25 @@ function renderOversizeFields(string $px, bool $withLimits): void
             }
         }
 
-        function authenticateMailbox(id) {
-            const mailbox = mailboxes.find(m => m.id == id);
-            if (!mailbox) {
-                showToast('Mailbox not found. ID: ' + id, 'error');
-                return;
-            }
-
-            const provider = mailbox.provider || 'microsoft';
-
-            if (provider === 'google') {
-                // Google OAuth flow
-                const state = 'google_mailbox_' + id + '_' + Math.random().toString(36).substring(2, 18);
-                const params = new URLSearchParams({
-                    client_id: mailbox.azure_client_id,
-                    redirect_uri: mailbox.oauth_redirect_uri,
-                    response_type: 'code',
-                    scope: 'https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.send',
-                    access_type: 'offline',
-                    prompt: 'consent',
-                    state: state
+        async function authenticateMailbox(id) {
+            // The OAuth state is generated and stored server-side
+            // (api/tickets/mailbox_oauth_start.php) — never client-side with
+            // Math.random(). The callback validates it against the session.
+            try {
+                const response = await fetch(API_BASE + 'mailbox_oauth_start.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mailbox_id: id })
                 });
-                window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params.toString();
-            } else {
-                // Microsoft OAuth flow
-                const state = 'mailbox_' + id + '_' + Math.random().toString(36).substring(2, 18);
-                const params = new URLSearchParams({
-                    client_id: mailbox.azure_client_id,
-                    response_type: 'code',
-                    redirect_uri: mailbox.oauth_redirect_uri,
-                    response_mode: 'query',
-                    scope: mailbox.oauth_scopes,
-                    state: state
-                });
-                window.location.href = 'https://login.microsoftonline.com/' + mailbox.azure_tenant_id + '/oauth2/v2.0/authorize?' + params.toString();
+                const data = await response.json();
+                if (data.success && data.auth_url) {
+                    window.location.href = data.auth_url;
+                } else {
+                    showToast('Error starting OAuth: ' + (data.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to start OAuth flow', 'error');
             }
         }
 

@@ -73,11 +73,13 @@ try {
     $stmt = $conn->prepare("INSERT INTO password_reset_tokens (analyst_id, token_hash, expires_datetime, created_datetime) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 HOUR), UTC_TIMESTAMP())");
     $stmt->execute([$analyst['id'], $tokenHash]);
 
-    // Build reset URL
-    $protocol = requestScheme();
-    $host = $_SERVER['HTTP_HOST'];
-    $basePath = rtrim(dirname(dirname(dirname($_SERVER['SCRIPT_NAME']))), '/\\');
-    $resetUrl = $protocol . '://' . $host . $basePath . '/reset-password.php?token=' . $token;
+    // Build reset URL. Use publicAbsoluteUrl() rather than $_SERVER['HTTP_HOST']:
+    // the Host header is attacker-controllable, and this URL is emailed to the
+    // account owner — a spoofed Host would send the valid token to the attacker's
+    // domain (host header injection). publicBaseUrl() prefers the configured
+    // public address and sanitises the Host header when it must fall back to it.
+    require_once '../../includes/public_url.php';
+    $resetUrl = publicAbsoluteUrl($conn, 'reset-password.php?token=' . $token);
 
     // Build email
     $htmlBody = '<div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6; max-width: 600px;">'

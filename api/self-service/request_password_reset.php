@@ -96,7 +96,7 @@ try {
         $conn,
         $user['email'],
         'Set your password',
-        ssResetEmailBody($name, ssBuildResetUrl($rawToken))
+        ssResetEmailBody($name, ssBuildResetUrl($conn, $rawToken))
     );
 
     // ⚠️ A send failure is the ONE case that breaks rule 1, and on purpose. It is

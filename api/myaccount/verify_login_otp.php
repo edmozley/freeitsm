@@ -190,7 +190,11 @@ try {
                                        VALUES (?, ?, ?, ?, UTC_TIMESTAMP(), DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? DAY))");
             $insStmt->execute([(int)$analystId, $tokenHash, $_SERVER['HTTP_USER_AGENT'] ?? '', $_SERVER['REMOTE_ADDR'] ?? '', (int)$trustDays]);
 
-            setcookie('trusted_device', $cookieValue, time() + $expirySeconds, '/', '', false, true);
+            // Secure flag must match the session cookie's treatment — this cookie
+            // skips MFA entirely for trusted_device_days, so leaking it over plain
+            // HTTP is an auth bypass. requestIsHttps() is proxy-aware (GH #152).
+            require_once '../../includes/session_security.php';
+            setcookie('trusted_device', $cookieValue, time() + $expirySeconds, '/', '', requestIsHttps(), true);
 
             // Clean up expired tokens for this analyst
             $cleanStmt = $conn->prepare("DELETE FROM trusted_devices WHERE analyst_id = ? AND expires_datetime < UTC_TIMESTAMP()");
