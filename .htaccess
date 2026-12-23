@@ -34,23 +34,23 @@ Options -MultiViews -Indexes
 </IfModule>
 
 # ------------------------------------------------------------------
-# Sensitive files: never served as plain text.
+# Sensitive files: never served as plain text (PR #609).
 #
 # The nginx config (deploy/nginx/freeitsm.conf) has always blocked these;
-# Apache and IIS had no equivalent until now. On Apache (including the
-# official Docker image) /database/freeitsm.sql — the full schema plus the
-# seed admin hash — was downloadable by anyone who asked for it.
+# Apache and IIS had no equivalent until now. A dump, a backup copy
+# (config.php.bak, an editor's .swp) or a log left in the web folder was
+# downloadable by anyone who asked for it.
+#
+# TRAP: a redirect rule (mod_alias), not "Require all denied" in a <FilesMatch>.
+# Require needs AllowOverride AuthConfig, and some hosts allow .htaccess rewrites
+# (FileInfo) but not access rules - there Apache refuses the directive and EVERY
+# page answers 500. This file already needs FileInfo for its rewrites, and
+# RedirectMatch needs nothing more. Unlike a RewriteRule it also applies inside
+# folders with their own rewrite rules (auth/, api/v1/...), which do not inherit
+# this file's. (PR #609 review.)
 # ------------------------------------------------------------------
-<IfModule mod_authz_core.c>
-    <FilesMatch "\.(sql|bak|orig|swp|dist|sample|log|ini|ldif|mso)$">
-        Require all denied
-    </FilesMatch>
-</IfModule>
-<IfModule !mod_authz_core.c>
-    <FilesMatch "\.(sql|bak|orig|swp|dist|sample|log|ini|ldif|mso)$">
-        Order allow,deny
-        Deny from all
-    </FilesMatch>
+<IfModule mod_alias.c>
+    RedirectMatch 404 "(?i)\.(sql|bak|orig|swp|dist|sample|log|ini|ldif|mso)$"
 </IfModule>
 
 # ------------------------------------------------------------------
