@@ -377,6 +377,7 @@ $translationNamespaces = ['common', 'contracts'];
                         <div><?php echo t('contracts.help.contacts_field_email'); ?></div>
                         <div><?php echo t('contracts.help.contacts_field_mobile'); ?></div>
                         <div><?php echo t('contracts.help.contacts_field_supplier'); ?></div>
+                        <div><?php echo t('contracts.help.contacts_field_roles'); ?></div>
                         <div><?php echo t('contracts.help.contacts_field_status'); ?></div>
                     </div>
 

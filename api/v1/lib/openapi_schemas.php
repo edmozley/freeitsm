@@ -129,6 +129,13 @@ return array (
           'version' => ['type' => 'integer'], 'versions' => ['type' => 'integer'], 'uploaded_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
           'uploaded_by' => ['type' => 'string', 'nullable' => true], 'sha256' => ['type' => 'string', 'nullable' => true],
           'original' => ['type' => 'boolean', 'description' => 'The original PO document: locked, never replaced.']]]],
+        // #603 part 1 - single PO only, read-only
+        'main_contact' => ['type' => 'object', 'nullable' => true, 'description' => 'The supplier\'s contact for this PO (Send offers them first). Set on screen.', 'properties' => [
+          'id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'email' => ['type' => 'string', 'nullable' => true]]],
+        'other_organisations' => ['type' => 'array', 'description' => 'Other organisations involved - a reseller, the manufacturer, an installer. They carry no money: only the supplier is paid on a PO.', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'role' => ['type' => 'string', 'nullable' => true], 'supplier_id' => ['type' => 'integer', 'nullable' => true, 'description' => 'A supplier from the directory; null for a one-off.'],
+          'name' => ['type' => 'string', 'nullable' => true], 'one_off' => ['type' => 'boolean'],
+          'contact' => ['type' => 'object', 'nullable' => true, 'properties' => ['name' => ['type' => 'string'], 'email' => ['type' => 'string', 'nullable' => true], 'phone' => ['type' => 'string', 'nullable' => true]]]]]],
       ],
     ],
     'PurchaseOrderStatus' => [

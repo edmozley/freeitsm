@@ -1098,6 +1098,8 @@ return [
         'spent'    => 'Spent so far: {spent}',
         'spent_of' => 'Spent so far: {spent} of {value}',
         'pill_tip' => 'Purchase order: {title}',
+        'involved_as' => 'As {role}',   // #603: a supplier's page - a PO it is involved in, not its own
+        'involved'    => 'Involved',
     ],
 
     'preview' => [

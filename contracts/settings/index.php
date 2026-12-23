@@ -233,6 +233,31 @@ $translationNamespaces = ['common', 'contracts'];
 
         <?php endif; ?>
 
+        <?php if (settingsTabVisible($visibleTabs, 'contact-roles')): ?>
+        <!-- Contact roles tab (#603): what a supplier's contact does for us - Contracts -> Contacts and Purchase orders read it -->
+        <div class="tab-content<?php echo $activeTabId === 'contact-roles' ? ' active' : ''; ?>" id="contact-roles-tab" data-capability="<?php echo capKey(Cap::CONTRACTS_CONTACT_ROLES); ?>">
+            <div class="section-header">
+                <h2><?php echo htmlspecialchars(t('contracts.settings.tab_contact_roles')); ?></h2>
+                <button class="add-btn" onclick="openAddModal('contact-role')"><?php echo htmlspecialchars(t('common.add')); ?></button>
+            </div>
+            <p style="color:var(--text-dim, #888); font-size:var(--font-size-md, 13px); margin: 0 0 var(--space-4, 16px) 0;"><?php echo htmlspecialchars(t('contracts.settings.contact_roles_intro')); ?></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th><?php echo htmlspecialchars(t('contracts.settings.col_name')); ?></th>
+                        <th><?php echo htmlspecialchars(t('contracts.settings.col_description')); ?></th>
+                        <th><?php echo htmlspecialchars(t('contracts.settings.col_order')); ?></th>
+                        <th><?php echo htmlspecialchars(t('contracts.settings.col_status')); ?></th>
+                        <th><?php echo htmlspecialchars(t('contracts.settings.col_actions')); ?></th>
+                    </tr>
+                </thead>
+                <tbody id="contact-roles-list">
+                    <tr><td colspan="5" style="text-align: center; padding: var(--space-5, 20px); color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <?php endif; ?>
+
         <?php if (settingsTabVisible($visibleTabs, 'rfp-departments')): ?>
         <!-- RFP departments Tab -->
         <div class="tab-content<?php echo $activeTabId === 'rfp-departments' ? ' active' : ''; ?>" id="rfp-departments-tab" data-capability="<?php echo capKey(Cap::CONTRACTS_RFP_DEPARTMENTS); ?>">
@@ -426,7 +451,7 @@ $translationNamespaces = ['common', 'contracts'];
 
     <script>
         const API_BASE = '../../api/contracts/';
-        let allItems = { 'supplier-type': [], 'supplier-status': [], 'contract-status': [], 'payment-schedule': [], 'contract-term-tab': [] };
+        let allItems = { 'supplier-type': [], 'supplier-status': [], 'contract-status': [], 'payment-schedule': [], 'contract-term-tab': [], 'contact-role': [] };
 
         const endpoints = {
             'supplier-type': {
@@ -468,6 +493,15 @@ $translationNamespaces = ['common', 'contracts'];
                 key: 'contract_term_tabs',
                 listId: 'contract-term-tabs-list',
                 label: window.t('contracts.settings.label_contract_term')
+            },
+            // #603: what a supplier's contact does for us
+            'contact-role': {
+                get: API_BASE + 'get_contact_roles.php',
+                save: API_BASE + 'save_contact_role.php',
+                delete: API_BASE + 'delete_contact_role.php',
+                key: 'contact_roles',
+                listId: 'contact-roles-list',
+                label: window.t('contracts.settings.label_contact_role')
             }
         };
 
@@ -477,6 +511,7 @@ $translationNamespaces = ['common', 'contracts'];
             loadItems('contract-status');
             loadItems('payment-schedule');
             loadItems('contract-term-tab');
+            if (document.getElementById('contact-roles-list')) loadItems('contact-role');   // #603 - only when the tab is on the page
             loadRfpDepartments();
             loadAiSettings();
         });

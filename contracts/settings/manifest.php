@@ -60,6 +60,13 @@ return [
             'grant'     => 'Manage the tabs that contract terms are organised into',
         ],
         [
+            // #603: what a supplier's contact does for us (Account manager, Sales...) - a plain lookup list.
+            'id'        => 'contact-roles',
+            'cap'       => capKey(Cap::CONTRACTS_CONTACT_ROLES),
+            'label_key' => 'contracts.settings.tab_contact_roles',
+            'grant'     => 'Manage contact roles',
+        ],
+        [
             'id'        => 'rfp-departments',
             'cap'       => capKey(Cap::CONTRACTS_RFP_DEPARTMENTS),
             'label_key' => 'contracts.settings.tab_rfp_departments',

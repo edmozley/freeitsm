@@ -4,7 +4,8 @@
  * number, title, other party, status and total, and what they add up to.
  *
  *   PoLinks.mount(hostEl, {
- *       kind:  'asset' | 'change' | 'project' | 'software_licence' | 'contract' | 'supplier',
+ *       kind:  'asset' | 'change' | 'project' | 'software_licence' | 'contract' | 'supplier'
+ *              (a supplier: its own POs, and #603 those it is involved in - each says as what),
  *       id:    the record's id,
  *       base:  BASE_URL,
  *       bare:  true when the host draws its own heading - just the body,
@@ -53,7 +54,9 @@
         return '<li class="pol-row">'
             + '<a class="pol-main" href="' + esc(base + 'purchase-orders/view.php?id=' + p.id) + '">'
             +   '<span class="pol-name">' + esc(p.number) + ' - ' + esc(p.title) + '</span>'
-            +   '<span class="pol-sub">' + esc(p.party) + (p.po_date ? ' &middot; ' + esc(window.fmtNaiveDate ? window.fmtNaiveDate(p.po_date + 'T00:00:00') : p.po_date) : '') + '</span>'
+            +   '<span class="pol-sub">' + esc(p.party) + (p.po_date ? ' &middot; ' + esc(window.fmtNaiveDate ? window.fmtNaiveDate(p.po_date + 'T00:00:00') : p.po_date) : '')
+            // #603: on a supplier's page, a PO it is involved in (not its own) says as what
+            +     (p.involved_as !== undefined ? ' &middot; ' + esc(p.involved_as ? L('involved_as', 'As {role}', { role: p.involved_as }) : L('involved', 'Involved')) : '') + '</span>'
             + '</a>'
             + (window.FreeITSMPreview ? window.FreeITSMPreview.badge('purchase_order', p.id) : '')
             + '<span class="pol-status"><span class="pol-dot" style="background:' + colour(p.status_colour) + '"></span>' + esc(p.status) + '</span>'

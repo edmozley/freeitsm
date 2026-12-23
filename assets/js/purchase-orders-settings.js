@@ -653,54 +653,63 @@
         });
     }
 
-    // ------------------------------------------------------------------ Categories (7.0.0 stage 2)
-    let catRows = [];
-    async function categories() {
-        const d = await get('categories');
+    // ------------------------------------------------------------------ simple lists
+    // Categories (7.0.0 stage 2) and Organisation roles (#603) are the same kind of list - a
+    // name, an order, In use, and delete while nothing uses it - drawn by ONE function. o:
+    //   view / key  the GET view and its list in the answer;  action  'category' -> category_save...
+    //   p           the ids' prefix: <p>Add, <p>Body;  m  the dialog's: <m>Title, <m>Id, <m>Name, <m>Active, <m>Save
+    //   modal       the dialog;  words  {edit, add, none, del} - settings.* keys
+    async function simpleList(o) {
+        let rows = [];
+        const d = await get(o.view);
         if (!d.success) { toast(d.error, 'error'); return; }
-        drawCategories(d.categories);
-        $('caAdd').addEventListener('click', () => categoryDialog(null));
-        $('caBody').addEventListener('click', async (e) => {
-            const ed = e.target.closest('[data-ca-edit]'), del = e.target.closest('[data-ca-del]'), mv = e.target.closest('[data-ca-move]');
-            if (ed) categoryDialog(catRows.find(c => c.id === Number(ed.dataset.caEdit)));
+        const draw = (list) => {
+            rows = list || [];
+            $(o.p + 'Body').innerHTML = rows.length ? rows.map((c, i) => '<tr><td><strong>' + esc(c.name) + '</strong></td>'
+                + '<td class="po-set-nowrap">'
+                + '<button type="button" class="table-action-btn" data-sl-move="' + c.id + '" data-dir="-1" title="' + esc(T('move_up')) + '" aria-label="' + esc(T('move_up')) + '"' + (i === 0 ? ' disabled' : '') + '>' + ICON_UP + '</button>'
+                + '<button type="button" class="table-action-btn" data-sl-move="' + c.id + '" data-dir="1" title="' + esc(T('move_down')) + '" aria-label="' + esc(T('move_down')) + '"' + (i === rows.length - 1 ? ' disabled' : '') + '>' + ICON_DOWN + '</button></td>'
+                + '<td>' + esc(c.in_use) + '</td>'
+                + '<td><span class="po-set-state' + (c.is_active ? ' on' : '') + '">' + esc(c.is_active ? T('status_on') : T('status_off')) + '</span></td>'
+                + '<td class="po-set-nowrap"><button type="button" class="table-action-btn" data-sl-edit="' + c.id + '" title="' + esc(T(o.words.edit)) + '" aria-label="' + esc(T(o.words.edit)) + '">' + ICON_EDIT + '</button>'
+                + (c.in_use ? '' : '<button type="button" class="table-action-btn delete" data-sl-del="' + c.id + '" title="' + esc(TC('delete')) + '" aria-label="' + esc(TC('delete')) + '">' + ICON_BIN + '</button>') + '</td></tr>').join('')
+                : '<tr><td colspan="5" class="po-dim">' + esc(T(o.words.none)) + '</td></tr>';
+        };
+        const dialog = (c) => {
+            $(o.m + 'Title').textContent = c ? T(o.words.edit) : T(o.words.add);
+            $(o.m + 'Id').value = c ? c.id : '';
+            $(o.m + 'Name').value = c ? c.name : '';
+            $(o.m + 'Active').checked = c ? !!c.is_active : true;
+            openModal(o.modal);
+        };
+        draw(d[o.key]);
+        $(o.p + 'Add').addEventListener('click', () => dialog(null));
+        $(o.p + 'Body').addEventListener('click', async (e) => {
+            const ed = e.target.closest('[data-sl-edit]'), del = e.target.closest('[data-sl-del]'), mv = e.target.closest('[data-sl-move]');
+            if (ed) dialog(rows.find(c => c.id === Number(ed.dataset.slEdit)));
             if (del) {
-                const c = catRows.find(x => x.id === Number(del.dataset.caDel));
-                if (!c || !window.confirm(T('category_delete_confirm', { name: c.name }))) return;
-                const r = await post({ action: 'category_delete', id: c.id });
-                if (r.success) drawCategories(r.categories); else toast(r.error, 'error');
+                const c = rows.find(x => x.id === Number(del.dataset.slDel));
+                if (!c || !window.confirm(T(o.words.del, { name: c.name }))) return;
+                const r = await post({ action: o.action + '_delete', id: c.id });
+                if (r.success) draw(r[o.key]); else toast(r.error, 'error');
             }
             if (mv) {
-                const r = await post({ action: 'category_move', id: Number(mv.dataset.caMove), dir: Number(mv.dataset.dir) });
-                if (r.success) drawCategories(r.categories); else toast(r.error, 'error');
+                const r = await post({ action: o.action + '_move', id: Number(mv.dataset.slMove), dir: Number(mv.dataset.dir) });
+                if (r.success) draw(r[o.key]); else toast(r.error, 'error');
             }
         });
-        $('kmSave').addEventListener('click', async () => {
-            const r = await post({ action: 'category_save', id: Number($('kmId').value) || 0, name: $('kmName').value, is_active: $('kmActive').checked ? 1 : 0 });
+        $(o.m + 'Save').addEventListener('click', async () => {
+            const r = await post({ action: o.action + '_save', id: Number($(o.m + 'Id').value) || 0, name: $(o.m + 'Name').value, is_active: $(o.m + 'Active').checked ? 1 : 0 });
             if (!r.success) { toast(r.error, 'error'); return; }
-            closeModal('poCategoryModal');
+            closeModal(o.modal);
             toast(T('saved'));
-            drawCategories(r.categories);
+            draw(r[o.key]);
         });
     }
-    function drawCategories(list) {
-        catRows = list || [];
-        $('caBody').innerHTML = catRows.length ? catRows.map((c, i) => '<tr><td><strong>' + esc(c.name) + '</strong></td>'
-            + '<td class="po-set-nowrap">'
-            + '<button type="button" class="table-action-btn" data-ca-move="' + c.id + '" data-dir="-1" title="' + esc(T('move_up')) + '" aria-label="' + esc(T('move_up')) + '"' + (i === 0 ? ' disabled' : '') + '>' + ICON_UP + '</button>'
-            + '<button type="button" class="table-action-btn" data-ca-move="' + c.id + '" data-dir="1" title="' + esc(T('move_down')) + '" aria-label="' + esc(T('move_down')) + '"' + (i === catRows.length - 1 ? ' disabled' : '') + '>' + ICON_DOWN + '</button></td>'
-            + '<td>' + esc(c.in_use) + '</td>'
-            + '<td><span class="po-set-state' + (c.is_active ? ' on' : '') + '">' + esc(c.is_active ? T('status_on') : T('status_off')) + '</span></td>'
-            + '<td class="po-set-nowrap"><button type="button" class="table-action-btn" data-ca-edit="' + c.id + '" title="' + esc(T('category_edit')) + '" aria-label="' + esc(T('category_edit')) + '">' + ICON_EDIT + '</button>'
-            + (c.in_use ? '' : '<button type="button" class="table-action-btn delete" data-ca-del="' + c.id + '" title="' + esc(TC('delete')) + '" aria-label="' + esc(TC('delete')) + '">' + ICON_BIN + '</button>') + '</td></tr>').join('')
-            : '<tr><td colspan="5" class="po-dim">' + esc(T('categories_none')) + '</td></tr>';
-    }
-    function categoryDialog(c) {
-        $('kmTitle').textContent = c ? T('category_edit') : T('category_new');
-        $('kmId').value = c ? c.id : '';
-        $('kmName').value = c ? c.name : '';
-        $('kmActive').checked = c ? !!c.is_active : true;
-        openModal('poCategoryModal');
-    }
+    const categories = () => simpleList({ view: 'categories', key: 'categories', action: 'category', p: 'ca', m: 'km', modal: 'poCategoryModal',
+        words: { edit: 'category_edit', add: 'category_new', none: 'categories_none', del: 'category_delete_confirm' } });
+    const orgRoles = () => simpleList({ view: 'org_roles', key: 'roles', action: 'org_role', p: 'or', m: 'om', modal: 'poOrgRoleModal',
+        words: { edit: 'org_role_edit', add: 'org_role_new', none: 'org_roles_none', del: 'org_role_delete_confirm' } });
 
     // ------------------------------------------------------------------ Tax rates (7.0.0 stage 3)
     let taxRows = [];
@@ -792,5 +801,6 @@
         if ($('statuses-tab')) statuses();
         if ($('approvals-tab')) approvals();     // 7.0.0 stage 2
         if ($('categories-tab')) categories();
+        if ($('org-roles-tab')) orgRoles();   // #603
     });
 })();

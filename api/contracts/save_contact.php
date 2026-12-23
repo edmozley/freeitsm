@@ -10,11 +10,13 @@
  * @input  surname      required
  * @input  email, mobile, job_title, direct_dial, switchboard  optional contact details
  * @input  is_active    1 or 0 (default 1)
+ * @input  role_ids     #603: the contact's roles (Contracts -> Settings -> Contact roles); omit to leave them as they are
  * @output {success, id}
  */
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/contact_roles.php';
 
 // Changes data: never on a GET, which a link on another site can send (csrf.php).
 csrfRequireWriteMethod();
@@ -57,6 +59,12 @@ try {
         $stmt->execute([$supplier_id ?: null, $first_name, $surname, $email ?: null, $mobile ?: null, $job_title, $direct_dial, $switchboard, $is_active]);
         $id = $conn->lastInsertId();
         $isNew = true;
+    }
+
+    // #603: the contact's roles - only when sent, so an older caller leaves them alone.
+    if (array_key_exists('role_ids', $data) && is_array($data['role_ids'])) {
+        try { contactRolesSet($conn, (int)$id, $data['role_ids']); }
+        catch (InvalidArgumentException $e) { throw new Exception($e->getMessage()); }
     }
 
     wf_emit('supplier_contact', empty($isNew) ? 'updated' : 'created', (int)$id, trim("$first_name $surname"));

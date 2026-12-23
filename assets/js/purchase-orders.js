@@ -266,7 +266,8 @@
             + (d.can_register ? '<a class="btn btn-secondary" href="edit.php?id=' + po.id + '">' + esc(T('view.edit')) + '</a>' : '')
             + (d.can_delete ? '<button type="button" class="btn btn-secondary" id="poDelete">' + esc(T('view.delete')) + '</button>' : '') + '</div></div>'
             + '<dl class="po-facts">'
-            + fact('field.party_type', esc(po.party))
+            + fact('field.party_type', esc(po.party) + (po.party_type === 'other' && d.can_register && d.parties_ready
+                ? ' <button type="button" class="btn btn-secondary po-inline-btn" id="poOwnToSupplier" title="' + esc(T('parties.to_supplier_hint')) + '">' + esc(T('parties.to_supplier')) + '</button>' : ''))
             + fact('field.supplier_customer_number', esc(po.supplier_customer_number))   // #601: read from the supplier
             + fact('field.their_reference', esc(po.their_reference))
             + fact('field.po_date', esc(date(po.po_date)))
@@ -321,7 +322,9 @@
         }
 
         const hasOriginal = po.documents.some(x => x.original);
-        html += '<div class="po-cols"><div><div class="po-card"><div class="po-card-head"><h2>' + esc(T('view.documents')) + '</h2></div>'
+        // #603 part 1: the supplier's contacts and the other organisations, above the documents.
+        html += '<div class="po-cols"><div>' + (d.parties_ready ? contactsCardHtml(d, po) + '<div id="poPartiesBox"></div>' : '')
+            + '<div class="po-card"><div class="po-card-head"><h2>' + esc(T('view.documents')) + '</h2></div>'
             // Discussion #603: the name opens the document in the shared viewer (FilesViewer in a
             // floating window - PDF, Word, Excel, pictures, text) instead of downloading it.
             + (po.documents.length ? '<table class="po-table"><tbody>' + po.documents.map(x => '<tr><td><a href="' + API + '?action=download&id=' + po.id + '&item=' + x.id + '" data-po-doc="' + x.id + '" data-po-doc-name="' + esc(x.name) + '">' + esc(x.name) + '</a>'
@@ -359,7 +362,8 @@
         async function history() {
             const h = await get({ action: 'history', id: po.id });
             if (!h.success) return;
-            const special = ['registered', 'number', 'original', 'document_added', 'link_added', 'link_removed', 'lines', 'approval', 'approval_record', 'approval_pdf', 'sent_to_supplier', 'assets_made', 'stock_booked', 'received'];
+            const special = ['registered', 'number', 'original', 'document_added', 'link_added', 'link_removed', 'lines', 'approval', 'approval_record', 'approval_pdf', 'sent_to_supplier', 'assets_made', 'stock_booked', 'received',
+                             'main_contact', 'org_added', 'org_removed', 'org_changed', 'added_to_suppliers'];   // #603
             $('poHistory').innerHTML = h.history.length ? h.history.map(x => {
                 const field = special.includes(x.field) ? T('history.' + x.field) : T('history.changed', { field: T('field.' + x.field.replace(/_id$/, '').replace('customer_tenant', 'company').replace('customer_user', 'person')) });
                 const val = x.old != null && x.new != null ? T('history.from_to', { old: x.old, new: x.new }) : (x.new != null ? x.new : (x.old || ''));
@@ -387,6 +391,7 @@
             if (w) e.preventDefault();
         }));
         wireApproval(d.approval, po);
+        if (d.parties_ready) wireOrgCards(d, po, history);   // #603 part 1
         if (d.send) wireSend(d);   // 7.0.0 stage 3
         if ($('poAskAi')) { window.PoAssistant.bind({ poId: po.id }); $('poAskAi').addEventListener('click', () => window.PoAssistant.open()); }   // 7.0.0 stage 4
         wireLines(d);              // 7.0.0 stage 3: lines into assets and stock, what arrived
@@ -606,8 +611,10 @@
         doc.setFont('helvetica', 'normal');
         doc.text(doc.splitTextToSize((send.org || '') + (send.tax_id ? '\n' + S('pdf_tax_id', { id: send.tax_id }) : ''), 85), 15, y + 5);
         const sup = send.supplier || { name: po.party, address: [] };
-        doc.text(doc.splitTextToSize([sup.name].concat(sup.address || []).join('\n'), 85), 105, y + 5);
-        y += 10 + 5 * Math.max(1, (sup.address || []).length);
+        // #603: the PO's main contact, under the supplier's address
+        const supLines = [sup.name].concat(sup.address || []).concat(send.attention ? [S('pdf_attention', { name: send.attention })] : []);
+        doc.text(doc.splitTextToSize(supLines.join('\n'), 85), 105, y + 5);
+        y += 10 + 5 * Math.max(1, supLines.length - 1);
         // #601: our customer number with this supplier, so they can match the order to our account.
         const facts = [[S('pdf_number'), po.number], [S('pdf_date'), date(po.po_date)], [S('pdf_customer_number'), po.supplier_customer_number || ''], [S('pdf_their_ref'), po.their_reference || ''],
                        [S('pdf_delivery'), date(po.expected_delivery_date)]].filter(f => f[1]);
@@ -653,6 +660,9 @@
             box.innerHTML = '<div class="modal-content po-set-modal"><div class="modal-header">' + esc(S('title', { number: po.number })) + '</div><div class="modal-body">'
                 + '<div class="form-group"><label for="poSendTo">' + esc(S('to')) + '</label><input type="text" id="poSendTo" list="poSendToList" value="' + esc(send.to.length ? send.to[0].email : '') + '">'
                 + '<datalist id="poSendToList">' + send.to.map(c => '<option value="' + esc(c.email) + '">' + esc(c.name) + '</option>').join('') + '</datalist><p class="po-set-hint">' + esc(S('to_hint')) + '</p></div>'
+                // #603: copy the other organisations' contacts - ticked per send, none by default
+                + ((send.copy || []).length ? '<div class="form-group"><label>' + esc(S('copy')) + '</label><div class="po-send-copy">' + send.copy.map((c, i) => '<label class="po-set-check"><input type="checkbox" data-copy="' + i + '"> '
+                    + esc(c.org + (c.role ? ' (' + c.role + ')' : '') + ' - ' + (c.name ? c.name + ', ' : '') + c.email) + '</label>').join('') + '</div></div>' : '')
                 + '<div class="form-group"><div class="po-send-msg-h"><label for="poSendMsg">' + esc(S('message')) + '</label>'
                 // 7.0.0 stage 4: the assistant drafts the message, from what the supplier will see anyway
                 + (d.ask_ai ? '<button type="button" class="btn btn-secondary po-send-draft" id="poSendDraft" title="' + esc(S('draft_hint')) + '">' + esc(S('draft')) + '</button>' : '')
@@ -681,13 +691,174 @@
                     const buf = new Uint8Array(await (await supplierPdf(po, send)).output('arraybuffer'));
                     let bin = '';
                     for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-                    const r = await post({ action: 'send_to_supplier', id: po.id, to: $('poSendTo').value, message: $('poSendMsg').value, pdf_base64: btoa(bin) });
+                    const to = [$('poSendTo').value].concat(Array.from(box.querySelectorAll('[data-copy]:checked')).map(x => send.copy[Number(x.dataset.copy)].email)).filter(Boolean).join(';');
+                    const r = await post({ action: 'send_to_supplier', id: po.id, to: to, message: $('poSendMsg').value, pdf_base64: btoa(bin) });
                     if (!r.success) { toast(r.error, 'error'); $('poSendGo').disabled = false; return; }
                     toast(S('sent', { to: r.to.join(', ') }));
                     close();
                     location.reload();
                 } catch (e) { toast(String(e), 'error'); $('poSendGo').disabled = false; }
             });
+        });
+    }
+
+    // ------------------------------------------------------------------ organisations and contacts (#603 part 1)
+    /**
+     * The Contacts card: the PO's supplier's contacts (Contracts -> Suppliers -> Contacts), each
+     * with their roles, an email link and a phone link, and the PO's MAIN CONTACT - the one Send
+     * fills in and the PDF names. Only for a supplier from the directory (a one-off has none).
+     */
+    const P = (k, p) => T('parties.' + k, p);
+    function contactsCardHtml(d, po) {
+        if (po.party_type !== 'supplier' || !po.supplier_id) return '';
+        const page = d.can_contracts ? '<a href="' + window.PO_ROOT + 'contracts/suppliers/view/?id=' + po.supplier_id + '">' + esc(P('supplier_page')) + ' &rarr;</a>' : '';
+        const rows = (po.contacts || []).map(c => {
+            const main = c.id === po.main_contact_id;
+            const phone = c.direct_dial || c.mobile || c.switchboard;
+            return '<tr><td><strong>' + esc(c.name) + '</strong>' + (main ? ' <span class="po-badge accent">' + esc(P('main')) + '</span>' : '')
+                + (c.job_title ? '<div class="po-dim">' + esc(c.job_title) + '</div>' : '')
+                + (c.roles.length ? '<div>' + c.roles.map(r => '<span class="po-role-pill">' + esc(r.name) + '</span>').join('') + '</div>' : '') + '</td>'
+                + '<td>' + (c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '') + (phone ? '<div><a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '">' + esc(phone) + '</a></div>' : '') + '</td>'
+                + (d.can_register ? '<td class="num">' + (main ? '<button type="button" class="btn btn-secondary" data-main-contact="0">' + esc(P('main_clear')) + '</button>'
+                    : '<button type="button" class="btn btn-secondary" data-main-contact="' + c.id + '">' + esc(P('main_make')) + '</button>') + '</td>' : '') + '</tr>';
+        }).join('');
+        return '<div class="po-card" id="poContactsCard"><div class="po-card-head"><h2>' + esc(P('contacts')) + '</h2>' + page + '</div>'
+            + (rows ? '<table class="po-table"><tbody>' + rows + '</tbody></table>' : '<div class="po-empty small">' + esc(P('no_contacts')) + '</div>') + '</div>';
+    }
+
+    /**
+     * The Other organisations card: who else is involved (a reseller, the manufacturer, an
+     * installer), each with a role and a contact. They carry no money - only the supplier is
+     * paid on a PO (discussion #603, answer 1a). Hidden when the setting is off and none are on it.
+     */
+    function partiesHtml(d, po, parties) {
+        if (!d.other_orgs && !parties.length) return '';
+        const add = d.can_register && d.other_orgs ? '<button type="button" class="btn btn-secondary" id="poPartyAdd">' + esc(P('add')) + '</button>' : '';
+        const rows = parties.map(p => {
+            const who = p.name ? (p.supplier_id && d.can_contracts ? '<a href="' + window.PO_ROOT + 'contracts/suppliers/view/?id=' + p.supplier_id + '">' + esc(p.name) + '</a>' : esc(p.name)) : '<span class="po-dim">' + esc(P('removed')) + '</span>';
+            const c = p.contact;
+            return '<tr><td><span class="po-dim">' + esc(p.role || P('no_role')) + '</span><br><strong>' + who + '</strong>'
+                + (p.one_off ? ' <span class="po-badge">' + esc(P('one_off')) + '</span>' : '') + '</td>'
+                + '<td>' + (c ? esc(c.name) + (c.email ? '<div><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></div>' : '')
+                    + (c.phone ? '<div><a href="tel:' + esc(c.phone.replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a></div>' : '') : '') + '</td>'
+                + (d.can_register ? '<td class="num po-line-btns">' + (p.one_off ? '<button type="button" class="btn btn-secondary" data-party-supplier="' + p.id + '" title="' + esc(P('to_supplier_hint')) + '">' + esc(P('to_supplier')) + '</button>' : '')
+                    + '<button type="button" class="btn btn-secondary" data-party-edit="' + p.id + '">' + esc(window.t('common.edit')) + '</button>'
+                    + '<button type="button" class="btn btn-secondary" data-party-remove="' + p.id + '" aria-label="' + esc(P('remove')) + '">&times;</button></td>' : '') + '</tr>';
+        }).join('');
+        return '<div class="po-card" id="poPartiesCard"><div class="po-card-head"><h2>' + esc(P('title')) + '</h2>' + add + '</div>'
+            + (rows ? '<table class="po-table"><tbody>' + rows + '</tbody></table>' : '<div class="po-empty small">' + esc(P('none')) + '</div>') + '</div>';
+    }
+
+    function wireOrgCards(d, po, history) {
+        let parties = po.parties || [];
+        const draw = () => {
+            $('poPartiesBox').innerHTML = partiesHtml(d, po, parties);
+            if ($('poPartyAdd')) $('poPartyAdd').addEventListener('click', () => partyDialog(d, po, null, done));
+        };
+        const done = (list) => { parties = list; draw(); history(); };
+        draw();
+        $('poPartiesBox').addEventListener('click', async (e) => {
+            const ed = e.target.closest('[data-party-edit]'), rm = e.target.closest('[data-party-remove]'), sup = e.target.closest('[data-party-supplier]');
+            if (ed) partyDialog(d, po, parties.find(p => p.id === Number(ed.dataset.partyEdit)), done);
+            if (rm) {
+                const p = parties.find(x => x.id === Number(rm.dataset.partyRemove));
+                if (!p || !(await window.showConfirm({ title: P('remove'), message: P('remove_confirm', { name: p.name || P('removed') }), okLabel: P('remove'), okClass: 'danger' }))) return;
+                const r = await post({ action: 'party_remove', id: po.id, party_id: p.id });
+                if (r.success) done(r.parties); else toast(r.error, 'error');
+            }
+            if (sup) {
+                const r = await post({ action: 'party_to_supplier', id: po.id, party_id: Number(sup.dataset.partySupplier) });
+                if (!r.success) { toast(r.error, 'error'); return; }
+                toast(P(r.existing ? 'to_supplier_existing' : 'to_supplier_done'));
+                done(r.parties);
+            }
+        });
+        // The main contact, and the PO's own one-off organisation into the directory: both
+        // change what the page shows above, so the page is drawn again.
+        document.querySelectorAll('[data-main-contact]').forEach(b => b.addEventListener('click', async () => {
+            const r = await post({ action: 'main_contact', id: po.id, contact_id: Number(b.dataset.mainContact) || 0 });
+            if (r.success) initView(); else toast(r.error, 'error');
+        }));
+        if ($('poOwnToSupplier')) $('poOwnToSupplier').addEventListener('click', async () => {
+            const okd = await window.showConfirm({ title: P('to_supplier'), message: P('to_supplier_confirm', { name: po.party }), okLabel: P('to_supplier') });
+            if (!okd) return;
+            const r = await post({ action: 'own_to_supplier', id: po.id });
+            if (!r.success) { toast(r.error, 'error'); return; }
+            toast(P(r.existing ? 'to_supplier_existing' : 'to_supplier_done'));
+            initView();
+        });
+    }
+
+    /** Add or change an organisation: its role, a supplier from the directory or a one-off, and a contact. */
+    function partyDialog(d, po, p, done) {
+        const roles = (d.org_roles || []).slice();
+        if (p && p.role_id && !roles.some(r => r.id === p.role_id)) roles.push({ id: p.role_id, name: p.role || '?' });   // a retired role stays on its row
+        const oneOff = p ? !p.supplier_id && !!p.name : false;
+        const box = document.createElement('div');
+        box.className = 'modal active';
+        box.setAttribute('aria-hidden', 'false');
+        box.innerHTML = '<div class="modal-content po-set-modal"><div class="modal-header">' + esc(p ? P('edit_title') : P('add_title')) + '</div><div class="modal-body">'
+            + '<div class="form-group"><label for="poPtRole">' + esc(P('role')) + '</label><select id="poPtRole">' + (roles.length ? '' : '<option value=""></option>')
+                + roles.map(r => '<option value="' + r.id + '"' + (p && p.role_id === r.id ? ' selected' : '') + '>' + esc(r.name) + '</option>').join('') + '</select></div>'
+            + '<div class="form-group po-pt-kind"><label class="po-set-check"><input type="radio" name="poPtKind" value="supplier"' + (oneOff ? '' : ' checked') + '> ' + esc(P('kind_supplier')) + '</label>'
+                + '<label class="po-set-check"><input type="radio" name="poPtKind" value="other"' + (oneOff ? ' checked' : '') + '> ' + esc(P('kind_other')) + '</label></div>'
+            + '<div id="poPtSup"><div class="form-group po-pick"><label for="poPtSupQ">' + esc(P('supplier')) + '</label><input type="text" id="poPtSupQ" autocomplete="off" placeholder="' + esc(P('supplier_ph')) + '" value="' + esc(p && p.supplier_id ? p.name : '') + '">'
+                + '<input type="hidden" id="poPtSupId" value="' + esc(p && p.supplier_id ? p.supplier_id : '') + '"><div class="po-pick-list" id="poPtSupList" hidden></div></div>'
+                + '<div class="form-group"><label for="poPtContact">' + esc(P('contact')) + '</label><select id="poPtContact"><option value="">' + esc(P('contact_none')) + '</option></select></div></div>'
+            + '<div id="poPtOther"><div class="form-group"><label for="poPtName">' + esc(P('name')) + '</label><input type="text" id="poPtName" maxlength="255" autocomplete="off" value="' + esc(oneOff ? p.name : '') + '"></div>'
+                + '<div class="form-group"><label for="poPtCName">' + esc(P('contact_name')) + '</label><input type="text" id="poPtCName" maxlength="150" autocomplete="off" value="' + esc(oneOff ? p.contact_name : '') + '"></div>'
+                + '<div class="form-group"><label for="poPtCEmail">' + esc(P('contact_email')) + '</label><input id="poPtCEmail" type="email" maxlength="255" autocomplete="off" value="' + esc(oneOff ? p.contact_email : '') + '"></div>'
+                + '<div class="form-group"><label for="poPtCPhone">' + esc(P('contact_phone')) + '</label><input type="text" id="poPtCPhone" maxlength="50" autocomplete="off" value="' + esc(oneOff ? p.contact_phone : '') + '"></div></div>'
+            + '<p class="po-set-hint">' + esc(P('no_money')) + '</p></div>'
+            + '<div class="modal-footer"><button type="button" class="btn btn-secondary" data-x="1">' + esc(window.t('common.cancel')) + '</button><button type="button" class="btn btn-primary" id="poPtSave">' + esc(window.t('common.save')) + '</button></div></div>';
+        document.body.appendChild(box);
+        const close = () => box.remove();
+        box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[data-x]')) close(); });
+        const kind = () => box.querySelector('[name=poPtKind]:checked').value;
+        const showKind = () => { $('poPtSup').hidden = kind() !== 'supplier'; $('poPtOther').hidden = kind() !== 'other'; };
+        box.querySelectorAll('[name=poPtKind]').forEach(r => r.addEventListener('change', showKind));
+        showKind();
+        // A supplier's contacts, once one is chosen.
+        const contacts = async (sid, keep) => {
+            $('poPtContact').innerHTML = '<option value="">' + esc(P('contact_none')) + '</option>';
+            if (!sid) return;
+            const r = await get({ action: 'supplier_contacts', supplier_id: sid });
+            (r.success ? r.items : []).forEach(c => $('poPtContact').insertAdjacentHTML('beforeend', '<option value="' + c.id + '"' + (c.id === keep ? ' selected' : '') + '>'
+                + esc(c.name + (c.roles.length ? ' - ' + c.roles.map(x => x.name).join(', ') : '')) + '</option>'));
+        };
+        if (p && p.supplier_id) contacts(p.supplier_id, p.contact_id);
+        // The supplier search - the same list and look as the PO form's pickers.
+        let t2, seq = 0;
+        const q = $('poPtSupQ'), list = $('poPtSupList');
+        q.addEventListener('blur', () => setTimeout(() => { list.hidden = true; }, 150));
+        q.addEventListener('input', () => {
+            $('poPtSupId').value = '';
+            contacts(null);
+            clearTimeout(t2);
+            t2 = setTimeout(async () => {
+                const mine = ++seq;
+                const r = await get({ action: 'suppliers', q: q.value.trim() });
+                if (mine !== seq || document.activeElement !== q) return;
+                const items = (r.success ? r.items : []).filter(s => s.id !== po.supplier_id);   // never its own supplier
+                list.innerHTML = items.map(i => '<button type="button" data-id="' + i.id + '" data-name="' + esc(i.name) + '"><span>' + esc(i.name) + '</span>' + (i.sub ? '<small>' + esc(i.sub) + '</small>' : '') + '</button>').join('');
+                list.hidden = !list.innerHTML;
+                placeList(q, list);
+                list.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    $('poPtSupId').value = b.dataset.id; q.value = b.dataset.name; list.hidden = true;
+                    contacts(Number(b.dataset.id));
+                }));
+            }, 200);
+        });
+        $('poPtSave').addEventListener('click', async () => {
+            const body = { action: 'party_save', id: po.id, party_id: p ? p.id : 0, role_id: $('poPtRole').value };
+            if (kind() === 'supplier') Object.assign(body, { supplier_id: $('poPtSupId').value, contact_id: $('poPtContact').value });
+            else Object.assign(body, { name: $('poPtName').value, contact_name: $('poPtCName').value, contact_email: $('poPtCEmail').value, contact_phone: $('poPtCPhone').value });
+            const r = await post(body);
+            if (!r.success) { toast(r.error, 'error'); return; }
+            close();
+            toast(T('form.saved'));
+            done(r.parties);
         });
     }
 

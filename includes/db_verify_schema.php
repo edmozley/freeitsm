@@ -5996,6 +5996,7 @@ return [
     'contact_roles' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
         'name'              => 'VARCHAR(60) NOT NULL',
+        'description'       => 'VARCHAR(255) NULL',
         'display_order'     => 'INT NOT NULL DEFAULT 0',
         'is_active'         => 'TINYINT(1) NOT NULL DEFAULT 1',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',

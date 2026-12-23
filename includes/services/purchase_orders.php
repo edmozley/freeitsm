@@ -721,8 +721,12 @@ final class PurchaseOrdersService
             $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
             $where .= " AND (po.number LIKE ? OR po.their_reference LIKE ? OR po.title LIKE ? OR po.notes LIKE ? OR po.party_name LIKE ?
                           OR sp.legal_name LIKE ? OR sp.trading_name LIKE ? OR ct.name LIKE ?
-                          OR EXISTS (SELECT 1 FROM purchase_order_lines l WHERE l.purchase_order_id = po.id AND l.description LIKE ?))";
+                          OR EXISTS (SELECT 1 FROM purchase_order_lines l WHERE l.purchase_order_id = po.id AND l.description LIKE ?)"
+                    // #603: and by the other organisations on it
+                    . (PurchaseOrderParties::ready($conn) ? " OR EXISTS (SELECT 1 FROM purchase_order_parties pp LEFT JOIN suppliers ps ON ps.id = pp.supplier_id
+                                     WHERE pp.purchase_order_id = po.id AND (pp.name LIKE ? OR ps.legal_name LIKE ? OR ps.trading_name LIKE ?))" : "") . ")";
             array_push($args, $like, $like, $like, $like, $like, $like, $like, $like, $like);
+            if (PurchaseOrderParties::ready($conn)) array_push($args, $like, $like, $like);
         }
         // 7.1: cost_centre_id 'none' = the POs with no cost centre, so they can be found and fixed.
         if (($f['cost_centre_id'] ?? null) === 'none') { $where .= ' AND po.cost_centre_id IS NULL'; unset($f['cost_centre_id']); }
@@ -862,6 +866,10 @@ final class PurchaseOrdersService
         $po['documents'] = self::documents($conn, $id, $r['files_folder_id'] !== null ? (int)$r['files_folder_id'] : null, $r['original_item_id'] !== null ? (int)$r['original_item_id'] : null);
         $po['numbering_values'] = NumberingEngine::valuesFor($conn, self::numberingProfile(), $id);
         $po['budget_check'] = PurchaseOrderBudgets::checkPo($conn, $id);   // 7.0.0 stage 3: what is left, with and without it
+        // #603 part 1: the supplier's contacts (with the PO's main contact) and the other organisations.
+        $po['main_contact_id'] = isset($r['main_contact_id']) && $r['main_contact_id'] !== null ? (int)$r['main_contact_id'] : null;
+        $po['contacts'] = $r['party_type'] === 'supplier' && $r['supplier_id'] ? PurchaseOrderParties::contacts($conn, (int)$r['supplier_id'], $po['main_contact_id']) : [];
+        $po['parties'] = PurchaseOrderParties::forPo($conn, $id);
         return $po;
     }
 
@@ -1089,6 +1097,8 @@ final class PurchaseOrdersService
                 'customer_user_id' => $customerUser, 'party_name' => $partyName, 'their_reference' => $ref !== '' ? $ref : null,
                 'po_date' => $date, 'title' => $title, 'notes' => $notes !== '' ? $notes : null, 'currency' => $currency,
                 'total' => $total, 'status_id' => $statusId, 'cost_centre_id' => $costCentre, 'contract_id' => $contractId] + $stage2 + $taxRow;
+        // #603: the main contact is one of the supplier's contacts - another supplier, no main contact.
+        if ($before && PurchaseOrderParties::ready($conn) && (string)($before['supplier_id'] ?? '') !== (string)$supplierId) $row['main_contact_id'] = null;
 
         // TRAP (7.0.0 stage 2): while a PO waits on an approver, what its approval was decided
         // on cannot change - lowering the total after an "over 5,000" step was skipped would
@@ -1426,16 +1436,22 @@ final class PurchaseOrdersService
             $mb->execute([$send['mailbox_id']]);
             $mailbox = $mb->fetchColumn() ?: null;
         }
-        $to = []; $supplier = null;
+        $to = []; $supplier = null; $attention = null;
         if ($po && $po['party_type'] === 'supplier' && $po['supplier_id']) {
             $st = $conn->prepare("SELECT legal_name, trading_name, address_line_1, address_line_2, city, county, postcode, country FROM suppliers WHERE id = ?");
             $st->execute([(int)$po['supplier_id']]);
             if ($r = $st->fetch(PDO::FETCH_ASSOC)) {
                 $supplier = ['name' => $r['legal_name'], 'address' => array_values(array_filter([$r['address_line_1'], $r['address_line_2'], $r['city'], $r['county'], $r['postcode'], $r['country']], function ($x) { return trim((string)$x) !== ''; }))];
             }
-            $c = $conn->prepare("SELECT TRIM(CONCAT(first_name, ' ', surname)) AS name, email FROM contacts WHERE supplier_id = ? AND is_active = 1 AND email IS NOT NULL AND email <> '' ORDER BY first_name, surname");
-            $c->execute([(int)$po['supplier_id']]);
-            $to = $c->fetchAll(PDO::FETCH_ASSOC);
+            // #603: the PO's main contact first - the address Send fills in - and named on the PDF.
+            $main = PurchaseOrderParties::ready($conn) ? (int)$conn->query("SELECT COALESCE(main_contact_id, 0) FROM purchase_orders WHERE id = " . (int)$id)->fetchColumn() : 0;
+            $c = $conn->prepare("SELECT id, TRIM(CONCAT(first_name, ' ', surname)) AS name, email FROM contacts WHERE supplier_id = ? AND (is_active = 1 OR id = ?) AND email IS NOT NULL AND email <> ''
+                                  ORDER BY id = ? DESC, first_name, surname");
+            $c->execute([(int)$po['supplier_id'], $main, $main]);
+            foreach ($c->fetchAll(PDO::FETCH_ASSOC) as $x) {
+                if ((int)$x['id'] === $main) $attention = $x['name'];
+                $to[] = ['name' => $x['name'], 'email' => $x['email']];
+            }
         } elseif ($po) {
             $supplier = ['name' => $po['party'], 'address' => []];
         }
@@ -1446,6 +1462,8 @@ final class PurchaseOrdersService
         // its logo (else the organisation's) and its tax ID - never the install's name.
         $from = self::companyFrom($conn, $po ? $po['tenant_id'] : null);
         return ['blocked' => $blocked, 'mailbox' => $mailbox, 'to' => $to, 'supplier' => $supplier,
+                'attention' => $attention,                                                            // #603: the main contact
+                'copy' => $po && PurchaseOrderParties::ready($conn) ? PurchaseOrderParties::copyTo($conn, $id) : [],   // #603: the other organisations' contacts
                 'org' => $from['name'], 'tax_id' => $from['tax_id'], 'logo' => $s['send_logo'] ? $from['logo'] : null,
                 'terms' => $send['terms'], 'sent' => $sent ? ['to' => $sent['new_value'], 'when' => $sent['created_datetime']] : null];
     }
@@ -1463,7 +1481,8 @@ final class PurchaseOrdersService
         $s = self::settings($conn);
         if (!$info['mailbox']) throw new ServiceError('validation', 'no_mailbox', 'Choose the mailbox purchase orders are sent from in Settings -> General first.');
         $addresses = array_values(array_unique(array_filter(array_map('trim', preg_split('/[;,]/', $to)))));
-        if (!$addresses || count($addresses) > 5) throw new ServiceError('validation', 'invalid_field', 'Type the email address to send it to (up to 5, separated by ;).');
+        // #603: up to 10 - the supplier's, plus the other organisations' contacts copied in.
+        if (!$addresses || count($addresses) > 10) throw new ServiceError('validation', 'invalid_field', 'Type the email address to send it to (up to 10, separated by ;).');
         foreach ($addresses as $a) if (!filter_var($a, FILTER_VALIDATE_EMAIL)) throw new ServiceError('validation', 'invalid_field', "\"$a\" is not an email address.");
         if (strncmp($bytes, '%PDF-', 5) !== 0 || strlen($bytes) > 10 * 1024 * 1024) throw new ServiceError('validation', 'not_pdf', 'That is not a PDF.');
         if (mb_strlen($message) > 4000) throw new ServiceError('validation', 'invalid_field', 'The message is up to 4,000 characters.');
@@ -1832,7 +1851,7 @@ final class PurchaseOrdersService
     }
 
     /** One PO shaped, with no reader's scope - for the engine, which checks access itself. */
-    private static function summaryRow(PDO $conn, int $id): ?array
+    public static function summaryRow(PDO $conn, int $id): ?array
     {
         $st = $conn->prepare(self::baseSelect($conn) . " WHERE po.id = ?");
         $st->execute([$id]);
@@ -2490,7 +2509,7 @@ final class PurchaseOrdersService
         return (int)$res['item_id'];
     }
 
-    private static function mustRegister(PDO $conn, ActorContext $ctx, int $id): void
+    public static function mustRegister(PDO $conn, ActorContext $ctx, int $id): void
     {
         self::need($conn);
         self::mustSee($conn, $ctx, $id);
@@ -2746,10 +2765,26 @@ final class PurchaseOrdersService
         if ($type === 'contract' || $type === 'supplier') {
             // TRAP: the column is chosen from these two literals only - never from $type itself.
             $col = $type === 'contract' ? 'po.contract_id' : 'po.supplier_id';
-            $st = $conn->prepare(self::baseSelect($conn) . " WHERE $col = ?" . $scope . " ORDER BY po.po_date DESC, po.id DESC");
-            $st->execute(array_merge([$entityId], $args));
+            // #603: a supplier is also on the POs it is INVOLVED in (a reseller, the manufacturer...).
+            $involved = $type === 'supplier' && PurchaseOrderParties::ready($conn);
+            $where = $involved ? "($col = ? OR po.id IN (SELECT purchase_order_id FROM purchase_order_parties WHERE supplier_id = ?))" : "$col = ?";
+            $st = $conn->prepare(self::baseSelect($conn) . " WHERE $where" . $scope . " ORDER BY po.po_date DESC, po.id DESC");
+            $st->execute(array_merge($involved ? [$entityId, $entityId] : [$entityId], $args));
             $days = self::settings($conn)['overdue_days'];
-            return array_map(function ($r) use ($days) { return self::shape($r, $days); }, $st->fetchAll(PDO::FETCH_ASSOC));
+            $rows = array_map(function ($r) use ($days) { return self::shape($r, $days); }, $st->fetchAll(PDO::FETCH_ASSOC));
+            if ($involved) {
+                // Not its own PO: say as what ("Manufacturer") - the panel shows it under the PO.
+                $as = $conn->prepare("SELECT p.purchase_order_id, GROUP_CONCAT(DISTINCT COALESCE(r.name, '') ORDER BY r.display_order SEPARATOR ', ') AS roles
+                                        FROM purchase_order_parties p LEFT JOIN purchase_order_org_roles r ON r.id = p.role_id
+                                       WHERE p.supplier_id = ? GROUP BY p.purchase_order_id");
+                $as->execute([$entityId]);
+                $roles = $as->fetchAll(PDO::FETCH_KEY_PAIR);
+                foreach ($rows as &$row) {
+                    if ($row['party_type'] !== 'supplier' || $row['supplier_id'] !== $entityId) $row['involved_as'] = (string)($roles[$row['id']] ?? '');
+                }
+                unset($row);
+            }
+            return $rows;
         }
         if (!isset(self::LINK_TYPES[$type])) return [];
         $st = $conn->prepare(self::baseSelect($conn) . " JOIN purchase_order_links pl ON pl.purchase_order_id = po.id
@@ -3081,3 +3116,7 @@ final class PurchaseOrdersService
         return $out;
     }
 }
+
+// #603 part 1: the other organisations on a PO and its contacts. Required AFTER the class, as
+// that file uses PurchaseOrdersService and requires this file in turn.
+require_once __DIR__ . '/purchase_order_parties.php';

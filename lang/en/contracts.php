@@ -308,6 +308,7 @@ return [
         'tab_payment_schedules'   => 'Payment schedules',
         'tab_contract_terms'      => 'Contract terms',
         'tab_rfp_departments'     => 'RFP departments',
+        'tab_contact_roles'       => 'Contact roles',   // #603
         'tab_rfp_ai'              => 'RFP AI',
         'tab_left_panel'          => 'Left panel',
         'col_name'                => 'Name',
@@ -332,6 +333,8 @@ return [
         'label_contract_status'   => 'contract status',
         'label_payment_schedule'  => 'payment schedule',
         'label_contract_term'     => 'contract term',
+        'label_contact_role'      => 'contact role',   // #603
+        'contact_roles_intro'     => 'What a supplier\'s contact does for you - their account manager, sales, service and support, accounts and billing. Give each contact their roles in Contracts -> Contacts; a purchase order shows its supplier\'s contacts by role. A role switched off stays on the contacts who have it.',
         // RFP departments
         'rfp_dept_intro'          => 'The internal departments that contribute requirements documents to RFPs (e.g. IT, Finance, HR). Used as a tag when uploading source documents.',
         'rfp_dept_name_ph'        => 'e.g. IT',
@@ -440,6 +443,7 @@ return [
         'edit_contact'        => 'Edit contact',
         'col_name'            => 'Name',
         'col_job_title'       => 'Job title',
+        'roles'               => 'Roles',   // #603: Contracts -> Settings -> Contact roles
         'col_email'           => 'Email',
         'col_mobile'          => 'Mobile',
         'empty'               => 'No contacts yet. Click "+ Add contact" to create one.',
@@ -598,6 +602,7 @@ return [
         'contacts_field_email'  => '<strong>Email</strong> &mdash; their business email address for correspondence',
         'contacts_field_mobile' => '<strong>Mobile</strong> &mdash; a direct phone number for urgent or time-sensitive communication',
         'contacts_field_supplier' => '<strong>Supplier</strong> &mdash; which supplier this contact belongs to, selected from your supplier directory',
+        'contacts_field_roles'  => '<strong>Roles</strong> &mdash; what they do for you: account manager, sales, service and support, accounts and billing, or your own (<strong>Contracts -> Settings -> Contact roles</strong>). Tick as many as fit. A purchase order shows its supplier\'s contacts by role, and can make one its main contact.',   // #603
         'contacts_field_status' => '<strong>Status</strong> &mdash; Active or Inactive, so you can keep historical records without cluttering your active contact list',
         'contacts_step1'        => '<strong>Add a contact</strong> &mdash; go to the Contacts page and click Add. Enter the person\'s name, job title, and contact details.',
         'contacts_step2'        => '<strong>Link to a supplier</strong> &mdash; select the supplier this contact works for. This creates the relationship so you can see all contacts for a given supplier.',

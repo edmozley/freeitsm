@@ -41,7 +41,7 @@ $translationNamespaces = ['common', 'purchase-orders'];
 // The page: groups of sections, in order; the permission an admin section describes (data-cap).
 $groups = [
     'start'     => ['overview' => null, 'lifecycle' => null, 'setup' => 'purchase_orders.manage', 'perms' => null],
-    'daily'     => ['dashboard' => null, 'finding' => null, 'register' => 'purchase_orders.register', 'party' => null, 'lines' => 'purchase_orders.general',
+    'daily'     => ['dashboard' => null, 'finding' => null, 'register' => 'purchase_orders.register', 'party' => null, 'organisations' => null, 'lines' => 'purchase_orders.general',
                     'numbering' => 'purchase_orders.numbering', 'statuses' => 'purchase_orders.statuses', 'overdue' => null, 'documents' => null,
                     'links' => null, 'history' => null, 'delete' => 'purchase_orders.delete'],
     'approvals' => ['chains' => 'purchase_orders.approvals', 'which_chain' => 'purchase_orders.approvals', 'send_approval' => 'purchase_orders.register',
@@ -134,7 +134,7 @@ function helpBody(string $id, array $keys): string
     <link rel="stylesheet" href="../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/help.css?v=6">
-    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=29">
+    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=30">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="purchase-orders" data-mobile-page="purchase-orders-help">

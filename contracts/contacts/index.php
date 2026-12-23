@@ -163,6 +163,11 @@ $translationNamespaces = ['common', 'contracts'];
         .modal .form-group { margin-bottom: 15px; }
         .modal .form-group label { display: block; margin-bottom: 5px; font-weight: 500; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
         .modal .form-group input, .modal .form-group select { width: 100%; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px); box-sizing: border-box; }
+        /* #603: a contact's roles - ticks in the dialog, pills in the list */
+        .modal .form-group .contact-roles { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px) var(--space-4, 16px); }
+        .modal .form-group .contact-roles label { display: inline-flex; align-items: center; gap: var(--space-1, 4px); margin: 0; font-weight: 400; }
+        .modal .form-group .contact-roles input { width: auto; padding: 0; }
+        .contact-role-pill { display: inline-block; margin: var(--space-1, 4px) var(--space-1, 4px) 0 0; padding: 0 var(--space-2, 8px); line-height: 1.7; border-radius: var(--radius-pill, 999px); background: var(--surface-hover, #f1f5f9); color: var(--text-muted, #475569); font-size: var(--font-size-xs, 11px); font-weight: 500; }
         .modal .form-group input:focus, .modal .form-group select:focus { outline: none; border-color: var(--con-accent, #f59e0b); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.1); }
         .modal .checkbox-label { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-lg, 14px); cursor: pointer; }
         .modal .checkbox-label input[type="checkbox"] { width: auto; }
@@ -242,6 +247,11 @@ $translationNamespaces = ['common', 'contracts'];
                     <label for="jobTitle"><?php echo htmlspecialchars(t('contracts.contacts.col_job_title')); ?></label>
                     <input type="text" id="jobTitle">
                 </div>
+                <?php /* #603: what this contact does for us - Contracts -> Settings -> Contact roles */ ?>
+                <div class="form-group" id="contactRolesGroup" hidden>
+                    <label><?php echo htmlspecialchars(t('contracts.contacts.roles')); ?></label>
+                    <div class="contact-roles" id="contactRoles"></div>
+                </div>
                 <div class="form-group">
                     <label for="mobile"><?php echo htmlspecialchars(t('contracts.contacts.col_mobile')); ?></label>
                     <input type="text" id="mobile">
@@ -282,11 +292,29 @@ $translationNamespaces = ['common', 'contracts'];
         const API_BASE = '../../api/contracts/';
         let contacts = [];
         let suppliers = [];
+        let contactRoles = [];   // #603: Contracts -> Settings -> Contact roles
 
         document.addEventListener('DOMContentLoaded', function() {
             loadSuppliers();
             loadContacts();
+            loadContactRoles();
         });
+
+        async function loadContactRoles() {
+            try {
+                const data = await (await fetch(API_BASE + 'get_contact_roles.php')).json();
+                if (data.success) contactRoles = data.contact_roles || [];
+            } catch (e) { console.error('Contact roles:', e); }
+        }
+
+        /** The role ticks: every role in use, plus any retired one this contact still has. */
+        function drawRoleTicks(contact) {
+            const mine = (contact && contact.roles ? contact.roles : []).map(r => r.id);
+            const list = contactRoles.filter(r => r.is_active || mine.includes(r.id));
+            document.getElementById('contactRolesGroup').hidden = list.length === 0;
+            document.getElementById('contactRoles').innerHTML = list.map(r =>
+                `<label><input type="checkbox" value="${r.id}"${mine.includes(r.id) ? ' checked' : ''}> ${escapeHtml(r.name)}</label>`).join('');
+        }
 
         async function loadSuppliers() {
             try {
@@ -367,7 +395,7 @@ $translationNamespaces = ['common', 'contracts'];
             }
             tbody.innerHTML = contacts.map(c => `
                 <tr>
-                    <td><strong>${escapeHtml(c.first_name + ' ' + c.surname)}</strong></td>
+                    <td><strong>${escapeHtml(c.first_name + ' ' + c.surname)}</strong>${(c.roles || []).length ? '<br>' + c.roles.map(r => `<span class="contact-role-pill">${escapeHtml(r.name)}</span>`).join('') : ''}</td>
                     <td>${escapeHtml(c.job_title || '-')}</td>
                     <td>${c.email ? `<a href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a>` : '-'}</td>
                     <td>${escapeHtml(c.mobile || '-')}</td>
@@ -397,6 +425,7 @@ $translationNamespaces = ['common', 'contracts'];
             document.getElementById('switchboard').value = contact ? (contact.switchboard || '') : '';
             document.getElementById('supplierId').value = contact ? (contact.supplier_id || '') : '';
             document.getElementById('itemActive').checked = contact ? contact.is_active : true;
+            drawRoleTicks(contact);
             document.getElementById('editModal').classList.add('active');
         }
 
@@ -434,6 +463,8 @@ $translationNamespaces = ['common', 'contracts'];
                 supplier_id: document.getElementById('supplierId').value || null,
                 is_active: document.getElementById('itemActive').checked ? 1 : 0
             };
+            // #603: the roles - sent only when the list loaded, so a failed load never clears them
+            if (!document.getElementById('contactRolesGroup').hidden) payload.role_ids = Array.from(document.querySelectorAll('#contactRoles input:checked')).map(x => Number(x.value));
             if (id) payload.id = parseInt(id);
             try {
                 const response = await fetch(API_BASE + 'save_contact.php', {

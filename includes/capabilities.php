@@ -121,6 +121,7 @@ enum Cap: string
     case CONTRACTS_CONTRACT_TERMS     = 'contracts.contract_terms';
     case CONTRACTS_RFP_DEPARTMENTS    = 'contracts.rfp_departments';
     case CONTRACTS_RFP_AI             = 'contracts.rfp_ai';              // AI provider + API key
+    case CONTRACTS_CONTACT_ROLES      = 'contracts.contact_roles';       // #603: what a supplier's contact does for us
     // contracts.customer_visibility retired in 3.5.0: a contract belongs to a company now, and that decides who sees it.
 
     // ---- Change Management -------------------------------------------------
@@ -313,6 +314,8 @@ enum Cap: string
     // spending), and who maintains the category list.
     case PURCHASE_ORDERS_APPROVALS  = 'purchase_orders.approvals';
     case PURCHASE_ORDERS_CATEGORIES = 'purchase_orders.categories';
+    // #603: the roles another organisation can have on a PO (reseller, manufacturer...).
+    case PURCHASE_ORDERS_ORG_ROLES  = 'purchase_orders.org_roles';
     // 7.0.0 stage 3: the tax rates list and whether amounts are typed net or gross.
     case PURCHASE_ORDERS_TAX        = 'purchase_orders.tax';
     // 7.0.0 stage 3 (#533): Settings -> Budgets (the budget year, over-budget rule, budget ids),

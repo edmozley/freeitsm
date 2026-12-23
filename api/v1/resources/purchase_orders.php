@@ -98,6 +98,15 @@ function apiSerializePurchaseOrder(array $p, bool $full = false): array {
                     'versions' => $d['versions'], 'uploaded_at' => apiIsoDate($d['uploaded']), 'uploaded_by' => $d['uploaded_by'],
                     'sha256' => $d['sha256'], 'original' => $d['original']];
         }, $p['documents'] ?? []);
+        // #603 part 1 (read-only here - set on screen): the supplier's contact for this PO, and
+        // the other organisations involved, which carry no money.
+        $main = array_values(array_filter($p['contacts'] ?? [], function ($c) use ($p) { return $c['id'] === ($p['main_contact_id'] ?? null); }))[0] ?? null;
+        $out['main_contact'] = $main ? ['id' => $main['id'], 'name' => $main['name'], 'email' => $main['email'] !== '' ? $main['email'] : null] : null;
+        $out['other_organisations'] = array_map(function ($o) {
+            return ['id' => $o['id'], 'role' => $o['role'], 'supplier_id' => $o['supplier_id'], 'name' => $o['name'], 'one_off' => $o['one_off'],
+                    'contact' => $o['contact'] ? ['name' => $o['contact']['name'], 'email' => $o['contact']['email'] !== '' ? $o['contact']['email'] : null,
+                                                  'phone' => $o['contact']['phone'] !== '' ? $o['contact']['phone'] : null] : null];
+        }, $p['parties'] ?? []);
     }
     return $out;
 }

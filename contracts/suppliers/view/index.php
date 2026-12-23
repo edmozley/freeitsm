@@ -18,6 +18,9 @@ $translationNamespaces = ['common', 'contracts'];
 // Domains (#154): a registrar's page lists the domains it holds — only for
 // analysts who can open Domains, since the list is Domains' data.
 $showDomains = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'domains');
+// #603: the purchase orders with this supplier, and those it is involved in (a reseller, the
+// manufacturer...) - for analysts who can open Purchase orders, whose data it is.
+$showPos = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'purchase-orders');
 if ($showDomains) $translationNamespaces[] = 'domains';
 ?>
 <!DOCTYPE html>
@@ -206,6 +209,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .btn-primary:hover { background-color: var(--con-accent-hover, #d97706); }
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
+    <?php if ($showPos): ?><link rel="stylesheet" href="../../../assets/css/po-links.css?v=1"><?php endif; ?>
     <link rel="stylesheet" href="../../../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="contracts" data-mobile-page="contracts-supplier">
@@ -253,6 +257,9 @@ if ($showDomains) $translationNamespaces[] = 'domains';
                     <a href="<?php echo BASE_URL; ?>domains/" class="back-link"><?php echo htmlspecialchars(t('domains.title')); ?></a></div>
                 <div class="view-body" id="supplierDomainsBody"></div>
             </div>
+            <?php endif; ?>
+            <?php if ($showPos): ?>
+            <div id="supplierPurchaseOrders" style="margin-top:var(--space-5, 20px)" hidden></div>
             <?php endif; ?>
         </div>
     </div>
@@ -704,6 +711,17 @@ if ($showDomains) $translationNamespaces[] = 'domains';
                     + '<td>' + esc(r.expiry_date || '') + '</td><td>' + pill(r.days_left) + '</td><td>' + esc(r.security_grade || '') + '</td></tr>').join('') + '</table>';
             document.getElementById('supplierDomains').style.display = '';
         } catch (e) { /* Domains unavailable: the supplier page is still whole */ }
+    })();
+    </script>
+    <?php endif; ?>
+    <?php if ($showPos): ?>
+    <script src="../../../assets/js/po-links.js?v=3"></script>
+    <script>
+    // #603: the supplier's purchase orders - its own, and those it is involved in, which say as
+    // what. No totals: an organisation involved in a PO is not paid on it.
+    (function () {
+        const id = parseInt(new URLSearchParams(location.search).get('id') || '0', 10);
+        if (id && window.PoLinks) PoLinks.mount(document.getElementById('supplierPurchaseOrders'), { kind: 'supplier', id: id, base: <?php echo json_encode(BASE_URL); ?>, hideEmpty: true });
     })();
     </script>
     <?php endif; ?>

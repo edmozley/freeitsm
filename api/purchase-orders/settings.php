@@ -6,9 +6,9 @@
  * reading and writing alike. Every value is validated by PurchaseOrdersService or the
  * shared NumberingEngine - the manifest declares no setting_keys, so this is the only way in.
  *
- * GET  view=general | numbering | statuses | approvals | categories | tax | budgets
+ * GET  view=general | numbering | statuses | approvals | categories | org_roles (#603) | tax | budgets
  * POST action=save_general | save_numbering | list_save | list_delete | value_save | value_delete
- *      | save_status | delete_status | hide_status (#603) | chain_* | category_* | tax_* | save_budget_settings
+ *      | save_status | delete_status | hide_status (#603) | chain_* | category_* | org_role_* (#603) | tax_* | save_budget_settings
  *
  * 7.0.0 stage 3: the numbering actions (save_numbering, list_*, value_*) number POs, or with
  * which=budget the budgets (Settings -> Budgets) - the same code on the budgets' own
@@ -112,6 +112,9 @@ try {
             case 'approvals':   // 7.0.0 stage 2
                 requireCapabilityJson(Cap::PURCHASE_ORDERS_APPROVALS, $conn);
                 $ok($approvalsView());
+            case 'org_roles':   // #603: the roles another organisation can have on a PO
+                requireCapabilityJson(Cap::PURCHASE_ORDERS_ORG_ROLES, $conn);
+                $ok(['roles' => PurchaseOrderParties::roles($conn), 'ready' => PurchaseOrderParties::ready($conn)]);
             case 'categories':
                 requireCapabilityJson(Cap::PURCHASE_ORDERS_CATEGORIES, $conn);
                 $ok(['categories' => PurchaseOrdersService::categories($conn), 'ready' => PurchaseOrdersService::stage2Ready($conn)]);
@@ -285,6 +288,18 @@ try {
                                                         'record_on_reject' => !empty($in['record_on_reject'])]);
             $ok($approvalsView());
 
+        case 'org_role_save':   // #603
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_ORG_ROLES, $conn);
+            PurchaseOrderParties::saveRole($conn, $in, (int)($in['id'] ?? 0) ?: null);
+            $ok(['roles' => PurchaseOrderParties::roles($conn)]);
+        case 'org_role_delete':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_ORG_ROLES, $conn);
+            PurchaseOrderParties::deleteRole($conn, (int)($in['id'] ?? 0));
+            $ok(['roles' => PurchaseOrderParties::roles($conn)]);
+        case 'org_role_move':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_ORG_ROLES, $conn);
+            PurchaseOrderParties::moveRole($conn, (int)($in['id'] ?? 0), (int)($in['dir'] ?? 1));
+            $ok(['roles' => PurchaseOrderParties::roles($conn)]);
         case 'category_save':
             requireCapabilityJson(Cap::PURCHASE_ORDERS_CATEGORIES, $conn);
             PurchaseOrdersService::saveCategory($conn, $in, (int)($in['id'] ?? 0) ?: null);

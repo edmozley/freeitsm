@@ -57,6 +57,13 @@ return [
             'label_key' => 'purchase-orders.settings.tab_categories',
             'grant'     => 'Maintain the list of purchase order categories',
         ],
+        // #603: what another organisation does on a PO
+        [
+            'id'        => 'org-roles',
+            'cap'       => capKey(Cap::PURCHASE_ORDERS_ORG_ROLES),
+            'label_key' => 'purchase-orders.settings.tab_org_roles',
+            'grant'     => 'Maintain the roles other organisations can have on a purchase order',
+        ],
         // 7.0.0 stage 3
         [
             'id'        => 'tax',

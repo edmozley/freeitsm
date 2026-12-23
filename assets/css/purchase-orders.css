@@ -111,8 +111,8 @@ a.po-tile { color: var(--text); text-decoration: none; }   /* 7.0.0: on the Dash
 /* 7.0.0: one organisation at a glance, above the list (purchase-orders.js partyPanel()) */
 .po-party-link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-align: left; }
 .po-party-link:hover { text-decoration: underline; }
-.po-party .po-card-head a { font-size: var(--font-size-md, 13px); color: var(--text-muted); text-decoration: underline; }   /* the module accent is too dark to read on a dark card */
-.po-party .po-card-head a:hover { color: var(--accent); }
+.po-party .po-card-head a, #poContactsCard .po-card-head a { font-size: var(--font-size-md, 13px); color: var(--text-muted); text-decoration: underline; }   /* the module accent is too dark to read on a dark card */
+.po-party .po-card-head a:hover, #poContactsCard .po-card-head a:hover { color: var(--accent); }
 .po-party-body { padding: var(--space-3, 12px) var(--space-4, 16px) var(--space-4, 16px); display: grid; gap: var(--space-4, 16px); }
 .po-party-stats { display: flex; flex-wrap: wrap; gap: var(--space-3, 12px); }
 .po-party-stat { min-width: 140px; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface-2, var(--surface)); }
@@ -203,6 +203,15 @@ a.po-tile { color: var(--text); text-decoration: none; }   /* 7.0.0: on the Dash
 /* 7.0.0 stage 3: a line's Assets / Stock buttons; Receive at the right of the lines card */
 .po-line-btns { white-space: nowrap; }
 .po-line-btns .btn + .btn { margin-left: var(--space-1, 4px); }
+/* #603 part 1: the Contacts and Other organisations cards, Copy to on Send, the organisation dialog */
+.po-role-pill { display: inline-block; margin: var(--space-1, 4px) var(--space-1, 4px) 0 0; padding: 0 var(--space-2, 8px); line-height: 1.7; border-radius: var(--radius-pill, 999px);
+    background: var(--surface-hover); color: var(--text-muted); font-size: var(--font-size-xs, 11px); font-weight: 500; }
+.po-inline-btn { padding: 0 var(--space-2, 8px); line-height: 1.8; font-size: var(--font-size-sm, 12px); margin-left: var(--space-1, 4px); vertical-align: 1px; }
+.po-send-copy { display: flex; flex-direction: column; gap: var(--space-1, 4px); }
+.po-send-copy .po-set-check { margin: 0; font-weight: 400; }
+.po-pt-kind { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4, 16px); }
+.po-pt-kind .po-set-check { margin: 0; }
+#poPtSup[hidden], #poPtOther[hidden] { display: none; }
 #poLinesCard .po-card-head { display: flex; align-items: center; gap: var(--space-3, 12px); }
 #poLinesCard .po-card-head #poReceive { margin-left: auto; }
 /* 7.0.0 stage 3 (several companies): each company's own mailbox and terms - a full-width table */
