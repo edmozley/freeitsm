@@ -123,6 +123,14 @@ $contract_id = $_GET['id'] ?? null;
         }
 
         .form-group textarea { height: 80px; resize: vertical; }
+        /* GH #570: the notice period's number and unit side by side; the worked-out date. */
+        .notice-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2, 8px); }
+        .notice-calc { padding: var(--space-2, 8px) var(--space-3, 12px); background: var(--surface-2, #f7f7f9); border-radius: var(--radius-sm, 4px); margin-bottom: var(--space-2, 8px); }
+        .notice-muted { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
+        .notice-warn { color: var(--warning-text, #b45309); font-size: var(--font-size-sm, 12px); }
+        .form-group .lbl { display: block; margin-bottom: var(--space-2, 8px); font-weight: 500; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+        .form-group label.notice-tick { display: flex; align-items: center; gap: var(--space-2, 8px); font-weight: 400; }
+        .form-group label.notice-tick input { width: auto; }
 
         .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
             outline: none; border-color: var(--con-accent, #f59e0b); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.1);
@@ -349,16 +357,63 @@ $contract_id = $_GET['id'] ?? null;
                             <input type="date" id="contractEnd">
                         </div>
                     </div>
+                    <?php
+                    // GH #570: the term and the notice period the last day is worked out from.
+                    // Before Database Verification, the two boxes as they always were.
+                    require_once '../includes/contracts/notice.php';
+                    $nt = fn(string $k) => htmlspecialchars(t('contracts.notice.' . $k));
+                    if (contractNoticeReady(connectToDatabase())): ?>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="noticeTerm"><?php echo $nt('term'); ?></label>
+                            <select id="noticeTerm">
+                                <?php foreach (CONTRACT_TERMS as $tk): ?><option value="<?php echo $tk; ?>"><?php echo $nt('term_' . $tk); ?></option><?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="form-group" id="noticeRenewalWrap" hidden>
+                            <label for="noticeRenewal"><?php echo $nt('renewal_months'); ?></label>
+                            <input type="number" id="noticeRenewal" min="1" max="600" placeholder="<?php echo $nt('renewal_ph'); ?>">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="noticeAmount"><?php echo $nt('notice_period'); ?></label>
+                            <div class="notice-pair">
+                                <input type="number" id="noticeAmount" min="0" max="3650" placeholder="<?php echo $nt('notice_amount_ph'); ?>">
+                                <select id="noticeUnit" aria-label="<?php echo $nt('notice_period'); ?>">
+                                    <?php foreach (CONTRACT_NOTICE_UNITS as $u): ?><option value="<?php echo $u; ?>"><?php echo $nt('unit_' . $u); ?></option><?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="noticeEndOf"><?php echo $nt('end_of'); ?></label>
+                            <select id="noticeEndOf">
+                                <option value=""><?php echo $nt('end_of_any'); ?></option>
+                                <?php foreach (CONTRACT_NOTICE_END as $eo): ?><option value="<?php echo $eo; ?>"><?php echo $nt('end_of_' . $eo); ?></option><?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="lbl"><?php echo $nt('last_day'); ?></div>
+                        <div class="notice-calc" id="noticeCalc" aria-live="polite"></div>
+                        <label class="notice-tick"><input type="checkbox" id="noticeOverride"> <?php echo $nt('override'); ?></label>
+                        <div id="noticeDateWrap" hidden>
+                            <input type="date" id="noticeDate" aria-label="<?php echo htmlspecialchars(t('contracts.detail.notice_date')); ?>">
+                            <div class="notice-muted"><?php echo $nt('override_hint'); ?></div>
+                        </div>
+                    </div>
+                    <?php else: ?>
                     <div class="form-row">
                         <div class="form-group">
                             <label for="noticePeriod"><?php echo htmlspecialchars(t('contracts.edit.notice_period_days')); ?></label>
                             <input type="number" id="noticePeriod" min="0" placeholder="<?php echo htmlspecialchars(t('contracts.edit.notice_period_ph')); ?>">
                         </div>
                         <div class="form-group">
-                            <label for="noticeDate"><?php echo htmlspecialchars(t('contracts.detail.notice_date')); ?></label>
-                            <input type="date" id="noticeDate">
+                            <label for="noticeDateLegacy"><?php echo htmlspecialchars(t('contracts.detail.notice_date')); ?></label>
+                            <input type="date" id="noticeDateLegacy">
                         </div>
                     </div>
+                    <?php endif; ?>
 
                     <div class="form-section"><?php echo htmlspecialchars(t('contracts.detail.section_financial')); ?></div>
                     <div class="form-row">
@@ -756,8 +811,10 @@ $contract_id = $_GET['id'] ?? null;
                     document.getElementById('contractStatusId').value = c.contract_status_id || '';
                     document.getElementById('contractStart').value = c.contract_start || '';
                     document.getElementById('contractEnd').value = c.contract_end || '';
-                    document.getElementById('noticePeriod').value = c.notice_period_days || '';
-                    document.getElementById('noticeDate').value = c.notice_date || '';
+                    if (document.getElementById('noticePeriod')) document.getElementById('noticePeriod').value = c.notice_period_days || '';
+                    // GH #570: noticeDate is the by-hand date of the notice terms; noticeDateLegacy the box before Verification.
+                    (document.getElementById('noticeDate') || document.getElementById('noticeDateLegacy')).value = c.notice_date || '';
+                    if (window.ContractNotice) ContractNotice.fill(c);   // GH #570
                     document.getElementById('contractValue').value = c.contract_value || '';
                     populateCurrencies(c.currency || '');
                     document.getElementById('paymentScheduleId').value = c.payment_schedule_id || '';
@@ -803,8 +860,9 @@ $contract_id = $_GET['id'] ?? null;
                 contract_status_id: document.getElementById('contractStatusId').value || null,
                 contract_start: document.getElementById('contractStart').value || null,
                 contract_end: document.getElementById('contractEnd').value || null,
-                notice_period_days: document.getElementById('noticePeriod').value || null,
-                notice_date: document.getElementById('noticeDate').value || null,
+                // GH #570: ContractNotice.read() replaces both when the notice terms are there.
+                notice_period_days: document.getElementById('noticePeriod') ? (document.getElementById('noticePeriod').value || null) : undefined,
+                notice_date: (document.getElementById('noticeDate') || document.getElementById('noticeDateLegacy')).value || null,
                 contract_value: document.getElementById('contractValue').value || null,
                 currency: document.getElementById('currency').value || null,
                 payment_schedule_id: document.getElementById('paymentScheduleId').value || null,
@@ -819,6 +877,7 @@ $contract_id = $_GET['id'] ?? null;
                 is_active: 1
             };
             if (window.ContractDp) Object.assign(payload, ContractDp.readContract());   // GH #569
+            if (window.ContractNotice) Object.assign(payload, ContractNotice.read());   // GH #570
             if (contractId) payload.id = parseInt(contractId);
 
             try {
@@ -995,6 +1054,8 @@ $contract_id = $_GET['id'] ?? null;
 
     </script>
     <script src="../assets/js/contract-dp.js?v=2"></script>
+    <script src="../assets/js/contract-notice.js?v=1"></script>
+    <script>ContractNotice.init('../api/contracts/');   /* GH #570 */</script>
     <script src="../assets/js/info-tip.js?v=2"></script>
     <script>
         // GH #569: a new contract starts with its supplier's DPA and TOMs, nothing assessed.

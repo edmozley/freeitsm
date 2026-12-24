@@ -7973,6 +7973,16 @@ CREATE TABLE IF NOT EXISTS `contracts` (
     `contract_end`              DATE NULL,
     `notice_period_days`        INT NULL,
     `notice_date`               DATE NULL,
+    -- GH #570: the term and the notice period it is worked out from (includes/contracts/notice.php).
+    -- term_type fixed | auto | open (NULL = fixed); renewal_months for auto; notice_unit days |
+    -- weeks | months; notice_end_of month | quarter | year (NULL = any day). notice_date_override
+    -- 1 = notice_date as typed (every contract from before this - nothing moves on upgrade).
+    `term_type`                 VARCHAR(8) NULL,
+    `renewal_months`            INT NULL,
+    `notice_amount`             INT NULL,
+    `notice_unit`               VARCHAR(8) NULL,
+    `notice_end_of`             VARCHAR(8) NULL,
+    `notice_date_override`      TINYINT(1) NOT NULL DEFAULT 1,
     `contract_value`            DECIMAL(18,2) NULL,
     `currency`                  VARCHAR(3) NULL,
     `payment_schedule_id`       INT NULL,

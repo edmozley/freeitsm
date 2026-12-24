@@ -4579,6 +4579,68 @@ return array (
           'nullable' => true,
           'example' => 90,
         ),
+        'notice' => 
+        array (
+          'type' => 'object',
+          'nullable' => true,
+          'description' => 'GH #570: the term and notice period notice_date is worked out from (null before Database Verification). When date_set_by_hand is false, notice_date is the worked-out last day to give notice.',
+          'properties' => 
+          array (
+            'term_type' => 
+            array (
+              'type' => 'string',
+              'nullable' => true,
+              'enum' => 
+              array (
+                0 => 'fixed',
+                1 => 'auto',
+                2 => 'open',
+              ),
+              'example' => 'auto',
+            ),
+            'renewal_months' => 
+            array (
+              'type' => 'integer',
+              'nullable' => true,
+              'example' => 12,
+            ),
+            'amount' => 
+            array (
+              'type' => 'integer',
+              'nullable' => true,
+              'example' => 6,
+            ),
+            'unit' => 
+            array (
+              'type' => 'string',
+              'nullable' => true,
+              'enum' => 
+              array (
+                0 => 'days',
+                1 => 'weeks',
+                2 => 'months',
+              ),
+              'example' => 'months',
+            ),
+            'end_of' => 
+            array (
+              'type' => 'string',
+              'nullable' => true,
+              'enum' => 
+              array (
+                0 => 'month',
+                1 => 'quarter',
+                2 => 'year',
+              ),
+              'example' => null,
+            ),
+            'date_set_by_hand' => 
+            array (
+              'type' => 'boolean',
+              'example' => false,
+            ),
+          ),
+        ),
       ),
     ),
     'ContractGovernance' => 

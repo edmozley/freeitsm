@@ -31,6 +31,7 @@ require_once __DIR__ . '/../record_locations.php';     // GH #311: the site it c
 require_once __DIR__ . '/../tenancy.php';   // GH #307: tenancyColumnExists() for suppliers.ticket_email
 require_once __DIR__ . '/../search/records.php';   // Global Search: keep each contract's corpus row current
 require_once __DIR__ . '/../contracts/data_protection.php';   // GH #569: DPA, TOMs, third-country transfers
+require_once __DIR__ . '/../contracts/notice.php';   // GH #570: the term and the worked-out notice date
 
 class ContractsService
 {
@@ -46,6 +47,7 @@ class ContractsService
     public static function saveContract(PDO $conn, ActorContext $ctx, array $in): array
     {
         contractDpCheck($in);   // GH #569: before anything is written
+        contractNoticeCheck($in);   // GH #570
         if (!empty($in['id'])) {
             $id      = (int)$in['id'];
             $current = self::loadRow($conn, 'contracts', $id, 'Contract not found.');
@@ -78,6 +80,7 @@ class ContractsService
             self::writeCostCentre($conn, $id, $ccId);
             if ($locSet) self::writeLocation($conn, $id, $locId);
             contractDpWriteContract($conn, $id, $in);   // GH #569
+            contractNoticeWrite($conn, $id, $in);   // GH #570: the term, and the worked-out notice date
             searchIndexRecordSafe($conn, SEARCH_SOURCE_CONTRACT, $id);   // Global Search; never fails the save
             WorkflowEngine::dispatch('contract.updated', ['contract' => ['id' => $id, 'title' => $f['title'] ?? null, 'status_id' => $f['contract_status_id'] ?? null, 'supplier_id' => $f['supplier_id'] ?? null] + self::partyPayload($party) + self::dpPayload($conn, $id)]);
             return ['id' => $id, 'created' => false];
@@ -106,6 +109,7 @@ class ContractsService
         self::writeCostCentre($conn, $newId, $ccId);
         if ($locSet) self::writeLocation($conn, $newId, $locId);
         contractDpWriteContract($conn, $newId, $in);   // GH #569
+        contractNoticeWrite($conn, $newId, $in);   // GH #570
         searchIndexRecordSafe($conn, SEARCH_SOURCE_CONTRACT, $newId);
         WorkflowEngine::dispatch('contract.created', ['contract' => ['id' => $newId, 'title' => $f['title'] ?? null, 'status_id' => $f['contract_status_id'] ?? null, 'supplier_id' => $f['supplier_id'] ?? null] + self::partyPayload($party) + self::dpPayload($conn, $newId)]);
         return ['id' => $newId, 'created' => true];

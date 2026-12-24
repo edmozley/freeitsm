@@ -1,0 +1,251 @@
+<?php
+/**
+ * Contracts: the term, the notice period and the last day to give notice (GH #570, Part A).
+ * Design and decisions: wiki Contracts-Renewals-And-Costs-Design.
+ *
+ * IN PLAIN TERMS
+ * --------------
+ * - A contract's **term** is *Fixed term* (it ends), *Renews automatically* every N months
+ *   unless notice is given, or *Open-ended* (it runs until someone gives notice).
+ * - Its **notice period** is a number of days, weeks or months, optionally *ending at the
+ *   end of* a month, a quarter or a year ("three months to the end of a quarter").
+ * - From those, FreeITSM works out the **last day to give notice** and stores it in
+ *   `contracts.notice_date` - the column Watchtower, the REST API, MCP, people pages,
+ *   previews and task defaults have always read, so they all follow without a change.
+ * - **Override**: a date typed by hand is kept exactly as typed. Every contract that had a
+ *   notice date before this change is an override (the column defaults to 1), so nothing
+ *   moves on upgrade.
+ *
+ * 🔑 The arithmetic lives ONLY in contractNoticeCalc(). The edit form's live preview asks
+ * api/contracts/notice_preview.php, which calls it - there is no JavaScript copy to drift.
+ *
+ * TRAP: months are counted back from the END of a month: 31 Dec - 6 months is 30 Jun, not
+ * 1 Jul (which is what DateTime::modify('-6 months') gives, by overflowing 31 Jun).
+ * contractNoticeShiftMonths() keeps a month-end a month-end, and clamps other days.
+ */
+
+require_once __DIR__ . '/../service_context.php';   // ServiceError
+
+const CONTRACT_TERMS        = ['fixed', 'auto', 'open'];
+const CONTRACT_NOTICE_UNITS = ['days', 'weeks', 'months'];
+const CONTRACT_NOTICE_END   = ['month', 'quarter', 'year'];
+
+/** True once Database Verification has added the columns. */
+function contractNoticeReady(PDO $conn): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        try {
+            $conn->query("SELECT term_type, renewal_months, notice_amount, notice_unit, notice_end_of, notice_date_override FROM contracts LIMIT 0");
+            $ready = true;
+        } catch (Throwable $e) { $ready = false; }
+    }
+    return $ready;
+}
+
+/**
+ * A date moved by whole months, keeping a month-end a month-end (31 Dec - 6 = 30 Jun) and
+ * clamping any other day to the target month's length (31 Mar + 1 = 30 Apr).
+ *
+ * @param int $months  negative to go back
+ */
+function contractNoticeShiftMonths(DateTimeImmutable $d, int $months): DateTimeImmutable
+{
+    $wasEnd = (int)$d->format('j') === (int)$d->format('t');
+    $first = $d->modify('first day of this month')->modify(($months >= 0 ? '+' : '') . $months . ' months');
+    $len = (int)$first->format('t');
+    $day = $wasEnd ? $len : min((int)$d->format('j'), $len);
+    return $first->setDate((int)$first->format('Y'), (int)$first->format('n'), $day);
+}
+
+/** The last day of the month, quarter or year that $d falls in. */
+function contractNoticePeriodEnd(DateTimeImmutable $d, string $endOf): DateTimeImmutable
+{
+    $y = (int)$d->format('Y'); $m = (int)$d->format('n');
+    if ($endOf === 'year')    $m = 12;
+    if ($endOf === 'quarter') $m = (int)(ceil($m / 3) * 3);
+    $e = $d->setDate($y, $m, 1);
+    return $e->setDate($y, $m, (int)$e->format('t'));
+}
+
+/** A date moved by a notice period: N days, weeks or months (forward when $sign is 1). */
+function contractNoticeShift(DateTimeImmutable $d, int $amount, string $unit, int $sign): DateTimeImmutable
+{
+    if ($unit === 'months') return contractNoticeShiftMonths($d, $sign * $amount);
+    $days = $unit === 'weeks' ? 7 * $amount : $amount;
+    return $d->modify(($sign > 0 ? '+' : '-') . $days . ' days');
+}
+
+/**
+ * Works out a contract's next possible termination date and the last day to give notice.
+ *
+ * - Fixed term / renews automatically: the termination date is the end date - moved on to
+ *   the end of its month / quarter / year when the notice must end at one - and the last
+ *   day is that minus the notice period. For a contract that renews automatically whose
+ *   last day has already gone, the next chance is a whole term later (and `next_term` says so).
+ * - Open-ended: the earliest end of a month / quarter / year that notice given today can
+ *   still reach. Without an "ends at the end of", notice can be given any day: the
+ *   termination is today plus the notice and there is no last day.
+ *
+ * Returns null when there is not enough to work it out (no notice period; a fixed or
+ * renewing term with no end date).
+ *
+ * @param array $c  term_type, renewal_months, notice_amount, notice_unit, notice_end_of,
+ *                  contract_end, and notice_period_days (used as days when there is no amount)
+ * @param string|null $today  Y-m-d; the installation's today by default
+ * @return array{termination:string, deadline:?string, amount:int, unit:string, end_of:?string,
+ *               term:string, next_term:bool}|null
+ */
+function contractNoticeCalc(array $c, ?string $today = null): ?array
+{
+    $amount = isset($c['notice_amount']) && $c['notice_amount'] !== '' && $c['notice_amount'] !== null ? (int)$c['notice_amount'] : null;
+    $unit = in_array($c['notice_unit'] ?? '', CONTRACT_NOTICE_UNITS, true) ? $c['notice_unit'] : 'days';
+    if ($amount === null && isset($c['notice_period_days']) && $c['notice_period_days'] !== '' && $c['notice_period_days'] !== null) {
+        $amount = (int)$c['notice_period_days']; $unit = 'days';
+    }
+    if ($amount === null || $amount < 0) return null;
+    $endOf = in_array($c['notice_end_of'] ?? '', CONTRACT_NOTICE_END, true) ? $c['notice_end_of'] : null;
+    $term = in_array($c['term_type'] ?? '', CONTRACT_TERMS, true) ? $c['term_type'] : 'fixed';
+    $now = new DateTimeImmutable($today ?? date('Y-m-d'));
+    $out = fn(DateTimeImmutable $t, ?DateTimeImmutable $d, bool $next = false) => [
+        'termination' => $t->format('Y-m-d'), 'deadline' => $d ? $d->format('Y-m-d') : null,
+        'amount' => $amount, 'unit' => $unit, 'end_of' => $endOf, 'term' => $term, 'next_term' => $next,
+    ];
+
+    if ($term === 'open') {
+        if ($endOf === null) return $out(contractNoticeShift($now, $amount, $unit, 1), null);
+        $t = contractNoticePeriodEnd($now, $endOf);
+        for ($i = 0; $i < 400; $i++) {
+            $d = contractNoticeShift($t, $amount, $unit, -1);
+            if ($d >= $now) return $out($t, $d);
+            $t = contractNoticePeriodEnd($t->modify('+1 day'), $endOf);
+        }
+        return null;
+    }
+
+    if (empty($c['contract_end'])) return null;
+    $t = new DateTimeImmutable(substr((string)$c['contract_end'], 0, 10));
+    if ($endOf !== null) $t = contractNoticePeriodEnd($t, $endOf);
+    $d = contractNoticeShift($t, $amount, $unit, -1);
+    $renew = (int)($c['renewal_months'] ?? 0);
+    if ($term === 'auto' && $renew > 0 && $d < $now) {
+        // Too late for this term: the next chance is at the end of a later one.
+        for ($i = 0; $i < 400 && $d < $now; $i++) {
+            $t = contractNoticeShiftMonths($t, $renew);
+            if ($endOf !== null) $t = contractNoticePeriodEnd($t, $endOf);
+            $d = contractNoticeShift($t, $amount, $unit, -1);
+        }
+        return $out($t, $d, true);
+    }
+    return $out($t, $d);
+}
+
+/**
+ * The term and notice fields from a request - only the keys sent - validated. Throws
+ * ServiceError on a value not in its list, so nothing is half-saved.
+ *
+ * @return array column => value
+ */
+function contractNoticeValidate(array $in): array
+{
+    $f = [];
+    $enum = function (string $key, array $allowed) use ($in, &$f) {
+        if (!array_key_exists($key, $in)) return;
+        $v = (string)($in[$key] ?? '');
+        if ($v === '') { $f[$key] = null; return; }
+        if (!in_array($v, $allowed, true)) {
+            throw new ServiceError('validation', 'invalid_field', "'$key' must be one of: " . implode(', ', $allowed) . '.');
+        }
+        $f[$key] = $v;
+    };
+    $enum('term_type', CONTRACT_TERMS);
+    $enum('notice_unit', CONTRACT_NOTICE_UNITS);
+    $enum('notice_end_of', CONTRACT_NOTICE_END);
+    foreach (['renewal_months' => 600, 'notice_amount' => 3650] as $key => $max) {
+        if (!array_key_exists($key, $in)) continue;
+        $v = $in[$key];
+        if ($v === null || $v === '') { $f[$key] = null; continue; }
+        if (!is_numeric($v) || (int)$v < 0 || (int)$v > $max) {
+            throw new ServiceError('validation', 'invalid_field', "'$key' must be a whole number from 0 to $max.");
+        }
+        $f[$key] = (int)$v;
+    }
+    if (array_key_exists('notice_date_override', $in)) $f['notice_date_override'] = !empty($in['notice_date_override']) ? 1 : 0;
+    // A notice date sent on its own (an older caller, the REST API) is a date set by hand.
+    elseif (array_key_exists('notice_date', $in)) $f['notice_date_override'] = 1;
+    return $f;
+}
+
+/** Validates before anything is written (ContractsService::saveContract). */
+function contractNoticeCheck(array $in): void
+{
+    contractNoticeValidate($in);
+}
+
+/**
+ * After the contract row is saved: writes the term and notice fields that were sent, then,
+ * unless the notice date is set by hand, stores the worked-out last day in notice_date (and
+ * notice_period_days as days, for older readers; NULL for a period in months).
+ *
+ * @param array $in  term_type, renewal_months, notice_amount, notice_unit, notice_end_of,
+ *                   notice_date_override (0/1), notice_date
+ */
+function contractNoticeWrite(PDO $conn, int $contractId, array $in): void
+{
+    if (!contractNoticeReady($conn)) return;
+    $f = contractNoticeValidate($in);
+    if ($f) {
+        $sets = implode(', ', array_map(fn($k) => "$k = ?", array_keys($f)));
+        $conn->prepare("UPDATE contracts SET $sets WHERE id = ?")->execute([...array_values($f), $contractId]);
+    }
+    contractNoticeRefresh($conn, $contractId);
+}
+
+/**
+ * Re-works out one contract's stored notice date from its saved terms. Does nothing to a
+ * date set by hand. Returns the stored date (or null).
+ */
+function contractNoticeRefresh(PDO $conn, int $contractId, ?string $today = null): ?string
+{
+    if (!contractNoticeReady($conn)) return null;
+    $st = $conn->prepare("SELECT id, contract_end, notice_period_days, notice_date, term_type, renewal_months,
+                                 notice_amount, notice_unit, notice_end_of, notice_date_override
+                            FROM contracts WHERE id = ?");
+    $st->execute([$contractId]);
+    $c = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$c) return null;
+    if ((int)$c['notice_date_override'] === 1) return $c['notice_date'];
+    $calc = contractNoticeCalc($c, $today);
+    $deadline = $calc['deadline'] ?? null;
+    $days = null;
+    if ($c['notice_amount'] !== null) {
+        $days = $c['notice_unit'] === 'weeks' ? 7 * (int)$c['notice_amount'] : ($c['notice_unit'] === 'months' ? null : (int)$c['notice_amount']);
+    } elseif ($c['notice_period_days'] !== null) {
+        $days = (int)$c['notice_period_days'];
+    }
+    if ($deadline !== $c['notice_date'] || $days !== ($c['notice_period_days'] === null ? null : (int)$c['notice_period_days'])) {
+        $conn->prepare("UPDATE contracts SET notice_date = ?, notice_period_days = ? WHERE id = ?")->execute([$deadline, $days, $contractId]);
+    }
+    return $deadline;
+}
+
+/**
+ * What the contract page and the edit form show: the saved terms and, worked out from them,
+ * the termination date and the last day with its working.
+ *
+ * @param array $c  the contract row (get_contract.php's SELECT)
+ * @return array|null  null before Database Verification
+ */
+function contractNoticeDetail(PDO $conn, array $c): ?array
+{
+    if (!contractNoticeReady($conn)) return null;
+    return [
+        'term_type'      => $c['term_type'] ?? null,
+        'renewal_months' => isset($c['renewal_months']) ? (int)$c['renewal_months'] : null,
+        'notice_amount'  => isset($c['notice_amount']) ? (int)$c['notice_amount'] : null,
+        'notice_unit'    => $c['notice_unit'] ?? null,
+        'notice_end_of'  => $c['notice_end_of'] ?? null,
+        'override'       => (int)($c['notice_date_override'] ?? 1) === 1,
+        'calc'           => contractNoticeCalc($c),
+    ];
+}

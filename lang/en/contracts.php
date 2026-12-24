@@ -219,6 +219,41 @@ return [
 
     // Who a contract is WITH (#153): a supplier (you buy) or a customer (you sell)
     // GH #569: DPA, TOMs and third-country transfers - includes/contracts/data_protection.php.
+    // GH #570: the term, the notice period and the last day to give notice - includes/contracts/notice.php.
+    'notice' => [
+        'term'              => 'Term',
+        'term_fixed'        => 'Fixed term',
+        'term_auto'         => 'Renews automatically',
+        'term_open'         => 'Open-ended',
+        'renewal_months'    => 'Renews for (months)',
+        'renewal_ph'        => 'e.g. 12',
+        'notice_period'     => 'Notice period',
+        'notice_amount_ph'  => 'e.g. 3',
+        'unit_days'         => 'days',
+        'unit_weeks'        => 'weeks',
+        'unit_months'       => 'months',
+        'end_of'            => 'Ending at the end of',
+        'end_of_any'        => 'Any day',
+        'end_of_month'      => 'a month',
+        'end_of_quarter'    => 'a quarter',
+        'end_of_year'       => 'a year',
+        'last_day'          => 'Last day to give notice',
+        'override'          => 'Set the date by hand',
+        'override_hint'     => 'For an unusual clause. The date you type is kept, even if the end date changes.',
+        'working'           => '{end} - {period} = {deadline}',
+        'working_end_of'    => 'The contract can end on {end} (the end of {endof})',
+        'next_term'         => 'Too late for this term - the next chance is {deadline}, to end on {end}.',
+        'any_time'          => 'Notice can be given any day; the contract ends {period} later.',
+        'not_enough'        => 'Add a notice period (and an end date for a fixed or renewing term) to work it out.',
+        'by_hand'           => 'set by hand',
+        'period_days'       => '{n} days',
+        'period_weeks'      => '{n} weeks',
+        'period_months'     => '{n} months',
+        'term_auto_every'   => 'Renews automatically every {n} months',
+        'next_termination'  => 'Can end on',
+        'notice_end_of_txt' => '{period}, ending at the end of {endof}',
+    ],
+
     'dp' => [
         'section'          => 'Data protection',
         'collapsed_note'   => 'Not assessed yet',

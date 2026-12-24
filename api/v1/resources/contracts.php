@@ -124,6 +124,16 @@ function apiSerializeContract(array $r): array {
             'end'                => $r['contract_end'],
             'notice_date'        => $r['notice_date'],
             'notice_period_days' => $r['notice_period_days'] !== null ? (int)$r['notice_period_days'] : null,
+            // GH #570: the term and notice period notice_date is worked out from. Absent before
+            // Database Verification. Write them as top-level fields (term_type, notice_amount...).
+            'notice'             => array_key_exists('notice_date_override', $r) ? [
+                'term_type'       => $r['term_type'] ?? null,
+                'renewal_months'  => $r['renewal_months'] !== null ? (int)$r['renewal_months'] : null,
+                'amount'          => $r['notice_amount'] !== null ? (int)$r['notice_amount'] : null,
+                'unit'            => $r['notice_unit'] ?? null,
+                'end_of'          => $r['notice_end_of'] ?? null,
+                'date_set_by_hand' => (int)$r['notice_date_override'] === 1,
+            ] : null,
         ],
         'value'           => [
             'amount'   => $r['contract_value'] !== null ? (float)$r['contract_value'] : null,

@@ -37,6 +37,9 @@ try {
     require_once '../../includes/record_locations.php';
     $ownCols .= recordLocationReady($conn, 'contracts') ? ', c.location_id' : ', NULL AS location_id';   // GH #311
     [$visSql, $visParams] = contractVisibilitySql($conn, (int)$_SESSION['analyst_id'], 'c');
+    // GH #570: the term and notice period the notice date is worked out from.
+    require_once '../../includes/contracts/notice.php';
+    if (contractNoticeReady($conn)) $ownCols .= ', c.term_type, c.renewal_months, c.notice_amount, c.notice_unit, c.notice_end_of, c.notice_date_override';
 
     // #601: the supplier's customer number for us, read from the supplier (never stored on the contract).
     require_once '../../includes/tenancy.php';
@@ -83,6 +86,9 @@ try {
     // the transfers, what is still open, and the contract's own values for the edit form.
     require_once '../../includes/contracts/data_protection.php';
     $contract['data_protection'] = contractDpForContract($conn, $id);
+    // GH #570: the saved terms and, worked out from them, the termination date and last day.
+    $contract['notice'] = contractNoticeDetail($conn, $contract);
+    foreach (['term_type', 'renewal_months', 'notice_amount', 'notice_unit', 'notice_end_of', 'notice_date_override'] as $k) unset($contract[$k]);
 
     echo json_encode(['success' => true, 'contract' => $contract]);
 } catch (Exception $e) {

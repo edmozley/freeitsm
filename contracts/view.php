@@ -221,6 +221,10 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
 
         .bool-yes { color: #155724; font-weight: 500; }
         .bool-no { color: var(--text-dim, #999); }
+        /* GH #570: how the notice date was worked out, and a date set by hand. */
+        .notice-sub { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); font-weight: 400; }
+        .notice-late { color: var(--warning-text, #b45309); }
+        .notice-tag { display: inline-block; padding: 0 var(--space-2, 8px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px); font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); font-weight: 400; }
 
         .dms-link a { color: var(--con-accent, #f59e0b); text-decoration: none; word-break: break-all; }
         .dms-link a:hover { text-decoration: underline; }
@@ -595,14 +599,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
                         <label>${escapeHtml(window.t('contracts.detail.end_date'))}</label>
                         <div class="value">${formatDate(c.contract_end)}</div>
                     </div>
-                    <div class="detail-group">
-                        <label>${escapeHtml(window.t('contracts.detail.notice_period'))}</label>
-                        <div class="value">${c.notice_period_days ? window.t('contracts.detail.days', { n: c.notice_period_days }) : '-'}</div>
-                    </div>
-                    <div class="detail-group">
-                        <label>${escapeHtml(window.t('contracts.detail.notice_date'))}</label>
-                        <div class="value">${formatDate(c.notice_date)}</div>
-                    </div>
+                    ${noticeDetailHtml(c)}
 
                     <div class="section-divider"><h3>${escapeHtml(window.t('contracts.detail.section_financial'))}</h3></div>
                     <div class="detail-group">
@@ -724,6 +721,43 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
             if (c.contract_status_name && cls !== 'expired') label = c.contract_status_name;
 
             return { class: cls, label: label };
+        }
+
+        /**
+         * GH #570: the term, the notice period and the last day to give notice, with how it
+         * was worked out. Before Database Verification (no c.notice), the two fields as before.
+         */
+        function noticeDetailHtml(c) {
+            const grp = (label, value) => '<div class="detail-group"><label>' + escapeHtml(label) + '</label><div class="value">' + value + '</div></div>';
+            const N = (k, p) => window.t('contracts.notice.' + k, p);
+            const n = c.notice;
+            if (!n) {
+                return grp(window.t('contracts.detail.notice_period'), c.notice_period_days ? escapeHtml(window.t('contracts.detail.days', { n: c.notice_period_days })) : '-')
+                     + grp(window.t('contracts.detail.notice_date'), formatDate(c.notice_date));
+            }
+            const term = n.term_type === 'auto' && n.renewal_months ? N('term_auto_every', { n: n.renewal_months }) : N('term_' + (n.term_type || 'fixed'));
+            let html = grp(N('term'), escapeHtml(term));
+            const amount = n.notice_amount != null ? n.notice_amount : c.notice_period_days;
+            const unit = n.notice_amount != null ? (n.notice_unit || 'days') : 'days';
+            let period = amount != null && amount !== '' ? N('period_' + unit, { n: amount }) : '';
+            if (period && n.notice_end_of) period = N('notice_end_of_txt', { period: period, endof: N('end_of_' + n.notice_end_of) });
+            html += grp(window.t('contracts.detail.notice_period'), period ? escapeHtml(period) : '-');
+            let last = formatDate(c.notice_date);
+            const calc = n.calc;
+            if (n.override && c.notice_date) {
+                last += ' <span class="notice-tag">' + escapeHtml(N('by_hand')) + '</span>';
+            } else if (calc && calc.deadline) {
+                const p = N('period_' + calc.unit, { n: calc.amount });
+                let w = N('working', { end: formatDate(calc.termination), period: p, deadline: formatDate(calc.deadline) });
+                if (calc.end_of) w = N('working_end_of', { end: formatDate(calc.termination), endof: N('end_of_' + calc.end_of) }) + '; ' + w;
+                last += '<div class="notice-sub">' + escapeHtml(w) + '</div>';
+                if (calc.next_term) last += '<div class="notice-sub notice-late">' + escapeHtml(N('next_term', { deadline: formatDate(calc.deadline), end: formatDate(calc.termination) })) + '</div>';
+            } else if (calc && !calc.deadline && n.term_type === 'open') {
+                last = '<div class="notice-sub">' + escapeHtml(N('any_time', { period: N('period_' + calc.unit, { n: calc.amount }) })) + '</div>';
+            }
+            html += grp(N('last_day'), last);
+            if (n.term_type === 'open' && calc && calc.termination) html += grp(N('next_termination'), formatDate(calc.termination));
+            return html;
         }
 
         function formatDate(dateStr) {

@@ -8347,6 +8347,12 @@
                             "req": false
                         },
                         {
+                            "name": "term_type \/ renewal_months \/ notice_amount \/ notice_unit \/ notice_end_of \/ notice_date_override",
+                            "in": "body",
+                            "desc": "GH #570: term_type fixed | auto | open, renewal_months for auto; notice_amount + notice_unit days | weeks | months; notice_end_of month | quarter | year (or null). With notice_date_override 0 the last day to give notice is worked out and stored in notice_date; sending notice_date on its own sets it by hand (1)",
+                            "req": false
+                        },
+                        {
                             "name": "contract_value \/ currency",
                             "in": "body",
                             "desc": "Amount + 3-letter currency code",
