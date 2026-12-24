@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'Frister',
         'expiring' => '<span class="wt-attention-bold">{count}</span> kontrakter utløper innen 30 dager',
         'notices' => '<span class="wt-attention-bold">{count}</span> oppsigelsesfrister nærmer seg',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> kontrakt(er) trenger en fornyelsesbeslutning før oppsigelsesfristen',
         'all_clear' => 'Ingen kontrakter krever oppmerksomhet',
     ],
     'software' => [

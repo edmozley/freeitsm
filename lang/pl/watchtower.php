@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'Wypowiedzenia',
         'expiring' => '<span class="wt-attention-bold">{count}</span> umów wygasających w ciągu 30 dni',
         'notices' => '<span class="wt-attention-bold">{count}</span> zbliżających się okresów wypowiedzenia',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> kontraktów wymaga decyzji o odnowieniu przed terminem wypowiedzenia',
         'all_clear' => 'Brak umów wymagających uwagi',
     ],
     'software' => [

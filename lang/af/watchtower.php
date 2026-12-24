@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'Kennisgewings',
         'expiring' => '<span class="wt-attention-bold">{count}</span> kontrak(te) verstryk binne 30 dae',
         'notices' => '<span class="wt-attention-bold">{count}</span> kennisgewingstydperk(e) nader',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> kontrak(te) het \'n hernuwingsbesluit nodig voor die kennisgewing-sperdatum',
         'all_clear' => 'Geen kontrakte wat aandag verg nie',
     ],
     'software' => [

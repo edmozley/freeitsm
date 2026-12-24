@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'નોટિસ',
         'expiring' => '<span class="wt-attention-bold">{count}</span> કરાર 30 દિવસની અંદર સમાપ્ત થઈ રહ્યા છે',
         'notices' => '<span class="wt-attention-bold">{count}</span> નોટિસ અવધિ નજીક આવી રહી છે',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> કરારને નોટિસની અંતિમ તારીખ પહેલાં નવીકરણનો નિર્ણય જોઈએ છે',
         'all_clear' => 'ધ્યાન આપવાની જરૂર હોય તેવા કોઈ કરાર નથી',
     ],
     'software' => [

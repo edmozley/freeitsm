@@ -156,6 +156,7 @@ return [
         'metric_notices' => 'Ειδοποιήσεις',
         'expiring' => '<span class="wt-attention-bold">{count}</span> σύμβαση(εις) λήγουν εντός 30 ημερών',
         'notices' => '<span class="wt-attention-bold">{count}</span> προθεσμία(ες) ειδοποίησης πλησιάζουν',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> σύμβαση/συμβάσεις χρειάζονται απόφαση ανανέωσης πριν από την προθεσμία ειδοποίησης',
         'all_clear' => 'Καμία σύμβαση που να χρειάζεται προσοχή',
     ],
     'software' => [

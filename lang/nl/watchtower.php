@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'Opzegtermijnen',
         'expiring' => '<span class="wt-attention-bold">{count}</span> contract(en) verlopen binnen 30 dagen',
         'notices' => '<span class="wt-attention-bold">{count}</span> opzegtermijn(en) naderen',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> contract(en) hebben vóór de opzegdeadline een beslissing over verlenging nodig',
         'all_clear' => 'Geen contracten die aandacht vereisen',
     ],
     'software' => [

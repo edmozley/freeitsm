@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'सूचनाएँ',
         'expiring' => '<span class="wt-attention-bold">{count}</span> अनुबंध 30 दिनों के भीतर समाप्त हो रहे हैं',
         'notices' => '<span class="wt-attention-bold">{count}</span> सूचना अवधि निकट आ रही हैं',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> अनुबंध(ों) पर नोटिस की समय-सीमा से पहले नवीनीकरण का निर्णय चाहिए',
         'all_clear' => 'कोई अनुबंध ध्यान देने योग्य नहीं',
     ],
     'software' => [

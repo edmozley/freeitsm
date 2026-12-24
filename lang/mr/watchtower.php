@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'सूचना',
         'expiring' => '<span class="wt-attention-bold">{count}</span> करार 30 दिवसांत संपणार',
         'notices' => '<span class="wt-attention-bold">{count}</span> सूचना कालावधी जवळ येत आहेत',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> कराराला/करारांना सूचना मुदतीआधी नूतनीकरणाचा निर्णय हवा आहे',
         'all_clear' => 'लक्ष देण्याची गरज असलेले कोणतेही करार नाहीत',
     ],
     'software' => [

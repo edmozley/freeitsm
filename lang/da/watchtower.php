@@ -156,6 +156,7 @@ return [
         'metric_notices' => 'Opsigelser',
         'expiring' => '<span class="wt-attention-bold">{count}</span> kontrakt(er) udløber inden for 30 dage',
         'notices' => '<span class="wt-attention-bold">{count}</span> opsigelsesperiode(r) nærmer sig',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> kontrakt(er) kræver en fornyelsesbeslutning før opsigelsesfristen',
         'all_clear' => 'Ingen kontrakter kræver opmærksomhed',
     ],
     'software' => [

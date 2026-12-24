@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'Notis',
         'expiring' => '<span class="wt-attention-bold">{count}</span> kontrak tamat tempoh dalam masa 30 hari',
         'notices' => '<span class="wt-attention-bold">{count}</span> tempoh notis semakin hampir',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> kontrak memerlukan keputusan pembaharuan sebelum tarikh akhir notis',
         'all_clear' => 'Tiada kontrak yang memerlukan perhatian',
     ],
     'software' => [

@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'அறிவிப்புகள்',
         'expiring' => '<span class="wt-attention-bold">{count}</span> ஒப்பந்தம்(ங்கள்) 30 நாட்களுக்குள் காலாவதியாகிறது',
         'notices' => '<span class="wt-attention-bold">{count}</span> அறிவிப்பு காலம்(ங்கள்) நெருங்குகிறது',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> ஒப்பந்தம்(ங்கள்) அறிவிப்புக் கெடுவுக்கு முன் புதுப்பித்தல் முடிவு எடுக்க வேண்டும்',
         'all_clear' => 'கவனம் தேவைப்படும் ஒப்பந்தங்கள் இல்லை',
     ],
     'software' => [

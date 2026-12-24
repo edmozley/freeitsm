@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'Varsel',
         'expiring' => '<span class="wt-attention-bold">{count}</span> kontraktar går ut innan 30 dagar',
         'notices' => '<span class="wt-attention-bold">{count}</span> oppseiingsfristar nærmar seg',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> kontrakt(ar) treng ei fornyingsavgjerd før oppseiingsfristen',
         'all_clear' => 'Ingen kontraktar treng merksemd',
     ],
     'software' => [

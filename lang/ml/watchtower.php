@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'അറിയിപ്പുകൾ',
         'expiring' => '<span class="wt-attention-bold">{count}</span> കരാർ(കൾ) 30 ദിവസത്തിനുള്ളിൽ കാലഹരണപ്പെടുന്നു',
         'notices' => '<span class="wt-attention-bold">{count}</span> അറിയിപ്പ് കാലയളവ്(കൾ) അടുക്കുന്നു',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> കരാർ(കൾ)ക്ക് അറിയിപ്പ് അവസാന തീയതിക്ക് മുൻപ് പുതുക്കൽ തീരുമാനം ആവശ്യമാണ്',
         'all_clear' => 'ശ്രദ്ധ ആവശ്യമുള്ള കരാറുകളൊന്നുമില്ല',
     ],
     'software' => [

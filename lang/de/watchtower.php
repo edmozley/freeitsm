@@ -156,6 +156,7 @@ return [
         'metric_notices' => 'Fristen',
         'expiring' => '<span class="wt-attention-bold">{count}</span> Vertrag/Verträge laufen innerhalb von 30 Tagen aus',
         'notices' => '<span class="wt-attention-bold">{count}</span> Kündigungsfrist(en) stehen bevor',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> Vertrag/Verträge brauchen vor Ablauf der Kündigungsfrist eine Entscheidung zur Verlängerung',
         'all_clear' => 'Keine Verträge erfordern Aufmerksamkeit',
     ],
     'software' => [

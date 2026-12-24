@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'Preavvisi',
         'expiring' => '<span class="wt-attention-bold">{count}</span> contratto/i in scadenza entro 30 giorni',
         'notices' => '<span class="wt-attention-bold">{count}</span> periodo/i di preavviso in avvicinamento',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> contratto/i richiedono una decisione sul rinnovo prima della scadenza del preavviso',
         'all_clear' => 'Nessun contratto richiede attenzione',
     ],
     'software' => [

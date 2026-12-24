@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'নোটিশ',
         'expiring' => '<span class="wt-attention-bold">{count}</span>টি চুক্তি ৩০ দিনের মধ্যে মেয়াদ শেষ হচ্ছে',
         'notices' => '<span class="wt-attention-bold">{count}</span>টি নোটিশ পিরিয়ড এগিয়ে আসছে',
+        'undecided' => '<span class="wt-attention-bold">{count}</span>টি চুক্তির নোটিশের শেষ তারিখের আগে নবায়নের সিদ্ধান্ত দরকার',
         'all_clear' => 'মনোযোগ প্রয়োজন এমন কোনো চুক্তি নেই',
     ],
     'software' => [

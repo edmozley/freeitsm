@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'Avisos',
         'expiring' => '<span class="wt-attention-bold">{count}</span> contrato(s) expirando em até 30 dias',
         'notices' => '<span class="wt-attention-bold">{count}</span> período(s) de aviso se aproximando',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> contrato(s) precisam de uma decisão de renovação antes do prazo de aviso',
         'all_clear' => 'Nenhum contrato requer atenção',
     ],
     'software' => [

@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'Pemberitahuan',
         'expiring' => '<span class="wt-attention-bold">{count}</span> kontrak akan berakhir dalam 30 hari',
         'notices' => '<span class="wt-attention-bold">{count}</span> periode pemberitahuan sudah mendekat',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> kontrak memerlukan keputusan perpanjangan sebelum tenggat pemberitahuan',
         'all_clear' => 'Tidak ada kontrak yang memerlukan perhatian',
     ],
     'software' => [

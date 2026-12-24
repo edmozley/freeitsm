@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'Préavis',
         'expiring' => '<span class="wt-attention-bold">{count}</span> contrat(s) expirant sous 30 jours',
         'notices' => '<span class="wt-attention-bold">{count}</span> période(s) de préavis approchant',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> contrat(s) nécessitent une décision de renouvellement avant l\'échéance du préavis',
         'all_clear' => 'Aucun contrat ne nécessite d\'attention',
     ],
     'software' => [

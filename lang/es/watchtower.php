@@ -156,6 +156,7 @@ return [
         'metric_notices' => 'Avisos',
         'expiring' => '<span class="wt-attention-bold">{count}</span> contrato(s) que vence(n) en 30 días',
         'notices' => '<span class="wt-attention-bold">{count}</span> período(s) de preaviso próximo(s)',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> contrato(s) necesitan una decisión de renovación antes del plazo de preaviso',
         'all_clear' => 'No hay contratos que requieran atención',
     ],
     'software' => [

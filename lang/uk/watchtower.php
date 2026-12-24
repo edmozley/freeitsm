@@ -168,6 +168,7 @@ return [
         'metric_notices' => 'Повідомлення',
         'expiring' => '<span class="wt-attention-bold">{count}</span> контрактів закінчуються протягом 30 днів',
         'notices' => '<span class="wt-attention-bold">{count}</span> строків повідомлення наближаються',
+        'undecided' => '<span class="wt-attention-bold">{count}</span> контракт(ів) потребують рішення про поновлення до терміну повідомлення',
         'all_clear' => 'Немає контрактів, що потребують уваги',
     ],
     'software' => [
