@@ -13637,6 +13637,8 @@ CREATE TABLE IF NOT EXISTS `jml_templates` (
     -- default), and whether their requester gets the automatic emails and survey.
     `ticket_type_id`    INT NULL,
     `email_requester`   TINYINT(1) NOT NULL DEFAULT 0,
+    -- Discussion #548: 1 = mark a case done by itself when every step is finished.
+    `auto_done`         TINYINT(1) NOT NULL DEFAULT 0,
     `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
@@ -13703,6 +13705,9 @@ CREATE TABLE IF NOT EXISTS `jml_cases` (
     `created_by`          INT NULL,
     `created_datetime`    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `completed_datetime`  DATETIME NULL,
+    -- Discussion #548: when every step was last seen finished (the jml.steps_finished
+    -- trigger fires once per finish); NULL while a step is open.
+    `steps_finished_datetime` DATETIME NULL,
     `is_demo`             TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_jml_cases_status_date` (`status`, `effective_date`),

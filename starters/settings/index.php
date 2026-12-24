@@ -71,6 +71,9 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.settings.' . $k));
                 </div>
                 <div class="jml-field"><label for="jmlTplDesc"><?php echo $tt('description'); ?></label><input type="text" id="jmlTplDesc" maxlength="1000" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore></div>
                 <div class="jml-field"><label class="jml-switch"><input type="checkbox" id="jmlTplActive"> <?php echo $tt('active'); ?> - <span class="jml-dim"><?php echo $tt('active_desc'); ?></span></label></div>
+                <?php /* Discussion #548. */ ?>
+                <div class="jml-field"><label class="jml-switch"><input type="checkbox" id="jmlTplAutoDone"> <?php echo $tt('auto_done'); ?></label>
+                    <div class="jml-hint"><?php echo $tt('auto_done_desc'); ?></div></div>
 
                 <?php /* The questions (optional): a form from Forms. Its answers pick the
                          template, decide which steps apply and fill in their words. */ ?>
@@ -126,7 +129,7 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.settings.' . $k));
     </div>
 
     <script src="../../assets/js/starters.js?v=3"></script>
-    <script src="../../assets/js/starters-settings.js?v=8"></script>
+    <script src="../../assets/js/starters-settings.js?v=9"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

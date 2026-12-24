@@ -276,6 +276,7 @@ class WorkflowEngine
             // ── Starters & leavers (4.6.0) - includes/starters/service.php.
             'jml.case_created'           => 'A starter, mover or leaver case is opened',
             'jml.case_completed'         => 'A starter, mover or leaver case is marked done',
+            'jml.steps_finished'         => 'Every step of a starter, mover or leaver case is finished',   // discussion #548
             // ── Issue trackers. NOT time-based: something genuinely happened —
             // a developer moved the issue or wrote a comment. The poll is only
             // how we find out, because a self-hosted install cannot be called.
@@ -744,6 +745,7 @@ class WorkflowEngine
             // Starters & leavers: StartersService::eventPayload().
             'jml.case_created'           => $jmlFields,
             'jml.case_completed'         => $jmlFields,
+            'jml.steps_finished'         => $jmlFields,
         ];
         // GH #274: every task event carries the ticket the task belongs to (TasksService),
         // so a task workflow can act on its ticket - or check it has one.
@@ -2337,6 +2339,19 @@ class WorkflowEngine
             searchIndexHandleEvent($event, $payload);
         } catch (Throwable $sEx) {
             error_log('[WorkflowEngine::dispatch] search index: ' . $sEx->getMessage());
+        }
+
+        // Discussion #548: a Starters & leavers case whose last step this was. Here, like the
+        // two above, so every way of closing a ticket or task that fires the event counts
+        // (the background job catches the ways that fire none), and BEFORE the "Workflows
+        // is switched off" return: a template's "mark the case done" is not a workflow.
+        if ($event === 'ticket.status_changed' || $event === 'task.status_changed' || $event === 'task.completed') {
+            try {
+                require_once __DIR__ . '/../../includes/starters/service.php';
+                StartersService::stepEvent(connectToDatabase(), $event, $payload);
+            } catch (Throwable $jEx) {
+                error_log('[WorkflowEngine::dispatch] starters finished: ' . $jEx->getMessage());
+            }
         }
 
         try {

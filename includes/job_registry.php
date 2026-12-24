@@ -287,6 +287,22 @@ function jobRegistry(): array
             'needed'  => fn(PDO $c) => jobSettingStrict($c, 'knowledge_vision_api_key') !== ''
                                        || jobSettingStrict($c, 'knowledge_vision_compatible_base_url') !== '',
         ],
+        // Discussion #548: Starters & leavers cases whose steps are all finished - the
+        // jml.steps_finished trigger and a template's "mark the case done". Most are caught
+        // the moment the last step closes (WorkflowEngine::dispatch); this catches the rest.
+        // Needed once a template has the tick or a workflow listens for the trigger.
+        'starters_finished' => [
+            'command' => 'php cron/starters_finished.php', 'web' => false,
+            'interval' => 15, 'grace' => 45, 'max_runtime' => 5,
+            'needed'  => function (PDO $c) {
+                try {
+                    return (bool)$c->query("SELECT 1 FROM jml_templates WHERE auto_done = 1 LIMIT 1")->fetchColumn()
+                        || (bool)$c->query("SELECT 1 FROM workflows WHERE is_active = 1 AND trigger_event = 'jml.steps_finished' LIMIT 1")->fetchColumn();
+                } catch (Throwable $e) {
+                    return false;   // before Database Verification
+                }
+            },
+        ],
         'lms_reminders' => [
             'command' => 'php cron/lms_reminders.php', 'web' => true,
             'interval' => 1440, 'grace' => 360, 'max_runtime' => 10,
@@ -359,7 +375,7 @@ function jobRegistry(): array
     // GH #217. A job whose module is switched off for the install is not needed:
     // it skips by design, and health must not call that overdue.
     $jobModules = [
-        'lms_reminders' => 'lms', 'access_reviews' => 'access', 'knowledge_review_reminders' => 'knowledge', 'knowledge_picture_descriptions' => 'knowledge', 'domains' => 'domains', 'task_recurrence' => 'tasks',
+        'lms_reminders' => 'lms', 'access_reviews' => 'access', 'knowledge_review_reminders' => 'knowledge', 'knowledge_picture_descriptions' => 'knowledge', 'starters_finished' => 'starters', 'domains' => 'domains', 'task_recurrence' => 'tasks',
         'webhook_deliveries' => 'workflow', 'proxmox_sync' => 'assets', 'vcloud_sync' => 'assets',
         'intune_sync' => 'assets', 'intune_app_sync' => 'assets', 'virt_watch' => 'assets',
         'sla_breach' => 'sla',   // a Tickets feature (slice 2)

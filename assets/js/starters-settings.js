@@ -187,6 +187,7 @@
             + (look.ticket_types || []).map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('');
         $('jmlTplTicketType').value = t && t.ticket_type_id ? String(t.ticket_type_id) : '';
         $('jmlTplEmailReq').checked = !!(t && t.email_requester);
+        $('jmlTplAutoDone').checked = !!(t && t.auto_done);   // discussion #548
         $('jmlTplTicketBits').hidden = !look.tickets_ready;
         $('jmlTplDelete').hidden = !t;
         $('jmlTplError').hidden = true;
@@ -211,6 +212,7 @@
                 description: $('jmlTplDesc').value, is_active: $('jmlTplActive').checked,
                 form_id: $('jmlTplForm').value || null, match_rule: readRule($('jmlTplMatch')), steps: readSteps(),
                 ticket_type_id: $('jmlTplTicketType').value || null, email_requester: $('jmlTplEmailReq').checked,
+                auto_done: $('jmlTplAutoDone').checked,
             } });
             m.close();
             window.showToast && showToast(T('settings.saved'), 'success');

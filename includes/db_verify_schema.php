@@ -9016,6 +9016,7 @@ return [
         'match_rule'        => 'TEXT NULL',
         'ticket_type_id'    => 'INT NULL',                       // GH #316: ticket steps' type
         'email_requester'   => 'TINYINT(1) NOT NULL DEFAULT 0',  // GH #316: their requester gets the automatic emails
+        'auto_done'         => 'TINYINT(1) NOT NULL DEFAULT 0',  // discussion #548: mark the case done when every step is finished
         'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
@@ -9054,6 +9055,7 @@ return [
         'created_by'          => 'INT NULL',
         'created_datetime'    => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'completed_datetime'  => 'DATETIME NULL',
+        'steps_finished_datetime' => 'DATETIME NULL',   // discussion #548
         'is_demo'             => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     // GH #316: the tickets a case raised - see freeitsm.sql.

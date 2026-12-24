@@ -19,9 +19,11 @@
  *                   AssetsService::updateFields for a status - Retired included
  *   leaving         userActiveSets() (includes/users.php), shared with the
  *                   person screen
- *   automation      WorkflowEngine::dispatch - jml.case_created and
- *                   jml.case_completed, so a workflow can email, raise a ticket
- *                   or post to chat without any code here
+ *   automation      WorkflowEngine::dispatch - jml.case_created,
+ *                   jml.case_completed and jml.steps_finished (discussion #548),
+ *                   so a workflow can email, raise a ticket or post to chat
+ *                   without any code here; a template can also mark its case
+ *                   done when every step is finished (checkFinished)
  *   the person      People shows a section from casesForPerson()
  *
  * The tables are in database/freeitsm.sql (jml_*). Pages and endpoints are thin:
@@ -90,6 +92,7 @@ final class StartersService
             $t['match_rule'] = $t['match_rule'] ? json_decode($t['match_rule'], true) : null;
             $t['ticket_type_id'] = isset($t['ticket_type_id']) && $t['ticket_type_id'] !== null ? (int)$t['ticket_type_id'] : null;   // GH #316
             $t['email_requester'] = !empty($t['email_requester']);
+            $t['auto_done'] = !empty($t['auto_done']);   // discussion #548
             $t['steps'] = self::steps($conn, $t['id']);
             $out[] = $t;
         }
@@ -207,6 +210,10 @@ final class StartersService
                      ->execute([$kind->value, mb_substr($name, 0, 150), $desc, array_key_exists('is_active', $in) && empty($in['is_active']) ? 0 : 1, $formId, $match]);
                 $id = (int)$conn->lastInsertId();
                 if ($tkCols) $conn->prepare("UPDATE jml_templates SET ticket_type_id = ?, email_requester = ? WHERE id = ?")->execute([$ticketTypeId, $emailRequester, $id]);
+            }
+            // Discussion #548: mark the case done when every step is finished.
+            if (self::finishedReady($conn)) {
+                $conn->prepare("UPDATE jml_templates SET auto_done = ? WHERE id = ?")->execute([!empty($in['auto_done']) ? 1 : 0, $id]);
             }
             $ins = $conn->prepare("INSERT INTO jml_template_steps (template_id, title, description, assigned_team_id, assigned_analyst_id, due_offset_days, checklist_template_id, condition_rule, display_order"
                                    . ($tkCols ? ', raise_as, ticket_name' : '') . ")
@@ -1112,6 +1119,123 @@ final class StartersService
         if ($to === JmlStatus::Done) {
             WorkflowEngine::dispatch('jml.case_completed', ['jml_case' => self::eventPayload($conn, $id)]);
         }
+    }
+
+    // ----------------------------------------------------------------------
+    //  Discussion #548: when every step of a case is finished
+    // ----------------------------------------------------------------------
+
+    /** True once Database Verification has added jml_templates.auto_done and jml_cases.steps_finished_datetime. */
+    public static function finishedReady(PDO $conn): bool
+    {
+        static $ready = null;
+        if ($ready !== null) return $ready;
+        try {
+            $conn->query("SELECT auto_done FROM jml_templates LIMIT 0");
+            $conn->query("SELECT steps_finished_datetime FROM jml_cases LIMIT 0");
+            return $ready = true;
+        } catch (Throwable $e) {
+            return $ready = false;
+        }
+    }
+
+    /**
+     * Look at one open case: when its last step has just been finished, say so ONCE -
+     * a history line and the jml.steps_finished workflow trigger - and, when its template
+     * says "Mark the case done when every step is finished", mark it done (which fires
+     * jml.case_completed, exactly as pressing Done does). A case whose steps were all
+     * finished and then one reopened is unflagged, so it can finish - and say so - again.
+     *
+     * A case with no steps never finishes this way: there is nothing to have done.
+     *
+     * TRAP: steps_finished_datetime is claimed with "... WHERE steps_finished_datetime IS
+     * NULL" and rowCount(), not read-then-write: a ticket closed on the screen and the
+     * background job can look at the same case at the same moment, and the trigger must
+     * fire once.
+     *
+     * @return array{finished:bool, done:bool}  whether it fired now, whether it was marked done now
+     */
+    public static function checkFinished(PDO $conn, int $caseId): array
+    {
+        $out = ['finished' => false, 'done' => false];
+        if (!self::finishedReady($conn)) return $out;
+        $st = $conn->prepare("SELECT c.id, c.status, c.steps_finished_datetime, COALESCE(tp.auto_done, 0) AS auto_done, " . self::progressSql($conn) . "
+                                FROM jml_cases c LEFT JOIN jml_templates tp ON tp.id = c.template_id WHERE c.id = ?");
+        $st->execute([$caseId]);
+        $c = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$c || $c['status'] !== JmlStatus::Open->value) return $out;
+        $total = (int)$c['steps_total'];
+        $done  = (int)$c['steps_done'];
+        if ($total === 0 || $done < $total) {
+            if ($c['steps_finished_datetime'] !== null) {
+                $conn->prepare("UPDATE jml_cases SET steps_finished_datetime = NULL WHERE id = ?")->execute([$caseId]);
+            }
+            return $out;
+        }
+        $system = ActorContext::system('Starters & leavers');
+        if ($c['steps_finished_datetime'] === null) {
+            $claim = $conn->prepare("UPDATE jml_cases SET steps_finished_datetime = UTC_TIMESTAMP() WHERE id = ? AND steps_finished_datetime IS NULL");
+            $claim->execute([$caseId]);
+            if ($claim->rowCount() === 1) {
+                self::audit($conn, $caseId, $system, 'steps_finished', null, (string)$total);
+                WorkflowEngine::dispatch('jml.steps_finished', ['jml_case' => self::eventPayload($conn, $caseId)]);
+                $out['finished'] = true;
+            }
+        }
+        if ((int)$c['auto_done'] === 1) {
+            self::setStatus($conn, $system, $caseId, JmlStatus::Done->value);
+            $out['done'] = true;
+        }
+        return $out;
+    }
+
+    /**
+     * Called by WorkflowEngine::dispatch() for every ticket.status_changed, task.status_changed
+     * and task.completed, so a case finishes the moment its last step closes - however it was
+     * closed, as long as something fired the event. The background job (cron/starters_finished.php,
+     * sweepFinished) catches the ways that fire none: a merge, an import, a status renamed closed.
+     */
+    public static function stepEvent(PDO $conn, string $event, array $payload): void
+    {
+        if (!self::finishedReady($conn)) return;
+        $cases = [];
+        if ($event === 'ticket.status_changed' && !empty($payload['ticket']['id']) && self::ticketsReady($conn)) {
+            $st = $conn->prepare("SELECT case_id FROM jml_case_tickets WHERE ticket_id = ?");
+            $st->execute([(int)$payload['ticket']['id']]);
+            $cases = $st->fetchAll(PDO::FETCH_COLUMN);
+        } elseif (($event === 'task.status_changed' || $event === 'task.completed') && !empty($payload['task']['id'])) {
+            $st = $conn->prepare("SELECT c.id FROM jml_cases c JOIN tasks t ON t.parent_task_id = c.parent_task_id WHERE t.id = ?");
+            $st->execute([(int)$payload['task']['id']]);
+            $cases = $st->fetchAll(PDO::FETCH_COLUMN);
+        }
+        foreach ($cases as $id) self::checkFinished($conn, (int)$id);
+    }
+
+    /**
+     * The background job's pass: every open case whose steps are all finished and that has
+     * not said so yet (or whose template marks it done), and every flagged case a step has
+     * since reopened.
+     *
+     * @return array{checked:int, finished:int, done:int}
+     */
+    public static function sweepFinished(PDO $conn, int $max = 500): array
+    {
+        $out = ['checked' => 0, 'finished' => 0, 'done' => 0];
+        if (!self::finishedReady($conn)) return $out;
+        $ids = $conn->query("SELECT x.id FROM (
+                                SELECT c.id, c.steps_finished_datetime, COALESCE(tp.auto_done, 0) AS auto_done, " . self::progressSql($conn) . "
+                                  FROM jml_cases c LEFT JOIN jml_templates tp ON tp.id = c.template_id
+                                 WHERE c.status = 'open') x
+                              WHERE (x.steps_total > 0 AND x.steps_done = x.steps_total AND (x.steps_finished_datetime IS NULL OR x.auto_done = 1))
+                                 OR (x.steps_finished_datetime IS NOT NULL AND x.steps_done < x.steps_total)
+                              ORDER BY x.id LIMIT " . max(1, (int)$max))->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($ids as $id) {
+            $r = self::checkFinished($conn, (int)$id);
+            $out['checked']++;
+            if ($r['finished']) $out['finished']++;
+            if ($r['done']) $out['done']++;
+        }
+        return $out;
     }
 
     /**

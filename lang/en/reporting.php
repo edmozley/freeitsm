@@ -425,8 +425,10 @@ return [
         'name_files_offline_sync'    => 'Files offline copies',
         'name_knowledge_review_reminders'    => 'Knowledge review reminders',   // GH #469
         'affects_knowledge_review_reminders' => 'Telling article owners when their Knowledge reviews are due',
-        'name_knowledge_picture_descriptions'    => 'Knowledge picture descriptions',   // #605
-        'affects_knowledge_picture_descriptions' => 'Describing the pictures in public articles, so the web chat can choose the right one',
+        'name_starters_finished' => 'Starters & leavers: cases with every step finished',
+            'name_knowledge_picture_descriptions'    => 'Knowledge picture descriptions',   // #605
+        'affects_starters_finished' => 'A case whose last step was closed by a merge or an import would not say it is finished, or be marked done by its template',
+            'affects_knowledge_picture_descriptions' => 'Describing the pictures in public articles, so the web chat can choose the right one',
         'affects_files_offline_sync' => 'Keeping server copies of files marked "Make available offline" up to date',
         'name_lms_reminders'         => 'Training reminders',
         'name_access_reviews'        => 'Access reviews',
