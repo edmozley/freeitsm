@@ -740,6 +740,10 @@ return [
                 'awaiting' => 'En indkøbsordre venter på din godkendelse',
                 'decided' => 'En indkøbsordre, du har sendt, er afgjort',
             ],
+            'major_incident' => [
+                'role'  => 'Du har fået en rolle i en større hændelse',
+                'ended' => 'En større hændelse, du har en rolle i, er afsluttet',
+            ],
             'shipment' => [
                 'delivered' => 'En forsendelse, du har oprettet, er leveret - bekræft at den er modtaget',
                 'exception' => 'En forsendelse, du har oprettet, har en leveringsfejl',
@@ -836,6 +840,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'En indkøbsordre når et godkendelsestrin, som jeg afgør',
                 'decided' => 'En indkøbsordre, jeg har sendt til godkendelse eller registreret, er godkendt, sendt retur til rettelse eller afvist',
+            ],
+            'major_incident' => [
+                'role'  => 'Jeg får en rolle i en større hændelse (lederen, når en erklæres)',
+                'ended' => 'En større hændelse, jeg har en rolle i, er løst eller trukket tilbage',
             ],
             'shipment' => [
                 'delivered' => 'En forsendelse, jeg har oprettet, leveres af kureren (så jeg kan bekræfte, at den er modtaget)',

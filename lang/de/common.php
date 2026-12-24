@@ -740,6 +740,10 @@ return [
                 'awaiting' => 'Eine Bestellung wartet auf Ihre Genehmigung',
                 'decided' => 'Über eine von Ihnen gesendete Bestellung wurde entschieden',
             ],
+            'major_incident' => [
+                'role'  => 'Ihnen wurde eine Rolle in einem Major Incident zugewiesen',
+                'ended' => 'Ein Major Incident, in dem Sie eine Rolle haben, ist beendet',
+            ],
             'shipment' => [
                 'delivered' => 'Eine von Ihnen erstellte Sendung wurde zugestellt - bestätigen Sie den Empfang',
                 'exception' => 'Eine von Ihnen erstellte Sendung hat ein Zustellproblem',
@@ -836,6 +840,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Eine Bestellung erreicht einen Genehmigungsschritt, über den ich entscheide',
                 'decided' => 'Eine Bestellung, die ich zur Genehmigung gesendet oder erfasst habe, wurde genehmigt, zur Korrektur zurückgegeben oder abgelehnt',
+            ],
+            'major_incident' => [
+                'role'  => 'Mir wird eine Rolle in einem Major Incident zugewiesen (die Leitung, wenn einer ausgerufen wird)',
+                'ended' => 'Ein Major Incident, in dem ich eine Rolle habe, ist behoben oder zurückgezogen',
             ],
             'shipment' => [
                 'delivered' => 'Eine von mir erstellte Sendung wird vom Kurier zugestellt (damit ich den Empfang bestätigen kann)',

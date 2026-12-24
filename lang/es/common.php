@@ -740,6 +740,10 @@ return [
                 'awaiting' => 'Una orden de compra espera su aprobación',
                 'decided' => 'Se ha decidido una orden de compra que usted envió',
             ],
+            'major_incident' => [
+                'role'  => 'Se le ha asignado un rol en un incidente grave',
+                'ended' => 'Ha terminado un incidente grave en el que tiene un rol',
+            ],
             'shipment' => [
                 'delivered' => 'Un envío que creó ha sido entregado: confirme que se ha recibido',
                 'exception' => 'Un envío que creó tiene una incidencia de entrega',
@@ -836,6 +840,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Una orden de compra llega a un paso de aprobación que decido yo',
                 'decided' => 'Una orden de compra que envié a aprobación o registré se aprueba, se devuelve para correcciones o se rechaza',
+            ],
+            'major_incident' => [
+                'role'  => 'Se me asigna un rol en un incidente grave (el responsable, cuando se declara uno)',
+                'ended' => 'Un incidente grave en el que tengo un rol se resuelve o se desestima',
             ],
             'shipment' => [
                 'delivered' => 'Un envío que he creado es entregado por el transportista (para que pueda confirmar que se ha recibido)',

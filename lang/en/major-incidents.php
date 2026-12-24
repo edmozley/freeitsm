@@ -220,6 +220,7 @@ return [
             'lead' => 'Who does what while it runs.',
             'p1' => 'Each role has a list next to it: choose the person who holds it. Choose <strong>Nobody</strong> to take a role away. Every change is written on the timeline.',
             'p2' => 'The <strong>Major incident manager</strong> always has someone - give the role to another person to hand over. Roles marked <strong>*</strong> are required: they must be held by someone before the major incident can be resolved.',
+            'p3' => 'Whoever is given a role is told in the bell (and by email, if they choose), and everyone holding a role is told when the major incident is resolved or stood down - never the person who made the change. Each notice can be switched off in <strong>Preferences</strong>.',
         ],
         'timeline' => [
             'title' => 'The timeline',

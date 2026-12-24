@@ -253,6 +253,34 @@ final class MajorIncidentsService
              ->execute([$miId, $event, $ctx->actorId > 0 ? $ctx->actorId : null, $detail !== null ? mb_substr($detail, 0, 1000) : null]);
     }
 
+    /**
+     * The bell (and email, by their Preferences) for analysts on a major incident - never for
+     * whoever made the change, and a notice never undoes it.
+     *   major_incident.role  - you were given a role on it (the manager when it is declared);
+     *   major_incident.ended - one you hold a role on was resolved or stood down.
+     *
+     * @param int[] $analystIds
+     */
+    private static function tell(PDO $conn, ActorContext $ctx, int $miId, array $analystIds, string $type, string $body): void
+    {
+        try {
+            require_once __DIR__ . '/notifications.php';
+            $st = $conn->prepare("SELECT m.summary, t.subject FROM major_incidents m JOIN tickets t ON t.id = m.ticket_id WHERE m.id = ?");
+            $st->execute([$miId]);
+            $r = $st->fetch(PDO::FETCH_ASSOC) ?: [];
+            $ref = self::reference($miId);
+            $title = trim($ref . ' ' . (string)(($r['summary'] ?? '') !== '' ? $r['summary'] : ($r['subject'] ?? '')));
+            foreach (array_unique(array_map('intval', $analystIds)) as $to) {
+                if ($to <= 0 || $to === $ctx->actorId || !NotificationsService::typeEnabled($conn, $to, $type)) continue;
+                NotificationsService::notify($conn, ['analyst_id' => $to, 'event_type' => $type, 'entity_type' => 'major_incident',
+                    'entity_id' => $miId, 'entity_ref' => $ref, 'title' => mb_substr($title, 0, 250),
+                    'body' => $body, 'actor_id' => $ctx->actorId ?: null, 'actor_name' => $ctx->actorName ?: null]);
+            }
+        } catch (Throwable $e) {
+            error_log('major incidents: notice: ' . $e->getMessage());   // a notice never undoes the change
+        }
+    }
+
     /** An internal note on the major incident's ticket, so the ticket's own history tells the story too. */
     private static function ticketNote(PDO $conn, ActorContext $ctx, int $ticketId, string $text): void
     {
@@ -364,6 +392,7 @@ final class MajorIncidentsService
             throw $e;
         }
         self::ticketNote($conn, $ctx, $ticketId, t('major-incidents.note.declared', ['ref' => self::reference($miId), 'manager' => self::analystName($conn, $managerId)]));
+        if ($roleId) self::tell($conn, $ctx, $miId, [$managerId], 'major_incident.role', self::roleName($conn, $roleId));
         self::dispatch($conn, 'major_incident.declared', $miId);
         return $miId;
     }
@@ -390,10 +419,14 @@ final class MajorIncidentsService
         $a = $conn->prepare("SELECT 1 FROM analysts WHERE id = ? AND is_active = 1");
         $a->execute([$analystId]);
         if (!$a->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose an active analyst.');
+        $was = $conn->prepare("SELECT analyst_id FROM major_incident_role_holders WHERE major_incident_id = ? AND role_id = ?");
+        $was->execute([$miId, $roleId]);
+        $already = (int)$was->fetchColumn() === $analystId;
         $conn->prepare("INSERT INTO major_incident_role_holders (major_incident_id, role_id, analyst_id, assigned_datetime) VALUES (?, ?, ?, UTC_TIMESTAMP())
                         ON DUPLICATE KEY UPDATE analyst_id = VALUES(analyst_id), assigned_datetime = VALUES(assigned_datetime)")
              ->execute([$miId, $roleId, $analystId]);
         self::event($conn, $miId, $ctx, 'role_set', $role['name'] . ': ' . self::analystName($conn, $analystId));
+        if (!$already) self::tell($conn, $ctx, $miId, [$analystId], 'major_incident.role', (string)$role['name']);
     }
 
     /**
@@ -444,6 +477,7 @@ final class MajorIncidentsService
                  ->execute([mb_substr($note, 0, 1000), $ctx->actorId > 0 ? $ctx->actorId : null, $miId]);
             self::event($conn, $miId, $ctx, 'stood_down', $note);
             self::ticketNote($conn, $ctx, (int)$mi['ticket_id'], t('major-incidents.note.stood_down', ['ref' => self::reference($miId), 'reason' => $note]));
+            self::tellHolders($conn, $ctx, $miId, t('major-incidents.status.stood_down') . ': ' . $note);
             self::dispatch($conn, 'major_incident.stood_down', $miId);
             return;
         }
@@ -458,7 +492,16 @@ final class MajorIncidentsService
              ->execute([$ctx->actorId > 0 ? $ctx->actorId : null, $miId]);
         self::event($conn, $miId, $ctx, 'resolved', $note !== '' ? $note : null);
         self::ticketNote($conn, $ctx, (int)$mi['ticket_id'], t('major-incidents.note.resolved', ['ref' => self::reference($miId)]) . ($note !== '' ? "\n\n" . $note : ''));
+        self::tellHolders($conn, $ctx, $miId, t('major-incidents.status.resolved') . ($note !== '' ? ': ' . $note : ''));
         self::dispatch($conn, 'major_incident.resolved', $miId);
+    }
+
+    /** major_incident.ended for everybody holding a role on it. */
+    private static function tellHolders(PDO $conn, ActorContext $ctx, int $miId, string $body): void
+    {
+        $h = $conn->prepare("SELECT analyst_id FROM major_incident_role_holders WHERE major_incident_id = ?");
+        $h->execute([$miId]);
+        self::tell($conn, $ctx, $miId, $h->fetchAll(PDO::FETCH_COLUMN), 'major_incident.ended', mb_substr($body, 0, 500));
     }
 
     // ======================================================================

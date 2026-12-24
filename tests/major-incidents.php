@@ -137,9 +137,21 @@ try {
     try { MajorIncidentsService::close($conn, $mctx, $id, 'resolved'); } catch (ServiceError $e) { $err = $e->errorCode . ' ' . $e->getMessage(); }
     ok('Resolve is refused while a required role is empty, naming it', str_starts_with($err, 'roles_missing') && str_contains($err, "$tag scribe"), $err);
     MajorIncidentsService::setRole($conn, $mctx, $id, $rid, $plain);
+    // Read now: a later notice about the same major incident, still unread, is coalesced into this row.
+    $roleNotice = (int)$conn->query("SELECT COUNT(*) FROM notifications WHERE analyst_id = $plain AND event_type = 'major_incident.role' AND entity_type = 'major_incident' AND entity_id = $id")->fetchColumn();
     MajorIncidentsService::close($conn, $mctx, $id, 'resolved', 'Supplier fixed the relay');
     $mi = MajorIncidentsService::get($conn, $actx, $id);
     ok('once the role is held it resolves', $mi['status'] === 'resolved' && $mi['resolved_datetime'] !== null && !$mi['can_run']);
+    $told = function (int $who, string $type) use ($conn, &$id) {
+        $q = $conn->prepare("SELECT COUNT(*) FROM notifications WHERE analyst_id = ? AND event_type = ? AND entity_type = 'major_incident' AND entity_id = ?");
+        $q->execute([$who, $type, $id]);
+        return (int)$q->fetchColumn();
+    };
+    ok('notice: the manager chosen at declare is told of the role', $told($mgr, 'major_incident.role') === 1);
+    ok('notice: whoever is given a role is told', $roleNotice === 1);
+    ok('notice: role holders are told when it ends (the unread role notice becomes it) - but not whoever ended it',
+        $told($plain, 'major_incident.ended') === 1 && $told($mgr, 'major_incident.ended') === 0);
+    ok('notice: never to the declarer about their own declare', $told($admin, 'major_incident.role') === 0);
     ok('...a note on the ticket, and major_incident.resolved fires', count($runs('resolved')) === 1
         && (int)$conn->query("SELECT COUNT(*) FROM ticket_notes WHERE ticket_id = $ticketId")->fetchColumn() === 2);
     ok('...and the ticket\'s banner is gone', MajorIncidentsService::forTicket($conn, $actx, $ticketId) === null);
@@ -260,6 +272,7 @@ try {
     foreach ($made['sessions'] as $f) @unlink($f);
     $in = fn(array $ids) => implode(',', array_map('intval', $ids ?: [0]));
     $mis = $in($made['mis']);
+    $conn->exec("DELETE FROM notifications WHERE entity_type = 'major_incident' AND entity_id IN ($mis)");
     $conn->exec("DELETE FROM major_incident_events WHERE major_incident_id IN ($mis)");
     $conn->exec("DELETE FROM major_incident_role_holders WHERE major_incident_id IN ($mis)");
     $conn->exec("DELETE FROM major_incident_criteria_met WHERE major_incident_id IN ($mis)");

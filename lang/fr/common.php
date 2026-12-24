@@ -740,6 +740,10 @@ return [
                 'awaiting' => 'Un bon de commande attend votre approbation',
                 'decided' => 'Un bon de commande que vous avez envoyé a été tranché',
             ],
+            'major_incident' => [
+                'role'  => 'Un rôle vous a été attribué dans un incident majeur',
+                'ended' => 'Un incident majeur dans lequel vous avez un rôle est terminé',
+            ],
             'shipment' => [
                 'delivered' => 'Une expédition que vous avez créée a été livrée - confirmez sa réception',
                 'exception' => 'Une expédition que vous avez créée a un incident de livraison',
@@ -836,6 +840,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Un bon de commande atteint une étape d\'approbation que je décide',
                 'decided' => 'Un bon de commande que j\'ai envoyé pour approbation ou enregistré est approuvé, renvoyé pour corrections ou refusé',
+            ],
+            'major_incident' => [
+                'role'  => 'Un rôle m\'est attribué dans un incident majeur (le responsable, quand un incident est déclaré)',
+                'ended' => 'Un incident majeur dans lequel j\'ai un rôle est résolu ou l\'alerte est levée',
             ],
             'shipment' => [
                 'delivered' => 'Une expédition que j\'ai créée est livrée par le transporteur (pour que je puisse confirmer sa réception)',

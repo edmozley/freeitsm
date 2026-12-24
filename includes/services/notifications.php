@@ -279,6 +279,10 @@ class NotificationsService
             // creator, never to whoever moved it. LogisticsService::tellCreator().
             'shipment.delivered'         => ['default' => true,  'entity' => 'shipment'],
             'shipment.exception'         => ['default' => true,  'entity' => 'shipment'],
+            // Major incidents: you were given a role on one (the manager when it is declared),
+            // or one you hold a role on ended. Never to whoever did it. MajorIncidentsService::tell().
+            'major_incident.role'        => ['default' => true,  'entity' => 'major_incident'],
+            'major_incident.ended'       => ['default' => true,  'entity' => 'major_incident'],
             // GH #505: adding somebody to (or taking them out of) a group for an access
             // service failed - to the analysts who manage access services, and to whoever
             // asked for it. On: a failed change is never silent (access_services.php).
@@ -568,6 +572,7 @@ class NotificationsService
         'catalogue_request' => 'forms',   // GH #160
         'purchase_order' => 'purchase-orders',   // 7.0.0 PO stage 2
         'shipment' => 'logistics',   // #554
+        'major_incident' => 'major-incidents',
         'access_grant' => 'access',   // GH #572
         'access_service_owned' => 'access',   // GH #574
     ];

@@ -740,6 +740,10 @@ return [
                 'awaiting' => 'Pesanan pembelian menunggu persetujuan Anda',
                 'decided' => 'Pesanan pembelian yang Anda kirim telah diputuskan',
             ],
+            'major_incident' => [
+                'role'  => 'Anda diberi peran dalam insiden besar',
+                'ended' => 'Insiden besar tempat Anda memegang peran telah berakhir',
+            ],
             'shipment' => [
                 'delivered' => 'Pengiriman yang Anda buat telah diantar - konfirmasikan bahwa sudah diterima',
                 'exception' => 'Pengiriman yang Anda buat mengalami masalah pengantaran',
@@ -836,6 +840,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Pesanan pembelian mencapai langkah persetujuan yang saya putuskan',
                 'decided' => 'Pesanan pembelian yang saya kirim untuk persetujuan atau saya daftarkan disetujui, dikembalikan untuk diperbaiki, atau ditolak',
+            ],
+            'major_incident' => [
+                'role'  => 'Saya diberi peran dalam insiden besar (pengelola, saat insiden dinyatakan)',
+                'ended' => 'Insiden besar tempat saya memegang peran teratasi atau ditarik kembali',
             ],
             'shipment' => [
                 'delivered' => 'Pengiriman yang saya buat diantar oleh kurir (agar saya dapat mengonfirmasi penerimaannya)',

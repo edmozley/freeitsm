@@ -763,6 +763,10 @@ return [
                 'awaiting' => 'A purchase order is waiting for your approval',
                 'decided'  => 'A purchase order you sent has been decided',
             ],
+            'major_incident' => [
+                'role'  => 'You were given a role on a major incident',
+                'ended' => 'A major incident you hold a role on has ended',
+            ],
             'shipment' => [   // Logistics #554
                 'delivered' => 'A shipment you created was delivered - confirm it was received',
                 'exception' => 'A shipment you created has a delivery exception',
@@ -866,6 +870,10 @@ return [
             'purchase_order' => [   // 7.0.0 PO stage 2
                 'awaiting' => 'A purchase order reaches an approval step I decide',
                 'decided'  => 'A purchase order I sent for approval, or registered, is approved, returned for corrections or rejected',
+            ],
+            'major_incident' => [
+                'role'  => 'I am given a role on a major incident (the manager when one is declared)',
+                'ended' => 'A major incident I hold a role on is resolved or stood down',
             ],
             'shipment' => [   // Logistics #554
                 'delivered' => 'A shipment I created is delivered by the courier (so I can confirm it was received)',
