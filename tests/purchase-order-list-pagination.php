@@ -19,7 +19,8 @@ require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/services/purchase_orders.php';
 
 $expected = getenv('FREEITSM_TEST_DATABASE');
-if ($expected && DB_NAME !== $expected) { fwrite(STDERR, "Refusing: connected to " . DB_NAME . ", expected $expected\n"); exit(2); }
+if (!$expected) { echo "(skipped: set FREEITSM_TEST_DATABASE)\n"; exit(0); }
+if (DB_NAME !== $expected) { fwrite(STDERR, "Refusing: connected to " . DB_NAME . ", expected $expected\n"); exit(2); }
 
 $pass = 0; $fail = 0;
 function ok(string $what, bool $cond, string $detail = ''): void {
@@ -35,6 +36,7 @@ $admin = (int)$conn->query("SELECT id FROM analysts WHERE is_admin = 1 AND is_ac
 if (!$admin) { fwrite(STDERR, "No active administrator for the test context.\n"); exit(2); }
 $ctx = new ActorContext($admin, null, 'ui', 'en', 'ZZ pagination tester');
 $token = 'ZZPAGE' . getmypid();
+$created = [];
 
 $statusId = function (string $stage) use ($conn): int {
     $st = $conn->prepare("SELECT id FROM purchase_order_statuses WHERE stage = ? AND is_active = 1 ORDER BY display_order LIMIT 1");
@@ -53,10 +55,13 @@ try {
         VALUES (?, 'issued', 'other', ?, ?, ?)");
     $insert->execute([$token . ' target older', $token, $ordered, '2000-01-01 00:00:00']);
     $older = (int)$conn->lastInsertId();
+    $created[] = $older;
     $insert->execute([$token . ' target newer', $token, $ordered, '2000-01-02 00:00:00']);
     $newer = (int)$conn->lastInsertId();
+    $created[] = $newer;
     for ($i = 0; $i < 505; $i++) {
         $insert->execute([$token . ' filler ' . $i, $token, $new, gmdate('Y-m-d H:i:s')]);
+        $created[] = (int)$conn->lastInsertId();
     }
 
     $filtered = PurchaseOrdersService::list($conn, $ctx, ['q' => $token, 'tile' => 'ordered']);
@@ -70,8 +75,8 @@ try {
     ok('ordinary unfiltered SQL pagination is preserved', count($page1) === 500 && count($page2) === 7,
         count($page1) . ' + ' . count($page2));
 } finally {
-    $cleanup = $conn->prepare('DELETE FROM purchase_orders WHERE party_name = ?');
-    $cleanup->execute([$token]);
+    $cleanup = $conn->prepare('DELETE FROM purchase_orders WHERE id = ?');
+    foreach ($created as $id) $cleanup->execute([$id]);
 }
 
 echo "\n$pass passed, $fail failed\n";
