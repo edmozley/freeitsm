@@ -679,7 +679,7 @@ $translationNamespaces = ['common', 'change-management'];
     <script src="<?php echo BASE_URL; ?>assets/js/change-risk.js?v=1"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/change-checklists.js?v=3"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/task-side-panel.js?v=1"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=57"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=58"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=83"></script>
 </body>
 </html>

@@ -384,7 +384,7 @@ $translationNamespaces = ['common', 'contracts'];
                         <td>${escapeHtml(c.party_label || '-')}${c.party_type === 'customer' ? ' <span class="party-badge">' + escapeHtml(window.t('contracts.party.customer')) + '</span>' : ''}</td>
                         <td>${escapeHtml(c.owner_name || '-')}</td>
                         <td>${formatDate(c.contract_end)}</td>
-                        <td><span class="status-badge ${status.class}">${status.label}</span></td>
+                        <td><span class="status-badge ${status.class}">${escapeHtml(status.label)}</span></td>
                         <td>
                             <a href="view.php?id=${c.id}" class="action-btn" title="${escapeHtml(window.t('contracts.actions.view'))}">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>

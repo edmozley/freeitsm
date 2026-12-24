@@ -183,6 +183,31 @@ function langOverridesDownloadZip(PDO $conn, string $locale): string
  *
  * @return array{namespace:string, stored:int, same:int, failed:list<array{key:string,error:string}>}
  */
+/**
+ * Is every tag in the translation one the English string already has, exactly?
+ *
+ * TRAP: pages print translated strings as HTML, so an uploaded string is markup. The
+ * shared check (i18nVerifyRows) compares tag NAMES only, which lets a <strong> gain an
+ * attribute the English never had. An upload may only reuse the English tags verbatim;
+ * whitespace inside a tag is the one difference allowed.
+ */
+function langOverridesTagsAsShipped(string $english, string $translation): bool
+{
+    $norm = function (string $s): array {
+        preg_match_all('#</?[a-zA-Z][^>]*>#', $s, $m);
+        return array_unique(array_map(fn($t) => preg_replace('/\s+/', ' ', $t), $m[0]));
+    };
+    $allowed = array_flip($norm($english));
+    foreach ($norm($translation) as $tag) {
+        if (!isset($allowed[$tag])) return false;
+    }
+    // A "<" that does not open a well-formed tag (e.g. "<img src=x onerror=..." with no
+    // closing ">") must not slip past the pattern above.
+    $bare = preg_replace('#</?[a-zA-Z][^>]*>#', '', $translation);
+    $bareEn = preg_replace('#</?[a-zA-Z][^>]*>#', '', $english);
+    return !preg_match('#<[a-zA-Z/!?]#', $bare) || preg_match('#<[a-zA-Z/!?]#', $bareEn);
+}
+
 function langOverridesImportTsv(PDO $conn, ActorContext $ctx, string $locale, string $ns, string $text): array
 {
     if (!preg_match('/^[a-z0-9_-]+$/', $ns) || !is_file(__DIR__ . "/../lang/en/$ns.php")) {
@@ -199,6 +224,7 @@ function langOverridesImportTsv(PDO $conn, ActorContext $ctx, string $locale, st
         if (!array_key_exists($k, $en)) { $failed[] = ['key' => $k, 'error' => 'There is no such string in this part of FreeITSM.']; continue; }
         $r = i18nVerifyRows([$k => $en[$k]], [$k => $v]);
         if (!$r['ok']) { $failed[] = ['key' => $k, 'error' => preg_replace('/^' . preg_quote($k, '/') . ': /', '', $r['errors'][0])]; continue; }
+        if (!langOverridesTagsAsShipped($en[$k], $v)) { $failed[] = ['key' => $k, 'error' => 'A tag differs from the English one. Keep each tag exactly as it is in English, and translate only the text around it.']; continue; }
         if ($v === $en[$k] && trim($v) !== '') { $same++; continue; }   // still English: nothing to store
         $ok[$k] = $v;
     }

@@ -326,7 +326,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     <div class="widget-filter">
                         <select onchange="onStatusFilterChange(${w.widget_id}, this.value)" data-widget-filter="${w.widget_id}">
                             <option value="">${window.t('asset-management.dashboard.all_statuses')}</option>
-                            ${statusTypes.map(s => `<option value="${s.id}" ${w.status_filter_id == s.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+                            ${statusTypes.map(s => `<option value="${s.id}" ${w.status_filter_id == s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
                         </select>
                     </div>
                 ` : '';

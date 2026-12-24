@@ -569,7 +569,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
                     </div>
                     <div class="detail-group">
                         <label>${escapeHtml(window.t('contracts.detail.status'))}</label>
-                        <div class="value"><span class="status-badge ${status.class}">${status.label}</span></div>
+                        <div class="value"><span class="status-badge ${status.class}">${escapeHtml(status.label)}</span></div>
                     </div>
                     <div class="detail-group full-width">
                         <label>${escapeHtml(window.t('contracts.detail.title_label'))}</label>

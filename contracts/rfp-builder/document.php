@@ -36,6 +36,7 @@ $translationNamespaces = ['common', 'contracts'];
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
+    <script src="../../assets/js/safe-html.js?v=5"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <script src="../../assets/js/tinymce/tinymce.min.js?v=8.10.2"></script>
@@ -671,7 +672,7 @@ $translationNamespaces = ['common', 'contracts'];
                     ${hasContent ? `<button class="btn btn-secondary" onclick="openFramingEdit(${f.id})">${escapeHtml(window.t('common.edit'))}</button>` : ''}
                 ` : '';
                 const body = hasContent
-                    ? `<div class="framing-card-body">${f.section_content}</div>`
+                    ? `<div class="framing-card-body">${safeHtmlFragment(f.section_content)}</div>`
                     : '<div class="framing-card-body empty">' + escapeHtml(window.t('contracts.rfp.document.framing_not_drafted', { name: spec.label })) + '</div>';
 
                 return `
@@ -737,7 +738,7 @@ $translationNamespaces = ['common', 'contracts'];
             ` : '';
 
             const body = hasSection
-                ? `<div class="section-body">${c.section_content || ''}</div>`
+                ? `<div class="section-body">${safeHtmlFragment(c.section_content || '')}</div>`
                 : `<div class="section-empty">${escapeHtml(window.t('contracts.rfp.document.section_not_generated'))}${c.req_count === 0 ? ' ' + escapeHtml(window.t('contracts.rfp.document.no_reqs_assigned')) : ''}</div>`;
 
             return `

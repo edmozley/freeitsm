@@ -33,6 +33,7 @@ $conn = connectToDatabase();
 
 // The RFP's company (3.5.0): one this analyst cannot reach does not exist.
 require_once '../../includes/rfp_scope.php';
+require_once '../../includes/html_sanitise.php';
 if (!rfpCanView($conn, (int)$_SESSION['analyst_id'], $rfpId)) {
     http_response_code(404);
     echo 'RFP not found';
@@ -300,7 +301,7 @@ $today = DateFmt::render(new DateTime('now', new DateTimeZone(Tz::current())), '
                 <?= htmlspecialchars($f['section_title']) ?>
             </h2>
             <?php if (!empty($f['section_content'])): ?>
-                <div class="pv-section-body"><?= $f['section_content'] /* trusted: AI-generated HTML stored in our own DB */ ?></div>
+                <div class="pv-section-body"><?= sanitiseUserHtml((string)$f['section_content']) /* TRAP: not trusted - analysts edit it and the AI writes it from supplier documents */ ?></div>
             <?php else: ?>
                 <div class="pv-empty-section"><?= htmlspecialchars(t('contracts.rfp.preview.not_drafted')) ?></div>
             <?php endif; ?>
@@ -311,7 +312,7 @@ $today = DateFmt::render(new DateTime('now', new DateTimeZone(Tz::current())), '
                 <?= htmlspecialchars($c['name']) ?>
             </h2>
             <?php if (!empty($c['section_content'])): ?>
-                <div class="pv-section-body"><?= $c['section_content'] /* trusted */ ?></div>
+                <div class="pv-section-body"><?= sanitiseUserHtml((string)$c['section_content']) /* see the TRAP above */ ?></div>
             <?php else: ?>
                 <div class="pv-empty-section"><?= htmlspecialchars(t('contracts.rfp.preview.not_generated')) ?></div>
             <?php endif; ?>
