@@ -627,6 +627,30 @@ function mcpTools(): array
             'schema' => ['type' => 'object', 'properties' => [], 'required' => []],
             'module' => 'logistics', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolLogisticsAttention',
         ],
+
+        // Major incidents. Read only, straight from the tables through mcpTicketScopeSql() - a major
+        // incident is exactly as visible as its ticket (the key's companies, the analyst's departments) -
+        // and the ticket AI rules: on a confidential ticket (block policy) the subject, summary and
+        // timeline stay home. Hence company_safe = true.
+        'search_major_incidents' => [
+            'description' => 'Find major incidents - the incidents big enough to need a manager, roles and a timeline: reference (MI-0007), status, '
+                           . 'summary, its ticket, the manager and when it was declared or ended. Use it for "is there a major incident on", '
+                           . '"any major incidents right now", "major incidents this month", "the email outage last week".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'q'      => ['type' => 'string', 'description' => 'Words in the summary or the ticket subject, the ticket number, or the reference (MI-0007).'],
+                'status' => ['type' => 'string', 'enum' => ['active', 'ended', 'all'], 'description' => 'active (live now - the default), ended (resolved or stood down) or all.'],
+                'limit'  => ['type' => 'integer', 'description' => 'How many (default 10, max 30).'],
+            ], 'required' => []],
+            'module' => 'major-incidents', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolSearchMajorIncidents',
+        ],
+        'get_major_incident' => [
+            'description' => 'One major incident in full: status, summary, its ticket, who holds each role, the criteria it met, the meeting link '
+                           . 'and the latest of its timeline. Use it for "what is happening with MI-0007", "who is running the outage", "latest update on the major incident".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'major_incident' => ['type' => 'string', 'description' => 'Its reference (MI-0007) or number, or its ticket number.'],
+            ], 'required' => ['major_incident']],
+            'module' => 'major-incidents', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolGetMajorIncident',
+        ],
     ];
     // Every tool knows its own name and says whether it is sensitive (System -> AI -> Tools).
     foreach ($tools as $n => &$def) { $def['name'] = $n; $def['sensitive'] = $def['sensitive'] ?? false; }
@@ -2689,5 +2713,133 @@ function mcpToolLogisticsAttention(PDO $conn, array $args, int $analystId, array
         if (count($rows) > 10) $out[] = '- ... and ' . (count($rows) - 10) . ' more';
     }
     if (count($out) === 1) $out[] = 'Nothing needs chasing.';
+    return implode("\n", $out);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MAJOR INCIDENTS - read only. Visible exactly as its ticket is (mcpTicketScopeSql),
+   and under the ticket AI rules: a confidential ticket's subject, the major
+   incident's summary and its timeline are not sent while the block policy holds.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/** The columns a major incident line reads, the confidential parts already masked. */
+function mcpMajorIncidentSelect(PDO $conn): string
+{
+    require_once __DIR__ . '/../ticket_sensitivity.php';
+    $conf = ticketAiExclusionSql($conn, 't') !== '';   // the block policy is on and the column exists
+    $summary = $conf ? "CASE WHEN t.sensitivity = 'confidential' THEN NULL ELSE m.summary END" : 'm.summary';
+    return "m.id, m.status, $summary AS summary, m.declared_datetime, m.resolved_datetime, m.bridge_url,
+            t.id AS ticket_id, t.ticket_number, " . ticketAiSubjectSql($conn, 't') . " AS subject,
+            " . ($conf ? "(t.sensitivity = 'confidential')" : '0') . " AS confidential,
+            (SELECT a.full_name FROM major_incident_role_holders h JOIN major_incident_roles r ON r.id = h.role_id
+               JOIN analysts a ON a.id = h.analyst_id WHERE h.major_incident_id = m.id AND r.is_manager = 1 LIMIT 1) AS manager";
+}
+
+/** One major incident as a line of text. */
+function mcpMajorIncidentLine(array $m): string
+{
+    $status = ['active' => 'LIVE', 'resolved' => 'resolved', 'stood_down' => 'stood down'][$m['status']] ?? $m['status'];
+    $bits = [MajorIncidentsService::reference((int)$m['id']), $status];
+    $bits[] = $m['summary'] !== null && $m['summary'] !== '' ? '"' . mb_substr($m['summary'], 0, 200) . '"' : '(no summary)';
+    $bits[] = 'ticket ' . $m['ticket_number'] . ' "' . $m['subject'] . '"';
+    if ($m['manager']) $bits[] = 'manager ' . $m['manager'];
+    $bits[] = 'declared ' . date('j M Y H:i', strtotime($m['declared_datetime'])) . ' UTC';
+    if ($m['resolved_datetime']) $bits[] = 'ended ' . date('j M Y H:i', strtotime($m['resolved_datetime'])) . ' UTC';
+    return '- ' . implode(', ', $bits);
+}
+
+/**
+ * MCP tool: find major incidents.
+ *
+ * @param array $args  q, status, limit - untrusted, each checked here
+ */
+function mcpToolSearchMajorIncidents(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/major_incidents.php';
+    if (!MajorIncidentsService::ready($conn)) return 'Major incidents is not set up on this install yet.';
+    [$scope, $sArgs] = mcpTicketScopeSql($conn, $apiKey);
+    $status = in_array($args['status'] ?? '', ['active', 'ended', 'all'], true) ? $args['status'] : 'active';
+    $where = $status === 'active' ? "m.status = 'active'" : ($status === 'ended' ? "m.status IN ('resolved', 'stood_down')" : '1 = 1');
+    $wArgs = [];
+    $q = isset($args['q']) && is_string($args['q']) ? mb_substr(trim($args['q']), 0, 200) : '';
+    if ($q !== '') {
+        $refId = preg_match('/^(?:mi-?)?0*(\d{1,9})$/i', $q, $rm) ? (int)$rm[1] : 0;
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+        // Words never match the hidden parts of a confidential one: the match itself would tell the AI they are there.
+        $conf = ticketAiExclusionSql($conn, 't');
+        $text = $conf !== '' ? "(t.sensitivity <> 'confidential' AND (m.summary LIKE ? OR t.subject LIKE ?))" : '(m.summary LIKE ? OR t.subject LIKE ?)';
+        $where .= " AND ($text OR t.ticket_number LIKE ?" . ($refId > 0 ? ' OR m.id = ?' : '') . ')';
+        array_push($wArgs, $like, $like, $like);
+        if ($refId > 0) $wArgs[] = $refId;
+    }
+    $limit = max(1, min(30, (int)($args['limit'] ?? 10)));
+    $st = $conn->prepare("SELECT " . mcpMajorIncidentSelect($conn) . " FROM major_incidents m JOIN tickets t ON t.id = m.ticket_id
+                          WHERE $where $scope ORDER BY (m.status = 'active') DESC, m.declared_datetime DESC LIMIT " . ($limit + 1));
+    $st->execute(array_merge($wArgs, $sArgs));
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    $what = ['active' => 'live', 'ended' => 'ended', 'all' => ''][$status];
+    if (!$rows) return 'No ' . ($what !== '' ? $what . ' ' : '') . 'major incidents' . ($q !== '' ? ' matching "' . $q . '"' : '') . '.';
+    $more = count($rows) > $limit;
+    $rows = array_slice($rows, 0, $limit);
+    $out = [count($rows) . ($more ? '+' : '') . ' ' . ($what !== '' ? $what . ' ' : '') . 'major incident' . (count($rows) === 1 && !$more ? '' : 's') . ':'];
+    foreach ($rows as $m) $out[] = mcpMajorIncidentLine($m);
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: one major incident in full.
+ *
+ * @param array $args  major_incident - MI-0007, 7, or its ticket number - untrusted
+ */
+function mcpToolGetMajorIncident(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/major_incidents.php';
+    require_once __DIR__ . '/../ai_untrusted.php';
+    if (!MajorIncidentsService::ready($conn)) return 'Major incidents is not set up on this install yet.';
+    $ask = isset($args['major_incident']) && is_string($args['major_incident']) ? mb_substr(trim($args['major_incident']), 0, 60) : '';
+    if ($ask === '') return 'Say which major incident: its reference (MI-0007) or its ticket number.';
+    [$scope, $sArgs] = mcpTicketScopeSql($conn, $apiKey);
+    if (preg_match('/^(?:mi-?)?0*(\d{1,9})$/i', $ask, $rm)) { $where = 'm.id = ?'; $w = [(int)$rm[1]]; }
+    else { $where = "t.ticket_number = ? ORDER BY (m.status = 'active') DESC, m.declared_datetime DESC"; $w = [$ask]; }
+    // TRAP: the scope must come before any ORDER BY, so it is joined into the WHERE first.
+    $sql = "SELECT " . mcpMajorIncidentSelect($conn) . " FROM major_incidents m JOIN tickets t ON t.id = m.ticket_id WHERE 1 = 1 $scope AND ";
+    $st = $conn->prepare($sql . $where . ' LIMIT 1');
+    $st->execute(array_merge($sArgs, $w));
+    $m = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$m) return 'No major incident "' . $ask . '" that you can see.';
+    $id = (int)$m['id'];
+    $out = [mcpMajorIncidentLine($m)];
+    if ($m['bridge_url'] && !$m['confidential']) $out[] = 'Meeting link: ' . $m['bridge_url'];
+    $roles = $conn->prepare("SELECT r.name, r.is_manager, r.is_required, a.full_name FROM major_incident_roles r
+                        LEFT JOIN major_incident_role_holders h ON h.role_id = r.id AND h.major_incident_id = ?
+                        LEFT JOIN analysts a ON a.id = h.analyst_id
+                            WHERE r.is_active = 1 OR h.id IS NOT NULL ORDER BY r.is_manager DESC, r.display_order, r.id");
+    $roles->execute([$id]);
+    $out[] = '';
+    $out[] = 'Roles:';
+    foreach ($roles->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $out[] = '- ' . $r['name'] . ': ' . ($r['full_name'] ?: ((int)$r['is_required'] || (int)$r['is_manager'] ? 'NOBODY YET (required)' : 'nobody'));
+    }
+    $cm = $conn->prepare("SELECT name FROM major_incident_criteria_met WHERE major_incident_id = ? ORDER BY id");
+    $cm->execute([$id]);
+    $crit = $cm->fetchAll(PDO::FETCH_COLUMN);
+    if ($crit) $out[] = 'Criteria met: ' . implode('; ', $crit) . '.';
+    if ($m['confidential']) {
+        $out[] = '';
+        $out[] = 'Its ticket is confidential, so its summary and timeline are not sent to AI. An administrator can change that in Tickets -> Settings -> General.';
+        return implode("\n", $out);
+    }
+    $ev = $conn->prepare("SELECT e.event, e.detail, e.created_datetime, a.full_name FROM major_incident_events e
+                     LEFT JOIN analysts a ON a.id = e.analyst_id WHERE e.major_incident_id = ? ORDER BY e.created_datetime DESC, e.id DESC LIMIT 15");
+    $ev->execute([$id]);
+    $lines = [];
+    foreach (array_reverse($ev->fetchAll(PDO::FETCH_ASSOC)) as $e) {
+        $lines[] = date('j M H:i', strtotime($e['created_datetime'])) . ' ' . str_replace('_', ' ', $e['event'])
+                 . ($e['full_name'] ? ' (' . $e['full_name'] . ')' : '') . ($e['detail'] !== null && $e['detail'] !== '' ? ': ' . $e['detail'] : '');
+    }
+    $out[] = '';
+    $out[] = 'Timeline (latest 15, oldest first, UTC):';
+    // Updates are typed by people and often pasted from outside: fenced as outsider text.
+    $out[] = $lines ? aiUntrustedWrap(mb_substr(implode("\n", $lines), 0, 4000), 'major incident') : 'Nothing on the timeline yet.';
     return implode("\n", $out);
 }
