@@ -5538,6 +5538,7 @@ CREATE TABLE IF NOT EXISTS `major_incident_criteria_met` (
     `major_incident_id`  INT NOT NULL,
     `criterion_id`       INT NULL,
     `name`               VARCHAR(150) NOT NULL,
+    `is_demo`            TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_major_incident_criteria_met_mi` (`major_incident_id`),
     CONSTRAINT `fk_major_incident_criteria_met_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE
@@ -5564,6 +5565,7 @@ CREATE TABLE IF NOT EXISTS `major_incident_role_holders` (
     `role_id`            INT NOT NULL,
     `analyst_id`         INT NOT NULL,
     `assigned_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`            TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_major_incident_role_holders` (`major_incident_id`, `role_id`),
     CONSTRAINT `fk_major_incident_role_holders_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE
@@ -5578,6 +5580,7 @@ CREATE TABLE IF NOT EXISTS `major_incident_events` (
     `analyst_id`         INT NULL,
     `detail`             VARCHAR(1000) NULL,
     `created_datetime`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`            TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_major_incident_events_mi` (`major_incident_id`, `created_datetime`),
     CONSTRAINT `fk_major_incident_events_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE

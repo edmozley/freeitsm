@@ -11,7 +11,8 @@
  * How a demo file works (see the Demo-Data-Developer-Guide wiki page):
  *   - tier1..tier5, inserted in that order, so a row can point at rows from earlier tiers;
  *   - "_ref" names a row; "@table.ref" in a later row is replaced by its new id;
- *   - "_skip_insert" + "_match_by"/"_match_value" finds an existing row instead of creating one;
+ *   - "_skip_insert" + "_match_by"/"_match_value" finds an existing row instead of creating one
+ *     ("_match_demo": true - only a row stamped is_demo, so a real row is never picked);
  *   - "_optional" leaves a row out when what it points at is not there;
  *   - "_optional_fields" keeps the row but leaves those fields empty;
  *   - tokens: __NOW__, __GENERATE__ (ticket number), __UNIQUE__, __BCRYPT:pw__,
@@ -346,7 +347,11 @@ function demoImportModule(PDO $conn, string $module): array {
                     // Existing records: skip the insert, just map the id
                     if (!empty($record['_skip_insert'])) {
                         $matchBy = $record['_match_by'];
-                        $stmt = $conn->prepare("SELECT * FROM `$tableName` WHERE `$matchBy` = ? LIMIT 1");
+                        // "_match_demo": only another module's DEMO row will do (major incidents, 24 Dec
+                        // 2026). TRAP: without it a match on a subject can land on a real ticket that
+                        // happens to share it, and the demo would then hang its rows off real data.
+                        $demoOnly = !empty($record['_match_demo']) ? ' AND is_demo = 1' : '';
+                        $stmt = $conn->prepare("SELECT * FROM `$tableName` WHERE `$matchBy` = ?$demoOnly LIMIT 1");
                         $stmt->execute([$record['_match_value']]);
                         $row = $stmt->fetch(PDO::FETCH_ASSOC);
                         if ($row && $ref) {

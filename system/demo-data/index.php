@@ -375,6 +375,16 @@ if (!isset($_SESSION['analyst_id'])) {
                 <div class="error-text" id="err-problems" style="display:none"></div>
             </div>
 
+            <div class="module-card" data-module="major-incidents">
+                <h4>Major incidents</h4>
+                <p class="module-desc">3 major incidents on the demo tickets - one active now (the server room is overheating) with its roles, meeting link and running timeline, one resolved (email to customers delayed - the same story as the <strong>War Room</strong> demo&#39;s email delays room) and one stood down (network timeouts that turned out to be one floor). Import <strong>Core</strong> and <strong>Tickets</strong> first: every major incident sits on a ticket.</p>
+                <div class="module-footer">
+                    <span class="record-count">~30 records</span>
+                    <button class="import-btn" id="btn-major-incidents" onclick="importModule('major-incidents', this)" disabled><?php echo htmlspecialchars(t('system.demo.import')); ?></button>
+                </div>
+                <div class="error-text" id="err-major-incidents" style="display:none"></div>
+            </div>
+
             <div class="module-card" data-module="assets">
                 <h4>Assets</h4>
                 <p class="module-desc">10 assets (laptops, desktops, monitors) with types, statuses, and user assignments.</p>

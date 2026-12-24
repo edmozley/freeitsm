@@ -121,7 +121,7 @@ function helpBody(string $id, array $keys): string
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/help.css?v=6">
-    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=1">
+    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=2">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body class="mi-help" data-mobile-module="major-incidents" data-mobile-page="major-incidents-help">

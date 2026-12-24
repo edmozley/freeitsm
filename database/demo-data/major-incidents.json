@@ -1,0 +1,105 @@
+{
+    "_note": "Major incidents demo: three major incidents on the Tickets demo's tickets - one active now (the server room is overheating), one resolved three days ago (email to customers delayed - the same story as the War Room demo's 'Major incident: email delays' room, same people, same times) and one stood down (network timeouts that turned out to be one floor). Import Core and Tickets first. Tickets are found only among the Tickets demo's own (_match_demo), never a real ticket. Criteria and roles are the ones Database Verification sets up, found by name: a role or criterion renamed before importing is simply left off.",
+    "tier1": {
+        "tenants": [
+            { "_ref": "default", "_skip_insert": true, "_match_by": "is_default", "_match_value": 1 }
+        ],
+        "analysts": [
+            { "_ref": "jsmith", "_skip_insert": true, "_match_by": "username", "_match_value": "jsmith" },
+            { "_ref": "swilliams", "_skip_insert": true, "_match_by": "username", "_match_value": "swilliams" },
+            { "_ref": "mjones", "_skip_insert": true, "_match_by": "username", "_match_value": "mjones" },
+            { "_ref": "lbrown", "_skip_insert": true, "_match_by": "username", "_match_value": "lbrown" }
+        ],
+        "tickets": [
+            { "_ref": "serverroom", "_skip_insert": true, "_match_demo": true, "_match_by": "subject", "_match_value": "Server room temperature alert" },
+            { "_ref": "email", "_skip_insert": true, "_match_demo": true, "_match_by": "subject", "_match_value": "Email delivery delays to external recipients" },
+            { "_ref": "vlan", "_skip_insert": true, "_match_demo": true, "_match_by": "subject", "_match_value": "Investigate intermittent network timeouts on VLAN 10" }
+        ],
+        "major_incident_criteria": [
+            { "_ref": "many", "_skip_insert": true, "_match_by": "name", "_match_value": "Many people or more than one site affected" },
+            { "_ref": "critical", "_skip_insert": true, "_match_by": "name", "_match_value": "A business-critical service is down or badly degraded" },
+            { "_ref": "customers", "_skip_insert": true, "_match_by": "name", "_match_value": "Customers or the public are affected" }
+        ],
+        "major_incident_roles": [
+            { "_ref": "manager", "_skip_insert": true, "_match_by": "is_manager", "_match_value": 1 },
+            { "_ref": "comms", "_skip_insert": true, "_match_by": "name", "_match_value": "Communications lead" },
+            { "_ref": "tech", "_skip_insert": true, "_match_by": "name", "_match_value": "Technical lead" }
+        ]
+    },
+    "tier2": {
+        "major_incidents": [
+            {
+                "_ref": "serverroom",
+                "tenant_id": "@tenants.default",
+                "ticket_id": "@tickets.serverroom",
+                "status": "active",
+                "summary": "Server room B air conditioning has failed and the temperature is rising. Non-essential servers are being shut down to protect the rest.",
+                "bridge_url": "https://meet.example.com/major-incident-server-room",
+                "declared_by": "@analysts.jsmith",
+                "declared_datetime": "__RELATIVE_DATE:-1d+20h__"
+            },
+            {
+                "_ref": "email",
+                "tenant_id": "@tenants.default",
+                "ticket_id": "@tickets.email",
+                "status": "resolved",
+                "summary": "Email to customers is arriving an hour or more late. Internal email is fine. Being worked in the War Room channel 'Major incident: email delays'.",
+                "declared_by": "@analysts.mjones",
+                "declared_datetime": "__RELATIVE_DATE:-3d+9h__",
+                "resolved_by": "@analysts.mjones",
+                "resolved_datetime": "__RELATIVE_DATE:-3d+12h__"
+            },
+            {
+                "_ref": "vlan",
+                "tenant_id": "@tenants.default",
+                "ticket_id": "@tickets.vlan",
+                "status": "stood_down",
+                "summary": "Network timeouts reported from several desks - possibly the whole of VLAN 10.",
+                "declared_by": "@analysts.swilliams",
+                "declared_datetime": "__RELATIVE_DATE:-6d+2h__",
+                "resolved_by": "@analysts.swilliams",
+                "resolved_datetime": "__RELATIVE_DATE:-6d+3h__",
+                "stood_down_reason": "Only the second floor is affected and a workaround is in place - an ordinary incident, not a major one."
+            }
+        ]
+    },
+    "tier3": {
+        "major_incident_criteria_met": [
+            { "major_incident_id": "@major_incidents.serverroom", "criterion_id": "@major_incident_criteria.critical", "_optional_fields": ["criterion_id"], "name": "A business-critical service is down or badly degraded" },
+            { "major_incident_id": "@major_incidents.serverroom", "criterion_id": "@major_incident_criteria.many", "_optional_fields": ["criterion_id"], "name": "Many people or more than one site affected" },
+            { "major_incident_id": "@major_incidents.email", "criterion_id": "@major_incident_criteria.customers", "_optional_fields": ["criterion_id"], "name": "Customers or the public are affected" },
+            { "major_incident_id": "@major_incidents.vlan", "criterion_id": "@major_incident_criteria.many", "_optional_fields": ["criterion_id"], "name": "Many people or more than one site affected" }
+        ],
+        "major_incident_role_holders": [
+            { "major_incident_id": "@major_incidents.serverroom", "role_id": "@major_incident_roles.manager", "analyst_id": "@analysts.jsmith", "assigned_datetime": "__RELATIVE_DATE:-1d+20h__" },
+            { "_optional": true, "major_incident_id": "@major_incidents.serverroom", "role_id": "@major_incident_roles.comms", "analyst_id": "@analysts.lbrown", "assigned_datetime": "__RELATIVE_DATE:-1d+20h__" },
+            { "_optional": true, "major_incident_id": "@major_incidents.serverroom", "role_id": "@major_incident_roles.tech", "analyst_id": "@analysts.mjones", "assigned_datetime": "__RELATIVE_DATE:-1d+20h__" },
+            { "major_incident_id": "@major_incidents.email", "role_id": "@major_incident_roles.manager", "analyst_id": "@analysts.mjones", "assigned_datetime": "__RELATIVE_DATE:-3d+9h__" },
+            { "_optional": true, "major_incident_id": "@major_incidents.email", "role_id": "@major_incident_roles.tech", "analyst_id": "@analysts.lbrown", "assigned_datetime": "__RELATIVE_DATE:-3d+9h__" },
+            { "_optional": true, "major_incident_id": "@major_incidents.email", "role_id": "@major_incident_roles.comms", "analyst_id": "@analysts.jsmith", "assigned_datetime": "__RELATIVE_DATE:-3d+9h__" },
+            { "major_incident_id": "@major_incidents.vlan", "role_id": "@major_incident_roles.manager", "analyst_id": "@analysts.swilliams", "assigned_datetime": "__RELATIVE_DATE:-6d+2h__" }
+        ],
+        "major_incident_events": [
+            { "major_incident_id": "@major_incidents.serverroom", "event": "declared", "analyst_id": "@analysts.jsmith", "detail": "Server room B air conditioning has failed and the temperature is rising.", "created_datetime": "__RELATIVE_DATE:-1d+20h__" },
+            { "major_incident_id": "@major_incidents.serverroom", "event": "role_set", "analyst_id": "@analysts.jsmith", "detail": "Major incident manager: James Smith", "created_datetime": "__RELATIVE_DATE:-1d+20h__" },
+            { "major_incident_id": "@major_incidents.serverroom", "event": "role_set", "analyst_id": "@analysts.jsmith", "detail": "Communications lead: Laura Brown", "created_datetime": "__RELATIVE_DATE:-1d+20h__" },
+            { "major_incident_id": "@major_incidents.serverroom", "event": "role_set", "analyst_id": "@analysts.jsmith", "detail": "Technical lead: Michael Jones", "created_datetime": "__RELATIVE_DATE:-1d+20h__" },
+            { "major_incident_id": "@major_incidents.serverroom", "event": "update", "analyst_id": "@analysts.mjones", "detail": "31C and rising. Facilities engineer on the way; portable cooling ordered.", "created_datetime": "__RELATIVE_DATE:-1d+21h__" },
+            { "major_incident_id": "@major_incidents.serverroom", "event": "update", "analyst_id": "@analysts.lbrown", "detail": "Staff told that the test and training systems are off until further notice. Next update at the top of the hour.", "created_datetime": "__RELATIVE_DATE:-1d+21h__" },
+            { "major_incident_id": "@major_incidents.serverroom", "event": "update", "analyst_id": "@analysts.mjones", "detail": "Non-essential servers shut down. Temperature steady at 29C.", "created_datetime": "__RELATIVE_DATE:-1d+22h__" },
+
+            { "major_incident_id": "@major_incidents.email", "event": "declared", "analyst_id": "@analysts.mjones", "detail": "Email to customers is arriving an hour or more late. Internal email is fine.", "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+            { "major_incident_id": "@major_incidents.email", "event": "role_set", "analyst_id": "@analysts.mjones", "detail": "Major incident manager: Michael Jones", "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+            { "major_incident_id": "@major_incidents.email", "event": "role_set", "analyst_id": "@analysts.mjones", "detail": "Technical lead: Laura Brown", "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+            { "major_incident_id": "@major_incidents.email", "event": "role_set", "analyst_id": "@analysts.mjones", "detail": "Communications lead: James Smith", "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+            { "major_incident_id": "@major_incidents.email", "event": "update", "analyst_id": "@analysts.lbrown", "detail": "Outbound queue on the mail gateway is at 4,200 and growing. The relay to the email filtering service is timing out.", "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+            { "major_incident_id": "@major_incidents.email", "event": "update", "analyst_id": "@analysts.swilliams", "detail": "The filtering provider's status page shows degraded service in our region.", "created_datetime": "__RELATIVE_DATE:-3d+10h__" },
+            { "major_incident_id": "@major_incidents.email", "event": "update", "analyst_id": "@analysts.lbrown", "detail": "Outbound mail switched to the secondary relay. Queue draining.", "created_datetime": "__RELATIVE_DATE:-3d+11h__" },
+            { "major_incident_id": "@major_incidents.email", "event": "resolved", "analyst_id": "@analysts.mjones", "detail": "Queue empty and callers confirm their emails have arrived. A problem will look at failing over to the secondary relay automatically.", "created_datetime": "__RELATIVE_DATE:-3d+12h__" },
+
+            { "major_incident_id": "@major_incidents.vlan", "event": "declared", "analyst_id": "@analysts.swilliams", "detail": "Network timeouts reported from several desks - possibly the whole of VLAN 10.", "created_datetime": "__RELATIVE_DATE:-6d+2h__" },
+            { "major_incident_id": "@major_incidents.vlan", "event": "role_set", "analyst_id": "@analysts.swilliams", "detail": "Major incident manager: Sarah Williams", "created_datetime": "__RELATIVE_DATE:-6d+2h__" },
+            { "major_incident_id": "@major_incidents.vlan", "event": "stood_down", "analyst_id": "@analysts.swilliams", "detail": "Only the second floor is affected and a workaround is in place - an ordinary incident, not a major one.", "created_datetime": "__RELATIVE_DATE:-6d+3h__" }
+        ]
+    }
+}

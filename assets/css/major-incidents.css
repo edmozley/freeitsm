@@ -65,7 +65,7 @@ a.mi-tile:hover { border-color: var(--mi-accent); }
 .mi-update { display: flex; gap: var(--space-2, 8px); align-items: flex-start; margin-bottom: var(--space-3, 12px); }
 .mi-update textarea { flex: 1; min-width: 0; resize: vertical; }
 .mi-update textarea, .mi-grid textarea { font-family: inherit; }   /* a bare textarea falls back to monospace */
-.mi-field .mi-join { margin-top: var(--space-1, 4px); }
+.mi-field .mi-join { display: inline-block; margin-top: var(--space-1, 4px); }   /* an inline link's padding does not push the label above it down */
 #miDeclareIntro { margin: 0 0 var(--space-3, 12px); }
 .mi-timeline { list-style: none; margin: 0; padding: 0; font-size: var(--font-size-md, 13px); }
 .mi-ev { padding: var(--space-2, 8px) 0 var(--space-2, 8px) var(--space-3, 12px); border-left: 2px solid var(--border); margin-left: var(--space-1, 4px); }

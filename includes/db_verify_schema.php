@@ -3691,6 +3691,7 @@ return [
         'major_incident_id' => 'INT NOT NULL',
         'criterion_id'      => 'INT NULL',
         'name'              => 'VARCHAR(150) NOT NULL',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     'major_incident_roles' => [
         'id'            => 'INT NOT NULL AUTO_INCREMENT',
@@ -3708,6 +3709,7 @@ return [
         'role_id'           => 'INT NOT NULL',
         'analyst_id'        => 'INT NOT NULL',
         'assigned_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     'major_incident_events' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
@@ -3716,6 +3718,7 @@ return [
         'analyst_id'        => 'INT NULL',
         'detail'            => 'VARCHAR(1000) NULL',
         'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     'problems' => [
         'id'                  => 'INT NOT NULL AUTO_INCREMENT',
