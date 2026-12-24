@@ -57,6 +57,7 @@ $sections = [
     'control'   => 3,
     'benefits'  => 3,
     'reports'   => 4,
+    'print'     => 3,   // discussion #394: the project report on paper
     'assistant' => 4,   // 3.3.0: Ask AI - the project assistant
     'companies' => 2,   // p2: moving a project (GH #370)
     'numbering' => 5,   // 6.4.0: project numbers in your own format

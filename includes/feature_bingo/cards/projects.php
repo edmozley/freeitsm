@@ -218,6 +218,18 @@ return [
         'check'    => ['rows', 'project_reports', "status = 'approved'"],
     ],
     [
+        'id'       => 'projects.print_report',   // discussion #394
+        'module'   => 'projects',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'A project on paper',
+        'what'     => 'Print on a project: its overview, plan and milestones, a timeline, the people and the tasks on one page - to print or save as PDF, with risks and issues if you tick them.',
+        'why'      => 'Managers, stakeholders and suppliers get the whole picture without a login, and no email address or money goes with it.',
+        'done'     => 'A project report has been printed.',
+        'link'     => 'projects/',
+        'check'    => ['rows', 'project_audit', "field_name = 'report_printed'"],
+    ],
+    [
         'id'       => 'projects.milestones',
         'module'   => 'projects',
         'tier'     => 'recommended',

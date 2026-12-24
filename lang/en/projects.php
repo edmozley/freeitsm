@@ -181,6 +181,8 @@ return [
 
     'view' => [
         'move' => 'Move',   // GH #370
+        'print' => 'Print',   // discussion #394: the project report
+        'print_title' => 'A report of this project - overview, plan, timeline, people and tasks - to print or save as PDF',
         'tab_overview' => 'Overview',
         'tab_plan'     => 'Plan',
         'tab_timeline' => 'Timeline',
@@ -1432,6 +1434,7 @@ return [
     ],
     'history' => [
         'company' => 'moved it to another company',   // GH #370
+        'report_printed' => 'printed a project report',   // discussion #394
         'priority'        => 'changed the priority',
         'visibility'      => 'changed who can see it',
         'project_created' => 'created the project',
@@ -1533,6 +1536,42 @@ return [
         'change_withdrawn'=> 'withdrew',
         'from_to'         => '{from} to {to}',
         'someone'         => 'Someone',
+    ],
+
+    // The project report (discussion #394) - projects/report.php, includes/projects/report.php.
+    'report' => [
+        'page_title'      => 'Project report - {name}',
+        'not_found_title' => 'Project not found',
+        'kicker'          => 'Project report',
+        'choose'          => 'What goes in',
+        'back'            => 'Back',
+        'sec_overview'    => 'Overview',
+        'sec_plan'        => 'Plan and milestones',
+        'sec_timeline'    => 'Timeline',
+        'sec_people'      => 'People',
+        'sec_tasks'       => 'Tasks',
+        'sec_raid'        => 'Open risks, assumptions, issues and dependencies',
+        'done_tasks'      => 'Finished tasks too',
+        'print'           => 'Print',
+        'print_hint'      => 'Print, then choose Save as PDF to make the file.',
+        'left_out'        => 'Never in a report: email addresses, money, the business case and stakeholder scores.',
+        'recorded'        => 'Recorded in the project\'s history.',
+        'produced'        => 'Produced {when} by {name}',
+        'nothing_chosen'  => 'Nothing is ticked - choose what goes in on the left.',
+        'summary'         => 'Summary',
+        'goal'            => 'Goal',
+        'progress_value'  => '{done} of {total} tasks done ({pct}%)',
+        'overdue_value'   => '{count} overdue',
+        'dates'           => 'Dates',
+        'state'           => 'State',
+        'no_stages'       => 'No phases, stages or sprints yet.',
+        'no_milestones'   => 'No milestones.',
+        'timeline_key'    => 'From {from} to {to}. Bars are the planned dates; green is finished, red is overdue, the dashed line is today, a diamond is a milestone.',
+        'organisation'    => 'Organisation',
+        'no_people'       => 'Nobody has been added to the project.',
+        'task'            => 'Task',
+        'no_tasks'        => 'No tasks.',
+        'no_raid'         => 'Nothing open.',
     ],
 
     // Briefing and reports, the AI project manager (3.2.0) - includes/services/project_reports.php.
@@ -2458,6 +2497,15 @@ return [
             'p2'    => 'The **Reports** tab holds a project\'s highlight, exception, checkpoint and closure reports. Pick the kind and the period and press **Draft** for the AI to write one, or **Write** to start your own. Anyone who may change the project can draft, edit and delete a draft. **Approving** is for the project manager, the person who created the project and people who manage Projects - an approved report is final, cannot be edited, and is what the board reads. Each report shows whether the AI drafted it and whether a person has changed it since. **Copy** puts it on the clipboard to paste into an email or a document.',
             'p3'    => 'The AI only sees what the person asking can see: tickets, changes and Service Status are left out for someone without those modules. It is told to state only what is in the project, and to say so where something is not known - but it can still be wrong, so read a draft before approving it. It writes in the language you use FreeITSM in. Text people typed into the project is passed as data, never as instructions.',
             'p4'    => '**Draft a report by itself** (on the Reports tab): every week, every two weeks or every month, while the project is active, a highlight, checkpoint or exception report is drafted at the start of the period - by the AI when it is set up, otherwise holding the facts to write it from - and the project manager is told. It is written with the project manager\'s access, so it holds only what they could see. It is never approved by itself. **Send** on an approved report emails it to the project\'s members you tick and any other addresses, with an optional note on top; the report shows who it went to and when.',
+        ],
+        // Discussion #394: the project report.
+        'print' => [
+            'nav'   => 'A project on paper',
+            'title' => 'A project on paper: the project report',
+            'intro' => 'One page with the whole project on it, to send to managers, stakeholders and suppliers.',
+            'p1'    => 'Press **Print** at the top of a project. The report opens in a new tab: an **overview** (status, health, priority, the project manager, the dates and how far it has got), the **plan** with each phase, stage or sprint and the **milestones**, a **timeline** of every stage and task against the calendar, the **people** on the project and their roles, and the **tasks** under each stage with who has them, their status and their dates.',
+            'p2'    => 'Tick on the left what goes in. **Open risks, assumptions, issues and dependencies** is off until you tick it, and **Finished tasks too** can be unticked to send only the work still to do. Press **Print**, then choose **Save as PDF** in the print window to make the file. Each print is a line in the project\'s **History**.',
+            'p3'    => 'The report shows exactly what the project page shows you - nobody can print a project they cannot open. Some things are never in a report, whatever is ticked, because it may go outside the organisation: **email addresses**, **money** (the budget), the **business case** and the stakeholder scores (power, interest and stance).',
         ],
         'assistant' => [
             'nav'   => 'Ask AI',
