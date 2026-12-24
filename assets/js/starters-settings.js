@@ -20,7 +20,7 @@
 
     const opts = (rows, chosen, none) => '<option value="">' + esc(none) + '</option>'
         + rows.map(r => '<option value="' + r.id + '"' + (String(r.id) === String(chosen) ? ' selected' : '') + '>' + esc(r.name || r.title) + '</option>').join('');
-    const OPS = ['equals', 'not_equals', 'any_of', 'contains', 'is_not_empty', 'is_empty'];
+    const OPS = ['equals', 'not_equals', 'any_of', 'none_of', 'contains', 'is_not_empty', 'is_empty'];
     const icon = d => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
 
     function drawList() {
@@ -64,10 +64,10 @@
     function valueControl(question, op, value) {
         if (op === 'is_empty' || op === 'is_not_empty') return '';
         const q = questions.find(x => x.label.toLowerCase() === String(question || '').toLowerCase());
-        if (q && q.options.length && op !== 'any_of' && op !== 'contains') {
+        if (q && q.options.length && op !== 'any_of' && op !== 'none_of' && op !== 'contains') {
             return '<select data-r="value">' + q.options.map(o => '<option' + (o === value ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
         }
-        const ph = op === 'any_of' ? T('settings.any_of_ph') : T('settings.value_ph');
+        const ph = (op === 'any_of' || op === 'none_of') ? T('settings.any_of_ph') : T('settings.value_ph');
         return '<input type="text" data-r="value" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore value="' + esc(value) + '" placeholder="' + esc(ph) + '">';
     }
     /** Reads the rule controls inside `host` back into {match, rules} - or null for none. */

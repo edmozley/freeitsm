@@ -117,8 +117,8 @@ final class StartersService
         }, $st->fetchAll(PDO::FETCH_ASSOC));
     }
 
-    /** The operators a rule may use - the Forms show/hide ones, plus "any of". */
-    const RULE_OPS = ['equals', 'not_equals', 'any_of', 'contains', 'is_not_empty', 'is_empty'];
+    /** The operators a rule may use - the Forms show/hide ones, plus "any of" and "none of" (discussion #546). */
+    const RULE_OPS = ['equals', 'not_equals', 'any_of', 'none_of', 'contains', 'is_not_empty', 'is_empty'];
 
     /**
      * A rule as stored: {match, rules:[{question, op, value}]} with blank rows
@@ -694,7 +694,8 @@ final class StartersService
      * Is a rule met by the answers? NULL / no rules = always. Uses the Forms
      * module's own operator code (formLogicTestRule), so "is", "is not",
      * "contains", "is filled in" mean exactly what they mean on a form; "any of"
-     * is "is" for each comma-separated value.
+     * is "is" for each comma-separated value, and "none of" is its opposite - true
+     * when the answer is none of them, a blank answer included (discussion #546).
      *
      * @param mixed $rule  {match: all|any, rules: [{question, op, value}]} as array or JSON
      * @param array $raw  rawAnswers()
@@ -708,12 +709,12 @@ final class StartersService
         foreach ($rule['rules'] as $r) {
             $answer = $raw[mb_strtolower(trim((string)($r['question'] ?? '')))]['raw'] ?? '';
             $op = (string)($r['op'] ?? 'equals');
-            if ($op === 'any_of') {
+            if ($op === 'any_of' || $op === 'none_of') {
                 $hit = false;
                 foreach (array_map('trim', explode(',', (string)($r['value'] ?? ''))) as $v) {
                     if ($v !== '' && formLogicTestRule(['field' => 1, 'op' => 'equals', 'value' => $v], [1 => $answer])) { $hit = true; break; }
                 }
-                $results[] = $hit;
+                $results[] = $op === 'any_of' ? $hit : !$hit;
             } else {
                 $results[] = formLogicTestRule(['field' => 1, 'op' => $op, 'value' => (string)($r['value'] ?? '')], [1 => $answer]);
             }

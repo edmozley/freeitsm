@@ -317,6 +317,12 @@ try {
 
     ok('"any of" matches one of several answers', StartersService::ruleMet(['rules' => [['question' => 'Department', 'op' => 'any_of', 'value' => 'Property, Finance']]], ['department' => ['raw' => 'Finance']])
        && !StartersService::ruleMet(['rules' => [['question' => 'Department', 'op' => 'any_of', 'value' => 'Property, Finance']]], ['department' => ['raw' => 'Dispute Resolution']]));
+    // Discussion #546: "none of" is the opposite - a blank answer is none of them too.
+    $none = ['rules' => [['question' => 'Job title', 'op' => 'none_of', 'value' => 'Receptionist, Front desk']]];
+    ok('"none of" is true when the answer is none of them', StartersService::ruleMet($none, ['job title' => ['raw' => 'Solicitor']]));
+    ok('"none of" is false when the answer is one of them', !StartersService::ruleMet($none, ['job title' => ['raw' => 'Front desk']]));
+    ok('"none of" is true for a blank answer', StartersService::ruleMet($none, []));
+    ok('"none of" survives cleanRule', strpos((string)StartersService::cleanRule($none), '"none_of"') !== false);
     require_once __DIR__ . '/../workflow/includes/engine.php';
     ok('"Open a Starters & leavers case" is a workflow action', isset(WorkflowEngine::availableActions()['open_jml_case']));
 

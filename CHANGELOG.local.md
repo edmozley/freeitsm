@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3712 | Starters & leavers | Feature | Step and template rules gain "is none of" (discussion #546, @Shadowtech87): the opposite of "is any of" - true when the answer is none of the comma-separated values, a blank answer included, matched exactly like "is" - so a step such as the laptop can be skipped for front-desk job titles; the editor holds one rule per step, so several "is not" rows were not possible; tests/starters.php +4 checks. |
 
 
 

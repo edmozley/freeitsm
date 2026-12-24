@@ -272,6 +272,7 @@ return [
         'op_equals'       => 'is',
         'op_not_equals'   => 'is not',
         'op_any_of'       => 'is any of',
+        'op_none_of'      => 'is none of',
         'op_contains'     => 'contains',
         'op_is_not_empty' => 'is filled in',
         'op_is_empty'     => 'is blank',
@@ -351,7 +352,7 @@ return [
         'questions' => [
             'nav' => 'Questions', 'title' => 'Questions from Forms', 'intro' => 'Your own questions decide the work.',
             'p1' => 'A template can ask **questions** - a form you build in Forms: "Will they need DMS access? A private mailbox? A company laptop?" Choose it under **Questions** on the template. Templates without one work exactly as before.',
-            'p2' => 'A step can then have an **only if** - "only if DMS access? is Yes", "only if Department is any of Finance, Property" - and is added only when the answers say so. Put **{Question}** in a step\'s words, and the answer goes in: "Create account for {Full name} - {Job title}, {Department}" arrives as "Create account for Sarah Jones - Senior Associate, Dispute Resolution". The buttons above the steps put them in for you.',
+            'p2' => 'A step can then have an **only if** - "only if DMS access? is Yes", "only if Department is any of Finance, Property", "only if Job title is none of Receptionist, Front desk" - and is added only when the answers say so. Put **{Question}** in a step\'s words, and the answer goes in: "Create account for {Full name} - {Job title}, {Department}" arrives as "Create account for Sarah Jones - Senior Associate, Dispute Resolution". The buttons above the steps put them in for you.',
             'p5' => '**Work a value out** by adding changes after a bar, applied left to right: **initial** (the first letter), **first** (the first word), **last** (the last word), **upper**, **lower**, **nospace** (spaces taken out), **slug** (lower case, with spaces and punctuation turned into dots) and **ascii** (José becomes Jose). So "ORG-{First name|initial|upper}{Last name|upper|nospace}" gives "ORG-JSMITH", "{First name|initial|lower}{Last name|lower}" gives "jsmith", and "{First name|first|lower}.{Last name|lower|nospace}@example.org" gives "john.smith@example.org". A misspelt change is left exactly as typed, so you can see it.',
             'p3' => '**A manager can ask in the portal.** Publish the form in the request catalogue and add **Open a Starters & leavers case** to its actions in Forms - on submit, or on approval if HR signs off first. The case opens itself with the name, email and date from the answers, and the template whose **Use this template when** rule the answers meet: "Department is Dispute Resolution" gives "Legal starter". If none matches, the case asks the analyst to choose one.',
             'p4' => '**An analyst can open one by hand** and choose a template with questions: the questions go on the case\'s task, and the steps arrive as soon as they are answered there (Tasks -> Settings -> Checklists -> Forms on tasks must be on). Either way the case page shows every answer with a **Copy** button, and the answers are on the case\'s task in Tasks too.',
