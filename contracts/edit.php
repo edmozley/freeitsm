@@ -1054,7 +1054,7 @@ $contract_id = $_GET['id'] ?? null;
 
     </script>
     <script src="../assets/js/contract-dp.js?v=2"></script>
-    <script src="../assets/js/contract-notice.js?v=1"></script>
+    <script src="../assets/js/contract-notice.js?v=2"></script>
     <script>ContractNotice.init('../api/contracts/');   /* GH #570 */</script>
     <script src="../assets/js/info-tip.js?v=2"></script>
     <script>

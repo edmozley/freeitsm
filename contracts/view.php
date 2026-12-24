@@ -744,7 +744,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
             let html = grp(N('term'), escapeHtml(term));
             const amount = n.notice_amount != null ? n.notice_amount : c.notice_period_days;
             const unit = n.notice_amount != null ? (n.notice_unit || 'days') : 'days';
-            let period = amount != null && amount !== '' ? N('period_' + unit, { n: amount }) : '';
+            let period = amount != null && amount !== '' ? N('period_' + unit + (Number(amount) === 1 ? '_one' : ''), { n: amount }) : '';
             if (period && n.notice_end_of) period = N('notice_end_of_txt', { period: period, endof: N('end_of_' + n.notice_end_of) });
             html += grp(window.t('contracts.detail.notice_period'), period ? escapeHtml(period) : '-');
             let last = formatDate(c.notice_date);
@@ -752,13 +752,13 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
             if (n.override && c.notice_date) {
                 last += ' <span class="notice-tag">' + escapeHtml(N('by_hand')) + '</span>';
             } else if (calc && calc.deadline) {
-                const p = N('period_' + calc.unit, { n: calc.amount });
+                const p = N('period_' + calc.unit + (calc.amount === 1 ? '_one' : ''), { n: calc.amount });
                 let w = N('working', { end: formatDate(calc.termination), period: p, deadline: formatDate(calc.deadline) });
                 if (calc.end_of) w = N('working_end_of', { end: formatDate(calc.termination), endof: N('end_of_' + calc.end_of) }) + '; ' + w;
                 last += '<div class="notice-sub">' + escapeHtml(w) + '</div>';
                 if (calc.next_term) last += '<div class="notice-sub notice-late">' + escapeHtml(N('next_term', { deadline: formatDate(calc.deadline), end: formatDate(calc.termination) })) + '</div>';
             } else if (calc && !calc.deadline && n.term_type === 'open') {
-                last = '<div class="notice-sub">' + escapeHtml(N('any_time', { period: N('period_' + calc.unit, { n: calc.amount }) })) + '</div>';
+                last = '<div class="notice-sub">' + escapeHtml(N('any_time', { period: N('period_' + calc.unit + (calc.amount === 1 ? '_one' : ''), { n: calc.amount }) })) + '</div>';
             }
             html += grp(N('last_day'), last);
             if (n.term_type === 'open' && calc && calc.termination) html += grp(N('next_termination'), formatDate(calc.termination));

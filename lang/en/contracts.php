@@ -249,6 +249,9 @@ return [
         'period_days'       => '{n} days',
         'period_weeks'      => '{n} weeks',
         'period_months'     => '{n} months',
+        'period_days_one'   => '{n} day',
+        'period_weeks_one'  => '{n} week',
+        'period_months_one' => '{n} month',
         'term_auto_every'   => 'Renews automatically every {n} months',
         'next_termination'  => 'Can end on',
         // Stage 2: the decision, notice sent, Watchtower.
@@ -585,6 +588,20 @@ return [
 
         // Section: Data protection (#569)
         'nav_dp'                       => 'Data protection',
+        // GH #570: notice deadlines and renewals.
+        'nav_notice'                   => 'Notice deadlines and renewals',
+        'notice_intro'                 => 'Many contracts renew by themselves unless you give notice - often months before they end. The date that matters is the <strong>last day to give notice</strong>, not the end date. FreeITSM works it out for you, reminds you before it, records what you decided, and moves a contract on when it renews.',
+        'notice_terms_heading'         => 'The term and the notice period',
+        'notice_terms_body'            => 'On the contract\'s form, choose its <strong>Term</strong>: <strong>Fixed term</strong> (it ends), <strong>Renews automatically</strong> (for a number of months, unless notice is given) or <strong>Open-ended</strong> (it runs until someone gives notice). Then the <strong>Notice period</strong> - a number of days, weeks or months - and, if the contract says so, <strong>Ending at the end of</strong> a month, a quarter or a year ("three months to the end of a quarter").',
+        'notice_last_heading'          => 'The last day to give notice',
+        'notice_last_body'             => 'The form shows the last day as you type, with how it was worked out: <em>31 Dec 2027 - 6 months = 30 Jun 2027</em>. Months are counted from the end of a month, so 31 December less six months is 30 June. If that day has gone for a contract that renews automatically, it shows the next chance, a term later. For an unusual clause, tick <strong>Set the date by hand</strong> and type it: it is kept as typed, even if the end date changes.',
+        'notice_decision_heading'      => 'The decision, and notice sent',
+        'notice_decision_body'         => 'On the contract\'s page, record the <strong>Decision</strong> - Renew, Renegotiate or Terminate - and, once it has really gone, the date <strong>Notice sent on</strong>. Who recorded each, and when, is kept. FreeITSM never sends a notice to a supplier: it only records what was done. Watchtower\'s Contracts card shows, in red, the contracts whose last day is within 30 days with no decision yet (Contracts - Settings - Contract statuses can switch that off).',
+        'notice_workflow_heading'      => 'Reminders before the deadline',
+        'notice_workflow_body'         => 'The workflow trigger <strong>A contract\'s last day to give notice is approaching</strong> fires 90, 30, 7 and 1 days before it, and on any other day a workflow names with the condition <strong>Notice - Days before</strong> - so a workflow with <em>Days before equals 30</em> can email the owner or create a decision task due on the deadline (<code>{{notice.deadline}}</code>), linked to the contract. It fires once per contract per day chosen, never again for the same deadline, and not at all once notice has been sent. The trigger on the end date is still there, unchanged.',
+        'notice_roll_heading'          => 'When a contract renews',
+        'notice_roll_body'             => 'When a contract that renews automatically passes its end date and notice was not sent with a decision to terminate, it moves on by its renewal period overnight: the new end date, the next last day to give notice, and the decision back to Not decided for the new term. The term that ended - its dates, its decision and notice sent - is kept under <strong>Earlier terms</strong> on the contract. A decision to terminate with notice sent stops it.',
+        'notice_upgrade_note'          => 'Contracts from before this keep their notice date exactly as it was - they count as set by hand until you untick it.',
         'dp_intro'                     => 'When a supplier handles personal data for you, the law expects you to keep a record of three things: the <strong>data processing agreement (DPA)</strong> it signed, the <strong>technical and organisational measures (TOMs)</strong> it uses to protect the data, and any <strong>transfer of the data to a country outside the EU / EEA</strong> with the legal safeguard that covers it. Contracts keeps all three, so you can answer an auditor from one screen.',
         'dp_supplier_heading'          => 'Record it once, on the supplier',
         'dp_supplier_body'             => 'Usually one DPA and one set of TOMs cover everything a supplier does for you. Open <strong>Suppliers</strong>, edit the supplier and fill in its <strong>Data protection</strong> section: whether a DPA is required, how far it has got (Outstanding, Received, Signed), the date signed and a link to the signed copy; then the TOMs review (Requested, Received, Reviewed, Not applicable), the date you last reviewed them and a link to the evidence. Every contract with that supplier shows these values.',

@@ -21,7 +21,7 @@ window.ContractNotice = (function () {
 
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const day = s => s ? (window.fmtNaiveDate ? fmtNaiveDate(new Date(s + 'T00:00:00')) : s) : '';
-    const period = c => T('period_' + c.unit, { n: c.amount });
+    const period = c => T('period_' + c.unit + (c.amount === 1 ? '_one' : ''), { n: c.amount });   // 1 month, not 1 months
 
     function showRenewal() {
         $('noticeRenewalWrap').hidden = $('noticeTerm').value !== 'auto';

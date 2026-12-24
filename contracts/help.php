@@ -101,20 +101,24 @@ $translationNamespaces = ['common', 'contracts'];
                 <span class="help-nav-num">5</span>
                 <?php echo htmlspecialchars(t('contracts.help.nav_dp')); ?>
             </a>
-            <a href="#suppliers" class="help-nav-link" data-section="suppliers">
+            <a href="#notice-deadlines" class="help-nav-link" data-section="notice-deadlines">
                 <span class="help-nav-num">6</span>
+                <?php echo htmlspecialchars(t('contracts.help.nav_notice')); ?>
+            </a>
+            <a href="#suppliers" class="help-nav-link" data-section="suppliers">
+                <span class="help-nav-num">7</span>
                 <?php echo htmlspecialchars(t('contracts.help.nav_suppliers')); ?>
             </a>
             <a href="#contacts" class="help-nav-link" data-section="contacts">
-                <span class="help-nav-num">7</span>
+                <span class="help-nav-num">8</span>
                 <?php echo htmlspecialchars(t('contracts.help.nav_contacts')); ?>
             </a>
             <a href="#settings" class="help-nav-link" data-section="settings">
-                <span class="help-nav-num">8</span>
+                <span class="help-nav-num">9</span>
                 <?php echo htmlspecialchars(t('contracts.help.nav_settings')); ?>
             </a>
             <a href="#tips" class="help-nav-link" data-section="tips">
-                <span class="help-nav-num">9</span>
+                <span class="help-nav-num">10</span>
                 <?php echo htmlspecialchars(t('contracts.help.nav_tips')); ?>
             </a>
         </div>
@@ -299,9 +303,29 @@ $translationNamespaces = ['common', 'contracts'];
                     <p><?php echo t('contracts.help.dp_automation'); ?></p>
                 </div>
 
-<div class="help-section" id="suppliers">
+                <!-- Section 6: Notice deadlines and renewals (GH #570) -->
+                <div class="help-section" id="notice-deadlines">
                     <div class="help-section-header">
                         <span class="help-section-num">6</span>
+                        <h3><?php echo htmlspecialchars(t('contracts.help.nav_notice')); ?></h3>
+                    </div>
+                    <p><?php echo t('contracts.help.notice_intro'); ?></p>
+                    <h4><?php echo htmlspecialchars(t('contracts.help.notice_terms_heading')); ?></h4>
+                    <p><?php echo t('contracts.help.notice_terms_body'); ?></p>
+                    <h4><?php echo htmlspecialchars(t('contracts.help.notice_last_heading')); ?></h4>
+                    <p><?php echo t('contracts.help.notice_last_body'); ?></p>
+                    <h4><?php echo htmlspecialchars(t('contracts.help.notice_decision_heading')); ?></h4>
+                    <p><?php echo t('contracts.help.notice_decision_body'); ?></p>
+                    <h4><?php echo htmlspecialchars(t('contracts.help.notice_workflow_heading')); ?></h4>
+                    <p><?php echo t('contracts.help.notice_workflow_body'); ?></p>
+                    <h4><?php echo htmlspecialchars(t('contracts.help.notice_roll_heading')); ?></h4>
+                    <p><?php echo t('contracts.help.notice_roll_body'); ?></p>
+                    <p class="help-note"><?php echo t('contracts.help.notice_upgrade_note'); ?></p>
+                </div>
+
+<div class="help-section" id="suppliers">
+                    <div class="help-section-header">
+                        <span class="help-section-num">7</span>
                         <h3><?php echo htmlspecialchars(t('contracts.help.nav_suppliers')); ?></h3>
                     </div>
                     <p><?php echo t('contracts.help.suppliers_intro'); ?></p>
@@ -366,7 +390,7 @@ $translationNamespaces = ['common', 'contracts'];
                 <!-- Section 5: Contacts -->
                 <div class="help-section" id="contacts">
                     <div class="help-section-header">
-                        <span class="help-section-num">7</span>
+                        <span class="help-section-num">8</span>
                         <h3><?php echo htmlspecialchars(t('contracts.help.nav_contacts')); ?></h3>
                     </div>
                     <p><?php echo t('contracts.help.contacts_intro'); ?></p>
@@ -402,7 +426,7 @@ $translationNamespaces = ['common', 'contracts'];
                 <!-- Section 6: Settings -->
                 <div class="help-section" id="settings" data-cap="contracts.manage">
                     <div class="help-section-header">
-                        <span class="help-section-num">8</span>
+                        <span class="help-section-num">9</span>
                         <h3><?php echo htmlspecialchars(t('contracts.help.nav_settings')); ?></h3>
                     </div>
                     <p><?php echo t('contracts.help.settings_intro'); ?></p>
@@ -438,7 +462,7 @@ $translationNamespaces = ['common', 'contracts'];
                 <!-- Section 7: Quick Tips -->
                 <div class="help-section" id="tips">
                     <div class="help-section-header">
-                        <span class="help-section-num">9</span>
+                        <span class="help-section-num">10</span>
                         <h3><?php echo htmlspecialchars(t('contracts.help.nav_tips')); ?></h3>
                     </div>
                     <div class="help-cards">

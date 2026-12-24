@@ -132,7 +132,7 @@ return [
         'tier'     => 'recommended',
         'category' => 'governance',
         'title'    => 'Contract notice periods',
-        'what'     => 'How much notice a contract needs to be cancelled, and the resulting notice date.',
+        'what'     => 'How much notice a contract needs - days, weeks or months, ending at the end of a month, quarter or year - and its term (fixed, renews automatically, open-ended). FreeITSM works out the last day to give notice, reminds you before it, records the renewal decision and rolls a renewing contract forward.',
         'why'      => 'Many contracts renew automatically unless you give notice months ahead. The notice date is the deadline that actually matters.',
         'done'     => 'At least one contract has a notice period or notice date (demo data not counted).',
         'link'     => 'contracts/',
