@@ -26,6 +26,11 @@ $id = isset($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] 
 $ticketId = isset($_GET['ticket_id']) && ctype_digit((string)$_GET['ticket_id']) ? (int)$_GET['ticket_id'] : 0;
 $mayDeclare = $ready && MajorIncidentsService::canDeclare($conn, (int)$_SESSION['analyst_id']);
 if (!$id && !$mayDeclare) { header('Location: ./'); exit; }
+// Recently viewed (entityVisit never throws): only a major incident this analyst may actually see.
+if ($id > 0 && $ready && MajorIncidentsService::canSee($conn, (int)$_SESSION['analyst_id'], $id)) {
+    require_once '../includes/recent_trail.php';
+    entityVisit('major_incident', $id, $conn);
+}
 
 $current_page = 'list';
 $path_prefix = '../';

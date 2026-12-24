@@ -459,6 +459,27 @@ try {
         } catch (Throwable $e) { /* tables not ready - no shipment results */ }
     }
 
+    // --- Major incidents: by reference (MI-0007), its summary, its ticket's number or subject --
+    // Through the service's own list, so the palette finds exactly what the Major incidents list
+    // would - only major incidents whose ticket the analyst may open.
+    if ($can('major-incidents')) {
+        try {
+            require_once __DIR__ . '/../../includes/services/major_incidents.php';
+            if (MajorIncidentsService::ready($conn)) {
+                foreach (MajorIncidentsService::listFor($conn, (int)$_SESSION['analyst_id'], ['q' => $q], $perType) as $m) {
+                    $results[] = [
+                        'type'     => 'major_incident',
+                        'module'   => 'major-incidents',
+                        'id'       => $m['id'],
+                        'title'    => $m['reference'] . ' - ' . ($m['summary'] ?: $m['subject']),
+                        'subtitle' => implode(' · ', array_filter([t('major-incidents.status.' . $m['status']), $m['ticket_number'], $m['manager_name']])),
+                        'url'      => entityLink('major_incident', $m['id']),
+                    ];
+                }
+            }
+        } catch (Throwable $e) { /* tables not ready - no major incident results */ }
+    }
+
     // --- Projects (3.2.0): by name, goal or the PRJ-0042 reference ------------
     // Scoped data: the analyst's active company, as the portfolio's own list.
     if ($can('projects')) {

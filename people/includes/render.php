@@ -54,6 +54,7 @@ function pplStats(array $sections, bool $person, array $labels = []): string
     if (isset($sections['access']))    $add('access', t('people.section.access'), (string)$sections['access']['total']);
     if (isset($sections['purchase_orders'])) $add('purchase_orders', t('people.section.purchase_orders'), (string)$sections['purchase_orders']['total']);
     if (isset($sections['shipments'])) $add('shipments', t('people.section.shipments'), (string)$sections['shipments']['total']);
+    if (isset($sections['major_incidents'])) $add('major_incidents', t('people.section.major_incidents'), (string)$sections['major_incidents']['total']);
     return $out === '' ? '' : '<div class="ppl-stats">' . $out . '</div>';
 }
 
@@ -394,6 +395,7 @@ function pplSections(array $sections, bool $person): string
     if (isset($sections['licences']))  $h .= pplSectionLicences($sections['licences']);
     if (isset($sections['access']))    $h .= pplSectionAccess($sections['access']);
     if (isset($sections['shipments'])) $h .= pplSectionShipments($sections['shipments']);
+    if (isset($sections['major_incidents'])) $h .= pplSectionMajorIncidents($sections['major_incidents']);
     return $h;
 }
 
@@ -404,6 +406,18 @@ function pplSections(array $sections, bool $person): string
  * @param array $s  the shipments section from includes/people.php peopleShipments(): rows, total
  * @param ?string $title  the card's title (the supplier page says "Shipments they carried")
  */
+function pplSectionMajorIncidents(array $s): string
+{
+    $head = [t('people.section.col_mi'), t('people.section.col_ticket_ref'), t('people.section.col_mi_status'), t('people.section.col_mi_declared')];
+    $rows = array_map(fn($r) => [
+        pplLink($r['url'], $r['reference'] . ' - ' . $r['summary']),
+        pplE((string)$r['ticket']),
+        pplPill(t('major-incidents.status.' . $r['status']), null, $r['status'] === 'active' ? '' : 'muted'),
+        pplE(peopleBareDate(substr((string)$r['declared'], 0, 10))),
+    ], $s['rows']);
+    return pplCard('major_incidents', t('people.section.major_incidents'), $s['total'], $head, $rows, $s['total'] > count($s['rows']));
+}
+
 function pplSectionShipments(array $s, ?string $title = null): string
 {
     $end = function ($e) {

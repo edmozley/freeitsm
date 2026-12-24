@@ -66,6 +66,8 @@
     ICONS.purchase_order = '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><line x1="9" y1="7" x2="15" y2="7"></line><polyline points="9 13 11 15 15 11"></polyline>';
     // Logistics (#554): a parcel (the van is already Suppliers').
     ICONS.shipment = '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line>';
+    // Major incidents: the module's own siren.
+    ICONS.major_incident = '<path d="M7 18v-6a5 5 0 0 1 10 0v6"></path><path d="M5 21a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1z"></path><path d="M21 12h1"></path><path d="M18.5 4.5 18 5"></path><path d="M2 12h1"></path><path d="M12 2v1"></path><path d="m4.93 4.93.71.71"></path>';
     // Projects (3.2.0): the staggered bars of its module tile.
     ICONS.project = '<rect x="3" y="4" width="10" height="4" rx="1"></rect><rect x="7" y="10" width="11" height="4" rx="1"></rect><rect x="11" y="16" width="10" height="4" rx="1"></rect>';
     // Built lazily: the palette is constructed on first open, by which point
@@ -85,6 +87,7 @@
             supplier_contact: cp('type_supplier_contact', 'Supplier contact'),
             purchase_order:   cp('type_purchase_order', 'Purchase order'),
             shipment:         cp('type_shipment', 'Shipment'),
+            major_incident:   cp('type_major_incident', 'Major incident'),
             ci:               cp('type_ci', 'Config item'),
             asset:            cp('type_asset', 'Asset'),
             ticket_content:   cp('type_ticket', 'Ticket'),
@@ -249,7 +252,7 @@
             // be returning results perfectly and the palette will show nothing,
             // with no error anywhere — which is exactly what happened when
             // documents were added server-side (#76).
-            ['ticket', 'change', 'problem', 'knowledge', 'person', 'company', 'supplier', 'supplier_contact', 'contract', 'purchase_order', 'shipment', 'domain', 'project', 'asset', 'ci', 'document', 'ticket_content', 'article_content', 'document_content'].forEach(function (type) {
+            ['ticket', 'change', 'problem', 'knowledge', 'person', 'company', 'supplier', 'supplier_contact', 'contract', 'purchase_order', 'shipment', 'major_incident', 'domain', 'project', 'asset', 'ci', 'document', 'ticket_content', 'article_content', 'document_content'].forEach(function (type) {
                 var group = serverResults.filter(function (r) { return r.type === type; });
                 if (!group.length) return;
                 html += '<div class="cmdp-group-label">' + esc(pluralType(type)) + '</div>';
@@ -343,6 +346,7 @@
             supplier_contact: cp('group_supplier_contact', 'Supplier contacts'),
             purchase_order: cp('group_purchase_order', 'Purchase orders'),
             shipment: cp('group_shipment', 'Shipments'),
+            major_incident: cp('group_major_incident', 'Major incidents'),
             asset: cp('group_asset', 'Assets'),
             ci: cp('group_ci', 'Configuration items'),
             document: cp('group_document', 'Documents'),

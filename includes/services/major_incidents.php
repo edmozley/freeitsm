@@ -175,6 +175,54 @@ final class MajorIncidentsService
         return (bool)$st->fetchColumn();
     }
 
+    /**
+     * May this analyst see this major incident? It exists and they may open its ticket. The
+     * module is the caller's to check (recent trail, record preview and entity links gate it).
+     */
+    public static function canSee(PDO $conn, int $analystId, int $id): bool
+    {
+        if ($id <= 0 || !self::ready($conn)) return false;
+        $st = $conn->prepare("SELECT ticket_id FROM major_incidents WHERE id = ?");
+        $st->execute([$id]);
+        $t = $st->fetchColumn();
+        return $t !== false && analystCanAccessTicket($conn, $analystId, (int)$t);
+    }
+
+    /**
+     * The major incidents that involve a record, newest first - for the pages that show a
+     * record's neighbours:
+     *   person - the person raised its ticket (the requester);
+     *   asset  - its ticket is linked to the asset.
+     * Only major incidents whose ticket the analyst may see. Returns ['total' => int, 'rows' => listFor() rows].
+     */
+    public static function involving(PDO $conn, int $analystId, string $kind, int $id, int $limit = 50): array
+    {
+        if (!self::ready($conn) || $id <= 0) return ['total' => 0, 'rows' => []];
+        if ($kind === 'person') {
+            $cond = 't.user_id = ?';
+        } elseif ($kind === 'asset') {
+            $cond = 'EXISTS (SELECT 1 FROM ticket_assets ta WHERE ta.ticket_id = t.id AND ta.asset_id = ?)';
+        } else {
+            return ['total' => 0, 'rows' => []];
+        }
+        [$scope, $args] = ticketScopeFilter($conn, $analystId, 't');
+        $args = array_merge([$id], $args);
+        // The count reads the same joins and conditions as the rows, so the two always agree.
+        $c = $conn->prepare("SELECT COUNT(*) FROM major_incidents m JOIN tickets t ON t.id = m.ticket_id
+                              WHERE $cond AND t.deleted_datetime IS NULL" . $scope);
+        $c->execute($args);
+        $total = (int)$c->fetchColumn();
+        if ($total === 0) return ['total' => 0, 'rows' => []];
+        $st = $conn->prepare("SELECT m.id FROM major_incidents m JOIN tickets t ON t.id = m.ticket_id
+                               WHERE $cond AND t.deleted_datetime IS NULL" . $scope . "
+                            ORDER BY m.declared_datetime DESC LIMIT " . max(1, min(500, $limit)));
+        $st->execute($args);
+        $ids = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+        $rows = self::listFor($conn, $analystId, ['ids' => $ids], count($ids));
+        usort($rows, fn($a, $b) => strcmp((string)$b['declared_datetime'], (string)$a['declared_datetime']));
+        return ['total' => $total, 'rows' => $rows];
+    }
+
     /** The major incident row, if this analyst may see its ticket; not found otherwise. */
     private static function loadForActor(PDO $conn, ActorContext $ctx, int $id): array
     {
@@ -506,11 +554,20 @@ final class MajorIncidentsService
         elseif (in_array($st, self::STATUSES, true)) { $where .= ' AND m.status = ?'; $args[] = $st; }
         $q = trim((string)($f['q'] ?? ''));
         if ($q !== '') {
-            $where .= ' AND (t.subject LIKE ? OR t.ticket_number LIKE ? OR m.summary LIKE ?)';
+            // "MI-0007", "mi7" or "7" finds the major incident by its own reference too.
+            $refId = preg_match('/^(?:mi-?)?0*(\d{1,9})$/i', $q, $rm) ? (int)$rm[1] : 0;
+            $where .= ' AND (t.subject LIKE ? OR t.ticket_number LIKE ? OR m.summary LIKE ?' . ($refId > 0 ? ' OR m.id = ?' : '') . ')';
             $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
             array_push($args, $like, $like, $like);
+            if ($refId > 0) $args[] = $refId;
         }
         if (!empty($f['since']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$f['since'])) { $where .= ' AND m.declared_datetime >= ?'; $args[] = $f['since']; }
+        if (isset($f['ids'])) {
+            $ids = array_values(array_filter(array_map('intval', (array)$f['ids']), fn($i) => $i > 0));
+            if (!$ids) return [];
+            $where .= ' AND m.id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+            array_push($args, ...$ids);
+        }
         $sql = "SELECT m.id, m.status, m.summary, m.declared_datetime, m.resolved_datetime, m.ticket_id,
                        t.ticket_number, t.subject, a.full_name AS manager_name
                   FROM major_incidents m

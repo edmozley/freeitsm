@@ -52,6 +52,7 @@ const RECORD_PREVIEW_MODULES = [
     'domain'            => 'domains',
     'purchase_order'    => 'purchase-orders',
     'shipment'          => 'logistics',   // #554
+    'major_incident'    => 'major-incidents',
     'project'           => 'projects',
     // A document belongs to no one module: it is seen through the records it is
     // attached to, each judged with its own module (recordPreviewDocument()).
@@ -464,6 +465,33 @@ function recordPreviewPurchaseOrder(PDO $conn, int $analystId, int $id): ?array
             rpField(t('common.preview.their_ref'), $po['their_reference']),
             rpField(t('common.preview.po_date'),  $po['po_date']),
             rpField(t('common.preview.total'),    $po['total'] !== null ? Money::format($po['total'], $po['currency']) : null),
+        ]),
+    ];
+}
+
+// ── Major incident ──────────────────────────────────────────────────────────
+// @param int $id  the major_incidents id
+function recordPreviewMajorIncident(PDO $conn, int $analystId, int $id): ?array
+{
+    // The service's own gate: one whose ticket this analyst cannot open is null, the same
+    // answer as one that does not exist.
+    require_once __DIR__ . '/services/major_incidents.php';
+    if (!MajorIncidentsService::canSee($conn, $analystId, $id)) return null;
+    try {
+        $m = MajorIncidentsService::get($conn, new ActorContext($analystId, null, 'preview'), $id);
+    } catch (ServiceError $e) {
+        return null;
+    }
+    $manager = null;
+    foreach ($m['roles'] as $r) if (!empty($r['is_manager']) && $r['holder']) $manager = $r['holder']['name'];
+    return [
+        'heading' => $m['reference'] . ($m['summary'] ? ' - ' . $m['summary'] : ''),
+        'fields'  => rpFields([
+            rpField(t('common.preview.status'),      t('major-incidents.status.' . $m['status'])),
+            rpField(t('common.preview.mi_ticket'),   $m['ticket'] ? $m['ticket']['number'] . ' - ' . $m['ticket']['subject'] : null),
+            rpField(t('common.preview.mi_manager'),  $manager),
+            rpField(t('common.preview.mi_declared'), $m['declared_datetime'] ? substr((string)$m['declared_datetime'], 0, 16) : null),
+            rpField(t('common.preview.mi_resolved'), $m['resolved_datetime'] ? substr((string)$m['resolved_datetime'], 0, 16) : null),
         ]),
     ];
 }

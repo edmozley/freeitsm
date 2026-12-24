@@ -286,6 +286,7 @@ return [
         'type_supplier'  => 'Supplier',
         'type_purchase_order' => 'Purchase order',
         'type_shipment'  => 'Shipment',   // Logistics (#554)
+        'type_major_incident' => 'Major incident',
         'type_supplier_contact' => 'Supplier contact',
         'type_ci'        => 'Config item',
         'type_asset'     => 'Asset',
@@ -305,6 +306,7 @@ return [
         'group_supplier_contact' => 'Supplier contacts',
         'group_purchase_order' => 'Purchase orders',
         'group_shipment'  => 'Shipments',
+        'group_major_incident' => 'Major incidents',
         'group_asset'     => 'Assets',
         'group_ci'        => 'Configuration items',
         'group_document'  => 'Documents',
@@ -1143,6 +1145,11 @@ return [
         'ship_tracking'      => 'Tracking',
         'ship_expected'      => 'Expected',
         'ship_assets'        => 'Assets',
+        // Major incidents
+        'mi_ticket'          => 'Ticket',
+        'mi_manager'         => 'Manager',
+        'mi_declared'        => 'Declared (UTC)',
+        'mi_resolved'        => 'Ended (UTC)',
         // Global Search's previews (project, document)
         'health'             => 'Health',
         'starts'             => 'Starts',

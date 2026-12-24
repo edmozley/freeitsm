@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3732 | Major incidents | Improvement | New-Module-Checklist rows 13, 15, 16, 17 and 21: Global Search / the command palette find a major incident by its reference (MI-0007, mi7, 7), summary or ticket (its own "Major incidents" group and icon); recently viewed and the hover preview (status, ticket, manager, declared, ended); a linkable type (entityLinkTypes, entityLink -> major-incidents/view.php?id=); the person page shows the major incidents on tickets they raised, and an asset's Tickets tab marks a ticket that is one with its MI-0007 pill (the module accent, solid while live) - all through MajorIncidentsService::canSee() / involving() / listFor(ids), so never more than the analyst's ticket access allows; tests/major-incidents.php 67 checks (12 new). |
 
 
 

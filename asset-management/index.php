@@ -1334,6 +1334,17 @@ $translationNamespaces = ['common', 'asset-management'];
             white-space: nowrap;
         }
         .asset-ticket-when { color: var(--text-faint, #9ca3af); font-size: var(--font-size-sm, 12px); white-space: nowrap; }
+        /* Major incidents: the ticket is (or was) one - the module's own accent while it is live. */
+        .asset-ticket-mi {
+            padding: calc(var(--space-1, 4px) / 2) var(--space-2, 8px);
+            border-radius: var(--radius-pill, 999px);
+            font-size: var(--font-size-xs, 11px);
+            font-weight: 600;
+            white-space: nowrap;
+            color: var(--mi-accent);
+            background: var(--mi-accent-soft);
+        }
+        .asset-ticket-mi.is-active { color: var(--mi-on-accent); background: var(--mi-accent); }
 
         @media (max-width: 700px) {
             /* Ref and date drop away first — the subject and its status are what
@@ -3299,6 +3310,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     <a class="asset-ticket-row" href="../tickets/index.php?ticket_id=${tk.id}" title="${escapeHtml(window.t('asset-management.tickets.open_title'))}">
                         <span class="asset-ticket-ref">${escapeHtml(tk.ticket_number || '')}</span>
                         <span class="asset-ticket-subject">${escapeHtml(tk.subject || '')}</span>
+                        ${tk.major_incident ? `<span class="asset-ticket-mi${tk.major_incident.status === 'active' ? ' is-active' : ''}" title="${escapeHtml(window.t('asset-management.tickets.major_incident'))}">${escapeHtml(tk.major_incident.reference)}</span>` : ''}
                         <span class="asset-ticket-status" style="background:${escapeHtml(tk.status_colour || '#6b7280')}">${escapeHtml(tk.status || '')}</span>
                         <span class="asset-ticket-when">${escapeHtml((when || '').substring(0, 10))}</span>
                         ${assetPreviewBadge('ticket', tk.id)}

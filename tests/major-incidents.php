@@ -16,6 +16,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/services/major_incidents.php';
+require_once __DIR__ . '/../includes/record_preview.php';
+require_once __DIR__ . '/../includes/entity_links.php';
 
 $conn = connectToDatabase();
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -40,7 +42,7 @@ function refused(callable $fn): string {
 }
 
 $tag = 'ZZMI' . bin2hex(random_bytes(2));
-$made = ['tickets' => [], 'analysts' => [], 'mis' => [], 'roles' => [], 'workflows' => [], 'depts' => [], 'team' => 0, 'sessions' => []];
+$made = ['assets' => [], 'tickets' => [], 'analysts' => [], 'mis' => [], 'roles' => [], 'workflows' => [], 'depts' => [], 'team' => 0, 'sessions' => []];
 $admin = (int)$conn->query("SELECT id FROM analysts WHERE is_active = 1 AND is_admin = 1 ORDER BY id LIMIT 1")->fetchColumn();
 $actx = new ActorContext($admin, null, 'ui', 'en', 'ZZ tester');
 
@@ -162,6 +164,31 @@ try {
     $conn->exec("UPDATE tickets SET department_id = $fac WHERE id = $ticketId");
     ok('move the ticket to a department you can see, and it appears', in_array($id, array_column(MajorIncidentsService::listFor($conn, $plain, []), 'id'), true));
 
+    echo "\nWhere else it shows (search, preview, links, person and asset pages)\n";
+    $ref = MajorIncidentsService::reference($id);
+    ok('canSee: yes for someone who may open its ticket', MajorIncidentsService::canSee($conn, $plain, $id) && MajorIncidentsService::canSee($conn, $admin, $id));
+    ok('canSee: no for one that does not exist', !MajorIncidentsService::canSee($conn, $admin, 999999999));
+    ok('the list finds it by its reference', in_array($id, array_column(MajorIncidentsService::listFor($conn, $admin, ['q' => $ref]), 'id'), true));
+    ok('...and by "mi" and the bare number', in_array($id, array_column(MajorIncidentsService::listFor($conn, $admin, ['q' => 'mi' . $id]), 'id'), true)
+        && in_array($id, array_column(MajorIncidentsService::listFor($conn, $admin, ['q' => (string)$id]), 'id'), true));
+    $pv = recordPreview($conn, $admin, 'major_incident', $id);
+    ok('the hover preview heads with its reference', str_starts_with((string)($pv['heading'] ?? ''), $ref), $pv);
+    ok('entityLink opens its page', str_ends_with(entityLink('major_incident', $id), "major-incidents/view.php?id=$id"));
+    ok('it is a type other records can link to', in_array('major_incident', entityLinkTypes(), true));
+    $requester = (int)$conn->query("SELECT user_id FROM tickets WHERE id = $ticketId")->fetchColumn();
+    $inv = MajorIncidentsService::involving($conn, $admin, 'person', $requester);
+    ok('the person page: major incidents on tickets they raised', $inv['total'] >= 2 && in_array($id, array_column($inv['rows'], 'id'), true), $inv);
+    $conn->prepare("INSERT INTO assets (hostname) VALUES (?)")->execute([substr("$tag-pc", 0, 50)]);
+    $made['assets'][] = $assetId = (int)$conn->lastInsertId();
+    $conn->prepare("INSERT INTO ticket_assets (ticket_id, asset_id) VALUES (?, ?)")->execute([$ticketId, $assetId]);
+    $inv = MajorIncidentsService::involving($conn, $admin, 'asset', $assetId);
+    ok('the asset page: major incidents on tickets linked to it', in_array($id, array_column($inv['rows'], 'id'), true), $inv);
+    $conn->exec("UPDATE tickets SET department_id = $hr WHERE id = $ticketId");
+    ok('none of it for someone who cannot open the ticket', !MajorIncidentsService::canSee($conn, $plain, $id)
+        && recordPreview($conn, $plain, 'major_incident', $id) === null
+        && MajorIncidentsService::involving($conn, $plain, 'person', $requester)['total'] === 0);
+    $conn->exec("UPDATE tickets SET department_id = $fac WHERE id = $ticketId");
+
     echo "\nThe dashboard\n";
     $d = MajorIncidentsService::dashboard($conn, $admin);
     ok('it counts this month and the ended ones', $d['this_month'] >= 2 && $d['resolved_30d'] >= 1 && $d['stood_down_30d'] >= 1, $d);
@@ -210,6 +237,12 @@ try {
             [$code, $body] = $http($as, $page);
             ok("page $page", $code === 200 && str_contains($body, $marker) && !preg_match('/(Fatal error|Warning:|Notice:|Deprecated:)/', $body), $code . ' ' . substr(strip_tags($body), 0, 200));
         }
+        [, , $j] = $http($as, 'api/system/global_search.php?q=' . urlencode(MajorIncidentsService::reference($id)));
+        $hit = array_values(array_filter($j['results'] ?? [], fn($r) => ($r['type'] ?? '') === 'major_incident' && (int)$r['id'] === $id));
+        ok('Global Search (the command palette) finds it by reference', count($hit) === 1 && str_contains((string)$hit[0]['url'], "major-incidents/view.php?id=$id"), $j);
+        [, , $j] = $http($as, "api/assets/get_asset_tickets.php?id=$assetId");
+        $mark = null; foreach (array_merge($j['open'] ?? [], $j['closed'] ?? []) as $r) if ((int)$r['id'] === $ticketId) $mark = $r['major_incident'] ?? null;
+        ok('the asset\'s Tickets tab marks the ticket with its major incident', $mark !== null && str_starts_with((string)$mark['reference'], 'MI-'), $j);
         [$code, $body] = $http($as, 'tickets/');
         ok('the tickets page loads the ticket script and the Declare flag', $code === 200 && str_contains($body, 'major-incident-ticket.js') && str_contains($body, 'window.TICKETS_MI = {"on":true,"declare":true}'));
     }
@@ -227,6 +260,8 @@ try {
     $conn->exec("DELETE FROM workflow_executions WHERE workflow_id IN ($wfs)");
     $conn->exec("DELETE FROM workflows WHERE id IN ($wfs)");
     $tk = $in($made['tickets']);
+    $conn->exec("DELETE FROM ticket_assets WHERE ticket_id IN ($tk)");
+    $conn->exec('DELETE FROM assets WHERE id IN (' . $in($made['assets']) . ')');
     foreach (['emails', 'ticket_notes', 'ticket_audit', 'ticket_number_history', 'ticket_watchers', 'ticket_time_entries'] as $tb) {
         try { $conn->exec("DELETE FROM $tb WHERE ticket_id IN ($tk)"); } catch (Throwable $e) {}
     }

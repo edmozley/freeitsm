@@ -724,6 +724,7 @@ return [
         'group_closed'        => 'Previously',
         'group_closed_capped' => 'Previously (showing {shown} of {total})',
         'open_title'          => 'Open this ticket',
+        'major_incident'      => 'This ticket is a major incident',
     ],
 
     'software' => [

@@ -438,6 +438,12 @@ return [
         'po_spend_year'  => '{year} spend: {amount}',
         // Shipments on a person's page and a courier's (Logistics, #554)
         'shipments'      => 'Shipments',
+        // Major incidents on tickets the person raised
+        'major_incidents' => 'Major incidents',
+        'col_mi'          => 'Major incident',
+        'col_ticket_ref'  => 'Ticket',
+        'col_mi_status'   => 'Status',
+        'col_mi_declared' => 'Declared',
         'col_shipment'   => 'Shipment',
         'col_route'      => 'From -> To',
         'col_ship_state' => 'State',

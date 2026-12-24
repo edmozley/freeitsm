@@ -90,6 +90,32 @@ try {
     $coerce($open);
     $coerce($closed);
 
+    // Major incidents: mark a ticket that is (or was) a major incident, for whoever may open
+    // the module. These tickets already passed the ticket scope above, which is the module's
+    // own rule for seeing a major incident.
+    if (analystCanAccessModule($conn, $analystId, 'major-incidents')) {
+        try {
+            require_once '../../includes/services/major_incidents.php';
+            $ids = array_merge(array_column($open, 'id'), array_column($closed, 'id'));
+            if ($ids && MajorIncidentsService::ready($conn)) {
+                $mi = $conn->prepare("SELECT ticket_id, id, status FROM major_incidents
+                                       WHERE ticket_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")
+                                    ORDER BY (status = 'active'), declared_datetime");
+                $mi->execute($ids);
+                $byTicket = [];
+                // Ordered so the active (else the latest) one is written last and wins.
+                foreach ($mi->fetchAll(PDO::FETCH_ASSOC) as $m) {
+                    $byTicket[(int)$m['ticket_id']] = ['id' => (int)$m['id'], 'reference' => MajorIncidentsService::reference((int)$m['id']), 'status' => $m['status']];
+                }
+                foreach ([&$open, &$closed] as &$list) {
+                    foreach ($list as &$r) $r['major_incident'] = $byTicket[$r['id']] ?? null;
+                    unset($r);
+                }
+                unset($list);
+            }
+        } catch (Throwable $e) { /* tables not ready - no marks */ }
+    }
+
     echo json_encode([
         'success'      => true,
         'open'         => $open,

@@ -106,6 +106,7 @@ const RECENT_TRAIL_MODULES = [
     'domain'            => 'domains',
     'purchase_order'    => 'purchase-orders',
     'shipment'          => 'logistics',   // #554
+    'major_incident'    => 'major-incidents',
     'project'           => 'projects',
     'person'            => 'people',
     'company'           => 'people',
@@ -502,6 +503,15 @@ function recentTrailLabelsForType(PDO $conn, int $analystId, string $type, array
             $gate = function ($id) use ($conn, $analystId) {
                 require_once __DIR__ . '/services/logistics.php';
                 return LogisticsService::canSee($conn, $analystId, (int)$id);
+            };
+            break;
+
+        case 'major_incident':
+            // MI-0007 and its summary, gated by the service's own rule (may they open its ticket).
+            $sql  = "SELECT id, TRIM(CONCAT('MI-', LPAD(id, 4, '0'), ' ', COALESCE(summary, ''))) AS label FROM major_incidents WHERE id IN ($in)";
+            $gate = function ($id) use ($conn, $analystId) {
+                require_once __DIR__ . '/services/major_incidents.php';
+                return MajorIncidentsService::canSee($conn, $analystId, (int)$id);
             };
             break;
 
