@@ -6124,6 +6124,21 @@ return [
         'sort_order'   => 'INT NOT NULL DEFAULT 1',
     ],
 
+    // GH #570: a contract's earlier terms, kept when it rolls forward - see freeitsm.sql.
+    'contract_notice_cycles' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'contract_id'      => 'INT NOT NULL',
+        'contract_end'     => 'DATE NULL',
+        'notice_date'      => 'DATE NULL',
+        'decision'         => 'VARCHAR(12) NULL',
+        'decided_by'       => 'INT NULL',
+        'decided_datetime' => 'DATETIME NULL',
+        'notice_sent_date' => 'DATE NULL',
+        'notice_sent_by'   => 'INT NULL',
+        'new_contract_end' => 'DATE NULL',
+        'rolled_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
     // RFP Builder (feature of the Contracts module)
     'rfps' => [
         'id'                       => 'INT NOT NULL AUTO_INCREMENT',

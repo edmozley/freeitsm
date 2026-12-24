@@ -169,9 +169,12 @@ function jobRegistry(): array
             'interval' => 5, 'grace' => 60, 'max_runtime' => 10,
             'needed'  => fn(PDO $c) => jobNeedOne($c, "SELECT 1 FROM workflows WHERE is_active = 1 AND trigger_event IN ('contract.expiring','contract.notice_due','asset.warranty_expiring','ticket.waiting') LIMIT 1")
                                      || jobNeedOne($c, "SELECT 1 FROM status_planned WHERE state = 'scheduled' LIMIT 1")
-                                     || jobNeedOne($c, "SELECT 1 FROM projects LIMIT 1"),
+                                     || jobNeedOne($c, "SELECT 1 FROM projects LIMIT 1")
+                                     // GH #570: a contract that renews itself or has a worked-out notice date.
+                                     || (function () use ($c) { require_once __DIR__ . '/contracts/notice.php';
+                                            return contractNoticeReady($c) && jobNeedOne($c, "SELECT 1 FROM contracts WHERE is_active = 1 AND (term_type = 'auto' OR notice_date_override = 0) LIMIT 1"); })(),
             // Its parts, each its own source so one failing part is named.
-            'sources' => fn(PDO $c) => ['part:tickets_waiting', 'part:expiries', 'part:contract_notice', 'part:planned_maintenance', 'part:projects'],
+            'sources' => fn(PDO $c) => ['part:tickets_waiting', 'part:expiries', 'part:contract_terms', 'part:contract_notice', 'part:planned_maintenance', 'part:projects'],
         ],
         'integration_poll' => [
             'command' => 'php cron/integration_poll.php', 'web' => true,

@@ -3684,6 +3684,7 @@ try {
         ['ticket_message_translations', 'fk_ticket_msg_tr_email', "ALTER TABLE ticket_message_translations ADD CONSTRAINT fk_ticket_msg_tr_email FOREIGN KEY (email_id) REFERENCES emails (id) ON DELETE CASCADE"],   // translate a message
         ['ai_activity_text', 'fk_ai_activity_text_log', "ALTER TABLE ai_activity_text ADD CONSTRAINT fk_ai_activity_text_log FOREIGN KEY (log_id) REFERENCES ai_activity_log (id) ON DELETE CASCADE"],   // AI activity log
         ['contract_transfers', 'fk_contract_transfers_contract', "ALTER TABLE contract_transfers ADD CONSTRAINT fk_contract_transfers_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE CASCADE"],
+        ['contract_notice_cycles', 'fk_contract_notice_cycles_contract', "ALTER TABLE contract_notice_cycles ADD CONSTRAINT fk_contract_notice_cycles_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE CASCADE"],   // GH #570
         ['domain_finding_acceptances', 'fk_dom_accept_domain', "ALTER TABLE domain_finding_acceptances ADD CONSTRAINT fk_dom_accept_domain FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE"],
         ['change_checklist_steps', 'fk_change_chk_steps_chk', "ALTER TABLE change_checklist_steps ADD CONSTRAINT fk_change_chk_steps_chk FOREIGN KEY (change_checklist_id) REFERENCES change_checklists (id) ON DELETE CASCADE"],
         ['cost_centre_observers', 'fk_cco_cc', "ALTER TABLE cost_centre_observers ADD CONSTRAINT fk_cco_cc FOREIGN KEY (cost_centre_id) REFERENCES cost_centres (id) ON DELETE CASCADE"],   // 7.1

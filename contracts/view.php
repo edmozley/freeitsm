@@ -226,6 +226,9 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         .notice-late { color: var(--warning-text, #b45309); }
         .notice-record select, .notice-record input { max-width: 260px; padding: var(--space-1, 4px) var(--space-2, 8px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); font: inherit; }
         .notice-record-row { grid-column: 1 / -1; }
+        .notice-cycles { border-collapse: collapse; font-size: var(--font-size-sm, 12px); margin-top: var(--space-1, 4px); }
+        .notice-cycles th, .notice-cycles td { text-align: left; padding: var(--space-1, 4px) var(--space-3, 12px) var(--space-1, 4px) 0; border-bottom: 1px solid var(--border-soft, #eee); }
+        .notice-cycles th { color: var(--text-dim, #888); font-weight: 600; }
         .notice-tag { display: inline-block; padding: 0 var(--space-2, 8px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px); font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); font-weight: 400; }
 
         .dms-link a { color: var(--con-accent, #f59e0b); text-decoration: none; word-break: break-all; }
@@ -760,7 +763,22 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
             html += grp(N('last_day'), last);
             if (n.term_type === 'open' && calc && calc.termination) html += grp(N('next_termination'), formatDate(calc.termination));
             html += noticeDecisionHtml(n);
+            html += noticeEarlierTermsHtml(n);
             return html;
+        }
+
+        /** GH #570 stage 3: the terms that ended when the contract rolled forward. */
+        function noticeEarlierTermsHtml(n) {
+            const rows = n.earlier_terms || [];
+            if (!rows.length) return '';
+            const N = (k, p) => window.t('contracts.notice.' + k, p);
+            const body = rows.map(r => '<tr><td>' + formatDate(r.contract_end) + '</td><td>' + formatDate(r.notice_date) + '</td><td>'
+                + escapeHtml(N('decision_' + (r.decision || 'none'))) + '</td><td>' + (r.notice_sent_date ? formatDate(r.notice_sent_date) : escapeHtml(N('not_sent')))
+                + '</td><td>' + formatDate(r.new_contract_end) + '</td></tr>').join('');
+            return '<div class="detail-group notice-record-row"><label>' + escapeHtml(N('earlier_terms')) + '</label><table class="notice-cycles"><thead><tr><th>'
+                + escapeHtml(N('col_ended')) + '</th><th>' + escapeHtml(N('last_day')) + '</th><th>' + escapeHtml(N('decision')) + '</th><th>'
+                + escapeHtml(N('notice_sent')) + '</th><th>' + escapeHtml(N('col_renewed_to')) + '</th></tr></thead><tbody>' + body + '</tbody></table>'
+                + '<div class="notice-sub">' + escapeHtml(N('earlier_terms_hint')) + '</div></div>';
         }
 
         /** GH #570 stage 2: the renewal decision and notice sent - who and when, and the controls to record them. */

@@ -161,6 +161,37 @@ if ($expected) {
         contractNoticeDecide($conn, $e, $admin, ['decision' => 'renew']);
         $after = (int)(getWatchtowerData($conn, $admin)['contracts']['notice_undecided_30d'] ?? -1);
         ok('...and a decided one drops off', $after === $before - 1, "$before -> $after");
+
+        // ---- Stage 3: roll-forward (the request's example, with "today" given) ---------------
+        echo "\nStage 3 (roll-forward)\n";
+        ok('Database Verification has added contract_notice_cycles', contractNoticeCyclesReady($conn));
+        $h = $made[] = ContractsService::saveContract($conn, $ctx, ['contract_number' => "ZZ-NT-H-$tag", 'title' => 'ZZ broadband', 'contract_end' => '2027-12-31',
+            'term_type' => 'auto', 'renewal_months' => 12, 'notice_amount' => 6, 'notice_unit' => 'months', 'notice_date_override' => 0])['id'];
+        contractNoticeDecide($conn, $h, $admin, ['decision' => 'renew']);
+        $k = $made[] = ContractsService::saveContract($conn, $ctx, ['contract_number' => "ZZ-NT-K-$tag", 'title' => 'ZZ terminated', 'contract_end' => '2027-12-31',
+            'term_type' => 'auto', 'renewal_months' => 12, 'notice_amount' => 6, 'notice_unit' => 'months', 'notice_date_override' => 0])['id'];
+        contractNoticeDecide($conn, $k, $admin, ['decision' => 'terminate', 'notice_sent_date' => '2027-06-01']);
+        $m = $made[] = ContractsService::saveContract($conn, $ctx, ['contract_number' => "ZZ-NT-M-$tag", 'title' => 'ZZ by hand', 'contract_end' => '2027-12-31',
+            'term_type' => 'auto', 'renewal_months' => 12, 'notice_date' => '2027-05-15', 'notice_date_override' => 1])['id'];
+        $p = $made[] = ContractsService::saveContract($conn, $ctx, ['contract_number' => "ZZ-NT-P-$tag", 'title' => 'ZZ long off', 'contract_end' => '2025-03-31',
+            'term_type' => 'auto', 'renewal_months' => 12, 'notice_amount' => 3, 'notice_unit' => 'months', 'notice_date_override' => 0])['id'];
+
+        contractNoticeDailyPass($conn, '2027-12-31');
+        ok('on its last day nothing rolls yet', $row($h)['contract_end'] === '2027-12-31');
+        $r1 = contractNoticeDailyPass($conn, '2028-01-01');
+        $rh = $row($h);
+        ok('the day after: 31 Dec 2027 renews to 31 Dec 2028', $rh['contract_end'] === '2028-12-31', (string)$rh['contract_end']);
+        ok('...and the next notice deadline is 30 Jun 2028 (the request\'s example)', $rh['notice_date'] === '2028-06-30', (string)$rh['notice_date']);
+        ok('...the decision is cleared for the next cycle', $rh['notice_decision'] === null && $rh['notice_sent_date'] === null);
+        $cy = contractNoticeCyclesOf($conn, $h);
+        ok('...and the ended term is kept: its dates and its decision', count($cy) === 1 && $cy[0]['contract_end'] === '2027-12-31' && $cy[0]['notice_date'] === '2027-06-30'
+           && $cy[0]['decision'] === 'renew' && $cy[0]['new_contract_end'] === '2028-12-31' && $cy[0]['decided_by_name'] !== null, json_encode($cy));
+        ok('a confirmed termination (Terminate + notice sent) does not roll forward', $row($k)['contract_end'] === '2027-12-31' && contractNoticeCyclesOf($conn, $k) === []);
+        ok('a notice date set by hand moves on by the same 12 months', $row($m)['contract_end'] === '2028-12-31' && $row($m)['notice_date'] === '2028-05-15', $row($m)['notice_date']);
+        ok('a job that was off for years catches up in one go (31 Mar 2025 -> 31 Mar 2028)', $row($p)['contract_end'] === '2028-03-31' && count(contractNoticeCyclesOf($conn, $p)) === 1, $row($p)['contract_end']);
+        contractNoticeDailyPass($conn, '2028-01-01');
+        ok('running again the same day changes nothing (rolled once)', $row($h)['contract_end'] === '2028-12-31' && count(contractNoticeCyclesOf($conn, $h)) === 1);
+        ok('the pass reports what it rolled (the two due that day; the long-off one rolled the day before)', ($r1['rolled'] ?? 0) === 2, json_encode($r1));
     } catch (Throwable $e) {
         ok('no unexpected error', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
     } finally {

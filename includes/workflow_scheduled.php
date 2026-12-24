@@ -362,6 +362,13 @@ function workflowScheduledRun(PDO $conn, ?array &$parts = null): array
             return workflowEmitTicketsWaiting($conn);
         }),
         'contract_expiring'        => is_array($expiries) ? $expiries[0] : 0,
+        // GH #570: roll forward contracts that renewed themselves, and keep worked-out notice
+        // dates current - BEFORE the notice trigger, so it sees the new cycle's deadline.
+        'contract_terms'           => $part('contract_terms', function () use ($conn, $on) {
+            if (!$on('contracts')) return 0;
+            require_once __DIR__ . '/contracts/notice.php';
+            return array_sum(contractNoticeDailyPass($conn));
+        }),
         // GH #570: the last day to give notice is approaching.
         'contract_notice_due'      => $part('contract_notice', fn() => $on('contracts') ? workflowEmitContractNoticeDue($conn) : 0),
         'asset_warranty_expiring'  => is_array($expiries) ? $expiries[1] : 0,

@@ -8064,6 +8064,26 @@ CREATE TABLE IF NOT EXISTS `contract_transfers` (
     CONSTRAINT `fk_contract_transfers_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #570: a contract's earlier terms. When a contract that renews automatically rolls
+-- forward (includes/contracts/notice.php contractNoticeDailyPass), the term that ended is
+-- kept here - its end date, its notice date, the decision and notice sent, with who and when.
+CREATE TABLE IF NOT EXISTS `contract_notice_cycles` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `contract_id`       INT NOT NULL,
+    `contract_end`      DATE NULL,
+    `notice_date`       DATE NULL,
+    `decision`          VARCHAR(12) NULL,
+    `decided_by`        INT NULL,
+    `decided_datetime`  DATETIME NULL,
+    `notice_sent_date`  DATE NULL,
+    `notice_sent_by`    INT NULL,
+    `new_contract_end`  DATE NULL,
+    `rolled_datetime`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_contract_notice_cycles_contract` (`contract_id`),
+    CONSTRAINT `fk_contract_notice_cycles_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `rfps` (
     `id`                       INT NOT NULL AUTO_INCREMENT,
     `tenant_id`                INT NULL,   -- the company that owns it (3.5.0); NULL = the Default company

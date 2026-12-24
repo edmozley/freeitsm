@@ -267,6 +267,11 @@ return [
         'settings_watchtower'      => 'Show contracts with an undecided notice deadline on Watchtower',
         'settings_watchtower_help' => 'A contract whose last day to give notice is within 30 days, with no decision and no notice sent, is shown as needing a decision.',
         'watch_undecided'   => 'Undecided, last day to give notice within {days} days',
+        // Stage 3: roll-forward.
+        'earlier_terms'      => 'Earlier terms',
+        'earlier_terms_hint' => 'Each line is a term that ended and renewed by itself because notice was not sent.',
+        'col_ended'          => 'Ended',
+        'col_renewed_to'     => 'Renewed to',
         'notice_end_of_txt' => '{period}, ending at the end of {endof}',
     ],
 

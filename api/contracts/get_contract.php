@@ -92,6 +92,8 @@ try {
         // Stage 2: the decision and notice sent; only someone who can change contracts records them.
         $contract['notice']['decision'] = contractNoticeDecisionOf($conn, (int)$id);
         $contract['notice']['can_record'] = analystCanWriteModule($conn, (int)$_SESSION['analyst_id'], 'contracts');
+        // Stage 3: the terms that ended when it rolled forward, newest first.
+        $contract['notice']['earlier_terms'] = contractNoticeCyclesOf($conn, (int)$id);
     }
     foreach (['term_type', 'renewal_months', 'notice_amount', 'notice_unit', 'notice_end_of', 'notice_date_override'] as $k) unset($contract[$k]);
 

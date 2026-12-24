@@ -375,3 +375,117 @@ function contractNoticeLeadTimes(PDO $conn): array
     sort($days);
     return $days;
 }
+
+// ======================================================================
+//  Stage 3 (GH #570 A6): roll-forward, and keeping worked-out dates current
+// ======================================================================
+
+/** True once Database Verification has added contract_notice_cycles. */
+function contractNoticeCyclesReady(PDO $conn): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        try { $conn->query("SELECT 1 FROM contract_notice_cycles LIMIT 0"); $ready = true; }
+        catch (Throwable $e) { $ready = false; }
+    }
+    return $ready;
+}
+
+/**
+ * The daily pass (the workflow_scheduled job, part contract_terms):
+ *
+ * 1. ROLL FORWARD every active contract that renews automatically and whose end date has
+ *    passed - unless it was decided *Terminate* AND notice was sent (then it simply ends).
+ *    The term that ended is kept in contract_notice_cycles (its end date, notice date,
+ *    decision and notice sent, with who and when); the end date moves on by the renewal
+ *    period (several, if the job was off for longer than a term); the decision and notice
+ *    sent go back to empty for the next cycle; a notice date set by hand moves on by the
+ *    same months, a worked-out one is worked out again. The new deadline is a new
+ *    fingerprint, so contract.notice_due's lead times fire again for the next cycle.
+ * 2. REFRESH every worked-out notice date (an open-ended contract's moves on as days pass;
+ *    a renewing one past its deadline jumps to the next term's).
+ *
+ * The request's example: ends 31 Dec 2027, renews for 12 months, six months' notice. On
+ * 1 Jan 2028 it becomes 31 Dec 2028 with notice by 30 Jun 2028; terminated and sent, it ends.
+ *
+ * TRAP: the roll is one UPDATE guarded by the old end date (WHERE contract_end = ?), so two
+ * overlapping runs cannot roll the same contract twice - the second matches no row.
+ *
+ * @param string|null $today  Y-m-d; the installation's today by default (tests pass one)
+ * @return array{rolled:int, refreshed:int}
+ */
+function contractNoticeDailyPass(PDO $conn, ?string $today = null): array
+{
+    $out = ['rolled' => 0, 'refreshed' => 0];
+    if (!contractNoticeReady($conn)) return $out;
+    $today = $today ?? date('Y-m-d');
+    $decided = contractNoticeDecisionReady($conn);
+    $cycles = contractNoticeCyclesReady($conn);
+
+    $stop = $decided ? " AND NOT (COALESCE(notice_decision, '') = 'terminate' AND notice_sent_date IS NOT NULL)" : '';
+    $due = $conn->prepare("SELECT * FROM contracts
+                            WHERE is_active = 1 AND term_type = 'auto' AND renewal_months > 0
+                              AND contract_end IS NOT NULL AND contract_end < ?$stop");
+    $due->execute([$today]);
+    foreach ($due->fetchAll(PDO::FETCH_ASSOC) as $c) {
+        $renew = (int)$c['renewal_months'];
+        $end = new DateTimeImmutable($c['contract_end']);
+        $steps = 0;
+        $newEnd = $end;
+        while ($newEnd->format('Y-m-d') < $today && $steps < 400) { $newEnd = contractNoticeShiftMonths($newEnd, $renew); $steps++; }
+        $newNotice = $c['notice_date'];
+        if ((int)$c['notice_date_override'] === 1 && $c['notice_date']) {
+            $newNotice = contractNoticeShiftMonths(new DateTimeImmutable($c['notice_date']), $renew * $steps)->format('Y-m-d');
+        }
+        $conn->beginTransaction();
+        try {
+            $sets = 'contract_end = ?, notice_date = ?';
+            $args = [$newEnd->format('Y-m-d'), $newNotice];
+            if ($decided) $sets .= ', notice_decision = NULL, notice_decided_by = NULL, notice_decided_datetime = NULL, notice_sent_date = NULL, notice_sent_by = NULL';
+            $u = $conn->prepare("UPDATE contracts SET $sets WHERE id = ? AND contract_end = ?");
+            $u->execute([...$args, (int)$c['id'], $c['contract_end']]);
+            if ($u->rowCount() !== 1) { $conn->rollBack(); continue; }   // another run rolled it
+            if ($cycles) {
+                // The ended term's OWN last day. TRAP: not $c['notice_date'] - once that day has
+                // gone, the daily refresh already stores the NEXT term's chance there, so the
+                // history would show next year's deadline against this year's term. Worked out
+                // as from the start of time (no "next term" jump); a by-hand date as typed.
+                $endedNotice = (int)$c['notice_date_override'] === 1 ? $c['notice_date']
+                    : (contractNoticeCalc($c, '1970-01-01')['deadline'] ?? $c['notice_date']);
+                $conn->prepare("INSERT INTO contract_notice_cycles
+                                   (contract_id, contract_end, notice_date, decision, decided_by, decided_datetime, notice_sent_date, notice_sent_by, new_contract_end, rolled_datetime)
+                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())")
+                     ->execute([(int)$c['id'], $c['contract_end'], $endedNotice,
+                                $c['notice_decision'] ?? null, $c['notice_decided_by'] ?? null, $c['notice_decided_datetime'] ?? null,
+                                $c['notice_sent_date'] ?? null, $c['notice_sent_by'] ?? null, $newEnd->format('Y-m-d')]);
+            }
+            $conn->commit();
+            $out['rolled']++;
+        } catch (Throwable $e) {
+            if ($conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
+    }
+
+    $ids = $conn->query("SELECT id FROM contracts WHERE is_active = 1 AND notice_date_override = 0")->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($ids as $id) {
+        $before = $conn->query("SELECT notice_date FROM contracts WHERE id = " . (int)$id)->fetchColumn();
+        $after = contractNoticeRefresh($conn, (int)$id, $today);
+        if ($after !== ($before === false ? null : $before)) $out['refreshed']++;
+    }
+    return $out;
+}
+
+/** A contract's earlier terms, newest first, with names - [] before Verification. */
+function contractNoticeCyclesOf(PDO $conn, int $contractId): array
+{
+    if (!contractNoticeCyclesReady($conn)) return [];
+    $st = $conn->prepare("SELECT y.contract_end, y.notice_date, y.decision, y.notice_sent_date, y.new_contract_end, y.rolled_datetime,
+                                 db.full_name AS decided_by_name
+                            FROM contract_notice_cycles y
+                       LEFT JOIN analysts db ON db.id = y.decided_by
+                           WHERE y.contract_id = ?
+                        ORDER BY y.id DESC");
+    $st->execute([$contractId]);
+    return $st->fetchAll(PDO::FETCH_ASSOC);
+}
