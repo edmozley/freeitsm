@@ -2,7 +2,7 @@
 /**
  * API Endpoint: Import Demo Data
  * Imports sample data for a specific module from database/demo-data/{module}.json
- * Accepts POST parameter: module (required)
+ * Accepts POST parameter: module (required); action=remove removes that module's demo data instead
  *
  * The import itself lives in includes/demo_import.php (6.9.0), shared with the command
  * line (scripts/demo_data_cli.php) so the button and a deploy script give the same result.
@@ -30,6 +30,12 @@ if (!in_array($module, DEMO_MODULES, true)) {
 }
 
 try {
+    // Remove (a pack's demo rows only, refused while another pack points at them) - see demoRemoveModule().
+    if (($_POST['action'] ?? '') === 'remove') {
+        $result = demoRemoveModule(connectToDatabase(), $module);
+        echo json_encode(['success' => true, 'module' => $module, 'removed' => $result['removed']]);
+        exit;
+    }
     $result = demoImportModule(connectToDatabase(), $module);
     echo json_encode([
         'success' => true,

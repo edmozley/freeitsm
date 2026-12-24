@@ -241,6 +241,17 @@ function demoAfterStarters(PDO $conn): void {
  */
 function demoBeforeImport(PDO $conn, string $module): void {
     if ($module === 'files') { demoBeforeFiles($conn); return; }
+    // tickets: a demo ticket's HISTORY goes with it, as when any ticket is deleted for good
+    // (api/tickets/permanently_delete_ticket.php, empty_trash.php). Someone changing a demo
+    // ticket's status writes an audit row that is not demo data, and that one row stopped the
+    // Tickets demo being re-imported or removed (Ed's install, 24 Dec 2026).
+    // TRAP: history only - time logged on a demo ticket, or a real ticket linked to one, still
+    // refuses, and demoRealRowsMessage() says which table.
+    if ($module === 'tickets') {
+        try { $conn->exec("DELETE FROM ticket_audit WHERE ticket_id IN (SELECT id FROM (SELECT id FROM tickets WHERE is_demo = 1) d)"); }
+        catch (Throwable) { /* before Database Verification - the import says so itself */ }
+        return;
+    }
     if ($module !== 'consumables') return;
     try { $conn->query("SELECT is_demo FROM consumable_movements LIMIT 0"); }
     catch (Throwable) { return; }   // before Database Verification - the import says so itself
@@ -514,9 +525,15 @@ function demoRowCount(PDO $conn, string $module): int {
 function demoBlockingModules(PDO $conn, string $table, string $exceptModule): array {
     $blocking = [];
     try {
+        // Only links that REFUSE a delete get in the way: one that cascades (major incidents on a
+        // ticket) or sets null just goes along with it, and naming its pack sent people off to
+        // remove packs that were never the problem (24 Dec 2026).
         $stmt = $conn->prepare(
-            "SELECT DISTINCT TABLE_NAME FROM information_schema.KEY_COLUMN_USAGE
-              WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME = ?"
+            "SELECT DISTINCT k.TABLE_NAME FROM information_schema.KEY_COLUMN_USAGE k
+               JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+                 ON r.CONSTRAINT_SCHEMA = k.TABLE_SCHEMA AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND r.TABLE_NAME = k.TABLE_NAME
+              WHERE k.TABLE_SCHEMA = DATABASE() AND k.REFERENCED_TABLE_NAME = ?
+                AND r.DELETE_RULE IN ('RESTRICT', 'NO ACTION')"
         );
         $stmt->execute([$table]);
         $children = $stmt->fetchAll(PDO::FETCH_COLUMN);

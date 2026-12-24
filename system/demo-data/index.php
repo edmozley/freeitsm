@@ -169,6 +169,8 @@ if (!isset($_SESSION['analyst_id'])) {
             justify-content: space-between;
             align-items: center;
         }
+        /* Remove sits just left of Import (removeModule) */
+        .module-card .module-footer .pack-remove { margin-left: auto; margin-right: var(--space-2, 8px); }
 
         /* Import buttons */
         .import-btn {
@@ -726,6 +728,7 @@ if (!isset($_SESSION['analyst_id'])) {
                     btn.innerHTML = checkSvg + ' ' + window.t('system.demo.imported_count', { total: data.total });
                     btn.disabled = false;
                     importedModules[module] = true;
+                    showRemove(module);
 
                     if (module === 'core') {
                         coreImported = true;
@@ -742,6 +745,66 @@ if (!isset($_SESSION['analyst_id'])) {
                 if (errEl) { errEl.textContent = window.t('system.demo.connection_failed', { message: error.message }); errEl.style.display = 'block'; }
                 btn.disabled = false;
                 btn.innerHTML = origHtml;
+            }
+        }
+
+        /**
+         * Remove beside a pack's Import button, once it has demo data (not Core, which everything
+         * hangs off; Virtualisation has its own). The server refuses - naming the pack - while
+         * another pack's demo data still points at it (demoRemoveModule), so removing is how a
+         * pack others depend on is refreshed: remove them, re-import it, re-import them.
+         */
+        function showRemove(module) {
+            if (module === 'core' || document.getElementById('rm-' + module)) return;
+            const imp = document.getElementById('btn-' + module);
+            if (!imp) return;
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'import-btn virt-remove pack-remove';
+            rm.id = 'rm-' + module;
+            rm.textContent = window.t('system.demo.remove');
+            rm.addEventListener('click', function () { removeModule(module, rm); });
+            imp.parentNode.insertBefore(rm, imp);
+        }
+
+        async function removeModule(module, rm) {
+            const card = document.querySelector('.module-card[data-module="' + module + '"] h4');
+            const name = card ? card.textContent.trim() : module;
+            const ok = await showConfirm({
+                title: window.t('system.demo.remove_title'),
+                message: window.t('system.demo.pack_remove_confirm', { module: name }),
+                okLabel: window.t('system.demo.remove'),
+                okClass: 'danger'
+            });
+            if (!ok) return;
+            const errEl = document.getElementById('err-' + module);
+            if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+            rm.disabled = true;
+            rm.textContent = window.t('system.demo.removing');
+            try {
+                const body = new FormData();
+                body.append('module', module);
+                body.append('action', 'remove');
+                const data = await (await fetch('../../api/system/import_demo_data.php', { method: 'POST', body: body })).json();
+                if (!data.success) {
+                    if (errEl) { errEl.textContent = data.error; errEl.style.display = 'block'; }
+                    rm.disabled = false;
+                    rm.textContent = window.t('system.demo.remove');
+                    return;
+                }
+                rm.remove();
+                importedModules[module] = false;
+                const imp = document.getElementById('btn-' + module);
+                if (imp) {
+                    imp.className = imp.className.includes('import-btn-lg') ? 'import-btn import-btn-lg' : 'import-btn';
+                    imp.textContent = window.t('system.demo.import');
+                    imp.disabled = !coreImported;
+                    imp.title = window.t('system.demo.removed_count', { n: data.removed });
+                }
+            } catch (error) {
+                if (errEl) { errEl.textContent = window.t('system.demo.connection_failed', { message: error.message }); errEl.style.display = 'block'; }
+                rm.disabled = false;
+                rm.textContent = window.t('system.demo.remove');
             }
         }
 
@@ -861,6 +924,7 @@ if (!isset($_SESSION['analyst_id'])) {
                             // Module buttons stay locked until Core is in — don't
                             // unlock one just because it reports rows.
                             if (coreImported) modBtn.disabled = false;
+                            showRemove(module);
                         }
                     });
                     checkBonusEligibility();

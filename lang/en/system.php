@@ -1834,6 +1834,9 @@ return [
         'removing'         => 'Removing...',
         'remove_title'     => 'Remove demo data',
         'remove_confirm'   => 'Remove the {module} demo data? Only the sample records it created are removed, including any configuration items made in its demo classes. Your own records are not affected.',
+        // Remove on any pack (demoRemoveModule) - how a pack others depend on is refreshed.
+        'pack_remove_confirm' => 'Remove the {module} demo data? Only the sample records it created are removed. Your own records are not affected. If another pack still uses it, nothing is removed and you are told which.',
+        'removed_count'    => '{n} removed',
     ],
 
     // Encryption page (system/encryption/index.php)

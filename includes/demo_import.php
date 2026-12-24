@@ -227,6 +227,110 @@ function demoGenerateTicketNumber(PDO $conn): string {
 }
 
 /**
+ * Deletes a module's demo rows - the rows stamped is_demo = 1 in the tables its JSON inserts
+ * into, and nothing else - children first. Shared by Import (which clears the last import
+ * before adding a fresh one) and Remove, so the two can never clear differently. The caller
+ * holds the transaction.
+ *
+ * TRAP: foreign key checks stay ON. When another pack's demo rows still point at these, the
+ * delete fails and this says which pack, by name - the whole operation then rolls back.
+ *
+ * @param array $tables  the tables the module inserts into, in insert order (demoTablesWithInserts)
+ * @param string $doing  'replaced' or 'removed', for the message
+ * @return int the rows deleted (not counting rows a cascade took with them)
+ */
+function demoClearModule(PDO $conn, string $module, array $tables, string $doing): int {
+    demoBeforeImport($conn, $module);   // rows a module's after-import step made (files, consumables)
+    $n = 0;
+    foreach (array_reverse($tables) as $tableName) {
+        try {
+            $n += (int)$conn->exec("DELETE FROM `$tableName` WHERE is_demo = 1");
+        } catch (PDOException $e) {
+            $blocking = demoBlockingModules($conn, $tableName, $module);
+            $labels = array_map('demoModuleLabel', $blocking);   // "Problems, Forms and Tasks and Projects"
+            $names = count($labels) > 1 ? implode(', ', array_slice($labels, 0, -1)) . ' and ' . end($labels) : implode('', $labels);
+            throw new Exception($blocking
+                ? "The $names demo data still refers to the " . demoModuleLabel($module) . " demo data, so it cannot be $doing while that is in place. "
+                  . ($doing === 'removed' ? "Remove $names first." : "Remove $names first (re-importing it puts the links back).") . " Nothing has been changed."
+                : demoRealRowsMessage($conn, $tableName, $module, $e)
+            );
+        }
+    }
+    return $n;
+}
+
+/**
+ * The message when NO pack's demo data is in the way, but rows that are not demo data are: time
+ * logged on a demo ticket, a real ticket linked to a demo one. Names the tables and counts, so the
+ * administrator knows what to delete or move - the database's own error was the only clue before.
+ *
+ * @param string $table  the table whose demo rows could not be deleted
+ */
+function demoRealRowsMessage(PDO $conn, string $table, string $module, Throwable $e): string {
+    $found = [];
+    try {
+        $st = $conn->prepare("SELECT k.TABLE_NAME, k.COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE k
+               JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+                 ON r.CONSTRAINT_SCHEMA = k.TABLE_SCHEMA AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND r.TABLE_NAME = k.TABLE_NAME
+              WHERE k.TABLE_SCHEMA = DATABASE() AND k.REFERENCED_TABLE_NAME = ? AND r.DELETE_RULE IN ('RESTRICT', 'NO ACTION')");
+        $st->execute([$table]);
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $fk) {
+            $child = $fk['TABLE_NAME']; $col = $fk['COLUMN_NAME'];   // names from information_schema, not from a request
+            $own = $conn->query("SHOW COLUMNS FROM `$child` LIKE 'is_demo'")->fetch() ? ' AND is_demo = 0' : '';   // "your own" = not marked demo
+            $n = (int)$conn->query("SELECT COUNT(*) FROM `$child` WHERE `$col` IN (SELECT id FROM `$table` WHERE is_demo = 1)$own")->fetchColumn();
+            if ($n) $found[] = "$n in `$child`";
+        }
+    } catch (Throwable $x) { /* fall through to the database's own words */ }
+    if ($found) {
+        return 'Some of your own records point at the ' . demoModuleLabel($module) . ' demo data (' . implode(', ', $found)
+            . ' - for example time logged on a demo ticket), so it cannot be cleared. Delete or move those first. Nothing has been changed.';
+    }
+    return "Could not clear the previous demo data from `$table`: " . $e->getMessage() . ' - something still refers to it. Nothing has been changed.';
+}
+
+/**
+ * A pack's name as the Demo data page shows it ('tasks' -> 'Tasks and Projects').
+ *
+ * @param string $module  a DEMO_MODULES key
+ */
+function demoModuleLabel(string $module): string {
+    $names = ['tasks' => 'Tasks and Projects', 'starters' => 'Starters & leavers', 'cmdb' => 'CMDB', 'lms' => 'Learning',
+              'checks' => 'Morning checks', 'workflow' => 'Workflows', 'major-incidents' => 'Major incidents',
+              'purchase-orders' => 'Purchase orders', 'war-room' => 'War Room', 'process-mapper' => 'Process mapper',
+              'network-mapper' => 'Network mapper', 'cost-centres' => 'Cost centres', 'software-assets' => 'Software assets'];
+    return $names[$module] ?? ucfirst(str_replace('-', ' ', $module));
+}
+
+/**
+ * Removes one module's demo data (System -> Demo data -> Remove): its demo rows and nothing
+ * else, refused - naming the pack - while another pack's demo data still points at it. This is
+ * how a pack others depend on is refreshed: remove the dependants, re-import it, re-import them
+ * (before this, Tickets could not be re-imported once Starters & leavers was in - Starters
+ * points at Tasks, Tasks at Tickets, and re-importing Starters puts its links straight back).
+ * Core cannot be removed here: every other pack hangs off it.
+ *
+ * @param string $module  a DEMO_MODULES key (checked here)
+ * @return array{removed: int} rows deleted
+ * @throws Exception with a message fit to show an administrator; nothing has changed
+ */
+function demoRemoveModule(PDO $conn, string $module): array {
+    if (!in_array($module, DEMO_MODULES, true) || $module === 'core') {
+        throw new Exception('This demo data cannot be removed here: ' . $module);
+    }
+    $demoData = json_decode((string)@file_get_contents(demoDataPath($module)), true);
+    if (!$demoData) throw new Exception("Demo data file not found or unreadable: database/demo-data/{$module}.json");
+    $conn->beginTransaction();
+    try {
+        $n = demoClearModule($conn, $module, demoTablesWithInserts($demoData), 'removed');
+        $conn->commit();
+    } catch (Throwable $e) {
+        if ($conn->inTransaction()) $conn->rollBack();
+        throw $e;
+    }
+    return ['removed' => $n];
+}
+
+/**
  * Imports one module's demo data, replacing that module's earlier demo rows. All or
  * nothing: one transaction, rolled back on any failure.
  *
@@ -275,21 +379,7 @@ function demoImportModule(PDO $conn, string $module): array {
         // SSO identity tables, so deleted accounts left their sign-in links behind and that
         // orphan locked the same user out of SSO permanently (#1296). With checks on, a
         // delete that would strand a real row fails loudly and the whole import rolls back.
-        demoBeforeImport($conn, $module);   // rows a module's after-import step made (consumables)
-        foreach (array_reverse($tablesToClean) as $tableName) {
-            try {
-                $conn->exec("DELETE FROM `$tableName` WHERE is_demo = 1");
-            } catch (PDOException $e) {
-                $blocking = demoBlockingModules($conn, $tableName, $module);
-                throw new Exception($blocking
-                    ? "The " . implode(' and ', array_map('ucfirst', $blocking)) . " demo data still refers to the "
-                      . ucfirst($module) . " demo data, so it cannot be replaced while that is in place. Remove or re-import "
-                      . implode(' and ', array_map('ucfirst', $blocking)) . " first. Nothing has been changed."
-                    : "Could not clear the previous demo data from `$tableName`: " . $e->getMessage()
-                      . " - something still refers to it. Nothing has been changed."
-                );
-            }
-        }
+        demoClearModule($conn, $module, $tablesToClean, 'replaced');
 
         // Legacy string -> lookup id translations for normalised tables. Demo JSON still
         // uses readable names ("Open", "High"); each entry: [string column, id column, lookup table].
