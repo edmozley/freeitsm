@@ -58,6 +58,9 @@ function apiSerializeCostCentre(array $r): array {
         'code'        => $r['code'],
         'name'        => $r['name'],
         'description' => $r['description'],
+        // GH #614: whom a PO charged here is billed to; null on both = the parent's is used.
+        'billing_name'    => $r['billing_name'] ?? null,
+        'billing_address' => $r['billing_address'] ?? null,
         'parent'      => $r['parent_id'] === null ? null : ['id' => (int)$r['parent_id'], 'code' => $r['parent_code'], 'name' => $r['parent_name']],
         'is_active'   => (bool)(int)$r['is_active'],
         'company'     => ['id' => (int)$r['tenant_id'], 'name' => $r['company_name']],
@@ -183,7 +186,8 @@ function apiCostCentresCreate(PDO $conn, array $apiKey, array $params, array $bo
     apiCostCentresReady($conn);
     $tenantId = apiCostCentreCompany($conn, $apiKey, $body['company_id'] ?? null);
     $in = array_intersect_key($body, array_flip(['code', 'name', 'description', 'parent_id', 'parent_code', 'is_active',
-        'owner_user_id', 'owner_email', 'owner_group_id', 'owner_group', 'deputy_user_id', 'deputy_email']));   // GH #160 Part B
+        'owner_user_id', 'owner_email', 'owner_group_id', 'owner_group', 'deputy_user_id', 'deputy_email',   // GH #160 Part B
+        'billing_name', 'billing_address']));   // GH #614
     try {
         $id = CostCentresService::create($conn, ActorContext::fromApiKey($apiKey), $tenantId, $in);
         apiRespond(apiSerializeCostCentre(apiLoadCostCentre($conn, $apiKey, $id)), 201);
@@ -203,7 +207,8 @@ function apiCostCentresUpdate(PDO $conn, array $apiKey, array $params, array $bo
         apiError(422, 'invalid_field', "A cost centre cannot move between companies. Create it in the other company instead.");
     }
     $in = array_intersect_key($body, array_flip(['code', 'name', 'description', 'parent_id', 'parent_code', 'is_active',
-        'owner_user_id', 'owner_email', 'owner_group_id', 'owner_group', 'deputy_user_id', 'deputy_email']));   // GH #160 Part B
+        'owner_user_id', 'owner_email', 'owner_group_id', 'owner_group', 'deputy_user_id', 'deputy_email',   // GH #160 Part B
+        'billing_name', 'billing_address']));   // GH #614
     try {
         CostCentresService::update($conn, ActorContext::fromApiKey($apiKey), $id, $in);
         apiRespond(apiSerializeCostCentre(apiLoadCostCentre($conn, $apiKey, $id)));

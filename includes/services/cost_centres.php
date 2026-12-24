@@ -182,7 +182,7 @@ class CostCentresService
         $active = array_key_exists('is_active', $in) ? self::cleanBool($in['is_active'], 'is_active') : 1;
         self::assertCodeFree($conn, $tenantId, $code, null);
         $parentId = self::resolveParentInput($conn, $tenantId, $in, null);
-        $people = self::resolvePeopleInput($conn, $tenantId, $in, null);
+        $people = self::resolvePeopleInput($conn, $tenantId, $in, null) + self::resolveBillingInput($conn, $in);
 
         $st = $conn->prepare("INSERT INTO cost_centres (tenant_id, code, name, description, parent_id, is_active) VALUES (?, ?, ?, ?, ?, ?)");
         try {
@@ -223,6 +223,7 @@ class CostCentresService
             $set['parent_id'] = self::resolveParentInput($conn, $tenantId, $in, $id);
         }
         $set += self::resolvePeopleInput($conn, $tenantId, $in, $row);
+        $set += self::resolveBillingInput($conn, $in);
         if (!$set) return;
 
         $cols = implode(', ', array_map(fn($c) => "$c = ?", array_keys($set)));
@@ -597,6 +598,70 @@ class CostCentresService
         }
         sort($all);
         return $all;
+    }
+
+    /**
+     * Billing details (GH #614): whom a purchase order charged to this cost centre is billed to -
+     * the organisation (or site) name and its billing address. Both optional; a cost centre with
+     * none uses its parent's, so a department under a site needs nothing of its own.
+     */
+    public static function billingReady(PDO $conn): bool
+    {
+        static $ok = null;
+        if ($ok === null) {
+            try { $conn->query('SELECT billing_name, billing_address FROM cost_centres LIMIT 0'); $ok = true; }
+            catch (Throwable $e) { $ok = false; }
+        }
+        return $ok;
+    }
+
+    /**
+     * The billing columns to write, from whichever of billing_name / billing_address $in has.
+     * Absent changes nothing; present but blank clears it.
+     *
+     * @return array<string,?string>  columns => value
+     */
+    public static function resolveBillingInput(PDO $conn, array $in): array
+    {
+        $set = [];
+        foreach (['billing_name' => 150, 'billing_address' => 1000] as $k => $max) {
+            if (!array_key_exists($k, $in)) continue;
+            if (!self::billingReady($conn)) {
+                throw new ServiceError('validation', 'invalid_field', 'Run Database Verification first (System -> Database Verification) to give cost centres billing details.');
+            }
+            // The address keeps its line breaks (it is printed line by line); other control characters go.
+            $v = str_replace(["\r\n", "\r"], "\n", (string)$in[$k]);
+            $v = trim(preg_replace($k === 'billing_address' ? '/[\x00-\x09\x0B-\x1F\x7F]+/' : '/[\x00-\x1F\x7F]+/', ' ', $v));
+            if (mb_strlen($v) > $max) throw new ServiceError('validation', 'invalid_field', ($k === 'billing_name' ? 'The bill-to name' : 'The billing address') . " is longer than $max characters.");
+            $set[$k] = $v === '' ? null : $v;
+        }
+        return $set;
+    }
+
+    /**
+     * Whom a PO charged to this cost centre is billed to: its own billing details, or the nearest
+     * parent's that has any (a department under a site). Null when none up the chain has any.
+     * TRAP: name and address come from the SAME cost centre - mixing a child's name with a
+     * parent's address would print a bill-to that exists nowhere.
+     *
+     * @return ?array{name: ?string, address: ?string, from_code: string, from_name: string}
+     */
+    public static function billTo(PDO $conn, ?int $costCentreId): ?array
+    {
+        if (!$costCentreId || !self::billingReady($conn)) return null;
+        $st = $conn->prepare("SELECT id, code, name, parent_id, billing_name, billing_address FROM cost_centres WHERE id = ?");
+        $seen = [];
+        for ($id = $costCentreId; $id && !isset($seen[$id]) && count($seen) < 20; ) {
+            $seen[$id] = true;
+            $st->execute([$id]);
+            $r = $st->fetch(PDO::FETCH_ASSOC);
+            if (!$r) return null;
+            if (trim((string)$r['billing_name']) !== '' || trim((string)$r['billing_address']) !== '') {
+                return ['name' => $r['billing_name'], 'address' => $r['billing_address'], 'from_code' => (string)$r['code'], 'from_name' => (string)$r['name']];
+            }
+            $id = $r['parent_id'] !== null ? (int)$r['parent_id'] : 0;
+        }
+        return null;
     }
 
     public static function peopleReady(PDO $conn): bool

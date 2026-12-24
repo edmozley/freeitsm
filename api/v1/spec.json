@@ -10678,6 +10678,18 @@
                             "in": "body",
                             "desc": "The deputy - a person, by id or email, in the cost centre's company, not the owner. null or \"\" clears it",
                             "req": false
+                        },
+                        {
+                            "name": "billing_name",
+                            "in": "body",
+                            "desc": "GH #614: the organisation or site a purchase order charged here is billed to (Bill to on the PO sent to a supplier). Empty on both billing fields = the parent's are used. null or \"\" clears it",
+                            "req": false
+                        },
+                        {
+                            "name": "billing_address",
+                            "in": "body",
+                            "desc": "GH #614: the billing address, lines separated by \\n. null or \"\" clears it",
+                            "req": false
                         }
                     ],
                     "body": {
@@ -10898,6 +10910,18 @@
                             "name": "deputy_user_id \/ deputy_email",
                             "in": "body",
                             "desc": "The deputy - a person, by id or email, in the cost centre's company, not the owner. null or \"\" clears it",
+                            "req": false
+                        },
+                        {
+                            "name": "billing_name",
+                            "in": "body",
+                            "desc": "GH #614: the organisation or site a purchase order charged here is billed to (Bill to on the PO sent to a supplier). Empty on both billing fields = the parent's are used. null or \"\" clears it",
+                            "req": false
+                        },
+                        {
+                            "name": "billing_address",
+                            "in": "body",
+                            "desc": "GH #614: the billing address, lines separated by \\n. null or \"\" clears it",
                             "req": false
                         }
                     ],

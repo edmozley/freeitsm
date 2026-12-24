@@ -200,7 +200,7 @@ return [
         'tier'     => 'extra',
         'category' => 'organisation',
         'title'    => 'Seen through to Completed',
-        'what'     => 'A purchase order taken all the way to Completed - nothing more to do - so it leaves the Open tile, with Partially delivered in between when it arrived in parts.',
+        'what'     => 'A purchase order taken all the way to Completed - nothing more to do - so it leaves the Open tile, with Partially delivered in between when it arrived in parts. Complete at the top of a PO does it in one click (GH #614).',
         'why'      => 'The dashboard then tells apart what is waiting for approval, what is on its way and what is finished, so Open means open.',
         'done'     => 'At least one purchase order is in a status that means Completed (demo data not counted).',
         'link'     => 'purchase-orders/?tile=closed',
@@ -329,5 +329,18 @@ return [
         'done'     => 'An AI is set up for purchase orders (Purchase orders -> Settings -> AI).',
         'link'     => 'purchase-orders/settings/?tab=ai',
         'check'    => ['setting', 'purchase_orders_ai_model', 'nonempty'],
+    ],
+    [
+        // GH #614
+        'id'       => 'purchase-orders.by_cost_centre',
+        'module'   => 'purchase-orders',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'Purchase orders by site or department',
+        'what'     => 'POs charged to cost centres, so the Dashboard can show one site or department at a time - tiles, totals and charts - and By cost centre compares them all: how many, open, approved, completed and their value.',
+        'why'      => 'Where the money goes, site by site, without a spreadsheet - and the POs nobody has charged yet stand out under No cost centre.',
+        'done'     => 'At least one purchase order has a cost centre (demo data not counted).',
+        'link'     => 'purchase-orders/dashboard.php',
+        'check'    => ['rows', 'purchase_orders', "cost_centre_id IS NOT NULL AND $real"],
     ],
 ];

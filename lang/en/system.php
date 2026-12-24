@@ -4213,6 +4213,13 @@ return [
         'field_description' => 'Description',
         'field_parent'      => 'Parent cost centre',
         'field_parent_hint' => 'Optional. Puts this cost centre under another one, to build your hierarchy.',
+        // GH #614: billing details - printed as Bill to on a purchase order charged here.
+        'billing_heading'   => 'Billing',
+        'billing_intro'     => 'Who a purchase order charged to this cost centre is billed to - printed as Bill to on the PO sent to a supplier. Leave empty to use the parent cost centre\'s, so a department under a site needs nothing of its own.',
+        'field_billing_name'    => 'Bill to (organisation or site)',
+        'field_billing_address' => 'Billing address',
+        'billing_inherited' => 'Uses {code} - {name}\'s billing details',
+        'col_bill_to'       => 'Bill to',
         'parent_none'       => 'None - top level',
         'field_active'      => 'Active',
         'field_active_hint' => 'Switch off when it is no longer used. It stays on anything already charged to it, but is not offered for anything new.',

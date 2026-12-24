@@ -120,6 +120,23 @@ require __DIR__ . '/_top.php';
     <div class="help-note">This records <strong>who may see what</strong>. Until the observers' own view arrives, a team can be sent its orders by a <strong>Report Pack</strong> whose Purchase orders blocks are limited to its cost centres (Reporting &rarr; Report Packs, the block's <strong>Cost centres</strong> setting).</div>
 </div>
 
+<!-- GH #614: billing details -->
+<div class="help-section" id="billing">
+    <div class="help-section-header"><?php echo helpSectionNum('billing'); ?>
+        <div>
+            <h3>Billing details (Bill to)</h3>
+            <p>Where a purchase order charged to a cost centre is billed - so a main site that orders for several smaller sites can tell suppliers which one to invoice.</p>
+        </div>
+    </div>
+    <ul>
+        <li><strong>Bill to (organisation or site)</strong> - the name the invoice should be made out to, such as the site's own company name.</li>
+        <li><strong>Billing address</strong> - one line per line of the address.</li>
+    </ul>
+    <p>Set them in the cost centre's <strong>Edit</strong> window. Both are optional. A cost centre with none uses its <strong>parent's</strong>, so give a site its billing details once and every department under it bills there too; a department that is billed elsewhere gets its own. The name and the address always come from the same cost centre, never one from each.</p>
+    <p>The list shows each cost centre's <strong>Bill to</strong> under its description - in italics when it is the parent's.</p>
+    <div class="help-note">On a purchase order charged to the cost centre, <strong>Bill to</strong> shows on the PO page and is printed on the PDF sent to the supplier (Purchase orders &rarr; a PO &rarr; <strong>PDF</strong> or <strong>Send</strong>). The REST API sets them too (<strong>billing_name</strong> and <strong>billing_address</strong> on a cost centre).</div>
+</div>
+
 <!-- 5. Import / export -->
 <div class="help-section" id="import">
     <div class="help-section-header"><?php echo helpSectionNum('import'); ?>

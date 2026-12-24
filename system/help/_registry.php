@@ -419,13 +419,15 @@ function getHelpTopics() {
                 ['id' => 'charging',  'label' => 'Charging assets, contracts and people'],
                 ['id' => 'owner',     'label' => 'An owner and a deputy'],   // GH #160 Part B
                 ['id' => 'observers', 'label' => 'Observers'],               // 7.1
+                ['id' => 'billing',   'label' => 'Billing details (Bill to)'],   // GH #614
                 ['id' => 'import',    'label' => 'Importing and exporting'],
                 ['id' => 'api',       'label' => 'Syncing from your finance system'],
             ],
             'terms' => 'cost center centers nominal code codes finance accounting erp sap datev sage xero budget charge code'
                      . ' kostenstelle excel xlsx csv import export spreadsheet leading zero zeros 0010 hierarchy parent child'
                      . ' inactive retire sync nightly rest api charge charged asset assets contract contracts person people user users'
-                     . ' owner deputy substitute responsible budget holder verantwortlicher stellvertreter people group team approve approval',
+                     . ' owner deputy substitute responsible budget holder verantwortlicher stellvertreter people group team approve approval'
+                     . ' billing bill to invoice address site location purchase order po rechnungsadresse',
         ],
         // Chart of accounts (GH #282).
         'accounts' => [

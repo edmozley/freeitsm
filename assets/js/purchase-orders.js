@@ -217,14 +217,38 @@
 
     // ------------------------------------------------------------------ the Dashboard (7.0.0)
     async function initDashboard() {
-        const [d, o] = await Promise.all([get({ action: 'dashboard' }), get({ action: 'overview' })]);
-        // The tiles: each one opens the list filtered to it (the list reads ?tile=).
+        // GH #614: the cost centre filter - the working company's cost centres, after All and No cost centre;
+        // the choice is in the address (?cost_centre_id=) so a site's dashboard can be bookmarked or sent.
+        const sel = $('poDashCc');
+        const look = await get({ action: 'lookups' });
+        if (look.success) {
+            try {
+                const cc = await (await fetch(window.PO_ROOT + 'api/cost-centres/options.php?company_id=' + look.company_id)).json();
+                sel.insertAdjacentHTML('beforeend', (cc.cost_centres || []).map(c => '<option value="' + c.id + '">' + esc(c.label || ((c.code || '') + ' ' + (c.name || ''))) + '</option>').join(''));
+            } catch (e) { /* the filter keeps All and No cost centre */ }
+        }
+        const want = new URLSearchParams(location.search).get('cost_centre_id');
+        if (want && [...sel.options].some(o => o.value === want)) sel.value = want;
+        sel.addEventListener('change', () => {
+            try { const u = new URL(location.href); if (sel.value) u.searchParams.set('cost_centre_id', sel.value); else u.searchParams.delete('cost_centre_id'); history.replaceState(null, '', u.pathname + u.search); } catch (e) { /* keep going */ }
+            drawDashboard();
+        });
+        drawDashboard();
+        drawByCostCentre();
+    }
+
+    async function drawDashboard() {
+        const ccId = $('poDashCc').value;
+        const ccq = ccId ? { cost_centre_id: ccId } : {};
+        const [d, o] = await Promise.all([get(Object.assign({ action: 'dashboard' }, ccq)), get(Object.assign({ action: 'overview' }, ccq))]);
+        // The tiles: each one opens the list filtered to it (the list reads ?tile=, and ?cost_centre_id=).
         if (d.success) {
+            const ccPart = ccId ? '&cost_centre_id=' + encodeURIComponent(ccId) : '';
             $('poTiles').innerHTML = d.tiles.map(x => {
                 const label = x.label || T('tiles.' + x.key);
                 const cls = (x.key === 'overdue' || x.key === 'mine') && x.count ? ' warn' : (x.key === 'approved' ? ' good' : '');
                 const title = x.key === 'overdue' ? T('tiles.overdue_hint', { n: d.overdue_days }) : T('dashboard.tile_tip');
-                return '<a class="po-tile' + cls + '" href="index.php?tile=' + encodeURIComponent(x.key) + '" title="' + esc(title) + '">'
+                return '<a class="po-tile' + cls + '" href="index.php?tile=' + encodeURIComponent(x.key) + ccPart + '" title="' + esc(title) + '">'
                      + '<span class="po-tile-n">' + x.count + '</span><span class="po-tile-l">' + esc(label) + '</span></a>';
             }).join('');
         }
@@ -232,6 +256,36 @@
         if (!o.success) { box.innerHTML = '<div class="po-card"><div class="po-empty small">' + esc(o.error || '') + '</div></div>'; return; }
         box.innerHTML = partySummaryHtml(o.summary);
         wirePartySummary(box, o.summary);
+    }
+
+    // GH #614: By cost centre - every cost centre's POs: how many, open, waiting for approval, approved,
+    // completed and their value per currency. A name narrows the whole Dashboard to it; a number opens the list.
+    async function drawByCostCentre() {
+        const d = await get({ action: 'by_cost_centre' });
+        const box = $('poByCc');
+        if (!d.success || !d.rows.length) { box.innerHTML = ''; return; }
+        const n = (v, ccq, extra) => v ? '<a href="index.php?' + ccq + (extra || '') + '">' + v + '</a>' : '<span class="po-dim">0</span>';
+        box.innerHTML = '<div class="po-card"><div class="po-card-head"><h2>' + esc(T('dashboard.by_cc')) + '</h2><span class="po-dim">' + esc(T('dashboard.by_cc_hint')) + '</span></div>'
+            + '<div class="po-table-wrap"><table class="po-table"><thead><tr><th>' + esc(T('field.cost_centre')) + '</th><th class="num">' + esc(T('dashboard.cc_count')) + '</th>'
+            + '<th class="num">' + esc(T('tiles.open')) + '</th><th class="num">' + esc(T('dashboard.cc_waiting')) + '</th><th class="num">' + esc(T('tiles.approved')) + '</th>'
+            + '<th class="num">' + esc(T('tiles.closed')) + '</th><th class="num">' + esc(T('dashboard.cc_value')) + '</th></tr></thead><tbody>'
+            + d.rows.map(r => {
+                const key = r.cost_centre_id === null ? 'none' : String(r.cost_centre_id);
+                const ccq = 'cost_centre_id=' + encodeURIComponent(key);
+                return '<tr><td><a href="dashboard.php?' + ccq + '" class="po-cc-pick" data-cc="' + esc(key) + '">' + esc(r.name || T('list.no_cost_centre')) + '</a></td>'
+                    + '<td class="num">' + n(r.count, ccq) + '</td><td class="num">' + n(r.open, ccq, '&tile=open') + '</td><td class="num">' + (r.waiting || '<span class="po-dim">0</span>') + '</td>'
+                    + '<td class="num">' + n(r.approved, ccq, '&tile=approved') + '</td><td class="num">' + n(r.completed, ccq, '&tile=closed') + '</td>'
+                    + '<td class="num">' + (r.value.length ? r.value.map(v => esc(money(v.total, v.currency))).join('<br>') : '<span class="po-dim">-</span>') + '</td></tr>';
+            }).join('') + '</tbody></table></div>' + (d.capped ? '<div class="po-empty small">' + esc(T('dashboard.by_cc_capped')) + '</div>' : '') + '</div>';
+        // A name narrows the Dashboard in place (the link still works opened in a new tab).
+        box.querySelectorAll('.po-cc-pick').forEach(a => a.addEventListener('click', (e) => {
+            const sel = $('poDashCc');
+            if (![...sel.options].some(o => o.value === a.dataset.cc)) return;   // not offered (inactive): follow the link
+            e.preventDefault();
+            sel.value = a.dataset.cc;
+            sel.dispatchEvent(new Event('change'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }));
     }
 
     // 7.0.0 stage 3: the browser's copy of PurchaseOrderTax::split() - a PREVIEW only; the
@@ -263,6 +317,8 @@
             // 7.0.0 stage 3: an issued PO as a PDF, and sent to its supplier
             + (po.direction === 'issued' && d.send ? '<button type="button" class="btn btn-secondary" id="poPdf">' + esc(T('send.pdf')) + '</button>' : '')
             + (po.direction === 'issued' && d.send && d.can_register && !d.send.blocked ? '<button type="button" class="btn btn-primary" id="poSupplierSend">' + esc(T('send.button')) + '</button>' : '')
+            // GH #614: Complete - once the purchasing is finished (approved onwards), to the company's Completed status
+            + (d.can_register && d.complete_status ? '<button type="button" class="btn btn-secondary" id="poComplete" title="' + esc(T('view.complete_tip', { status: d.complete_status.name })) + '">' + esc(T('view.complete')) + '</button>' : '')
             + (d.can_register ? '<a class="btn btn-secondary" href="edit.php?id=' + po.id + '">' + esc(T('view.edit')) + '</a>' : '')
             + (d.can_delete ? '<button type="button" class="btn btn-secondary" id="poDelete">' + esc(T('view.delete')) + '</button>' : '') + '</div></div>'
             + '<dl class="po-facts">'
@@ -282,6 +338,8 @@
                   + esc(T(po.actual_cost > po.total ? 'view.overspend' : 'view.saving', { amount: money(Math.abs(po.total - po.actual_cost), po.currency) })) + '</span>' : '')) : '')
             + fact('field.delivered_date', esc(date(po.delivered_date)))
             + fact('field.cost_centre', esc(po.cost_centre))
+            // GH #614: whom it is billed to - the cost centre's billing details (or its parent's)
+            + fact('field.bill_to', po.bill_to ? [po.bill_to.name, po.bill_to.address].filter(Boolean).map(v => esc(v).replace(/\n/g, '<br>')).join('<br>') : '')
             // 7.0.0 stage 3: the budget, and what it has left once this PO counts
             + fact('field.budget', po.budget_id ? '<a href="budgets.php?id=' + po.budget_id + '">' + esc(po.budget) + '</a>'
                 + (po.budget_check ? ' <span class="' + (po.budget_check.over ? 'po-bd-over' : 'po-dim') + '">' + esc(T('view.budget_after', { left: money(po.budget_check.remaining_after, po.currency) })) + '</span>' : '') : '')
@@ -395,6 +453,14 @@
         if (d.send) wireSend(d);   // 7.0.0 stage 3
         if ($('poAskAi')) { window.PoAssistant.bind({ poId: po.id }); $('poAskAi').addEventListener('click', () => window.PoAssistant.open()); }   // 7.0.0 stage 4
         wireLines(d);              // 7.0.0 stage 3: lines into assets and stock, what arrived
+        if ($('poComplete')) $('poComplete').addEventListener('click', async () => {   // GH #614
+            const ok = await window.showConfirm({ title: T('view.complete_title', { number: po.number }), message: T('view.complete_confirm', { status: d.complete_status.name }), okLabel: T('view.complete') });
+            if (!ok) return;
+            const r = await post({ action: 'complete', id: po.id });
+            if (!r.success) { toast(r.error, 'error'); return; }
+            toast(T('view.completed', { status: d.complete_status.name }));
+            location.reload();
+        });
         if ($('poDelete')) $('poDelete').addEventListener('click', async () => {
             const okd = await window.showConfirm({ title: T('view.delete_title', { number: po.number }), message: T('view.delete_body'), okLabel: T('view.delete'), okClass: 'danger' });
             if (!okd) return;
@@ -614,7 +680,18 @@
         // #603: the PO's main contact, under the supplier's address
         const supLines = [sup.name].concat(sup.address || []).concat(send.attention ? [S('pdf_attention', { name: send.attention })] : []);
         doc.text(doc.splitTextToSize(supLines.join('\n'), 85), 105, y + 5);
-        y += 10 + 5 * Math.max(1, supLines.length - 1);
+        const fromLines = doc.splitTextToSize((send.org || '') + (send.tax_id ? '\n' + S('pdf_tax_id', { id: send.tax_id }) : ''), 85).length;
+        y += 10 + 5 * Math.max(1, supLines.length - 1, fromLines - 1);
+        // GH #614: Bill to - the cost centre's billing details (or its parent's), so the supplier
+        // invoices the right site. Nothing is printed when the cost centre has none.
+        const bill = po.bill_to ? [po.bill_to.name].concat(String(po.bill_to.address || '').split('\n')).filter(v => v && v.trim()) : [];
+        if (bill.length) {
+            doc.setFont('helvetica', 'bold'); doc.text(S('pdf_bill_to'), 15, y);
+            doc.setFont('helvetica', 'normal');
+            const billText = doc.splitTextToSize(bill.join('\n'), 85);
+            doc.text(billText, 15, y + 5);
+            y += 9 + 5 * billText.length;
+        }
         // #601: our customer number with this supplier, so they can match the order to our account.
         const facts = [[S('pdf_number'), po.number], [S('pdf_date'), date(po.po_date)], [S('pdf_customer_number'), po.supplier_customer_number || ''], [S('pdf_their_ref'), po.their_reference || ''],
                        [S('pdf_delivery'), date(po.expected_delivery_date)]].filter(f => f[1]);

@@ -15589,6 +15589,18 @@ return array (
           'type' => 'string',
           'nullable' => true,
         ),
+        'billing_name' => 
+        array (
+          'type' => 'string',
+          'nullable' => true,
+          'description' => 'GH #614: the organisation or site a purchase order charged here is billed to. null on both billing fields = the parent cost centre\'s are used.',
+        ),
+        'billing_address' => 
+        array (
+          'type' => 'string',
+          'nullable' => true,
+          'description' => 'GH #614: the billing address, one line per line of the address.',
+        ),
         'parent' => 
         array (
           'type' => 'object',

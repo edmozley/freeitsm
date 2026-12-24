@@ -7602,6 +7602,8 @@ return [
         'owner_user_id'    => 'INT NULL',   // GH #160 Part B: the owner - a person...
         'owner_group_id'   => 'INT NULL',   // ...or a people group (knowledge_user_groups), never both
         'deputy_user_id'   => 'INT NULL',   // the deputy - a person
+        'billing_name'     => 'VARCHAR(150) NULL',    // GH #614: Bill to on a PO - empty = the parent's
+        'billing_address'  => 'VARCHAR(1000) NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)

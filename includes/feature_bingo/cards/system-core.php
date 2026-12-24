@@ -925,6 +925,19 @@ return [
         'check'    => ['rows', 'cost_centres', 'owner_user_id IS NOT NULL OR owner_group_id IS NOT NULL'],
     ],
     [
+        // GH #614: where a PO charged to a cost centre is billed
+        'id'       => 'system.cost_centre_billing',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Each site billed at its own address',
+        'what'     => 'A cost centre with billing details - the organisation or site to bill and its address. A purchase order charged to it shows them as Bill to and prints them on the PDF sent to the supplier; departments under a site use the site\'s.',
+        'why'      => 'A main site that orders for several smaller ones tells each supplier which site to invoice, without anyone typing the address again.',
+        'done'     => 'At least one cost centre has a billing address (demo data not counted).',
+        'link'     => 'system/help/cost-centres.php#billing',
+        'check'    => ['rows', 'cost_centres', "billing_address IS NOT NULL AND billing_address <> '' AND is_demo = 0"],
+    ],
+    [
         // Observers on a cost centre (requested by a client, 20 Dec 2026)
         'id'       => 'system.cost_centre_observers',
         'module'   => 'system',

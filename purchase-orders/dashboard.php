@@ -7,7 +7,8 @@
  * organisation gets when its name is clicked in the list (counts, value issued and received,
  * by month, by status), plus the busiest organisations of the last 12 months, each opening
  * its own panel. Drawn by assets/js/purchase-orders.js (PO_PAGE 'dashboard') from
- * api/purchase-orders/po.php (dashboard + overview).
+ * api/purchase-orders/po.php (dashboard + overview). GH #614: a cost centre filter (?cost_centre_id=,
+ * a cost centre's id or 'none') over all of it, and By cost centre - every cost centre's POs and value.
  */
 session_start();
 require_once '../config.php';
@@ -48,10 +49,20 @@ $translationNamespaces = ['common', 'purchase-orders'];
     <?php require_once __DIR__ . '/../includes/action_row.php';
           renderActionRow(t('purchase-orders.nav.dashboard'), []); ?>
     <div class="po-wrap page-shell-main">
+        <?php /* GH #614: one cost centre (a site, a department), the POs with none, or all of them -
+                 the tiles, the charts and the list a tile opens all follow it. */ ?>
+        <div class="po-top">
+            <label for="poDashCc" class="po-dim"><?php echo htmlspecialchars(t('purchase-orders.field.cost_centre')); ?></label>
+            <select id="poDashCc">
+                <option value=""><?php echo htmlspecialchars(t('purchase-orders.list.all_cost_centres')); ?></option>
+                <option value="none"><?php echo htmlspecialchars(t('purchase-orders.list.no_cost_centre')); ?></option>
+            </select>
+        </div>
         <div class="po-tiles" id="poTiles"></div>
         <div id="poParty"><div class="po-card"><div class="po-empty small">...</div></div></div>
+        <div id="poByCc"></div>
     </div>
-    <script src="../assets/js/purchase-orders.js?v=37"></script>
+    <script src="../assets/js/purchase-orders.js?v=38"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

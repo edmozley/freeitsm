@@ -46,14 +46,17 @@ try {
             $ok(['items' => PurchaseOrdersService::list($conn, $ctx, $_GET)]);
         case 'party_summary':   // one organisation at a glance - the summary above the list when its name is clicked
             $ok(['summary' => PurchaseOrdersService::partySummary($conn, $ctx, array_filter(['supplier_id' => (int)($_GET['supplier_id'] ?? 0), 'customer_tenant_id' => (int)($_GET['customer_tenant_id'] ?? 0), 'party_name' => trim((string)($_GET['party_name'] ?? ''))]))]);
-        case 'overview':        // 7.0.0: the Dashboard page - every PO at a glance
-            $ok(['summary' => PurchaseOrdersService::overview($conn, $ctx)]);
+        case 'overview':        // 7.0.0: the Dashboard page - every PO at a glance (GH #614: or one cost centre's)
+            $ok(['summary' => PurchaseOrdersService::overview($conn, $ctx, ['cost_centre_id' => (string)($_GET['cost_centre_id'] ?? '')])]);
         case 'dashboard':
-            $ok(PurchaseOrdersService::dashboard($conn, $ctx));
+            $ok(PurchaseOrdersService::dashboard($conn, $ctx, ['cost_centre_id' => (string)($_GET['cost_centre_id'] ?? '')]));
+        case 'by_cost_centre':  // GH #614: the Dashboard's By cost centre table
+            $ok(PurchaseOrdersService::byCostCentre($conn, $ctx));
         case 'get':
             $ok(['po' => PurchaseOrdersService::get($conn, $ctx, (int)($_GET['id'] ?? 0)),
                  'can_register' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_REGISTER),
                  'can_delete' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_DELETE),
+                 'complete_status' => PurchaseOrdersService::completeStatus($conn, (int)($_GET['id'] ?? 0)),   // GH #614: Complete, and where it goes
                  'approval' => PurchaseOrdersService::approval($conn, $ctx, (int)($_GET['id'] ?? 0)),
                  'send' => PurchaseOrdersService::supplierSendInfo($conn, (int)($_GET['id'] ?? 0)),   // 7.0.0 stage 3
                  'lines_make' => PurchaseOrdersService::linesReady($conn) && analystCanAccessModule($conn, $analystId, 'assets'),
@@ -215,6 +218,9 @@ try {
     }
     requireCapabilityJson(Cap::PURCHASE_ORDERS_REGISTER, $conn);
     switch ($action) {
+        case 'complete':   // GH #614: one click to Completed
+            PurchaseOrdersService::complete($conn, $ctx, $id);
+            $ok(['po' => PurchaseOrdersService::get($conn, $ctx, $id)]);
         case 'send_approval':
             $a = PurchaseOrdersService::sendForApproval($conn, $ctx, $id, (int)($in['chain_id'] ?? 0) ?: null);
             $ok(['status' => $a['status']]);

@@ -21,6 +21,13 @@ return [
         'top_tip'  => 'All purchase orders with {name}',
         'capped'   => 'Only the latest {n} purchase orders are counted here.',
         'tile_tip' => 'Open the list of these',
+        // GH #614: By cost centre
+        'by_cc'        => 'By cost centre',
+        'by_cc_hint'   => 'Every cost centre\'s purchase orders. Choose a name to see the whole Dashboard for it; a number opens the list.',
+        'cc_count'     => 'Purchase orders',
+        'cc_waiting'   => 'Waiting',
+        'cc_value'     => 'Value',
+        'by_cc_capped' => 'Only the latest purchase orders are counted here.',
     ],
     // 7.0.0 stage 4: the PO assistant
     'assist' => [
@@ -151,6 +158,7 @@ return [
         'pdf_title'      => 'Purchase order',
         'pdf_to'         => 'To',
         'pdf_from'       => 'From',
+        'pdf_bill_to'    => 'Bill to',   // GH #614: the cost centre's billing details
         'pdf_number'     => 'PO number',
         'pdf_date'       => 'Date',
         'pdf_their_ref'  => 'Your reference',
@@ -300,6 +308,7 @@ return [
         'total_from_lines' => 'Added up from the lines',
         'status'         => 'Status',
         'cost_centre'    => 'Cost centre',
+        'bill_to'        => 'Bill to',   // GH #614
         'contract'       => 'Contract',
         'contract_search' => 'Type to find a contract...',
         'none'           => 'None',
@@ -355,6 +364,12 @@ return [
         'not_found'     => 'Purchase order not found',
         'edit'          => 'Edit',
         'delete'        => 'Delete',
+        // GH #614: Complete - one click to the company's Completed status, once the purchasing is finished
+        'complete'          => 'Complete',
+        'complete_tip'      => 'The purchasing is finished - move it to {status}',
+        'complete_title'    => 'Complete {number}?',
+        'complete_confirm'  => 'It moves to {status}: the purchasing is finished, and it no longer counts as open. You can still change its status afterwards with Edit.',
+        'completed'         => 'Moved to {status}',
         'delete_title'  => 'Delete {number}?',
         'delete_body'   => 'The purchase order and its history are removed for good. Its documents go to the Files recycle bin.',
         'deleted'       => 'Deleted',
@@ -986,6 +1001,9 @@ return [
             'p1'    => 'On the list, press <strong>Show all</strong> beside "Showing:" to go back to every PO.',
             'p2'    => 'Under the tiles, every PO at a glance: how many there are, how many are still open and how many are waiting; the value issued and received this year, with last year underneath; a chart by month for the last 12 months; one by status; and the busiest organisations of the last 12 months - click one to see its purchase orders. Rejected POs never count as value, and each currency is shown on its own (pick it from Currency).',
             // #603: choose the tiles
+            // GH #614: by cost centre (a site, a department)
+            'cc1'   => '<strong>One cost centre at a time.</strong> Choose a cost centre in the box above the tiles - a site, say, or a department - and the tiles, the totals and the charts count only its purchase orders; a tile then opens the list of that cost centre\'s POs. <em>No cost centre</em> shows the ones nobody has charged yet, so they can be put right, and <em>All cost centres</em> goes back to the whole picture. The choice is in the page address, so a site\'s dashboard can be bookmarked or sent.',
+            'cc2'   => '<strong>By cost centre</strong>, at the bottom: every cost centre with purchase orders - how many, how many are open, waiting for approval, fully approved and completed, and their value in each currency (a rejected PO is never counted). Choose a name to see the whole Dashboard for that cost centre; a number opens the list of those POs.',
             'p3'    => '<strong>Choose the tiles.</strong> Untick the ones your team does not use in <strong>Purchase orders -> Settings -> General -> Dashboard tiles</strong> (every tile is shown to start with). With several companies, choose a company under <strong>For</strong> to give it its own choice, or leave it on <strong>The same as every company</strong> - the dashboard follows the company you are working in. A tile also hides itself when no status in use has its meaning and nothing is in it.',
         ],
 
@@ -1060,6 +1078,8 @@ return [
             'p1'    => 'On <strong>Purchase orders -> Settings -> Statuses</strong>, press <strong>Add</strong> or the pencil beside a status. Each status has a <strong>meaning</strong>: new, waiting for documents, in approval, returned for corrections, rejected, approved, ordered, partially delivered, delivered, completed or archived. The dashboard, "overdue", budgets and the approval engine work from the meaning, so they keep working whatever you call it.',
             'p2'    => 'Two statuses can share a meaning: <em>Awaiting supervisor approval</em> and <em>Awaiting manager approval</em> both mean "in approval", and an approval step can set which one a PO shows.',
             'p3'    => 'To move a PO, edit it and change <strong>Status</strong>. While it is in approval its status follows the approval and cannot be changed by hand.',
+            // GH #614: one click to Completed
+            'complete1' => '<strong>Finished with a PO?</strong> Press <strong>Complete</strong> at the top of it. It moves to your status meaning <em>completed</em> (<strong>Completed</strong> to start with) and stops counting as open. Complete is offered from <strong>Fully approved</strong> through <strong>Ordered</strong>, <strong>Partially delivered</strong> and <strong>Delivered</strong>, to anyone who may register POs; with several companies it uses the PO\'s own company\'s completed status. Changed your mind? <strong>Edit</strong> and pick another status.',
             'note1' => 'A status in use cannot be deleted - untick <strong>In use</strong> to retire it.',
             // Discussion #603: use only the stages you need, safely.
             'p4'    => '<strong>Use only the stages you need.</strong> Untick <strong>In use</strong> on any status you do not want - a team that only registers, approves and completes POs can switch off Ordered, Partially delivered and Delivered. Nothing is lost: POs already in a status keep it. FreeITSM refuses to switch off a status an active approval chain uses for one of its steps (it names the chain), or the last status in use that approvals need (in approval, approved, returned or rejected).',
@@ -1264,6 +1284,8 @@ return [
             's4'    => 'Press <strong>Send</strong>.',
             'p1'    => 'The PDF has your company\'s name and logo, the supplier\'s address (for the attention of the main contact, when the PO has one), the number, dates, lines or total, tax and your terms. The exact PDF sent is filed with the PO, the PO moves to <strong>Ordered</strong>, and History records who it went to.',
             'note1' => 'With approval chains set up, a PO can only be sent once it is fully approved. If the email fails, the PO stays as it was and the failure is in the email send log.',
+            // GH #614: Bill to from the cost centre
+            'bill1' => '<strong>Bill to.</strong> When the PO\'s cost centre has billing details - an organisation or site name and a billing address, set in <strong>System -> Cost centres</strong> - the PDF prints them under <strong>Bill to</strong>, so the supplier invoices the right site. A department under a site uses the site\'s details unless it has its own. The PO page shows the same <strong>Bill to</strong>.',
         ],
 
         'assets_stock' => [

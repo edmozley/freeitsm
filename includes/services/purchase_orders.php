@@ -384,6 +384,44 @@ final class PurchaseOrdersService
         }));
     }
 
+    /** The stages a PO can be marked Completed from (GH #614): approved and everything after, up to delivered. */
+    public const COMPLETABLE_STAGES = ['approved', 'ordered', 'part_delivered', 'delivered'];
+
+    /**
+     * The status Complete would move this PO to - its company's first status meaning Completed -
+     * or null when the PO cannot be completed now (not yet approved, already finished) or the
+     * company has no such status. The PO page offers Complete only when this is not null.
+     *
+     * @return ?array{id: int, name: string}
+     */
+    public static function completeStatus(PDO $conn, int $id): ?array
+    {
+        $po = self::summaryRow($conn, $id);
+        if (!$po || !in_array($po['stage'], self::COMPLETABLE_STAGES, true)) return null;
+        foreach (self::statusesFor($conn, $po['tenant_id'] !== null ? (int)$po['tenant_id'] : null) as $s) {
+            if ($s['stage'] === 'closed') return ['id' => (int)$s['id'], 'name' => (string)$s['name']];
+        }
+        return null;
+    }
+
+    /**
+     * Marks a PO Completed (GH #614: "how do we close a PO once the purchasing is finished?").
+     * One click on the PO page instead of Edit -> Status. Goes through save(), so the history,
+     * the delivered date, budgets and workflows see an ordinary status change.
+     */
+    public static function complete(PDO $conn, ActorContext $ctx, int $id): void
+    {
+        self::mustSee($conn, $ctx, $id);
+        $to = self::completeStatus($conn, $id);
+        if (!$to) {
+            $po = self::summaryRow($conn, $id);
+            throw new ServiceError('validation', 'invalid_field', $po && in_array($po['stage'], self::COMPLETABLE_STAGES, true)
+                ? 'There is no status meaning Completed for this company - add one in Purchase orders -> Settings -> Statuses.'
+                : 'Only an approved, ordered or delivered purchase order can be marked completed.');
+        }
+        self::save($conn, $ctx, ['status_id' => $to['id']], $id);
+    }
+
     /** The first status in use with this meaning in a PO's company, or null when it has none. */
     public static function statusIdFor(PDO $conn, string $stage, ?int $tenantId): ?int
     {
@@ -766,9 +804,9 @@ final class PurchaseOrdersService
      * status on its own ("Awaiting supervisor approval", "Awaiting manager approval" - or
      * whatever the team calls theirs).
      */
-    public static function dashboard(PDO $conn, ActorContext $ctx): array
+    public static function dashboard(PDO $conn, ActorContext $ctx, array $f = []): array
     {
-        [$rows] = self::allRows($conn, $ctx, []);   // every PO, not just the latest 500
+        [$rows] = self::allRows($conn, $ctx, self::costCentreFilter($f));   // every PO, not just the latest 500 (GH #614: of one cost centre, when chosen)
         $settings = self::settings($conn);
         // #603: whose tile choice and statuses - the company this person is working in (its own
         // choice, else the install's); in the all-companies view, the install's.
@@ -870,6 +908,9 @@ final class PurchaseOrdersService
         $po['main_contact_id'] = isset($r['main_contact_id']) && $r['main_contact_id'] !== null ? (int)$r['main_contact_id'] : null;
         $po['contacts'] = $r['party_type'] === 'supplier' && $r['supplier_id'] ? PurchaseOrderParties::contacts($conn, (int)$r['supplier_id'], $po['main_contact_id']) : [];
         $po['parties'] = PurchaseOrderParties::forPo($conn, $id);
+        // GH #614: whom it is billed to - its cost centre's billing details, or the nearest parent's.
+        require_once __DIR__ . '/cost_centres.php';
+        $po['bill_to'] = CostCentresService::billTo($conn, $po['cost_centre_id'] ?? null);
         return $po;
     }
 
@@ -2998,11 +3039,63 @@ final class PurchaseOrdersService
      * organisation's panel (partySummary), over every PO this reader can see, plus the busiest
      * organisations of the last 12 months in each currency.
      */
-    public static function overview(PDO $conn, ActorContext $ctx): array
+    public static function overview(PDO $conn, ActorContext $ctx, array $f = []): array
+    {
+        if (!analystCanAccessModule($conn, $ctx->actorId, 'purchase-orders')) throw new ServiceError('forbidden', 'forbidden', 'You need the Purchase orders module for that.');
+        [$rows, $capped] = self::allRows($conn, $ctx, self::costCentreFilter($f));
+        return ['name' => '', 'kind' => 'all', 'link' => null, 'capped' => $capped] + self::summarise($conn, $rows, true);
+    }
+
+    /**
+     * GH #614: the Dashboard's cost centre filter, as list() takes it - a cost centre's id, or
+     * 'none' for the POs with no cost centre; anything else means every PO.
+     */
+    private static function costCentreFilter(array $f): array
+    {
+        $v = $f['cost_centre_id'] ?? '';
+        if ($v === 'none') return ['cost_centre_id' => 'none'];
+        return (int)$v > 0 ? ['cost_centre_id' => (int)$v] : [];
+    }
+
+    /**
+     * The POs by cost centre (GH #614: "the total number and value of POs per location; outstanding,
+     * approved and completed for each site") - one row per cost centre in use, and one for the POs
+     * with none, over every PO this reader can see. Value is per currency and never adds a
+     * rejected PO (spend()'s rule), the same as the rest of the Dashboard.
+     *
+     * @return array{rows: list<array>, capped: bool}
+     */
+    public static function byCostCentre(PDO $conn, ActorContext $ctx): array
     {
         if (!analystCanAccessModule($conn, $ctx->actorId, 'purchase-orders')) throw new ServiceError('forbidden', 'forbidden', 'You need the Purchase orders module for that.');
         [$rows, $capped] = self::allRows($conn, $ctx, []);
-        return ['name' => '', 'kind' => 'all', 'link' => null, 'capped' => $capped] + self::summarise($conn, $rows, true);
+        $finishedAt = self::settings($conn)['finished_at'];
+        $out = [];
+        foreach ($rows as $r) {
+            $k = $r['cost_centre_id'] ?? 'none';
+            if (!isset($out[$k])) $out[$k] = ['cost_centre_id' => $k === 'none' ? null : (int)$k, 'name' => $k === 'none' ? null : (string)$r['cost_centre'],
+                                              'count' => 0, 'open' => 0, 'waiting' => 0, 'approved' => 0, 'completed' => 0, 'value' => []];
+            $o = &$out[$k];
+            $o['count']++;
+            if (self::isOpenStage($r['stage'], $finishedAt)) $o['open']++;
+            if (in_array($r['stage'], self::WAITING_STAGES, true)) $o['waiting']++;
+            if ($r['stage'] === 'approved') $o['approved']++;
+            if ($r['stage'] === 'closed') $o['completed']++;
+            if ($r['stage'] !== 'rejected' && $r['total'] !== null) {
+                $cur = (string)$r['currency'];
+                $o['value'][$cur] = round(($o['value'][$cur] ?? 0) + (float)$r['total'], 2);
+            }
+            unset($o);
+        }
+        // Busiest first; "no cost centre" last, so the ones to sort out sit at the bottom.
+        uasort($out, function ($a, $b) {
+            if (($a['cost_centre_id'] === null) !== ($b['cost_centre_id'] === null)) return $a['cost_centre_id'] === null ? 1 : -1;
+            return $b['count'] <=> $a['count'] ?: strcmp((string)$a['name'], (string)$b['name']);
+        });
+        return ['rows' => array_values(array_map(function ($o) {
+            $o['value'] = array_map(function ($c, $v) { return ['currency' => $c, 'total' => $v]; }, array_keys($o['value']), $o['value']);
+            return $o;
+        }, $out)), 'capped' => $capped];
     }
 
     /**

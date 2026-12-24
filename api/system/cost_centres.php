@@ -97,6 +97,8 @@ try {
                     'code'         => $r['code'],
                     'name'         => $r['name'],
                     'description'  => $r['description'],
+                    'billing_name'    => $r['billing_name'] ?? null,      // GH #614
+                    'billing_address' => $r['billing_address'] ?? null,
                     'parent_id'    => $r['parent_id'] === null ? null : (int)$r['parent_id'],
                     'is_active'    => (int)$r['is_active'] === 1,
                     'child_count'  => (int)$r['child_count'],
@@ -118,13 +120,14 @@ try {
             'observers_ready' => CostCentresService::observersReady($conn),
             'observe_all'     => CostCentresService::observersReady($conn) ? CostCentresService::observeAllGroups($conn) : [],
             'owners'       => CostCentresService::peopleReady($conn),   // GH #160 Part B - false until Database Verification
+            'billing'      => CostCentresService::billingReady($conn),  // GH #614 - false until Database Verification
             'groups'       => CostCentresService::peopleReady($conn) ? $conn->query("SELECT id, name FROM knowledge_user_groups WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC) : [],
         ]);
         exit;
     }
 
     if ($method === 'POST' && $action === 'save') {
-        $in = array_intersect_key($json, array_flip(['code', 'name', 'description', 'parent_id', 'is_active', 'owner_user_id', 'owner_group_id', 'deputy_user_id']));
+        $in = array_intersect_key($json, array_flip(['code', 'name', 'description', 'parent_id', 'is_active', 'owner_user_id', 'owner_group_id', 'deputy_user_id', 'billing_name', 'billing_address']));
         $id = (int)($json['id'] ?? 0);
         if ($id > 0) {
             CostCentresService::update($conn, $actor, $id, $in);

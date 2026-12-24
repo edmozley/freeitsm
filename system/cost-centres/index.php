@@ -91,6 +91,9 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
         .cc-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--font-size-md, 13px); white-space: nowrap; }
         .cc-tree { display: inline-block; width: 14px; color: var(--text-faint, #b0bec5); }
         .cc-desc { color: var(--text-muted, #777); max-width: 420px; }
+        /* GH #614: Bill to under the description; dimmed when it is the parent's */
+        .cc-bill { margin-top: var(--space-1, 4px); font-size: var(--font-size-sm, 12px); color: var(--text); }
+        .cc-bill.inherited { color: var(--text-dim, #888); font-style: italic; }
         .cc-badge { display: inline-block; padding: 2px 9px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 600; white-space: nowrap; }
         .cc-badge.on { background: #e8f5e9; color: #2e7d32; }
         .cc-badge.off { background: #f0f0f0; color: #888; }
@@ -249,6 +252,18 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
                     <select id="ccParent"></select>
                     <div class="hint"><?php echo htmlspecialchars($ccT('field_parent_hint')); ?></div>
                 </div>
+                <!-- GH #614: billing details - shown once Database Verification has added the columns. -->
+                <div id="ccBilling" hidden>
+                    <div class="cc-field">
+                        <label for="ccBillName"><?php echo htmlspecialchars($ccT('field_billing_name')); ?></label>
+                        <input type="text" id="ccBillName" maxlength="150" autocomplete="off">
+                    </div>
+                    <div class="cc-field">
+                        <label for="ccBillAddress"><?php echo htmlspecialchars($ccT('field_billing_address')); ?></label>
+                        <textarea id="ccBillAddress" maxlength="1000" rows="4"></textarea>
+                        <div class="hint"><?php echo htmlspecialchars($ccT('billing_intro')); ?></div>
+                    </div>
+                </div>
                 <!-- GH #160 Part B: who answers for it - shown once Database Verification has added the columns. -->
                 <div id="ccPeople" hidden>
                     <div class="cc-field">
@@ -338,6 +353,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
         let byId = new Map();
         let editingId = 0;
         let owners = false;      // GH #160 Part B: owner columns exist (Database Verification run)
+        let billing = false;     // GH #614: billing columns exist
         let groups = [];         // active people groups, for an owner group
         // The pencil and bin from Tickets -> Settings, so the two screens match.
         const ICON_EDIT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
@@ -361,6 +377,8 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
                 items = d.cost_centres;
                 byId = new Map(items.map(i => [i.id, i]));
                 owners = !!d.owners;
+                billing = !!d.billing;
+                $('ccBilling').hidden = !billing;
                 groups = d.groups || [];
                 $('ccColOwner').hidden = !owners;
                 $('ccPeople').hidden = !owners;
@@ -434,6 +452,16 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
                 $('ccBody').innerHTML = '<tr><td colspan="' + cols() + '" class="cc-empty">' + esc(T('none_match')) + '</td></tr>';
                 return;
             }
+            // GH #614: Bill to under the description - its own, or the parent's it uses (dimmed).
+            function billCell(i) {
+                if (!billing) return '';
+                let src = i, seen = 0;
+                while (src && !(src.billing_name || src.billing_address) && src.parent_id && seen++ < 20) src = byId.get(src.parent_id);
+                if (!src || !(src.billing_name || src.billing_address)) return '';
+                const text = [src.billing_name, (src.billing_address || '').split('\n')[0]].filter(Boolean).join(', ');
+                return '<div class="cc-bill' + (src === i ? '' : ' inherited') + '" title="' + esc(src === i ? T('col_bill_to') : T('billing_inherited', { code: src.code, name: src.name })) + '">'
+                     + esc(T('col_bill_to')) + ': ' + esc(text) + '</div>';
+            }
             $('ccBody').innerHTML = rows.map(({ item: i, depth }) => {
                 const cls = [!i.is_active ? 'is-inactive' : '', matches && !matches.has(i.id) ? 'is-context' : ''].join(' ');
                 const indent = '<span class="cc-tree"></span>'.repeat(Math.max(0, depth - 1)) + (depth ? '<span class="cc-tree">└</span>' : '');
@@ -441,7 +469,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
                     + (allMode ? '<td class="cc-company">' + esc(i.company_name) + '</td>' : '')
                     + '<td class="cc-code">' + indent + esc(i.code) + '</td>'
                     + '<td>' + esc(i.name) + '</td>'
-                    + '<td class="cc-desc">' + esc(i.description || '') + '</td>'
+                    + '<td class="cc-desc">' + esc(i.description || '') + billCell(i) + '</td>'
                     + (owners ? '<td class="cc-owner">' + ownerCell(i) + '</td>' : '')
                     + '<td><span class="cc-badge ' + (i.is_active ? 'on">' + esc(T('active')) : 'off">' + esc(T('inactive'))) + '</span></td>'
                     + '<td class="cc-actions"><button type="button" class="action-btn" data-edit="' + i.id + '" title="' + esc(t('common.edit')) + '" aria-label="' + esc(t('common.edit')) + '">' + ICON_EDIT + '</button>'
@@ -593,6 +621,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
             $('ccCode').value = it ? it.code : '';
             $('ccName').value = it ? it.name : '';
             $('ccDesc').value = it ? (it.description || '') : '';
+            if (billing) { $('ccBillName').value = it ? (it.billing_name || '') : ''; $('ccBillAddress').value = it ? (it.billing_address || '') : ''; }
             $('ccActive').checked = it ? it.is_active : true;
             paintParents(it ? it.parent_id : null);
             if (owners) paintPeople(it);
@@ -609,6 +638,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
                 code: $('ccCode').value, name: $('ccName').value, description: $('ccDesc').value,
                 parent_id: $('ccParent').value || null, is_active: $('ccActive').checked,
             };
+            if (billing) { body.billing_name = $('ccBillName').value; body.billing_address = $('ccBillAddress').value; }   // GH #614
             if (owners) {
                 const kind = (document.querySelector('input[name="ccOwnerKind"]:checked') || {}).value || 'none';
                 body.owner_user_id = kind === 'person' ? (ownerPick.value || null) : null;

@@ -11337,6 +11337,10 @@ CREATE TABLE IF NOT EXISTS `cost_centres` (
     `owner_user_id`    INT NULL,
     `owner_group_id`   INT NULL,
     `deputy_user_id`   INT NULL,
+    -- GH #614: whom a PO charged here is billed to - printed as Bill to on the PO sent to a
+    -- supplier. Both optional; empty = the nearest parent's (CostCentresService::billTo).
+    `billing_name`     VARCHAR(150) NULL,
+    `billing_address`  VARCHAR(1000) NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime` DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
