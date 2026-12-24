@@ -5,6 +5,7 @@
 session_start();
 require_once '../../../config.php';
 require_once '../../../includes/functions.php';
+require_once '../../../includes/money.php';
 require_once __DIR__ . '/../../../includes/i18n.php';
 require_once '../../../includes/theme.php';
 require_once '../../../includes/timezone.php';
@@ -34,6 +35,8 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     <?php echo Tz::scriptTag(); ?>
     <script src="../../../assets/js/tz.js?v=5"></script>
     <script src="../../../assets/js/i18n.js?v=4"></script>
+    <?php echo Money::scriptTag(); ?>
+    <script src="../../../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../../../assets/css/theme.css?v=32">
     <link rel="stylesheet" href="../../../assets/css/inbox.css?v=98">
     <style>
@@ -715,7 +718,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     </script>
     <?php endif; ?>
     <?php if ($showPos): ?>
-    <script src="../../../assets/js/po-links.js?v=3"></script>
+    <script src="../../../assets/js/po-links.js?v=4"></script>
     <script>
     // #603: the supplier's purchase orders - its own, and those it is involved in, which say as
     // what. No totals: an organisation involved in a PO is not paid on it.

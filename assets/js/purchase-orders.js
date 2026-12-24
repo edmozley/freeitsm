@@ -14,8 +14,11 @@
     const $ = (id) => document.getElementById(id);
     const money = (n, cur) => {
         if (n == null) return '';
-        try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur || 'GBP' }).format(n); }
-        catch (e) { return (cur || '') + ' ' + Number(n).toFixed(2); }
+        if (window.Money) return cur ? window.Money.format(n, cur) : window.Money.number(n);
+        try {
+            if (cur) return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format(n);
+            return new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n));
+        } catch (e) { return (cur ? cur + ' ' : '') + Number(n).toFixed(2); }
     };
     const date = (d) => d ? (window.fmtDate ? window.fmtDate(d) : d) : '';
     const when = (d) => d ? (window.fmtDateTime ? window.fmtDateTime(d) : d) : '';

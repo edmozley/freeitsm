@@ -1,0 +1,78 @@
+<?php
+/* 🔴 NEVER OVER THE WEB. See tests/web-exposure-guard.php. */
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+
+/**
+ * A dashboard tile must filter the complete PO result before limit/offset is applied.
+ *
+ * The old list() sliced 200 rows in SQL and then filtered that page in PHP. On a busy
+ * install an older matching PO was unreachable and the tile could show a non-zero count
+ * beside an empty list. allRows() also stopped early when a filtered page had <500 rows.
+ *
+ * This creates 507 isolated ZZ rows: two old Ordered matches behind 505 newer New rows.
+ * The first raw page therefore has no match at all. Everything is removed in `finally`.
+ *
+ * Run: FREEITSM_TEST_DATABASE=freeitsm_prtest php tests/purchase-order-list-pagination.php
+ */
+require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/services/purchase_orders.php';
+
+$expected = getenv('FREEITSM_TEST_DATABASE');
+if ($expected && DB_NAME !== $expected) { fwrite(STDERR, "Refusing: connected to " . DB_NAME . ", expected $expected\n"); exit(2); }
+
+$pass = 0; $fail = 0;
+function ok(string $what, bool $cond, string $detail = ''): void {
+    global $pass, $fail;
+    if ($cond) { $pass++; echo "  PASS  $what\n"; }
+    else { $fail++; echo "  FAIL  $what" . ($detail !== '' ? "  <- $detail" : '') . "\n"; }
+}
+
+$conn = connectToDatabase();
+$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+if (!PurchaseOrdersService::ready($conn)) { echo "Run Database Verification first.\n"; exit(2); }
+$admin = (int)$conn->query("SELECT id FROM analysts WHERE is_admin = 1 AND is_active = 1 ORDER BY id LIMIT 1")->fetchColumn();
+if (!$admin) { fwrite(STDERR, "No active administrator for the test context.\n"); exit(2); }
+$ctx = new ActorContext($admin, null, 'ui', 'en', 'ZZ pagination tester');
+$token = 'ZZPAGE' . getmypid();
+
+$statusId = function (string $stage) use ($conn): int {
+    $st = $conn->prepare("SELECT id FROM purchase_order_statuses WHERE stage = ? AND is_active = 1 ORDER BY display_order LIMIT 1");
+    $st->execute([$stage]);
+    return (int)$st->fetchColumn();
+};
+$ids = fn(array $rows): array => array_map('intval', array_column($rows, 'id'));
+
+try {
+    $ordered = $statusId('ordered');
+    $new = $statusId('new');
+    if (!$ordered || !$new) throw new RuntimeException('Ordered and New statuses are required.');
+
+    $insert = $conn->prepare("INSERT INTO purchase_orders
+        (title, direction, party_type, party_name, status_id, created_datetime)
+        VALUES (?, 'issued', 'other', ?, ?, ?)");
+    $insert->execute([$token . ' target older', $token, $ordered, '2000-01-01 00:00:00']);
+    $older = (int)$conn->lastInsertId();
+    $insert->execute([$token . ' target newer', $token, $ordered, '2000-01-02 00:00:00']);
+    $newer = (int)$conn->lastInsertId();
+    for ($i = 0; $i < 505; $i++) {
+        $insert->execute([$token . ' filler ' . $i, $token, $new, gmdate('Y-m-d H:i:s')]);
+    }
+
+    $filtered = PurchaseOrdersService::list($conn, $ctx, ['q' => $token, 'tile' => 'ordered']);
+    ok('tile filtering finds both matches behind 505 newer rows', $ids($filtered) === [$newer, $older], json_encode($ids($filtered)));
+
+    $second = PurchaseOrdersService::list($conn, $ctx, ['q' => $token, 'tile' => 'ordered', 'limit' => 1, 'offset' => 1]);
+    ok('limit and offset slice the filtered result, not the raw SQL page', $ids($second) === [$older], json_encode($ids($second)));
+
+    $page1 = PurchaseOrdersService::list($conn, $ctx, ['q' => $token, 'limit' => 500, 'offset' => 0]);
+    $page2 = PurchaseOrdersService::list($conn, $ctx, ['q' => $token, 'limit' => 500, 'offset' => 500]);
+    ok('ordinary unfiltered SQL pagination is preserved', count($page1) === 500 && count($page2) === 7,
+        count($page1) . ' + ' . count($page2));
+} finally {
+    $cleanup = $conn->prepare('DELETE FROM purchase_orders WHERE party_name = ?');
+    $cleanup->execute([$token]);
+}
+
+echo "\n$pass passed, $fail failed\n";
+exit($fail ? 1 : 0);

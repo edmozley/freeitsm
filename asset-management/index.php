@@ -5,6 +5,7 @@
 session_start();
 require_once '../config.php';
 require_once '../includes/functions.php';
+require_once '../includes/money.php';
 require_once '../includes/i18n.php';
 require_once '../includes/theme.php';
 require_once '../includes/timezone.php';
@@ -62,6 +63,8 @@ $translationNamespaces = ['common', 'asset-management'];
     <?php echo Tz::scriptTag(); ?>
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
+    <?php echo Money::scriptTag(); ?>
+    <script src="../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../assets/css/record-preview.css?v=1">
     <script src="../assets/js/record-preview.js?v=4"></script>
     <?php
@@ -5789,7 +5792,7 @@ $translationNamespaces = ['common', 'asset-management'];
     window.ASSET_MODULE_ON = <?php echo json_encode(['software' => moduleIsEnabled(connectToDatabase(), 'software'), 'contracts' => moduleIsEnabled(connectToDatabase(), 'contracts'), 'cmdb' => moduleIsEnabled(connectToDatabase(), 'cmdb')]); ?>;
     window.APP_BASE = window.APP_BASE || <?php echo json_encode(BASE_URL); ?>;</script>
     <script src="../assets/js/project-links.js?v=1"></script>
-    <script src="../assets/js/po-links.js?v=3"></script>
+    <script src="../assets/js/po-links.js?v=4"></script>
     <script src="../assets/js/shipment-links.js?v=3"></script>
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
     <script src="../assets/js/vm-assets.js?v=1"></script>

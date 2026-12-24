@@ -6,6 +6,7 @@
 session_start();
 require_once '../config.php';
 require_once '../includes/functions.php';
+require_once '../includes/money.php';
 require_once '../includes/i18n.php';
 require_once '../includes/timezone.php';
 require_once '../includes/theme.php';
@@ -43,6 +44,8 @@ if ($poId > 0) {
     <?php echo Tz::scriptTag(); ?>
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
+    <?php echo Money::scriptTag(); ?>
+    <script src="../assets/js/money.js?v=1"></script>
     <script>window.PO_API = '../api/purchase-orders/po.php'; window.PO_PAGE = 'view'; window.PO_ID = <?php echo $poId; ?>; window.PO_ROOT = '../';</script>
 </head>
 <body class="page-shell">
@@ -89,7 +92,7 @@ if ($poId > 0) {
     <script src="../assets/js/float-window.js?v=3"></script>
     <script src="../assets/js/files-icons.js?v=4"></script>
     <script src="../assets/js/files-viewer.js?v=13"></script>
-    <script src="../assets/js/purchase-orders.js?v=37"></script>
+    <script src="../assets/js/purchase-orders.js?v=38"></script>
     <script src="../assets/js/purchase-orders-assistant.js?v=2"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

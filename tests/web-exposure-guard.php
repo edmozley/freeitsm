@@ -120,15 +120,30 @@ check('…and no OTHER file claims that exception', $claimers === [],
 /* ---- Layer 2: the directory is denied for the files that cannot refuse ---- */
 check('tests/.htaccess exists (Apache)',  is_file($root . '/tests/.htaccess'));
 check('tests/web.config exists (IIS)',    is_file($root . '/tests/web.config'));
+$rootWebConfig = (string)@file_get_contents($root . '/web.config');
+check('root web.config hides the .git segment on IIS with remove-before-add',
+    (bool)preg_match('~<hiddenSegments>\s*<remove segment="\.git"\s*/>\s*<add segment="\.git"\s*/>\s*</hiddenSegments>~', $rootWebConfig),
+    'a git-clone deployment must not serve .git/config or the object store');
 $ht = (string)@file_get_contents($root . '/tests/.htaccess');
 check('tests/.htaccess denies the whole directory',
     stripos($ht, 'Require all denied') !== false || stripos($ht, 'Deny from all') !== false);
 
 /* ---- Layer 3: it never ships, and nginx blocks it ------------------------ */
-$di = (string)@file_get_contents($root . '/.dockerignore');
+$di = str_replace("\r\n", "\n", (string)@file_get_contents($root . '/.dockerignore'));
 check('.dockerignore keeps tests/ out of the image',
     (bool)preg_match('~^\s*tests/?\s*$~m', $di),
     'the Dockerfile does COPY . — without this line the suite lands in the web root of the image');
+$markdownRule = '~^\*\*/\*\.md\s*$~m';
+$markdownAt = strpos($di, "\n**/*.md\n");
+check('.dockerignore excludes Markdown at every depth', (bool)preg_match($markdownRule, $di));
+check('CONTROL — the Markdown check rejects the old root-only *.md rule',
+    !preg_match($markdownRule, "*.md\n!README.md\n"));
+foreach (['!README.md', '!engineering-wiki/**/*.md', '!database/demo-data/files/**/*.md', '!assets/js/tinymce/**/*.md'] as $exception) {
+    $at = strpos($di, "\n" . $exception . "\n");
+    check(".dockerignore preserves $exception after the general Markdown rule",
+        $markdownAt !== false && $at !== false && $at > $markdownAt,
+        'dockerignore uses the last matching pattern; runtime files and licenses must be re-included');
+}
 
 $ngx = (string)@file_get_contents($root . '/deploy/nginx/freeitsm.conf');
 /* Delimiter is '#', not '~': the nginx prefix operator IS `^~`, so a tilde
@@ -138,6 +153,14 @@ $ngx = (string)@file_get_contents($root . '/deploy/nginx/freeitsm.conf');
 check('the shipped nginx config returns 404 for /tests/',
     (bool)preg_match('#location\s+\^~\s*/tests/\s*\{[^}]*return\s+404#', $ngx),
     'nginx has no .htaccess equivalent, so the rule has to be in the config we ship');
+foreach (['engineering-wiki', 'docs'] as $dir) {
+    check("the shipped nginx config returns 404 for /$dir/",
+        (bool)preg_match('#location\s+\^~\s*/' . $dir . '/\s*\{[^}]*return\s+404#', $ngx),
+        'internal Markdown remains readable through its PHP consumer, not as a static file');
+}
+check('the nginx sensitive-extension rule includes ldif and mso',
+    strpos($ngx, 'sql|bak|orig|swp|dist|sample|log|ini|ldif|mso') !== false,
+    'keep nginx in step with the Apache and IIS extension deny lists');
 
 /* ---- scripts/: the command-line tools ------------------------------------
    Added 2026-10-04 after an audit found 13 of 26 scripts with no guard - the

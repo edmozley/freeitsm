@@ -32,12 +32,14 @@
     // A status colour reaches a style attribute, so only a #hex gets through.
     const colour = c => (typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c)) ? c : 'var(--text-faint, #bbb)';
 
-    /** An amount in its own currency - the app's Money helper when the page has it. */
+    /** An amount in its own currency; no currency means no symbol, never a guessed GBP. */
     function money(amount, cur) {
         if (amount === null || amount === undefined) return '';
-        if (window.Money) return window.Money.format(amount, cur);
-        try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur || 'GBP' }).format(amount); }
-        catch (e) { return (cur ? cur + ' ' : '') + Number(amount).toFixed(2); }
+        if (window.Money) return cur ? window.Money.format(amount, cur) : window.Money.number(amount);
+        try {
+            if (cur) return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format(amount);
+            return new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(amount));
+        } catch (e) { return (cur ? cur + ' ' : '') + Number(amount).toFixed(2); }
     }
 
     /** Rejected POs were never spent; currencies are never added together. */

@@ -5,6 +5,7 @@
 session_start();
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/money.php';
 require_once __DIR__ . '/../includes/i18n.php';
 require_once __DIR__ . '/../includes/theme.php';
 require_once __DIR__ . '/../includes/timezone.php';
@@ -34,6 +35,8 @@ $translationNamespaces = ['common', 'change-management'];
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo BASE_URL; ?>assets/js/tz.js?v=5"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/i18n.js?v=4"></script>
+    <?php echo Money::scriptTag(); ?>
+    <script src="<?php echo BASE_URL; ?>assets/js/money.js?v=1"></script>
     <?php echo changeFieldLabelsScript($cmFieldConn); ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/record-preview.css?v=1">
     <script src="<?php echo BASE_URL; ?>assets/js/record-preview.js?v=4"></script>
@@ -672,7 +675,7 @@ $translationNamespaces = ['common', 'change-management'];
         window.MODULE_LEVEL = <?php echo json_encode($cmLevel ?: 'full'); ?>;
         window.CHG_CAN_CHOOSE_APPROVERS = <?php require_once __DIR__ . '/../includes/rbac.php'; echo analystMayAct(connectToDatabase(), (int)$_SESSION['analyst_id'], Cap::CHANGES_CHOOSE_APPROVERS) ? 'true' : 'false'; ?>;</script>
     <script src="<?php echo BASE_URL; ?>assets/js/project-links.js?v=1"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/po-links.js?v=3"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/po-links.js?v=4"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/safe-html.js?v=5"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/change-revisions.js?v=3"></script>
     <?php require_once __DIR__ . '/../includes/changes/risk_policy.php'; echo ChangeRiskPolicy::jsBootstrap(connectToDatabase()); ?>

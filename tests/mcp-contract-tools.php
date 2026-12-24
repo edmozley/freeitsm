@@ -55,14 +55,16 @@ try {
     $conn->prepare("INSERT INTO suppliers (legal_name, trading_name) VALUES (?, ?)")->execute(["$tag Supplies B Ltd", "$tag Supplies B"]);
     $supB = $made['suppliers'][] = (int)$conn->lastInsertId();
     $d = fn(string $rel) => date('Y-m-d', strtotime($rel));
-    $ctr = function (string $title, int $tenant, ?string $end, ?string $notice, int $active = 1, ?int $supplier = null) use ($conn, $tag, $sup, $full, &$made): int {
+    $ctr = function (string $title, int $tenant, ?string $end, ?string $notice, int $active = 1, ?int $supplier = null,
+        string $value = '1200.50', string $currency = 'GBP') use ($conn, $tag, $sup, $full, &$made): int {
         $conn->prepare("INSERT INTO contracts (tenant_id, contract_number, title, supplier_id, contract_owner_id, contract_end, notice_date, contract_value, currency, is_active)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, 1200.50, 'GBP', ?)")
-             ->execute([$tenant, substr($tag, 2) . '-' . count($made['contracts']), "$tag $title", $supplier ?? $sup, $full, $end, $notice, $active]);
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+             ->execute([$tenant, substr($tag, 2) . '-' . count($made['contracts']), "$tag $title", $supplier ?? $sup, $full, $end, $notice, $value, $currency, $active]);
         return $made['contracts'][$title] = (int)$conn->lastInsertId();
     };
     $ctr('Notice soon A', $A, $d('+90 days'), $d('+10 days'));
     $ctr('Ends soon A', $A, $d('+20 days'), $d('-10 days'));
+    $ctr('KWD precision A', $A, $d('+15 days'), null, 1, null, '1234.567', 'KWD');
     $ctr('Ends soon B', $B, $d('+5 days'), null, 1, $supB);
     $ctr('Far away A', $A, $d('+200 days'), $d('+170 days'));
     $ctr('Inactive A', $A, $d('+5 days'), null, 0);
@@ -75,6 +77,7 @@ try {
     ok('notice date in the window: NOTICE BY', (bool)preg_match('/' . preg_quote("$tag Notice soon A", '/') . '.*NOTICE BY/', $r), $r);
     ok('end date in the window, notice already passed: says so', (bool)preg_match('/' . preg_quote("$tag Ends soon A", '/') . '.*notice date passed.*ends/', $r), $r);
     ok('supplier, value and owner', str_contains($r, "with $tag Supplies [") && str_contains($r, 'GBP 1,200.50') && str_contains($r, 'owner ZZ full'), $r);
+    ok('a three-decimal currency keeps its precision', str_contains($r, 'KWD 1,234.567'), $r);
     ok('soonest first (B ends in 5 days, before A notice in 10)', strpos($r, "$tag Ends soon B") < strpos($r, "$tag Notice soon A"), $r);
     ok('not the far one, the inactive one or the ended one', !str_contains($r, "$tag Far away A") && !str_contains($r, "$tag Inactive A") && !str_contains($r, "$tag Ended A"), $r);
     ok('days 180 includes the far one (notice in 170)', str_contains(mcpToolRenewalsDue($conn, ['days' => 180], $full, $key($full, null)), "$tag Far away A"));

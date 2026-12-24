@@ -329,6 +329,9 @@ document.getElementById("out").textContent = "RESULT" + JSON.stringify(r) + "END
     echo "\n17. Portal recordings go through includes/uploads.php\n";
     ok('upload_recording.php stores through uploadStoreFile()', str_contains(src('api/self-service/upload_recording.php'), 'uploadStoreFile(')
        && !str_contains(src('api/self-service/upload_recording.php'), "strpos(\$first, 'ftyp')"));
+    $recordingSource = src('api/self-service/upload_recording.php');
+    ok('the DB-failure cleanup unlinks the stored file, not an undefined $destPath',
+       !str_contains($recordingSource, '$destPath') && str_contains($recordingSource, "@unlink(\$stored['path'])"));
     $portalUser = (int)$conn->query("SELECT id FROM users WHERE COALESCE(is_active, 1) = 1 ORDER BY id LIMIT 1")->fetchColumn();
     if ($online && $portalUser) {
         $tok = bin2hex(random_bytes(32));

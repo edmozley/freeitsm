@@ -1432,6 +1432,7 @@ function mcpToolProblemSummary(PDO $conn, array $args, int $analystId, array $ap
 function mcpToolRenewalsDue(PDO $conn, array $args, int $analystId, array $apiKey): string
 {
     require_once __DIR__ . '/../services/contracts.php';
+    require_once __DIR__ . '/../money.php';
     $days = max(1, min(365, (int)($args['days'] ?? 30)));
     $rows = ContractsService::renewalsFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null], $days);
     $span = "the next $days day" . ($days === 1 ? '' : 's');
@@ -1443,7 +1444,11 @@ function mcpToolRenewalsDue(PDO $conn, array $args, int $analystId, array $apiKe
         if ($r['notice_due'])        $bits[] = 'NOTICE BY ' . $d($r['notice_date']);
         elseif ($r['notice_passed']) $bits[] = 'notice date passed (' . $d($r['notice_date']) . ')';
         if ($r['contract_end'])      $bits[] = 'ends ' . $d($r['contract_end']);
-        if ($r['value'] !== null)    $bits[] = trim(($r['currency'] ?? '') . ' ' . number_format((float)$r['value'], 2));
+        if ($r['value'] !== null) {
+            $code = (string)($r['currency'] ?? '');
+            $decimals = Money::registry()[strtoupper($code)][2] ?? 2;
+            $bits[] = trim($code . ' ' . number_format((float)$r['value'], $decimals));
+        }
         $bits[] = 'owner ' . ($r['owner'] ?: 'none');
         $out[] = sprintf('- %s "%s"%s [%s] - %s', $r['contract_number'], $r['title'], $r['party'] ? ' with ' . $r['party'] : '', $r['status'] ?: '?', implode('; ', $bits));
     }
