@@ -241,14 +241,6 @@ function demoAfterStarters(PDO $conn): void {
  */
 function demoBeforeImport(PDO $conn, string $module): void {
     if ($module === 'files') { demoBeforeFiles($conn); return; }
-    // major-incidents: every major incident sits on a ticket - the Tickets demo's (matched with
-    // _match_demo, never a real one). Without them, say so plainly instead of "Unresolved reference".
-    if ($module === 'major-incidents') {
-        if (!(int)$conn->query("SELECT COUNT(*) FROM tickets WHERE is_demo = 1")->fetchColumn()) {
-            throw new Exception('Import the Tickets demo first - every major incident sits on a ticket.');
-        }
-        return;
-    }
     if ($module !== 'consumables') return;
     try { $conn->query("SELECT is_demo FROM consumable_movements LIMIT 0"); }
     catch (Throwable) { return; }   // before Database Verification - the import says so itself

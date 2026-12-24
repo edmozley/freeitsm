@@ -354,6 +354,15 @@ function demoImportModule(PDO $conn, string $module): array {
                         $stmt = $conn->prepare("SELECT * FROM `$tableName` WHERE `$matchBy` = ?$demoOnly LIMIT 1");
                         $stmt->execute([$record['_match_value']]);
                         $row = $stmt->fetch(PDO::FETCH_ASSOC);
+                        // A demo row this pack cannot do without is missing: say which, in words, instead
+                        // of the "Unresolved reference: @tickets.x" a later row would fail with. Typical
+                        // cause: that pack was imported before demo rows were marked (is_demo = 0), so its
+                        // rows now count as real - importing it again adds marked ones.
+                        if (!$row && $demoOnly !== '' && empty($record['_optional'])) {
+                            throw new Exception('This needs the ' . str_replace('_', ' ', $tableName) . ' from another module\'s demo data, and "'
+                                . $record['_match_value'] . '" is not there as demo data. Import that module\'s demo data first'
+                                . ' (again, if it was imported before demo rows were marked as demo).');
+                        }
                         if ($row && $ref) {
                             $pkCol = demoPrimaryKeyColumn($tableName);
                             if ($pkCol) {
