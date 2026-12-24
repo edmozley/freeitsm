@@ -7,6 +7,42 @@
 return array (
   'schemas' => 
   array (
+    // Major incidents - apiSerializeMajorIncident() in resources/major_incidents.php.
+    'MajorIncident' => [
+      'type' => 'object',
+      'description' => 'A major incident: one live problem big enough to need a manager, roles and a timeline, on a ticket. The list gives the short form; GET /major-incidents/{id} and every write give the full one (meeting_link, roles, criteria_met, timeline...).',
+      'properties' => [
+        'id' => ['type' => 'integer'],
+        'reference' => ['type' => 'string', 'description' => 'MI-0007'],
+        'status' => ['type' => 'string', 'enum' => ['active', 'resolved', 'stood_down']],
+        'summary' => ['type' => 'string', 'nullable' => true],
+        'meeting_link' => ['type' => 'string', 'nullable' => true],
+        'ticket' => ['type' => 'object', 'nullable' => true, 'properties' => ['id' => ['type' => 'integer'], 'number' => ['type' => 'string', 'nullable' => true], 'subject' => ['type' => 'string', 'nullable' => true],
+          'status' => ['type' => 'string', 'nullable' => true], 'priority' => ['type' => 'string', 'nullable' => true]]],
+        'manager' => ['type' => 'string', 'nullable' => true],
+        'declared_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
+        'declared_by' => ['type' => 'string', 'nullable' => true],
+        'ended_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
+        'ended_by' => ['type' => 'string', 'nullable' => true],
+        'stood_down_reason' => ['type' => 'string', 'nullable' => true],
+        'criteria_met' => ['type' => 'array', 'items' => ['type' => 'string']],
+        'roles' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'is_manager' => ['type' => 'boolean'], 'is_required' => ['type' => 'boolean'],
+          'holder' => ['type' => 'object', 'nullable' => true, 'properties' => ['analyst_id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true]]]]]],
+        'timeline' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'event' => ['type' => 'string', 'description' => 'declared, role_set, role_cleared, summary, bridge, update, resolved or stood_down'],
+          'detail' => ['type' => 'string', 'nullable' => true], 'by' => ['type' => 'string', 'nullable' => true], 'at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true]]]],
+      ],
+    ],
+    'MajorIncidentRole' => [
+      'type' => 'object',
+      'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'description' => ['type' => 'string', 'nullable' => true],
+        'is_manager' => ['type' => 'boolean'], 'is_required' => ['type' => 'boolean'], 'is_active' => ['type' => 'boolean']],
+    ],
+    'MajorIncidentCriterion' => [
+      'type' => 'object',
+      'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'description' => ['type' => 'string', 'nullable' => true], 'is_active' => ['type' => 'boolean']],
+    ],
     // #554: /shipments - apiSerializeShipment() in resources/logistics.php.
     'Shipment' => [
       'type' => 'object',
@@ -16671,6 +16707,17 @@ return array (
   ),
   'responses' => 
   array (
+    // Major incidents
+    'GET /major-incidents' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/MajorIncident']],
+    'POST /major-incidents' => ['$ref' => '#/components/schemas/MajorIncident'],
+    'GET /major-incidents/{id}' => ['$ref' => '#/components/schemas/MajorIncident'],
+    'PATCH /major-incidents/{id}' => ['$ref' => '#/components/schemas/MajorIncident'],
+    'POST /major-incidents/{id}/updates' => ['$ref' => '#/components/schemas/MajorIncident'],
+    'PUT /major-incidents/{id}/roles/{role_id}' => ['$ref' => '#/components/schemas/MajorIncident'],
+    'POST /major-incidents/{id}/resolve' => ['$ref' => '#/components/schemas/MajorIncident'],
+    'POST /major-incidents/{id}/stand-down' => ['$ref' => '#/components/schemas/MajorIncident'],
+    'GET /major-incident-roles' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/MajorIncidentRole']],
+    'GET /major-incident-criteria' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/MajorIncidentCriterion']],
     // #554: /shipments
     'GET /shipments' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/Shipment']],
     'POST /shipments' => ['$ref' => '#/components/schemas/Shipment'],

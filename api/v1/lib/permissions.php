@@ -387,6 +387,14 @@ function apiV1PermissionCatalog(): array {
                 'delete' => 'Delete a purchase order - the key\'s analyst must also have Delete purchase orders',
             ],
         ],
+        'major_incidents' => [
+            'label'   => 'Major incidents',
+            'actions' => [
+                'read'   => 'List and view major incidents (as visible as their tickets) with their roles, criteria and timeline, and read the roles and criteria',
+                'create' => 'Declare major incidents, on a ticket or with a new one - the key\'s analyst must also have Declare major incidents',
+                'update' => 'Change the summary and meeting link, add updates, give out roles, resolve and stand down - the key\'s analyst must have Declare major incidents, or be the major incident\'s manager',
+            ],
+        ],
         'logistics' => [
             'label'   => 'Logistics',
             'actions' => [

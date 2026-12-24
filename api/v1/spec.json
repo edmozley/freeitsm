@@ -13038,6 +13038,483 @@
             ]
         },
         {
+            "section": "Major incidents",
+            "items": [
+                {
+                    "m": "GET",
+                    "p": "\/major-incidents",
+                    "perm": "major_incidents.read",
+                    "s": "List \/ search major incidents",
+                    "d": "Major incidents whose tickets the key may see (its companies, its analyst's departments), live ones first, then newest. q searches the summary, the ticket's subject and number, and the reference (MI-0007).",
+                    "params": [
+                        {
+                            "name": "status",
+                            "in": "query",
+                            "desc": "active, resolved, stood_down or closed (resolved or stood down)",
+                            "req": false
+                        },
+                        {
+                            "name": "q",
+                            "in": "query",
+                            "desc": "Words to look for",
+                            "req": false
+                        },
+                        {
+                            "name": "since",
+                            "in": "query",
+                            "desc": "Declared on or after this date, YYYY-MM-DD",
+                            "req": false
+                        },
+                        {
+                            "name": "page",
+                            "in": "query",
+                            "desc": "Page number (default 1)",
+                            "req": false
+                        },
+                        {
+                            "name": "per_page",
+                            "in": "query",
+                            "desc": "Rows per page (default 50, max 200)",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Major incidents tables yet."
+                            },
+                            {
+                                "code": 400,
+                                "slug": "invalid_parameter",
+                                "when": "'status' is not one of the listed values, or 'since' is not a date."
+                            }
+                        ]
+                    },
+                    "section": "Major incidents",
+                    "slug": "get-major-incidents"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/major-incidents",
+                    "perm": "major_incidents.create",
+                    "s": "Declare a major incident",
+                    "d": "Declares a major incident on an existing ticket (ticket_id) or on a new one (new_ticket), through the same rules as the Declare screen: one active major incident per ticket, the manager given the manager role, a note on the ticket, the workflow trigger. The key's analyst must have Declare major incidents.",
+                    "params": [
+                        {
+                            "name": "ticket_id",
+                            "in": "body",
+                            "desc": "The ticket it is on - or give new_ticket",
+                            "req": false
+                        },
+                        {
+                            "name": "new_ticket",
+                            "in": "body",
+                            "desc": "{subject, description, requester_email, company_id} - the ticket to create first",
+                            "req": false
+                        },
+                        {
+                            "name": "criteria_ids",
+                            "in": "body",
+                            "desc": "The criteria it meets (GET \/major-incident-criteria)",
+                            "req": false
+                        },
+                        {
+                            "name": "manager_analyst_id",
+                            "in": "body",
+                            "desc": "Who manages it (default: the key's analyst)",
+                            "req": false
+                        },
+                        {
+                            "name": "summary",
+                            "in": "body",
+                            "desc": "What is happening, in a sentence",
+                            "req": false
+                        },
+                        {
+                            "name": "meeting_link",
+                            "in": "body",
+                            "desc": "An http(s) link to the call",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Major incidents tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The ticket or company is outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Declare major incidents and is not its manager."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "missing_field",
+                                "when": "Neither ticket_id nor new_ticket with a subject was given."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "already_major",
+                                "when": "That ticket already has a live major incident."
+                            }
+                        ]
+                    },
+                    "section": "Major incidents",
+                    "slug": "post-major-incidents"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/major-incidents\/{id}",
+                    "perm": "major_incidents.read",
+                    "s": "Get a major incident",
+                    "d": "One major incident in full: its ticket, the criteria it met, who holds each role, and its timeline.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The major incident's id (7 for MI-0007)",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Major incidents tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such major incident, or its ticket is outside the key's companies or its analyst's departments."
+                            }
+                        ]
+                    },
+                    "section": "Major incidents",
+                    "slug": "get-major-incidents-id"
+                },
+                {
+                    "m": "PATCH",
+                    "p": "\/major-incidents\/{id}",
+                    "perm": "major_incidents.update",
+                    "s": "Change the summary or meeting link",
+                    "d": "Changes only the fields given. Each change goes on the timeline.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The major incident's id (7 for MI-0007)",
+                            "req": true
+                        },
+                        {
+                            "name": "summary",
+                            "in": "body",
+                            "desc": "What is happening",
+                            "req": false
+                        },
+                        {
+                            "name": "meeting_link",
+                            "in": "body",
+                            "desc": "An http(s) link, or empty to remove it",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Major incidents tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such major incident, or its ticket is outside the key's companies or its analyst's departments."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Declare major incidents and is not its manager."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "not_active",
+                                "when": "It has already been resolved or stood down."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "The meeting link is not an http(s) address."
+                            }
+                        ]
+                    },
+                    "section": "Major incidents",
+                    "slug": "patch-major-incidents-id"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/major-incidents\/{id}\/updates",
+                    "perm": "major_incidents.update",
+                    "s": "Add a line to the timeline",
+                    "d": "What happened, in your words. Anyone who can see it may add one, as on the screen.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The major incident's id (7 for MI-0007)",
+                            "req": true
+                        },
+                        {
+                            "name": "text",
+                            "in": "body",
+                            "desc": "The update",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Major incidents tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such major incident, or its ticket is outside the key's companies or its analyst's departments."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "not_active",
+                                "when": "It has already been resolved or stood down."
+                            }
+                        ]
+                    },
+                    "section": "Major incidents",
+                    "slug": "post-major-incidents-id-updates"
+                },
+                {
+                    "m": "PUT",
+                    "p": "\/major-incidents\/{id}\/roles\/{role_id}",
+                    "perm": "major_incidents.update",
+                    "s": "Give a role to someone, or take it away",
+                    "d": "analyst_id gives the role; null takes it away. The manager role cannot be emptied - give it to someone else to hand over. The analyst given a role is notified.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The major incident's id (7 for MI-0007)",
+                            "req": true
+                        },
+                        {
+                            "name": "role_id",
+                            "in": "path",
+                            "desc": "The role (GET \/major-incident-roles)",
+                            "req": true
+                        },
+                        {
+                            "name": "analyst_id",
+                            "in": "body",
+                            "desc": "Who holds it, or null",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Major incidents tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such major incident, or its ticket is outside the key's companies or its analyst's departments."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Declare major incidents and is not its manager."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "not_active",
+                                "when": "It has already been resolved or stood down."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "The role or analyst does not exist, or the manager role would be emptied."
+                            }
+                        ]
+                    },
+                    "section": "Major incidents",
+                    "slug": "put-major-incidents-id-roles"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/major-incidents\/{id}\/resolve",
+                    "perm": "major_incidents.update",
+                    "s": "Resolve a major incident",
+                    "d": "Ends it as resolved: refused while a required role is empty (the error names them). A note on the ticket, the role holders notified, the workflow trigger.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The major incident's id (7 for MI-0007)",
+                            "req": true
+                        },
+                        {
+                            "name": "note",
+                            "in": "body",
+                            "desc": "What fixed it",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Major incidents tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such major incident, or its ticket is outside the key's companies or its analyst's departments."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Declare major incidents and is not its manager."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "not_active",
+                                "when": "It has already been resolved or stood down."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "roles_missing",
+                                "when": "A required role is held by nobody."
+                            }
+                        ]
+                    },
+                    "section": "Major incidents",
+                    "slug": "post-major-incidents-id-resolve"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/major-incidents\/{id}\/stand-down",
+                    "perm": "major_incidents.update",
+                    "s": "Stand down a major incident",
+                    "d": "Ends it as stood down - it turned out not to be major. A reason is required.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The major incident's id (7 for MI-0007)",
+                            "req": true
+                        },
+                        {
+                            "name": "reason",
+                            "in": "body",
+                            "desc": "Why it is being stood down",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Major incidents tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such major incident, or its ticket is outside the key's companies or its analyst's departments."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Declare major incidents and is not its manager."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "not_active",
+                                "when": "It has already been resolved or stood down."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "missing_field",
+                                "when": "No reason was given."
+                            }
+                        ]
+                    },
+                    "section": "Major incidents",
+                    "slug": "post-major-incidents-id-stand-down"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/major-incident-roles",
+                    "perm": "major_incidents.read",
+                    "s": "List the roles",
+                    "d": "The roles set in Major incidents > Settings, the manager first: which are required, which are switched off.",
+                    "params": [],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Major incidents tables yet."
+                            }
+                        ]
+                    },
+                    "section": "Major incidents",
+                    "slug": "get-major-incident-roles"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/major-incident-criteria",
+                    "perm": "major_incidents.read",
+                    "s": "List the criteria",
+                    "d": "The criteria offered when declaring, from Major incidents > Settings.",
+                    "params": [],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the Major incidents tables yet."
+                            }
+                        ]
+                    },
+                    "section": "Major incidents",
+                    "slug": "get-major-incident-criteria"
+                }
+            ]
+        },
+        {
             "section": "Projects",
             "items": [
                 {

@@ -349,6 +349,19 @@ return [
     ['GET',    '#^/shipment-purposes$#',                   ['logistics', 'read'],             'apiShipmentPurposesList'],
     ['GET',    '#^/courier-services$#',                    ['logistics', 'read'],             'apiCourierServicesList'],
 
+    // Major incidents - as visible as the ticket (the key's companies, the analyst's departments);
+    // every write through MajorIncidentsService (the Declare permission, the manager, required roles).
+    ['GET',    '#^/major-incidents$#',                     ['major_incidents', 'read'],       'apiMajorIncidentsList'],
+    ['POST',   '#^/major-incidents$#',                     ['major_incidents', 'create'],     'apiMajorIncidentsDeclare'],
+    ['GET',    '#^/major-incidents/(\d+)$#',               ['major_incidents', 'read'],       'apiMajorIncidentsGet'],
+    ['PATCH',  '#^/major-incidents/(\d+)$#',               ['major_incidents', 'update'],     'apiMajorIncidentsUpdate'],
+    ['POST',   '#^/major-incidents/(\d+)/updates$#',       ['major_incidents', 'update'],     'apiMajorIncidentsAddUpdate'],
+    ['PUT',    '#^/major-incidents/(\d+)/roles/(\d+)$#',   ['major_incidents', 'update'],     'apiMajorIncidentsSetRole'],
+    ['POST',   '#^/major-incidents/(\d+)/resolve$#',       ['major_incidents', 'update'],     'apiMajorIncidentsResolve'],
+    ['POST',   '#^/major-incidents/(\d+)/stand-down$#',    ['major_incidents', 'update'],     'apiMajorIncidentsStandDown'],
+    ['GET',    '#^/major-incident-roles$#',                ['major_incidents', 'read'],       'apiMajorIncidentRolesList'],
+    ['GET',    '#^/major-incident-criteria$#',             ['major_incidents', 'read'],       'apiMajorIncidentCriteriaList'],
+
     // Domains (#154) — company-scoped; auth codes never cross the API.
     ['GET',    '#^/domains$#',                             ['domains', 'read'],               'apiDomainsList'],
     ['POST',   '#^/domains$#',                             ['domains', 'create'],             'apiDomainsCreate'],
