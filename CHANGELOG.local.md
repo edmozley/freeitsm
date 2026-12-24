@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3713 | System | Improvement | A new analyst who signs in with single sign-on needs no password (discussion #602, @guardioo): save_analyst.php asks for one only for local sign-in or Follow team (a new analyst has no team yet, and the team may use a password), checks the chosen provider exists, and gives an SSO analyst created without one a random unusable hash like JIT and LDAP; the Add analyst form hides the star and says "Not needed" when an SSO method is picked, and its two hard-coded English hints are now translated strings; tests/analyst-sso-no-password.php (7 checks, the SSO ones fail on the old code). |
 | 3712 | Starters & leavers | Feature | Step and template rules gain "is none of" (discussion #546, @Shadowtech87): the opposite of "is any of" - true when the answer is none of the comma-separated values, a blank answer included, matched exactly like "is" - so a step such as the laptop can be skipped for front-desk job titles; the editor holds one rule per step, so several "is not" rows were not possible; tests/starters.php +4 checks. |
 
 

@@ -66,14 +66,29 @@ if ($email === null) {
     exit;
 }
 
-// Password required for new analysts
-if (empty($id) && empty($password)) {
-    echo json_encode(['success' => false, 'error' => 'Password is required for new analysts']);
+// A new analyst needs a password unless they sign in with single sign-on (discussion #602):
+// an SSO (or LDAP) analyst never uses one. Follow team still
+// needs one - the team may sign in with a password, and a new analyst has no team yet.
+// The provider is checked to exist once the database is open (below).
+$ssoOnly = $authProviderId !== null && !($hasFollowTeam && $followTeam);
+if (empty($id) && empty($password) && !$ssoOnly) {
+    echo json_encode(['success' => false, 'error' => 'Password is required for new analysts who sign in with a password or follow their team']);
     exit;
 }
 
 try {
     $conn = connectToDatabase();
+
+    // The sign-in method must be a real provider - otherwise a typed id would create an
+    // analyst with no password and no way in.
+    if ($authProviderId !== null) {
+        $pv = $conn->prepare("SELECT 1 FROM auth_providers WHERE id = ?");
+        $pv->execute([$authProviderId]);
+        if (!$pv->fetchColumn()) {
+            echo json_encode(['success' => false, 'error' => 'That sign-in method no longer exists']);
+            exit;
+        }
+    }
 
     // Check for duplicate username
     $checkSql = "SELECT id FROM analysts WHERE username = ? AND id != ?";
@@ -159,8 +174,11 @@ try {
         }
         $message = 'Analyst updated successfully';
     } else {
-        // Create new analyst
-        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        // Create new analyst. An SSO analyst created without a password gets a random one
+        // nobody knows, as SSO and LDAP sign-in do (password_hash is NOT NULL) - discussion #602.
+        $passwordHash = !empty($password)
+            ? password_hash($password, PASSWORD_DEFAULT)
+            : password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
 
         $sql = "INSERT INTO analysts (username, password_hash, full_name, email, is_active, auth_provider_id, is_admin, created_datetime, last_modified_datetime)
                 VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())";

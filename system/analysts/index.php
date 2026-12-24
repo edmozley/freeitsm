@@ -340,14 +340,14 @@ $translationNamespaces = ['common', 'tickets'];
                 </div>
 
                 <div class="form-group" id="analystPasswordGroup">
-                    <label for="analystPassword"><?php echo htmlspecialchars(t('tickets.settings.modals.analyst.password')); ?> *</label>
+                    <label for="analystPassword"><?php echo htmlspecialchars(t('tickets.settings.modals.analyst.password')); ?><span id="analystPasswordStar"> *</span></label>
                     <input type="password" id="analystPassword" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.analyst.password_placeholder')); ?>">
                     <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.modals.analyst.password_help')); ?></small>
                 </div>
 
                 <div class="form-group">
                     <label for="analystAuthProvider"><?php echo htmlspecialchars(t('tickets.settings.analyst_extra.signin_method')); ?></label>
-                    <select id="analystAuthProvider" onchange="updateAnalystSigninNote()">
+                    <select id="analystAuthProvider" onchange="updateAnalystSigninNote(); updateAnalystPasswordHint()">
                         <!-- Follow team (GH #41). Removed by JS on an install whose Database
                              Verification has not added the column yet. -->
                         <option value="team" id="analystFollowTeamOpt"><?php echo htmlspecialchars(t('tickets.settings.team_signin.follow_team')); ?></option>
@@ -1087,6 +1087,25 @@ $translationNamespaces = ['common', 'tickets'];
             note.style.display = 'block';
         }
 
+        /**
+         * The password box follows the sign-in method (discussion #602): an existing analyst
+         * keeps theirs when it is left blank; a new one needs one to sign in with a password
+         * or to follow their team (the team may use a password), but not for single sign-on.
+         * save_analyst.php applies the same rule.
+         */
+        function updateAnalystPasswordHint() {
+            const input = document.getElementById('analystPassword');
+            const hint = document.querySelector('#analystPasswordGroup small');
+            const method = document.getElementById('analystAuthProvider').value;
+            const isNew = !document.getElementById('analystId').value;
+            const needed = isNew && (method === '' || method === 'team');
+            input.required = needed;
+            document.getElementById('analystPasswordStar').hidden = !needed;
+            hint.textContent = !isNew ? t('tickets.settings.modals.analyst.password_keep')
+                : needed ? t('tickets.settings.modals.analyst.password_help')
+                : t('tickets.settings.modals.analyst.password_sso');
+        }
+
         // After a save that can move people between sign-in methods.
         function showSigninOutcome(signin) {
             if (!signin) return;
@@ -1116,16 +1135,7 @@ $translationNamespaces = ['common', 'tickets'];
                 : (analyst && analyst.auth_provider_id) ? String(analyst.auth_provider_id) : '';
             updateAnalystSigninNote();
 
-            // Password is required only for new analysts
-            const passwordInput = document.getElementById('analystPassword');
-            const passwordGroup = document.getElementById('analystPasswordGroup');
-            if (analyst) {
-                passwordInput.removeAttribute('required');
-                passwordGroup.querySelector('small').textContent = 'Leave blank to keep existing password.';
-            } else {
-                passwordInput.setAttribute('required', 'required');
-                passwordGroup.querySelector('small').textContent = 'Required for new analysts.';
-            }
+            updateAnalystPasswordHint();
 
             // Multi-tenancy company access — shown only when more than one company exists.
             const accessGroup = document.getElementById('analystAccessGroup');
