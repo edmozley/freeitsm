@@ -300,6 +300,10 @@ return [
             'name_short' => 'Problemas',
             'description' => 'Acompanhe a causa raiz por trás de incidentes recorrentes',
         ],
+        'major-incidents' => [
+            'name' => 'Incidentes graves',
+            'description' => 'Declare e conduza um incidente grave: funções, uma única linha do tempo, comunicação e a revisão depois',
+        ],
         'calendar' => [
             'name' => 'Calendário',
             'description' => 'Acompanhe eventos, prazos e agendas',

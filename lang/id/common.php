@@ -300,6 +300,10 @@ return [
             'name_short' => 'Masalah',
             'description' => 'Lacak akar penyebab di balik insiden yang berulang',
         ],
+        'major-incidents' => [
+            'name' => 'Insiden besar',
+            'description' => 'Deklarasikan dan jalankan insiden besar - peran, satu linimasa, komunikasi, dan tinjauan sesudahnya',
+        ],
         'calendar' => [
             'name' => 'Kalender',
             'description' => 'Lacak acara, tenggat waktu, dan jadwal',

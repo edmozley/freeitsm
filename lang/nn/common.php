@@ -300,6 +300,10 @@ return [
             'name_short' => 'Problem',
             'description' => 'Finn den underliggjande årsaka bak gjentakande hendingar',
         ],
+        'major-incidents' => [
+            'name' => 'Alvorlege hendingar',
+            'description' => 'Erklær og køyr ei alvorleg hending - rollar, éi tidslinje, kommunikasjon og gjennomgangen etterpå',
+        ],
         'calendar' => [
             'name' => 'Kalender',
             'description' => 'Hald oversikt over hendingar, fristar og planar',

@@ -300,6 +300,10 @@ return [
             'name_short' => 'Problemer',
             'description' => 'Finn og følg opp den bakenforliggende årsaken til gjentakende hendelser',
         ],
+        'major-incidents' => [
+            'name' => 'Større hendelser',
+            'description' => 'Erklær og led en større hendelse - roller, én tidslinje, kommunikasjon og gjennomgangen etterpå',
+        ],
         'calendar' => [
             'name' => 'Kalender',
             'description' => 'Hold oversikt over hendelser, frister og planer',

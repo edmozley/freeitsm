@@ -300,6 +300,10 @@ return [
             'name_short' => 'Problèmes',
             'description' => 'Suivre la cause profonde des incidents récurrents',
         ],
+        'major-incidents' => [
+            'name' => 'Incidents majeurs',
+            'description' => 'Déclarez et pilotez un incident majeur - rôles, chronologie unique, communication et revue après coup',
+        ],
         'calendar' => [
             'name' => 'Calendrier',
             'description' => 'Suivez les événements, les échéances et les plannings',

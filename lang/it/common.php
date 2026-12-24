@@ -300,6 +300,10 @@ return [
             'name_short' => 'Problemi',
             'description' => 'Individua la causa radice degli incidenti ricorrenti',
         ],
+        'major-incidents' => [
+            'name' => 'Incidenti maggiori',
+            'description' => 'Dichiara e gestisci un incidente maggiore - ruoli, un\'unica timeline, comunicazione e revisione finale',
+        ],
         'calendar' => [
             'name' => 'Calendario',
             'description' => 'Traccia eventi, scadenze e pianificazioni',

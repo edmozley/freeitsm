@@ -300,6 +300,10 @@ return [
             'name_short' => 'Probleme',
             'description' => 'Volg die grondoorsaak agter herhalende voorvalle',
         ],
+        'major-incidents' => [
+            'name' => 'Groot insidente',
+            'description' => 'Verklaar en bestuur \'n groot insident - rolle, \'n enkele tydlyn, kommunikasie en die oorsig daarna',
+        ],
         'calendar' => [
             'name' => 'Kalender',
             'description' => 'Volg gebeure, sperdatums en skedules',

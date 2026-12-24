@@ -300,6 +300,10 @@ return [
             'name_short' => 'Problemen',
             'description' => 'Volg de grondoorzaak achter terugkerende incidenten',
         ],
+        'major-incidents' => [
+            'name' => 'Majeure incidenten',
+            'description' => 'Een majeur incident afkondigen en aansturen - rollen, één tijdlijn, communicatie en de evaluatie achteraf',
+        ],
         'calendar' => [
             'name' => 'Agenda',
             'description' => 'Volg gebeurtenissen, deadlines en planningen',

@@ -300,6 +300,10 @@ return [
             'name_short' => 'Problemas',
             'description' => 'Investigue la causa raíz de las incidencias recurrentes',
         ],
+        'major-incidents' => [
+            'name' => 'Incidentes graves',
+            'description' => 'Declare y gestione un incidente grave: roles, un único cronograma, comunicación y la revisión posterior',
+        ],
         'calendar' => [
             'name' => 'Calendario',
             'description' => 'Realice seguimiento de eventos, plazos y agendas',

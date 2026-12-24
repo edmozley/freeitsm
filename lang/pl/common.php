@@ -300,6 +300,10 @@ return [
             'name_short' => 'Problemy',
             'description' => 'Śledź przyczyny źródłowe powtarzających się incydentów',
         ],
+        'major-incidents' => [
+            'name' => 'Incydenty poważne',
+            'description' => 'Ogłaszaj incydenty poważne i kieruj nimi - role, jedna oś czasu, komunikacja i przegląd po zakończeniu',
+        ],
         'calendar' => [
             'name' => 'Kalendarz',
             'description' => 'Śledź wydarzenia, terminy i harmonogramy',

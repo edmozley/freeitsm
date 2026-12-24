@@ -300,6 +300,10 @@ return [
             'name_short' => 'Probleme',
             'description' => 'Die Ursache hinter wiederkehrenden Störungen verfolgen',
         ],
+        'major-incidents' => [
+            'name' => 'Major Incidents',
+            'description' => 'Major Incidents ausrufen und leiten - Rollen, eine gemeinsame Zeitleiste, Kommunikation und die Überprüfung danach',
+        ],
         'calendar' => [
             'name' => 'Kalender',
             'description' => 'Termine, Fristen und Zeitpläne verfolgen',
