@@ -83,6 +83,7 @@ function featureBingoModules(): array
         'knowledge'      => 'Knowledge',
         'changes'        => 'Change Management',
         'problems'       => 'Problem Management',
+        'major-incidents' => 'Major incidents',
         'cmdb'           => 'CMDB',
         'service-status' => 'Service Status',
         'workflow'       => 'Workflows',

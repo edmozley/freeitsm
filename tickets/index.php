@@ -54,6 +54,16 @@ $theme_module = 'tickets';
 // Namespaces this page needs translated for the JS bridge (inbox.js will
 // gain t() calls in phase 1b; the bridge is in place ahead of time).
 $translationNamespaces = ['common', 'tickets'];
+
+// Major incidents on a ticket (wiki Major-Incidents-Design): the red banner for anyone who can open
+// the module, and Declare for anyone allowed to declare. assets/js/major-incident-ticket.js draws
+// both; api/major-incidents/incidents.php checks it all again.
+require_once '../includes/rbac.php';
+$miTicket = ['on' => analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'major-incidents'), 'declare' => false];
+if ($miTicket['on']) {
+    $miTicket['declare'] = analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_id'], Cap::MAJOR_INCIDENTS_DECLARE);
+    $translationNamespaces[] = 'major-incidents';
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active($theme_module)); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode($theme_module)); ?>">
@@ -62,7 +72,7 @@ $translationNamespaces = ['common', 'tickets'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.inbox'))); ?></title>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=32">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=113">
     <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
@@ -118,6 +128,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script>window.TICKET_WORKSPACE = <?php echo json_encode($workspaceConfig); ?>;</script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../assets/css/record-preview.css?v=1">
+    <?php if ($miTicket['on']): ?><link rel="stylesheet" href="../assets/css/major-incidents.css?v=1"><?php endif; ?>
     <script src="../assets/js/record-preview.js?v=4"></script>
     <script src="../assets/js/tinymce/tinymce.min.js?v=8.10.2"></script>
 </head>
@@ -1276,6 +1287,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
         // Purchase orders on a ticket (7.0.0): listed only for analysts who can open Purchase orders.
         window.TICKETS_SHOW_POS = <?php echo analystCanAccessModule(connectToDatabase(), (int)($_SESSION['analyst_id'] ?? 0), 'purchase-orders') ? 'true' : 'false'; ?>;
         window.TICKETS_SHOW_SHIPMENTS = <?php echo analystCanAccessModule(connectToDatabase(), (int)($_SESSION['analyst_id'] ?? 0), 'logistics') ? 'true' : 'false'; ?>;   // Logistics #554
+        window.TICKETS_MI = <?php echo json_encode($miTicket); ?>;   // Major incidents: {on, declare}
         // The other modules this pane offers parts of (GH #217) - see $ticketsModuleOn.
         window.TICKETS_MODULE_ON = <?php echo json_encode($ticketsModuleOn); ?>;
         window.KB_BASE = '../api/knowledge/';
@@ -1342,7 +1354,8 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
     <script src="../assets/js/task-side-panel.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=248"></script>
+    <script src="../assets/js/inbox.js?v=249"></script>
+    <?php if ($miTicket['on']): ?><script src="../assets/js/major-incident-ticket.js?v=1"></script><?php endif; ?>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>

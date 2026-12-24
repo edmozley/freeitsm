@@ -1,0 +1,149 @@
+<?php
+/**
+ * Major incidents -> Settings (wiki Major-Incidents-Design, stage 1): Criteria, Roles.
+ *
+ * Built the way every module's settings page is (UI-Style-Guide, "Layout of a settings page";
+ * copied from logistics/settings/index.php, itself from purchase-orders): the tab bar comes from
+ * the manifest (renderSettingsTabBar) with window.switchTab() on the page, each tab is emitted
+ * only for someone holding its permission (major-incidents/settings/manifest.php) and
+ * api/major-incidents/settings.php checks it again. Each tab is a table of records - name first,
+ * order as up and down arrows, row actions as icons - and Add / Edit open the shared dialog
+ * (.modal). Full width. Drawn and saved by assets/js/major-incidents-settings.js.
+ *
+ * Nothing here is deleted: a major incident keeps the criteria and roles it was declared with,
+ * so one that is no longer wanted is switched off (In use) instead.
+ */
+session_start();
+require_once '../../config.php';
+require_once '../../includes/functions.php';
+require_once '../../includes/i18n.php';
+require_once '../../includes/timezone.php';
+require_once '../../includes/theme.php';
+require_once '../../includes/rbac.php';
+require_once '../../includes/settings_manifest.php';
+require_once '../../includes/services/major_incidents.php';
+I18n::initFromSession();
+Tz::init();
+requireModuleAccess('major-incidents');
+$conn = connectToDatabase();
+$settingsManifest = settingsManifestFor('major-incidents');
+$visibleTabs = settingsVisibleTabs($conn, (int)$_SESSION['analyst_id'], $settingsManifest);
+if (!$visibleTabs) { header('Location: ../'); exit; }
+$activeTabId = settingsFirstTabId($visibleTabs);
+if (!empty($_GET['tab']) && settingsTabVisible($visibleTabs, (string)$_GET['tab'])) $activeTabId = (string)$_GET['tab'];
+$ready = MajorIncidentsService::ready($conn);
+$current_page = 'settings';
+$path_prefix = '../../';
+$translationNamespaces = ['common', 'major-incidents'];
+$S = function (string $k, array $p = []) { return htmlspecialchars(t('major-incidents.settings.' . $k, $p)); };
+$C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
+$panel = function (string $id) use ($activeTabId) {
+    return 'class="tab-content' . ($activeTabId === $id ? ' active' : '') . '" id="' . $id . '-tab"';
+};
+?>
+<!DOCTYPE html>
+<html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active()); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode()); ?>">
+<head>
+    <link rel="icon" type="image/svg+xml" href="<?php echo defined('BASE_URL') ? BASE_URL : '/'; ?>favicon.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php echo htmlspecialchars(pageTitle('major-incidents', t('major-incidents.nav.settings'))); ?></title>
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=1">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
+    <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
+    <?php echo Tz::scriptTag(); ?>
+    <script src="../../assets/js/tz.js?v=5"></script>
+    <script src="../../assets/js/i18n.js?v=4"></script>
+    <script>window.MI_SETTINGS_API = '../../api/major-incidents/settings.php';</script>
+</head>
+<body class="page-shell" data-mobile-page="settings">
+    <?php include '../includes/header.php'; ?>
+    <div class="page-shell-main container mi-settings">
+        <?php renderSettingsTabBar($visibleTabs, $activeTabId); ?>
+<?php if (!$ready): ?>
+        <div class="mi-empty"><?php echo htmlspecialchars(t('major-incidents.not_ready')); ?></div>
+<?php else: ?>
+        <?php if (settingsTabVisible($visibleTabs, 'criteria')): ?>
+        <div <?php echo $panel('criteria'); ?> data-capability="<?php echo capKey(Cap::MAJOR_INCIDENTS_CRITERIA); ?>">
+            <div class="section-header">
+                <div><h2><?php echo $S('tab_criteria'); ?></h2><p class="mi-set-intro"><?php echo $S('criteria_intro'); ?></p></div>
+                <button type="button" class="btn btn-primary" id="msAddCriterion"><?php echo $C('add'); ?></button>
+            </div>
+            <table class="mi-set-table">
+                <thead><tr><th><?php echo $S('col_name'); ?></th><th><?php echo $S('col_description'); ?></th>
+                    <th><?php echo $S('col_order'); ?></th><th><?php echo $S('col_active'); ?></th><th><?php echo $S('col_actions'); ?></th></tr></thead>
+                <tbody id="msCriteria"></tbody>
+            </table>
+        </div>
+        <?php endif; ?>
+        <?php if (settingsTabVisible($visibleTabs, 'roles')): ?>
+        <div <?php echo $panel('roles'); ?> data-capability="<?php echo capKey(Cap::MAJOR_INCIDENTS_ROLES); ?>">
+            <div class="section-header">
+                <div><h2><?php echo $S('tab_roles'); ?></h2><p class="mi-set-intro"><?php echo $S('roles_intro'); ?></p></div>
+                <button type="button" class="btn btn-primary" id="msAddRole"><?php echo $C('add'); ?></button>
+            </div>
+            <table class="mi-set-table">
+                <thead><tr><th><?php echo $S('col_name'); ?></th><th><?php echo $S('col_description'); ?></th><th><?php echo $S('col_required'); ?></th>
+                    <th><?php echo $S('col_order'); ?></th><th><?php echo $S('col_active'); ?></th><th><?php echo $S('col_actions'); ?></th></tr></thead>
+                <tbody id="msRoles"></tbody>
+            </table>
+        </div>
+        <?php endif; ?>
+<?php endif; ?>
+    </div>
+
+<?php if ($ready): ?>
+    <!-- A criterion -->
+    <div class="modal" id="msCriterionModal" aria-hidden="true">
+        <div class="modal-content mi-set-modal">
+            <div class="modal-header" id="mscTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="mscId">
+                <div class="form-group"><label for="mscName"><?php echo $S('col_name'); ?></label><input type="text" id="mscName" maxlength="150" autocomplete="off" placeholder="<?php echo $S('criterion_ph'); ?>"></div>
+                <div class="form-group"><label for="mscDesc"><?php echo $S('col_description'); ?></label><textarea id="mscDesc" rows="3" maxlength="500"></textarea>
+                    <p class="mi-set-hint"><?php echo $S('criterion_desc_hint'); ?></p></div>
+                <label class="mi-set-check"><input type="checkbox" id="mscActive" checked> <?php echo $S('col_active'); ?></label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-mi-close="msCriterionModal"><?php echo $C('cancel'); ?></button>
+                <button type="button" class="btn btn-primary" id="mscSave"><?php echo $C('save'); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- A role -->
+    <div class="modal" id="msRoleModal" aria-hidden="true">
+        <div class="modal-content mi-set-modal">
+            <div class="modal-header" id="msrTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="msrId">
+                <div class="form-group"><label for="msrName"><?php echo $S('col_name'); ?></label><input type="text" id="msrName" maxlength="100" autocomplete="off" placeholder="<?php echo $S('role_ph'); ?>"></div>
+                <div class="form-group"><label for="msrDesc"><?php echo $S('col_description'); ?></label><textarea id="msrDesc" rows="3" maxlength="500"></textarea></div>
+                <label class="mi-set-check"><input type="checkbox" id="msrRequired"> <?php echo $S('col_required'); ?></label>
+                <p class="mi-set-hint"><?php echo $S('required_hint'); ?></p>
+                <label class="mi-set-check"><input type="checkbox" id="msrActive" checked> <?php echo $S('col_active'); ?></label>
+                <p class="mi-set-hint" id="msrManagerHint" hidden><?php echo $S('manager_hint'); ?></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-mi-close="msRoleModal"><?php echo $C('cancel'); ?></button>
+                <button type="button" class="btn btn-primary" id="msrSave"><?php echo $C('save'); ?></button>
+            </div>
+        </div>
+    </div>
+    <script src="../../assets/js/major-incidents-settings.js?v=1"></script>
+<?php else: ?>
+    <script>
+    /** The switcher renderSettingsTabBar()'s buttons call - here only so the tabs work before Database Verification. */
+    window.switchTab = function (tab) {
+        document.querySelectorAll('.tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === tab + '-tab'));
+        history.replaceState(null, '', '?tab=' + tab);
+    };
+    </script>
+<?php endif; ?>
+    <script src="../../assets/js/mobile.js?v=87"></script>
+</body>
+</html>

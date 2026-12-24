@@ -36,7 +36,7 @@ $L = fn(string $k, array $p = []) => htmlspecialchars(t('access.leavers.' . $k, 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('access', t('access.nav.leavers'))); ?></title>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=32">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/forms-access-services.css?v=4">
     <link rel="stylesheet" href="../assets/css/access.css?v=18">

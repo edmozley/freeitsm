@@ -3663,6 +3663,60 @@ return [
     // RCA, a workaround and a known-error flag, and links to the incidents it explains
     // (problem_tickets) and the change that fixes it (via change_relations). Company-
     // scoped via tenant_id like tickets (NULL = Default), invisible at N=1.
+    // Major incidents (wiki Major-Incidents-Design) - a module on top of a ticket; see freeitsm.sql.
+    'major_incidents' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'tenant_id'         => 'INT NULL',
+        'ticket_id'         => 'INT NOT NULL',
+        'status'            => "VARCHAR(12) NOT NULL DEFAULT 'active'",
+        'summary'           => 'VARCHAR(1000) NULL',
+        'bridge_url'        => 'VARCHAR(500) NULL',
+        'declared_by'       => 'INT NULL',
+        'declared_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'resolved_by'       => 'INT NULL',
+        'resolved_datetime' => 'DATETIME NULL',
+        'stood_down_reason' => 'VARCHAR(1000) NULL',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    'major_incident_criteria' => [
+        'id'            => 'INT NOT NULL AUTO_INCREMENT',
+        'name'          => 'VARCHAR(150) NOT NULL',
+        'description'   => 'VARCHAR(500) NULL',
+        'display_order' => 'INT NOT NULL DEFAULT 0',
+        'is_active'     => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'is_demo'       => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    'major_incident_criteria_met' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'major_incident_id' => 'INT NOT NULL',
+        'criterion_id'      => 'INT NULL',
+        'name'              => 'VARCHAR(150) NOT NULL',
+    ],
+    'major_incident_roles' => [
+        'id'            => 'INT NOT NULL AUTO_INCREMENT',
+        'name'          => 'VARCHAR(100) NOT NULL',
+        'description'   => 'VARCHAR(500) NULL',
+        'is_manager'    => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'is_required'   => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'display_order' => 'INT NOT NULL DEFAULT 0',
+        'is_active'     => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'is_demo'       => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    'major_incident_role_holders' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'major_incident_id' => 'INT NOT NULL',
+        'role_id'           => 'INT NOT NULL',
+        'analyst_id'        => 'INT NOT NULL',
+        'assigned_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    'major_incident_events' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'major_incident_id' => 'INT NOT NULL',
+        'event'             => 'VARCHAR(30) NOT NULL',
+        'analyst_id'        => 'INT NULL',
+        'detail'            => 'VARCHAR(1000) NULL',
+        'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
     'problems' => [
         'id'                  => 'INT NOT NULL AUTO_INCREMENT',
         'tenant_id'           => 'INT NULL',

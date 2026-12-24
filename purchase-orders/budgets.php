@@ -36,7 +36,7 @@ $budgetId = (int)($_GET['id'] ?? 0);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders', t('purchase-orders.nav.budgets'))); ?></title>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=32">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=30">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">

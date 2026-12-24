@@ -32,7 +32,7 @@ $contract_id = $_GET['id'] ?? null;
     <script src="../assets/js/i18n.js?v=4"></script>
     <?php echo Money::scriptTag(); ?>
     <script src="../assets/js/money.js?v=1"></script>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=32">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <script src="../assets/js/tinymce/tinymce.min.js?v=8.10.2"></script>
     <style>

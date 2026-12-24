@@ -356,6 +356,7 @@ return [
         'knowledge'      => ['name' => 'Knowledge',   'description' => 'Create and browse knowledge base articles'],
         'changes'        => ['name' => 'Changes',     'description' => 'Plan, track and manage IT changes'],
         'problems'       => ['name' => 'Problem Management', 'name_short' => 'Problems', 'description' => 'Track the root cause behind recurring incidents'],
+        'major-incidents' => ['name' => 'Major incidents', 'description' => 'Declare and run a major incident - roles, a single timeline, communication and the review afterwards'],
         'calendar'       => ['name' => 'Calendar',    'description' => 'Track events, deadlines and schedules'],
         'morning-checks' => ['name' => 'Checks',      'description' => 'Record daily infrastructure checks'],
         'reporting'      => ['name' => 'Reporting',   'description' => 'View system logs and analytics'],

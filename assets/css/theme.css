@@ -184,6 +184,10 @@
     --dom-accent:      #4d7c0f;  --dom-accent-hover: #3f6212;
     --dom-accent-soft: #ecfccb;  --dom-on-accent:    #ffffff;
 
+    /* Major incidents module (maroon) accents - its registered colour (module-colors.php). */
+    --mi-accent:       #991b1b;  --mi-accent-hover:  #7f1d1d;
+    --mi-accent-soft:  #fee2e2;  --mi-on-accent:     #ffffff;
+
     /* Logistics module (slate blue) accents - help page; its registered colour (module-colors.php). */
     --lgx-accent:      #334e68;  --lgx-accent-hover: #243b53;
     --lgx-accent-soft: #e6edf4;  --lgx-on-accent:    #ffffff;
@@ -349,6 +353,10 @@
        Bright lime cannot carry white text, so on-accent flips to near-black. */
     --dom-accent:      #84cc16;  --dom-accent-hover: #a3e635;
     --dom-accent-soft: #1f2a12;  --dom-on-accent:    #111111;
+
+    /* Major incidents module (maroon) - lifted to a rose red so it reads on dark. */
+    --mi-accent:       #f87171;  --mi-accent-hover:  #fca5a5;
+    --mi-accent-soft:  #3b1414;  --mi-on-accent:     #111111;
 
     /* Logistics module (slate blue) - lifted so it reads on dark; light enough that on-accent flips dark. */
     --lgx-accent:      #8fb3d9;  --lgx-accent-hover: #b4cde6;

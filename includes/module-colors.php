@@ -14,6 +14,8 @@ $defaultModuleColors = [
     // Problems uses a clear red — semantically "the thing that's gone wrong" and
     // distinct from its teal (changes) / orange (calendar) neighbours in the grid.
     'problems'       => ['#dc2626', '#b91c1c'],
+    // Major incidents: a deep maroon - serious, and apart from Problems' bright red and Wiki's crimson.
+    'major-incidents' => ['#7f1d1d', '#450a0a'],
     'calendar'       => ['#ef6c00', '#e65100'],
     'morning-checks' => ['#00acc1', '#00838f'],
     'reporting'      => ['#ca5010', '#a5410a'],

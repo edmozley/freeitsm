@@ -1,0 +1,69 @@
+<?php
+/**
+ * API: Major incidents -> Settings (wiki Major-Incidents-Design, stage 1). The criteria and the
+ * roles, each saved under the SAME capability as its tab (major-incidents/settings/manifest.php) -
+ * the only way these are written; the manifest declares no setting_keys.
+ *
+ *   GET  ?action=all     criteria, roles (active and inactive)
+ *   POST {action: save_criterion | save_role, item: {...}}  |  {action: move, kind: criterion|role, id, dir: -1|1}
+ */
+session_start(['read_and_close' => true]);
+require_once '../../config.php';
+require_once '../../includes/functions.php';
+require_once '../../includes/rbac.php';
+require_once '../../includes/service_context.php';
+require_once '../../includes/services/major_incidents.php';
+
+header('Content-Type: application/json');
+
+if (!isset($_SESSION['analyst_id'])) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'error' => 'Not authenticated']);
+    exit;
+}
+requireModuleAccessJson('major-incidents');
+
+try {
+    $conn = connectToDatabase();
+    if (!MajorIncidentsService::ready($conn)) {
+        echo json_encode(['success' => false, 'error' => 'Run System -> Database Verification to set up Major incidents.', 'code' => 'schema_not_ready']);
+        exit;
+    }
+    $ctx = ActorContext::fromSession($conn);
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        echo json_encode(['success' => true, 'criteria' => MajorIncidentsService::criteria($conn), 'roles' => MajorIncidentsService::roles($conn)]);
+        exit;
+    }
+
+    csrfRequireWriteMethod();
+    requireModuleWriteJson('major-incidents');
+    $in = json_decode(file_get_contents('php://input'), true) ?: [];
+    $item = (array)($in['item'] ?? []);
+    switch ($in['action'] ?? '') {
+        case 'save_criterion':
+            requireCapabilityJson(Cap::MAJOR_INCIDENTS_CRITERIA, $conn);
+            $out = ['id' => MajorIncidentsService::saveCriterion($conn, $ctx, $item)];
+            break;
+        case 'save_role':
+            requireCapabilityJson(Cap::MAJOR_INCIDENTS_ROLES, $conn);
+            $out = ['id' => MajorIncidentsService::saveRole($conn, $ctx, $item)];
+            break;
+        case 'move':
+            $kind = ($in['kind'] ?? '') === 'role' ? 'role' : 'criterion';
+            if ($kind === 'role') requireCapabilityJson(Cap::MAJOR_INCIDENTS_ROLES, $conn);
+            else requireCapabilityJson(Cap::MAJOR_INCIDENTS_CRITERIA, $conn);
+            MajorIncidentsService::move($conn, $kind, (int)($in['id'] ?? 0), (int)($in['dir'] ?? 1));
+            $out = [];
+            break;
+        default:
+            throw new ServiceError('validation', 'invalid_field', 'Unknown action.');
+    }
+    echo json_encode(['success' => true] + $out);
+} catch (ServiceError $e) {
+    if ($e->kind === 'forbidden') http_response_code(403);
+    echo json_encode(['success' => false, 'error' => $e->getMessage(), 'code' => $e->errorCode]);
+} catch (Throwable $e) {
+    error_log('api/major-incidents/settings.php: ' . $e->getMessage());
+    echo json_encode(['success' => false, 'error' => 'Something went wrong. Please try again.']);
+}

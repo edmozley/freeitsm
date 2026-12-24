@@ -185,6 +185,11 @@ class WorkflowEngine
             'shipment.received'      => 'A shipment is received (its assets move or are assigned)',
             'shipment.exception'     => 'A shipment has a delivery exception',
             'shipment.closed'        => 'A shipment is closed',
+            // Major incidents (wiki Major-Incidents-Design, stage 1): fired by MajorIncidentsService after
+            // the change is saved. The ticket's payload rides along, so ticket actions work on them too.
+            'major_incident.declared'   => 'A major incident is declared',
+            'major_incident.resolved'   => 'A major incident is resolved',
+            'major_incident.stood_down' => 'A major incident is stood down (declared in error)',
             // GH #348: the requester withdrew it while it waited for approval.
             'catalogue_request.cancelled' => 'A catalogue request is cancelled by the requester',
             // GH #160 Part C1: one approval step passed and the request moved on to the next.
@@ -494,6 +499,10 @@ class WorkflowEngine
                        'shipment.state_id', 'shipment.meaning', 'shipment.from', 'shipment.to', 'shipment.to_person.id', 'shipment.to_person.name',
                        'shipment.to_person.email', 'shipment.courier', 'shipment.tracking_ref', 'shipment.tracking_url', 'shipment.expected_date',
                        'shipment.asset_count', 'shipment.created_by', 'shipment.url', 'tenant_id'];
+        // Major incidents: MajorIncidentsService::dispatch() - the major incident, and its ticket ($fullTicket).
+        $miFields = ['major_incident.id', 'major_incident.reference', 'major_incident.status', 'major_incident.summary',
+                     'major_incident.bridge_url', 'major_incident.manager.id', 'major_incident.manager.name',
+                     'major_incident.manager.email', 'major_incident.url', 'tenant_id'];
         $byTrigger = [
             // The team only on these two: ticketDispatchCreated() sends it, and
             // ticket.team_assigned is ABOUT a team (its own top-level team_id).
@@ -567,6 +576,9 @@ class WorkflowEngine
             'shipment.received'      => $shipFields,
             'shipment.exception'     => $shipFields,
             'shipment.closed'        => $shipFields,
+            'major_incident.declared'   => array_merge($miFields, $fullTicket),
+            'major_incident.resolved'   => array_merge($miFields, $fullTicket),
+            'major_incident.stood_down' => array_merge($miFields, ['major_incident.stood_down_reason'], $fullTicket),
             'access.change_approved' => [
                 'access_change.id', 'access_change.action', 'access_change.service.id', 'access_change.service.name',
                 'access_change.group.name', 'access_change.group.external_id', 'access_change.request_id', 'access_change.report_to',

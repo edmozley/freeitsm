@@ -998,6 +998,29 @@ try {
         }
     }
 
+    // Major incidents (wiki Major-Incidents-Design): the ITIL starter - four criteria and three
+    // roles, the manager the one that always exists. Into empty tables only; a team renames,
+    // adds and switches off its own.
+    if ($tableExists('major_incident_criteria')) {
+        if ((int) $conn->query("SELECT COUNT(*) FROM major_incident_criteria")->fetchColumn() === 0) {
+            $conn->exec("INSERT INTO major_incident_criteria (name, description, display_order) VALUES
+                ('Many people or more than one site affected', 'A whole site, a whole department or a large number of people cannot work normally.', 10),
+                ('A business-critical service is down or badly degraded', 'A service the organisation cannot do without for long is unavailable or barely usable.', 20),
+                ('Customers or the public are affected', 'People outside the organisation notice - orders, bookings, a public website, a contracted service.', 30),
+                ('Security or personal data may be at risk', 'A suspected breach, ransomware, or data that may have been seen, changed or lost.', 40)");
+            $results[] = ['table' => 'major_incident_criteria', 'status' => 'seeded', 'details' => ['Inserted 4 default major incident criteria']];
+        }
+    }
+    if ($tableExists('major_incident_roles')) {
+        if ((int) $conn->query("SELECT COUNT(*) FROM major_incident_roles")->fetchColumn() === 0) {
+            $conn->exec("INSERT INTO major_incident_roles (name, description, is_manager, is_required, display_order) VALUES
+                ('Major incident manager', 'Runs the major incident from declaration to the review: decides, coordinates, keeps everyone informed.', 1, 1, 10),
+                ('Communications lead', 'Writes and sends the updates to the people affected, the business and management.', 0, 0, 20),
+                ('Technical lead', 'Leads the investigation and the fix, and tells the manager how it is going.', 0, 0, 30)");
+            $results[] = ['table' => 'major_incident_roles', 'status' => 'seeded', 'details' => ['Inserted 3 default major incident roles']];
+        }
+    }
+
     // Logistics (#554): the purposes, per direction, and the states with the MEANING the
     // module acts on (wiki Asset-Logistics-Design). Into empty tables only, like the others -
     // a team renames, adds and switches off its own.
@@ -3684,6 +3707,10 @@ try {
         ['ticket_message_translations', 'fk_ticket_msg_tr_email', "ALTER TABLE ticket_message_translations ADD CONSTRAINT fk_ticket_msg_tr_email FOREIGN KEY (email_id) REFERENCES emails (id) ON DELETE CASCADE"],   // translate a message
         ['ai_activity_text', 'fk_ai_activity_text_log', "ALTER TABLE ai_activity_text ADD CONSTRAINT fk_ai_activity_text_log FOREIGN KEY (log_id) REFERENCES ai_activity_log (id) ON DELETE CASCADE"],   // AI activity log
         ['contract_transfers', 'fk_contract_transfers_contract', "ALTER TABLE contract_transfers ADD CONSTRAINT fk_contract_transfers_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE CASCADE"],
+        ['major_incidents', 'fk_major_incidents_ticket', "ALTER TABLE major_incidents ADD CONSTRAINT fk_major_incidents_ticket FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE"],
+        ['major_incident_criteria_met', 'fk_major_incident_criteria_met_mi', "ALTER TABLE major_incident_criteria_met ADD CONSTRAINT fk_major_incident_criteria_met_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
+        ['major_incident_role_holders', 'fk_major_incident_role_holders_mi', "ALTER TABLE major_incident_role_holders ADD CONSTRAINT fk_major_incident_role_holders_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
+        ['major_incident_events', 'fk_major_incident_events_mi', "ALTER TABLE major_incident_events ADD CONSTRAINT fk_major_incident_events_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
         ['contract_notice_cycles', 'fk_contract_notice_cycles_contract', "ALTER TABLE contract_notice_cycles ADD CONSTRAINT fk_contract_notice_cycles_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE CASCADE"],   // GH #570
         ['domain_finding_acceptances', 'fk_dom_accept_domain', "ALTER TABLE domain_finding_acceptances ADD CONSTRAINT fk_dom_accept_domain FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE"],
         ['change_checklist_steps', 'fk_change_chk_steps_chk', "ALTER TABLE change_checklist_steps ADD CONSTRAINT fk_change_chk_steps_chk FOREIGN KEY (change_checklist_id) REFERENCES change_checklists (id) ON DELETE CASCADE"],

@@ -5498,6 +5498,91 @@ CREATE TABLE IF NOT EXISTS `problems` (
     CONSTRAINT `fk_problems_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Major incidents (wiki Major-Incidents-Design, stage 1). A major incident is a MODULE ON TOP
+-- OF A TICKET: the incident itself stays the ticket (SLAs, emails, permissions, reporting); these
+-- tables hold the procedure around it - who declared it and why, its roles, its timeline.
+CREATE TABLE IF NOT EXISTS `major_incidents` (
+    `id`                 INT NOT NULL AUTO_INCREMENT,
+    `tenant_id`          INT NULL,            -- the ticket's company, copied when declared
+    `ticket_id`          INT NOT NULL,        -- THE incident; one active major incident per ticket
+    `status`             VARCHAR(12) NOT NULL DEFAULT 'active',   -- active | resolved | stood_down
+    `summary`            VARCHAR(1000) NULL,  -- what is happening and who is affected, in a line or two
+    `bridge_url`         VARCHAR(500) NULL,   -- the Teams / Zoom meeting link (FreeITSM hosts no calls)
+    `declared_by`        INT NULL,
+    `declared_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `resolved_by`        INT NULL,
+    `resolved_datetime`  DATETIME NULL,
+    `stood_down_reason`  VARCHAR(1000) NULL,  -- why a declaration made in error was withdrawn
+    `is_demo`            TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_major_incidents_ticket` (`ticket_id`),
+    KEY `idx_major_incidents_status` (`status`, `declared_datetime`),
+    KEY `idx_major_incidents_tenant` (`tenant_id`),
+    CONSTRAINT `fk_major_incidents_ticket` FOREIGN KEY (`ticket_id`) REFERENCES `tickets` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The criteria shown as a checklist when declaring (Major incidents -> Settings -> Criteria).
+CREATE TABLE IF NOT EXISTS `major_incident_criteria` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `name`           VARCHAR(150) NOT NULL,
+    `description`    VARCHAR(500) NULL,
+    `display_order`  INT NOT NULL DEFAULT 0,
+    `is_active`      TINYINT(1) NOT NULL DEFAULT 1,
+    `is_demo`        TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Which criteria were ticked when a major incident was declared (the name kept as it was then).
+CREATE TABLE IF NOT EXISTS `major_incident_criteria_met` (
+    `id`                 INT NOT NULL AUTO_INCREMENT,
+    `major_incident_id`  INT NOT NULL,
+    `criterion_id`       INT NULL,
+    `name`               VARCHAR(150) NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_major_incident_criteria_met_mi` (`major_incident_id`),
+    CONSTRAINT `fk_major_incident_criteria_met_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The roles (Major incidents -> Settings -> Roles). is_manager marks the major incident manager,
+-- the one role that always exists; is_required asks for someone before the incident is resolved.
+CREATE TABLE IF NOT EXISTS `major_incident_roles` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `name`           VARCHAR(100) NOT NULL,
+    `description`    VARCHAR(500) NULL,
+    `is_manager`     TINYINT(1) NOT NULL DEFAULT 0,
+    `is_required`    TINYINT(1) NOT NULL DEFAULT 0,
+    `display_order`  INT NOT NULL DEFAULT 0,
+    `is_active`      TINYINT(1) NOT NULL DEFAULT 1,
+    `is_demo`        TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Who holds each role on a major incident.
+CREATE TABLE IF NOT EXISTS `major_incident_role_holders` (
+    `id`                 INT NOT NULL AUTO_INCREMENT,
+    `major_incident_id`  INT NOT NULL,
+    `role_id`            INT NOT NULL,
+    `analyst_id`         INT NOT NULL,
+    `assigned_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_major_incident_role_holders` (`major_incident_id`, `role_id`),
+    CONSTRAINT `fk_major_incident_role_holders_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The timeline: one row per thing that happened, in time order (declared, a role given, the
+-- summary or the meeting link changed, resolved, stood down...). Never edited, never deleted.
+CREATE TABLE IF NOT EXISTS `major_incident_events` (
+    `id`                 INT NOT NULL AUTO_INCREMENT,
+    `major_incident_id`  INT NOT NULL,
+    `event`              VARCHAR(30) NOT NULL,
+    `analyst_id`         INT NULL,
+    `detail`             VARCHAR(1000) NULL,
+    `created_datetime`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_major_incident_events_mi` (`major_incident_id`, `created_datetime`),
+    CONSTRAINT `fk_major_incident_events_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `problem_statuses` (
     `id`               INT NOT NULL AUTO_INCREMENT,
     `name`             VARCHAR(100) NOT NULL,

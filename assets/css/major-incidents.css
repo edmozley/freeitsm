@@ -1,0 +1,136 @@
+/* Major incidents (wiki Major-Incidents-Design) - the Dashboard, the list, one major incident, Settings,
+   and the banner + Declare dialog on a ticket. Tokens only: --mi-accent* live in theme.css (light + dark). */
+.major-incidents-header .header-nav { flex: 1; justify-content: center; justify-content: safe center; margin-left: 0; }
+.major-incidents-header .header-nav .nav-btn { min-width: 115px; justify-content: center; }
+
+.mi-wrap { padding: var(--space-4, 16px) var(--space-6, 24px); }
+.mi-card { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: var(--space-4, 16px); margin-bottom: var(--space-4, 16px); }
+.mi-card h1 { font-size: var(--font-size-2xl, 20px); margin: 0 0 var(--space-3, 12px); }
+.mi-card h2 { font-size: var(--font-size-lg, 15px); margin: 0 0 var(--space-2, 8px); }
+.mi-h2 { font-size: var(--font-size-lg, 15px); margin: var(--space-2, 8px) 0 var(--space-3, 12px); }
+.mi-bar { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); align-items: center; margin-bottom: var(--space-3, 12px); }
+.mi-bar input[type=search] { flex: 1 1 260px; min-width: 0; }
+.mi-bar input, .mi-bar select, .mi-grid input, .mi-grid select, .mi-grid textarea, .mi-update textarea, .mi-role-pick {
+    padding: var(--space-2, 8px); border: 1px solid var(--border, #ccc); border-radius: var(--radius-md, 6px);
+    background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); box-sizing: border-box; }
+.mi-dim { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+.mi-sub { display: block; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+.mi-empty { padding: var(--space-6, 24px); text-align: center; color: var(--text-muted, #666); }
+.mi-error { color: var(--danger-text, #b91c1c); margin: var(--space-2, 8px) 0; }
+.mi-back { display: inline-block; margin-bottom: var(--space-2, 8px); color: var(--text-muted, #666); text-decoration: none; font-size: var(--font-size-md, 13px); }
+.mi-link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-size: var(--font-size-sm, 12px); }
+.mi-name { font-weight: 600; color: var(--text); text-decoration: none; }
+a.mi-name:hover { text-decoration: underline; }
+
+/* The status pills: active in the module's own red, the endings quiet. */
+.mi-pill { display: inline-block; padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: var(--radius-pill, 999px); font-size: var(--font-size-sm, 12px); font-weight: 600;
+    color: var(--text-muted); background: var(--surface-hover, #f1f5f9); }
+.mi-pill-active { color: var(--mi-on-accent); background: var(--mi-accent); }
+.mi-pill-resolved { color: var(--success-text); background: var(--success-bg); }
+
+.mi-table { width: 100%; border-collapse: collapse; background: var(--surface, #fff); font-size: var(--font-size-md, 13px); }
+.mi-table th { text-align: left; color: var(--text-muted, #666); font-weight: 600; padding: var(--space-2, 8px); border-bottom: 1px solid var(--border, #e5e7eb); }
+.mi-table td { padding: var(--space-2, 8px); border-bottom: 1px solid var(--border, #e5e7eb); vertical-align: top; }
+
+/* ---- The Dashboard */
+.mi-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-3, 12px); margin-bottom: var(--space-5, 20px); }
+.mi-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl, 10px); padding: var(--space-3, 12px) var(--space-4, 16px);
+           color: var(--text); text-decoration: none; display: flex; flex-direction: column; gap: var(--space-1, 4px); }
+a.mi-tile:hover { border-color: var(--mi-accent); }
+.mi-tile-n { font-size: var(--font-size-4xl, 24px); font-weight: 700; line-height: 1; }
+.mi-tile-l { font-size: var(--font-size-md, 13px); color: var(--text-muted); line-height: 1.3; }
+.mi-tile.warn { border-color: var(--mi-accent); background: var(--mi-accent-soft); }
+.mi-tile.warn .mi-tile-n { color: var(--mi-accent); }
+.mi-active { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-3, 12px); margin-bottom: var(--space-5, 20px); }
+.mi-active-card { display: flex; flex-direction: column; gap: var(--space-1, 4px); padding: var(--space-3, 12px) var(--space-4, 16px); text-decoration: none; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--mi-accent); border-radius: var(--radius-lg, 8px); }
+.mi-active-card:hover { background: var(--mi-accent-soft); }
+.mi-active-top { display: flex; justify-content: space-between; gap: var(--space-2, 8px); flex-wrap: wrap; }
+.mi-active-subject { font-weight: 600; }
+.mi-calm { padding: var(--space-4, 16px); border: 1px dashed var(--border); border-radius: var(--radius-lg, 8px); color: var(--text-muted); margin-bottom: var(--space-5, 20px); }
+
+/* ---- One major incident */
+.mi-view { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: var(--space-4, 16px); align-items: start; }
+.mi-card-form { padding: 0; overflow: hidden; }
+.mi-card-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2, 8px); padding: var(--space-3, 12px) var(--space-4, 16px); border-bottom: 1px solid var(--border); }
+.mi-card .mi-card-head h1 { margin: 0; font-size: var(--font-size-xl, 16px); }
+.mi-clock { margin-left: auto; }
+.mi-card-body { padding: var(--space-3, 12px) var(--space-4, 16px) var(--space-4, 16px); }
+.mi-field { margin-bottom: var(--space-3, 12px); }
+.mi-label { font-weight: 600; font-size: var(--font-size-md, 13px); margin-bottom: var(--space-1, 4px); }
+.mi-text { white-space: pre-wrap; }
+.mi-url { word-break: break-all; }
+.mi-note { padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-md, 6px); background: var(--surface-2); margin-bottom: var(--space-3, 12px); font-size: var(--font-size-md, 13px); white-space: pre-wrap; }
+.mi-note-ok { background: var(--success-bg); color: var(--success-text); }
+.mi-update { display: flex; gap: var(--space-2, 8px); align-items: flex-start; margin-bottom: var(--space-3, 12px); }
+.mi-update textarea { flex: 1; min-width: 0; resize: vertical; }
+.mi-update textarea, .mi-grid textarea { font-family: inherit; }   /* a bare textarea falls back to monospace */
+.mi-field .mi-join { margin-top: var(--space-1, 4px); }
+#miDeclareIntro { margin: 0 0 var(--space-3, 12px); }
+.mi-timeline { list-style: none; margin: 0; padding: 0; font-size: var(--font-size-md, 13px); }
+.mi-ev { padding: var(--space-2, 8px) 0 var(--space-2, 8px) var(--space-3, 12px); border-left: 2px solid var(--border); margin-left: var(--space-1, 4px); }
+.mi-ev-declared, .mi-ev-stood_down { border-left-color: var(--mi-accent); }
+.mi-ev-resolved { border-left-color: var(--success-text); }
+.mi-ev-detail { white-space: pre-wrap; }
+.mi-role { padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border-soft, var(--border)); }
+.mi-role:last-child { border-bottom: 0; }
+.mi-role-name { font-weight: 600; font-size: var(--font-size-md, 13px); margin-bottom: var(--space-1, 4px); }
+.mi-role-pick { width: 100%; }
+.mi-req, .mi-missing { color: var(--mi-accent); }
+.mi-criteria-met { margin: 0; padding-left: var(--space-5, 20px); font-size: var(--font-size-md, 13px); }
+.mi-ticket-hint { margin: var(--space-2, 8px) 0 0; }
+.mi-actions { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin-top: var(--space-3, 12px); }
+
+/* ---- Declare (view.php?new=1, and the dialog on a ticket) */
+.mi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3, 12px); }
+.mi-grid .form-group { display: flex; flex-direction: column; gap: var(--space-1, 4px); margin: 0; }
+.mi-grid label { font-weight: 600; font-size: var(--font-size-md, 13px); }
+.mi-grid .form-hint { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+.mi-span2 { grid-column: 1 / -1; }
+.mi-criteria { border: 1px solid var(--border); border-radius: var(--radius-md, 6px); padding: var(--space-2, 8px) var(--space-3, 12px); margin: 0; }
+.mi-criteria legend { font-weight: 600; font-size: var(--font-size-md, 13px); padding: 0 var(--space-1, 4px); }
+.mi-check { display: flex; align-items: flex-start; gap: var(--space-2, 8px); padding: var(--space-1, 4px) 0; font-size: var(--font-size-md, 13px); cursor: pointer; }
+.mi-check input { margin-top: var(--space-1, 4px); }
+.btn.mi-btn-declare { background: var(--mi-accent); border-color: var(--mi-accent); color: var(--mi-on-accent); }
+.btn.mi-btn-declare:hover { background: var(--mi-accent-hover); border-color: var(--mi-accent-hover); }
+.mi-modal { max-width: 560px; }
+
+/* ---- Settings - the house settings layout (copied from logistics.css .lg-settings) */
+.mi-settings.container { max-width: none; width: 100%; margin: 0; padding: var(--space-4, 16px) var(--space-8, 32px) var(--space-8, 32px); box-sizing: border-box; background: var(--app-bg); }
+.mi-settings .tab-content { font-size: var(--font-size-lg, 14px); color: var(--text); }
+.mi-settings .section-header { align-items: flex-start; gap: var(--space-4, 16px); margin-bottom: var(--space-2, 8px); }
+.mi-settings .section-header h2 { margin: 0; }
+.mi-set-intro { margin: var(--space-1, 4px) 0 0; font-size: var(--font-size-md, 13px); color: var(--text-dim); line-height: 1.5; }
+.mi-set-table { width: 100%; border-collapse: collapse; margin-top: var(--space-4, 16px); background: var(--surface); }
+.mi-set-table th { text-align: left; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text-muted); background: var(--surface-2); padding: var(--space-3, 12px); border-bottom: 1px solid var(--border); }
+.mi-set-table td { padding: var(--space-3, 12px); border-bottom: 1px solid var(--border-soft); vertical-align: middle; color: var(--text); }
+.mi-set-table tr:last-child td { border-bottom: 0; }
+.mi-set-table .table-action-btn + .table-action-btn { margin-left: var(--space-1, 4px); }
+.mi-set-table .table-action-btn:disabled { opacity: .35; cursor: default; }
+.mi-set-nowrap { white-space: nowrap; }
+.mi-set-desc { font-size: var(--font-size-md, 13px); color: var(--text-dim); }
+.mi-set-dim { color: var(--text-dim); }
+.mi-set-empty { color: var(--text-dim); text-align: center; }
+.mi-set-state, .mi-set-pill { display: inline-block; font-size: var(--font-size-sm, 12px); font-weight: 600; padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: var(--radius-pill, 999px); background: var(--surface-hover); color: var(--text-muted); }
+.mi-set-state.on { background: var(--success-bg); color: var(--success-text); }
+.mi-set-modal { max-width: 460px; }
+.mi-set-hint { margin: var(--space-1, 4px) 0 0; font-size: var(--font-size-md, 13px); color: var(--text-dim); line-height: 1.5; }
+.mi-set-check { display: flex; align-items: center; gap: var(--space-2, 8px); margin: var(--space-2, 8px) 0 0; font-size: var(--font-size-lg, 14px); color: var(--text); cursor: pointer; }
+
+/* ---- On a ticket (assets/js/major-incident-ticket.js): the banner above the toolbar */
+.mi-ticket-banner { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2, 8px) var(--space-3, 12px); padding: var(--space-2, 8px) var(--space-3, 12px);
+    margin: 0 0 var(--space-2, 8px); background: var(--mi-accent); color: var(--mi-on-accent); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); }
+.mi-ticket-banner strong { font-weight: 700; }
+.mi-ticket-banner a { color: var(--mi-on-accent); font-weight: 600; margin-left: auto; }
+
+@media (max-width: 900px) {
+    .mi-view, .mi-grid { grid-template-columns: 1fr; }
+    .mi-wrap { padding: var(--space-3, 12px); }
+}
+@media (max-width: 768px) {
+    .mi-settings.container { padding: var(--space-3, 12px); }
+    .mi-set-table, .mi-table { display: block; overflow-x: auto; }
+}
+
+/* ---- Help (help.php): help.css in the module's accent (its four-variable contract) */
+body.mi-help { --accent: var(--mi-accent); --accent-hover: var(--mi-accent-hover); --accent-soft: var(--mi-accent-soft); --on-accent: var(--mi-on-accent); }

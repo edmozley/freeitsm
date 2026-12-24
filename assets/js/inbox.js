@@ -3729,6 +3729,7 @@ function displayEmail(email, recordings) {
                 <span>${escapeHtml(tf('tickets.actions.export', 'Export'))}</span>
             </button>
             ${buildWriteUpButton(email)}
+            ${typeof buildMajorIncidentButton === "function" ? buildMajorIncidentButton(email) : ""}
             ${ticketModuleOn('csat') ? `<button class="action-btn pane-secondary" onclick="requestCsatSurvey()" title="Send a satisfaction survey to the requester">
                 <span class="action-btn-icon">⭐</span>
                 <span>${escapeHtml(t('tickets.actions.request_feedback'))}</span>
@@ -3789,6 +3790,7 @@ function displayEmail(email, recordings) {
     loadTicketDomains(email.ticket_id);
     loadTicketPurchaseOrders(email.ticket_id);   // 7.0.0
     loadTicketShipments(email.ticket_id);   // Logistics #554
+    if (typeof loadTicketMajorIncident === "function") loadTicketMajorIncident(email.ticket_id);   // Major incidents: the banner (major-incident-ticket.js)
     loadTicketArticles(email.ticket_id);   // GH #467: the Knowledge articles it used
     loadTicketProjects(email.ticket_id);
     loadTicketAssets(email.ticket_id);

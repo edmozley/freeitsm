@@ -337,6 +337,16 @@ enum Cap: string
     case LOGISTICS_SHIP     = 'logistics.ship';
     case LOGISTICS_OVERRIDE = 'logistics.override';
 
+    // ---- Major incidents (wiki Major-Incidents-Design) ---------------------------
+    // Seeing major incidents is module access, and each one only for someone who can open its
+    // ticket. DECLARE declares (and runs: roles, the meeting link, resolve, stand down) -
+    // sensitive, because declaring calls people in; the manager of a major incident can run it
+    // without it. The settings tabs: the criteria shown when declaring, and the roles.
+    case MAJOR_INCIDENTS_MANAGE   = 'major_incidents.manage';     // umbrella
+    case MAJOR_INCIDENTS_CRITERIA = 'major_incidents.criteria';
+    case MAJOR_INCIDENTS_ROLES    = 'major_incidents.roles';
+    case MAJOR_INCIDENTS_DECLARE  = 'major_incidents.declare';
+
     // ---- Files -------------------------------------------------------------
     // ⚠️ None of these lets anybody READ a file. Files is pessimistic: content is
     // reached only through a grant on the folder (files_permissions). FOLDERS is
