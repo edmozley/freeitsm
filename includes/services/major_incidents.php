@@ -591,6 +591,27 @@ final class MajorIncidentsService
      *
      * @return array{active:int, this_month:int, resolved_30d:int, stood_down_30d:int, avg_hours_90d:?float}
      */
+    /**
+     * The Watchtower card: live major incidents (red), live ones with a required role nobody
+     * holds yet (amber), and how many ended in the last 30 days. Over what the analyst can see.
+     *
+     * @return array{allowed:bool, active:int, roles_missing:int, ended_30d:int}
+     */
+    public static function watchtowerSummary(PDO $conn, int $analystId): array
+    {
+        $d = self::dashboard($conn, $analystId);
+        [$scope, $args] = ticketScopeFilter($conn, $analystId, 't');
+        $s = $conn->prepare("SELECT COUNT(*) FROM major_incidents m JOIN tickets t ON t.id = m.ticket_id
+                              WHERE m.status = 'active' AND t.deleted_datetime IS NULL" . $scope . "
+                                AND EXISTS (SELECT 1 FROM major_incident_roles r
+                                             WHERE r.is_active = 1 AND (r.is_required = 1 OR r.is_manager = 1)
+                                               AND NOT EXISTS (SELECT 1 FROM major_incident_role_holders h
+                                                                WHERE h.major_incident_id = m.id AND h.role_id = r.id))");
+        $s->execute($args);
+        return ['allowed' => true, 'active' => $d['active'], 'roles_missing' => (int)$s->fetchColumn(),
+                'ended_30d' => $d['resolved_30d'] + $d['stood_down_30d']];
+    }
+
     public static function dashboard(PDO $conn, int $analystId): array
     {
         [$scope, $args] = ticketScopeFilter($conn, $analystId, 't');

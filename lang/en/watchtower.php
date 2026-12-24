@@ -124,6 +124,7 @@ return [
         'access'         => 'Access',
         'purchase_orders' => 'Purchase orders',   // 7.0.0
         'logistics'       => 'Logistics',         // #554
+        'major_incidents' => 'Major incidents',
         'knowledge'      => 'Knowledge',
         'assets'         => 'Assets',
         'tasks'          => 'Tasks',
@@ -255,6 +256,14 @@ return [
         'overdue'        => '<span class="wt-attention-bold">{count}</span> purchase order(s) waiting too long',
         'spend_month'    => 'Spend this month: {amount}',
         'all_clear'      => 'Nothing waiting',
+    ],
+    'major_incidents' => [
+        'metric_active'   => 'Live now',
+        'metric_missing'  => 'Roles to fill',
+        'metric_ended'    => 'Ended in 30 days',
+        'roles_missing'   => '<span class="wt-attention-bold">{count}</span> live major incident(s) with a required role nobody holds yet',
+        'active'          => '<span class="wt-attention-bold">{count}</span> major incident(s) live now',
+        'all_clear'       => 'No live major incidents',
     ],
     // Logistics (#554)
     'logistics' => [

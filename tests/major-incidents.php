@@ -192,6 +192,16 @@ try {
     echo "\nThe dashboard\n";
     $d = MajorIncidentsService::dashboard($conn, $admin);
     ok('it counts this month and the ended ones', $d['this_month'] >= 2 && $d['resolved_30d'] >= 1 && $d['stood_down_30d'] >= 1, $d);
+    $w = MajorIncidentsService::watchtowerSummary($conn, $admin);
+    ok('the Watchtower card: live as the dashboard, ended = resolved + stood down in 30 days', $w['allowed'] && $w['active'] === $d['active']
+        && $w['ended_30d'] === $d['resolved_30d'] + $d['stood_down_30d'] && $w['roles_missing'] <= $w['active'], $w);
+    $idW = MajorIncidentsService::declare($conn, $actx, ['ticket_id' => $ticketId, 'summary' => 'watchtower check']);
+    $made['mis'][] = $idW;
+    $w2 = MajorIncidentsService::watchtowerSummary($conn, $admin);
+    ok('...a new live one counts, and so does its empty required role', $w2['active'] === $w['active'] + 1 && $w2['roles_missing'] === $w['roles_missing'] + 1, [$w, $w2]);
+    require_once __DIR__ . '/../includes/watchtower_extension_cards.php';
+    ok('...and the browser extension card says so', (wtExtMajorIncidents($w2)['dot'] ?? '') === 'red');
+    MajorIncidentsService::close($conn, $actx, $idW, 'stood_down', 'test');
 
     if ($url === '') {
         echo "\n  SKIP  the HTTP checks (set FREEITSM_TEST_URL)\n";
@@ -214,7 +224,7 @@ try {
         $as = $forge($admin, 1);
         $ps = $forge($plain, 0);
         [, , $j] = $http($as, "api/major-incidents/incidents.php?action=list&q=" . urlencode($tag));
-        ok('list', ($j['success'] ?? false) && count($j['major_incidents'] ?? []) === 2 && ($j['can_declare'] ?? false) === true, $j);
+        ok('list', ($j['success'] ?? false) && count($j['major_incidents'] ?? []) === count($made['mis']) && ($j['can_declare'] ?? false) === true, $j);
         [, , $j] = $http($as, "api/major-incidents/incidents.php?action=get&id=$id");
         ok('get', ($j['major_incident']['id'] ?? 0) === $id);
         [, , $j] = $http($as, 'api/major-incidents/incidents.php?action=declare_form');

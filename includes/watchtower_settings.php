@@ -62,6 +62,7 @@ function wtCardRegistry(): array
         'access'         => ['element' => 'wtAccess',        'module' => 'access'],
         'purchase_orders' => ['element' => 'wtPurchaseOrders', 'module' => 'purchase-orders'],   // 7.0.0 PO stage 2
         'logistics'      => ['element' => 'wtLogistics',     'module' => 'logistics'],   // #554
+        'major_incidents' => ['element' => 'wtMajorIncidents', 'module' => 'major-incidents'],
         'knowledge'      => ['element' => 'wtKnowledge',     'module' => 'knowledge'],
         'assets'         => ['element' => 'wtAssets',        'module' => 'assets'],
         'tasks'          => ['element' => 'wtTasks',         'module' => 'tasks'],
@@ -168,6 +169,8 @@ function wtImpersonalCards(): array
         // #554: a stuck shipment is the team's to chase, whoever created it (its creator is told
         // by a notification already).
         'logistics',
+        // A live major incident is everybody's business - that is what makes it major.
+        'major_incidents',
     ];
 }
 

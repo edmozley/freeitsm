@@ -640,6 +640,21 @@ try {
                 <div class="wt-card-body"><div class="wt-card-loading"><div class="wt-spinner"></div></div></div>
             </div>
 
+            <!-- Major incidents: live, live with a role to fill, ended in 30 days.
+                 Data: MajorIncidentsService::watchtowerSummary(). -->
+            <div class="wt-card" id="wtMajorIncidents">
+                <div class="wt-card-header">
+                    <div class="wt-card-header-left">
+                        <div class="wt-card-icon" style="background:var(--mi-accent);">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 0 1 10 0v6"></path><path d="M5 21a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1z"></path><path d="M21 12h1"></path><path d="M18.5 4.5 18 5"></path><path d="M2 12h1"></path><path d="M12 2v1"></path><path d="m4.93 4.93.71.71"></path></svg>
+                        </div>
+                        <div class="wt-card-name"><a href="../major-incidents/dashboard.php"><?php echo htmlspecialchars(t('watchtower.cards.major_incidents')); ?></a></div>
+                    </div>
+                    <div class="wt-status-dot" id="wtMiDot"></div>
+                </div>
+                <div class="wt-card-body"><div class="wt-card-loading"><div class="wt-spinner"></div></div></div>
+            </div>
+
             <!-- Logistics (#554): exceptions, overdue, delivered but not received.
                  Data: LogisticsService::watchtowerSummary(). -->
             <div class="wt-card" id="wtLogistics">
@@ -1171,6 +1186,26 @@ try {
         setBody('wtPurchaseOrders', html);
     }
 
+    /** Major incidents. TRAP: mirrored by wtExtMajorIncidents() for the browser extension. */
+    function renderMajorIncidents(d) {
+        const mi = d.major_incidents;
+        const card = document.getElementById('wtMajorIncidents');
+        if (!mi || mi.allowed === false) { if (card) card.style.display = 'none'; return; }
+        const T = (k, p) => window.t('watchtower.major_incidents.' + k, p);
+        const act = mi.active || 0, miss = mi.roles_missing || 0, end = mi.ended_30d || 0;
+        setDot('wtMiDot', act ? 'red' : 'green');
+        let html = '<div class="wt-metrics">'
+            + metric(act, T('metric_active'), act > 0 ? '#ef4444' : '#94a3b8', '../major-incidents/?status=active')
+            + metric(miss, T('metric_missing'), miss > 0 ? '#f59e0b' : '#94a3b8', '../major-incidents/?status=active')
+            + metric(end, T('metric_ended'), '#94a3b8', '../major-incidents/?status=closed')
+            + '</div><div class="wt-attention">';
+        if (act > 0) html += attentionItem('red', T('active', { count: act }));
+        if (miss > 0) html += attentionItem('amber', T('roles_missing', { count: miss }));
+        if (!act) html += attentionItem('green', T('all_clear'));
+        html += '</div>';
+        setBody('wtMajorIncidents', html);
+    }
+
     /** Logistics (#554). TRAP: mirrored by wtExtLogistics() for the browser extension. */
     function renderLogistics(d) {
         const lg = d.logistics;
@@ -1540,6 +1575,7 @@ try {
                 renderAccess(d);
                 renderPurchaseOrders(d);
                 renderLogistics(d);   // #554
+                renderMajorIncidents(d);
                 renderKnowledge(d);
                 renderAssets(d);
                 renderTasks(d);

@@ -71,6 +71,7 @@ function wtExtCards(PDO $conn, array $data, string $scope, int $analystId): arra
         'domains'        => fn() => wtExtDomains($data['domains'] ?? null),
         'purchase_orders' => fn() => wtExtPurchaseOrders($data['purchase_orders'] ?? null),   // 7.0.0
         'logistics'      => fn() => wtExtLogistics($data['logistics'] ?? null),   // #554
+        'major_incidents' => fn() => wtExtMajorIncidents($data['major_incidents'] ?? null),
         'knowledge'      => fn() => wtExtKnowledge($data['knowledge'] ?? null),
         'assets'         => fn() => wtExtAssets($data['assets'] ?? null),
         'tasks'          => fn() => wtExtTasks($data['tasks'] ?? null),
@@ -241,6 +242,23 @@ function wtExtPurchaseOrders(?array $po): ?array
     foreach ($po['spend'] ?? [] as $sp) $l[] = wtExtLine($T('spend_month', ['amount' => $sp['text']]), 'neutral', 'purchase-orders/');
     if (!$mine && !$over && !$stuck && !$l) $l[] = wtExtLine($T('all_clear'), 'green');
     return ['title' => t('watchtower.cards.purchase_orders'), 'link' => 'purchase-orders/', 'dot' => ($over || $stuck) ? 'red' : ($mine ? 'amber' : 'green'), 'metrics' => $m, 'lines' => $l];
+}
+
+/** Logistics (#554) - mirrors renderLogistics() in watchtower/index.php. */
+function wtExtMajorIncidents(?array $mi): ?array
+{
+    // Mirrors renderMajorIncidents() in watchtower/index.php.
+    if (!$mi || empty($mi['allowed'])) return null;
+    $T = fn(string $k, array $p = []) => t('watchtower.major_incidents.' . $k, $p);
+    $act = (int)$mi['active']; $miss = (int)$mi['roles_missing']; $end = (int)$mi['ended_30d'];
+    $m = [wtExtMetric($act, $T('metric_active'), $act > 0 ? 'red' : 'muted', 'major-incidents/?status=active'),
+          wtExtMetric($miss, $T('metric_missing'), $miss > 0 ? 'amber' : 'muted', 'major-incidents/?status=active'),
+          wtExtMetric($end, $T('metric_ended'), 'muted', 'major-incidents/?status=closed')];
+    $l = [];
+    if ($act > 0) $l[] = wtExtLine(strip_tags($T('active', ['count' => $act])), 'red', 'major-incidents/?status=active');
+    if ($miss > 0) $l[] = wtExtLine(strip_tags($T('roles_missing', ['count' => $miss])), 'amber', 'major-incidents/?status=active');
+    if (!$act) $l[] = wtExtLine($T('all_clear'), 'green');
+    return ['title' => t('watchtower.cards.major_incidents'), 'link' => 'major-incidents/dashboard.php', 'dot' => $act ? 'red' : 'green', 'metrics' => $m, 'lines' => $l];
 }
 
 /** Logistics (#554) - mirrors renderLogistics() in watchtower/index.php. */
