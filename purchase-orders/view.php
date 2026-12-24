@@ -89,7 +89,7 @@ if ($poId > 0) {
     <script src="../assets/js/float-window.js?v=3"></script>
     <script src="../assets/js/files-icons.js?v=4"></script>
     <script src="../assets/js/files-viewer.js?v=13"></script>
-    <script src="../assets/js/purchase-orders.js?v=38"></script>
+    <script src="../assets/js/purchase-orders.js?v=39"></script>
     <script src="../assets/js/purchase-orders-assistant.js?v=2"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

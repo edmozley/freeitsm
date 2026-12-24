@@ -768,6 +768,14 @@ final class PurchaseOrdersService
         }
         // 7.1: cost_centre_id 'none' = the POs with no cost centre, so they can be found and fixed.
         if (($f['cost_centre_id'] ?? null) === 'none') { $where .= ' AND po.cost_centre_id IS NULL'; unset($f['cost_centre_id']); }
+        // GH #614: cc_children - a cost centre AND the ones under it (a site with its departments), as the
+        // list and the Dashboard ask. Without it (the REST API, reports) cost_centre_id means that one alone.
+        if (!empty($f['cc_children']) && (int)($f['cost_centre_id'] ?? 0) > 0) {
+            $ids = self::costCentreTree($conn, (int)$f['cost_centre_id']);
+            $where .= ' AND po.cost_centre_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+            array_push($args, ...$ids);
+            unset($f['cost_centre_id']);
+        }
         foreach (['status_id' => 'po.status_id', 'supplier_id' => 'po.supplier_id', 'cost_centre_id' => 'po.cost_centre_id', 'contract_id' => 'po.contract_id'] as $k => $col) {
             if (!empty($f[$k])) { $where .= " AND $col = ?"; $args[] = (int)$f[$k]; }
         }
@@ -3042,8 +3050,18 @@ final class PurchaseOrdersService
     public static function overview(PDO $conn, ActorContext $ctx, array $f = []): array
     {
         if (!analystCanAccessModule($conn, $ctx->actorId, 'purchase-orders')) throw new ServiceError('forbidden', 'forbidden', 'You need the Purchase orders module for that.');
-        [$rows, $capped] = self::allRows($conn, $ctx, self::costCentreFilter($f));
-        return ['name' => '', 'kind' => 'all', 'link' => null, 'capped' => $capped] + self::summarise($conn, $rows, true);
+        $cf = self::costCentreFilter($f);
+        [$rows, $capped] = self::allRows($conn, $ctx, $cf);
+        // GH #614: narrowed to a cost centre, the panel is headed with it
+        $name = ''; $kind = 'all';
+        require_once __DIR__ . '/../i18n.php';
+        if (($cf['cost_centre_id'] ?? null) === 'none') { $kind = 'cost_centre'; $name = t('purchase-orders.list.no_cost_centre'); }
+        elseif (!empty($cf['cost_centre_id'])) {
+            $st = $conn->prepare("SELECT CONCAT(code, ' ', name) FROM cost_centres WHERE id = ?");
+            $st->execute([(int)$cf['cost_centre_id']]);
+            $kind = 'cost_centre'; $name = (string)$st->fetchColumn();
+        }
+        return ['name' => $name, 'kind' => $kind, 'link' => null, 'capped' => $capped] + self::summarise($conn, $rows, true);
     }
 
     /**
@@ -3054,7 +3072,29 @@ final class PurchaseOrdersService
     {
         $v = $f['cost_centre_id'] ?? '';
         if ($v === 'none') return ['cost_centre_id' => 'none'];
-        return (int)$v > 0 ? ['cost_centre_id' => (int)$v] : [];
+        return (int)$v > 0 ? ['cost_centre_id' => (int)$v, 'cc_children' => 1] : [];   // a site includes its departments
+    }
+
+    /**
+     * A cost centre and every cost centre below it (GH #614: a site and its departments). The
+     * hierarchy never crosses companies and the service refuses loops; the walk stops anyway.
+     *
+     * @return int[]
+     */
+    public static function costCentreTree(PDO $conn, int $id): array
+    {
+        $children = [];
+        foreach ($conn->query("SELECT id, parent_id FROM cost_centres WHERE parent_id IS NOT NULL")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $children[(int)$r['parent_id']][] = (int)$r['id'];
+        }
+        $out = []; $todo = [$id];
+        while ($todo && count($out) < 5000) {
+            $c = array_shift($todo);
+            if (isset($out[$c])) continue;
+            $out[$c] = true;
+            foreach ($children[$c] ?? [] as $k) $todo[] = $k;
+        }
+        return array_keys($out);
     }
 
     /**

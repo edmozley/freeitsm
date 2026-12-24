@@ -9,6 +9,10 @@
 (function () {
     'use strict';
     const API = window.PO_API;
+    // TRAP: PO_ROOT was only set on some pages - on the list and the Dashboard the cost centre
+    // options went to 'undefinedapi/...' and the filter silently offered nothing (GH #614). Every page
+    // lives one folder down, so '../' is always right.
+    if (!window.PO_ROOT) window.PO_ROOT = '../';
     const T = (k, p) => window.t('purchase-orders.' + k, p);
     const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const $ = (id) => document.getElementById(id);
@@ -100,6 +104,7 @@
         }
         async function load() {
             const p = { action: 'list', q: $('poSearch').value, status_id: $('poStatus').value, direction: $('poDirection').value, cost_centre_id: $('poCostCentre').value };
+            if (/^\d+$/.test(p.cost_centre_id)) p.cc_children = 1;   // GH #614: a site includes the cost centres under it
             // 7.1: the address keeps the cost centre, so the list of POs with none can be bookmarked or sent.
             try { const u = new URL(location.href); if (p.cost_centre_id) u.searchParams.set('cost_centre_id', p.cost_centre_id); else u.searchParams.delete('cost_centre_id'); history.replaceState(null, '', u.pathname + u.search); } catch (e) { /* keep going */ }
             if (tile) p.tile = tile;

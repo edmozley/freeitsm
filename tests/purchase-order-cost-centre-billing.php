@@ -107,7 +107,12 @@ try {
     $t = $tiles(['cost_centre_id' => (string)$dept]);
     ok('narrowed to the department: its one completed PO', ($t['closed'] ?? null) === 1 && ($t['open'] ?? null) === 0, $t);
     $t = $tiles(['cost_centre_id' => (string)$site]);
-    ok('narrowed to the site: its delivered PO (not the department\'s)', ($t['delivered'] ?? null) === 1 && ($t['closed'] ?? 0) === 0, $t);
+    ok('narrowed to the site: its own delivered PO AND its department\'s completed one', ($t['delivered'] ?? null) === 1 && ($t['closed'] ?? 0) === 1, $t);
+    $plain = array_column(PurchaseOrdersService::list($conn, $ctx, ['cost_centre_id' => $site]), 'id');
+    $tree = array_column(PurchaseOrdersService::list($conn, $ctx, ['cost_centre_id' => $site, 'cc_children' => 1]), 'id');
+    ok('the list (and the REST API) without cc_children: that cost centre alone', $plain === [$poD], $plain);
+    ok('...with cc_children (the screens): the site and its department', count($tree) === 2 && in_array($poA, $tree, true), $tree);
+    ok('the panel is headed with the cost centre', PurchaseOrdersService::overview($conn, $ctx, ['cost_centre_id' => (string)$site])['name'] === "$tag-S $tag Ohio site");
     $all = $tiles([]); $none = $tiles(['cost_centre_id' => 'none']);
     ok('"no cost centre" counts our new PO among them, and is never more than all', ($none['new'] ?? 0) >= 1 && ($none['new'] ?? 0) <= ($all['new'] ?? 0), [$none, $all]);
     $ov = PurchaseOrdersService::overview($conn, $ctx, ['cost_centre_id' => (string)$site]);

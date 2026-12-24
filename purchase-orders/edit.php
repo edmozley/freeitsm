@@ -51,7 +51,7 @@ $poId = (int)($_GET['id'] ?? 0);
         <a class="po-back" href="<?php echo $poId ? 'view.php?id=' . $poId : './'; ?>">&larr; <?php echo htmlspecialchars(t('purchase-orders.view.back')); ?></a>
         <div class="po-card po-form"><div class="po-card-head"><h2 id="poFormTitle"></h2></div><div class="po-card-body" id="poForm">...</div></div>
     </div>
-    <script src="../assets/js/purchase-orders.js?v=38"></script>
+    <script src="../assets/js/purchase-orders.js?v=39"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
