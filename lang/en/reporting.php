@@ -593,6 +593,8 @@ return [
         'packs_area_purchase_orders_body' => 'A summary of the period\'s purchase orders and their spend, spend by supplier, cost centre or month (one currency per chart; rejected POs left out), how long each approval took in working days, and a list of the period\'s POs. Each of these blocks can be limited to chosen cost centres (a ticked cost centre brings the ones beneath it) or to the orders with no cost centre, so a team can be sent a pack of only its own orders.',
         'packs_area_logistics'     => 'Logistics',
         'packs_area_logistics_body' => 'A summary of the period\'s shipments (created, dispatched, arrived, closed, how many arrived late, the average days to arrive and how many are in a delivery exception now), courier performance - each courier service\'s shipments, how many were late or are in exception and how long they took - shipments by purpose or direction, shipments over time, delivery times shipment by shipment, and a list of shipments: those created in the period, or what stands now (open, in exception, past the expected date). Arrived means delivered by the courier, or received when it was handed over in person; late means after its Expected date.',
+        'packs_area_major_incidents'      => 'Major incidents',
+        'packs_area_major_incidents_body' => 'A summary of the period\'s major incidents (declared, resolved, stood down, the average time to resolve and how many are live as the pack is built), major incidents over time, and a list of each one declared in the period - its ticket, its manager, how it ended and how long it ran. A major incident counts in the company and departments of its ticket, so a pack never shows one its reader could not open; the average leaves out the stood-down ones.',
         'packs_area_software'      => 'Software',
         'packs_area_software_body' => 'Software by publisher, the most installed applications, licences and their renewals, and headline figures. These show the inventory as it is now.',
         'packs_area_assets'        => 'Assets and Intune',
@@ -947,6 +949,7 @@ return [
                 'access'   => 'Access',               // Access-Module-Design stage 3
                 'purchase_orders' => 'Purchase orders',   // 7.0.0
                 'logistics' => 'Logistics',               // #554
+                'major_incidents' => 'Major incidents',
                 'checks'   => 'Morning Checks',
             ],
             'scheme' => [
@@ -1426,6 +1429,29 @@ return [
             'empty_list'     => 'No purchase orders in this period.',
         ],
         // Logistics (#554) - includes/report_packs/blocks_logistics.php says how each figure is counted
+        'mi' => [
+            'not_ready'           => 'Major incidents is not set up yet - run System -> Database Verification.',
+            'kpi_declared'        => 'Declared',
+            'kpi_resolved'        => 'Resolved',
+            'kpi_stood_down'      => 'Stood down',
+            'kpi_stood_down_hint' => 'Declared, then found not to be major',
+            'kpi_avg'             => 'Average time to resolve',
+            'kpi_avg_hint'        => 'From declared to resolved, for those resolved in the period',
+            'kpi_live'            => 'Live now',
+            'kpi_live_hint'       => 'As the pack is built',
+            'series_declared'     => 'Major incidents declared',
+            'empty'               => 'No major incidents were declared in this period.',
+            'still_live'          => 'Still live',
+            'minutes'             => '{n} min',
+            'hours'               => '{n} h',
+            'days'                => '{n} days',
+            'col_mi'              => 'Major incident',
+            'col_ticket'          => 'Ticket',
+            'col_manager'         => 'Manager',
+            'col_status'          => 'Status',
+            'col_declared'        => 'Declared',
+            'col_ran'             => 'Ran for',
+        ],
         'lgx' => [
             'not_ready'         => 'Logistics is not set up yet - run System -> Database Verification.',
             'kpi_created'       => 'Created',
@@ -1709,6 +1735,9 @@ return [
             'lgx_trend'          => ['title' => 'Shipments over time',        'desc' => 'Shipments created each day, week or month of the period, one series each for Out, In and Transfer.'],
             'lgx_delivery_times' => ['title' => 'Delivery times',             'desc' => 'Each shipment that arrived in the period: its courier, when it was dispatched and arrived, the days it took, its Expected date and whether it was on time.'],
             'lgx_list'           => ['title' => 'Shipments',                  'desc' => 'A list of shipments - those created in the period, or what stands now: open, in delivery exception, or past the expected date. Direction, from and to, courier, state and number of assets.'],
+            'mi_kpis'            => ['title' => 'Major incidents summary',     'desc' => 'Major incidents declared, resolved and stood down in the period, the average time to resolve, and how many are live as the pack is built.'],
+            'mi_trend'           => ['title' => 'Major incidents over time',   'desc' => 'How many major incidents were declared each day, week or month of the period.'],
+            'mi_list'            => ['title' => 'Major incidents',             'desc' => 'Each major incident declared in the period - its ticket, its manager, how it ended and how long it ran.'],
 
             'software_kpis'         => ['title' => 'Software summary',         'desc' => 'Applications, machines reporting, installations and licence renewals.'],
             'software_by_publisher' => ['title' => 'Software by publisher',    'desc' => 'Machines with each publisher\'s software installed.'],

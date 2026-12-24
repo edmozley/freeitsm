@@ -36,6 +36,7 @@ require_once __DIR__ . '/blocks_status.php';
 require_once __DIR__ . '/blocks_software.php';
 require_once __DIR__ . '/blocks_purchase_orders.php';   // 7.0.0 PO stage 2
 require_once __DIR__ . '/blocks_logistics.php';   // #554, 22 Dec 2026
+require_once __DIR__ . '/blocks_major_incidents.php';
 require_once __DIR__ . '/blocks_assets.php';
 require_once __DIR__ . '/blocks_projects.php';
 require_once __DIR__ . '/blocks_changes.php';   // Change Management
@@ -319,6 +320,22 @@ function rpHandlers(): array
                 ], 'created'),
                 'limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 1000, 500),
             ],
+        ],
+
+        // ── Major incidents ─────────────────────────────────────────────
+        'mi.kpis' => [
+            'module' => 'major-incidents', 'kind' => 'kpi', 'fn' => 'rpMiKpis', 'opts' => [],
+        ],
+        'mi.trend' => [
+            'module' => 'major-incidents', 'kind' => 'chart', 'fn' => 'rpMiTrend',
+            'opts' => [
+                'grouping' => rpOptSelect(t('reporting.packs.opt.grouping'), $grouping, 'auto'),
+                'chart'    => rpOptSelect(t('reporting.packs.opt.chart'), ['bar' => t('reporting.packs.chart.bar'), 'line' => t('reporting.packs.chart.line')], 'bar'),
+            ],
+        ],
+        'mi.list' => [
+            'module' => 'major-incidents', 'kind' => 'table', 'fn' => 'rpMiList',
+            'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 1000, 200)],
         ],
 
         // ── Assets and Intune ───────────────────────────────────────────
@@ -701,6 +718,11 @@ function rpToolboxItems(): array
         'lgx_trend'          => ['handler' => 'lgx.trend',          'area' => 'logistics', 'span' => 12, 'opts' => [], 'kw' => 'shipments per month trend in out transfer'],
         'lgx_delivery_times' => ['handler' => 'lgx.delivery_times', 'area' => 'logistics', 'span' => 12, 'opts' => [], 'kw' => 'delivery time how long late on time expected'],
         'lgx_list'           => ['handler' => 'lgx.list',           'area' => 'logistics', 'span' => 12, 'opts' => [], 'kw' => 'shipments list table open exceptions overdue stuck'],
+
+        // Major incidents
+        'mi_kpis'  => ['handler' => 'mi.kpis',  'area' => 'major_incidents', 'span' => 12, 'opts' => [], 'kw' => 'major incidents summary declared resolved stood down time to resolve live outage'],
+        'mi_trend' => ['handler' => 'mi.trend', 'area' => 'major_incidents', 'span' => 12, 'opts' => [], 'kw' => 'major incidents per month trend over time outages'],
+        'mi_list'  => ['handler' => 'mi.list',  'area' => 'major_incidents', 'span' => 12, 'opts' => [], 'kw' => 'major incidents list table manager how long outage'],
 
         // Software
         'software_kpis'         => ['handler' => 'software.kpis',         'area' => 'software', 'span' => 12, 'opts' => [], 'kw' => 'summary applications machines installs'],
