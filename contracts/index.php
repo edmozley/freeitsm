@@ -319,7 +319,7 @@ $translationNamespaces = ['common', 'contracts'];
             const p = new URLSearchParams(location.search);
             for (const key of ['expiring', 'notice']) {
                 const n = parseInt(p.get(key), 10);
-                if (n >= 1 && n <= 366) return { key: key, days: n };
+                if (n >= 1 && n <= 366) return { key: key, days: n, undecided: key === 'notice' && p.get('undecided') === '1' };   // GH #570
             }
             return null;
         })();
@@ -330,14 +330,14 @@ $translationNamespaces = ['common', 'contracts'];
             const box = document.getElementById('watchFilterChips');
             if (!box) return;
             if (!watchFilterOn) { box.innerHTML = ''; return; }
-            const label = window.t('contracts.watch_filter.' + watchFilter.key, { days: watchFilter.days });
+            const label = watchFilter.undecided ? window.t('contracts.notice.watch_undecided', { days: watchFilter.days }) : window.t('contracts.watch_filter.' + watchFilter.key, { days: watchFilter.days });
             box.innerHTML = '<button type="button" class="view-filter-chip" onclick="clearWatchFilter()" title="' + escapeHtml(window.t('contracts.watch_filter.remove')) + '" aria-label="' + escapeHtml(window.t('contracts.watch_filter.remove') + ': ' + label) + '">' + escapeHtml(label) + ' &#x2715;</button>';
         }
 
         /** Removes the Watchtower filter: back to the full list, and off the address so a reload stays unfiltered. */
         function clearWatchFilter() {
             watchFilterOn = false;
-            try { const u = new URL(location.href); u.searchParams.delete(watchFilter.key); history.replaceState(null, '', u); } catch (e) { /* the list still clears */ }
+            try { const u = new URL(location.href); u.searchParams.delete(watchFilter.key); u.searchParams.delete('undecided'); history.replaceState(null, '', u); } catch (e) { /* the list still clears */ }
             renderWatchFilterChip();
             loadContracts();
         }
@@ -351,6 +351,7 @@ $translationNamespaces = ['common', 'contracts'];
                 if (party) qs.set('party', party);
                 if ((document.getElementById('dpOpenFilter') || {}).checked) qs.set('dp_open', '1');   // GH #569
                 if (watchFilterOn) qs.set(watchFilter.key, String(watchFilter.days));
+                if (watchFilterOn && watchFilter.undecided) qs.set('undecided', '1');
                 const response = await fetch(API_BASE + 'get_contracts.php' + (qs.toString() ? '?' + qs.toString() : ''));
                 const data = await response.json();
                 if (data.success) {

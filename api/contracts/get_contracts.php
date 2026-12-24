@@ -90,6 +90,11 @@ try {
         $today = naive_today_sql();
         $sql .= " AND c.is_active = 1 AND $col IS NOT NULL AND $col BETWEEN {$today} AND DATE_ADD({$today}, INTERVAL $days DAY)";
     }
+    // GH #570: &undecided=1 - no decision recorded and no notice sent (Watchtower's red line).
+    if (!empty($_GET['undecided'])) {
+        require_once '../../includes/contracts/notice.php';
+        if (contractNoticeDecisionReady($conn)) $sql .= " AND c.notice_decision IS NULL AND c.notice_sent_date IS NULL";
+    }
 
     $sql .= " ORDER BY c.created_datetime DESC";
 

@@ -534,10 +534,22 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
     $ctNotice = $ctCount("k.is_active = 1 AND k.notice_date IS NOT NULL
            AND k.notice_date BETWEEN {$todaySql} AND DATE_ADD({$todaySql}, INTERVAL 30 DAY)");
 
+    // GH #570: of those, the ones nobody has decided about yet (no decision, no notice sent) -
+    // unless Contracts -> Settings switched it off. The same conditions as the list's
+    // ?notice=30&undecided=1, so the link opens exactly the contracts counted.
+    $ctUndecided = 0;
+    require_once __DIR__ . '/contracts/notice.php';
+    if (contractNoticeDecisionReady($conn) && contractNoticeWatchtowerOn($conn)) {
+        $ctUndecided = $ctCount("k.is_active = 1 AND k.notice_date IS NOT NULL
+               AND k.notice_date BETWEEN {$todaySql} AND DATE_ADD({$todaySql}, INTERVAL 30 DAY)
+               AND k.notice_decision IS NULL AND k.notice_sent_date IS NULL");
+    }
+
     $contracts = [
         'expiring_30d'       => $ctExp30,
         'expiring_90d'       => $ctExp90,
-        'notice_periods_30d' => $ctNotice
+        'notice_periods_30d' => $ctNotice,
+        'notice_undecided_30d' => $ctUndecided,
     ];
 
     // -- Software (#1550) --

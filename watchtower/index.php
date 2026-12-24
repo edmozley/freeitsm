@@ -262,6 +262,7 @@ try {
            verbatim; the dark equivalents live in the override block below. */
         .wt-attention-item.red    { background: #fef2f2; color: #991b1b; }
         .wt-attention-item.amber  { background: #fffbeb; color: #92400e; }
+        .wt-attention-link { color: inherit; text-decoration: underline; }   /* GH #570: a line that opens its list */
         .wt-attention-item.green  { background: #f0fdf4; color: #166534; }
         .wt-attention-item.blue   { background: #eff6ff; color: #1e40af; }
         .wt-attention-item.neutral { background: #f8fafc; color: #475569; }
@@ -1037,7 +1038,7 @@ try {
     function renderContracts(d) {
         const ct = d.contracts;
 
-        if (ct.expiring_30d > 0) {
+        if (ct.expiring_30d > 0 || ct.notice_undecided_30d > 0) {
             setDot('wtCtDot', 'red');
         } else if (ct.expiring_90d > 0 || ct.notice_periods_30d > 0) {
             setDot('wtCtDot', 'amber');
@@ -1057,6 +1058,10 @@ try {
         }
         if (ct.notice_periods_30d > 0) {
             html += attentionItem('amber', window.t('watchtower.contracts.notices', { count: ct.notice_periods_30d }));
+        }
+        // GH #570: deadlines nobody has decided about yet - opens those contracts.
+        if (ct.notice_undecided_30d > 0) {
+            html += attentionItem('red', '<a class="wt-attention-link" href="../contracts/?notice=30&amp;undecided=1">' + window.t('watchtower.contracts.undecided', { count: ct.notice_undecided_30d }) + '</a>');
         }
         if (ct.expiring_30d === 0 && ct.expiring_90d === 0 && ct.notice_periods_30d === 0) {
             html += attentionItem('green', window.t('watchtower.contracts.all_clear'));

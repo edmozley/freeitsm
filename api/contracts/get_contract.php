@@ -88,6 +88,11 @@ try {
     $contract['data_protection'] = contractDpForContract($conn, $id);
     // GH #570: the saved terms and, worked out from them, the termination date and last day.
     $contract['notice'] = contractNoticeDetail($conn, $contract);
+    if ($contract['notice'] !== null) {
+        // Stage 2: the decision and notice sent; only someone who can change contracts records them.
+        $contract['notice']['decision'] = contractNoticeDecisionOf($conn, (int)$id);
+        $contract['notice']['can_record'] = analystCanWriteModule($conn, (int)$_SESSION['analyst_id'], 'contracts');
+    }
     foreach (['term_type', 'renewal_months', 'notice_amount', 'notice_unit', 'notice_end_of', 'notice_date_override'] as $k) unset($contract[$k]);
 
     echo json_encode(['success' => true, 'contract' => $contract]);

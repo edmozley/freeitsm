@@ -148,6 +148,23 @@ $translationNamespaces = ['common', 'contracts'];
                 <h2><?php echo htmlspecialchars(t('contracts.settings.tab_contract_statuses')); ?></h2>
                 <button class="add-btn" onclick="openAddModal('contract-status')"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
+            <?php /* GH #570: undecided notice deadlines on Watchtower. */ ?>
+            <div class="dp-settings-box" id="noticeSettingsBox">
+                <label><input type="checkbox" id="noticeWatchtower"> <?php echo htmlspecialchars(t('contracts.notice.settings_watchtower')); ?></label>
+                <button type="button" class="btn btn-primary btn-sm" id="noticeSettingsSave"><?php echo htmlspecialchars(t('common.save')); ?></button>
+                <div class="dp-settings-help"><?php echo htmlspecialchars(t('contracts.notice.settings_watchtower_help')); ?></div>
+            </div>
+            <script>
+                (function () {   // GH #570
+                    const api = '../../api/contracts/notice_settings.php';
+                    fetch(api).then(r => r.json()).then(d => { if (d.success) document.getElementById('noticeWatchtower').checked = !!d.watchtower; }).catch(() => {});
+                    document.getElementById('noticeSettingsSave').addEventListener('click', async () => {
+                        const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ watchtower: document.getElementById('noticeWatchtower').checked ? 1 : 0 }) }).then(x => x.json()).catch(() => ({ success: false }));
+                        if (window.showToast) showToast(r.success ? window.t('common.saved') : (r.error || window.t('contracts.detail.save_failed')), r.success ? 'success' : 'error');
+                    });
+                })();
+            </script>
             <table>
                 <thead>
                     <tr>

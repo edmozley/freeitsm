@@ -184,6 +184,97 @@ function workflowEmitContractExpiries(PDO $conn): int
 }
 
 /**
+ * GH #570: contracts whose last day to give notice is approaching → `contract.notice_due`.
+ *
+ * The lead times are CONTRACT_NOTICE_DEFAULT_DAYS (90 / 30 / 7 / 1) plus every
+ * "Notice · Days before" a workflow names (contractNoticeLeadTimes), so "a task 30 days
+ * before" is a condition, not a setting. Each (contract, lead time) fires ONCE, with the
+ * notice date as the fingerprint: when the deadline moves (the end date changes, the
+ * contract rolls forward) every lead time is armed again. A contract that has passed
+ * several lead times at once (a workflow just switched on) fires only the latest - the
+ * earlier ones are recorded as done, as ticket.waiting does.
+ *
+ * Not looked at: inactive contracts, a notice date already gone, and a contract whose
+ * notice has been sent - there is nothing left to remind anyone about.
+ *
+ * TRAP: nothing is recorded - not even the catch-up "done" rows - while no workflow listens.
+ * The default lead times always exist, so without this check the ledger would fill for
+ * every contract in its window and switching a workflow on tomorrow would stay silent.
+ */
+function workflowEmitContractNoticeDue(PDO $conn): int
+{
+    require_once __DIR__ . '/contracts/notice.php';
+    if (!contractNoticeReady($conn)) return 0;
+    $listening = $conn->prepare("SELECT COUNT(*) FROM workflows WHERE trigger_event = ? AND is_active = 1");
+    $listening->execute([CONTRACT_NOTICE_EVENT]);
+    if ((int)$listening->fetchColumn() === 0) return 0;
+
+    $steps = contractNoticeLeadTimes($conn);
+    if (!$steps) return 0;
+    $today = naive_today_sql();
+    $decided = contractNoticeDecisionReady($conn);
+    $decCols = $decided ? ', c.notice_decision, c.notice_sent_date' : ', NULL AS notice_decision, NULL AS notice_sent_date';
+    $notSent = $decided ? ' AND c.notice_sent_date IS NULL' : '';
+    [$partyCols, $partyJoins] = contractPartySql($conn, 'c');
+    $rows = $conn->prepare(
+        // A bare date and a lead time, as contract.expiring (GH #126): naive_today_sql().
+        "SELECT c.id, c.contract_number, c.title, c.contract_end, c.notice_date, c.supplier_id,
+                c.term_type, c.renewal_months, c.notice_amount, c.notice_unit, c.notice_end_of, c.notice_period_days
+                $decCols,
+                COALESCE(NULLIF(s.trading_name, ''), s.legal_name) AS supplier_name,
+                s.legal_name AS supplier_legal_name, s.trading_name AS supplier_trading_name,
+                DATEDIFF(c.notice_date, $today) AS days_left
+                $partyCols
+           FROM contracts c
+      LEFT JOIN suppliers s ON s.id = c.supplier_id
+                $partyJoins
+          WHERE c.is_active = 1
+            AND c.notice_date IS NOT NULL
+            AND c.notice_date >= $today
+            AND c.notice_date <= DATE_ADD($today, INTERVAL ? DAY)$notSent"
+    );
+    $rows->execute([max($steps)]);
+
+    $fired = 0;
+    foreach ($rows->fetchAll(PDO::FETCH_ASSOC) as $c) {
+        $left = (int)$c['days_left'];
+        $reached = array_values(array_filter($steps, fn($d) => $left <= $d));
+        if (!$reached) continue;
+        $latest = $reached[0];   // the smallest lead time reached is the latest in time
+        $id = (int)$c['id'];
+        $fp = (string)$c['notice_date'];
+        foreach (array_slice($reached, 1) as $d) {
+            $conn->prepare("INSERT IGNORE INTO workflow_scheduled_emissions (trigger_event, entity_key, fingerprint, emitted_datetime)
+                            VALUES (?, ?, ?, UTC_TIMESTAMP())")->execute([CONTRACT_NOTICE_EVENT, "contract:{$id}:notice:{$d}", $fp]);
+        }
+        $calc = contractNoticeCalc($c);
+        $fired += workflowEmitOnce($conn, CONTRACT_NOTICE_EVENT, "contract:{$id}:notice:{$latest}", $fp, [
+            'contract' => [
+                'id'                 => $id,
+                'number'             => $c['contract_number'],
+                'title'              => $c['title'],
+                'end_date'           => $c['contract_end'],
+                'supplier_id'        => $c['supplier_id'] !== null ? (int)$c['supplier_id'] : null,
+                'supplier_name'      => $c['supplier_name'],
+                'party_type'         => $c['party_type'] ?? 'supplier',
+                'party_name'         => contractPartyLabel(['supplier_name' => $c['supplier_legal_name'], 'supplier_trading_name' => $c['supplier_trading_name']] + $c),
+                'customer_tenant_id' => isset($c['customer_tenant_id']) ? (int)$c['customer_tenant_id'] : null,
+                'customer_user_id'   => isset($c['customer_user_id']) ? (int)$c['customer_user_id'] : null,
+            ],
+            'notice' => [
+                'deadline'    => $c['notice_date'],
+                'days_before' => $latest,   // the lead time that fired - what a condition tests
+                'days_left'   => $left,     // the real number (smaller after a catch-up)
+                'termination' => $calc['termination'] ?? $c['contract_end'],
+                'term_type'   => $c['term_type'] ?: 'fixed',
+                'decision'    => $c['notice_decision'] ?: 'undecided',
+            ],
+        ]) ? 1 : 0;
+    }
+    return $fired;
+}
+
+/**
  * Asset warranties approaching expiry → `asset.warranty_expiring`.
  */
 function workflowEmitWarrantyExpiries(PDO $conn): int
@@ -271,6 +362,8 @@ function workflowScheduledRun(PDO $conn, ?array &$parts = null): array
             return workflowEmitTicketsWaiting($conn);
         }),
         'contract_expiring'        => is_array($expiries) ? $expiries[0] : 0,
+        // GH #570: the last day to give notice is approaching.
+        'contract_notice_due'      => $part('contract_notice', fn() => $on('contracts') ? workflowEmitContractNoticeDue($conn) : 0),
         'asset_warranty_expiring'  => is_array($expiries) ? $expiries[1] : 0,
         // Service Status planned maintenance (3.2.0): start what is due, finish
         // what has ended. Not a workflow trigger itself - the incident it makes is.

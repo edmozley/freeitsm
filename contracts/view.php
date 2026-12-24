@@ -224,6 +224,8 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         /* GH #570: how the notice date was worked out, and a date set by hand. */
         .notice-sub { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); font-weight: 400; }
         .notice-late { color: var(--warning-text, #b45309); }
+        .notice-record select, .notice-record input { max-width: 260px; padding: var(--space-1, 4px) var(--space-2, 8px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); font: inherit; }
+        .notice-record-row { grid-column: 1 / -1; }
         .notice-tag { display: inline-block; padding: 0 var(--space-2, 8px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px); font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); font-weight: 400; }
 
         .dms-link a { color: var(--con-accent, #f59e0b); text-decoration: none; word-break: break-all; }
@@ -757,7 +759,45 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
             }
             html += grp(N('last_day'), last);
             if (n.term_type === 'open' && calc && calc.termination) html += grp(N('next_termination'), formatDate(calc.termination));
+            html += noticeDecisionHtml(n);
             return html;
+        }
+
+        /** GH #570 stage 2: the renewal decision and notice sent - who and when, and the controls to record them. */
+        function noticeDecisionHtml(n) {
+            const d = n.decision;
+            if (!d) return '';   // before Database Verification
+            const N = (k, p) => window.t('contracts.notice.' + k, p);
+            const when = s => s ? (window.fmtDateTime ? fmtDateTime(s) : s) : '';
+            const decMeta = d.decision && d.decided_by_name ? '<div class="notice-sub">' + escapeHtml(N('decided_meta', { name: d.decided_by_name, when: when(d.decided_datetime) })) + '</div>' : '';
+            const sentMeta = d.notice_sent_date && d.sent_by_name ? '<div class="notice-sub">' + escapeHtml(N('notice_sent_meta', { name: d.sent_by_name })) + '</div>' : '';
+            if (!n.can_record) {
+                return '<div class="detail-group"><label>' + escapeHtml(N('decision')) + '</label><div class="value">' + escapeHtml(N('decision_' + (d.decision || 'none'))) + decMeta + '</div></div>'
+                     + '<div class="detail-group"><label>' + escapeHtml(N('notice_sent')) + '</label><div class="value">' + (d.notice_sent_date ? formatDate(d.notice_sent_date) : escapeHtml(N('not_sent'))) + sentMeta + '</div></div>';
+            }
+            const opts = ['', 'renew', 'renegotiate', 'terminate'].map(k => '<option value="' + k + '"' + ((d.decision || '') === k ? ' selected' : '') + '>' + escapeHtml(N('decision_' + (k || 'none'))) + '</option>').join('');
+            return '<div class="detail-group"><label for="noticeDecision">' + escapeHtml(N('decision')) + '</label><div class="value notice-record">'
+                 + '<select id="noticeDecision">' + opts + '</select>' + decMeta + '</div></div>'
+                 + '<div class="detail-group"><label for="noticeSentDate">' + escapeHtml(N('notice_sent')) + '</label><div class="value notice-record">'
+                 + '<input type="date" id="noticeSentDate" value="' + escapeHtml(d.notice_sent_date || '') + '">' + sentMeta + '</div></div>'
+                 + '<div class="detail-group notice-record-row"><button type="button" class="btn btn-primary btn-sm" onclick="saveNoticeDecision()">' + escapeHtml(N('record')) + '</button>'
+                 + '<div class="notice-sub">' + escapeHtml(N('never_sends')) + '</div></div>';
+        }
+
+        /** Saves the decision and notice sent (api/contracts/notice_decision.php), then redraws the contract. */
+        async function saveNoticeDecision() {
+            try {
+                const r = await fetch(API_BASE + 'notice_decision.php', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: parseInt(contractId, 10), decision: document.getElementById('noticeDecision').value, notice_sent_date: document.getElementById('noticeSentDate').value })
+                });
+                const d = await r.json();
+                if (!d.success) throw new Error(d.error || '');
+                showToast(window.t('contracts.notice.recorded'), 'success');
+                loadContract();
+            } catch (e) {
+                showToast(window.t('contracts.detail.error_prefix') + ' ' + (e.message || window.t('contracts.detail.save_failed')), 'error');
+            }
         }
 
         function formatDate(dateStr) {

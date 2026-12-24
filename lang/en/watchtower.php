@@ -213,6 +213,7 @@ return [
         'metric_notices' => 'Notices',
         'expiring'       => '<span class="wt-attention-bold">{count}</span> contract(s) expiring within 30 days',
         'notices'        => '<span class="wt-attention-bold">{count}</span> notice period(s) approaching',
+        'undecided'      => '<span class="wt-attention-bold">{count}</span> contract(s) need a renewal decision before the notice deadline',   // GH #570
         'all_clear'      => 'No contracts requiring attention',
     ],
 

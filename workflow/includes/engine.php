@@ -245,6 +245,7 @@ class WorkflowEngine
             // Waiting · Days conditions - includes/ticket_waiting.php.
             'ticket.waiting'           => 'A ticket has waited a number of days in its status (time-based)',
             'contract.expiring'        => 'A contract is approaching its end date (time-based)',
+            'contract.notice_due'      => 'A contract\'s last day to give notice is approaching (time-based)',   // GH #570
             'asset.warranty_expiring'  => 'An asset\'s warranty is approaching expiry (time-based)',
             // Domains (#154). Found by the Domains scheduled run (cron/domains.php, or
             // a short run when somebody opens the module), fire-once per window.
@@ -696,6 +697,15 @@ class WorkflowEngine
                 'contract.days_remaining', 'contract.supplier_id', 'contract.supplier_name',
                 'contract.party_type', 'contract.party_name', 'contract.customer_tenant_id', 'contract.customer_user_id',
                 'window_days',
+            ],
+            // GH #570 - includes/workflow_scheduled.php workflowEmitContractNoticeDue().
+            // notice.days_before is the lead time that fired (what a condition tests, and
+            // where the lead times are read from); notice.decision is undecided until set.
+            'contract.notice_due' => [
+                'contract.id', 'contract.number', 'contract.title', 'contract.end_date',
+                'contract.supplier_id', 'contract.supplier_name',
+                'contract.party_type', 'contract.party_name', 'contract.customer_tenant_id', 'contract.customer_user_id',
+                'notice.deadline', 'notice.days_before', 'notice.days_left', 'notice.termination', 'notice.term_type', 'notice.decision',
             ],
             'asset.warranty_expiring' => [
                 'asset.id', 'asset.hostname', 'asset.warranty_end', 'asset.days_remaining',
@@ -1672,6 +1682,10 @@ class WorkflowEngine
         'ticket.subject'         => 'text',
         'ticket.requester_email' => 'text',
         'waiting.days'           => 'numeric',   // GH #504
+        'notice.days_before'     => 'numeric',   // GH #570
+        'notice.days_left'       => 'numeric',
+        'notice.decision'        => 'text',
+        'notice.term_type'       => 'text',
         'waiting.actual'         => 'numeric',
         'form.name'              => 'text',
         'submission.id'          => 'numeric',
@@ -2027,10 +2041,12 @@ class WorkflowEngine
             ],
             'create_task' => [
                 'label'       => 'Create a task',
-                'description' => 'Spawn a task. If a ticket is in scope it\'s linked automatically.',
+                'description' => 'Spawn a task. If a ticket or a contract is in scope it\'s linked automatically.',
                 'args'        => [
                     'title'       => ['type' => 'text', 'label' => 'Title', 'required' => true, 'supports_vars' => true],
                     'description' => ['type' => 'textarea', 'label' => 'Description', 'supports_vars' => true],
+                    // GH #570: e.g. {{notice.deadline}} - a decision task due on the last day to give notice.
+                    'due_date'    => ['type' => 'text', 'label' => 'Due date (YYYY-MM-DD, blank = none)', 'supports_vars' => true],
                     'status_id'   => ['type' => 'lookup', 'label' => 'Status (blank = default)', 'lookup' => 'task_status'],
                     'priority_id' => ['type' => 'lookup', 'label' => 'Priority (blank = default)', 'lookup' => 'task_priority'],
                     'assignee_id' => ['type' => 'lookup', 'label' => 'Assign to', 'lookup' => 'analyst'],
@@ -4587,6 +4603,10 @@ class WorkflowEngine
         $assigneeId  = self::argInt($args, 'assignee_id', $payload);
         $ticketId    = self::argInt($args, 'ticket_id',   $payload);
         if ($title === '') throw new Exception('title is required');
+        // GH #570: an optional due date - a real date or nothing, never a guess.
+        $dueDate = self::argString($args, 'due_date', $payload);
+        if ($dueDate !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', substr($dueDate, 0, 10))) throw new Exception('due_date must be a date (YYYY-MM-DD)');
+        $dueDate = $dueDate !== '' ? substr($dueDate, 0, 10) : null;
 
         $conn = connectToDatabase();
         if ($ticketId) self::assertRecordInRunCompany($conn, 'tickets', $ticketId, 'ticket');
@@ -4657,6 +4677,19 @@ class WorkflowEngine
             $taskTenant,
         ]);
         $newId = (int)$conn->lastInsertId();
+        if ($dueDate !== null) $conn->prepare("UPDATE tasks SET due_date = ? WHERE id = ?")->execute([$dueDate, $newId]);
+        // GH #570: a task made by a contract's event (the notice deadline) is linked to the
+        // contract, as one made by a ticket's event is linked to the ticket - it shows on the
+        // contract's Tasks and the contract shows on the task.
+        $fromContract = (int)($payload['contract']['id'] ?? 0);
+        if ($fromContract > 0) {
+            require_once dirname(__DIR__, 2) . '/includes/db_errors.php';
+            try {
+                $conn->prepare("UPDATE tasks SET contract_id = ? WHERE id = ? AND EXISTS (SELECT 1 FROM contracts WHERE id = ?)")->execute([$fromContract, $newId, $fromContract]);
+            } catch (PDOException $e) {
+                if (!dbErrorIsUnknownColumn($e)) throw $e;
+            }
+        }
         // GH #426: a task a form's "What happens next" made remembers the request
         // (submission) it came from, as a raised ticket does (form_submissions.ticket_id).
         // Only when the run is about a submission, and once Database Verification has
@@ -4680,6 +4713,8 @@ class WorkflowEngine
             'priority_id' => $priorityId,
             'assignee_id' => $assigneeId,
             'ticket_id'   => $ticketId,
+            'due_date'    => $dueDate,
+            'contract_id' => $fromContract > 0 ? $fromContract : null,
         ];
     }
 

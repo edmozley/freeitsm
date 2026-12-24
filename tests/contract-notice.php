@@ -108,9 +108,68 @@ if ($expected) {
         $bad = false;
         try { ContractsService::saveContract($conn, $ctx, ['id' => $a, 'notice_unit' => 'fortnights']); } catch (ServiceError $e) { $bad = true; }
         ok('a bad value is refused before anything is written', $bad && $row($a)['notice_unit'] === 'months');
+
+        // ---- Stage 2: the decision, the trigger, the decision task, Watchtower ---------------
+        echo "\nStage 2 (decision, contract.notice_due, Watchtower)\n";
+        require_once __DIR__ . '/../includes/workflow_scheduled.php';
+        require_once __DIR__ . '/../includes/watchtower_queries.php';
+        ok('Database Verification has added the decision columns', contractNoticeDecisionReady($conn));
+        $dec = contractNoticeDecide($conn, $a, $admin, ['decision' => 'renegotiate']);
+        ok('a decision is recorded with who and when', $dec['decision'] === 'renegotiate' && $dec['decided_by_name'] !== null && $dec['decided_datetime'] !== null, json_encode($dec));
+        $bad = false; try { contractNoticeDecide($conn, $a, $admin, ['decision' => 'maybe']); } catch (ServiceError $e) { $bad = true; }
+        ok('an unknown decision is refused', $bad);
+        contractNoticeDecide($conn, $a, $admin, ['decision' => '']);
+        ok('"Not decided" clears the decision and who made it', $row($a)['notice_decision'] === null && $row($a)['notice_decided_by'] === null);
+
+        // The request's example, made relative to today: the deadline 30 days away, a 30-day
+        // lead time, a workflow that creates a task due on the deadline.
+        $today = (new DateTimeImmutable('now'))->format('Y-m-d');
+        $in30 = (new DateTimeImmutable('now'))->modify('+30 days')->format('Y-m-d');
+        $in20 = (new DateTimeImmutable('now'))->modify('+20 days')->format('Y-m-d');
+        $e = $made[] = ContractsService::saveContract($conn, $ctx, ['contract_number' => "ZZ-NT-E-$tag", 'title' => "ZZ notice due $tag", 'notice_date' => $in30])['id'];
+        $f = $made[] = ContractsService::saveContract($conn, $ctx, ['contract_number' => "ZZ-NT-F-$tag", 'title' => "ZZ notice sent $tag", 'notice_date' => $in30])['id'];
+        contractNoticeDecide($conn, $f, $admin, ['decision' => 'terminate', 'notice_sent_date' => $today]);
+        $g = $made[] = ContractsService::saveContract($conn, $ctx, ['contract_number' => "ZZ-NT-G-$tag", 'title' => "ZZ notice catch-up $tag", 'notice_date' => $in20])['id'];
+
+        $ledger = fn(int $id) => (int)$conn->query("SELECT COUNT(*) FROM workflow_scheduled_emissions WHERE trigger_event = 'contract.notice_due' AND entity_key LIKE 'contract:$id:notice:%'")->fetchColumn();
+        workflowEmitContractNoticeDue($conn);
+        ok('nobody listening: nothing fires and NOTHING is recorded (switching a workflow on later still works)', $ledger($e) === 0 && $ledger($g) === 0);
+
+        $cond = json_encode([['field' => 'notice.days_before', 'op' => 'equals', 'value' => '30'], ['field' => 'contract.title', 'op' => 'contains', 'value' => $tag]]);
+        $act = json_encode([['type' => 'create_task', 'args' => ['title' => 'ZZ decide {{contract.number}}', 'due_date' => '{{notice.deadline}}']]]);
+        $conn->prepare("INSERT INTO workflows (name, trigger_event, conditions, actions, is_active) VALUES (?, 'contract.notice_due', ?, ?, 1)")->execute(["ZZ-NT notice $tag", $cond, $act]);
+        $wf = (int)$conn->lastInsertId();
+        ok('a 30-day lead time named in a workflow is read from it', in_array(30, contractNoticeLeadTimes($conn), true));
+        $fired = workflowEmitContractNoticeDue($conn);
+        $tasks = fn(int $id) => $conn->query("SELECT id, due_date, contract_id FROM tasks WHERE title = " . $conn->quote('ZZ decide ' . "ZZ-NT-E-$tag"))->fetchAll(PDO::FETCH_ASSOC);
+        $te = $tasks($e);
+        ok('30 days before the deadline: one decision task is created', count($te) === 1, (string)$fired);
+        ok('...due on the last day to give notice, and linked to the contract', $te && substr((string)$te[0]['due_date'], 0, 10) === $in30 && (int)$te[0]['contract_id'] === $e, json_encode($te));
+        workflowEmitContractNoticeDue($conn);
+        workflowEmitContractNoticeDue($conn);
+        ok('repeated scheduler runs do not duplicate it', count($tasks($e)) === 1);
+        ok('a contract whose notice has been sent is not reminded', $ledger($f) === 0);
+        ok('catch-up: 20 days left fires the 30-day step once (90 recorded as done, not fired)', $ledger($g) >= 2
+           && (int)$conn->query("SELECT COUNT(*) FROM tasks WHERE title = " . $conn->quote("ZZ decide ZZ-NT-G-$tag"))->fetchColumn() === 1);
+        // The deadline moves (a new end date, a roll-forward): the lead times are armed again.
+        ContractsService::saveContract($conn, $ctx, ['id' => $e, 'notice_date' => (new DateTimeImmutable('now'))->modify('+29 days')->format('Y-m-d')]);
+        workflowEmitContractNoticeDue($conn);
+        ok('a moved deadline is a new deadline: it fires again', count($tasks($e)) === 2);
+
+        $before = (int)(getWatchtowerData($conn, $admin)['contracts']['notice_undecided_30d'] ?? -1);
+        ok('Watchtower counts undecided deadlines within 30 days (our two undecided ones at least)', $before >= 2, (string)$before);
+        contractNoticeDecide($conn, $e, $admin, ['decision' => 'renew']);
+        $after = (int)(getWatchtowerData($conn, $admin)['contracts']['notice_undecided_30d'] ?? -1);
+        ok('...and a decided one drops off', $after === $before - 1, "$before -> $after");
     } catch (Throwable $e) {
         ok('no unexpected error', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
     } finally {
+        if (!empty($wf)) {
+            try { $conn->exec("DELETE FROM workflow_executions WHERE workflow_id = $wf"); } catch (Throwable $x) {}
+            $conn->exec("DELETE FROM workflows WHERE id = $wf");
+        }
+        $conn->exec("DELETE FROM tasks WHERE title LIKE " . $conn->quote("ZZ decide ZZ-NT-%-$tag"));
+        foreach ($made as $id) { $conn->exec("DELETE FROM workflow_scheduled_emissions WHERE entity_key LIKE 'contract:" . (int)$id . ":notice:%'"); }
         foreach ($made as $id) { $conn->exec("DELETE FROM contracts WHERE id = " . (int)$id); }
         ok('nothing left behind', (int)$conn->query("SELECT COUNT(*) FROM contracts WHERE contract_number LIKE " . $conn->quote("ZZ-NT-%-$tag"))->fetchColumn() === 0);
     }

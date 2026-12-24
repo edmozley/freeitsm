@@ -7983,6 +7983,13 @@ CREATE TABLE IF NOT EXISTS `contracts` (
     `notice_unit`               VARCHAR(8) NULL,
     `notice_end_of`             VARCHAR(8) NULL,
     `notice_date_override`      TINYINT(1) NOT NULL DEFAULT 1,
+    -- GH #570: the renewal decision (renew | renegotiate | terminate; NULL = not decided) and
+    -- that notice was sent - each with who and when. FreeITSM never sends a notice itself.
+    `notice_decision`           VARCHAR(12) NULL,
+    `notice_decided_by`         INT NULL,
+    `notice_decided_datetime`   DATETIME NULL,
+    `notice_sent_date`          DATE NULL,
+    `notice_sent_by`            INT NULL,
     `contract_value`            DECIMAL(18,2) NULL,
     `currency`                  VARCHAR(3) NULL,
     `payment_schedule_id`       INT NULL,

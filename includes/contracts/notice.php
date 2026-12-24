@@ -249,3 +249,129 @@ function contractNoticeDetail(PDO $conn, array $c): ?array
         'calc'           => contractNoticeCalc($c),
     ];
 }
+
+// ======================================================================
+//  Stage 2 (GH #570 A4-A5): the decision, notice sent, the trigger, Watchtower
+// ======================================================================
+
+/** What a contract's renewal decision can be. Not decided = NULL. */
+const CONTRACT_DECISIONS = ['renew', 'renegotiate', 'terminate'];
+/** The time-based trigger and the condition field its lead times are read from. */
+const CONTRACT_NOTICE_EVENT = 'contract.notice_due';
+const CONTRACT_NOTICE_FIELD = 'notice.days_before';
+/** Lead times that always fire, like contract.expiring's windows; workflows can name others. */
+const CONTRACT_NOTICE_DEFAULT_DAYS = [90, 30, 7, 1];
+
+/** True once Database Verification has added the decision columns. */
+function contractNoticeDecisionReady(PDO $conn): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        try {
+            $conn->query("SELECT notice_decision, notice_decided_by, notice_decided_datetime, notice_sent_date, notice_sent_by FROM contracts LIMIT 0");
+            $ready = true;
+        } catch (Throwable $e) { $ready = false; }
+    }
+    return $ready;
+}
+
+/**
+ * Records the renewal decision and/or that notice was sent - only the keys given. Who and
+ * when are stored with each. FreeITSM never sends a notice itself: "notice sent" is what a
+ * person confirms they did.
+ *
+ * @param array $in  decision ('' / null = not decided, or one of CONTRACT_DECISIONS),
+ *                   notice_sent_date (Y-m-d, '' / null = not sent)
+ * @return array  the decision fields as stored
+ */
+function contractNoticeDecide(PDO $conn, int $contractId, int $analystId, array $in): array
+{
+    if (!contractNoticeDecisionReady($conn)) throw new ServiceError('unavailable', 'not_ready', 'Run System > Database Verification first.');
+    $sets = []; $args = [];
+    if (array_key_exists('decision', $in)) {
+        $d = (string)($in['decision'] ?? '');
+        if ($d !== '' && !in_array($d, CONTRACT_DECISIONS, true)) {
+            throw new ServiceError('validation', 'invalid_field', "'decision' must be one of: " . implode(', ', CONTRACT_DECISIONS) . '.');
+        }
+        $sets[] = 'notice_decision = ?';          $args[] = $d === '' ? null : $d;
+        $sets[] = 'notice_decided_by = ?';        $args[] = $d === '' ? null : ($analystId ?: null);
+        $sets[] = 'notice_decided_datetime = ' . ($d === '' ? 'NULL' : 'UTC_TIMESTAMP()');
+    }
+    if (array_key_exists('notice_sent_date', $in)) {
+        $s = trim((string)($in['notice_sent_date'] ?? ''));
+        if ($s !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $s) || !checkdate((int)substr($s, 5, 2), (int)substr($s, 8, 2), (int)substr($s, 0, 4)))) {
+            throw new ServiceError('validation', 'invalid_field', "'notice_sent_date' must be a date (YYYY-MM-DD).");
+        }
+        $sets[] = 'notice_sent_date = ?'; $args[] = $s === '' ? null : $s;
+        $sets[] = 'notice_sent_by = ?';   $args[] = $s === '' ? null : ($analystId ?: null);
+    }
+    if (!$sets) throw new ServiceError('validation', 'missing_field', 'Nothing to record.');
+    $args[] = $contractId;
+    $conn->prepare("UPDATE contracts SET " . implode(', ', $sets) . " WHERE id = ?")->execute($args);
+    return contractNoticeDecisionOf($conn, $contractId) ?? [];
+}
+
+/** A contract's decision and notice-sent fields, with names - or null before Verification. */
+function contractNoticeDecisionOf(PDO $conn, int $contractId): ?array
+{
+    if (!contractNoticeDecisionReady($conn)) return null;
+    $st = $conn->prepare("SELECT c.notice_decision, c.notice_decided_datetime, c.notice_sent_date,
+                                 db.full_name AS decided_by_name, sb.full_name AS sent_by_name
+                            FROM contracts c
+                       LEFT JOIN analysts db ON db.id = c.notice_decided_by
+                       LEFT JOIN analysts sb ON sb.id = c.notice_sent_by
+                           WHERE c.id = ?");
+    $st->execute([$contractId]);
+    $r = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$r) return null;
+    return [
+        'decision'          => $r['notice_decision'],
+        'decided_by_name'   => $r['decided_by_name'],
+        'decided_datetime'  => $r['notice_decided_datetime'],
+        'notice_sent_date'  => $r['notice_sent_date'],
+        'sent_by_name'      => $r['sent_by_name'],
+    ];
+}
+
+/** Contracts -> Settings: show undecided notice deadlines on Watchtower (on unless switched off). */
+function contractNoticeWatchtowerOn(PDO $conn): bool
+{
+    try {
+        $v = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'contracts_notice_watchtower'")->fetchColumn();
+        return $v === false || $v === null || $v === '' || $v === '1';
+    } catch (Throwable $e) {
+        return true;
+    }
+}
+
+/**
+ * The lead times that fire: the defaults (90, 30, 7, 1 days) plus every Notice · Days before
+ * value on an active contract.notice_due workflow (equals / one of the days named; "more
+ * than N" -> N + 1). Read from the workflows themselves - nothing is configured twice.
+ */
+function contractNoticeLeadTimes(PDO $conn): array
+{
+    $days = CONTRACT_NOTICE_DEFAULT_DAYS;
+    $st = $conn->prepare("SELECT conditions, actions FROM workflows WHERE trigger_event = ? AND is_active = 1");
+    $st->execute([CONTRACT_NOTICE_EVENT]);
+    $walk = function ($node) use (&$walk, &$days) {
+        if (!is_array($node)) return;
+        if (($node['field'] ?? null) === CONTRACT_NOTICE_FIELD) {
+            $op = (string)($node['op'] ?? 'equals');
+            $vals = $node['value'] ?? null;
+            $vals = is_array($vals) ? $vals : preg_split('/\s*,\s*/', (string)$vals, -1, PREG_SPLIT_NO_EMPTY);
+            foreach ($vals as $v) {
+                if (!is_numeric($v)) continue;
+                if ($op === 'equals' || $op === 'in') $days[] = (int)$v;
+                elseif ($op === 'gt') $days[] = (int)$v + 1;
+            }
+        }
+        foreach ($node as $child) if (is_array($child)) $walk($child);
+    };
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $wf) {
+        foreach (['conditions', 'actions'] as $col) $walk(json_decode((string)($wf[$col] ?? ''), true));
+    }
+    $days = array_values(array_unique(array_filter($days, fn($d) => $d >= 0 && $d <= 3650)));
+    sort($days);
+    return $days;
+}
