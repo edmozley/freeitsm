@@ -130,6 +130,48 @@ try {
     $tl = MajorIncidentsService::get($conn, $actx, $id)['timeline'];
     ok('anyone who can see it can add an update', ($tl[count($tl) - 1]['event'] ?? '') === 'update');
 
+    echo "\nChild tickets (stage 2)\n";
+    $mkChild = function (string $subject, ?string $email) use ($conn, $tag, &$made) {
+        static $n = 0; $n++;
+        $uid = null;
+        if ($email !== null) {
+            $conn->prepare("INSERT INTO users (email, display_name) VALUES (?, ?)")->execute([strtolower($email), "$tag requester $n"]);
+            $uid = (int)$conn->lastInsertId();
+        }
+        $conn->prepare("INSERT INTO tickets (ticket_number, subject, user_id, tenant_id, created_datetime) VALUES (?, ?, ?, NULL, UTC_TIMESTAMP())")
+             ->execute([substr("$tag-C$n", 0, 20), "$tag $subject", $uid]);
+        return $made['tickets'][] = (int)$conn->lastInsertId();
+    };
+    $c1 = $mkChild('email is down here too', "$tag-c1@example.invalid");
+    $c2 = $mkChild('cannot send email outlook', null);
+    $c3 = $mkChild('email down supplier outage', "$tag-c3@example.invalid");   // left unlinked: a suggestion
+    $c4 = $mkChild('printer jam on floor two', "$tag-c4@example.invalid");     // nothing in common: not suggested
+    $prevSettings = MajorIncidentsService::settings($conn);
+    ok('settings: children on resolve defaults to ask', in_array($prevSettings['children_on_resolve'], MajorIncidentsService::CHILDREN_MODES, true));
+    ok('someone who cannot run it cannot link children', refused(fn() => MajorIncidentsService::addChildren($conn, $pctx, $id, [$c1])) === 'forbidden');
+    $r = MajorIncidentsService::addChildren($conn, $mctx, $id, [$c1, $c2]);
+    ok('its manager links two child tickets', count($r['added']) === 2 && !$r['refused'], $r);
+    $kids = MajorIncidentsService::children($conn, $actx, $id);
+    ok('they are listed with who raised them', count($kids) === 2 && $kids[0]['requester_email'] === strtolower("$tag-c1@example.invalid"), $kids);
+    ok('...as ordinary parent / child ticket links', (int)$conn->query("SELECT COUNT(*) FROM ticket_links WHERE relation_type = 'parent' AND source_ticket_id = $ticketId AND target_ticket_id IN ($c1, $c2)")->fetchColumn() === 2);
+    $r = MajorIncidentsService::addChildren($conn, $mctx, $id, [$c1]);
+    ok('linking one twice is refused, not duplicated', !$r['added'] && count($r['refused']) === 1, $r);
+    ok('the timeline says so', in_array('children_added', array_column(MajorIncidentsService::get($conn, $actx, $id)['timeline'], 'event'), true));
+    $sug = array_column(MajorIncidentsService::suggestions($conn, $actx, $id), 'id');
+    ok('a ticket sharing words is suggested, one with nothing in common is not, linked ones are not', in_array($c3, $sug, true) && !in_array($c4, $sug, true) && !in_array($c1, $sug, true), $sug);
+    $m = MajorIncidentsService::messageChildren($conn, $mctx, $id, 'We are working on it - next update at 11:00.');
+    $why = array_column($m['skipped'], 1, 0);
+    ok('update everyone: no mailbox and no email address are named and skipped, never silent', $m['sent'] === 0 && count($m['skipped']) === 2
+        && in_array('no_mailbox', $why, true) && in_array('no_email', $why, true), $m);
+    ok('...and it is written on the timeline', in_array('update_sent', array_column(MajorIncidentsService::get($conn, $actx, $id)['timeline'], 'event'), true));
+    MajorIncidentsService::removeChild($conn, $mctx, $id, $c2);
+    ok('unlinking one leaves the ticket and the other child', count(MajorIncidentsService::children($conn, $actx, $id)) === 1
+        && (int)$conn->query("SELECT COUNT(*) FROM tickets WHERE id = $c2")->fetchColumn() === 1);
+    MajorIncidentsService::saveSettings($conn, $actx, ['children_on_resolve' => 'ask']);
+    ok('a status that does not exist is refused', refused(fn() => MajorIncidentsService::saveSettings($conn, $actx, ['children_status_id' => 999999999])) === 'invalid_field');
+    $closedTo = MajorIncidentsService::childrenStatus($conn);
+    ok('the children move to the first closed status unless another is chosen', $closedTo && $closedTo['is_closed'], $closedTo);
+
     // A required role nobody holds stops Resolve.
     $rid = MajorIncidentsService::saveRole($conn, $actx, ['name' => "$tag scribe", 'is_required' => 1]);
     $made['roles'][] = $rid;
@@ -139,7 +181,12 @@ try {
     MajorIncidentsService::setRole($conn, $mctx, $id, $rid, $plain);
     // Read now: a later notice about the same major incident, still unread, is coalesced into this row.
     $roleNotice = (int)$conn->query("SELECT COUNT(*) FROM notifications WHERE analyst_id = $plain AND event_type = 'major_incident.role' AND entity_type = 'major_incident' AND entity_id = $id")->fetchColumn();
-    MajorIncidentsService::close($conn, $mctx, $id, 'resolved', 'Supplier fixed the relay');
+    MajorIncidentsService::close($conn, $mctx, $id, 'resolved', 'Supplier fixed the relay', true);   // Ask, box ticked
+    $st = $conn->query("SELECT ts.is_closed FROM tickets t JOIN ticket_statuses ts ON ts.id = t.status_id WHERE t.id = $c1")->fetchColumn();
+    ok('Resolve with the box ticked moves the open child to the closed status', (int)$st === 1);
+    ok('...with an internal note on it naming the major incident', (int)$conn->query("SELECT COUNT(*) FROM ticket_notes WHERE ticket_id = $c1 AND note_text LIKE " . $conn->quote('%' . MajorIncidentsService::reference($id) . '%'))->fetchColumn() === 1);
+    ok('...and the timeline names it', in_array('children_resolved', array_column(MajorIncidentsService::get($conn, $actx, $id)['timeline'], 'event'), true));
+    MajorIncidentsService::saveSettings($conn, $actx, $prevSettings);
     $mi = MajorIncidentsService::get($conn, $actx, $id);
     ok('once the role is held it resolves', $mi['status'] === 'resolved' && $mi['resolved_datetime'] !== null && !$mi['can_run']);
     $told = function (int $who, string $type) use ($conn, &$id) {
@@ -283,6 +330,7 @@ try {
     $conn->exec("DELETE FROM workflow_executions WHERE workflow_id IN ($wfs)");
     $conn->exec("DELETE FROM workflows WHERE id IN ($wfs)");
     $tk = $in($made['tickets']);
+    $conn->exec("DELETE FROM ticket_links WHERE source_ticket_id IN ($tk) OR target_ticket_id IN ($tk)");
     $conn->exec("DELETE FROM ticket_assets WHERE ticket_id IN ($tk)");
     $conn->exec('DELETE FROM assets WHERE id IN (' . $in($made['assets']) . ')');
     foreach (['emails', 'ticket_notes', 'ticket_audit', 'ticket_number_history', 'ticket_watchers', 'ticket_time_entries'] as $tb) {

@@ -50,7 +50,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('major-incidents', t('major-incidents.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=3">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -66,6 +66,30 @@ $panel = function (string $id) use ($activeTabId) {
 <?php if (!$ready): ?>
         <div class="mi-empty"><?php echo htmlspecialchars(t('major-incidents.not_ready')); ?></div>
 <?php else: ?>
+        <?php if (settingsTabVisible($visibleTabs, 'general')): ?>
+        <div <?php echo $panel('general'); ?> data-capability="<?php echo capKey(Cap::MAJOR_INCIDENTS_GENERAL); ?>">
+            <div class="section-header">
+                <div><h2><?php echo $S('tab_general'); ?></h2><p class="mi-set-intro"><?php echo $S('general_intro'); ?></p></div>
+            </div>
+            <div class="mi-set-form">
+                <h3><?php echo $S('children_heading'); ?></h3>
+                <div class="form-group">
+                    <label for="msChildrenMode"><?php echo $S('children_on_resolve'); ?></label>
+                    <select id="msChildrenMode">
+                        <?php foreach (['ask', 'always', 'never'] as $m): ?><option value="<?php echo $m; ?>"><?php echo $S('children_' . $m); ?></option><?php endforeach; ?>
+                    </select>
+                    <p class="mi-set-hint"><?php echo $S('children_on_resolve_hint'); ?></p>
+                </div>
+                <div class="form-group">
+                    <label for="msChildrenStatus"><?php echo $S('children_status'); ?></label>
+                    <select id="msChildrenStatus"></select>
+                    <p class="mi-set-hint"><?php echo $S('children_status_hint'); ?></p>
+                </div>
+                <button type="button" class="btn btn-primary" id="msSaveGeneral"><?php echo $C('save'); ?></button>
+                <span class="mi-set-saved" id="msGeneralSaved" hidden><?php echo $S('saved'); ?></span>
+            </div>
+        </div>
+        <?php endif; ?>
         <?php if (settingsTabVisible($visibleTabs, 'criteria')): ?>
         <div <?php echo $panel('criteria'); ?> data-capability="<?php echo capKey(Cap::MAJOR_INCIDENTS_CRITERIA); ?>">
             <div class="section-header">
@@ -133,7 +157,7 @@ $panel = function (string $id) use ($activeTabId) {
             </div>
         </div>
     </div>
-    <script src="../../assets/js/major-incidents-settings.js?v=1"></script>
+    <script src="../../assets/js/major-incidents-settings.js?v=2"></script>
 <?php else: ?>
     <script>
     /** The switcher renderSettingsTabBar()'s buttons call - here only so the tabs work before Database Verification. */

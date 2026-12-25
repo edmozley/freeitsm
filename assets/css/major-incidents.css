@@ -134,3 +134,25 @@ a.mi-tile:hover { border-color: var(--mi-accent); }
 
 /* ---- Help (help.php): help.css in the module's accent (its four-variable contract) */
 body.mi-help { --accent: var(--mi-accent); --accent-hover: var(--mi-accent-hover); --accent-soft: var(--mi-accent-soft); --on-accent: var(--mi-on-accent); }
+
+/* Stage 2: the General settings form - a column of fields, not a table. */
+.mi-set-form { max-width: 640px; }
+.mi-set-form h3 { margin: 0 0 var(--space-3, 12px); font-size: var(--font-size-lg, 15px); }
+.mi-set-form .form-group { margin-bottom: var(--space-4, 16px); }
+.mi-set-form select { min-width: 280px; max-width: 100%; }
+
+/* Stage 2: the Child tickets card, its suggestions and the link picker. */
+.mi-card-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); flex-wrap: wrap; }
+.mi-card-title h2 { margin: 0; }
+.mi-actions-inline { margin: 0; }
+.mi-count { color: var(--text-dim); font-weight: 400; }
+.mi-children td { vertical-align: top; }
+.mi-nowrap { white-space: nowrap; }
+.mi-suggest { margin-top: var(--space-4, 16px); padding-top: var(--space-3, 12px); border-top: 1px solid var(--border); }
+.mi-suggest h3 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-base, 14px); }
+.mi-suggest-row { display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border); }
+.mi-suggest-row .btn { margin-left: auto; }
+.mi-pick-list { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md, 6px); }
+.mi-pick { display: flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--border); cursor: pointer; }
+.mi-pick:last-child { border-bottom: 0; }
+.mi-check { display: flex; align-items: center; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); }

@@ -47,7 +47,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
     <title><?php echo htmlspecialchars(pageTitle('major-incidents', $id ? MajorIncidentsService::reference($id) : t('major-incidents.declare.title'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=2">
+    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=3">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -103,6 +103,16 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
                         <div class="mi-field"><div class="mi-label"><?php echo $L('view.bridge'); ?></div><div id="miBridgeOut"></div></div>
                     </div>
                 </section>
+                <section class="mi-card" id="miChildrenCard">
+                    <div class="mi-card-title"><h2><?php echo $L('view.children'); ?> <span class="mi-count" id="miChildCount"></span></h2>
+                        <div class="mi-actions mi-actions-inline" id="miChildActions" hidden>
+                            <button type="button" class="btn btn-secondary" id="miMessageBtn"><?php echo $L('view.message'); ?></button>
+                            <button type="button" class="btn btn-primary" id="miAddChildBtn"><?php echo $L('view.children_add'); ?></button>
+                        </div></div>
+                    <p class="mi-dim"><?php echo $L('view.children_hint'); ?></p>
+                    <div id="miChildren"></div>
+                    <div id="miSuggestions"></div>
+                </section>
                 <section class="mi-card">
                     <h2><?php echo $L('view.timeline'); ?></h2>
                     <form class="mi-update" id="miUpdateForm" hidden>
@@ -143,6 +153,37 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
             </div>
         </div>
 
+        <!-- Stage 2: link child tickets -->
+        <div class="modal" id="miChildrenModal" aria-hidden="true">
+            <div class="modal-content mi-modal">
+                <div class="modal-header"><?php echo $L('view.children_add_title'); ?></div>
+                <div class="modal-body">
+                    <div class="form-group"><input type="search" id="mkSearch" autocomplete="off" placeholder="<?php echo $L('view.children_search_ph'); ?>" aria-label="<?php echo $L('view.children_search_ph'); ?>"></div>
+                    <p class="mi-set-hint"><?php echo $L('view.children_pick_hint'); ?></p>
+                    <div class="mi-pick-list" id="mkList"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-mi-close="miChildrenModal"><?php echo $C('cancel'); ?></button>
+                    <button type="button" class="btn btn-primary" id="mkLink"><?php echo $L('view.children_link'); ?></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 2: one update to everyone affected -->
+        <div class="modal" id="miMessageModal" aria-hidden="true">
+            <div class="modal-content mi-modal">
+                <div class="modal-header"><?php echo $L('view.message_title'); ?></div>
+                <div class="modal-body">
+                    <p class="mi-set-hint"><?php echo $L('view.message_hint'); ?></p>
+                    <div class="form-group"><textarea id="mmText" rows="5" maxlength="5000" placeholder="<?php echo $L('view.message_ph'); ?>" aria-label="<?php echo $L('view.message_ph'); ?>"></textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-mi-close="miMessageModal"><?php echo $C('cancel'); ?></button>
+                    <button type="button" class="btn btn-primary" id="mmSend"><?php echo $L('view.message_send'); ?></button>
+                </div>
+            </div>
+        </div>
+
         <!-- Resolve / Stand down -->
         <div class="modal" id="miCloseModal" aria-hidden="true">
             <div class="modal-content mi-modal">
@@ -150,6 +191,8 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
                 <div class="modal-body">
                     <p class="mi-set-hint" id="mcHint"></p>
                     <div class="form-group"><label for="mcNote" id="mcNoteLabel"></label><textarea id="mcNote" rows="3" maxlength="1000"></textarea></div>
+                    <label class="mi-check" id="mcChildrenRow" hidden><input type="checkbox" id="mcChildren" checked> <span id="mcChildrenLabel"></span></label>
+                    <p class="mi-set-hint" id="mcChildrenAlways" hidden></p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-mi-close="miCloseModal"><?php echo $C('cancel'); ?></button>
@@ -160,7 +203,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
 <?php endif; ?>
     </div>
 <?php if ($ready): ?>
-    <script src="../assets/js/major-incidents.js?v=1"></script>
+    <script src="../assets/js/major-incidents.js?v=2"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

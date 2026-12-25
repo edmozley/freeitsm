@@ -24,6 +24,12 @@ return [
 
     'tabs' => [
         [
+            'id'        => 'general',
+            'cap'       => capKey(Cap::MAJOR_INCIDENTS_GENERAL),
+            'label_key' => 'major-incidents.settings.tab_general',
+            'grant'     => 'Change how major incidents work: what happens to the child tickets on Resolve',
+        ],
+        [
             'id'        => 'criteria',
             'cap'       => capKey(Cap::MAJOR_INCIDENTS_CRITERIA),
             'label_key' => 'major-incidents.settings.tab_criteria',

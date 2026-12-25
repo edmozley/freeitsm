@@ -125,6 +125,42 @@
             analysts = f.success ? f.analysts : [];
         }
         drawView();
+        children();
+    }
+
+    // ---- Stage 2: the children ----
+    let kids = { children: [], suggestions: [], on_resolve: 'ask', resolve_status: null };
+    async function children() {
+        const d = await get('action=children&id=' + window.MI_ID);
+        if (d.success) kids = d;
+        drawChildren();
+    }
+    function drawChildren() {
+        const run = mi && mi.can_run;
+        const open = kids.children.filter(c => !c.is_closed);
+        $('miChildCount').textContent = kids.children.length ? '(' + kids.children.length + ')' : '';
+        $('miChildActions').hidden = !run;
+        $('miMessageBtn').disabled = !open.length;
+        $('miChildren').innerHTML = kids.children.length ? '<table class="mi-table mi-children"><tbody>' + kids.children.map(c => `<tr>
+                <td><a class="mi-name" href="${ticketUrl(c.id)}">${esc(c.number)}</a></td>
+                <td>${esc(c.subject)}</td>
+                <td class="mi-dim">${esc(c.requester || c.requester_email || '-')}</td>
+                <td class="mi-dim">${esc(c.status || '')}</td>
+                <td class="mi-nowrap">${run ? `<button type="button" class="mi-link" data-unlink="${c.id}" data-num="${esc(c.number)}">${esc(T('view.children_remove'))}</button>` : ''}</td></tr>`).join('') + '</tbody></table>'
+            : `<div class="mi-dim">${esc(T('view.children_none'))}</div>`;
+        $('miSuggestions').innerHTML = run && kids.suggestions.length ? `<div class="mi-suggest"><h3>${esc(T('view.suggestions'))}</h3>
+                <p class="mi-dim">${esc(T('view.suggestions_hint'))}</p>` + kids.suggestions.map(s => `<div class="mi-suggest-row">
+                <a class="mi-name" href="${ticketUrl(s.id)}">${esc(s.number)}</a> <span>${esc(s.subject)}</span>
+                <span class="mi-dim">${esc(s.why === 'ci' ? T('view.suggest_ci') : T('view.suggest_words', { words: s.words.join(', ') }))}</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-suggest="${s.id}">${esc(T('view.children_add'))}</button></div>`).join('') + '</div>' : '';
+    }
+    async function linkChildren(ids) {
+        const r = await post({ action: 'add_children', id: mi.id, ticket_ids: ids });
+        if (!r.success) { toast(r.error, 'error'); return false; }
+        if (r.added.length) toast(T('view.children_added', { n: r.added.length }));
+        if (r.refused.length) toast(T('view.children_refused', { list: r.refused.map(x => x[0] + ' - ' + x[1]).join('; ') }), 'error');
+        view();
+        return true;
     }
 
     function drawView() {
@@ -201,13 +237,59 @@
             $('mcNoteLabel').textContent = T(h === 'resolved' ? 'view.resolve_note' : 'view.stand_down_reason');
             $('mcSave').textContent = T(h === 'resolved' ? 'view.resolve' : 'view.stand_down');
             $('mcNote').value = '';
+            const openKids = kids.children.filter(c => !c.is_closed).length;
+            const showKids = h === 'resolved' && openKids > 0 && kids.resolve_status;
+            $('mcChildrenRow').hidden = !(showKids && kids.on_resolve === 'ask');
+            $('mcChildrenAlways').hidden = !(showKids && kids.on_resolve === 'always');
+            $('mcChildrenLabel').textContent = T('view.resolve_children', { n: openKids, status: kids.resolve_status || '' });
+            $('mcChildrenAlways').textContent = T('view.resolve_children_always', { n: openKids, status: kids.resolve_status || '' });
+            $('mcChildren').checked = true;
             openModal('miCloseModal');
             setTimeout(() => $('mcNote').focus(), 50);
         };
         $('miResolveBtn').addEventListener('click', () => closeDialog('resolved'));
+        // Stage 2 wiring
+        let pickTimer = null;
+        const pick = async () => {
+            const d = await get('action=linkable&id=' + mi.id + '&q=' + encodeURIComponent($('mkSearch').value.trim()));
+            const have = new Set(kids.children.map(c => c.id));
+            const rows = (d.tickets || []).filter(t => !have.has(Number(t.id)) && (!mi.ticket || Number(t.id) !== mi.ticket.id));
+            $('mkList').innerHTML = rows.length ? rows.map(t => `<label class="mi-pick"><input type="checkbox" value="${Number(t.id)}"> <strong>${esc(t.ticket_number)}</strong> ${esc(t.subject)} <span class="mi-dim">${esc(t.status || '')}</span></label>`).join('')
+                : `<div class="mi-dim">${esc(T('view.children_none_found'))}</div>`;
+        };
+        $('miAddChildBtn').addEventListener('click', () => { $('mkSearch').value = ''; pick(); openModal('miChildrenModal'); setTimeout(() => $('mkSearch').focus(), 50); });
+        $('mkSearch').addEventListener('input', () => { clearTimeout(pickTimer); pickTimer = setTimeout(pick, 250); });
+        $('mkLink').addEventListener('click', async () => {
+            const ids = Array.from(document.querySelectorAll('#mkList input:checked')).map(i => parseInt(i.value, 10));
+            if (!ids.length) return;
+            if (await linkChildren(ids)) closeModal('miChildrenModal');
+        });
+        $('miSuggestions').addEventListener('click', e => { const b = e.target.closest('[data-suggest]'); if (b) linkChildren([parseInt(b.dataset.suggest, 10)]); });
+        $('miChildren').addEventListener('click', async e => {
+            const b = e.target.closest('[data-unlink]');
+            if (!b) return;
+            const go = typeof window.showConfirm === 'function' ? await window.showConfirm(T('view.children_remove_confirm', { number: b.dataset.num })) : window.confirm(T('view.children_remove_confirm', { number: b.dataset.num }));
+            if (!go) return;
+            const r = await post({ action: 'remove_child', id: mi.id, ticket_id: parseInt(b.dataset.unlink, 10) });
+            if (!r.success) { toast(r.error, 'error'); return; }
+            view();
+        });
+        $('miMessageBtn').addEventListener('click', () => { $('mmText').value = ''; openModal('miMessageModal'); setTimeout(() => $('mmText').focus(), 50); });
+        $('mmSend').addEventListener('click', async () => {
+            const r = await post({ action: 'message_children', id: mi.id, text: $('mmText').value });
+            if (!r.success) { toast(r.error, 'error'); return; }
+            closeModal('miMessageModal');
+            toast(T('view.message_result', { sent: r.sent }));
+            const why = { closed: 'skip_closed', no_email: 'skip_no_email', no_mailbox: 'skip_no_mailbox' };
+            if (r.skipped.length) toast(T('view.message_skipped', { list: r.skipped.map(x => T('view.' + why[x[1]], { number: x[0] })).join(', ') }), 'warning');
+            if (r.failed.length) toast(T('view.message_failed', { list: r.failed.map(x => x[0] + ' - ' + x[1]).join('; ') }), 'error');
+            view();
+        });
         $('miStandDownBtn').addEventListener('click', () => closeDialog('stood_down'));
         $('mcSave').addEventListener('click', async () => {
-            const r = await post({ action: 'close', id: mi.id, how, note: $('mcNote').value });
+            const body = { action: 'close', id: mi.id, how, note: $('mcNote').value };
+            if (!$('mcChildrenRow').hidden) body.resolve_children = $('mcChildren').checked;
+            const r = await post(body);
             if (!r.success) { toast(r.error, 'error'); return; }
             closeModal('miCloseModal'); toast(T('view.saved')); view();
         });

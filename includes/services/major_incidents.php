@@ -466,7 +466,7 @@ final class MajorIncidentsService
      *
      * @param string $how  resolved | stood_down
      */
-    public static function close(PDO $conn, ActorContext $ctx, int $miId, string $how, string $note = ''): void
+    public static function close(PDO $conn, ActorContext $ctx, int $miId, string $how, string $note = '', ?bool $resolveChildren = null): void
     {
         $mi = self::loadForActor($conn, $ctx, $miId);
         self::assertCanRun($conn, $ctx, $mi);
@@ -493,6 +493,9 @@ final class MajorIncidentsService
         self::event($conn, $miId, $ctx, 'resolved', $note !== '' ? $note : null);
         self::ticketNote($conn, $ctx, (int)$mi['ticket_id'], t('major-incidents.note.resolved', ['ref' => self::reference($miId)]) . ($note !== '' ? "\n\n" . $note : ''));
         self::tellHolders($conn, $ctx, $miId, t('major-incidents.status.resolved') . ($note !== '' ? ': ' . $note : ''));
+        // Stage 2: the children resolved with it - always, never, or as the person chose (Ask).
+        $mode = self::settings($conn)['children_on_resolve'];
+        if ($mode === 'always' || ($mode === 'ask' && $resolveChildren === true)) self::resolveChildren($conn, $ctx, $miId, $note);
         self::dispatch($conn, 'major_incident.resolved', $miId);
     }
 
@@ -705,6 +708,256 @@ final class MajorIncidentsService
     }
 
     /** Announces it (workflows, the bell): the major incident and its ticket. Never stops the caller. */
+    // ======================================================================
+    //  Stage 2: the children (wiki Major-Incidents-Design section 3)
+    // ======================================================================
+
+    /** What happens to the children on Resolve: ask (the default), always or never. */
+    const CHILDREN_MODES = ['ask', 'always', 'never'];
+
+    /**
+     * The module's General settings (Major incidents -> Settings -> General), with their defaults.
+     *
+     * @return array{children_on_resolve:string, children_status_id:?int}
+     */
+    public static function settings(PDO $conn): array
+    {
+        $out = ['children_on_resolve' => 'ask', 'children_status_id' => null];
+        try {
+            $st = $conn->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('mi_children_on_resolve', 'mi_children_status_id')");
+            foreach ($st->fetchAll(PDO::FETCH_KEY_PAIR) as $k => $v) {
+                if ($k === 'mi_children_on_resolve' && in_array($v, self::CHILDREN_MODES, true)) $out['children_on_resolve'] = $v;
+                if ($k === 'mi_children_status_id' && ctype_digit((string)$v) && (int)$v > 0) $out['children_status_id'] = (int)$v;
+            }
+        } catch (PDOException $e) { /* defaults */ }
+        return $out;
+    }
+
+    /** Saves the General settings - only the keys given, each checked. */
+    public static function saveSettings(PDO $conn, ActorContext $ctx, array $in): array
+    {
+        $put = $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+        if (array_key_exists('children_on_resolve', $in)) {
+            if (!in_array($in['children_on_resolve'], self::CHILDREN_MODES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose ask, always or never.');
+            $put->execute(['mi_children_on_resolve', $in['children_on_resolve']]);
+        }
+        if (array_key_exists('children_status_id', $in)) {
+            $id = (int)$in['children_status_id'];
+            if ($id > 0) {
+                $c = $conn->prepare("SELECT 1 FROM ticket_statuses WHERE id = ?");
+                $c->execute([$id]);
+                if (!$c->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'That ticket status does not exist.');
+            }
+            $put->execute(['mi_children_status_id', $id > 0 ? (string)$id : '']);
+        }
+        return self::settings($conn);
+    }
+
+    /**
+     * The status the children move to on Resolve: the one chosen in Settings, else the first
+     * closed status - the same order Tickets -> Settings shows them in.
+     */
+    public static function childrenStatus(PDO $conn): ?array
+    {
+        $id = self::settings($conn)['children_status_id'];
+        $st = $id
+            ? $conn->prepare("SELECT id, name, is_closed FROM ticket_statuses WHERE id = ?")
+            : $conn->prepare("SELECT id, name, is_closed FROM ticket_statuses WHERE is_closed = 1 ORDER BY display_order, id LIMIT 1");
+        $st->execute($id ? [$id] : []);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        return $r ? ['id' => (int)$r['id'], 'name' => $r['name'], 'is_closed' => (bool)(int)$r['is_closed']] : null;
+    }
+
+    /**
+     * The child tickets: the tickets linked as children of the major incident's ticket
+     * (ticket_links, relation parent - the Linking Tickets parent / child), only the ones this
+     * analyst may open, with who raised each and whether it is still open.
+     */
+    public static function children(PDO $conn, ActorContext $ctx, int $miId): array
+    {
+        require_once __DIR__ . '/../ticket_links.php';
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        $kids = ticketLinksFor($conn, (int)$mi['ticket_id'])['children'];
+        if (!$kids) return [];
+        $ids = array_map(fn($k) => (int)$k['ticket_id'], $kids);
+        $st = $conn->prepare("SELECT t.id, t.ticket_number, t.subject, ts.name AS status, COALESCE(ts.is_closed, 0) AS is_closed,
+                                     u.display_name AS requester, u.email AS requester_email, t.created_datetime
+                                FROM tickets t
+                           LEFT JOIN ticket_statuses ts ON ts.id = t.status_id
+                           LEFT JOIN users u ON u.id = t.user_id
+                               WHERE t.id IN (" . implode(',', array_fill(0, count($ids), '?')) . ") AND t.deleted_datetime IS NULL
+                            ORDER BY t.created_datetime");
+        $st->execute($ids);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if ($ctx->actorId > 0 && !analystCanAccessTicket($conn, $ctx->actorId, (int)$r['id'])) continue;
+            $out[] = ['id' => (int)$r['id'], 'number' => $r['ticket_number'], 'subject' => $r['subject'], 'status' => $r['status'],
+                      'is_closed' => (bool)(int)$r['is_closed'], 'requester' => $r['requester'], 'requester_email' => $r['requester_email'],
+                      'created_datetime' => $r['created_datetime']];
+        }
+        return $out;
+    }
+
+    /**
+     * Links tickets as children - through ticketLinkCreate() 'parent_of', so the Linking Tickets
+     * rules hold (one parent per ticket, no loops, the same company) and both tickets' activity
+     * logs record it. Returns ['added' => [numbers], 'refused' => [[number, reason]]].
+     *
+     * @param int[] $ticketIds
+     */
+    public static function addChildren(PDO $conn, ActorContext $ctx, int $miId, array $ticketIds): array
+    {
+        require_once __DIR__ . '/../ticket_links.php';
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        self::assertCanRun($conn, $ctx, $mi);
+        $added = []; $refused = [];
+        foreach (array_unique(array_map('intval', $ticketIds)) as $tid) {
+            if ($tid <= 0) continue;
+            $num = ticketLinkNum($conn, $tid);
+            if ($ctx->actorId > 0 && !analystCanAccessTicket($conn, $ctx->actorId, $tid)) { $refused[] = [$num ?: '#' . $tid, 'Ticket not found.']; continue; }
+            $r = ticketLinkCreate($conn, $ctx->actorId, (int)$mi['ticket_id'], $tid, 'parent_of');
+            if (!empty($r['success'])) $added[] = $num; else $refused[] = [$num, (string)($r['error'] ?? 'Could not link it.')];
+        }
+        if ($added) self::event($conn, $miId, $ctx, 'children_added', implode(', ', $added));
+        return ['added' => $added, 'refused' => $refused];
+    }
+
+    /** Unlinks one child ticket (its link only - the ticket itself is untouched). */
+    public static function removeChild(PDO $conn, ActorContext $ctx, int $miId, int $ticketId): void
+    {
+        require_once __DIR__ . '/../ticket_links.php';
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        self::assertCanRun($conn, $ctx, $mi);
+        foreach (ticketLinksFor($conn, (int)$mi['ticket_id'])['children'] as $k) {
+            if ((int)$k['ticket_id'] !== $ticketId) continue;
+            $r = ticketLinkRemove($conn, $ctx->actorId, (int)$k['link_id']);
+            if (empty($r['success'])) throw new ServiceError('validation', 'invalid_field', (string)($r['error'] ?? 'Could not unlink it.'));
+            self::event($conn, $miId, $ctx, 'child_removed', (string)$k['ticket_number']);
+            return;
+        }
+        throw new ServiceError('not_found', 'not_found', 'That ticket is not a child of this major incident.');
+    }
+
+    /**
+     * Tickets that look like they are about the same outage - suggested, never linked by
+     * themselves (an analyst confirms each): open, in the major incident's company, raised from
+     * an hour before it was declared, not already linked, and either sharing a CMDB object with
+     * its ticket or sharing at least two words of four letters or more with its subject and summary.
+     * Only tickets this analyst may open. Strongest first, at most $limit.
+     */
+    public static function suggestions(PDO $conn, ActorContext $ctx, int $miId, int $limit = 10): array
+    {
+        require_once __DIR__ . '/../ticket_links.php';
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        if ($mi['status'] !== 'active') return [];
+        $miTicket = (int)$mi['ticket_id'];
+        $t = $conn->prepare("SELECT subject, tenant_id FROM tickets WHERE id = ?");
+        $t->execute([$miTicket]);
+        $mt = $t->fetch(PDO::FETCH_ASSOC) ?: ['subject' => '', 'tenant_id' => null];
+        $linked = array_map(fn($k) => (int)$k['ticket_id'], ticketLinksFor($conn, $miTicket)['children']);
+        $linked[] = $miTicket;
+        $words = self::significantWords((string)$mt['subject'] . ' ' . (string)$mi['summary']);
+        $where = "t.deleted_datetime IS NULL AND COALESCE(ts.is_closed, 0) = 0 AND t.created_datetime >= DATE_SUB(?, INTERVAL 1 HOUR)
+                  AND t.id NOT IN (" . implode(',', array_fill(0, count($linked), '?')) . ")
+                  AND NOT EXISTS (SELECT 1 FROM ticket_links pl WHERE pl.relation_type = 'parent' AND pl.target_ticket_id = t.id)";
+        $args = array_merge([$mi['declared_datetime']], $linked);
+        // The same company - and a NULL company IS the Default one (the link picker's own rule).
+        $def = (int)getDefaultTenantId($conn);
+        $tid = $mt['tenant_id'] === null ? $def : (int)$mt['tenant_id'];
+        $where .= $tid === $def ? ' AND (t.tenant_id IS NULL OR t.tenant_id = ?)' : ' AND t.tenant_id = ?';
+        $args[] = $tid;
+        $st = $conn->prepare("SELECT t.id, t.ticket_number, t.subject, t.created_datetime,
+                                     (SELECT COUNT(*) FROM ticket_cmdb_objects a JOIN ticket_cmdb_objects b ON b.cmdb_object_id = a.cmdb_object_id
+                                       WHERE a.ticket_id = t.id AND b.ticket_id = ?) AS shared_cis
+                                FROM tickets t LEFT JOIN ticket_statuses ts ON ts.id = t.status_id
+                               WHERE $where ORDER BY t.created_datetime DESC LIMIT 300");
+        try {
+            $st->execute(array_merge([$miTicket], $args));
+            $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            return [];   // the CMDB link table not there yet
+        }
+        $out = [];
+        foreach ($rows as $r) {
+            $common = array_values(array_intersect($words, self::significantWords((string)$r['subject'])));
+            $cis = (int)$r['shared_cis'];
+            if ($cis === 0 && count($common) < 2) continue;
+            if ($ctx->actorId > 0 && !analystCanAccessTicket($conn, $ctx->actorId, (int)$r['id'])) continue;
+            $out[] = ['id' => (int)$r['id'], 'number' => $r['ticket_number'], 'subject' => $r['subject'], 'created_datetime' => $r['created_datetime'],
+                      'why' => $cis > 0 ? 'ci' : 'words', 'words' => array_slice($common, 0, 4), 'score' => $cis * 10 + count($common)];
+        }
+        usort($out, fn($a, $b) => $b['score'] <=> $a['score'] ?: strcmp((string)$b['created_datetime'], (string)$a['created_datetime']));
+        return array_slice($out, 0, max(1, $limit));
+    }
+
+    /** The words of four letters or more, lower case, once each - what suggestions compare. */
+    private static function significantWords(string $text): array
+    {
+        preg_match_all('/[\p{L}\p{N}]{4,}/u', mb_strtolower($text), $m);
+        $stop = ['this', 'that', 'with', 'from', 'have', 'there', 'their', 'what', 'when', 'will', 'your', 'about', 'cannot', 'please', 'since', 'still', 'been', 'into', 'some', 'they', 'them', 'were', 'does', 'only'];
+        return array_values(array_diff(array_unique($m[0]), $stop));
+    }
+
+    /**
+     * One update to everyone affected: an email to each child ticket's requester, ON their own
+     * ticket - from that ticket's mailbox, with its [SDREF:...] so a reply threads back to it,
+     * and filed on the ticket like any reply. Sent through mailboxSendSimple() (the provider's
+     * own route, logged in the email send log - a failure is recorded there, never silent).
+     * Returns ['sent' => n, 'skipped' => [[number, why]], 'failed' => [[number, error]]].
+     */
+    public static function messageChildren(PDO $conn, ActorContext $ctx, int $miId, string $text): array
+    {
+        require_once __DIR__ . '/../template_email.php';
+        require_once __DIR__ . '/../mailbox_send.php';
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        self::assertCanRun($conn, $ctx, $mi);
+        $text = trim($text);
+        if ($text === '') throw new ServiceError('validation', 'missing_field', 'Write the update first.');
+        $sent = 0; $skipped = []; $failed = [];
+        foreach (self::children($conn, $ctx, $miId) as $c) {
+            if ($c['is_closed']) { $skipped[] = [$c['number'], 'closed']; continue; }
+            if (!filter_var((string)$c['requester_email'], FILTER_VALIDATE_EMAIL)) { $skipped[] = [$c['number'], 'no_email']; continue; }
+            $mailbox = templateGetMailboxForTicket($conn, $c['id']);
+            if (!$mailbox) { $skipped[] = [$c['number'], 'no_mailbox']; continue; }
+            $subject = '[SDREF:' . $c['number'] . '] ' . mb_substr((string)$c['subject'], 0, 200);
+            $body = buildTemplateEmailBody($text, (string)$c['number'], false);
+            $err = mailboxSendSimple($conn, $mailbox, (string)$c['requester_email'], $subject, $body, 'major_incident_update', $c['id']);
+            if ($err === null) {
+                templateSaveSentEmail($conn, $c['id'], $mailbox, (string)$c['requester_email'], $subject, $body);
+                $sent++;
+            } else {
+                $failed[] = [$c['number'], $err];
+            }
+        }
+        self::event($conn, $miId, $ctx, 'update_sent', mb_substr($text, 0, 800) . ' (' . $sent . ')');
+        return ['sent' => $sent, 'skipped' => $skipped, 'failed' => $failed];
+    }
+
+    /**
+     * Moves every open child to the children's status (Settings -> General, else the first closed
+     * one) with an internal note naming the major incident and what fixed it. A child that cannot
+     * move (a checklist rule, say) is left as it is and named on the timeline - never silent.
+     */
+    private static function resolveChildren(PDO $conn, ActorContext $ctx, int $miId, string $note): void
+    {
+        $status = self::childrenStatus($conn);
+        if (!$status) return;
+        $ref = self::reference($miId);
+        $done = []; $left = [];
+        foreach (self::children($conn, $ctx, $miId) as $c) {
+            if ($c['is_closed']) continue;
+            try {
+                TicketsService::updateTicket($conn, $ctx, $c['id'], ['status_id' => $status['id']], true);
+                self::ticketNote($conn, $ctx, $c['id'], t('major-incidents.note.child_resolved', ['ref' => $ref]) . ($note !== '' ? "\n\n" . $note : ''));
+                $done[] = $c['number'];
+            } catch (Throwable $e) {
+                $left[] = $c['number'] . ' (' . $e->getMessage() . ')';
+            }
+        }
+        if ($done) self::event($conn, $miId, $ctx, 'children_resolved', $status['name'] . ': ' . implode(', ', $done));
+        if ($left) self::event($conn, $miId, $ctx, 'children_not_resolved', mb_substr(implode('; ', $left), 0, 900));
+    }
+
     private static function dispatch(PDO $conn, string $event, int $miId): void
     {
         try {

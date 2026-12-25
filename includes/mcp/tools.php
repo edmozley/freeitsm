@@ -2824,6 +2824,14 @@ function mcpToolGetMajorIncident(PDO $conn, array $args, int $analystId, array $
     $cm->execute([$id]);
     $crit = $cm->fetchAll(PDO::FETCH_COLUMN);
     if ($crit) $out[] = 'Criteria met: ' . implode('; ', $crit) . '.';
+    // Stage 2: the child tickets - a count only (the children are ordinary tickets, read with the ticket tools).
+    $kids = $conn->prepare("SELECT COUNT(*) AS n, SUM(COALESCE(ts.is_closed, 0) = 0) AS open FROM ticket_links tl
+                              JOIN tickets c ON c.id = tl.target_ticket_id AND c.deleted_datetime IS NULL
+                         LEFT JOIN ticket_statuses ts ON ts.id = c.status_id
+                             WHERE tl.relation_type = 'parent' AND tl.source_ticket_id = ?");
+    $kids->execute([(int)$m['ticket_id']]);
+    $k = $kids->fetch(PDO::FETCH_ASSOC);
+    if ((int)$k['n'] > 0) $out[] = 'Child tickets: ' . (int)$k['n'] . ' (' . (int)$k['open'] . ' open) - other tickets about the same outage.';
     if ($m['confidential']) {
         $out[] = '';
         $out[] = 'Its ticket is confidential, so its summary and timeline are not sent to AI. An administrator can change that in Tickets -> Settings -> General.';

@@ -52,6 +52,14 @@
 
     // ================================================================ draw
     function draw() {
+        // Stage 2: General - what Resolve does with the child tickets, and the status they move to.
+        if ($('msChildrenMode') && data.general) {
+            $('msChildrenMode').value = data.general.children_on_resolve || 'ask';
+            const firstClosed = (data.ticket_statuses || []).find(s => s.is_closed);
+            $('msChildrenStatus').innerHTML = '<option value="">' + esc(S('children_status_default', { status: firstClosed ? firstClosed.name : '-' })) + '</option>'
+                + (data.ticket_statuses || []).map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join('');
+            $('msChildrenStatus').value = data.general.children_status_id ? String(data.general.children_status_id) : '';
+        }
         if ($('msCriteria')) {
             const n = data.criteria.length;
             $('msCriteria').innerHTML = n ? data.criteria.map((c, i) => '<tr>'
@@ -80,6 +88,11 @@
         data = d;
         draw();
     }
+
+    if ($('msSaveGeneral')) $('msSaveGeneral').addEventListener('click', async () => {
+        const ok = await post({ action: 'save_general', item: { children_on_resolve: $('msChildrenMode').value, children_status_id: $('msChildrenStatus').value || 0 } });
+        if (ok) { toast(S('saved')); load(); }
+    });
 
     async function post(body) {
         const d = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());

@@ -32,7 +32,10 @@ try {
     $ctx = ActorContext::fromSession($conn);
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        echo json_encode(['success' => true, 'criteria' => MajorIncidentsService::criteria($conn), 'roles' => MajorIncidentsService::roles($conn)]);
+        $statuses = $conn->query("SELECT id, name, is_closed FROM ticket_statuses ORDER BY display_order, id")->fetchAll(PDO::FETCH_ASSOC);
+        echo json_encode(['success' => true, 'criteria' => MajorIncidentsService::criteria($conn), 'roles' => MajorIncidentsService::roles($conn),
+                          'general' => MajorIncidentsService::settings($conn),
+                          'ticket_statuses' => array_map(function ($s) { return ['id' => (int)$s['id'], 'name' => $s['name'], 'is_closed' => (bool)(int)$s['is_closed']]; }, $statuses)]);
         exit;
     }
 
@@ -41,6 +44,10 @@ try {
     $in = json_decode(file_get_contents('php://input'), true) ?: [];
     $item = (array)($in['item'] ?? []);
     switch ($in['action'] ?? '') {
+        case 'save_general':
+            requireCapabilityJson(Cap::MAJOR_INCIDENTS_GENERAL, $conn);
+            $out = ['general' => MajorIncidentsService::saveSettings($conn, $ctx, $item)];
+            break;
         case 'save_criterion':
             requireCapabilityJson(Cap::MAJOR_INCIDENTS_CRITERIA, $conn);
             $out = ['id' => MajorIncidentsService::saveCriterion($conn, $ctx, $item)];

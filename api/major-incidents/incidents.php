@@ -65,6 +65,24 @@ try {
             case 'get':
                 $out = ['major_incident' => MajorIncidentsService::get($conn, $ctx, (int)($_GET['id'] ?? 0))];
                 break;
+            case 'children':
+                // Stage 2: the children, the suggestions, and what Resolve will do with them.
+                $mid = (int)($_GET['id'] ?? 0);
+                $st = MajorIncidentsService::childrenStatus($conn);
+                $out = ['children' => MajorIncidentsService::children($conn, $ctx, $mid),
+                        'suggestions' => MajorIncidentsService::suggestions($conn, $ctx, $mid),
+                        'on_resolve' => MajorIncidentsService::settings($conn)['children_on_resolve'],
+                        'resolve_status' => $st ? $st['name'] : null];
+                break;
+            case 'linkable':
+                // The Add children picker: the link picker's own search (the MI ticket's company), then
+                // only the tickets this analyst may open - ticketLinkableList() does not check departments.
+                require_once '../../includes/ticket_links.php';
+                $mid = (int)($_GET['id'] ?? 0);
+                $mi = MajorIncidentsService::get($conn, $ctx, $mid);
+                $r = ticketLinkableList($conn, $analystId, (int)$mi['ticket']['id'], mb_substr((string)($_GET['q'] ?? ''), 0, 100));
+                $out = ['tickets' => array_values(array_filter($r['tickets'] ?? [], function ($t) use ($conn, $analystId) { return analystCanAccessTicket($conn, $analystId, (int)$t['id']); }))];
+                break;
             case 'dashboard':
                 $out = ['numbers' => MajorIncidentsService::dashboard($conn, $analystId),
                         'active' => MajorIncidentsService::listFor($conn, $analystId, ['status' => 'active'], 50),
@@ -112,8 +130,19 @@ try {
             $out = [];
             break;
         case 'close':
-            MajorIncidentsService::close($conn, $ctx, $id, (string)($in['how'] ?? ''), (string)($in['note'] ?? ''));
+            $kids = array_key_exists('resolve_children', $in) ? (bool)$in['resolve_children'] : null;
+            MajorIncidentsService::close($conn, $ctx, $id, (string)($in['how'] ?? ''), (string)($in['note'] ?? ''), $kids);
             $out = [];
+            break;
+        case 'add_children':
+            $out = MajorIncidentsService::addChildren($conn, $ctx, $id, array_map('intval', (array)($in['ticket_ids'] ?? [])));
+            break;
+        case 'remove_child':
+            MajorIncidentsService::removeChild($conn, $ctx, $id, (int)($in['ticket_id'] ?? 0));
+            $out = [];
+            break;
+        case 'message_children':
+            $out = MajorIncidentsService::messageChildren($conn, $ctx, $id, (string)($in['text'] ?? ''));
             break;
         default:
             throw new ServiceError('validation', 'invalid_field', 'Unknown action.');
