@@ -59,6 +59,9 @@
             $('msChildrenStatus').innerHTML = '<option value="">' + esc(S('children_status_default', { status: firstClosed ? firstClosed.name : '-' })) + '</option>'
                 + (data.ticket_statuses || []).map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join('');
             $('msChildrenStatus').value = data.general.children_status_id ? String(data.general.children_status_id) : '';
+            // Stage 3: the update interval and the default stakeholders.
+            if ($('msUpdateEvery')) $('msUpdateEvery').value = String(data.general.update_every_minutes === undefined ? 30 : data.general.update_every_minutes);
+            if ($('msStakeholders')) $('msStakeholders').value = data.general.stakeholder_emails || '';
         }
         if ($('msCriteria')) {
             const n = data.criteria.length;
@@ -76,9 +79,10 @@
                 + '<td><strong>' + esc(r.name) + '</strong>' + (r.is_manager ? ' <span class="mi-set-pill">' + esc(S('manager_pill')) + '</span>' : '') + '</td>'
                 + '<td class="mi-set-desc">' + dim(r.description) + '</td>'
                 + '<td>' + esc(r.is_required ? S('yes') : S('no')) + '</td>'
+                + '<td>' + esc(r.gets_update_reminders ? S('yes') : S('no')) + '</td>'
                 + '<td class="mi-set-nowrap">' + moveBtns('role', r.id, i, n, managers) + '</td>'
                 + '<td>' + inUse(r.is_active) + '</td>'
-                + '<td class="mi-set-nowrap">' + editBtn('role', r.id, S('edit_role')) + '</td></tr>').join('') : empty(6);
+                + '<td class="mi-set-nowrap">' + editBtn('role', r.id, S('edit_role')) + '</td></tr>').join('') : empty(7);
         }
     }
 
@@ -90,7 +94,9 @@
     }
 
     if ($('msSaveGeneral')) $('msSaveGeneral').addEventListener('click', async () => {
-        const ok = await post({ action: 'save_general', item: { children_on_resolve: $('msChildrenMode').value, children_status_id: $('msChildrenStatus').value || 0 } });
+        const item = { children_on_resolve: $('msChildrenMode').value, children_status_id: $('msChildrenStatus').value || 0 };
+        if ($('msUpdateEvery')) { item.update_every_minutes = parseInt($('msUpdateEvery').value, 10) || 0; item.stakeholder_emails = $('msStakeholders').value; }
+        const ok = await post({ action: 'save_general', item });
         if (ok) { toast(S('saved')); load(); }
     });
 
@@ -119,6 +125,9 @@
         // The manager role is the one every major incident has: always required, always in use.
         $('msrRequired').checked = mgr || !!(r && r.is_required);
         $('msrActive').checked = r ? !!r.is_active : true;
+        // Stage 3: the manager is always reminded when an update is due.
+        $('msrReminded').checked = mgr || !!(r && r.gets_update_reminders);
+        $('msrReminded').disabled = mgr;
         $('msrRequired').disabled = mgr;
         $('msrActive').disabled = mgr;
         $('msrManagerHint').hidden = !mgr;
@@ -135,7 +144,8 @@
     });
     if ($('msrSave')) $('msrSave').addEventListener('click', async () => {
         const ok = await post({ action: 'save_role', item: { id: parseInt($('msrId').value, 10) || 0, name: $('msrName').value,
-            description: $('msrDesc').value, is_required: $('msrRequired').checked ? 1 : 0, is_active: $('msrActive').checked ? 1 : 0 } });
+            description: $('msrDesc').value, is_required: $('msrRequired').checked ? 1 : 0, is_active: $('msrActive').checked ? 1 : 0,
+            gets_update_reminders: $('msrReminded').checked ? 1 : 0 } });
         if (ok) { closeModal('msRoleModal'); toast(S('saved')); load(); }
     });
 

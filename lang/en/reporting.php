@@ -431,6 +431,8 @@ return [
             'affects_knowledge_picture_descriptions' => 'Describing the pictures in public articles, so the web chat can choose the right one',
         'affects_files_offline_sync' => 'Keeping server copies of files marked "Make available offline" up to date',
         'name_lms_reminders'         => 'Training reminders',
+        'name_major_incident_updates'    => 'Major incidents: update due reminders',
+        'affects_major_incident_updates' => 'Telling a major incident manager and communications lead when the next update is due',
         'name_access_reviews'        => 'Access reviews',
         'affects_lms_reminders'      => 'LMS reminder emails',
         'affects_access_reviews'     => 'Access reviews starting when due, and their reminder emails',

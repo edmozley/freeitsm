@@ -7,6 +7,8 @@
  * roles and who holds them, the criteria it met, Resolve and Stand down. Running it - roles,
  * summary, link, ending it - is for its manager or someone allowed to declare (can_run, from
  * MajorIncidentsService::get). Drawn by assets/js/major-incidents.js (MI_PAGE 'view').
+ * Stage 3 adds the Communication card (the update interval, Service Status, War Room, stakeholders),
+ * the due / overdue banner and the Update dialog (one update, the audiences ticked).
  */
 session_start();
 require_once '../config.php';
@@ -47,7 +49,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
     <title><?php echo htmlspecialchars(pageTitle('major-incidents', $id ? MajorIncidentsService::reference($id) : t('major-incidents.declare.title'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=3">
+    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=4">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -95,6 +97,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
 <?php else: ?>
         <div class="mi-view" id="miView" hidden>
             <div class="mi-main">
+                <div class="mi-due" id="miDueBanner" role="status" hidden></div>
                 <section class="mi-card mi-card-form">
                     <div class="mi-card-head"><h1 id="miTitle"></h1><span id="miStatusPill"></span><span class="mi-dim mi-clock" id="miClock"></span></div>
                     <div class="mi-card-body">
@@ -124,6 +127,11 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
             </div>
             <aside class="mi-side">
                 <section class="mi-card" id="miTicketCard"></section>
+                <section class="mi-card" id="miCommsCard">
+                    <div class="mi-card-title"><h2><?php echo $L('comms.title'); ?></h2>
+                        <button type="button" class="btn btn-primary" id="miSendBtn" hidden><?php echo $L('comms.send'); ?></button></div>
+                    <div id="miComms"></div>
+                </section>
                 <section class="mi-card"><h2><?php echo $L('view.roles'); ?></h2><div id="miRoles"></div></section>
                 <section class="mi-card"><h2><?php echo $L('view.criteria'); ?></h2><ul class="mi-criteria-met" id="miCriteriaMet"></ul></section>
                 <section class="mi-card" id="miEndCard" hidden>
@@ -184,6 +192,72 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
             </div>
         </div>
 
+        <!-- Stage 3: one update, several audiences -->
+        <div class="modal" id="miSendModal" aria-hidden="true">
+            <div class="modal-content mi-modal">
+                <div class="modal-header"><?php echo $L('comms.send_title'); ?></div>
+                <div class="modal-body">
+                    <p class="mi-set-hint"><?php echo $L('comms.send_hint'); ?></p>
+                    <div class="form-group"><textarea id="msText" rows="5" maxlength="5000" placeholder="<?php echo $L('comms.message_ph'); ?>" aria-label="<?php echo $L('comms.message_ph'); ?>"></textarea></div>
+                    <div class="mi-audiences" id="msAudiences"></div>
+                    <p class="mi-set-hint"><?php echo $L('comms.aud_workflow_hint'); ?></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-mi-close="miSendModal"><?php echo $C('cancel'); ?></button>
+                    <button type="button" class="btn btn-primary" id="msSend"><?php echo $L('view.message_send'); ?></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 3: a new Service Status incident -->
+        <div class="modal" id="miStatusModal" aria-hidden="true">
+            <div class="modal-content mi-modal">
+                <div class="modal-header"><?php echo $L('comms.status_open_title'); ?></div>
+                <div class="modal-body">
+                    <p class="mi-set-hint"><?php echo $L('comms.status_open_hint'); ?></p>
+                    <div class="form-group"><label for="ssTitle"><?php echo $L('comms.status_title'); ?></label><input type="text" id="ssTitle" maxlength="255" autocomplete="off"></div>
+                    <div class="form-group"><label><?php echo $L('comms.status_services'); ?></label><div id="ssServices"></div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="ssAddService"><?php echo $L('comms.status_add_service'); ?></button></div>
+                    <div class="form-group"><label for="ssMessage"><?php echo $L('comms.status_message'); ?></label><textarea id="ssMessage" rows="3" maxlength="5000"></textarea>
+                        <p class="mi-set-hint"><?php echo $L('comms.status_message_hint'); ?></p></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-mi-close="miStatusModal"><?php echo $C('cancel'); ?></button>
+                    <button type="button" class="btn btn-primary" id="ssSave"><?php echo $C('save'); ?></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 3: link an existing Service Status incident, or a War Room channel (one dialog, two lists) -->
+        <div class="modal" id="miPickModal" aria-hidden="true">
+            <div class="modal-content mi-modal">
+                <div class="modal-header" id="mpTitle"></div>
+                <div class="modal-body">
+                    <p class="mi-set-hint" id="mpHint"></p>
+                    <div class="form-group"><select id="mpSelect" aria-labelledby="mpTitle"></select></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-mi-close="miPickModal"><?php echo $C('cancel'); ?></button>
+                    <button type="button" class="btn btn-primary" id="mpSave"><?php echo $L('comms.status_link'); ?></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 3: stakeholders -->
+        <div class="modal" id="miStakeModal" aria-hidden="true">
+            <div class="modal-content mi-modal">
+                <div class="modal-header"><?php echo $L('comms.stakeholders'); ?></div>
+                <div class="modal-body">
+                    <p class="mi-set-hint"><?php echo $L('comms.stakeholders_hint'); ?></p>
+                    <div class="form-group"><textarea id="mshEmails" rows="6" maxlength="2000" aria-label="<?php echo $L('comms.stakeholders'); ?>"></textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-mi-close="miStakeModal"><?php echo $C('cancel'); ?></button>
+                    <button type="button" class="btn btn-primary" id="mshSave"><?php echo $C('save'); ?></button>
+                </div>
+            </div>
+        </div>
+
         <!-- Resolve / Stand down -->
         <div class="modal" id="miCloseModal" aria-hidden="true">
             <div class="modal-content mi-modal">
@@ -192,6 +266,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
                     <p class="mi-set-hint" id="mcHint"></p>
                     <div class="form-group"><label for="mcNote" id="mcNoteLabel"></label><textarea id="mcNote" rows="3" maxlength="1000"></textarea></div>
                     <label class="mi-check" id="mcChildrenRow" hidden><input type="checkbox" id="mcChildren" checked> <span id="mcChildrenLabel"></span></label>
+                    <label class="mi-check" id="mcStatusRow" hidden><input type="checkbox" id="mcStatus" checked> <span id="mcStatusLabel"></span></label>
                     <p class="mi-set-hint" id="mcChildrenAlways" hidden></p>
                 </div>
                 <div class="modal-footer">
@@ -203,7 +278,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
 <?php endif; ?>
     </div>
 <?php if ($ready): ?>
-    <script src="../assets/js/major-incidents.js?v=2"></script>
+    <script src="../assets/js/major-incidents.js?v=3"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

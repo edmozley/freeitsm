@@ -745,6 +745,7 @@ return [
             'major_incident' => [
                 'role' => 'Przydzielono Ci rolę w incydencie poważnym',
                 'ended' => 'Incydent poważny, w którym masz rolę, został zakończony',
+                'update_due' => 'Nadszedł czas na kolejną aktualizację incydentu poważnego',
             ],
             'shipment' => [
                 'delivered' => 'Utworzona przez Ciebie przesyłka została dostarczona - potwierdź jej odbiór',
@@ -846,6 +847,7 @@ return [
             'major_incident' => [
                 'role' => 'Otrzymuję rolę w incydencie poważnym (kierownika, gdy incydent zostaje ogłoszony)',
                 'ended' => 'Incydent poważny, w którym mam rolę, zostaje rozwiązany lub odwołany',
+                'update_due' => 'Nadszedł czas na kolejną aktualizację incydentu poważnego, którym kieruję lub w którym mam rolę otrzymującą przypomnienia o aktualizacjach',
             ],
             'shipment' => [
                 'delivered' => 'Utworzona przeze mnie przesyłka zostaje dostarczona przez kuriera (abym mógł potwierdzić odbiór)',

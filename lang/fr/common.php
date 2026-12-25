@@ -745,6 +745,7 @@ return [
             'major_incident' => [
                 'role' => 'Un rôle vous a été attribué dans un incident majeur',
                 'ended' => 'Un incident majeur dans lequel vous avez un rôle est terminé',
+                'update_due' => 'La prochaine mise à jour d\'un incident majeur est due',
             ],
             'shipment' => [
                 'delivered' => 'Une expédition que vous avez créée a été livrée - confirmez sa réception',
@@ -846,6 +847,7 @@ return [
             'major_incident' => [
                 'role' => 'Un rôle m\'est attribué dans un incident majeur (le responsable, quand un incident est déclaré)',
                 'ended' => 'Un incident majeur dans lequel j\'ai un rôle est résolu ou l\'alerte est levée',
+                'update_due' => 'La prochaine mise à jour est due sur un incident majeur que je gère, ou dans lequel j\'ai un rôle qui reçoit les rappels de mise à jour',
             ],
             'shipment' => [
                 'delivered' => 'Une expédition que j\'ai créée est livrée par le transporteur (pour que je puisse confirmer sa réception)',

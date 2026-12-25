@@ -50,7 +50,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('major-incidents', t('major-incidents.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=3">
+    <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=4">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -85,6 +85,20 @@ $panel = function (string $id) use ($activeTabId) {
                     <select id="msChildrenStatus"></select>
                     <p class="mi-set-hint"><?php echo $S('children_status_hint'); ?></p>
                 </div>
+                <?php /* Stage 3: how often to update, and the stakeholders each new one starts with. */ ?>
+                <h3><?php echo $S('comms_heading'); ?></h3>
+                <div class="form-group">
+                    <label for="msUpdateEvery"><?php echo $S('update_every'); ?></label>
+                    <select id="msUpdateEvery">
+                        <?php foreach (MajorIncidentsService::CADENCE_CHOICES as $n): ?><option value="<?php echo $n; ?>"><?php echo htmlspecialchars($n > 0 ? t('major-incidents.comms.every_n', ['n' => $n]) : t('major-incidents.comms.every_none')); ?></option><?php endforeach; ?>
+                    </select>
+                    <p class="mi-set-hint"><?php echo $S('update_every_hint'); ?></p>
+                </div>
+                <div class="form-group">
+                    <label for="msStakeholders"><?php echo $S('stakeholders'); ?></label>
+                    <textarea id="msStakeholders" rows="4" maxlength="2000"></textarea>
+                    <p class="mi-set-hint"><?php echo $S('stakeholders_hint'); ?></p>
+                </div>
                 <button type="button" class="btn btn-primary" id="msSaveGeneral"><?php echo $C('save'); ?></button>
                 <span class="mi-set-saved" id="msGeneralSaved" hidden><?php echo $S('saved'); ?></span>
             </div>
@@ -111,7 +125,7 @@ $panel = function (string $id) use ($activeTabId) {
             </div>
             <table class="mi-set-table">
                 <thead><tr><th><?php echo $S('col_name'); ?></th><th><?php echo $S('col_description'); ?></th><th><?php echo $S('col_required'); ?></th>
-                    <th><?php echo $S('col_order'); ?></th><th><?php echo $S('col_active'); ?></th><th><?php echo $S('col_actions'); ?></th></tr></thead>
+                    <th><?php echo $S('col_reminded'); ?></th><th><?php echo $S('col_order'); ?></th><th><?php echo $S('col_active'); ?></th><th><?php echo $S('col_actions'); ?></th></tr></thead>
                 <tbody id="msRoles"></tbody>
             </table>
         </div>
@@ -148,6 +162,8 @@ $panel = function (string $id) use ($activeTabId) {
                 <div class="form-group"><label for="msrDesc"><?php echo $S('col_description'); ?></label><textarea id="msrDesc" rows="3" maxlength="500"></textarea></div>
                 <label class="mi-set-check"><input type="checkbox" id="msrRequired"> <?php echo $S('col_required'); ?></label>
                 <p class="mi-set-hint"><?php echo $S('required_hint'); ?></p>
+                <label class="mi-set-check"><input type="checkbox" id="msrReminded"> <?php echo $S('reminded_label'); ?></label>
+                <p class="mi-set-hint"><?php echo $S('reminded_hint'); ?></p>
                 <label class="mi-set-check"><input type="checkbox" id="msrActive" checked> <?php echo $S('col_active'); ?></label>
                 <p class="mi-set-hint" id="msrManagerHint" hidden><?php echo $S('manager_hint'); ?></p>
             </div>
@@ -157,7 +173,7 @@ $panel = function (string $id) use ($activeTabId) {
             </div>
         </div>
     </div>
-    <script src="../../assets/js/major-incidents-settings.js?v=2"></script>
+    <script src="../../assets/js/major-incidents-settings.js?v=3"></script>
 <?php else: ?>
     <script>
     /** The switcher renderSettingsTabBar()'s buttons call - here only so the tabs work before Database Verification. */

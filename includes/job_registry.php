@@ -306,6 +306,13 @@ function jobRegistry(): array
                 }
             },
         ],
+        // Major incidents stage 3: the "update due" bell. Needed only while a major incident is
+        // active - an install that never declares one never runs it.
+        'major_incident_updates' => [
+            'command' => 'php cron/major_incident_updates.php', 'web' => true,
+            'interval' => 5, 'grace' => 15, 'max_runtime' => 5,
+            'needed'  => fn(PDO $c) => jobNeedOne($c, "SELECT 1 FROM major_incidents WHERE status = 'active' LIMIT 1"),
+        ],
         'lms_reminders' => [
             'command' => 'php cron/lms_reminders.php', 'web' => true,
             'interval' => 1440, 'grace' => 360, 'max_runtime' => 10,

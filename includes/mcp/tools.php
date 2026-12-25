@@ -2837,6 +2837,21 @@ function mcpToolGetMajorIncident(PDO $conn, array $args, int $analystId, array $
     $kids->execute([(int)$m['ticket_id']]);
     $k = $kids->fetch(PDO::FETCH_ASSOC);
     if ((int)$k['n'] > 0) $out[] = 'Child tickets: ' . (int)$k['n'] . ' (' . (int)$k['open'] . ' open) - other tickets about the same outage.';
+    // Stage 3: communication - when the last update went out and whether the next is late (facts, no text).
+    if (MajorIncidentsService::commsReady($conn)) {
+        $c = $conn->prepare("SELECT status, declared_datetime, last_comms_datetime, update_every_minutes, status_incident_id, warroom_channel_id FROM major_incidents WHERE id = ?");
+        $c->execute([$id]);
+        $cm = $c->fetch(PDO::FETCH_ASSOC);
+        $every = $cm['update_every_minutes'] !== null ? (int)$cm['update_every_minutes'] : MajorIncidentsService::settings($conn)['update_every_minutes'];
+        $line = 'Updates: ' . ($every > 0 ? "every $every minutes" : 'no set interval') . '; last sent ' . ($cm['last_comms_datetime'] ? $cm['last_comms_datetime'] . ' UTC' : 'never');
+        if ($cm['status'] === 'active' && $every > 0) {
+            $due = strtotime(($cm['last_comms_datetime'] ?: $cm['declared_datetime']) . ' UTC') + $every * 60;
+            $line .= $due <= time() ? '; the next update is OVERDUE by ' . (int)ceil((time() - $due) / 60) . ' minutes' : '; the next is due in ' . (int)ceil(($due - time()) / 60) . ' minutes';
+        }
+        $out[] = $line . '.';
+        if ($cm['status_incident_id']) $out[] = 'It is on the Service Status page (a status incident is linked).';
+        if ($cm['warroom_channel_id']) $out[] = 'It has a War Room channel.';
+    }
     if ($m['confidential']) {
         $out[] = '';
         $out[] = 'Its ticket is confidential, so its summary and timeline are not sent to AI. An administrator can change that in Tickets -> Settings -> General.';

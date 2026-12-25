@@ -331,6 +331,10 @@ $translationNamespaces = ['common', 'service-status'];
         }
 
         .incident-title:hover { color: var(--ss-accent, #10b981); }
+        /* Major incidents stage 3: the major incident it is linked to. */
+        .incident-mi { margin-left: var(--space-2, 8px); padding: 0 var(--space-2, 8px); border-radius: var(--radius-pill, 999px);
+            background: var(--mi-accent-soft); color: var(--mi-accent); font-size: var(--font-size-sm, 12px); font-weight: 600; text-decoration: none; }
+        .incident-mi:hover { background: var(--mi-accent); color: var(--mi-on-accent); }
         /* The title is still a link, and now it looks like one. It was the only
            way into an incident and nothing said so — discussion #100. */
         .incident-title { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; text-decoration-color: var(--border, #ddd); }
@@ -910,6 +914,7 @@ $translationNamespaces = ['common', 'service-status'];
                     <tr class="${isResolved ? 'resolved' : ''}" oncontextmenu="return openIncidentContextMenu(event, ${inc.id});">
                         <td>
                             <span class="incident-title" onclick="editIncident(${inc.id})">${escapeHtml(inc.title)}</span>
+                            ${inc.major_incident ? `<a class="incident-mi" href="../major-incidents/view.php?id=${Number(inc.major_incident.id)}" title="${escapeHtml(window.t('service-status.board.major_incident'))}">${escapeHtml(inc.major_incident.reference)}</a>` : ''}
                         </td>
                         <td class="inc-upd-col">
                             <button type="button" class="inc-updates-toggle" title="${escapeHtml(window.t('service-status.board.updates_show'))}"

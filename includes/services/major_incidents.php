@@ -19,6 +19,11 @@
  *    go through ticketScopeFilter() / analystCanAccessTicket(), so a major incident is never
  *    more visible than the ticket it is about.
  *
+ * Stage 3 (communication): one update written once and sent to the audiences ticked (the
+ * status page, the people affected, stakeholders, the War Room channel), an update interval
+ * with an "update due" bell (remindDue(), from cron/major_incident_updates.php), and the
+ * two-way links to a Service Status incident and a War Room channel.
+ *
  * TRAP: one ACTIVE major incident per ticket - checked inside the transaction with FOR UPDATE
  * on the ticket row, so two people pressing Declare at the same moment get one, not two.
  *
@@ -71,11 +76,14 @@ final class MajorIncidentsService
 
     public static function roles(PDO $conn, bool $activeOnly = false): array
     {
-        $rows = $conn->query("SELECT id, name, description, is_manager, is_required, display_order, is_active FROM major_incident_roles"
+        $remind = self::commsReady($conn) ? 'gets_update_reminders' : '0 AS gets_update_reminders';
+        $rows = $conn->query("SELECT id, name, description, is_manager, is_required, display_order, is_active, $remind FROM major_incident_roles"
             . ($activeOnly ? " WHERE is_active = 1" : "") . " ORDER BY is_manager DESC, display_order, id")->fetchAll(PDO::FETCH_ASSOC);
+        // Stage 3: the manager is always reminded when an update is due; other roles when ticked.
         return array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['name'], 'description' => $r['description'],
                                     'is_manager' => (bool)(int)$r['is_manager'], 'is_required' => (bool)(int)$r['is_required'] || (bool)(int)$r['is_manager'],
-                                    'is_active' => (bool)(int)$r['is_active']], $rows);
+                                    'is_active' => (bool)(int)$r['is_active'],
+                                    'gets_update_reminders' => (bool)(int)$r['gets_update_reminders'] || (bool)(int)$r['is_manager']], $rows);
     }
 
     /** The manager role's id (the one with is_manager); null only on a broken install. */
@@ -113,7 +121,7 @@ final class MajorIncidentsService
      * Saves a role (id absent = new). The manager role cannot be switched off or lose its
      * "manager" mark - it is the one role every major incident has.
      *
-     * @param array $in  id?, name, description, is_required, is_active
+     * @param array $in  id?, name, description, is_required, is_active, gets_update_reminders
      */
     public static function saveRole(PDO $conn, ActorContext $ctx, array $in): int
     {
@@ -128,12 +136,17 @@ final class MajorIncidentsService
             if ($isManager) { $required = 1; $active = 1; }
             $conn->prepare("UPDATE major_incident_roles SET name = ?, description = ?, is_required = ?, is_active = ? WHERE id = ?")
                  ->execute([mb_substr($name, 0, 100), $desc ? mb_substr($desc, 0, 500) : null, $required, $active, $id]);
-            return $id;
+        } else {
+            $next = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM major_incident_roles")->fetchColumn();
+            $conn->prepare("INSERT INTO major_incident_roles (name, description, is_required, display_order, is_active) VALUES (?, ?, ?, ?, ?)")
+                 ->execute([mb_substr($name, 0, 100), $desc ? mb_substr($desc, 0, 500) : null, $required, $next, $active]);
+            $id = (int)$conn->lastInsertId();
         }
-        $next = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM major_incident_roles")->fetchColumn();
-        $conn->prepare("INSERT INTO major_incident_roles (name, description, is_required, display_order, is_active) VALUES (?, ?, ?, ?, ?)")
-             ->execute([mb_substr($name, 0, 100), $desc ? mb_substr($desc, 0, 500) : null, $required, $next, $active]);
-        return (int)$conn->lastInsertId();
+        // Stage 3: only when the caller says (an older caller leaves it as it is).
+        if (array_key_exists('gets_update_reminders', $in) && self::commsReady($conn)) {
+            $conn->prepare("UPDATE major_incident_roles SET gets_update_reminders = ? WHERE id = ?")->execute([!empty($in['gets_update_reminders']) ? 1 : 0, $id]);
+        }
+        return $id;
     }
 
     /**
@@ -371,6 +384,9 @@ final class MajorIncidentsService
                             VALUES (?, ?, 'active', ?, ?, ?, UTC_TIMESTAMP())")
                  ->execute([$ticket['tenant_id'], $ticketId, $summary !== '' ? mb_substr($summary, 0, 1000) : null, $bridge, $ctx->actorId > 0 ? $ctx->actorId : null]);
             $miId = (int)$conn->lastInsertId();
+            // Stage 3: it starts with the module's stakeholder list (Settings -> General), changeable on it.
+            $stake = self::commsReady($conn) ? trim(self::settings($conn)['stakeholder_emails']) : '';
+            if ($stake !== '') $conn->prepare("UPDATE major_incidents SET stakeholder_emails = ? WHERE id = ?")->execute([$stake, $miId]);
 
             if ($criteriaIds) {
                 $ph = implode(',', array_fill(0, count($criteriaIds), '?'));
@@ -465,8 +481,10 @@ final class MajorIncidentsService
      * was declared in error - a reason is required, and it stays in the history.
      *
      * @param string $how  resolved | stood_down
+     * @param ?bool $resolveChildren  the children too (only asked when Settings -> General says Ask)
+     * @param ?bool $resolveStatus  stage 3: the linked Service Status incident too (Resolve offers it, ticked)
      */
-    public static function close(PDO $conn, ActorContext $ctx, int $miId, string $how, string $note = '', ?bool $resolveChildren = null): void
+    public static function close(PDO $conn, ActorContext $ctx, int $miId, string $how, string $note = '', ?bool $resolveChildren = null, ?bool $resolveStatus = null): void
     {
         $mi = self::loadForActor($conn, $ctx, $miId);
         self::assertCanRun($conn, $ctx, $mi);
@@ -496,6 +514,7 @@ final class MajorIncidentsService
         // Stage 2: the children resolved with it - always, never, or as the person chose (Ask).
         $mode = self::settings($conn)['children_on_resolve'];
         if ($mode === 'always' || ($mode === 'ask' && $resolveChildren === true)) self::resolveChildren($conn, $ctx, $miId, $note);
+        if ($resolveStatus === true && !empty($mi['status_incident_id'])) self::resolveStatusIncident($conn, $ctx, $mi, $note);
         self::dispatch($conn, 'major_incident.resolved', $miId);
     }
 
@@ -564,6 +583,8 @@ final class MajorIncidentsService
             'timeline'          => $ev->fetchAll(PDO::FETCH_ASSOC),
             'can_run'           => $mi['status'] === 'active' && ($actor <= 0 || self::canRun($conn, $actor, $id)),
             'can_update'        => $mi['status'] === 'active',
+            // Stage 3: null until Database Verification has added the columns.
+            'comms'             => self::commsReady($conn) ? self::commsFor($conn, $ctx, $mi) : null,
         ];
     }
 
@@ -614,7 +635,9 @@ final class MajorIncidentsService
             $where .= ' AND m.id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
             array_push($args, ...$ids);
         }
-        $sql = "SELECT m.id, m.status, m.summary, m.declared_datetime, m.resolved_datetime, m.ticket_id,
+        $comms = self::commsReady($conn) ? 'm.last_comms_datetime, m.update_every_minutes,' : 'NULL AS last_comms_datetime, NULL AS update_every_minutes,';
+        $every = self::settings($conn)['update_every_minutes'];
+        $sql = "SELECT m.id, m.status, m.summary, m.declared_datetime, m.resolved_datetime, m.ticket_id, $comms
                        t.ticket_number, t.subject, a.full_name AS manager_name
                   FROM major_incidents m
                   JOIN tickets t ON t.id = m.ticket_id
@@ -625,11 +648,19 @@ final class MajorIncidentsService
               ORDER BY (m.status = 'active') DESC, m.declared_datetime DESC LIMIT " . max(1, min(2000, $limit));
         $s = $conn->prepare($sql);
         $s->execute($args);
-        return array_map(fn($r) => [
-            'id' => (int)$r['id'], 'reference' => self::reference((int)$r['id']), 'status' => $r['status'], 'summary' => $r['summary'],
-            'declared_datetime' => $r['declared_datetime'], 'resolved_datetime' => $r['resolved_datetime'],
-            'ticket_id' => (int)$r['ticket_id'], 'ticket_number' => $r['ticket_number'], 'subject' => $r['subject'], 'manager_name' => $r['manager_name'],
-        ], $s->fetchAll(PDO::FETCH_ASSOC));
+        return array_map(function ($r) use ($every) {
+            // Stage 3: when the next update is due (active ones with an interval), and whether it is late.
+            $mins = $r['update_every_minutes'] !== null ? (int)$r['update_every_minutes'] : $every;
+            $due = $r['status'] === 'active' && $mins > 0
+                ? gmdate('Y-m-d H:i:s', strtotime(($r['last_comms_datetime'] ?: $r['declared_datetime']) . ' UTC') + $mins * 60) : null;
+            return [
+                'id' => (int)$r['id'], 'reference' => self::reference((int)$r['id']), 'status' => $r['status'], 'summary' => $r['summary'],
+                'declared_datetime' => $r['declared_datetime'], 'resolved_datetime' => $r['resolved_datetime'],
+                'ticket_id' => (int)$r['ticket_id'], 'ticket_number' => $r['ticket_number'], 'subject' => $r['subject'], 'manager_name' => $r['manager_name'],
+                'last_update_datetime' => $r['last_comms_datetime'], 'next_update_due' => $due,
+                'update_overdue' => $due !== null && strtotime($due . ' UTC') <= time(),
+            ];
+        }, $s->fetchAll(PDO::FETCH_ASSOC));
     }
 
     /**
@@ -718,16 +749,19 @@ final class MajorIncidentsService
     /**
      * The module's General settings (Major incidents -> Settings -> General), with their defaults.
      *
-     * @return array{children_on_resolve:string, children_status_id:?int}
+     * @return array{children_on_resolve:string, children_status_id:?int, update_every_minutes:int, stakeholder_emails:string}
      */
     public static function settings(PDO $conn): array
     {
-        $out = ['children_on_resolve' => 'ask', 'children_status_id' => null];
+        // Stage 3: update every 30 minutes unless changed (the design's ITIL starter), no stakeholders.
+        $out = ['children_on_resolve' => 'ask', 'children_status_id' => null, 'update_every_minutes' => 30, 'stakeholder_emails' => ''];
         try {
-            $st = $conn->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('mi_children_on_resolve', 'mi_children_status_id')");
+            $st = $conn->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('mi_children_on_resolve', 'mi_children_status_id', 'mi_update_every_minutes', 'mi_stakeholder_emails')");
             foreach ($st->fetchAll(PDO::FETCH_KEY_PAIR) as $k => $v) {
                 if ($k === 'mi_children_on_resolve' && in_array($v, self::CHILDREN_MODES, true)) $out['children_on_resolve'] = $v;
                 if ($k === 'mi_children_status_id' && ctype_digit((string)$v) && (int)$v > 0) $out['children_status_id'] = (int)$v;
+                if ($k === 'mi_update_every_minutes' && ctype_digit((string)$v) && in_array((int)$v, self::CADENCE_CHOICES, true)) $out['update_every_minutes'] = (int)$v;
+                if ($k === 'mi_stakeholder_emails') $out['stakeholder_emails'] = (string)$v;
             }
         } catch (PDOException $e) { /* defaults */ }
         return $out;
@@ -749,6 +783,14 @@ final class MajorIncidentsService
                 if (!$c->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'That ticket status does not exist.');
             }
             $put->execute(['mi_children_status_id', $id > 0 ? (string)$id : '']);
+        }
+        if (array_key_exists('update_every_minutes', $in)) {
+            $m = (int)$in['update_every_minutes'];
+            if (!in_array($m, self::CADENCE_CHOICES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose one of the intervals offered.');
+            $put->execute(['mi_update_every_minutes', (string)$m]);
+        }
+        if (array_key_exists('stakeholder_emails', $in)) {
+            $put->execute(['mi_stakeholder_emails', implode("\n", self::cleanEmails((string)$in['stakeholder_emails']))]);
         }
         return self::settings($conn);
     }
@@ -907,12 +949,20 @@ final class MajorIncidentsService
      */
     public static function messageChildren(PDO $conn, ActorContext $ctx, int $miId, string $text): array
     {
-        require_once __DIR__ . '/../template_email.php';
-        require_once __DIR__ . '/../mailbox_send.php';
         $mi = self::loadForActor($conn, $ctx, $miId);
         self::assertCanRun($conn, $ctx, $mi);
         $text = trim($text);
         if ($text === '') throw new ServiceError('validation', 'missing_field', 'Write the update first.');
+        $r = self::emailChildren($conn, $ctx, $miId, $text);
+        self::event($conn, $miId, $ctx, 'update_sent', mb_substr($text, 0, 800) . ' (' . $r['sent'] . ')');
+        return $r;
+    }
+
+    /** The emails themselves, for messageChildren() and the "people affected" audience of sendUpdate(). */
+    private static function emailChildren(PDO $conn, ActorContext $ctx, int $miId, string $text): array
+    {
+        require_once __DIR__ . '/../template_email.php';
+        require_once __DIR__ . '/../mailbox_send.php';
         $sent = 0; $skipped = []; $failed = [];
         foreach (self::children($conn, $ctx, $miId) as $c) {
             if ($c['is_closed']) { $skipped[] = [$c['number'], 'closed']; continue; }
@@ -929,7 +979,6 @@ final class MajorIncidentsService
                 $failed[] = [$c['number'], $err];
             }
         }
-        self::event($conn, $miId, $ctx, 'update_sent', mb_substr($text, 0, 800) . ' (' . $sent . ')');
         return ['sent' => $sent, 'skipped' => $skipped, 'failed' => $failed];
     }
 
@@ -958,7 +1007,482 @@ final class MajorIncidentsService
         if ($left) self::event($conn, $miId, $ctx, 'children_not_resolved', mb_substr(implode('; ', $left), 0, 900));
     }
 
-    private static function dispatch(PDO $conn, string $event, int $miId): void
+    /**
+     * Stage 3: resolves the linked Service Status incident with a public closing message (the
+     * resolve note, or a plain "resolved" line), into the first status marked resolved. Never
+     * stops the Resolve: a failure is put on the timeline.
+     */
+    private static function resolveStatusIncident(PDO $conn, ActorContext $ctx, array $mi, string $note): void
+    {
+        $miId = (int)$mi['id'];
+        try {
+            self::assertStatusAccess($conn, $ctx);
+            $st = $conn->query("SELECT id, name FROM service_incident_statuses WHERE is_resolved = 1 ORDER BY display_order, id LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+            if (!$st) throw new ServiceError('validation', 'no_status', 'Service Status has no status marked resolved.');
+            ServiceStatusService::saveIncident($conn, $ctx, ['id' => (int)$mi['status_incident_id'], 'status_id' => (int)$st['id'],
+                'comment' => $note !== '' ? $note : t('major-incidents.comms.status_resolved_default'), 'is_internal' => false]);
+            self::event($conn, $miId, $ctx, 'status_resolved', $st['name']);
+        } catch (Throwable $e) {
+            self::event($conn, $miId, $ctx, 'status_not_resolved', $e instanceof ServiceError ? $e->getMessage() : 'It could not be resolved.');
+            if (!$e instanceof ServiceError) error_log('major incidents: resolve status incident: ' . $e->getMessage());
+        }
+    }
+
+    // ======================================================================
+    //  Stage 3: communication (wiki Major-Incidents-Design section 4)
+    // ======================================================================
+
+    /** Where an update can go, besides the timeline (which every update is on). */
+    const AUDIENCES = ['status', 'people', 'stakeholders', 'channel'];
+
+    /** The update intervals offered, in minutes. 0 = no set interval. */
+    const CADENCE_CHOICES = [0, 15, 30, 45, 60, 90, 120, 240];
+
+    /**
+     * Are the stage 3 columns there yet? Until Database Verification has run, the page works as
+     * stage 2 did and the Communication card says what to run.
+     */
+    public static function commsReady(PDO $conn): bool
+    {
+        static $ok = null;
+        if ($ok === null) {
+            try {
+                $conn->query("SELECT last_comms_datetime, update_every_minutes, status_incident_id, warroom_channel_id, stakeholder_emails FROM major_incidents LIMIT 0");
+                $conn->query("SELECT 1 FROM major_incident_comms LIMIT 0");
+                $conn->query("SELECT gets_update_reminders FROM major_incident_roles LIMIT 0");
+                $ok = true;
+            } catch (Throwable $e) { $ok = false; }
+        }
+        return $ok;
+    }
+
+    /**
+     * May this analyst send updates on it? Anyone who may run it, and anyone holding a role on it -
+     * the communications lead writes most of them.
+     */
+    public static function canSend(PDO $conn, int $analystId, int $miId): bool
+    {
+        if (self::canRun($conn, $analystId, $miId)) return true;
+        $st = $conn->prepare("SELECT 1 FROM major_incident_role_holders WHERE major_incident_id = ? AND analyst_id = ?");
+        $st->execute([$miId, $analystId]);
+        return (bool)$st->fetchColumn();
+    }
+
+    /**
+     * A list of email addresses, as typed: one per line or separated by commas or semicolons.
+     * Every one must be a real address - the first that is not is named. At most 50.
+     *
+     * @return string[]  lower-cased, each once
+     */
+    public static function cleanEmails(string $raw): array
+    {
+        $out = [];
+        foreach (preg_split('/[\s,;]+/', trim($raw)) ?: [] as $e) {
+            $e = strtolower(trim($e));
+            if ($e === '') continue;
+            if (!filter_var($e, FILTER_VALIDATE_EMAIL)) throw new ServiceError('validation', 'invalid_field', 'This is not an email address: ' . mb_substr($e, 0, 100));
+            $out[$e] = true;
+        }
+        if (count($out) > 50) throw new ServiceError('validation', 'invalid_field', 'At most 50 addresses.');
+        return array_keys($out);
+    }
+
+    /** How often this one should be updated, in minutes (0 = no set interval): its own, else the module's. */
+    private static function cadenceOf(PDO $conn, array $mi): int
+    {
+        if (isset($mi['update_every_minutes']) && $mi['update_every_minutes'] !== null) return max(0, (int)$mi['update_every_minutes']);
+        return self::settings($conn)['update_every_minutes'];
+    }
+
+    /**
+     * The Communication card: the interval, when the last update went out and the next is due,
+     * the stakeholders, the linked Service Status incident and War Room channel, the last updates.
+     */
+    private static function commsFor(PDO $conn, ActorContext $ctx, array $mi): array
+    {
+        $every = self::cadenceOf($conn, $mi);
+        $last = $mi['last_comms_datetime'] ?? null;
+        $from = $last ?: $mi['declared_datetime'];
+        $due = $every > 0 && $mi['status'] === 'active' ? gmdate('Y-m-d H:i:s', strtotime($from . ' UTC') + $every * 60) : null;
+        $actor = $ctx->actorId;
+        $status = null;
+        if (!empty($mi['status_incident_id'])) {
+            $s = $conn->prepare("SELECT i.id, i.title, sst.name AS status, COALESCE(sst.is_resolved, 0) AS is_resolved
+                                   FROM status_incidents i LEFT JOIN service_incident_statuses sst ON sst.id = i.status_id WHERE i.id = ?");
+            $s->execute([(int)$mi['status_incident_id']]);
+            $r = $s->fetch(PDO::FETCH_ASSOC);
+            // A status incident deleted on the Service Status page shows as gone, never as an error.
+            $status = $r ? ['id' => (int)$r['id'], 'title' => $r['title'], 'status' => $r['status'], 'is_resolved' => (bool)(int)$r['is_resolved']]
+                         : ['id' => (int)$mi['status_incident_id'], 'title' => null, 'status' => null, 'is_resolved' => false, 'gone' => true];
+        }
+        $channel = null;
+        if (!empty($mi['warroom_channel_id'])) {
+            require_once __DIR__ . '/../warroom.php';
+            $c = warRoomChannel($conn, (int)$mi['warroom_channel_id']);
+            $channel = $c ? ['id' => (int)$c['id'], 'name' => warRoomChannelName($c), 'archived' => !empty($c['archived_datetime']),
+                             'can_open' => $actor <= 0 || warRoomCanAccessChannel($conn, $actor, (int)$c['id'])]
+                          : ['id' => (int)$mi['warroom_channel_id'], 'name' => null, 'gone' => true, 'can_open' => false];
+        }
+        $h = $conn->prepare("SELECT c.id, c.message, c.audiences, c.results, c.sent_datetime, a.full_name AS sent_by_name
+                               FROM major_incident_comms c LEFT JOIN analysts a ON a.id = c.sent_by
+                              WHERE c.major_incident_id = ? ORDER BY c.sent_datetime DESC, c.id DESC LIMIT 20");
+        $h->execute([(int)$mi['id']]);
+        $history = array_map(function ($r) {
+            return ['id' => (int)$r['id'], 'message' => $r['message'], 'audiences' => array_values(array_filter(explode(',', (string)$r['audiences']))),
+                    'results' => json_decode((string)$r['results'], true) ?: new stdClass(), 'sent_datetime' => $r['sent_datetime'], 'sent_by_name' => $r['sent_by_name']];
+        }, $h->fetchAll(PDO::FETCH_ASSOC));
+        return [
+            'every_minutes'   => $every,
+            'every_own'       => isset($mi['update_every_minutes']) && $mi['update_every_minutes'] !== null ? (int)$mi['update_every_minutes'] : null,
+            'default_minutes' => self::settings($conn)['update_every_minutes'],
+            'choices'         => self::CADENCE_CHOICES,
+            'last_sent'       => $last,
+            'next_due'        => $due,
+            'overdue'         => $due !== null && strtotime($due . ' UTC') <= time(),
+            'stakeholders'    => array_values(array_filter(preg_split('/[\s,;]+/', (string)($mi['stakeholder_emails'] ?? '')) ?: [])),
+            'status_incident' => $status,
+            'channel'         => $channel,
+            'can_status'      => $actor <= 0 || analystCanAccessModule($conn, $actor, 'service-status'),
+            'can_channel'     => $actor <= 0 || analystCanAccessModule($conn, $actor, 'war-room'),
+            'can_send'        => $mi['status'] === 'active' && ($actor <= 0 || self::canSend($conn, $actor, (int)$mi['id'])),
+            'history'         => $history,
+        ];
+    }
+
+    /** Sets this one's update interval (minutes; null = the module's, from Settings -> General). */
+    public static function setCadence(PDO $conn, ActorContext $ctx, int $miId, ?int $minutes): void
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        self::assertCanRun($conn, $ctx, $mi);
+        if ($minutes !== null && !in_array($minutes, self::CADENCE_CHOICES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose one of the intervals offered.');
+        $conn->prepare("UPDATE major_incidents SET update_every_minutes = ?, update_due_told_datetime = NULL WHERE id = ?")->execute([$minutes, $miId]);
+        $shown = $minutes === null ? self::settings($conn)['update_every_minutes'] : $minutes;
+        self::event($conn, $miId, $ctx, 'cadence', $shown > 0 ? t('major-incidents.comms.every_n', ['n' => $shown]) : t('major-incidents.comms.every_none'));
+    }
+
+    /** Sets who outside the team is told: the stakeholder email list. */
+    public static function setStakeholders(PDO $conn, ActorContext $ctx, int $miId, string $raw): array
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        self::assertCanRun($conn, $ctx, $mi);
+        $list = self::cleanEmails($raw);
+        $conn->prepare("UPDATE major_incidents SET stakeholder_emails = ? WHERE id = ?")->execute([$list ? implode("\n", $list) : null, $miId]);
+        self::event($conn, $miId, $ctx, 'stakeholders', t('major-incidents.comms.stakeholders_n', ['n' => count($list)]));
+        return $list;
+    }
+
+    /** What the Open and Link dialogs offer: the services, the impact levels and the open status incidents. */
+    public static function statusChoices(PDO $conn, ActorContext $ctx): array
+    {
+        if ($ctx->actorId > 0 && !analystCanAccessModule($conn, $ctx->actorId, 'service-status')) {
+            throw new ServiceError('forbidden', 'forbidden', 'You do not have access to Service Status.');
+        }
+        $svc = $conn->query("SELECT id, name FROM status_services WHERE is_active = 1 ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC);
+        $lvl = $conn->query("SELECT id, name, colour FROM service_impact_levels WHERE is_active = 1 ORDER BY severity_order, id")->fetchAll(PDO::FETCH_ASSOC);
+        $open = $conn->query("SELECT i.id, i.title, sst.name AS status FROM status_incidents i
+                           LEFT JOIN service_incident_statuses sst ON sst.id = i.status_id
+                               WHERE sst.is_resolved = 0 OR sst.id IS NULL ORDER BY i.updated_datetime DESC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
+        return [
+            'services' => array_map(fn($s) => ['id' => (int)$s['id'], 'name' => $s['name']], $svc),
+            'impact_levels' => array_map(fn($l) => ['id' => (int)$l['id'], 'name' => $l['name'], 'colour' => $l['colour']], $lvl),
+            'open' => array_map(fn($i) => ['id' => (int)$i['id'], 'title' => $i['title'], 'status' => $i['status']], $open),
+        ];
+    }
+
+    private static function assertStatusAccess(PDO $conn, ActorContext $ctx): void
+    {
+        if ($ctx->actorId > 0 && !analystCanAccessModule($conn, $ctx->actorId, 'service-status')) {
+            throw new ServiceError('forbidden', 'forbidden', 'You do not have access to Service Status.');
+        }
+        require_once __DIR__ . '/service_status.php';
+    }
+
+    /**
+     * Opens a Service Status incident for it - the services affected, how badly, and the first
+     * message people see on the status page - and links the two. The message is PUBLIC (it is
+     * what the status page is for); with no message the opening entry stays internal.
+     *
+     * @param array $in  title (default: the ticket's subject), services [{service_id, impact_level_id}], message
+     */
+    public static function openStatusIncident(PDO $conn, ActorContext $ctx, int $miId, array $in): int
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        self::assertCanRun($conn, $ctx, $mi);
+        self::assertStatusAccess($conn, $ctx);
+        if (!empty($mi['status_incident_id'])) throw new ServiceError('conflict', 'already_linked', 'It already has a Service Status incident - unlink that one first.');
+        $title = trim((string)($in['title'] ?? ''));
+        if ($title === '') {
+            $s = $conn->prepare("SELECT subject FROM tickets WHERE id = ?");
+            $s->execute([(int)$mi['ticket_id']]);
+            $title = (string)$s->fetchColumn();
+        }
+        $message = trim((string)($in['message'] ?? ''));
+        $sid = ServiceStatusService::saveIncident($conn, $ctx, [
+            'title' => mb_substr($title, 0, 255), 'comment' => $message, 'is_internal' => $message === '',
+            'services' => array_values(array_filter((array)($in['services'] ?? []), 'is_array')),
+        ]);
+        $conn->prepare("UPDATE major_incidents SET status_incident_id = ? WHERE id = ?")->execute([$sid, $miId]);
+        self::event($conn, $miId, $ctx, 'status_linked', $title);
+        if ($message !== '') self::recordComms($conn, $ctx, $miId, $message, ['status'], ['status' => 'ok']);
+        return $sid;
+    }
+
+    /** Links an existing Service Status incident (one is opened by hand on the Service Status page, say). */
+    public static function linkStatusIncident(PDO $conn, ActorContext $ctx, int $miId, int $statusIncidentId): void
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        self::assertCanRun($conn, $ctx, $mi);
+        self::assertStatusAccess($conn, $ctx);
+        $s = $conn->prepare("SELECT title FROM status_incidents WHERE id = ?");
+        $s->execute([$statusIncidentId]);
+        $title = $s->fetchColumn();
+        if ($title === false) throw new ServiceError('not_found', 'not_found', 'That Service Status incident does not exist.');
+        $conn->prepare("UPDATE major_incidents SET status_incident_id = ? WHERE id = ?")->execute([$statusIncidentId, $miId]);
+        self::event($conn, $miId, $ctx, 'status_linked', (string)$title);
+    }
+
+    /** Takes the link away. The Service Status incident itself is left exactly as it is. */
+    public static function unlinkStatusIncident(PDO $conn, ActorContext $ctx, int $miId): void
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        self::assertCanRun($conn, $ctx, $mi);
+        if (empty($mi['status_incident_id'])) return;
+        $conn->prepare("UPDATE major_incidents SET status_incident_id = NULL WHERE id = ?")->execute([$miId]);
+        self::event($conn, $miId, $ctx, 'status_unlinked');
+    }
+
+    /**
+     * The major incidents linked to Service Status incidents - for the Service Status page's own
+     * link back. Only the ones this analyst may see (module access and the ticket).
+     *
+     * @param int[] $statusIncidentIds
+     * @return array<int, array{id:int, reference:string, status:string}>  keyed by status incident id
+     */
+    public static function forStatusIncidents(PDO $conn, int $analystId, array $statusIncidentIds): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $statusIncidentIds), fn($i) => $i > 0));
+        if (!$ids || !self::ready($conn) || !self::commsReady($conn) || !analystCanAccessModule($conn, $analystId, 'major-incidents')) return [];
+        $st = $conn->prepare("SELECT id, ticket_id, status, status_incident_id FROM major_incidents WHERE status_incident_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ") ORDER BY id DESC");
+        $st->execute($ids);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $sid = (int)$r['status_incident_id'];
+            if (isset($out[$sid]) || !analystCanAccessTicket($conn, $analystId, (int)$r['ticket_id'])) continue;
+            $out[$sid] = ['id' => (int)$r['id'], 'reference' => self::reference((int)$r['id']), 'status' => $r['status']];
+        }
+        return $out;
+    }
+
+    /** The War Room channels the Link dialog offers: the ones this analyst can open and post in. */
+    public static function channelChoices(PDO $conn, ActorContext $ctx): array
+    {
+        if ($ctx->actorId > 0 && !analystCanAccessModule($conn, $ctx->actorId, 'war-room')) {
+            throw new ServiceError('forbidden', 'forbidden', 'You do not have access to the War Room.');
+        }
+        require_once __DIR__ . '/../warroom.php';
+        $out = [];
+        foreach (warRoomChannelList($conn, $ctx->actorId) as $c) {
+            if (($c['kind'] ?? '') === 'dm') continue;
+            $out[] = ['id' => (int)$c['id'], 'name' => warRoomChannelName($c)];
+        }
+        return $out;
+    }
+
+    /**
+     * Opens a War Room channel for it - public, so anyone working on it can join - named after it,
+     * with its summary as the topic, and links the two.
+     */
+    public static function openChannel(PDO $conn, ActorContext $ctx, int $miId): int
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        self::assertCanRun($conn, $ctx, $mi);
+        if ($ctx->actorId <= 0) throw new ServiceError('validation', 'invalid_field', 'A War Room channel is opened by a person.');
+        if (!analystCanAccessModule($conn, $ctx->actorId, 'war-room')) throw new ServiceError('forbidden', 'forbidden', 'You do not have access to the War Room.');
+        if (!empty($mi['warroom_channel_id'])) throw new ServiceError('conflict', 'already_linked', 'It already has a War Room channel - unlink that one first.');
+        require_once __DIR__ . '/../warroom.php';
+        $s = $conn->prepare("SELECT subject FROM tickets WHERE id = ?");
+        $s->execute([(int)$mi['ticket_id']]);
+        $name = self::reference($miId) . ' ' . (string)$s->fetchColumn();
+        $channelId = warRoomCreateChannel($conn, $ctx->actorId, $name, (string)($mi['summary'] ?? ''), false);
+        $conn->prepare("UPDATE major_incidents SET warroom_channel_id = ? WHERE id = ?")->execute([$channelId, $miId]);
+        self::event($conn, $miId, $ctx, 'channel_linked', mb_substr($name, 0, 120));
+        return $channelId;
+    }
+
+    /** Links an existing War Room channel this person can post in. */
+    public static function linkChannel(PDO $conn, ActorContext $ctx, int $miId, int $channelId): void
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        self::assertCanRun($conn, $ctx, $mi);
+        require_once __DIR__ . '/../warroom.php';
+        if ($ctx->actorId > 0 && (!analystCanAccessModule($conn, $ctx->actorId, 'war-room') || !warRoomCanPostChannel($conn, $ctx->actorId, $channelId))) {
+            throw new ServiceError('not_found', 'not_found', 'Channel not found.');
+        }
+        $c = warRoomChannel($conn, $channelId);
+        if (!$c) throw new ServiceError('not_found', 'not_found', 'Channel not found.');
+        $conn->prepare("UPDATE major_incidents SET warroom_channel_id = ? WHERE id = ?")->execute([$channelId, $miId]);
+        self::event($conn, $miId, $ctx, 'channel_linked', warRoomChannelName($c));
+    }
+
+    /** Takes the link away. The channel and its messages are left exactly as they are. */
+    public static function unlinkChannel(PDO $conn, ActorContext $ctx, int $miId): void
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        self::assertCanRun($conn, $ctx, $mi);
+        if (empty($mi['warroom_channel_id'])) return;
+        $conn->prepare("UPDATE major_incidents SET warroom_channel_id = NULL WHERE id = ?")->execute([$miId]);
+        self::event($conn, $miId, $ctx, 'channel_unlinked');
+    }
+
+    /**
+     * ONE update, written once, sent to every audience ticked - each in its own wording if one was
+     * given. Always on the timeline; then, as ticked:
+     *   status       - a PUBLIC update on the linked Service Status incident;
+     *   people       - an email to each open child ticket's requester, on their own ticket;
+     *   stakeholders - an email to each stakeholder address, from the major incident's ticket;
+     *   channel      - a message in the linked War Room channel.
+     * One audience failing never stops the others: each one's result comes back, is kept with the
+     * update, and a failure is written on the timeline. Sending resets the update clock, and fires
+     * major_incident.update_sent - a workflow can take it to Teams, Slack or a webhook.
+     *
+     * @param array $in  message, audiences [], wording {audience: own text}
+     * @return array{id:int, results:array}
+     */
+    public static function sendUpdate(PDO $conn, ActorContext $ctx, int $miId, array $in): array
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        if ($mi['status'] !== 'active') throw new ServiceError('validation', 'not_active', 'This major incident is no longer active.');
+        if ($ctx->actorId > 0 && !self::canSend($conn, $ctx->actorId, $miId)) {
+            throw new ServiceError('forbidden', 'forbidden', 'Only someone with a role on this major incident, or who may run it, can send updates.');
+        }
+        $message = trim((string)($in['message'] ?? ''));
+        if ($message === '') throw new ServiceError('validation', 'missing_field', 'Write the update first.');
+        $audiences = array_values(array_intersect(self::AUDIENCES, array_map('strval', (array)($in['audiences'] ?? []))));
+        $wording = (array)($in['wording'] ?? []);
+        $textFor = function (string $a) use ($wording, $message) {
+            $w = trim((string)($wording[$a] ?? ''));
+            return $w !== '' ? mb_substr($w, 0, 5000) : $message;
+        };
+        $results = [];
+        foreach ($audiences as $a) {
+            try {
+                $results[$a] = self::sendTo($conn, $ctx, $mi, $a, $textFor($a));
+            } catch (Throwable $e) {
+                $results[$a] = ['error' => $e instanceof ServiceError ? $e->getMessage() : 'It could not be sent.'];
+                if (!$e instanceof ServiceError) error_log('major incidents: send to ' . $a . ': ' . $e->getMessage());
+            }
+        }
+        $own = array_intersect_key(array_map('trim', array_map('strval', $wording)), array_flip($audiences));
+        $id = self::recordComms($conn, $ctx, $miId, $message, $audiences, $results, array_filter($own, 'strlen'));
+        $failed = array_keys(array_filter($results, fn($r) => isset($r['error'])));
+        if ($failed) self::event($conn, $miId, $ctx, 'update_failed', implode(', ', array_map(fn($a) => t('major-incidents.comms.aud_' . $a) . ': ' . $results[$a]['error'], $failed)));
+        self::dispatch($conn, 'major_incident.update_sent', $miId, ['update' => ['message' => $message, 'audiences' => $audiences]]);
+        return ['id' => $id, 'results' => $results];
+    }
+
+    /** One audience. Returns what happened (counts), or throws with a reason people can act on. */
+    private static function sendTo(PDO $conn, ActorContext $ctx, array $mi, string $audience, string $text): array
+    {
+        $miId = (int)$mi['id'];
+        if ($audience === 'status') {
+            if (empty($mi['status_incident_id'])) throw new ServiceError('validation', 'not_linked', 'No Service Status incident is linked.');
+            self::assertStatusAccess($conn, $ctx);
+            ServiceStatusService::saveIncident($conn, $ctx, ['id' => (int)$mi['status_incident_id'], 'comment' => $text, 'is_internal' => false]);
+            return ['ok' => true];
+        }
+        if ($audience === 'people') {
+            $r = self::emailChildren($conn, $ctx, $miId, $text);
+            return ['sent' => $r['sent'], 'skipped' => count($r['skipped']), 'failed' => count($r['failed'])]
+                 + ($r['failed'] ? ['error' => implode('; ', array_map(fn($f) => $f[0] . ' - ' . $f[1], $r['failed']))] : []);
+        }
+        if ($audience === 'stakeholders') {
+            $to = array_values(array_filter(preg_split('/[\s,;]+/', (string)($mi['stakeholder_emails'] ?? '')) ?: []));
+            if (!$to) throw new ServiceError('validation', 'no_stakeholders', 'No stakeholders are listed.');
+            require_once __DIR__ . '/../template_email.php';
+            require_once __DIR__ . '/../mailbox_send.php';
+            $mailbox = templateGetMailboxForTicket($conn, (int)$mi['ticket_id']);
+            if (!$mailbox) throw new ServiceError('validation', 'no_mailbox', 'Its ticket has no mailbox to send from.');
+            $t = $conn->prepare("SELECT ticket_number, subject FROM tickets WHERE id = ?");
+            $t->execute([(int)$mi['ticket_id']]);
+            $tk = $t->fetch(PDO::FETCH_ASSOC) ?: ['ticket_number' => '', 'subject' => ''];
+            // From the major incident's own ticket, with its [SDREF:...]: a stakeholder's reply threads back to it.
+            $subject = '[SDREF:' . $tk['ticket_number'] . '] ' . self::reference($miId) . ' ' . mb_substr((string)$tk['subject'], 0, 200);
+            $body = buildTemplateEmailBody($text, (string)$tk['ticket_number'], false);
+            $sent = 0; $fails = [];
+            foreach ($to as $addr) {
+                $err = mailboxSendSimple($conn, $mailbox, $addr, $subject, $body, 'major_incident_update', (int)$mi['ticket_id']);
+                if ($err === null) { templateSaveSentEmail($conn, (int)$mi['ticket_id'], $mailbox, $addr, $subject, $body); $sent++; }
+                else $fails[] = $addr . ' - ' . $err;
+            }
+            return ['sent' => $sent, 'failed' => count($fails)] + ($fails ? ['error' => implode('; ', $fails)] : []);
+        }
+        if ($audience === 'channel') {
+            if (empty($mi['warroom_channel_id'])) throw new ServiceError('validation', 'not_linked', 'No War Room channel is linked.');
+            if ($ctx->actorId <= 0) throw new ServiceError('validation', 'no_person', 'A War Room message is posted by a person.');
+            require_once __DIR__ . '/../warroom.php';
+            if (!warRoomCanPostChannel($conn, $ctx->actorId, (int)$mi['warroom_channel_id'])) throw new ServiceError('forbidden', 'forbidden', 'You cannot post in its War Room channel.');
+            warRoomSend($conn, $ctx->actorId, (int)$mi['warroom_channel_id'], self::reference($miId) . ': ' . $text);
+            return ['ok' => true];
+        }
+        throw new ServiceError('validation', 'invalid_field', 'Unknown audience.');
+    }
+
+    /** Keeps the update (what, to whom, how it went), puts it on the timeline and resets the update clock. */
+    private static function recordComms(PDO $conn, ActorContext $ctx, int $miId, string $message, array $audiences, array $results, array $wording = []): int
+    {
+        $conn->prepare("INSERT INTO major_incident_comms (major_incident_id, message, audiences, wording, results, sent_by, sent_datetime)
+                        VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())")
+             ->execute([$miId, mb_substr($message, 0, 5000), implode(',', $audiences), $wording ? json_encode($wording, JSON_UNESCAPED_UNICODE) : null,
+                        mb_substr(json_encode($results, JSON_UNESCAPED_UNICODE), 0, 2000), $ctx->actorId > 0 ? $ctx->actorId : null]);
+        $id = (int)$conn->lastInsertId();
+        $conn->prepare("UPDATE major_incidents SET last_comms_datetime = UTC_TIMESTAMP(), update_due_told_datetime = NULL WHERE id = ?")->execute([$miId]);
+        $to = $audiences ? ' (' . implode(', ', array_map(fn($a) => t('major-incidents.comms.aud_' . $a), $audiences)) . ')' : '';
+        self::event($conn, $miId, $ctx, 'comms', mb_substr($message, 0, 900) . $to);
+        return $id;
+    }
+
+    /**
+     * The "update due" bell (cron/major_incident_updates.php, every few minutes): for each active
+     * major incident whose next update is due, its manager and the holders of every role marked
+     * "Reminded when an update is due" are told - ONCE per due time (update_due_told_datetime),
+     * and the reminder is put on the timeline, so a late update is visible in the review.
+     *
+     * @return array{due:int, told:int}
+     */
+    public static function remindDue(PDO $conn): array
+    {
+        if (!self::ready($conn) || !self::commsReady($conn)) return ['due' => 0, 'told' => 0];
+        $def = self::settings($conn)['update_every_minutes'];
+        $st = $conn->prepare("SELECT m.id, m.declared_datetime, m.last_comms_datetime, m.update_every_minutes, m.update_due_told_datetime
+                                FROM major_incidents m
+                               WHERE m.status = 'active' AND COALESCE(m.update_every_minutes, ?) > 0
+                                 AND DATE_ADD(COALESCE(m.last_comms_datetime, m.declared_datetime), INTERVAL COALESCE(m.update_every_minutes, ?) MINUTE) <= UTC_TIMESTAMP()
+                                 AND (m.update_due_told_datetime IS NULL
+                                      OR m.update_due_told_datetime < DATE_ADD(COALESCE(m.last_comms_datetime, m.declared_datetime), INTERVAL COALESCE(m.update_every_minutes, ?) MINUTE))");
+        $st->execute([$def, $def, $def]);
+        $sys = ActorContext::system();
+        $due = 0; $told = 0;
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $m) {
+            $due++;
+            $miId = (int)$m['id'];
+            // Claimed by one UPDATE - two runs at once tell people once.
+            $claim = $conn->prepare("UPDATE major_incidents SET update_due_told_datetime = UTC_TIMESTAMP() WHERE id = ? AND (update_due_told_datetime IS NULL OR update_due_told_datetime = ?)");
+            $claim->execute([$miId, $m['update_due_told_datetime']]);
+            if ($claim->rowCount() !== 1) continue;
+            $who = $conn->prepare("SELECT DISTINCT h.analyst_id FROM major_incident_role_holders h JOIN major_incident_roles r ON r.id = h.role_id
+                                    WHERE h.major_incident_id = ? AND (r.is_manager = 1 OR r.gets_update_reminders = 1)");
+            $who->execute([$miId]);
+            $ids = array_map('intval', $who->fetchAll(PDO::FETCH_COLUMN));
+            $since = $m['last_comms_datetime'] ? t('major-incidents.comms.due_since_last') : t('major-incidents.comms.due_since_declared');
+            self::tell($conn, $sys, $miId, $ids, 'major_incident.update_due', $since);
+            self::event($conn, $miId, $sys, 'update_due', t('major-incidents.comms.told_n', ['n' => count($ids)]));
+            $told += count($ids);
+        }
+        return ['due' => $due, 'told' => $told];
+    }
+
+    /** @param array $extra  merged into the major_incident payload (update_sent adds update.message, update.audiences) */
+    private static function dispatch(PDO $conn, string $event, int $miId, array $extra = []): void
     {
         try {
             require_once __DIR__ . '/../../workflow/includes/engine.php';
@@ -980,7 +1504,7 @@ final class MajorIncidentsService
                     'bridge_url' => $r['bridge_url'], 'stood_down_reason' => $r['stood_down_reason'],
                     'manager' => ['id' => $r['manager_id'] !== null ? (int)$r['manager_id'] : null, 'name' => $r['manager_name'], 'email' => $r['manager_email']],
                     'url' => 'major-incidents/view.php?id=' . $miId,
-                ],
+                ] + $extra,
                 'ticket' => TicketsService::workflowPayload($conn, (int)$r['ticket_id']),
                 'tenant_id' => $r['tenant_id'] !== null ? (int)$r['tenant_id'] : getDefaultTenantId($conn),
             ]);

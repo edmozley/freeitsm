@@ -24,6 +24,7 @@ return [
 
     'board' => [
         'services'        => 'Services',
+        'major_incident'  => 'Major incident',   // stage 3: the major incident a status incident is linked to
         'service_count'   => '{count} services',
         'loading'         => 'Loading...',
         'no_services'     => 'No services configured. Go to Settings to add services.',

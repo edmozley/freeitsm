@@ -5513,9 +5513,17 @@ CREATE TABLE IF NOT EXISTS `major_incidents` (
     `resolved_by`        INT NULL,
     `resolved_datetime`  DATETIME NULL,
     `stood_down_reason`  VARCHAR(1000) NULL,  -- why a declaration made in error was withdrawn
+    -- Stage 3, communication:
+    `status_incident_id` INT NULL,            -- the Service Status incident linked to it (status_incidents.id)
+    `warroom_channel_id` INT NULL,            -- the War Room channel linked to it
+    `update_every_minutes` INT NULL,          -- its own update interval; NULL = Settings -> General's, 0 = none
+    `last_comms_datetime` DATETIME NULL,      -- when the last update went out (the update clock starts again)
+    `update_due_told_datetime` DATETIME NULL, -- when the "update due" bell last rang - once per due time
+    `stakeholder_emails` VARCHAR(2000) NULL,  -- who outside the team is told, one address per line
     `is_demo`            TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_major_incidents_ticket` (`ticket_id`),
+    KEY `idx_major_incidents_status_incident` (`status_incident_id`),
     KEY `idx_major_incidents_status` (`status`, `declared_datetime`),
     KEY `idx_major_incidents_tenant` (`tenant_id`),
     CONSTRAINT `fk_major_incidents_ticket` FOREIGN KEY (`ticket_id`) REFERENCES `tickets` (`id`) ON DELETE CASCADE
@@ -5554,6 +5562,7 @@ CREATE TABLE IF NOT EXISTS `major_incident_roles` (
     `is_required`    TINYINT(1) NOT NULL DEFAULT 0,
     `display_order`  INT NOT NULL DEFAULT 0,
     `is_active`      TINYINT(1) NOT NULL DEFAULT 1,
+    `gets_update_reminders` TINYINT(1) NOT NULL DEFAULT 0,   -- stage 3: told when an update is due (the manager always is)
     `is_demo`        TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -5584,6 +5593,23 @@ CREATE TABLE IF NOT EXISTS `major_incident_events` (
     PRIMARY KEY (`id`),
     KEY `idx_major_incident_events_mi` (`major_incident_id`, `created_datetime`),
     CONSTRAINT `fk_major_incident_events_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Stage 3: every update sent - written once, to the audiences ticked (status, people, stakeholders,
+-- channel), each audience's own wording if one was given, and how each went. Never edited.
+CREATE TABLE IF NOT EXISTS `major_incident_comms` (
+    `id`                 INT NOT NULL AUTO_INCREMENT,
+    `major_incident_id`  INT NOT NULL,
+    `message`            TEXT NOT NULL,
+    `audiences`          VARCHAR(100) NOT NULL DEFAULT '',   -- comma separated: status,people,stakeholders,channel
+    `wording`            TEXT NULL,           -- JSON {audience: its own text}, only the ones that differ
+    `results`            VARCHAR(2000) NULL,  -- JSON {audience: {sent, failed, error...}}
+    `sent_by`            INT NULL,
+    `sent_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`            TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_major_incident_comms_mi` (`major_incident_id`, `sent_datetime`),
+    CONSTRAINT `fk_major_incident_comms_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `problem_statuses` (

@@ -81,9 +81,18 @@ try {
                                 WHERE sis.incident_id = ?
                                 ORDER BY ss.display_order, ss.name");
 
+    // Major incidents stage 3: the major incident each one is linked to - the link back. Only the
+    // ones this analyst may see (Major incidents access and its ticket); never an error here.
+    $miLinks = [];
+    try {
+        require_once '../../includes/services/major_incidents.php';
+        $miLinks = MajorIncidentsService::forStatusIncidents($conn, (int)$_SESSION['analyst_id'], array_column($incidents, 'id'));
+    } catch (Throwable $e) { error_log('service status: major incident links: ' . $e->getMessage()); }
+
     foreach ($incidents as &$inc) {
         $affStmt->execute([$inc['id']]);
         $inc['services'] = $affStmt->fetchAll(PDO::FETCH_ASSOC);
+        $inc['major_incident'] = $miLinks[(int)$inc['id']] ?? null;
     }
 
     echo json_encode([

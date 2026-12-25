@@ -12,7 +12,13 @@
  *   GET  ?action=declare_form                criteria, the manager role, the analysts to choose from
  *   POST {action: declare, ...}  |  {action: set_role, id, role_id, analyst_id|null}
  *        {action: set_details, id, summary?, bridge_url?}  |  {action: update, id, text}
- *        {action: close, id, how: resolved|stood_down, note}
+ *        {action: close, id, how: resolved|stood_down, note, resolve_children?, resolve_status?}
+ *   Stage 3, communication:
+ *   GET  ?action=status_choices | channel_choices   what the Service Status / War Room dialogs offer
+ *   POST {action: send_update, id, message, audiences [status|people|stakeholders|channel], wording {audience: text}}
+ *        {action: set_cadence, id, minutes|null}  |  {action: set_stakeholders, id, emails}
+ *        {action: open_status, id, title, services, message}  |  {action: link_status, id, status_incident_id}  |  {action: unlink_status, id}
+ *        {action: open_channel, id}  |  {action: link_channel, id, channel_id}  |  {action: unlink_channel, id}
  */
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
@@ -83,6 +89,12 @@ try {
                 $r = ticketLinkableList($conn, $analystId, (int)$mi['ticket']['id'], mb_substr((string)($_GET['q'] ?? ''), 0, 100));
                 $out = ['tickets' => array_values(array_filter($r['tickets'] ?? [], function ($t) use ($conn, $analystId) { return analystCanAccessTicket($conn, $analystId, (int)$t['id']); }))];
                 break;
+            case 'status_choices':
+                $out = MajorIncidentsService::statusChoices($conn, $ctx);
+                break;
+            case 'channel_choices':
+                $out = ['channels' => MajorIncidentsService::channelChoices($conn, $ctx)];
+                break;
             case 'dashboard':
                 $out = ['numbers' => MajorIncidentsService::dashboard($conn, $analystId),
                         'active' => MajorIncidentsService::listFor($conn, $analystId, ['status' => 'active'], 50),
@@ -131,7 +143,8 @@ try {
             break;
         case 'close':
             $kids = array_key_exists('resolve_children', $in) ? (bool)$in['resolve_children'] : null;
-            MajorIncidentsService::close($conn, $ctx, $id, (string)($in['how'] ?? ''), (string)($in['note'] ?? ''), $kids);
+            $status = array_key_exists('resolve_status', $in) ? (bool)$in['resolve_status'] : null;
+            MajorIncidentsService::close($conn, $ctx, $id, (string)($in['how'] ?? ''), (string)($in['note'] ?? ''), $kids, $status);
             $out = [];
             break;
         case 'add_children':
@@ -143,6 +156,40 @@ try {
             break;
         case 'message_children':
             $out = MajorIncidentsService::messageChildren($conn, $ctx, $id, (string)($in['text'] ?? ''));
+            break;
+        // Stage 3
+        case 'send_update':
+            $out = MajorIncidentsService::sendUpdate($conn, $ctx, $id, array_intersect_key($in, ['message' => 1, 'audiences' => 1, 'wording' => 1]));
+            break;
+        case 'set_cadence':
+            $m = array_key_exists('minutes', $in) && $in['minutes'] !== null && $in['minutes'] !== '' ? (int)$in['minutes'] : null;
+            MajorIncidentsService::setCadence($conn, $ctx, $id, $m);
+            $out = [];
+            break;
+        case 'set_stakeholders':
+            $out = ['stakeholders' => MajorIncidentsService::setStakeholders($conn, $ctx, $id, (string)($in['emails'] ?? ''))];
+            break;
+        case 'open_status':
+            $out = ['status_incident_id' => MajorIncidentsService::openStatusIncident($conn, $ctx, $id, array_intersect_key($in, ['title' => 1, 'services' => 1, 'message' => 1]))];
+            break;
+        case 'link_status':
+            MajorIncidentsService::linkStatusIncident($conn, $ctx, $id, (int)($in['status_incident_id'] ?? 0));
+            $out = [];
+            break;
+        case 'unlink_status':
+            MajorIncidentsService::unlinkStatusIncident($conn, $ctx, $id);
+            $out = [];
+            break;
+        case 'open_channel':
+            $out = ['channel_id' => MajorIncidentsService::openChannel($conn, $ctx, $id)];
+            break;
+        case 'link_channel':
+            MajorIncidentsService::linkChannel($conn, $ctx, $id, (int)($in['channel_id'] ?? 0));
+            $out = [];
+            break;
+        case 'unlink_channel':
+            MajorIncidentsService::unlinkChannel($conn, $ctx, $id);
+            $out = [];
             break;
         default:
             throw new ServiceError('validation', 'invalid_field', 'Unknown action.');

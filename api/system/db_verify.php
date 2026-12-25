@@ -1043,6 +1043,16 @@ try {
                 ('Technical lead', 'Leads the investigation and the fix, and tells the manager how it is going.', 0, 0, 30)");
             $results[] = ['table' => 'major_incident_roles', 'status' => 'seeded', 'details' => ['Inserted 3 default major incident roles']];
         }
+        // Stage 3: the Communications lead is reminded when an update is due - set ONCE (a flag),
+        // so an administrator who later unticks it is never overruled by the next verification.
+        try {
+            $flag = $conn->query("SELECT 1 FROM system_settings WHERE setting_key = 'mi_reminder_roles_seeded'")->fetchColumn();
+            if (!$flag) {
+                $n = $conn->exec("UPDATE major_incident_roles SET gets_update_reminders = 1 WHERE name = 'Communications lead'");
+                $conn->exec("INSERT INTO system_settings (setting_key, setting_value) VALUES ('mi_reminder_roles_seeded', '1')");
+                if ($n) $results[] = ['table' => 'major_incident_roles', 'status' => 'seeded', 'details' => ['Communications lead reminded when an update is due']];
+            }
+        } catch (Throwable $e) { /* the column arrives with this verification's column pass */ }
     }
 
     // Logistics (#554): the purposes, per direction, and the states with the MEANING the
@@ -3735,6 +3745,7 @@ try {
         ['major_incident_criteria_met', 'fk_major_incident_criteria_met_mi', "ALTER TABLE major_incident_criteria_met ADD CONSTRAINT fk_major_incident_criteria_met_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
         ['major_incident_role_holders', 'fk_major_incident_role_holders_mi', "ALTER TABLE major_incident_role_holders ADD CONSTRAINT fk_major_incident_role_holders_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
         ['major_incident_events', 'fk_major_incident_events_mi', "ALTER TABLE major_incident_events ADD CONSTRAINT fk_major_incident_events_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
+        ['major_incident_comms', 'fk_major_incident_comms_mi', "ALTER TABLE major_incident_comms ADD CONSTRAINT fk_major_incident_comms_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
         ['contract_notice_cycles', 'fk_contract_notice_cycles_contract', "ALTER TABLE contract_notice_cycles ADD CONSTRAINT fk_contract_notice_cycles_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE CASCADE"],   // GH #570
         ['domain_finding_acceptances', 'fk_dom_accept_domain', "ALTER TABLE domain_finding_acceptances ADD CONSTRAINT fk_dom_accept_domain FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE"],
         ['change_checklist_steps', 'fk_change_chk_steps_chk', "ALTER TABLE change_checklist_steps ADD CONSTRAINT fk_change_chk_steps_chk FOREIGN KEY (change_checklist_id) REFERENCES change_checklists (id) ON DELETE CASCADE"],

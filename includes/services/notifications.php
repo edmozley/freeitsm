@@ -283,6 +283,9 @@ class NotificationsService
             // or one you hold a role on ended. Never to whoever did it. MajorIncidentsService::tell().
             'major_incident.role'        => ['default' => true,  'entity' => 'major_incident'],
             'major_incident.ended'       => ['default' => true,  'entity' => 'major_incident'],
+            // Stage 3: the next update on one you run (manager) or communicate (a reminded role) is
+            // due - cron/major_incident_updates.php, once per due time. On: being late is the problem.
+            'major_incident.update_due'  => ['default' => true,  'entity' => 'major_incident'],
             // GH #505: adding somebody to (or taking them out of) a group for an access
             // service failed - to the analysts who manage access services, and to whoever
             // asked for it. On: a failed change is never silent (access_services.php).

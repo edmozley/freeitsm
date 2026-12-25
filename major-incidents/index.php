@@ -36,7 +36,7 @@ $status = in_array($_GET['status'] ?? '', ['active', 'resolved', 'stood_down', '
     <title><?php echo htmlspecialchars(pageTitle('major-incidents')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=3">
+    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=4">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -67,7 +67,7 @@ $status = in_array($_GET['status'] ?? '', ['active', 'resolved', 'stood_down', '
 <?php endif; ?>
     </div>
 <?php if ($ready): ?>
-    <script src="../assets/js/major-incidents.js?v=2"></script>
+    <script src="../assets/js/major-incidents.js?v=3"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

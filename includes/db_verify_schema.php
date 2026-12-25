@@ -3676,6 +3676,13 @@ return [
         'resolved_by'       => 'INT NULL',
         'resolved_datetime' => 'DATETIME NULL',
         'stood_down_reason' => 'VARCHAR(1000) NULL',
+        // Stage 3, communication
+        'status_incident_id'       => 'INT NULL',
+        'warroom_channel_id'       => 'INT NULL',
+        'update_every_minutes'     => 'INT NULL',
+        'last_comms_datetime'      => 'DATETIME NULL',
+        'update_due_told_datetime' => 'DATETIME NULL',
+        'stakeholder_emails'       => 'VARCHAR(2000) NULL',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     'major_incident_criteria' => [
@@ -3701,6 +3708,7 @@ return [
         'is_required'   => 'TINYINT(1) NOT NULL DEFAULT 0',
         'display_order' => 'INT NOT NULL DEFAULT 0',
         'is_active'     => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'gets_update_reminders' => 'TINYINT(1) NOT NULL DEFAULT 0',
         'is_demo'       => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     'major_incident_role_holders' => [
@@ -3718,6 +3726,17 @@ return [
         'analyst_id'        => 'INT NULL',
         'detail'            => 'VARCHAR(1000) NULL',
         'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    'major_incident_comms' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'major_incident_id' => 'INT NOT NULL',
+        'message'           => 'TEXT NOT NULL',
+        'audiences'         => "VARCHAR(100) NOT NULL DEFAULT ''",
+        'wording'           => 'TEXT NULL',
+        'results'           => 'VARCHAR(2000) NULL',
+        'sent_by'           => 'INT NULL',
+        'sent_datetime'     => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     'problems' => [

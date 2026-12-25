@@ -745,6 +745,7 @@ return [
             'major_incident' => [
                 'role' => 'Ihnen wurde eine Rolle in einem Major Incident zugewiesen',
                 'ended' => 'Ein Major Incident, in dem Sie eine Rolle haben, ist beendet',
+                'update_due' => 'Das nächste Update zu einem Major Incident ist fällig',
             ],
             'shipment' => [
                 'delivered' => 'Eine von Ihnen erstellte Sendung wurde zugestellt - bestätigen Sie den Empfang',
@@ -846,6 +847,7 @@ return [
             'major_incident' => [
                 'role' => 'Mir wird eine Rolle in einem Major Incident zugewiesen (die Leitung, wenn einer ausgerufen wird)',
                 'ended' => 'Ein Major Incident, in dem ich eine Rolle habe, ist behoben oder zurückgezogen',
+                'update_due' => 'Das nächste Update ist fällig bei einem Major Incident, den ich leite oder in dem ich eine Rolle habe, die an Updates erinnert wird',
             ],
             'shipment' => [
                 'delivered' => 'Eine von mir erstellte Sendung wird vom Kurier zugestellt (damit ich den Empfang bestätigen kann)',

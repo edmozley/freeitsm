@@ -10,7 +10,7 @@
 .mi-h2 { font-size: var(--font-size-lg, 15px); margin: var(--space-2, 8px) 0 var(--space-3, 12px); }
 .mi-bar { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); align-items: center; margin-bottom: var(--space-3, 12px); }
 .mi-bar input[type=search] { flex: 1 1 260px; min-width: 0; }
-.mi-bar input, .mi-bar select, .mi-grid input, .mi-grid select, .mi-grid textarea, .mi-update textarea, .mi-role-pick {
+.mi-bar input, .mi-bar select, .mi-grid input, .mi-grid select, .mi-grid textarea, .mi-update textarea, .mi-role-pick, .mi-comms-row select {
     padding: var(--space-2, 8px); border: 1px solid var(--border, #ccc); border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); box-sizing: border-box; }
 .mi-dim { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
@@ -156,3 +156,23 @@ body.mi-help { --accent: var(--mi-accent); --accent-hover: var(--mi-accent-hover
 .mi-pick { display: flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--border); cursor: pointer; }
 .mi-pick:last-child { border-bottom: 0; }
 .mi-check { display: flex; align-items: center; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); }
+
+/* Stage 3: the due / overdue banner, the Communication card, the Update dialog's audiences. */
+.mi-due { padding: var(--space-2, 8px) var(--space-3, 12px); margin-bottom: var(--space-3, 12px); border-radius: var(--radius-md, 6px);
+    background: var(--surface-2); border-left: 4px solid var(--border); font-size: var(--font-size-md, 13px); }
+.mi-due-late { background: var(--mi-accent-soft); border-left-color: var(--mi-accent); color: var(--mi-accent); font-weight: 600; }
+.mi-comms-row { padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border); }
+.mi-comms-row:last-child { border-bottom: 0; }
+.mi-comms-row .mi-label { margin-bottom: 0; }
+.mi-comms-row select { width: 100%; }
+.mi-comms-btns { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin-top: var(--space-1, 4px); }
+.mi-comms-prompt { margin-top: var(--space-2, 8px); }
+.mi-audiences { display: flex; flex-direction: column; gap: var(--space-2, 8px); margin-bottom: var(--space-2, 8px); }
+.mi-aud { padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); }
+.mi-aud .mi-check { margin-top: 0; align-items: flex-start; }
+.mi-aud-off { color: var(--text-dim); }
+.mi-aud .mi-link { margin: var(--space-1, 4px) 0 0 calc(var(--space-2, 8px) * 3); }
+.mi-own-wrap { margin: 0; }   /* .form-group gives the box the dialog's own field look */
+.mi-own { width: 100%; margin-top: var(--space-2, 8px); }
+.mi-svc-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); margin-bottom: var(--space-2, 8px); }
+.mi-svc-row select { flex: 1 1 160px; min-width: 0; }

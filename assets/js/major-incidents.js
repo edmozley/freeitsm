@@ -1,7 +1,8 @@
 /**
  * Major incidents (wiki Major-Incidents-Design, stage 1) - the Dashboard (MI_PAGE 'dashboard'),
  * the list (MI_PAGE 'list') and one major incident (MI_PAGE 'view': Declare when MI_ID is 0,
- * otherwise run it - roles, summary, meeting link, updates, Resolve, Stand down).
+ * otherwise run it - roles, summary, meeting link, updates, Resolve, Stand down). Stage 2 adds the
+ * child tickets; stage 3 the Communication card, the due / overdue banner and the Update dialog.
  *
  * Everything is checked again in includes/services/major_incidents.php - nothing here is a rule
  * or a permission; can_run / can_declare only hide buttons the API would refuse anyway.
@@ -55,7 +56,8 @@
                 <span class="mi-active-top"><strong>${esc(m.reference)}</strong> <span class="mi-dim">${esc(T('dashboard.running', { time: duration(m.declared_datetime) }))}</span></span>
                 <span class="mi-active-subject">${esc(m.subject)}</span>
                 ${m.summary ? `<span class="mi-dim">${esc(m.summary)}</span>` : ''}
-                <span class="mi-dim">${esc(T('list.manager'))}: ${esc(m.manager_name || '-')}</span></a>`).join('')
+                <span class="mi-dim">${esc(T('list.manager'))}: ${esc(m.manager_name || '-')}</span>
+                ${m.update_overdue ? `<span class="mi-missing">${esc(T('comms.overdue', { time: fmtMins(-minsUntil(m.next_update_due)) }))}</span>` : ''}</a>`).join('')
             : `<div class="mi-calm">${esc(T('dashboard.none_active'))}</div>`;
         $('miRecent').innerHTML = d.recent.length ? table(d.recent) : `<div class="mi-empty">${esc(T('list.none'))}</div>`;
     }
@@ -163,6 +165,192 @@
         return true;
     }
 
+    // ---- Stage 3: communication ----
+    const AUDS = ['status', 'people', 'stakeholders', 'channel'];
+    const minsUntil = s => ((window.parseUTCDate ? window.parseUTCDate(s) : new Date(s)) - new Date()) / 60000;
+    const fmtMins = mins => {
+        let m = Math.max(0, Math.round(mins));
+        const d = Math.floor(m / 1440); m -= d * 1440;
+        const h = Math.floor(m / 60); m -= h * 60;
+        return d ? T('duration.dh', { d, h }) : h ? T('duration.hm', { h, m }) : T('duration.m', { m });
+    };
+    const minutesLabel = n => n > 0 ? T('comms.every_n', { n }) : T('comms.every_none');
+    /** The due / overdue banner and the card's line - redrawn every minute by the clock below. */
+    function drawDue() {
+        const c = mi && mi.comms, el = $('miDueBanner');
+        if (!el) return;
+        if (!c || !c.next_due || mi.status !== 'active') { el.hidden = true; return; }
+        const left = minsUntil(c.next_due), late = left <= 0;
+        el.hidden = false;
+        el.className = 'mi-due' + (late ? ' mi-due-late' : '');
+        el.textContent = late ? T('comms.banner_overdue', { time: fmtMins(-left) }) : T('comms.banner_due', { time: fmtMins(left) });
+        const line = $('miDueLine');
+        if (line) { line.className = late ? 'mi-missing' : 'mi-dim'; line.textContent = late ? T('comms.overdue', { time: fmtMins(-left) }) : T('comms.due_in', { time: fmtMins(left) }); }
+    }
+    function drawComms() {
+        const c = mi.comms, run = mi.can_run;
+        if (!c) { $('miComms').innerHTML = `<p class="mi-dim">${esc(T('comms.not_ready'))}</p>`; $('miSendBtn').hidden = true; drawDue(); return; }
+        $('miSendBtn').hidden = !c.can_send;
+        const interval = run
+            ? `<select id="miCadence" aria-label="${esc(T('comms.interval'))}">
+                 <option value="">${esc(T('comms.every_default', { label: minutesLabel(c.default_minutes) }))}</option>
+                 ${c.choices.map(n => `<option value="${n}"${c.every_own === n ? ' selected' : ''}>${esc(minutesLabel(n))}</option>`).join('')}</select>`
+            : esc(minutesLabel(c.every_minutes));
+        const st = c.status_incident;
+        const statusOut = st ? (st.gone ? `<span class="mi-dim">${esc(T('comms.status_gone'))}</span>`
+                : `<a class="mi-name" href="${BASE}service-status/">${esc(st.title)}</a> <span class="mi-dim">${esc(st.status || '')}</span>`)
+            : `<span class="mi-dim">${esc(T('comms.status_none'))}</span>`;
+        const statusBtns = run && c.can_status ? (st ? `<button type="button" class="mi-link" data-comms="unlink_status">${esc(T('comms.status_unlink'))}</button>`
+            : `<button type="button" class="btn btn-secondary btn-sm" data-comms="new_status">${esc(T('comms.status_new'))}</button>
+               <button type="button" class="btn btn-secondary btn-sm" data-comms="link_status">${esc(T('comms.status_link'))}</button>`) : '';
+        const ch = c.channel;
+        const chOut = ch ? (ch.gone ? `<span class="mi-dim">${esc(T('comms.channel_gone'))}</span>`
+                : (ch.can_open ? `<a class="mi-name" href="${BASE}war-room/?channel=${ch.id}">${esc(ch.name)}</a>` : esc(ch.name)) + (ch.archived ? ` <span class="mi-dim">${esc(T('comms.channel_archived'))}</span>` : ''))
+            : `<span class="mi-dim">${esc(T('comms.channel_none'))}</span>`;
+        const chBtns = run && c.can_channel ? (ch ? `<button type="button" class="mi-link" data-comms="unlink_channel">${esc(T('comms.channel_unlink'))}</button>`
+            : `<button type="button" class="btn btn-secondary btn-sm" data-comms="new_channel">${esc(T('comms.channel_new'))}</button>
+               <button type="button" class="btn btn-secondary btn-sm" data-comms="link_channel">${esc(T('comms.channel_link'))}</button>`) : '';
+        const stake = c.stakeholders.length ? esc(T('comms.stakeholders_n', { n: c.stakeholders.length })) + `<span class="mi-sub">${esc(c.stakeholders.join(', '))}</span>`
+            : `<span class="mi-dim">${esc(T('comms.stakeholders_none'))}</span>`;
+        $('miComms').innerHTML = `
+            ${mi.status === 'active' && !st && run && c.can_status ? `<p class="mi-note mi-comms-prompt">${esc(T('comms.status_prompt'))}</p>` : ''}
+            <div class="mi-comms-row"><div class="mi-label">${esc(T('comms.interval'))}</div><div>${interval}</div>
+                ${mi.status === 'active' && c.next_due ? '<div id="miDueLine"></div>' : ''}</div>
+            <div class="mi-comms-row"><div class="mi-label">${esc(T('comms.last'))}</div><div>${c.last_sent ? esc(when(c.last_sent)) : `<span class="mi-dim">${esc(T('comms.never'))}</span>`}</div></div>
+            <div class="mi-comms-row"><div class="mi-label">${esc(T('comms.status'))}</div><div>${statusOut}</div><div class="mi-comms-btns">${statusBtns}</div></div>
+            <div class="mi-comms-row"><div class="mi-label">${esc(T('comms.channel'))}</div><div>${chOut}</div><div class="mi-comms-btns">${chBtns}</div></div>
+            <div class="mi-comms-row"><div class="mi-label">${esc(T('comms.stakeholders'))}</div><div>${stake}</div>
+                ${run ? `<div class="mi-comms-btns"><button type="button" class="mi-link" data-comms="stakeholders">${esc(T('view.edit'))}</button></div>` : ''}</div>`;
+        if ($('miCadence')) $('miCadence').addEventListener('change', async e => {
+            const r = await post({ action: 'set_cadence', id: mi.id, minutes: e.target.value === '' ? null : parseInt(e.target.value, 10) });
+            if (!r.success) toast(r.error, 'error'); else toast(T('view.saved'));
+            view();
+        });
+        drawDue();
+    }
+
+    /** The Update dialog. `only` preticks one audience (the children card's Update everyone). */
+    function sendDialog(only) {
+        const c = mi.comms;
+        const openKids = kids.children.filter(k => !k.is_closed).length;
+        const can = {
+            status: c.status_incident && !c.status_incident.gone ? T('comms.aud_status_hint', { title: c.status_incident.title }) : null,
+            people: openKids ? T('comms.aud_people_hint', { n: openKids }) : null,
+            stakeholders: c.stakeholders.length ? T('comms.aud_stakeholders_hint', { n: c.stakeholders.length }) : null,
+            channel: c.channel && !c.channel.gone ? T('comms.aud_channel_hint', { name: c.channel.name }) : null,
+        };
+        const none = { status: 'aud_status_none', people: 'aud_people_none', stakeholders: 'aud_stakeholders_none', channel: 'aud_channel_none' };
+        $('msText').value = '';
+        $('msAudiences').innerHTML = AUDS.map(a => `<div class="mi-aud${can[a] ? '' : ' mi-aud-off'}">
+                <label class="mi-check"><input type="checkbox" data-aud="${a}"${can[a] ? '' : ' disabled'}${can[a] && (only ? only === a : true) ? ' checked' : ''}>
+                    <span><strong>${esc(T('comms.aud_' + a))}</strong><span class="mi-sub">${esc(can[a] || T('comms.' + none[a]))}</span></span></label>
+                ${can[a] ? `<button type="button" class="mi-link" data-own="${a}">${esc(T('comms.own_wording'))}</button>
+                <div class="form-group mi-own-wrap"><textarea class="mi-own" data-own-text="${a}" rows="3" maxlength="5000" hidden placeholder="${esc(T('comms.own_wording_ph'))}" aria-label="${esc(T('comms.own_wording'))}"></textarea></div>` : ''}</div>`).join('');
+        openModal('miSendModal');
+        setTimeout(() => $('msText').focus(), 50);
+    }
+
+    async function commsAction(what) {
+        if (what === 'unlink_status' || what === 'unlink_channel') {
+            const q = T(what === 'unlink_status' ? 'comms.status_unlink_confirm' : 'comms.channel_unlink_confirm');
+            if (!(typeof window.showConfirm === 'function' ? await window.showConfirm(q) : window.confirm(q))) return;
+            const r = await post({ action: what, id: mi.id });
+            if (!r.success) toast(r.error, 'error');
+            view();
+        } else if (what === 'new_channel') {
+            const q = T('comms.channel_new_confirm');
+            if (!(typeof window.showConfirm === 'function' ? await window.showConfirm(q) : window.confirm(q))) return;
+            const r = await post({ action: 'open_channel', id: mi.id });
+            if (!r.success) toast(r.error, 'error'); else toast(T('view.saved'));
+            view();
+        } else if (what === 'new_status') {
+            const d = await get('action=status_choices');
+            if (!d.success) { toast(d.error, 'error'); return; }
+            statusChoices = d;
+            $('ssTitle').value = mi.ticket ? mi.ticket.subject : '';
+            $('ssMessage').value = mi.summary || '';
+            $('ssServices').innerHTML = '';
+            addServiceRow();
+            openModal('miStatusModal');
+        } else if (what === 'link_status' || what === 'link_channel') {
+            const st = what === 'link_status';
+            const d = await get(st ? 'action=status_choices' : 'action=channel_choices');
+            if (!d.success) { toast(d.error, 'error'); return; }
+            const rows = st ? d.open.map(i => [i.id, i.title + (i.status ? ' (' + i.status + ')' : '')]) : d.channels.map(c => [c.id, c.name]);
+            pickWhat = what;
+            $('mpTitle').textContent = T(st ? 'comms.status_link_title' : 'comms.channel_link_title');
+            $('mpHint').textContent = T(rows.length ? (st ? 'comms.status_link_hint' : 'comms.channel_link_hint') : (st ? 'comms.status_link_none' : 'comms.channel_link_none'));
+            $('mpSelect').innerHTML = rows.map(([id, name]) => `<option value="${id}">${esc(name)}</option>`).join('');
+            $('mpSelect').hidden = !rows.length;
+            $('mpSave').disabled = !rows.length;
+            openModal('miPickModal');
+        } else if (what === 'stakeholders') {
+            $('mshEmails').value = mi.comms.stakeholders.join('\n');
+            openModal('miStakeModal');
+            setTimeout(() => $('mshEmails').focus(), 50);
+        }
+    }
+    let statusChoices = null, pickWhat = '';
+    function addServiceRow() {
+        const d = statusChoices;
+        if (!d) return;
+        const row = document.createElement('div');
+        row.className = 'mi-svc-row';
+        row.innerHTML = `<select class="ss-svc" aria-label="${esc(T('comms.status_services'))}">${d.services.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
+            <select class="ss-lvl" aria-label="${esc(T('comms.status_services'))}">${d.impact_levels.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select>
+            <button type="button" class="mi-link ss-del">${esc(T('comms.status_remove_service'))}</button>`;
+        row.querySelector('.ss-del').addEventListener('click', () => row.remove());
+        $('ssServices').appendChild(row);
+    }
+
+    function wireComms() {
+        $('miSendBtn').addEventListener('click', () => sendDialog(null));
+        $('miComms').addEventListener('click', e => { const b = e.target.closest('[data-comms]'); if (b) commsAction(b.dataset.comms); });
+        $('msAudiences').addEventListener('click', e => {
+            const b = e.target.closest('[data-own]');
+            if (!b) return;
+            const ta = document.querySelector(`[data-own-text="${b.dataset.own}"]`);
+            ta.hidden = !ta.hidden;
+            if (!ta.hidden) ta.focus();
+        });
+        $('msSend').addEventListener('click', async () => {
+            const audiences = Array.from(document.querySelectorAll('#msAudiences input[data-aud]:checked')).map(i => i.dataset.aud);
+            const wording = {};
+            document.querySelectorAll('#msAudiences [data-own-text]').forEach(t => { if (!t.hidden && t.value.trim() && audiences.includes(t.dataset.ownText)) wording[t.dataset.ownText] = t.value; });
+            const btn = $('msSend');
+            btn.disabled = true;
+            const r = await post({ action: 'send_update', id: mi.id, message: $('msText').value, audiences, wording });
+            btn.disabled = false;
+            if (!r.success) { toast(r.error, 'error'); return; }
+            closeModal('miSendModal');
+            const failed = Object.keys(r.results).filter(a => r.results[a].error);
+            if (failed.length) toast(T('comms.sent_partly', { list: failed.map(a => T('comms.aud_' + a) + ': ' + r.results[a].error).join('; ') }), 'warning');
+            else toast(T('comms.sent'));
+            view();
+        });
+        $('ssAddService').addEventListener('click', addServiceRow);
+        $('ssSave').addEventListener('click', async () => {
+            const services = Array.from(document.querySelectorAll('#ssServices .mi-svc-row')).map(r => ({
+                service_id: parseInt(r.querySelector('.ss-svc').value, 10), impact_level_id: parseInt(r.querySelector('.ss-lvl').value, 10) }));
+            const r = await post({ action: 'open_status', id: mi.id, title: $('ssTitle').value, services, message: $('ssMessage').value });
+            if (!r.success) { toast(r.error, 'error'); return; }
+            closeModal('miStatusModal'); toast(T('view.saved')); view();
+        });
+        $('mpSave').addEventListener('click', async () => {
+            const v = parseInt($('mpSelect').value, 10);
+            if (!v) return;
+            const body = pickWhat === 'link_status' ? { action: 'link_status', id: mi.id, status_incident_id: v } : { action: 'link_channel', id: mi.id, channel_id: v };
+            const r = await post(body);
+            if (!r.success) { toast(r.error, 'error'); return; }
+            closeModal('miPickModal'); toast(T('view.saved')); view();
+        });
+        $('mshSave').addEventListener('click', async () => {
+            const r = await post({ action: 'set_stakeholders', id: mi.id, emails: $('mshEmails').value });
+            if (!r.success) { toast(r.error, 'error'); return; }
+            closeModal('miStakeModal'); toast(T('view.saved')); view();
+        });
+    }
+
     function drawView() {
         $('miView').hidden = false;
         $('miTitle').textContent = mi.reference + (mi.ticket ? ' - ' + mi.ticket.subject : '');
@@ -215,9 +403,11 @@
                 <div class="mi-dim">${esc(when(e.created_datetime))}${e.analyst_name ? ' - ' + esc(e.analyst_name) : ''}</div></li>`).join('');
         $('miUpdateForm').hidden = !mi.can_update;
         $('miEndCard').hidden = !mi.can_run;
+        drawComms();
     }
 
     function wireView() {
+        wireComms();
         $('mdSave').addEventListener('click', async () => {
             const r = await post({ action: 'set_details', id: mi.id, summary: $('mdSummary').value, bridge_url: $('mdBridge').value.trim() });
             if (!r.success) { toast(r.error, 'error'); return; }
@@ -244,6 +434,12 @@
             $('mcChildrenLabel').textContent = T('view.resolve_children', { n: openKids, status: kids.resolve_status || '' });
             $('mcChildrenAlways').textContent = T('view.resolve_children_always', { n: openKids, status: kids.resolve_status || '' });
             $('mcChildren').checked = true;
+            // Stage 3: offer to resolve the linked Service Status incident too (ticked).
+            const sti = mi.comms && mi.comms.status_incident;
+            const showStatus = h === 'resolved' && sti && !sti.gone && !sti.is_resolved && mi.comms.can_status;
+            $('mcStatusRow').hidden = !showStatus;
+            $('mcStatus').checked = true;
+            if (showStatus) $('mcStatusLabel').textContent = T('comms.resolve_status', { title: sti.title });
             openModal('miCloseModal');
             setTimeout(() => $('mcNote').focus(), 50);
         };
@@ -274,7 +470,11 @@
             if (!r.success) { toast(r.error, 'error'); return; }
             view();
         });
-        $('miMessageBtn').addEventListener('click', () => { $('mmText').value = ''; openModal('miMessageModal'); setTimeout(() => $('mmText').focus(), 50); });
+        // Stage 3: Update everyone is the Update dialog with People affected ticked (stage 2's own dialog until Database Verification).
+        $('miMessageBtn').addEventListener('click', () => {
+            if (mi.comms) { sendDialog('people'); return; }
+            $('mmText').value = ''; openModal('miMessageModal'); setTimeout(() => $('mmText').focus(), 50);
+        });
         $('mmSend').addEventListener('click', async () => {
             const r = await post({ action: 'message_children', id: mi.id, text: $('mmText').value });
             if (!r.success) { toast(r.error, 'error'); return; }
@@ -289,6 +489,7 @@
         $('mcSave').addEventListener('click', async () => {
             const body = { action: 'close', id: mi.id, how, note: $('mcNote').value };
             if (!$('mcChildrenRow').hidden) body.resolve_children = $('mcChildren').checked;
+            if (!$('mcStatusRow').hidden) body.resolve_status = $('mcStatus').checked;
             const r = await post(body);
             if (!r.success) { toast(r.error, 'error'); return; }
             closeModal('miCloseModal'); toast(T('view.saved')); view();
@@ -303,7 +504,7 @@
         list();
     }
     if (window.MI_PAGE === 'view') {
-        if (window.MI_ID) { wireView(); view(); setInterval(() => { if (mi && mi.status === 'active' && !document.querySelector('.modal.active')) $('miClock').textContent = T('view.running', { time: duration(mi.declared_datetime) }); }, 60000); }
+        if (window.MI_ID) { wireView(); view(); setInterval(() => { if (mi && mi.status === 'active' && !document.querySelector('.modal.active')) { $('miClock').textContent = T('view.running', { time: duration(mi.declared_datetime) }); drawDue(); } }, 60000); }
         else declareForm();
     }
 })();
