@@ -147,25 +147,49 @@ try {
     $classic = call('self-service/index.php', $portalSession, $portalToken);
     // The page's own script names the class (classList.contains), so read the <body> tag.
     $bodyClass = function (string $html): string { return preg_match('/<body class="([^"]*)"/', $html, $m) ? $m[1] : '?'; };
-    ok('Classic: no Cards class on <body>, the two-column grid, no ticket overview',
-        strpos($bodyClass($classic), 'ss-dashboard-cards') === false && strpos($classic, 'class="portal-grid"') !== false && strpos($classic, 'id="ticketOverviewBody"') === false,
+    ok('Classic: no Cards class on <body>, the tickets-and-status section, no ticket overview',
+        strpos($bodyClass($classic), 'ss-dashboard-cards') === false && strpos($classic, 'pd-section pd-two_one') !== false && strpos($classic, 'id="ticketOverviewBody"') === false,
         $bodyClass($classic));
     ok('Classic: every element id at most once', repeatedIds($classic) === [], implode(', ', repeatedIds($classic)));
     $setLayout('cards');
     $cards = call('self-service/index.php', $portalSession, $portalToken);
-    ok('Cards: the Cards class on <body>, the two columns and the ticket overview',
-        strpos($bodyClass($cards), 'ss-dashboard-cards') !== false &&strpos($cards, 'dashboard-main-column') !== false && strpos($cards, 'id="ticketOverviewBody"') !== false);
+    ok('Cards: the Cards class on <body>, its two main-and-side sections and the ticket overview',
+        strpos($bodyClass($cards), 'ss-dashboard-cards') !== false &&substr_count($cards, 'pd-section pd-two_one') === 2 && strpos($cards, 'id="ticketOverviewBody"') !== false);
     ok('Cards: every element id at most once', repeatedIds($cards) === [], implode(', ', repeatedIds($cards)));
     ok('Cards: the stored label is on the button, and Get IT help is the highlighted one',
         strpos($cards, 'ZZ Order something') !== false && (bool)preg_match('/portal-action-help is-primary/', $cards));
     foreach (['ticketsContainer', 'requestsContainer', 'articlesContainer'] as $id) {
         ok("both layouts draw #$id", strpos($classic, "id=\"$id\"") !== false && strpos($cards, "id=\"$id\"") !== false);
     }
+
+    echo "\nA company's own design (portal designer, GH #604)\n";
+    require_once __DIR__ . '/../includes/portal_designer.php';
+    if (portalDesignReady($conn) && !portalDesignLoad($conn, 990003)) {
+        $conn->prepare('UPDATE users SET tenant_id = 990003 WHERE id = ?')->execute([$userId]);
+        $own = ['look' => 'classic', 'template' => '', 'sections' => [
+            ['layout' => 'one_two', 'columns' => [[portalDesignWidget('status')], [portalDesignWidget('tickets', [], 'ZZ Your calls'), portalDesignWidget('welcome')]]],
+        ]];
+        ok("the company's design is stored", portalDesignSave($conn, 990003, $own) === []);
+        $mine = call('self-service/index.php', $portalSession, $portalToken);
+        ok("its people see it: the layout, and the heading in the company's own words",
+            strpos($mine, 'pd-section pd-one_two') !== false && strpos($mine, 'ZZ Your calls') !== false && strpos($mine, 'id="summaryCards"') === false);
+        ok('only the widgets it placed are drawn, in its order (status before tickets)',
+            strpos($mine, 'id="statusContainer"') !== false && strpos($mine, 'id="statusContainer"') < strpos($mine, 'id="ticketsContainer"')
+            && strpos($mine, 'id="articlesContainer"') === false);
+        ok('every element id at most once', repeatedIds($mine) === [], implode(', ', repeatedIds($mine)));
+        $conn->prepare('UPDATE users SET tenant_id = 990004 WHERE id = ?')->execute([$userId]);
+        $other = call('self-service/index.php', $portalSession, $portalToken);
+        ok("someone in another company never sees it (they get the template)", strpos($other, 'ZZ Your calls') === false && strpos($other, 'pd-one_two') === false);
+        portalDesignDelete($conn, 990003);
+    } else {
+        echo "  SKIP  the designer's tables are missing (run Database Verification), or company 990003 has a design\n";
+    }
 } finally {
     if ($userId) {
         $conn->prepare("DELETE FROM tickets WHERE user_id = ? AND subject LIKE 'ZZ home layout %'")->execute([$userId]);
         $conn->prepare("DELETE FROM users WHERE id = ?")->execute([$userId]);
     }
+    if (function_exists('portalDesignDelete')) portalDesignDelete($conn, 990003);
     $putBack();
     $left = $conn->query("SELECT COUNT(*) FROM users WHERE email = 'zz-home-layout@example.invalid'")->fetchColumn()
           + $conn->query("SELECT COUNT(*) FROM tickets WHERE subject LIKE 'ZZ home layout %'")->fetchColumn();

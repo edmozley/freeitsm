@@ -302,7 +302,7 @@ try {
     <title><?php echo htmlspecialchars($pageTitle); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/self-service.css?v=26">
+    <link rel="stylesheet" href="../assets/css/self-service.css?v=27">
 <?php if ($ssAppearance['background_pattern'] !== ''): ?>
     <!-- Only fetched when a pattern is actually in use. -->
     <link rel="stylesheet" href="../assets/css/self-service-patterns.css?v=4">
@@ -344,10 +344,21 @@ $ssLogoOnPage = ($ssLogoUrl !== '' && ($ssAppearance['logo_position'] ?? 'header
 if ($ssLogoOnPage) {
     $ssBodyClass = trim($ssBodyClass . ' ss-page-logo');
 }
-// The new dashboard is an explicit appearance choice. Scope its styling to the
-// dashboard page so every other portal screen keeps its existing layout.
-if (($activeNav ?? '') === 'dashboard' && ($ssAppearance['home_layout'] ?? 'classic') === 'cards') {
-    $ssBodyClass = trim($ssBodyClass . ' ss-dashboard-cards');
+// The home page is drawn from a design (includes/portal_designer.php, GH #604): this
+// person's company's, else the default, else the Appearance template. Resolved here,
+// once, because the body class below depends on its look; index.php draws it.
+// Scoped to the dashboard so every other portal screen keeps its existing layout.
+$ssHomeDesign = null;
+if (($activeNav ?? '') === 'dashboard') {
+    try {
+        require_once __DIR__ . '/../../includes/portal_designer.php';
+        $ssHomeDesign = portalDesignForUser(connectToDatabase(), (int)$ss_user_id, $ssAppearance);
+    } catch (Throwable $e) {
+        $ssHomeDesign = null;   // index.php falls back to Classic - the portal must render
+    }
+    if ($ssHomeDesign && $ssHomeDesign['look'] === 'cards') {
+        $ssBodyClass = trim($ssBodyClass . ' ss-dashboard-cards');
+    }
 }
 ?>
 <body class="<?php echo htmlspecialchars($ssBodyClass); ?>"<?php echo $ssVars !== '' ? ' style="' . htmlspecialchars($ssVars, ENT_QUOTES) . '"' : ''; ?>>

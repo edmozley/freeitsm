@@ -170,9 +170,20 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 }
 .welcome-section p { color: var(--text-muted, #888); font-size: var(--font-size-lg, 14px); margin: 0; }
 
-.portal-grid {
+/* ── Portal designer layouts (GH #604, wiki Portal-Designer-Design) ─────────
+   The home page is sections (.pd-section.pd-<layout>), each with one .pd-col per
+   column, drawn from a design by self-service/index.php. These are the CLASSIC
+   look's proportions; body.ss-dashboard-cards (the Cards look) overrides them
+   further down.
+
+   TRAP: .pd-two_one under Classic is exactly the old portal grid - the rest of
+   the width beside a 350px column, a 24px gap, 22px below - and a .pd-one section
+   is a plain block, so its widgets' own margins collapse as they always did.
+   Classic must stay pixel-identical to 7.8.0 (tests/portal-home-layout.php,
+   PR-619 review); never give .pd-one or .pd-col padding, a border or display:grid
+   here. */
+.pd-two_one, .pd-one_two, .pd-halves, .pd-thirds {
     display: grid;
-    grid-template-columns: 1fr 350px;
     gap: var(--space-6, 24px);
     align-items: start;
     /* ⚠️ `gap` spaces the columns from EACH OTHER and does nothing below the
@@ -181,8 +192,18 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
        stacked blocks — the summary cards, Your requests and the training panel
        all use it — rather than the 24px gap beside, which is a different
        measurement doing a different job. Spotted by Ed. */
-    margin-bottom: 22px;
+    margin-bottom: var(--pd-stack, 22px);
 }
+.pd-two_one { grid-template-columns: 1fr 350px; }
+.pd-one_two { grid-template-columns: 350px 1fr; }
+.pd-halves  { grid-template-columns: 1fr 1fr; }
+.pd-thirds  { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Two widgets stacked in one column of a grid section: the page's stack rhythm. */
+.pd-section:not(.pd-one) .pd-col > * + * { margin-top: var(--pd-stack, 22px); }
+/* A section whose widgets are all hidden (no training, nothing to approve) takes
+   no room at all. The script shows a block by clearing its inline display, which
+   brings the section back. */
+.pd-section:not(:has(> .pd-col > :not(style, dialog, [hidden], [style*="display:none"], [style*="display: none"]))) { display: none; }
 
 .portal-section {
     background: var(--surface, #fff);
@@ -571,7 +592,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-    .portal-grid { grid-template-columns: 1fr; }
+    .pd-two_one, .pd-one_two, .pd-halves, .pd-thirds { grid-template-columns: 1fr; }
     .summary-cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 640px) {
@@ -1052,22 +1073,13 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
  * explicitly selects Cards. The Classic dashboard and every other portal page
  * continue to use the rules above unchanged. */
 body.ss-dashboard-cards .portal-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 390px);
-    gap: var(--space-5, 20px) var(--space-6, 24px);
-    align-content: start;
     width: 100%;
     max-width: none;
     margin: 0;
     padding: clamp(24px, 3vw, 40px) clamp(20px, 3vw, 36px) var(--space-8, 32px);
 }
 body.ss-dashboard-cards { background: var(--surface-2, #f4f7fa); }
-body.ss-dashboard-cards .welcome-section {
-    grid-column: 1;
-    grid-row: 1;
-    align-self: center;
-    margin: 0;
-}
+body.ss-dashboard-cards .welcome-section { margin: 0; }
 body.ss-dashboard-cards .welcome-section h1 {
     font-size: var(--font-size-4xl, 30px);
     letter-spacing: -.025em;
@@ -1075,8 +1087,6 @@ body.ss-dashboard-cards .welcome-section h1 {
 }
 body.ss-dashboard-cards .welcome-section p { font-size: var(--font-size-lg, 15px); }
 body.ss-dashboard-cards .portal-actions {
-    grid-column: 2;
-    grid-row: 1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3, 12px);
@@ -1109,18 +1119,11 @@ body.ss-dashboard-cards .portal-action-title {
     white-space: normal;
     line-height: 1.3;
 }
+/* The column's gap spaces the widgets in Cards, so their own bottom margins go. */
 body.ss-dashboard-cards .ap-waiting,
-body.ss-dashboard-cards #trainingSection,
 body.ss-dashboard-cards .summary-cards,
-body.ss-dashboard-cards .portal-grid,
-body.ss-dashboard-cards .portal-layout > .portal-section {
-    grid-column: 1 / -1;
-}
 body.ss-dashboard-cards #trainingSection,
 body.ss-dashboard-cards #requestsSection { margin-bottom: 0; }
-body.ss-dashboard-cards .summary-cards { display: none; }
-body:not(.ss-dashboard-cards) .dashboard-ticket-overview { display: none; }
-body.ss-dashboard-cards .dashboard-ticket-overview { grid-column: 2; }
 body.ss-dashboard-cards .ticket-overview-body { padding: var(--space-5, 20px); }
 body.ss-dashboard-cards .ticket-overview-layout {
     display: grid;
@@ -1174,33 +1177,30 @@ body.ss-dashboard-cards .ticket-overview-row {
 }
 body.ss-dashboard-cards .ticket-overview-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.ss-dashboard-cards .ticket-overview-row strong { color: var(--text, #253746); font-weight: 650; }
-body.ss-dashboard-cards .ss-dashboard-content {
-    grid-column: 1 / -1;
+/* The Cards look's sections: every section a grid, the columns independent stacks
+   (so the side column never moves with the number of rows in the main one), and
+   the proportions of #619's design. */
+body.ss-dashboard-cards .pd-section {
     display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(300px, .9fr);
     gap: var(--space-5, 20px) var(--space-6, 24px);
-    align-items: start;
+    align-items: stretch;
+    margin-bottom: var(--space-5, 20px);
 }
-body.ss-dashboard-cards .dashboard-main-column,
-body.ss-dashboard-cards .dashboard-sidebar {
+body.ss-dashboard-cards .pd-one     { grid-template-columns: minmax(0, 1fr); }
+body.ss-dashboard-cards .pd-two_one { grid-template-columns: minmax(0, 1.7fr) minmax(300px, .9fr); }
+body.ss-dashboard-cards .pd-one_two { grid-template-columns: minmax(300px, .9fr) minmax(0, 1.7fr); }
+body.ss-dashboard-cards .pd-halves  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.ss-dashboard-cards .pd-thirds  { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.ss-dashboard-cards .pd-col {
     display: grid;
     align-content: start;
     gap: var(--space-5, 20px);
     min-width: 0;
 }
-body.ss-dashboard-cards .dashboard-main-column { grid-column: 1; }
-body.ss-dashboard-cards .dashboard-sidebar { grid-column: 2; }
-body.ss-dashboard-cards .dashboard-sidebar > .portal-section { grid-column: 1; }
-body.ss-dashboard-cards #requestsSection,
-body.ss-dashboard-cards .portal-grid > .portal-section:first-child {
-    grid-column: 1;
-}
-body.ss-dashboard-cards .portal-grid {
-    display: contents;
-    margin-bottom: 0;
-}
-body.ss-dashboard-cards .portal-grid > .portal-section:nth-child(2),
-body.ss-dashboard-cards .dashboard-popular { grid-column: 2; }
+body.ss-dashboard-cards .pd-section:not(.pd-one) .pd-col > * + * { margin-top: 0; }
+/* A column holding only the action buttons centres them on the row - level with
+   the welcome beside them, as #619 drew it. */
+body.ss-dashboard-cards .pd-col:has(> .portal-actions):not(:has(> :not(.portal-actions))) { align-content: center; }
 body.ss-dashboard-cards .portal-section {
     border-radius: var(--radius-xl, 12px);
     box-shadow: var(--shadow-2);
@@ -1225,10 +1225,10 @@ body.ss-dashboard-cards .dashboard-ticket-table th:nth-child(3),
 body.ss-dashboard-cards .dashboard-ticket-table td:nth-child(3) { white-space: nowrap; }
 body.ss-dashboard-cards .dashboard-more { flex: 0 0 auto; white-space: nowrap; }
 /* Keep the two main tables flush beneath their section headers. */
-body.ss-dashboard-cards .dashboard-main-column #ticketsContainer,
-body.ss-dashboard-cards .dashboard-main-column #requestsContainer { margin: 0; padding: 0; }
-body.ss-dashboard-cards .dashboard-main-column #ticketsContainer > .ticket-table,
-body.ss-dashboard-cards .dashboard-main-column #requestsContainer > .ticket-table {
+body.ss-dashboard-cards #ticketsContainer,
+body.ss-dashboard-cards #requestsContainer { margin: 0; padding: 0; }
+body.ss-dashboard-cards #ticketsContainer > .ticket-table,
+body.ss-dashboard-cards #requestsContainer > .ticket-table {
     width: 100%;
     margin: 0 !important;
     border-spacing: 0;
@@ -1253,28 +1253,13 @@ body.ss-dashboard-cards .article-card {
 }
 
 @media (max-width: 900px) {
-    body.ss-dashboard-cards .portal-layout {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-4, 16px);
-    }
-    body.ss-dashboard-cards .welcome-section,
-    body.ss-dashboard-cards .portal-actions {
-        grid-column: 1;
-        grid-row: auto;
-    }
-    body.ss-dashboard-cards .portal-actions { align-self: stretch; }
-    body.ss-dashboard-cards .ss-dashboard-content { grid-template-columns: minmax(0, 1fr); }
-    body.ss-dashboard-cards .dashboard-main-column,
-    body.ss-dashboard-cards .dashboard-sidebar { grid-column: 1; }
+    /* On a phone every section is one column, its columns stacked in order. */
+    body.ss-dashboard-cards .pd-section { grid-template-columns: minmax(0, 1fr); gap: var(--space-4, 16px); margin-bottom: var(--space-4, 16px); }
+    body.ss-dashboard-cards .pd-col { gap: var(--space-4, 16px); }
     body.ss-dashboard-cards .summary-cards {
         grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
         max-width: none;
     }
-    body.ss-dashboard-cards .portal-grid > .portal-section:first-child,
-    body.ss-dashboard-cards .portal-grid > .portal-section:nth-child(2),
-    body.ss-dashboard-cards .dashboard-popular,
-    body.ss-dashboard-cards #requestsSection,
-    body.ss-dashboard-cards .dashboard-ticket-overview { grid-column: 1; }
 }
 
 @media (max-width: 500px) {
@@ -1444,7 +1429,7 @@ body.ss-dashboard-cards .article-card:hover {
 
 /* Cards dashboard section controls share one header button treatment. */
 body.ss-dashboard-cards .portal-section > .section-header { margin-bottom: 0; }
-body.ss-dashboard-cards .dashboard-main-column .section-header .dashboard-more,
+body.ss-dashboard-cards .section-header .dashboard-more,
 body.ss-dashboard-cards .dashboard-popular .section-header .section-link {
     display: inline-flex;
     align-items: center;
@@ -1461,8 +1446,8 @@ body.ss-dashboard-cards .dashboard-popular .section-header .section-link {
     text-decoration: none;
     cursor: pointer;
 }
-body.ss-dashboard-cards .dashboard-main-column .section-header .dashboard-more[hidden] { display: none; }
-body.ss-dashboard-cards .dashboard-main-column .section-header .dashboard-more:hover,
+body.ss-dashboard-cards .section-header .dashboard-more[hidden] { display: none; }
+body.ss-dashboard-cards .section-header .dashboard-more:hover,
 body.ss-dashboard-cards .dashboard-popular .section-header .section-link:hover {
     background: color-mix(in srgb, var(--ss-dashboard-accent) 16%, var(--surface, #fff));
     text-decoration: none;
@@ -1566,19 +1551,8 @@ body.ss-dashboard-cards .dashboard-popular .section-header .section-link:hover {
 /* Stack the Cards dashboard explicitly on narrow screens. Each column must
    stretch to the available width before the shared mobile table rules apply. */
 @media (max-width: 900px) {
-    body.ss-dashboard-cards .portal-layout,
-    body.ss-dashboard-cards .ss-dashboard-content,
-    body.ss-dashboard-cards .dashboard-main-column,
-    body.ss-dashboard-cards .dashboard-sidebar {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-    }
-    body.ss-dashboard-cards .ss-dashboard-content,
-    body.ss-dashboard-cards .dashboard-main-column,
-    body.ss-dashboard-cards .dashboard-sidebar,
-    body.ss-dashboard-cards .dashboard-main-column > .portal-section,
-    body.ss-dashboard-cards .dashboard-sidebar > .portal-section {
+    body.ss-dashboard-cards .pd-col,
+    body.ss-dashboard-cards .pd-col > .portal-section {
         width: 100%;
         min-width: 0;
         box-sizing: border-box;
@@ -1588,17 +1562,17 @@ body.ss-dashboard-cards .dashboard-popular .section-header .section-link:hover {
 /* Mobile Cards use a feed. Remove the desktop table cell padding so each
    ticket's reference, subject and metadata sit together. */
 @media (max-width: 768px) {
-    body.ss-dashboard-cards .dashboard-main-column .portal-section .ticket-table tbody td {
+    body.ss-dashboard-cards .pd-col .portal-section .ticket-table tbody td {
         padding: 0;
     }
-    body.ss-dashboard-cards .dashboard-main-column .portal-section .ticket-table tbody tr {
+    body.ss-dashboard-cards .pd-col .portal-section .ticket-table tbody tr {
         box-sizing: border-box;
         padding: var(--space-3, 12px) var(--space-4, 16px);
         margin: 0;
         border: 0;
         border-bottom: 1px solid var(--border, #e5e7eb);
     }
-    body.ss-dashboard-cards .dashboard-main-column .portal-section .ticket-table tbody tr:last-child {
+    body.ss-dashboard-cards .pd-col .portal-section .ticket-table tbody tr:last-child {
         border-bottom: 0;
     }
     body.ss-dashboard-cards .dashboard-ticket-table tbody td:nth-child(2) {
