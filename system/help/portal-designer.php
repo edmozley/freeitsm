@@ -64,7 +64,7 @@ require __DIR__ . '/_top.php';
             <tr><td><strong>Heading</strong></td><td>every block with one</td><td>Your own words for its heading - "Your calls" instead of "Recent tickets". Left empty, everyone sees the usual heading in their own language. Up to 60 characters.</td></tr>
             <tr><td><strong>How many to show</strong></td><td>Recent tickets, Your requests</td><td>All (ten tickets at most), or a number</td></tr>
             <tr><td><strong>Show more</strong></td><td>Recent tickets, Your requests</td><td>A link to all their tickets, or a button that shows the rest of their requests</td></tr>
-            <tr><td><strong>Height</strong></td><td>every panel block</td><td>Automatic (as tall as what is in it), Small, Medium, Tall or Extra tall. A taller block shows more without making the page longer; what does not fit scrolls inside it. In the preview, drag a block's bottom edge to change it.</td></tr>
+            <tr><td><strong>Height</strong></td><td>every panel block</td><td>Automatic (as tall as what is in it), Small, Medium, Tall, Extra tall, or <strong>Fill the column</strong> - the block stretches so its column ends level with the columns beside it, with no ragged gaps. A taller block shows more without making the page longer; what does not fit scrolls inside it. In the preview, drag a block's bottom edge to change it.</td></tr>
             <tr><td><strong>Button words</strong></td><td>Action buttons</td><td>Your own words for <em>Request a service</em> and <em>Get IT help</em>; empty = the usual words in each person's language</td></tr>
             <tr><td><strong>Highlighted button</strong></td><td>Action buttons</td><td>Which of the two is filled in the portal's colour, or neither</td></tr>
         </tbody>

@@ -4880,6 +4880,7 @@ return [
         'height_medium'  => 'Medium',
         'height_tall'    => 'Tall',
         'height_xtall'   => 'Extra tall',
+        'height_fill'    => 'Fill the column - level with its neighbours',
         'resize_hint'    => 'Drag to make it taller or shorter',
         'opt_service_label' => 'Request a service button',
         'opt_help_label'    => 'Get IT help button',

@@ -185,6 +185,8 @@ try {
     $bad = $cards; $bad['sections'][0]['columns'][0][0]['options']['height'] = 'tall';
     ok('a height on a block that takes none is refused', refuses($bad, 'no option height'));
     $tall = $cards; $tall['sections'][2]['columns'][1][1]['options']['height'] = 'xtall';
+    $fill = $cards; $fill['sections'][2]['columns'][1][2]['options']['height'] = 'fill';
+    ok('Fill the column is a height a design can use', portalDesignValidate($fill) === [], json_encode(portalDesignValidate($fill)));
     ok('a tall block is stored and reads back', portalDesignSave($conn, $A, $tall) === [] && portalDesignLoad($conn, $A)['sections'][2]['columns'][1][1]['options']['height'] === 'xtall');
     portalDesignDelete($conn, $A);
 

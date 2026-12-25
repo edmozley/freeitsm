@@ -1595,3 +1595,20 @@ body.ss-dashboard-cards .dashboard-popular .section-header .section-link:hover {
 /* A block that is hidden until it has something to show (Your requests, Training) takes
    its frame with it - otherwise a sized frame would leave an empty gap. */
 .pd-h:has(> .portal-section[style*="display:none"], > .portal-section[style*="display: none"]) { display: none; }
+/* Fill the column (GH #604): the block stretches so its column ends level with the
+   tallest column in its section - no ragged gaps under shorter columns. The section
+   stretches its columns, a column holding a filler becomes a flex stack, and the
+   filler takes the rest. On a phone there are no neighbours, so it is Automatic. */
+.pd-section:has(.pd-h-fill) { align-items: stretch; }
+.pd-col:has(> .pd-h-fill) { display: flex; flex-direction: column; }
+/* TRAP: the Cards look makes every column a grid (body.ss-dashboard-cards .pd-col), which
+   outranks .pd-col:has() and would keep the filler at its own height - so the flex stack
+   is restated at the Cards look's weight. */
+body.ss-dashboard-cards .pd-col:has(> .pd-h-fill) { display: flex; flex-direction: column; gap: var(--space-5, 20px); }
+/* In that stack the Cards look's centred action buttons would shrink to their content. */
+body.ss-dashboard-cards .pd-col:has(> .pd-h-fill) > * { align-self: stretch; }
+.pd-h-fill { flex: 1 1 auto; min-height: 0; }
+@media (max-width: 900px) {
+    .pd-h-fill { flex: none; }
+    .pd-h-fill > .portal-section { height: auto; }
+}

@@ -192,7 +192,9 @@ function portalDesignWidgets(): array
  * blocks that are a panel with a heading (PORTAL_DESIGN_TALL) - a welcome line or a
  * row of buttons has no inside to scroll.
  */
-const PORTAL_DESIGN_HEIGHTS = ['auto', 'small', 'medium', 'tall', 'xtall'];
+// 'fill' (Ed, 25 Dec 2026, on the guide's mock-ups: "I love the layouts just not the gaps"):
+// the block stretches so its column ends level with the tallest column in its section.
+const PORTAL_DESIGN_HEIGHTS = ['auto', 'small', 'medium', 'tall', 'xtall', 'fill'];
 const PORTAL_DESIGN_TALL = ['training', 'overview', 'tickets', 'requests', 'status', 'articles'];
 
 /** One widget entry with its options filled from the defaults. */

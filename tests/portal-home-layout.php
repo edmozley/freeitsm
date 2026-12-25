@@ -175,7 +175,7 @@ try {
     if (portalDesignReady($conn) && !portalDesignLoad($conn, 990003)) {
         $conn->prepare('UPDATE users SET tenant_id = 990003 WHERE id = ?')->execute([$userId]);
         $own = ['look' => 'classic', 'template' => '', 'style' => ['scheme' => 'ocean', 'corners' => 'round', 'footer' => 'plain', 'footer_text' => 'ZZ desk <b>call</b> 0123'], 'menu' => ['tickets' => ['label' => 'ZZ My calls', 'hidden' => false], 'help' => ['label' => '', 'hidden' => true]], 'sections' => [
-            ['layout' => 'one_two', 'columns' => [[portalDesignWidget('status')], [portalDesignWidget('tickets', ['height' => 'tall'], 'ZZ Your calls'), portalDesignWidget('welcome')]]],
+            ['layout' => 'one_two', 'columns' => [[portalDesignWidget('status', ['height' => 'fill'])], [portalDesignWidget('tickets', ['height' => 'tall'], 'ZZ Your calls'), portalDesignWidget('welcome')]]],
         ]];
         ok("the company's design is stored", portalDesignSave($conn, 990003, $own) === []);
         $mine = call('self-service/index.php', $portalSession, $portalToken);
@@ -186,6 +186,7 @@ try {
             && strpos($mine, 'id="articlesContainer"') === false);
         ok('every element id at most once', repeatedIds($mine) === [], implode(', ', repeatedIds($mine)));
         ok('a block set to Tall is drawn in its sized frame', strpos($mine, 'class="pd-h pd-h-tall"') !== false);
+        ok('a block set to Fill the column is drawn in its filling frame', strpos($mine, 'class="pd-h pd-h-fill"') !== false);
         $help = call('self-service/help-centre.php', $portalSession, $portalToken);
         ok("its style reaches another portal page (the Help Centre): the classes and the style sheet",
             strpos($bodyClass($help), 'pds-scheme-ocean') !== false && strpos($bodyClass($help), 'pds-corners-round') !== false && strpos($help, 'portal-styles.css') !== false, $bodyClass($help));
