@@ -84,6 +84,10 @@ try {
     ]);
     $made['mis'][] = $id;
     MajorIncidentsService::setRole($conn, $actx, $id, $commsRole, $lead);
+    // Stage 5: the starter playbook opens a War Room channel on declare - unlinked here (and removed
+    // in finally) so this test starts with none, as it was written.
+    $auto = (int)$conn->query("SELECT warroom_channel_id FROM major_incidents WHERE id = $id")->fetchColumn();
+    if ($auto) { $made['channels'][] = $auto; MajorIncidentsService::unlinkChannel($conn, $actx, $id); }
     $mi = MajorIncidentsService::get($conn, $actx, $id);
     $made['tickets'][] = $ticketId = (int)$mi['ticket']['id'];
     $c = $mi['comms'];
@@ -272,6 +276,12 @@ try {
     $mis = $in($made['mis']);
     $conn->exec("DELETE FROM notifications WHERE entity_type = 'major_incident' AND entity_id IN ($mis)");
     foreach (['major_incident_comms', 'major_incident_events', 'major_incident_role_holders', 'major_incident_criteria_met'] as $tb) $conn->exec("DELETE FROM $tb WHERE major_incident_id IN ($mis)");
+    // Stage 5: the playbook may have opened a War Room channel on declare - it goes with them.
+    try {
+        $chs = implode(',', array_map('intval', $conn->query("SELECT warroom_channel_id FROM major_incidents WHERE id IN ($mis) AND warroom_channel_id IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN)) ?: [0]);
+        foreach (['warroom_messages', 'warroom_channel_members', 'warroom_reads', 'warroom_read_marks', 'warroom_presence'] as $tb) { try { $conn->exec("DELETE FROM $tb WHERE channel_id IN ($chs)"); } catch (Throwable $e) {} }
+        $conn->exec("DELETE FROM warroom_channels WHERE id IN ($chs)");
+    } catch (Throwable $e) { /* before stage 3 / 5 columns */ }
     $conn->exec("DELETE FROM major_incidents WHERE id IN ($mis)");
     $conn->exec('DELETE FROM major_incident_roles WHERE id IN (' . $in($made['roles']) . ')');
     if ($commsRole && !in_array($commsRole, $made['roles'], true)) $conn->exec("UPDATE major_incident_roles SET gets_update_reminders = $commsRoleWas WHERE id = $commsRole");

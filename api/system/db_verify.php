@@ -1035,6 +1035,30 @@ try {
             $results[] = ['table' => 'major_incident_criteria', 'status' => 'seeded', 'details' => ['Inserted 4 default major incident criteria']];
         }
     }
+    // Stage 5: the ITIL starter playbook - four stages, a short checklist each. A War Room channel
+    // on declare (inside the team); NOT a Service Status incident: what the public reads is a
+    // person's decision (the Communication card prompts for it). Nothing else changes for anyone.
+    if ($tableExists('major_incident_playbooks') && $tableExists('major_incident_playbook_stages') && $tableExists('major_incident_stage_items')) {
+        if ((int) $conn->query("SELECT COUNT(*) FROM major_incident_playbooks")->fetchColumn() === 0) {
+            $conn->exec("INSERT INTO major_incident_playbooks (name, description, is_default, is_active, display_order, on_declare_channel)
+                         VALUES ('Service outage', 'The ITIL starter playbook: declare, investigate, fix, monitor - then resolve and review.', 1, 1, 10, 1)");
+            $pb = (int) $conn->lastInsertId();
+            $stages = [
+                ['Declared', 'Get the right people in and tell the people affected.', ['The manager has confirmed it is a major incident', 'Roles given: communications lead, technical lead', 'Meeting link shared', 'First update sent']],
+                ['Investigating', 'Find what is wrong and what is affected.', ['Affected services and CMDB objects recorded on the ticket', 'Child tickets linked', 'The supplier contacted, if it is theirs', 'A workaround found, or ruled out']],
+                ['Fix applied', 'The fix is in.', ['The fix is written on the ticket', 'A change raised if the fix changed anything', 'The people affected told the fix is in']],
+                ['Monitoring', 'Make sure it stays fixed before resolving.', ['The people affected confirm it works', 'Watched for at least 30 minutes', 'Ready to resolve']],
+            ];
+            $sIns = $conn->prepare("INSERT INTO major_incident_playbook_stages (playbook_id, name, description, display_order) VALUES (?, ?, ?, ?)");
+            $iIns = $conn->prepare("INSERT INTO major_incident_stage_items (stage_id, item, display_order) VALUES (?, ?, ?)");
+            foreach ($stages as $n => [$name, $desc, $items]) {
+                $sIns->execute([$pb, $name, $desc, ($n + 1) * 10]);
+                $sid = (int) $conn->lastInsertId();
+                foreach ($items as $k => $it) $iIns->execute([$sid, $it, ($k + 1) * 10]);
+            }
+            $results[] = ['table' => 'major_incident_playbooks', 'status' => 'seeded', 'details' => ['Inserted the Service outage playbook (4 stages)']];
+        }
+    }
     // Stage 4: the review template - the questions ITIL's major incident review asks.
     if ($tableExists('major_incident_review_questions')) {
         if ((int) $conn->query("SELECT COUNT(*) FROM major_incident_review_questions")->fetchColumn() === 0) {
@@ -3761,6 +3785,9 @@ try {
         ['major_incident_reviews', 'fk_major_incident_reviews_mi', "ALTER TABLE major_incident_reviews ADD CONSTRAINT fk_major_incident_reviews_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
         ['major_incident_review_answers', 'fk_major_incident_review_answers_review', "ALTER TABLE major_incident_review_answers ADD CONSTRAINT fk_major_incident_review_answers_review FOREIGN KEY (review_id) REFERENCES major_incident_reviews (id) ON DELETE CASCADE"],
         ['major_incident_review_actions', 'fk_major_incident_review_actions_review', "ALTER TABLE major_incident_review_actions ADD CONSTRAINT fk_major_incident_review_actions_review FOREIGN KEY (review_id) REFERENCES major_incident_reviews (id) ON DELETE CASCADE"],
+        ['major_incident_playbook_stages', 'fk_major_incident_playbook_stages_pb', "ALTER TABLE major_incident_playbook_stages ADD CONSTRAINT fk_major_incident_playbook_stages_pb FOREIGN KEY (playbook_id) REFERENCES major_incident_playbooks (id) ON DELETE CASCADE"],
+        ['major_incident_stage_items', 'fk_major_incident_stage_items_stage', "ALTER TABLE major_incident_stage_items ADD CONSTRAINT fk_major_incident_stage_items_stage FOREIGN KEY (stage_id) REFERENCES major_incident_playbook_stages (id) ON DELETE CASCADE"],
+        ['major_incident_stage_checks', 'fk_major_incident_stage_checks_mi', "ALTER TABLE major_incident_stage_checks ADD CONSTRAINT fk_major_incident_stage_checks_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
         ['contract_notice_cycles', 'fk_contract_notice_cycles_contract', "ALTER TABLE contract_notice_cycles ADD CONSTRAINT fk_contract_notice_cycles_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE CASCADE"],   // GH #570
         ['domain_finding_acceptances', 'fk_dom_accept_domain', "ALTER TABLE domain_finding_acceptances ADD CONSTRAINT fk_dom_accept_domain FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE"],
         ['change_checklist_steps', 'fk_change_chk_steps_chk', "ALTER TABLE change_checklist_steps ADD CONSTRAINT fk_change_chk_steps_chk FOREIGN KEY (change_checklist_id) REFERENCES change_checklists (id) ON DELETE CASCADE"],

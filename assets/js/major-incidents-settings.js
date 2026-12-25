@@ -66,6 +66,34 @@
             if ($('msReviewMode')) $('msReviewMode').value = data.general.review_mode || 'required';
             if ($('msReviewDays')) $('msReviewDays').value = String(data.general.review_due_days || 5);
         }
+        // Stage 5: the playbooks, each with its stages, their checklists and steps (workflows).
+        if ($('msPlaybooks')) {
+            const pbs = data.playbooks || [], steps = data.stage_steps || {};
+            $('msPlaybooks').innerHTML = pbs.length ? pbs.map(p => {
+                const n = p.stages.length;
+                const rows = n ? p.stages.map((s, i) => {
+                    const st = steps[s.id] || [];
+                    const stepList = st.length ? st.map(w => '<a href="../../workflow/editor.php?id=' + w.id + '">' + esc(w.name) + '</a>'
+                        + (!w.is_active ? ' <span class="mi-set-dim">(' + esc(S('step_off')) + ')</span>' : '') + (!w.actions ? ' <span class="mi-set-dim">(' + esc(S('step_empty')) + ')</span>' : '')).join('')
+                        : '<span class="mi-set-dim">' + esc(S('steps_none')) + '</span>';
+                    return '<tr><td><strong>' + esc(s.name) + '</strong>' + (s.description ? '<div class="mi-set-dim">' + esc(s.description) + '</div>' : '') + '</td>'
+                        + '<td class="mi-set-desc">' + esc(S('items_n', { n: s.items.length })) + '</td>'
+                        + '<td class="mi-pb-steps">' + stepList + (data.can_workflows ? ' <button type="button" class="btn btn-secondary btn-sm" data-add-step="' + s.id + '" title="' + esc(S('add_step_title')) + '">' + esc(S('add_step')) + '</button>' : '') + '</td>'
+                        + '<td class="mi-set-nowrap">' + stageMove(s.id, i, n) + '</td>'
+                        + '<td>' + inUse(s.is_active) + '</td>'
+                        + '<td class="mi-set-nowrap">' + editBtn('stage', s.id, S('edit_stage')) + '</td></tr>';
+                }).join('') : empty(6);
+                return '<div class="mi-pb"><div class="mi-pb-head"><h3>' + esc(p.name) + '</h3>'
+                    + (p.is_default ? '<span class="mi-set-pill">' + esc(S('default_pill')) + '</span>' : '')
+                    + (!p.is_active ? '<span class="mi-set-pill">' + esc(S('not_in_use_pill')) + '</span>' : '')
+                    + '<div class="mi-pb-btns"><button type="button" class="btn btn-secondary btn-sm" data-add-stage="' + p.id + '">' + esc(S('add_stage')) + '</button>'
+                    + editBtn('playbook', p.id, S('edit_playbook')) + '</div></div>'
+                    + (p.description ? '<p class="mi-set-dim">' + esc(p.description) + '</p>' : '')
+                    + '<table class="mi-set-table"><thead><tr><th>' + esc(S('col_stage')) + '</th><th>' + esc(S('col_checklist')) + '</th><th>' + esc(S('col_steps')) + '</th><th>'
+                    + esc(S('col_order')) + '</th><th>' + esc(S('col_active')) + '</th><th>' + esc(S('col_actions')) + '</th></tr></thead><tbody>' + rows + '</tbody></table>'
+                    + (!data.can_workflows ? '<p class="mi-set-hint">' + esc(S('steps_need_workflows')) + '</p>' : '') + '</div>';
+            }).join('') : '<p class="mi-set-empty">' + esc(S('none')) + '</p>';
+        }
         if ($('msQuestions')) {
             const qs = data.questions || [], n = qs.length;
             $('msQuestions').innerHTML = n ? qs.map((q, i) => '<tr>'
@@ -147,6 +175,68 @@
         openModal('msRoleModal');
     }
 
+    // Stage 5: playbook and stage dialogs.
+    const stageMove = (id, i, n) => '<button type="button" class="table-action-btn" data-move-stage="' + id + '" data-dir="-1"' + (i === 0 ? ' disabled' : '') + ' title="' + esc(S('move_up')) + '" aria-label="' + esc(S('move_up')) + '">' + ICON_UP + '</button>'
+        + '<button type="button" class="table-action-btn" data-move-stage="' + id + '" data-dir="1"' + (i === n - 1 ? ' disabled' : '') + ' title="' + esc(S('move_down')) + '" aria-label="' + esc(S('move_down')) + '">' + ICON_DOWN + '</button>';
+    const everyLabel = n => n > 0 ? window.t('major-incidents.comms.every_n', { n }) : window.t('major-incidents.comms.every_none');
+    function playbookDialog(p) {
+        const g = data.general || {};
+        $('mspTitle').textContent = p ? S('edit_playbook') : S('new_playbook');
+        $('mspId').value = p ? p.id : '';
+        $('mspName').value = p ? p.name : '';
+        $('mspDesc').value = p ? (p.description || '') : '';
+        $('mspDefault').checked = !!(p && p.is_default);
+        $('mspActive').checked = p ? !!p.is_active : true;
+        $('mspChannel').checked = !!(p && p.on_declare_channel);
+        $('mspStatus').checked = !!(p && p.on_declare_status);
+        $('mspPriority').innerHTML = '<option value="">' + esc(S('leave_priority')) + '</option>' + (data.priorities || []).map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('');
+        $('mspPriority').value = p && p.on_declare_priority_id ? String(p.on_declare_priority_id) : '';
+        const asG = v => '<option value="">' + esc(S('as_general', { value: v })) + '</option>';
+        $('mspEvery').innerHTML = asG(everyLabel(g.update_every_minutes)) + [0, 15, 30, 45, 60, 90, 120, 240].map(n => '<option value="' + n + '">' + esc(everyLabel(n)) + '</option>').join('');
+        $('mspEvery').value = p && p.update_every_minutes !== null ? String(p.update_every_minutes) : '';
+        $('mspChildren').innerHTML = asG(S('children_' + (g.children_on_resolve || 'ask'))) + ['ask', 'always', 'never'].map(m => '<option value="' + m + '">' + esc(S('children_' + m)) + '</option>').join('');
+        $('mspChildren').value = p && p.children_on_resolve ? p.children_on_resolve : '';
+        $('mspReview').innerHTML = asG(S('review_' + (g.review_mode || 'required'))) + ['required', 'optional'].map(m => '<option value="' + m + '">' + esc(S('review_' + m)) + '</option>').join('');
+        $('mspReview').value = p && p.review_mode ? p.review_mode : '';
+        $('mspDays').value = p && p.review_due_days ? String(p.review_due_days) : '';
+        $('mspDays').placeholder = S('as_general', { value: g.review_due_days || 5 });
+        openModal('msPlaybookModal');
+    }
+    function stageDialog(st, playbookId) {
+        $('mstTitle').textContent = st ? S('edit_stage') : S('new_stage');
+        $('mstId').value = st ? st.id : '';
+        $('mstPlaybook').value = playbookId || '';
+        $('mstName').value = st ? st.name : '';
+        $('mstDesc').value = st ? (st.description || '') : '';
+        $('mstItems').value = st ? st.items.map(i => i.item).join('\n') : '';
+        $('mstActive').checked = st ? !!st.is_active : true;
+        openModal('msStageModal');
+    }
+    const findStage = id => { for (const p of (data.playbooks || [])) { const s = p.stages.find(x => x.id === id); if (s) return s; } return null; };
+    if ($('msAddPlaybook')) $('msAddPlaybook').addEventListener('click', () => playbookDialog(null));
+    if ($('mspSave')) $('mspSave').addEventListener('click', async () => {
+        const ok = await post({ action: 'save_playbook', item: { id: parseInt($('mspId').value, 10) || 0, name: $('mspName').value, description: $('mspDesc').value,
+            is_default: $('mspDefault').checked ? 1 : 0, is_active: $('mspActive').checked ? 1 : 0,
+            on_declare_channel: $('mspChannel').checked ? 1 : 0, on_declare_status: $('mspStatus').checked ? 1 : 0, on_declare_priority_id: parseInt($('mspPriority').value, 10) || 0,
+            update_every_minutes: $('mspEvery').value, children_on_resolve: $('mspChildren').value, review_mode: $('mspReview').value, review_due_days: $('mspDays').value } });
+        if (ok) { closeModal('msPlaybookModal'); toast(S('saved')); load(); }
+    });
+    if ($('mstSave')) $('mstSave').addEventListener('click', async () => {
+        const ok = await post({ action: 'save_stage', item: { id: parseInt($('mstId').value, 10) || 0, playbook_id: parseInt($('mstPlaybook').value, 10) || 0,
+            name: $('mstName').value, description: $('mstDesc').value, items: $('mstItems').value, is_active: $('mstActive').checked ? 1 : 0 } });
+        if (ok) { closeModal('msStageModal'); toast(S('saved')); load(); }
+    });
+    if ($('msPlaybooks')) $('msPlaybooks').addEventListener('click', async e => {
+        const add = e.target.closest('[data-add-stage]'), mv = e.target.closest('[data-move-stage]'), step = e.target.closest('[data-add-step]');
+        if (add) stageDialog(null, Number(add.dataset.addStage));
+        if (mv && !mv.disabled) { if (await post({ action: 'move_stage', id: Number(mv.dataset.moveStage), dir: Number(mv.dataset.dir) })) load(); }
+        if (step) {
+            const d = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'add_step', stage_id: Number(step.dataset.addStep) }) }).then(r => r.json());
+            if (!d.success) { toast(d.error, 'error'); return; }
+            window.location.href = '../../workflow/editor.php?id=' + d.workflow_id;   // its actions are chosen there
+        }
+    });
     // Stage 4: a review question.
     function questionDialog(q) {
         $('msqTitle').textContent = q ? S('edit_question') : S('new_question');
@@ -185,6 +275,8 @@
             if (ed.dataset.edit === 'criterion') criterionDialog(find(data.criteria, id));
             if (ed.dataset.edit === 'role') roleDialog(find(data.roles, id));
             if (ed.dataset.edit === 'question') questionDialog(find(data.questions || [], id));
+            if (ed.dataset.edit === 'playbook') playbookDialog(find(data.playbooks || [], id));
+            if (ed.dataset.edit === 'stage') stageDialog(findStage(id), 0);
         }
         if (mv && !mv.disabled) {
             if (await post({ action: 'move', kind: mv.dataset.move, id: Number(mv.dataset.id), dir: Number(mv.dataset.dir) })) load();

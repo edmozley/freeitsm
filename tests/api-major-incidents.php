@@ -146,6 +146,13 @@ try {
     $m = $in($mis);
     $conn->exec("DELETE FROM notifications WHERE entity_type = 'major_incident' AND entity_id IN ($m)");
     foreach (['major_incident_events', 'major_incident_role_holders', 'major_incident_criteria_met'] as $tb) $conn->exec("DELETE FROM $tb WHERE major_incident_id IN ($m)");
+    // Stage 5: the playbook may have opened a War Room channel on declare - it goes with them.
+    try {
+        $chs = implode(',', array_map('intval', $conn->query("SELECT warroom_channel_id FROM major_incidents WHERE id IN ($m) AND warroom_channel_id IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN)) ?: [0]);
+        foreach (['warroom_messages', 'warroom_channel_members', 'warroom_reads', 'warroom_read_marks', 'warroom_presence'] as $tb) { try { $conn->exec("DELETE FROM $tb WHERE channel_id IN ($chs)"); } catch (Throwable $e) {} }
+        $conn->exec("DELETE FROM warroom_channels WHERE id IN ($chs)");
+        foreach (['major_incident_stage_checks', 'major_incident_comms'] as $tb) { try { $conn->exec("DELETE FROM $tb WHERE major_incident_id IN ($m)"); } catch (Throwable $e) {} }
+    } catch (Throwable $e) { /* before stage 3 / 5 columns */ }
     $conn->exec("DELETE FROM major_incidents WHERE id IN ($m)");
     $conn->exec('DELETE FROM major_incident_roles WHERE id IN (' . $in($roles) . ')');
     $tk = $in($tickets);

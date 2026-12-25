@@ -22,6 +22,8 @@
  *   Stage 4, the review:
  *   POST {action: start_review, id}  |  {action: save_review, id, answers {answer id: text}, root_cause_known, root_cause, owner_analyst_id, due_date}
  *        {action: review_action, id, title, assigned_analyst_id, due_date}  |  {action: review_problem, id}  |  {action: complete_review, id}
+ *   Stage 5, playbooks:
+ *   POST {action: check_item, id, item_id, done}  |  {action: move_stage, id, stage_id}   (declare takes playbook_id)
  */
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
@@ -80,7 +82,7 @@ try {
                 $st = MajorIncidentsService::childrenStatus($conn);
                 $out = ['children' => MajorIncidentsService::children($conn, $ctx, $mid),
                         'suggestions' => MajorIncidentsService::suggestions($conn, $ctx, $mid),
-                        'on_resolve' => MajorIncidentsService::settings($conn)['children_on_resolve'],
+                        'on_resolve' => MajorIncidentsService::effectiveFor($conn, $ctx, $mid)['children_on_resolve'],
                         'resolve_status' => $st ? $st['name'] : null];
                 break;
             case 'linkable':
@@ -112,7 +114,10 @@ try {
                         // The Reported by box starts with the declarer's own address - only when it is a real one.
                         'me_email' => (function () use ($conn, $analystId) { $s = $conn->prepare('SELECT email FROM analysts WHERE id = ?'); $s->execute([$analystId]);
                             $e = (string)$s->fetchColumn(); return filter_var($e, FILTER_VALIDATE_EMAIL) ? $e : ''; })(),
-                        'can_declare' => MajorIncidentsService::canDeclare($conn, $analystId)];
+                        'can_declare' => MajorIncidentsService::canDeclare($conn, $analystId),
+                        // Stage 5: the playbooks in use, to choose one when declaring (the default first).
+                        'playbooks' => array_map(function ($p) { return ['id' => $p['id'], 'name' => $p['name'], 'is_default' => $p['is_default'], 'description' => $p['description']]; },
+                                                 MajorIncidentsService::playbooks($conn, true))];
                 break;
             default:
                 throw new ServiceError('validation', 'invalid_field', 'Unknown action.');
@@ -212,6 +217,14 @@ try {
         case 'complete_review':
             MajorIncidentsService::completeReview($conn, $ctx, $id);
             $out = [];
+            break;
+        // Stage 5
+        case 'check_item':
+            MajorIncidentsService::checkItem($conn, $ctx, $id, (int)($in['item_id'] ?? 0), !empty($in['done']));
+            $out = [];
+            break;
+        case 'move_stage':
+            $out = MajorIncidentsService::moveToStage($conn, $ctx, $id, (int)($in['stage_id'] ?? 0));
             break;
         default:
             throw new ServiceError('validation', 'invalid_field', 'Unknown action.');

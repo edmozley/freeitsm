@@ -9,7 +9,9 @@
  * MajorIncidentsService::get). Drawn by assets/js/major-incidents.js (MI_PAGE 'view').
  * Stage 3 adds the Communication card (the update interval, Service Status, War Room, stakeholders),
  * the due / overdue banner and the Update dialog (one update, the audiences ticked). Stage 4 adds
- * the Post-incident review card (a resolved major incident) and the review tick on Resolve.
+ * the Post-incident review card (a resolved major incident) and the review tick on Resolve. Stage 5
+ * adds the Playbook card (its stages, the current stage's checklist, Next) and the playbook choice
+ * when declaring.
  */
 session_start();
 require_once '../config.php';
@@ -50,7 +52,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
     <title><?php echo htmlspecialchars(pageTitle('major-incidents', $id ? MajorIncidentsService::reference($id) : t('major-incidents.declare.title'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=5">
+    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=7">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -82,6 +84,8 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
                 <?php endif; ?>
                     <div class="form-group mi-span2"><label for="miSummary"><?php echo $L('declare.summary'); ?></label><textarea id="miSummary" rows="2" maxlength="1000"></textarea>
                         <div class="form-hint"><?php echo $L('declare.summary_hint'); ?></div></div>
+                    <div class="form-group mi-span2" id="miPlaybookGroup" hidden><label for="miPlaybook"><?php echo $L('playbook.choose'); ?></label><select id="miPlaybook"></select>
+                        <div class="form-hint" id="miPlaybookHint"><?php echo $L('playbook.choose_hint'); ?></div></div>
                     <fieldset class="mi-criteria mi-span2"><legend><?php echo $L('declare.criteria'); ?></legend><div id="miCriteriaPick"></div></fieldset>
                     <div class="form-group"><label for="miManager"><?php echo $L('declare.manager'); ?></label><select id="miManager"></select></div>
                     <div class="form-group"><label for="miBridge"><?php echo $L('declare.bridge'); ?></label><input type="url" id="miBridge" maxlength="500" placeholder="https://" autocomplete="off">
@@ -106,6 +110,11 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
                         <div class="mi-field"><div class="mi-label"><?php echo $L('view.summary'); ?></div><div id="miSummaryOut"></div></div>
                         <div class="mi-field"><div class="mi-label"><?php echo $L('view.bridge'); ?></div><div id="miBridgeOut"></div></div>
                     </div>
+                </section>
+                <section class="mi-card" id="miStageCard" hidden>
+                    <div class="mi-card-title"><h2><?php echo $L('playbook.title'); ?>: <span id="miPbName"></span></h2>
+                        <button type="button" class="btn btn-primary" id="miNextStage" hidden><?php echo $L('playbook.next'); ?></button></div>
+                    <div id="miStage"></div>
                 </section>
                 <section class="mi-card" id="miReviewCard" hidden>
                     <h2><?php echo $L('review.title'); ?></h2>
@@ -285,7 +294,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
 <?php endif; ?>
     </div>
 <?php if ($ready): ?>
-    <script src="../assets/js/major-incidents.js?v=4"></script>
+    <script src="../assets/js/major-incidents.js?v=5"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

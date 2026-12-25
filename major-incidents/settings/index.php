@@ -50,7 +50,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('major-incidents', t('major-incidents.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=5">
+    <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=7">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -132,6 +132,15 @@ $panel = function (string $id) use ($activeTabId) {
             </table>
         </div>
         <?php endif; ?>
+        <?php if (settingsTabVisible($visibleTabs, 'playbooks')): ?>
+        <div <?php echo $panel('playbooks'); ?> data-capability="<?php echo capKey(Cap::MAJOR_INCIDENTS_PLAYBOOKS); ?>">
+            <div class="section-header">
+                <div><h2><?php echo $S('tab_playbooks'); ?></h2><p class="mi-set-intro"><?php echo $S('playbooks_intro'); ?></p></div>
+                <button type="button" class="btn btn-primary" id="msAddPlaybook"><?php echo $C('add'); ?></button>
+            </div>
+            <div id="msPlaybooks"></div>
+        </div>
+        <?php endif; ?>
         <?php if (settingsTabVisible($visibleTabs, 'review')): ?>
         <div <?php echo $panel('review'); ?> data-capability="<?php echo capKey(Cap::MAJOR_INCIDENTS_REVIEW); ?>">
             <div class="section-header">
@@ -162,6 +171,55 @@ $panel = function (string $id) use ($activeTabId) {
     </div>
 
 <?php if ($ready): ?>
+    <!-- Stage 5: a playbook -->
+    <div class="modal" id="msPlaybookModal" aria-hidden="true">
+        <div class="modal-content mi-set-modal">
+            <div class="modal-header" id="mspTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="mspId">
+                <div class="form-group"><label for="mspName"><?php echo $S('pb_name'); ?></label><input type="text" id="mspName" maxlength="150" autocomplete="off"></div>
+                <div class="form-group"><label for="mspDesc"><?php echo $S('pb_description'); ?></label><textarea id="mspDesc" rows="2" maxlength="1000"></textarea></div>
+                <label class="mi-set-check"><input type="checkbox" id="mspDefault"> <?php echo $S('pb_default'); ?></label>
+                <label class="mi-set-check"><input type="checkbox" id="mspActive" checked> <?php echo $S('pb_active'); ?></label>
+                <p class="mi-set-hint"><?php echo $S('pb_default_hint'); ?></p>
+                <h3><?php echo $S('on_declare'); ?></h3>
+                <label class="mi-set-check"><input type="checkbox" id="mspChannel"> <?php echo $S('on_channel'); ?></label>
+                <label class="mi-set-check"><input type="checkbox" id="mspStatus"> <?php echo $S('on_status'); ?></label>
+                <p class="mi-set-hint"><?php echo $S('on_status_hint'); ?></p>
+                <div class="form-group"><label for="mspPriority"><?php echo $S('on_priority'); ?></label><select id="mspPriority"></select></div>
+                <h3><?php echo $S('overrides'); ?></h3>
+                <p class="mi-set-hint"><?php echo $S('overrides_hint'); ?></p>
+                <div class="form-group"><label for="mspEvery"><?php echo $S('update_every'); ?></label><select id="mspEvery"></select></div>
+                <div class="form-group"><label for="mspChildren"><?php echo $S('children_heading'); ?></label><select id="mspChildren"></select></div>
+                <div class="form-group"><label for="mspReview"><?php echo $S('review_heading'); ?></label><select id="mspReview"></select></div>
+                <div class="form-group"><label for="mspDays"><?php echo $S('review_due_days'); ?></label><input type="number" id="mspDays" min="1" max="60" step="1"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-mi-close="msPlaybookModal"><?php echo $C('cancel'); ?></button>
+                <button type="button" class="btn btn-primary" id="mspSave"><?php echo $C('save'); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stage 5: a stage of a playbook -->
+    <div class="modal" id="msStageModal" aria-hidden="true">
+        <div class="modal-content mi-set-modal">
+            <div class="modal-header" id="mstTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="mstId"><input type="hidden" id="mstPlaybook">
+                <div class="form-group"><label for="mstName"><?php echo $S('stage_name'); ?></label><input type="text" id="mstName" maxlength="100" autocomplete="off"></div>
+                <div class="form-group"><label for="mstDesc"><?php echo $S('stage_description'); ?></label><input type="text" id="mstDesc" maxlength="500" autocomplete="off"></div>
+                <div class="form-group"><label for="mstItems"><?php echo $S('stage_items'); ?></label><textarea id="mstItems" rows="6"></textarea>
+                    <p class="mi-set-hint"><?php echo $S('stage_items_hint'); ?></p></div>
+                <label class="mi-set-check"><input type="checkbox" id="mstActive" checked> <?php echo $S('col_active'); ?></label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-mi-close="msStageModal"><?php echo $C('cancel'); ?></button>
+                <button type="button" class="btn btn-primary" id="mstSave"><?php echo $C('save'); ?></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Stage 4: a review question -->
     <div class="modal" id="msQuestionModal" aria-hidden="true">
         <div class="modal-content mi-set-modal">
@@ -219,7 +277,7 @@ $panel = function (string $id) use ($activeTabId) {
             </div>
         </div>
     </div>
-    <script src="../../assets/js/major-incidents-settings.js?v=4"></script>
+    <script src="../../assets/js/major-incidents-settings.js?v=5"></script>
 <?php else: ?>
     <script>
     /** The switcher renderSettingsTabBar()'s buttons call - here only so the tabs work before Database Verification. */

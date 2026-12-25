@@ -194,6 +194,8 @@ class WorkflowEngine
             'major_incident.update_sent' => 'A major incident update is sent',
             // Stage 4: its post-incident review was completed.
             'major_incident.review_completed' => 'A major incident review is completed',
+            // Stage 5: a playbook's stage steps - a workflow whose condition names the stage (major_incident.stage.id).
+            'major_incident.stage_entered' => 'A major incident enters a stage of its playbook',
             // GH #348: the requester withdrew it while it waited for approval.
             'catalogue_request.cancelled' => 'A catalogue request is cancelled by the requester',
             // GH #160 Part C1: one approval step passed and the request moved on to the next.
@@ -337,6 +339,7 @@ class WorkflowEngine
         'domain' => 'domains', 'domain_status' => 'domains',
         'purchase_order' => 'purchase-orders',   // 7.0.0 PO stage 2
         'shipment' => 'logistics',   // #554
+        'major_incident' => 'major-incidents',   // its workflows stop while the module is off
         'project' => 'projects',
         'jml' => 'starters',   // jml.* - Starters & leavers
         'calendar_event' => 'calendar', 'calendar_category' => 'calendar',
@@ -504,7 +507,9 @@ class WorkflowEngine
                        'shipment.to_person.email', 'shipment.courier', 'shipment.tracking_ref', 'shipment.tracking_url', 'shipment.expected_date',
                        'shipment.asset_count', 'shipment.created_by', 'shipment.url', 'tenant_id'];
         // Major incidents: MajorIncidentsService::dispatch() - the major incident, and its ticket ($fullTicket).
+        // Stage 5: playbook and stage on every major incident trigger.
         $miFields = ['major_incident.id', 'major_incident.reference', 'major_incident.status', 'major_incident.summary',
+                     'major_incident.playbook.id', 'major_incident.playbook.name', 'major_incident.stage.name',
                      'major_incident.bridge_url', 'major_incident.manager.id', 'major_incident.manager.name',
                      'major_incident.manager.email', 'major_incident.url', 'tenant_id'];
         $byTrigger = [
@@ -585,6 +590,7 @@ class WorkflowEngine
             'major_incident.stood_down' => array_merge($miFields, ['major_incident.stood_down_reason'], $fullTicket),
             'major_incident.update_sent' => array_merge($miFields, ['major_incident.update.message'], $fullTicket),
             'major_incident.review_completed' => array_merge($miFields, ['major_incident.review.due_date'], $fullTicket),
+            'major_incident.stage_entered' => array_merge($miFields, ['major_incident.stage.id'], $fullTicket),
             'access.change_approved' => [
                 'access_change.id', 'access_change.action', 'access_change.service.id', 'access_change.service.name',
                 'access_change.group.name', 'access_change.group.external_id', 'access_change.request_id', 'access_change.report_to',

@@ -28,6 +28,10 @@
  * N working days, its questions copied from the template - whose actions become tasks and whose
  * "root cause not known" becomes a linked problem.
  *
+ * Stage 5 (playbooks): the procedure is a PLAYBOOK - on-declare steps, ordered stages each with a
+ * checklist, and its own overrides of Settings -> General; a stage's steps are ordinary workflows
+ * on major_incident.stage_entered. Several can exist; one is the default (the ITIL starter).
+ *
  * TRAP: one ACTIVE major incident per ticket - checked inside the transaction with FOR UPDATE
  * on the ticket row, so two people pressing Declare at the same moment get one, not two.
  *
@@ -333,6 +337,13 @@ final class MajorIncidentsService
         $mgr->execute([$managerId]);
         if (!$mgr->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'The major incident manager must be an active analyst.');
         $criteriaIds = array_values(array_unique(array_filter(array_map('intval', (array)($in['criteria_ids'] ?? [])))));
+        // Stage 5: the playbook it runs under - the one chosen (in use), else the default.
+        $playbook = null;
+        if (self::playbooksReady($conn)) {
+            $want = (int)($in['playbook_id'] ?? 0);
+            $playbook = self::playbook($conn, $want ?: null);
+            if ($want && (!$playbook || !$playbook['is_active'])) throw new ServiceError('validation', 'invalid_field', 'Choose a playbook that is in use.');
+        }
 
         // Declared from the module with no ticket yet: the ticket first, as any other incident.
         $ticketId = (int)($in['ticket_id'] ?? 0);
@@ -413,7 +424,14 @@ final class MajorIncidentsService
         }
         self::ticketNote($conn, $ctx, $ticketId, t('major-incidents.note.declared', ['ref' => self::reference($miId), 'manager' => self::analystName($conn, $managerId)]));
         if ($roleId) self::tell($conn, $ctx, $miId, [$managerId], 'major_incident.role', self::roleName($conn, $roleId));
+        if ($playbook) {
+            $first = array_values(array_filter($playbook['stages'], fn($st) => $st['is_active']))[0] ?? null;
+            $conn->prepare("UPDATE major_incidents SET playbook_id = ?, stage_id = ?, stage_datetime = UTC_TIMESTAMP() WHERE id = ?")
+                 ->execute([$playbook['id'], $first ? $first['id'] : null, $miId]);
+            self::event($conn, $miId, $ctx, 'playbook', $playbook['name']);
+        }
         self::dispatch($conn, 'major_incident.declared', $miId);
+        if ($playbook) self::runOnDeclare($conn, $ctx, $miId, $playbook);
         return $miId;
     }
 
@@ -517,12 +535,13 @@ final class MajorIncidentsService
         self::ticketNote($conn, $ctx, (int)$mi['ticket_id'], t('major-incidents.note.resolved', ['ref' => self::reference($miId)]) . ($note !== '' ? "\n\n" . $note : ''));
         self::tellHolders($conn, $ctx, $miId, t('major-incidents.status.resolved') . ($note !== '' ? ': ' . $note : ''));
         // Stage 2: the children resolved with it - always, never, or as the person chose (Ask).
-        $mode = self::settings($conn)['children_on_resolve'];
+        $eff = self::effectiveSettings($conn, $mi);   // stage 5: the playbook's, else General's
+        $mode = $eff['children_on_resolve'];
         if ($mode === 'always' || ($mode === 'ask' && $resolveChildren === true)) self::resolveChildren($conn, $ctx, $miId, $note);
         if ($resolveStatus === true && !empty($mi['status_incident_id'])) self::resolveStatusIncident($conn, $ctx, $mi, $note);
         // Stage 4: the post-incident review - always when required (the default), when ticked when optional.
         if (self::reviewReady($conn)) {
-            $rm = self::settings($conn)['review_mode'];
+            $rm = $eff['review_mode'];
             if ($rm === 'required' || $startReview === true) {
                 try { self::startReview($conn, $ctx, $miId); }
                 catch (Throwable $e) { error_log('major incidents: start review: ' . $e->getMessage()); self::event($conn, $miId, $ctx, 'review_not_started', $e->getMessage()); }
@@ -600,8 +619,10 @@ final class MajorIncidentsService
             'comms'             => self::commsReady($conn) ? self::commsFor($conn, $ctx, $mi) : null,
             // Stage 4: null when it has none (or before Database Verification); review_mode says what Resolve does.
             'review'            => self::review($conn, $ctx, $id),
-            'review_mode'       => self::reviewReady($conn) ? self::settings($conn)['review_mode'] : null,
-            'review_due_days'   => self::settings($conn)['review_due_days'],
+            'review_mode'       => self::reviewReady($conn) ? self::effectiveSettings($conn, $mi)['review_mode'] : null,
+            'review_due_days'   => self::effectiveSettings($conn, $mi)['review_due_days'],
+            // Stage 5: its playbook and where it is in it (null before Database Verification).
+            'stage'             => self::stageFor($conn, $ctx, $mi),
             'can_start_review'  => $mi['status'] === 'resolved' && self::reviewReady($conn) && ($actor <= 0 || self::canReview($conn, $actor, $id)),
         ];
     }
@@ -663,20 +684,23 @@ final class MajorIncidentsService
             ? ' (SELECT rv.status FROM major_incident_reviews rv WHERE rv.major_incident_id = m.id) AS review_status, (SELECT rv.due_date FROM major_incident_reviews rv WHERE rv.major_incident_id = m.id) AS review_due,'
             : ' NULL AS review_status, NULL AS review_due,';
         $every = self::settings($conn)['update_every_minutes'];
+        $pbReady = self::playbooksReady($conn);
+        $comms .= $pbReady ? ' pb.update_every_minutes AS pb_every, pb.name AS playbook_name,' : ' NULL AS pb_every, NULL AS playbook_name,';
+        $pbJoin = $pbReady ? ' LEFT JOIN major_incident_playbooks pb ON pb.id = COALESCE(m.playbook_id, (SELECT id FROM major_incident_playbooks WHERE is_default = 1 ORDER BY id LIMIT 1))' : '';
         $sql = "SELECT m.id, m.status, m.summary, m.declared_datetime, m.resolved_datetime, m.ticket_id, $comms
                        t.ticket_number, t.subject, a.full_name AS manager_name
                   FROM major_incidents m
                   JOIN tickets t ON t.id = m.ticket_id
              LEFT JOIN major_incident_role_holders h ON h.major_incident_id = m.id
                        AND h.role_id = (SELECT id FROM major_incident_roles WHERE is_manager = 1 ORDER BY id LIMIT 1)
-             LEFT JOIN analysts a ON a.id = h.analyst_id
+             LEFT JOIN analysts a ON a.id = h.analyst_id" . $pbJoin . "
                  WHERE 1 = 1" . $scope . $where . "
               ORDER BY (m.status = 'active') DESC, m.declared_datetime DESC LIMIT " . max(1, min(2000, $limit));
         $s = $conn->prepare($sql);
         $s->execute($args);
         return array_map(function ($r) use ($every) {
             // Stage 3: when the next update is due (active ones with an interval), and whether it is late.
-            $mins = $r['update_every_minutes'] !== null ? (int)$r['update_every_minutes'] : $every;
+            $mins = $r['update_every_minutes'] !== null ? (int)$r['update_every_minutes'] : ($r['pb_every'] !== null ? (int)$r['pb_every'] : $every);
             $due = $r['status'] === 'active' && $mins > 0
                 ? gmdate('Y-m-d H:i:s', strtotime(($r['last_comms_datetime'] ?: $r['declared_datetime']) . ' UTC') + $mins * 60) : null;
             return [
@@ -688,6 +712,7 @@ final class MajorIncidentsService
                 // Stage 4
                 'review_status' => $r['review_status'], 'review_due' => $r['review_due'],
                 'review_overdue' => $r['review_status'] === 'open' && $r['review_due'] && $r['review_due'] < date('Y-m-d'),
+                'playbook' => $r['playbook_name'],   // stage 5
             ];
         }, $s->fetchAll(PDO::FETCH_ASSOC));
     }
@@ -1055,6 +1080,338 @@ final class MajorIncidentsService
     }
 
     // ======================================================================
+    //  Stage 5: playbooks (wiki Major-Incidents-Design, "a playbook designer")
+    // ======================================================================
+
+    /** The settings one major incident runs under (its playbook's, else General's) - for the endpoints. */
+    public static function effectiveFor(PDO $conn, ActorContext $ctx, int $miId): array
+    {
+        return self::effectiveSettings($conn, self::loadForActor($conn, $ctx, $miId));
+    }
+
+    /** Are the stage 5 tables and columns there yet? */
+    public static function playbooksReady(PDO $conn): bool
+    {
+        static $ok = null;
+        if ($ok === null) {
+            try {
+                $conn->query("SELECT 1 FROM major_incident_playbooks LIMIT 0");
+                $conn->query("SELECT 1 FROM major_incident_playbook_stages LIMIT 0");
+                $conn->query("SELECT 1 FROM major_incident_stage_items LIMIT 0");
+                $conn->query("SELECT 1 FROM major_incident_stage_checks LIMIT 0");
+                $conn->query("SELECT playbook_id, stage_id, stage_datetime FROM major_incidents LIMIT 0");
+                $ok = true;
+            } catch (Throwable $e) { $ok = false; }
+        }
+        return $ok;
+    }
+
+    /** The playbook fields, with what each override may be (NULL = Settings -> General's). */
+    const PLAYBOOK_OVERRIDES = ['update_every_minutes', 'children_on_resolve', 'review_mode', 'review_due_days'];
+
+    /** The playbooks, default first, then in order - each with its stages and their checklists. */
+    public static function playbooks(PDO $conn, bool $activeOnly = false): array
+    {
+        if (!self::playbooksReady($conn)) return [];
+        $rows = $conn->query("SELECT * FROM major_incident_playbooks" . ($activeOnly ? " WHERE is_active = 1" : "") . " ORDER BY is_default DESC, display_order, id")->fetchAll(PDO::FETCH_ASSOC);
+        $st = $conn->query("SELECT id, playbook_id, name, description, display_order, is_active FROM major_incident_playbook_stages ORDER BY display_order, id")->fetchAll(PDO::FETCH_ASSOC);
+        $it = $conn->query("SELECT id, stage_id, item FROM major_incident_stage_items ORDER BY display_order, id")->fetchAll(PDO::FETCH_ASSOC);
+        $items = [];
+        foreach ($it as $i) $items[(int)$i['stage_id']][] = ['id' => (int)$i['id'], 'item' => $i['item']];
+        $stages = [];
+        foreach ($st as $s) $stages[(int)$s['playbook_id']][] = ['id' => (int)$s['id'], 'name' => $s['name'], 'description' => $s['description'],
+            'is_active' => (bool)(int)$s['is_active'], 'items' => $items[(int)$s['id']] ?? []];
+        return array_map(function ($p) use ($stages) {
+            $out = ['id' => (int)$p['id'], 'name' => $p['name'], 'description' => $p['description'], 'is_default' => (bool)(int)$p['is_default'],
+                    'is_active' => (bool)(int)$p['is_active'], 'on_declare_channel' => (bool)(int)$p['on_declare_channel'],
+                    'on_declare_status' => (bool)(int)$p['on_declare_status'],
+                    'on_declare_priority_id' => $p['on_declare_priority_id'] !== null ? (int)$p['on_declare_priority_id'] : null,
+                    'stages' => $stages[(int)$p['id']] ?? []];
+            foreach (self::PLAYBOOK_OVERRIDES as $k) $out[$k] = $p[$k] === null ? null : (in_array($k, ['update_every_minutes', 'review_due_days'], true) ? (int)$p[$k] : $p[$k]);
+            return $out;
+        }, $rows);
+    }
+
+    /** One playbook by id, or the default one (null id), or null. */
+    public static function playbook(PDO $conn, ?int $id): ?array
+    {
+        foreach (self::playbooks($conn) as $p) {
+            if ($id ? $p['id'] === $id : $p['is_default']) return $p;
+        }
+        return null;
+    }
+
+    /**
+     * The settings a major incident runs under: its playbook's overrides, else Settings -> General.
+     * A major incident from before playbooks runs under the default playbook.
+     */
+    public static function effectiveSettings(PDO $conn, array $mi): array
+    {
+        $s = self::settings($conn);
+        $p = self::playbooksReady($conn) ? self::playbook($conn, !empty($mi['playbook_id']) ? (int)$mi['playbook_id'] : null) : null;
+        if ($p) foreach (self::PLAYBOOK_OVERRIDES as $k) if ($p[$k] !== null) $s[$k] = $p[$k];
+        return $s;
+    }
+
+    /**
+     * Saves a playbook (id absent = new). Exactly one is the default: making one the default
+     * takes it from the others, and the default cannot be switched off.
+     *
+     * @param array $in  id?, name, description, is_default, is_active, on_declare_channel, on_declare_status,
+     *                   on_declare_priority_id (0/null none), and the overrides (null = Settings -> General's)
+     */
+    public static function savePlaybook(PDO $conn, ActorContext $ctx, array $in): int
+    {
+        $name = trim((string)($in['name'] ?? ''));
+        if ($name === '') throw new ServiceError('validation', 'missing_field', 'Give the playbook a name.');
+        $id = (int)($in['id'] ?? 0);
+        $cur = $id ? self::playbook($conn, $id) : null;
+        if ($id && !$cur) throw new ServiceError('not_found', 'not_found', 'Playbook not found.');
+        $default = !empty($in['is_default']) || ($cur && $cur['is_default']) || !self::playbook($conn, null);
+        $active = $default ? 1 : (!array_key_exists('is_active', $in) || !empty($in['is_active']) ? 1 : 0);
+        $prio = (int)($in['on_declare_priority_id'] ?? 0);
+        if ($prio > 0) {
+            $c = $conn->prepare("SELECT 1 FROM ticket_priorities WHERE id = ?");
+            $c->execute([$prio]);
+            if (!$c->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'That priority does not exist.');
+        }
+        $ov = [];
+        foreach (self::PLAYBOOK_OVERRIDES as $k) {
+            $v = $in[$k] ?? null;
+            if ($v === '' || $v === null) { $ov[$k] = null; continue; }
+            if ($k === 'update_every_minutes' && !in_array((int)$v, self::CADENCE_CHOICES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose one of the intervals offered.');
+            if ($k === 'children_on_resolve' && !in_array($v, self::CHILDREN_MODES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose ask, always or never.');
+            if ($k === 'review_mode' && !in_array($v, self::REVIEW_MODES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose required or optional.');
+            if ($k === 'review_due_days' && ((int)$v < 1 || (int)$v > 60)) throw new ServiceError('validation', 'invalid_field', 'The review is due in 1 to 60 working days.');
+            $ov[$k] = in_array($k, ['update_every_minutes', 'review_due_days'], true) ? (int)$v : (string)$v;
+        }
+        $vals = [mb_substr($name, 0, 150), trim((string)($in['description'] ?? '')) ?: null, $default ? 1 : 0, $active,
+                 !empty($in['on_declare_channel']) ? 1 : 0, !empty($in['on_declare_status']) ? 1 : 0, $prio > 0 ? $prio : null,
+                 $ov['update_every_minutes'], $ov['children_on_resolve'], $ov['review_mode'], $ov['review_due_days']];
+        if ($default) $conn->exec("UPDATE major_incident_playbooks SET is_default = 0");
+        if ($id) {
+            $conn->prepare("UPDATE major_incident_playbooks SET name = ?, description = ?, is_default = ?, is_active = ?, on_declare_channel = ?, on_declare_status = ?,
+                                   on_declare_priority_id = ?, update_every_minutes = ?, children_on_resolve = ?, review_mode = ?, review_due_days = ? WHERE id = ?")
+                 ->execute(array_merge($vals, [$id]));
+            return $id;
+        }
+        $next = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM major_incident_playbooks")->fetchColumn();
+        $conn->prepare("INSERT INTO major_incident_playbooks (name, description, is_default, is_active, on_declare_channel, on_declare_status, on_declare_priority_id,
+                               update_every_minutes, children_on_resolve, review_mode, review_due_days, display_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+             ->execute(array_merge($vals, [$next]));
+        return (int)$conn->lastInsertId();
+    }
+
+    /**
+     * Saves a stage of a playbook (id absent = new, at the end) with its checklist - one item per
+     * line; the items are replaced. A stage is never deleted (major incidents point at it): untick
+     * In use instead.
+     *
+     * @param array $in  id?, playbook_id, name, description, is_active, items (string, one per line)
+     */
+    public static function saveStage(PDO $conn, ActorContext $ctx, array $in): int
+    {
+        $name = trim((string)($in['name'] ?? ''));
+        if ($name === '') throw new ServiceError('validation', 'missing_field', 'Give the stage a name.');
+        $id = (int)($in['id'] ?? 0);
+        if ($id) {
+            $c = $conn->prepare("SELECT playbook_id FROM major_incident_playbook_stages WHERE id = ?");
+            $c->execute([$id]);
+            $pid = (int)$c->fetchColumn();
+            if (!$pid) throw new ServiceError('not_found', 'not_found', 'Stage not found.');
+        } else {
+            $pid = (int)($in['playbook_id'] ?? 0);
+            if (!self::playbook($conn, $pid) || $pid <= 0) throw new ServiceError('not_found', 'not_found', 'Playbook not found.');
+        }
+        $desc = trim((string)($in['description'] ?? '')) ?: null;
+        $active = !array_key_exists('is_active', $in) || !empty($in['is_active']) ? 1 : 0;
+        if ($id) {
+            $conn->prepare("UPDATE major_incident_playbook_stages SET name = ?, description = ?, is_active = ? WHERE id = ?")
+                 ->execute([mb_substr($name, 0, 100), $desc ? mb_substr($desc, 0, 500) : null, $active, $id]);
+        } else {
+            $n = $conn->prepare("SELECT COALESCE(MAX(display_order), 0) + 10 FROM major_incident_playbook_stages WHERE playbook_id = ?");
+            $n->execute([$pid]);
+            $conn->prepare("INSERT INTO major_incident_playbook_stages (playbook_id, name, description, display_order, is_active) VALUES (?, ?, ?, ?, ?)")
+                 ->execute([$pid, mb_substr($name, 0, 100), $desc ? mb_substr($desc, 0, 500) : null, (int)$n->fetchColumn(), $active]);
+            $id = (int)$conn->lastInsertId();
+        }
+        if (array_key_exists('items', $in)) {
+            // Items are matched by their words: a ticked item on a live major incident keeps its tick
+            // while the wording stays the same (stage_checks copy the text and point at the item).
+            $want = array_values(array_unique(array_filter(array_map(fn($l) => mb_substr(trim($l), 0, 300), preg_split('/\r?\n/', (string)$in['items'])), 'strlen')));
+            $have = $conn->prepare("SELECT id, item FROM major_incident_stage_items WHERE stage_id = ?");
+            $have->execute([$id]);
+            $old = $have->fetchAll(PDO::FETCH_KEY_PAIR);
+            $keep = [];
+            $ord = 0;
+            $up = $conn->prepare("UPDATE major_incident_stage_items SET display_order = ? WHERE id = ?");
+            $ins = $conn->prepare("INSERT INTO major_incident_stage_items (stage_id, item, display_order) VALUES (?, ?, ?)");
+            foreach ($want as $w) {
+                $ord += 10;
+                $found = array_search($w, $old, true);
+                if ($found !== false) { $up->execute([$ord, $found]); $keep[] = (int)$found; }
+                else $ins->execute([$id, $w, $ord]);
+            }
+            foreach (array_keys($old) as $oid) {
+                if (!in_array((int)$oid, $keep, true)) $conn->prepare("DELETE FROM major_incident_stage_items WHERE id = ?")->execute([(int)$oid]);
+            }
+        }
+        return $id;
+    }
+
+    /** Moves a stage one place up or down within its playbook. */
+    public static function moveStage(PDO $conn, int $stageId, int $dir): void
+    {
+        $c = $conn->prepare("SELECT playbook_id FROM major_incident_playbook_stages WHERE id = ?");
+        $c->execute([$stageId]);
+        $pid = (int)$c->fetchColumn();
+        if (!$pid) return;
+        $ids = $conn->prepare("SELECT id FROM major_incident_playbook_stages WHERE playbook_id = ? ORDER BY display_order, id");
+        $ids->execute([$pid]);
+        $list = array_map('intval', $ids->fetchAll(PDO::FETCH_COLUMN));
+        $i = array_search($stageId, $list, true);
+        $j = $i + ($dir < 0 ? -1 : 1);
+        if ($i === false || $j < 0 || $j >= count($list)) return;
+        [$list[$i], $list[$j]] = [$list[$j], $list[$i]];
+        $u = $conn->prepare("UPDATE major_incident_playbook_stages SET display_order = ? WHERE id = ?");
+        foreach ($list as $k => $sid) $u->execute([($k + 1) * 10, $sid]);
+    }
+
+    /**
+     * The steps run when a major incident enters a stage: the workflows on "A major incident enters
+     * a stage" whose condition names that stage. A playbook's steps ARE workflows, so everything
+     * Workflows can do, a stage can do - and the Workflows editor is where they are written.
+     *
+     * @return array<int, array{id:int, name:string, is_active:bool, actions:int}[]>  keyed by stage id
+     */
+    public static function stageSteps(PDO $conn): array
+    {
+        $out = [];
+        try {
+            $rows = $conn->query("SELECT id, name, is_active, conditions, actions FROM workflows WHERE trigger_event = 'major_incident.stage_entered' ORDER BY run_order, id")->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) { return []; }
+        foreach ($rows as $w) {
+            foreach ((array)json_decode((string)$w['conditions'], true) as $c) {
+                if (($c['field'] ?? '') === 'major_incident.stage.id' && ($c['op'] ?? 'equals') === 'equals' && ctype_digit((string)($c['value'] ?? ''))) {
+                    $out[(int)$c['value']][] = ['id' => (int)$w['id'], 'name' => $w['name'], 'is_active' => (bool)(int)$w['is_active'],
+                                                'actions' => count((array)json_decode((string)$w['actions'], true))];
+                }
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Adds a step to a stage: a new, active workflow on "A major incident enters a stage" with the
+     * condition "stage is this one" and no actions yet - opened in the Workflows editor next, where
+     * its actions are chosen. Needs Workflows access. Returns the workflow id.
+     */
+    public static function addStageStep(PDO $conn, ActorContext $ctx, int $stageId): int
+    {
+        if ($ctx->actorId > 0 && !analystCanAccessModule($conn, $ctx->actorId, 'workflow')) throw new ServiceError('forbidden', 'forbidden', 'You do not have access to Workflows.');
+        $s = $conn->prepare("SELECT s.name, p.name AS playbook FROM major_incident_playbook_stages s JOIN major_incident_playbooks p ON p.id = s.playbook_id WHERE s.id = ?");
+        $s->execute([$stageId]);
+        $st = $s->fetch(PDO::FETCH_ASSOC);
+        if (!$st) throw new ServiceError('not_found', 'not_found', 'Stage not found.');
+        $conn->prepare("INSERT INTO workflows (name, description, trigger_event, conditions, actions, is_active, created_by, created_datetime) VALUES (?, ?, 'major_incident.stage_entered', ?, '[]', 1, ?, UTC_TIMESTAMP())")
+             ->execute([mb_substr(t('major-incidents.playbook.step_name', ['playbook' => $st['playbook'], 'stage' => $st['name']]), 0, 255),
+                        t('major-incidents.playbook.step_description'),
+                        json_encode([['field' => 'major_incident.stage.id', 'op' => 'equals', 'value' => (string)$stageId]]),
+                        $ctx->actorId > 0 ? $ctx->actorId : null]);
+        return (int)$conn->lastInsertId();
+    }
+
+    /** The stages a major incident goes through (in use, in order) and where it is now, with its checklist ticks. */
+    private static function stageFor(PDO $conn, ActorContext $ctx, array $mi): ?array
+    {
+        if (!self::playbooksReady($conn)) return null;
+        $p = self::playbook($conn, !empty($mi['playbook_id']) ? (int)$mi['playbook_id'] : null);
+        if (!$p) return null;
+        $stages = array_values(array_filter($p['stages'], fn($s) => $s['is_active'] || (int)($mi['stage_id'] ?? 0) === $s['id']));
+        if (!$stages) return ['playbook' => ['id' => $p['id'], 'name' => $p['name']], 'stages' => [], 'current' => null];
+        $cur = (int)($mi['stage_id'] ?? 0);
+        $idx = 0;
+        foreach ($stages as $i => $s) if ($s['id'] === $cur) $idx = $i;
+        $ch = $conn->prepare("SELECT c.item_id, c.done_datetime, a.full_name FROM major_incident_stage_checks c LEFT JOIN analysts a ON a.id = c.done_by WHERE c.major_incident_id = ?");
+        $ch->execute([(int)$mi['id']]);
+        $done = [];
+        foreach ($ch->fetchAll(PDO::FETCH_ASSOC) as $c) $done[(int)$c['item_id']] = ['when' => $c['done_datetime'], 'by' => $c['full_name']];
+        $now = $stages[$idx];
+        $now['items'] = array_map(fn($it) => $it + ['done' => isset($done[$it['id']]), 'done_datetime' => $done[$it['id']]['when'] ?? null, 'done_by' => $done[$it['id']]['by'] ?? null], $now['items']);
+        return [
+            'playbook' => ['id' => $p['id'], 'name' => $p['name']],
+            'stages' => array_map(fn($s) => ['id' => $s['id'], 'name' => $s['name']], $stages),
+            'current' => $now, 'index' => $idx, 'since' => $mi['stage_datetime'] ?? null,
+            'next' => $stages[$idx + 1]['name'] ?? null,
+            'can_move' => $mi['status'] === 'active' && ($ctx->actorId <= 0 || self::canSend($conn, $ctx->actorId, (int)$mi['id'])),
+        ];
+    }
+
+    /** Ticks (or unticks) an item of the current stage's checklist. Anyone holding a role, or who may run it. */
+    public static function checkItem(PDO $conn, ActorContext $ctx, int $miId, int $itemId, bool $done): void
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        if ($mi['status'] !== 'active') throw new ServiceError('validation', 'not_active', 'This major incident is no longer active.');
+        if ($ctx->actorId > 0 && !self::canSend($conn, $ctx->actorId, $miId)) throw new ServiceError('forbidden', 'forbidden', 'Only someone with a role on this major incident, or who may run it, can tick its checklist.');
+        $it = $conn->prepare("SELECT i.item, i.stage_id FROM major_incident_stage_items i WHERE i.id = ?");
+        $it->execute([$itemId]);
+        $item = $it->fetch(PDO::FETCH_ASSOC);
+        if (!$item) throw new ServiceError('not_found', 'not_found', 'Checklist item not found.');
+        if ($done) {
+            $conn->prepare("INSERT IGNORE INTO major_incident_stage_checks (major_incident_id, item_id, stage_id, item, done_by, done_datetime) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())")
+                 ->execute([$miId, $itemId, (int)$item['stage_id'], $item['item'], $ctx->actorId > 0 ? $ctx->actorId : null]);
+            self::event($conn, $miId, $ctx, 'checked', $item['item']);
+        } else {
+            $conn->prepare("DELETE FROM major_incident_stage_checks WHERE major_incident_id = ? AND item_id = ?")->execute([$miId, $itemId]);
+            self::event($conn, $miId, $ctx, 'unchecked', $item['item']);
+        }
+    }
+
+    /**
+     * Moves it to a stage of its playbook (usually the next). On the timeline, and fires
+     * major_incident.stage_entered - the stage's steps. Returns what was left unticked in the
+     * stage it left (named, never blocking: at 3am the next step matters more than the box).
+     */
+    public static function moveToStage(PDO $conn, ActorContext $ctx, int $miId, int $stageId): array
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        if ($mi['status'] !== 'active') throw new ServiceError('validation', 'not_active', 'This major incident is no longer active.');
+        if ($ctx->actorId > 0 && !self::canSend($conn, $ctx->actorId, $miId)) throw new ServiceError('forbidden', 'forbidden', 'Only someone with a role on this major incident, or who may run it, can move it on.');
+        $sf = self::stageFor($conn, $ctx, $mi);
+        if (!$sf || !in_array($stageId, array_column($sf['stages'], 'id'), true)) throw new ServiceError('validation', 'invalid_field', 'That stage is not in its playbook.');
+        $left = $sf['current'] ? array_values(array_map(fn($i) => $i['item'], array_filter($sf['current']['items'], fn($i) => !$i['done']))) : [];
+        $conn->prepare("UPDATE major_incidents SET stage_id = ?, stage_datetime = UTC_TIMESTAMP(), playbook_id = COALESCE(playbook_id, ?) WHERE id = ?")
+             ->execute([$stageId, $sf['playbook']['id'], $miId]);
+        $name = array_values(array_filter($sf['stages'], fn($s) => $s['id'] === $stageId))[0]['name'];
+        self::event($conn, $miId, $ctx, 'stage', $name . ($left ? ' (' . t('major-incidents.playbook.left_unticked', ['n' => count($left)]) . ')' : ''));
+        self::dispatch($conn, 'major_incident.stage_entered', $miId, ['stage' => ['id' => $stageId, 'name' => $name]]);
+        return ['left_unticked' => $left];
+    }
+
+    /**
+     * What the playbook does on Declare, after the major incident exists: the War Room channel,
+     * the Service Status incident (titled as the ticket, no services, its first entry internal -
+     * a person writes what the public reads), the ticket's priority, then the first stage. Each
+     * one failing is put on the timeline and never stops the declaration.
+     */
+    private static function runOnDeclare(PDO $conn, ActorContext $ctx, int $miId, array $p): void
+    {
+        $first = array_values(array_filter($p['stages'], fn($s) => $s['is_active']))[0] ?? null;
+        $try = function (string $what, callable $fn) use ($conn, $ctx, $miId) {
+            try { $fn(); }
+            catch (Throwable $e) { self::event($conn, $miId, $ctx, 'playbook_step_failed', t('major-incidents.playbook.on_' . $what) . ': ' . ($e instanceof ServiceError ? $e->getMessage() : 'it could not be done')); }
+        };
+        if ($p['on_declare_channel'] && $ctx->actorId > 0) $try('channel', fn() => self::openChannel($conn, $ctx, $miId));
+        if ($p['on_declare_status']) $try('status', fn() => self::openStatusIncident($conn, $ctx, $miId, []));
+        if ($p['on_declare_priority_id']) $try('priority', function () use ($conn, $ctx, $miId, $p) {
+            $t = $conn->prepare("SELECT ticket_id FROM major_incidents WHERE id = ?");
+            $t->execute([$miId]);
+            TicketsService::updateTicket($conn, $ctx, (int)$t->fetchColumn(), ['priority_id' => $p['on_declare_priority_id']], true);
+        });
+        if ($first) self::dispatch($conn, 'major_incident.stage_entered', $miId, ['stage' => ['id' => $first['id'], 'name' => $first['name']]]);
+    }
+
+    // ======================================================================
     //  Stage 4: the post-incident review (wiki Major-Incidents-Design section 5)
     // ======================================================================
 
@@ -1143,7 +1500,7 @@ final class MajorIncidentsService
                                   WHERE h.major_incident_id = ? AND r.is_manager = 1 LIMIT 1");
         $owner->execute([$miId]);
         $ownerId = (int)$owner->fetchColumn() ?: ($ctx->actorId > 0 ? $ctx->actorId : null);
-        $due = self::addWorkingDays(date('Y-m-d'), self::settings($conn)['review_due_days']);
+        $due = self::addWorkingDays(date('Y-m-d'), self::effectiveSettings($conn, $mi)['review_due_days']);
         $conn->prepare("INSERT INTO major_incident_reviews (major_incident_id, status, owner_analyst_id, due_date, created_datetime) VALUES (?, 'open', ?, ?, UTC_TIMESTAMP())")
              ->execute([$miId, $ownerId, $due]);
         $rid = (int)$conn->lastInsertId();
@@ -1455,7 +1812,7 @@ final class MajorIncidentsService
     private static function cadenceOf(PDO $conn, array $mi): int
     {
         if (isset($mi['update_every_minutes']) && $mi['update_every_minutes'] !== null) return max(0, (int)$mi['update_every_minutes']);
-        return self::settings($conn)['update_every_minutes'];
+        return self::effectiveSettings($conn, $mi)['update_every_minutes'];   // stage 5: the playbook's, else General's
     }
 
     /**
@@ -1498,7 +1855,7 @@ final class MajorIncidentsService
         return [
             'every_minutes'   => $every,
             'every_own'       => isset($mi['update_every_minutes']) && $mi['update_every_minutes'] !== null ? (int)$mi['update_every_minutes'] : null,
-            'default_minutes' => self::settings($conn)['update_every_minutes'],
+            'default_minutes' => self::effectiveSettings($conn, $mi)['update_every_minutes'],
             'choices'         => self::CADENCE_CHOICES,
             'last_sent'       => $last,
             'next_due'        => $due,
@@ -1520,7 +1877,7 @@ final class MajorIncidentsService
         self::assertCanRun($conn, $ctx, $mi);
         if ($minutes !== null && !in_array($minutes, self::CADENCE_CHOICES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose one of the intervals offered.');
         $conn->prepare("UPDATE major_incidents SET update_every_minutes = ?, update_due_told_datetime = NULL WHERE id = ?")->execute([$minutes, $miId]);
-        $shown = $minutes === null ? self::settings($conn)['update_every_minutes'] : $minutes;
+        $shown = $minutes === null ? self::effectiveSettings($conn, $mi)['update_every_minutes'] : $minutes;
         self::event($conn, $miId, $ctx, 'cadence', $shown > 0 ? t('major-incidents.comms.every_n', ['n' => $shown]) : t('major-incidents.comms.every_none'));
     }
 
@@ -1795,6 +2152,17 @@ final class MajorIncidentsService
         throw new ServiceError('validation', 'invalid_field', 'Unknown audience.');
     }
 
+    /**
+     * The update interval in SQL: [the join, the expression]. The expression holds ONE ? for the
+     * General default. Before playbooks: COALESCE(own, ?); after: COALESCE(own, the playbook's, ?).
+     */
+    private static function playbookIntervalSql(PDO $conn): array
+    {
+        if (!self::playbooksReady($conn)) return ['', 'COALESCE(m.update_every_minutes, ?)'];
+        return ["LEFT JOIN major_incident_playbooks pb ON pb.id = COALESCE(m.playbook_id, (SELECT id FROM major_incident_playbooks WHERE is_default = 1 ORDER BY id LIMIT 1))",
+                'COALESCE(m.update_every_minutes, pb.update_every_minutes, ?)'];
+    }
+
     /** Keeps the update (what, to whom, how it went), puts it on the timeline and resets the update clock. */
     private static function recordComms(PDO $conn, ActorContext $ctx, int $miId, string $message, array $audiences, array $results, array $wording = []): int
     {
@@ -1819,14 +2187,18 @@ final class MajorIncidentsService
      */
     public static function remindDue(PDO $conn): array
     {
+        // TRAP: $every below holds ONE ? (the General default) and is used three times - so the
+        // default is bound three times, in that order.
         if (!self::ready($conn) || !self::commsReady($conn)) return ['due' => 0, 'told' => 0];
         $def = self::settings($conn)['update_every_minutes'];
+        // Stage 5: its own interval, else its playbook's (no playbook = the default one), else General's.
+        [$pbJoin, $every] = self::playbookIntervalSql($conn);
         $st = $conn->prepare("SELECT m.id, m.declared_datetime, m.last_comms_datetime, m.update_every_minutes, m.update_due_told_datetime
-                                FROM major_incidents m
-                               WHERE m.status = 'active' AND COALESCE(m.update_every_minutes, ?) > 0
-                                 AND DATE_ADD(COALESCE(m.last_comms_datetime, m.declared_datetime), INTERVAL COALESCE(m.update_every_minutes, ?) MINUTE) <= UTC_TIMESTAMP()
+                                FROM major_incidents m $pbJoin
+                               WHERE m.status = 'active' AND $every > 0
+                                 AND DATE_ADD(COALESCE(m.last_comms_datetime, m.declared_datetime), INTERVAL $every MINUTE) <= UTC_TIMESTAMP()
                                  AND (m.update_due_told_datetime IS NULL
-                                      OR m.update_due_told_datetime < DATE_ADD(COALESCE(m.last_comms_datetime, m.declared_datetime), INTERVAL COALESCE(m.update_every_minutes, ?) MINUTE))");
+                                      OR m.update_due_told_datetime < DATE_ADD(COALESCE(m.last_comms_datetime, m.declared_datetime), INTERVAL $every MINUTE))");
         $st->execute([$def, $def, $def]);
         $sys = ActorContext::system();
         $due = 0; $told = 0;
@@ -1864,6 +2236,17 @@ final class MajorIncidentsService
             $m->execute([$miId]);
             $r = $m->fetch(PDO::FETCH_ASSOC);
             if (!$r) return;
+            // Stage 5: its playbook and current stage, on every trigger (a workflow can then act on one
+            // playbook only); stage_entered passes the stage it entered in $extra, which wins.
+            if (self::playbooksReady($conn)) {
+                $ps = $conn->prepare("SELECT p.id AS pid, p.name AS pname, s.id AS sid, s.name AS sname FROM major_incidents m
+                                   LEFT JOIN major_incident_playbooks p ON p.id = m.playbook_id
+                                   LEFT JOIN major_incident_playbook_stages s ON s.id = m.stage_id WHERE m.id = ?");
+                $ps->execute([$miId]);
+                $pr = $ps->fetch(PDO::FETCH_ASSOC) ?: [];
+                $extra += ['playbook' => ['id' => isset($pr['pid']) ? (int)$pr['pid'] : null, 'name' => $pr['pname'] ?? null],
+                           'stage' => ['id' => isset($pr['sid']) ? (int)$pr['sid'] : null, 'name' => $pr['sname'] ?? null]];
+            }
             // The ticket's own payload rides along, so every ticket action (add a note, set a
             // priority, notify the assignee) works on a major incident trigger as it does on a ticket one.
             WorkflowEngine::dispatch($event, [

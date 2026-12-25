@@ -30,6 +30,12 @@ return [
             'grant'     => 'Change how major incidents work: the child tickets on Resolve, the update interval, the stakeholders, whether a review is required',
         ],
         [
+            'id'        => 'playbooks',
+            'cap'       => capKey(Cap::MAJOR_INCIDENTS_PLAYBOOKS),
+            'label_key' => 'major-incidents.settings.tab_playbooks',
+            'grant'     => 'Design the major incident playbooks: stages, checklists, steps on declare and on each stage',
+        ],
+        [
             'id'        => 'review',
             'cap'       => capKey(Cap::MAJOR_INCIDENTS_REVIEW),
             'label_key' => 'major-incidents.settings.tab_review',

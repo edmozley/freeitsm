@@ -35,6 +35,10 @@ try {
         $statuses = $conn->query("SELECT id, name, is_closed FROM ticket_statuses ORDER BY display_order, id")->fetchAll(PDO::FETCH_ASSOC);
         echo json_encode(['success' => true, 'criteria' => MajorIncidentsService::criteria($conn), 'roles' => MajorIncidentsService::roles($conn),
                           'questions' => MajorIncidentsService::reviewQuestions($conn),
+                          // Stage 5: the playbooks, their stages' steps (workflows), the priorities a playbook may set
+                          'playbooks' => MajorIncidentsService::playbooks($conn), 'stage_steps' => MajorIncidentsService::stageSteps($conn),
+                          'priorities' => $conn->query("SELECT id, name FROM ticket_priorities ORDER BY display_order, id")->fetchAll(PDO::FETCH_ASSOC),
+                          'can_workflows' => analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'workflow'),
                           'general' => MajorIncidentsService::settings($conn),
                           'ticket_statuses' => array_map(function ($s) { return ['id' => (int)$s['id'], 'name' => $s['name'], 'is_closed' => (bool)(int)$s['is_closed']]; }, $statuses)]);
         exit;
@@ -56,6 +60,24 @@ try {
         case 'save_role':
             requireCapabilityJson(Cap::MAJOR_INCIDENTS_ROLES, $conn);
             $out = ['id' => MajorIncidentsService::saveRole($conn, $ctx, $item)];
+            break;
+        // Stage 5: playbooks
+        case 'save_playbook':
+            requireCapabilityJson(Cap::MAJOR_INCIDENTS_PLAYBOOKS, $conn);
+            $out = ['id' => MajorIncidentsService::savePlaybook($conn, $ctx, $item)];
+            break;
+        case 'save_stage':
+            requireCapabilityJson(Cap::MAJOR_INCIDENTS_PLAYBOOKS, $conn);
+            $out = ['id' => MajorIncidentsService::saveStage($conn, $ctx, $item)];
+            break;
+        case 'move_stage':
+            requireCapabilityJson(Cap::MAJOR_INCIDENTS_PLAYBOOKS, $conn);
+            MajorIncidentsService::moveStage($conn, (int)($in['id'] ?? 0), (int)($in['dir'] ?? 1));
+            $out = [];
+            break;
+        case 'add_step':
+            requireCapabilityJson(Cap::MAJOR_INCIDENTS_PLAYBOOKS, $conn);
+            $out = ['workflow_id' => MajorIncidentsService::addStageStep($conn, $ctx, (int)($in['stage_id'] ?? 0))];
             break;
         case 'save_question':
             // Stage 4: the review template.

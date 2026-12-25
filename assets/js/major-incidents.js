@@ -3,7 +3,7 @@
  * the list (MI_PAGE 'list') and one major incident (MI_PAGE 'view': Declare when MI_ID is 0,
  * otherwise run it - roles, summary, meeting link, updates, Resolve, Stand down). Stage 2 adds the
  * child tickets; stage 3 the Communication card, the due / overdue banner and the Update dialog;
- * stage 4 the Post-incident review card.
+ * stage 4 the Post-incident review card; stage 5 the Playbook card and the playbook choice.
  *
  * Everything is checked again in includes/services/major_incidents.php - nothing here is a rule
  * or a permission; can_run / can_declare only hide buttons the API would refuse anyway.
@@ -95,6 +95,15 @@
             : `<span class="mi-dim">${esc(T('declare.no_criteria'))}</span>`;
         if ($('miReporter')) $('miReporter').value = d.me_email || '';
         $('miManager').innerHTML = d.analysts.map(a => `<option value="${a.id}"${a.id === d.me ? ' selected' : ''}>${esc(a.name)}</option>`).join('');
+        // Stage 5: the playbook - shown when there is a choice; the default is chosen.
+        const pbs = d.playbooks || [];
+        if ($('miPlaybookGroup')) {
+            $('miPlaybookGroup').hidden = pbs.length < 2;
+            $('miPlaybook').innerHTML = pbs.map(p => `<option value="${p.id}"${p.is_default ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+            const hint = () => { const p = pbs.find(x => String(x.id) === $('miPlaybook').value); $('miPlaybookHint').textContent = p && p.description ? p.description : T('playbook.choose_hint'); };
+            $('miPlaybook').addEventListener('change', hint);
+            hint();
+        }
         $('miDeclareForm').addEventListener('submit', async e => {
             e.preventDefault();
             const btn = $('miDeclareBtn');
@@ -102,6 +111,7 @@
             const body = { action: 'declare', summary: $('miSummary').value, bridge_url: $('miBridge').value.trim(),
                 manager_analyst_id: parseInt($('miManager').value, 10) || 0,
                 criteria_ids: [...document.querySelectorAll('#miCriteriaPick input:checked')].map(i => parseInt(i.value, 10)) };
+            if ($('miPlaybookGroup') && !$('miPlaybookGroup').hidden) body.playbook_id = parseInt($('miPlaybook').value, 10) || 0;
             if (window.MI_TICKET_ID) body.ticket_id = window.MI_TICKET_ID;
             else body.new_ticket = { subject: $('miSubject').value, description: $('miDescription').value, requester_email: $('miReporter').value.trim() };
             const r = await post(body);
@@ -475,6 +485,54 @@
         });
     }
 
+    // ---- Stage 5: the playbook and its stages ----
+    function drawStage() {
+        const card = $('miStageCard'), sf = mi.stage;
+        if (!sf) { card.hidden = true; return; }
+        card.hidden = false;
+        $('miPbName').textContent = sf.playbook.name;
+        if (!sf.stages.length || !sf.current) {
+            $('miStage').innerHTML = `<p class="mi-dim">${esc(T('playbook.no_stages'))}</p>`;
+            $('miNextStage').hidden = true;
+            return;
+        }
+        const now = sf.current, run = sf.can_move;
+        const strip = '<ol class="mi-stages">' + sf.stages.map((s, i) => `<li class="${i < sf.index ? 'done' : i === sf.index ? 'now' : ''}">${esc(s.name)}</li>`).join('') + '</ol>';
+        const items = now.items.length ? '<ul class="mi-checklist">' + now.items.map(it => `<li><label class="mi-check">
+                <input type="checkbox" data-item="${it.id}"${it.done ? ' checked' : ''}${run ? '' : ' disabled'}>
+                <span>${esc(it.item)}${it.done ? `<span class="mi-sub">${esc(T('playbook.done_by', { name: it.done_by || '-', when: when(it.done_datetime) }))}</span>` : ''}</span></label></li>`).join('') + '</ul>'
+            : '';
+        $('miStage').innerHTML = strip + `<div class="mi-stage-now"><div><span class="mi-label">${esc(T('playbook.stage'))}: ${esc(now.name)}</span>
+                ${sf.since ? `<span class="mi-dim"> ${esc(T('playbook.since', { time: when(sf.since) }))}</span>` : ''}</div>
+                ${now.description ? `<div class="mi-dim">${esc(now.description)}</div>` : ''}</div>`
+            + (items ? `<h3>${esc(T('playbook.checklist'))}</h3>${items}` : '')
+            + (!sf.next && mi.status === 'active' ? `<p class="mi-dim">${esc(T('playbook.last_stage'))}</p>` : '');
+        $('miNextStage').hidden = !(run && sf.next);
+        if (sf.next) $('miNextStage').title = sf.next;
+    }
+    function wireStage() {
+        $('miStage').addEventListener('change', async e => {
+            const box = e.target.closest('[data-item]');
+            if (!box) return;
+            const r = await post({ action: 'check_item', id: mi.id, item_id: parseInt(box.dataset.item, 10), done: box.checked });
+            if (!r.success) { toast(r.error, 'error'); box.checked = !box.checked; return; }
+            view();
+        });
+        $('miNextStage').addEventListener('click', async () => {
+            const sf = mi.stage, next = sf.stages[sf.index + 1];
+            if (!next) return;
+            const open = sf.current.items.filter(i => !i.done).length;
+            if (open) {
+                const q = T('playbook.move_confirm', { n: open, stage: next.name });
+                if (!(typeof window.showConfirm === 'function' ? await window.showConfirm(q) : window.confirm(q))) return;
+            }
+            const r = await post({ action: 'move_stage', id: mi.id, stage_id: next.id });
+            if (!r.success) { toast(r.error, 'error'); return; }
+            toast(T('playbook.moved', { stage: next.name }));
+            view();
+        });
+    }
+
     function drawView() {
         $('miView').hidden = false;
         $('miTitle').textContent = mi.reference + (mi.ticket ? ' - ' + mi.ticket.subject : '');
@@ -529,11 +587,13 @@
         $('miEndCard').hidden = !mi.can_run;
         drawComms();
         drawReview();
+        drawStage();
     }
 
     function wireView() {
         wireComms();
         wireReview();
+        wireStage();
         $('mdSave').addEventListener('click', async () => {
             const r = await post({ action: 'set_details', id: mi.id, summary: $('mdSummary').value, bridge_url: $('mdBridge').value.trim() });
             if (!r.success) { toast(r.error, 'error'); return; }

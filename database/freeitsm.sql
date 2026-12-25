@@ -5520,6 +5520,10 @@ CREATE TABLE IF NOT EXISTS `major_incidents` (
     `last_comms_datetime` DATETIME NULL,      -- when the last update went out (the update clock starts again)
     `update_due_told_datetime` DATETIME NULL, -- when the "update due" bell last rang - once per due time
     `stakeholder_emails` VARCHAR(2000) NULL,  -- who outside the team is told, one address per line
+    -- Stage 5, playbooks:
+    `playbook_id`        INT NULL,            -- the playbook it runs under (NULL = from before playbooks: the default)
+    `stage_id`           INT NULL,            -- where it is in it
+    `stage_datetime`     DATETIME NULL,       -- since when
     `is_demo`            TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_major_incidents_ticket` (`ticket_id`),
@@ -5668,6 +5672,68 @@ CREATE TABLE IF NOT EXISTS `major_incident_review_actions` (
     PRIMARY KEY (`id`),
     KEY `idx_major_incident_review_actions_review` (`review_id`),
     CONSTRAINT `fk_major_incident_review_actions_review` FOREIGN KEY (`review_id`) REFERENCES `major_incident_reviews` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Stage 5: playbooks - the major incident procedure, yours to shape. A playbook has on-declare
+-- steps, ordered stages each with a checklist, and its own overrides of Settings -> General
+-- (NULL = General's). One is the default (the ITIL starter, seeded). A stage's STEPS are ordinary
+-- workflows on major_incident.stage_entered whose condition names the stage - not stored here.
+CREATE TABLE IF NOT EXISTS `major_incident_playbooks` (
+    `id`                     INT NOT NULL AUTO_INCREMENT,
+    `name`                   VARCHAR(150) NOT NULL,
+    `description`            VARCHAR(1000) NULL,
+    `is_default`             TINYINT(1) NOT NULL DEFAULT 0,
+    `is_active`              TINYINT(1) NOT NULL DEFAULT 1,
+    `display_order`          INT NOT NULL DEFAULT 0,
+    `on_declare_channel`     TINYINT(1) NOT NULL DEFAULT 0,   -- open a War Room channel
+    `on_declare_status`      TINYINT(1) NOT NULL DEFAULT 0,   -- open a Service Status incident
+    `on_declare_priority_id` INT NULL,                         -- set the ticket's priority
+    `update_every_minutes`   INT NULL,
+    `children_on_resolve`    VARCHAR(10) NULL,
+    `review_mode`            VARCHAR(10) NULL,
+    `review_due_days`        INT NULL,
+    `is_demo`                TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `major_incident_playbook_stages` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `playbook_id`    INT NOT NULL,
+    `name`           VARCHAR(100) NOT NULL,
+    `description`    VARCHAR(500) NULL,
+    `display_order`  INT NOT NULL DEFAULT 0,
+    `is_active`      TINYINT(1) NOT NULL DEFAULT 1,
+    `is_demo`        TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_major_incident_playbook_stages_pb` (`playbook_id`, `display_order`),
+    CONSTRAINT `fk_major_incident_playbook_stages_pb` FOREIGN KEY (`playbook_id`) REFERENCES `major_incident_playbooks` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `major_incident_stage_items` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `stage_id`       INT NOT NULL,
+    `item`           VARCHAR(300) NOT NULL,
+    `display_order`  INT NOT NULL DEFAULT 0,
+    `is_demo`        TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_major_incident_stage_items_stage` (`stage_id`),
+    CONSTRAINT `fk_major_incident_stage_items_stage` FOREIGN KEY (`stage_id`) REFERENCES `major_incident_playbook_stages` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- What was ticked on a major incident's stage checklists - the item's words COPIED, so a later
+-- change to the playbook never rewrites what was done.
+CREATE TABLE IF NOT EXISTS `major_incident_stage_checks` (
+    `id`                 INT NOT NULL AUTO_INCREMENT,
+    `major_incident_id`  INT NOT NULL,
+    `item_id`            INT NULL,
+    `stage_id`           INT NULL,
+    `item`               VARCHAR(300) NOT NULL,
+    `done_by`            INT NULL,
+    `done_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`            TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_major_incident_stage_checks` (`major_incident_id`, `item_id`),
+    CONSTRAINT `fk_major_incident_stage_checks_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `problem_statuses` (

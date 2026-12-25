@@ -348,6 +348,7 @@ enum Cap: string
     case MAJOR_INCIDENTS_DECLARE  = 'major_incidents.declare';
     case MAJOR_INCIDENTS_GENERAL  = 'major_incidents.general';    // stage 2: Settings -> General
     case MAJOR_INCIDENTS_REVIEW   = 'major_incidents.review';     // stage 4: Settings -> Review (the question template)
+    case MAJOR_INCIDENTS_PLAYBOOKS = 'major_incidents.playbooks'; // stage 5: Settings -> Playbooks
 
     // ---- Files -------------------------------------------------------------
     // ⚠️ None of these lets anybody READ a file. Files is pessimistic: content is
