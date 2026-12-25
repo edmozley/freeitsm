@@ -216,6 +216,19 @@ document.addEventListener('DOMContentLoaded', loadTraining);
             if (!container) return;
 
             // One card per non-closed active status, plus a Total card
+            // Tiles (GH #604): the status name small, the count large, a line under it - your
+            // own (the design's captions, by status id) or worked out from how the status
+            // behaves. The status tickets start in is tinted while it has any.
+            if (container.dataset.display === 'tiles') {
+                let captions = {};
+                try { captions = JSON.parse(container.dataset.captions || '{}') || {}; } catch (e) { captions = {}; }
+                const line = s => captions[s.id] || window.t('self-service.dashboard.' + (s.is_default ? 'tile_needs_attention' : (s.pauses_sla ? 'tile_waiting' : 'tile_working')));
+                const tile = (label, n, sub, hot) => `<div class="ss-tile${hot ? ' is-hot' : ''}"><div class="ss-tile-label">${escapeHtml(label)}</div><div class="ss-tile-value">${n}</div><div class="ss-tile-sub">${escapeHtml(sub)}</div></div>`;
+                container.innerHTML = list.filter(s => !s.is_closed).map(s => tile(s.name, Number(s.count) || 0, line(s), s.is_default && Number(s.count) > 0)).join('')
+                    + tile(window.t('self-service.dashboard.tile_all'), (summary && summary.total) || 0, window.t('self-service.dashboard.tile_across_all'), false);
+                return;
+            }
+
             const cards = list
                 .filter(s => !s.is_closed)
                 .map(s => {
@@ -850,9 +863,13 @@ require __DIR__ . "/includes/header.php";
         </div>
         <?php };
 
-        // Summary Cards (rendered by the script from active ticket_statuses).
-        $ssWidgets['counts'] = function (array $w): void { ?>
-        <div class="summary-cards" id="summaryCards"></div>
+        // Summary Cards (rendered by the script from active ticket_statuses). Bars, as always,
+        // or Tiles (GH #604): the script reads data-display and the design's own captions.
+        $ssWidgets['counts'] = function (array $w): void {
+            $o = $w['options'];
+            // ONE element either way (the duplicate-id guard): only its attributes differ.
+            $tiles = ($o['display'] ?? 'bars') === 'tiles'; ?>
+        <div class="summary-cards<?php echo $tiles ? ' ss-tiles' : ''; ?>" id="summaryCards"<?php if ($tiles): ?> data-display="tiles" data-captions="<?php echo htmlspecialchars(json_encode((object)($o['captions'] ?? [])), ENT_QUOTES); ?>"<?php endif; ?>></div>
         <?php };
 
         /* Your requests (#928): catalogue requests awaiting or after approval. Hidden

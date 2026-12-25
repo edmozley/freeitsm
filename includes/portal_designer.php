@@ -175,7 +175,9 @@ function portalDesignWidgets(): array
                         'options' => ['service_label' => '', 'help_label' => '', 'primary' => 'none']],
         'approvals' => ['widths' => ['full', 'two_thirds', 'half'],              'module' => null,             'options' => []],
         'training'  => ['widths' => ['full', 'two_thirds'],                      'module' => 'lms',            'options' => []],
-        'counts'    => ['widths' => ['full', 'two_thirds'],                      'module' => null,             'options' => []],
+        // display: 'bars' (the coloured edge, as always) or 'tiles' (a label, the number and a
+        // line under it - #604's mockup); captions: your own line per status id, empty = worked out.
+        'counts'    => ['widths' => ['full', 'two_thirds'],                      'module' => null,             'options' => ['display' => 'bars', 'captions' => []]],
         'overview'  => ['widths' => ['two_thirds', 'half', 'one_third'],         'module' => null,             'options' => []],
         // limit 0 = everything the API returns (ten); show_more adds the link / button.
         'tickets'   => ['widths' => ['full', 'two_thirds'],                      'module' => null,             'options' => ['limit' => 0, 'show_more' => false]],
@@ -405,6 +407,15 @@ function portalDesignValidate(array $design): array
                     elseif (is_int($def) && (!is_int($v) || $v < 0 || $v > 50)) $errors[] = "The $type widget's $k must be a number from 0 to 50.";
                     elseif ($k === 'primary' && !in_array($v, ['none', 'service', 'help'], true)) $errors[] = 'Unknown highlighted button.';
                     elseif ($k === 'height' && !in_array($v, PORTAL_DESIGN_HEIGHTS, true)) $errors[] = "The $type widget's height must be one of the sizes offered.";
+                    elseif ($k === 'display' && !in_array($v, ['bars', 'tiles'], true)) $errors[] = 'The ticket counts can be shown as bars or tiles.';
+                    elseif (is_array($def)) {
+                        // captions: status id => one line of your own, at most 40 characters.
+                        $okList = is_array($v) && count($v) <= 50;
+                        foreach (($okList ? $v : []) as $ck => $cv) {
+                            if (!ctype_digit((string)$ck) || !is_string($cv) || !preg_match('/^[^\x00-\x1F\x7F]{0,40}$/u', $cv)) $okList = false;
+                        }
+                        if (!$okList) $errors[] = "The $type widget's $k must each be at most 40 characters on one line.";
+                    }
                     elseif (is_string($def) && $k !== 'primary' && !$text($v)) $errors[] = "The $type widget's $k must be at most 60 characters.";
                 }
             }

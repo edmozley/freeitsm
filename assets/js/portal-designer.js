@@ -152,6 +152,15 @@
             h += `<label class="pdz-opt"><span>${esc(T('opt_limit'))}</span><select data-opt="limit" data-key="${key}">
                 ${LIMITS.map(n => `<option value="${n}"${Number(o.limit) === n ? ' selected' : ''}>${n === 0 ? esc(T('opt_limit_all')) : n}</option>`).join('')}</select></label>`;
         }
+        if ('display' in o) {
+            h += `<label class="pdz-opt"><span>${esc(T('opt_display'))}</span><select data-opt="display" data-key="${key}">
+                ${['bars', 'tiles'].map(v => `<option value="${v}"${o.display === v ? ' selected' : ''}>${esc(T('display_' + v))}</option>`).join('')}</select></label>`;
+            if (o.display === 'tiles' && (meta.statuses || []).length) {
+                h += `<div class="pdz-opt"><span>${esc(T('opt_captions'))}</span>`
+                   + meta.statuses.map(st => `<label class="pdz-caption"><small>${esc(st.name)}</small><input type="text" maxlength="40" autocomplete="off" data-caption="${st.id}" data-key="${key}" value="${esc((o.captions || {})[st.id] || '')}" placeholder="${esc(tileLine(st))}"></label>`).join('')
+                   + `</div>`;
+            }
+        }
         if ('height' in o) {
             h += `<label class="pdz-opt"><span>${esc(T('opt_height'))}</span><select data-opt="height" data-key="${key}">
                 ${meta.heights.map(v => `<option value="${v}"${o.height === v ? ' selected' : ''}>${esc(T('height_' + v))}</option>`).join('')}</select></label>`;
@@ -260,13 +269,23 @@
             moveWidget({ tray: true, widget: el.value }, si, ci, design.sections[si].columns[ci].length);
             return;
         }
+        if (el.dataset.caption) {
+            const a = widgetAt(el.dataset.key);
+            const caps = Object.assign({}, a.w.options.captions || {});
+            const v = el.value.trim();
+            if (v) caps[el.dataset.caption] = v; else delete caps[el.dataset.caption];
+            a.w.options.captions = caps;
+            dirty = true; statusLine(); renderPreview();
+            return;
+        }
         if (el.dataset.opt) {
             const a = widgetAt(el.dataset.key);
             if (el.dataset.opt === 'title') a.w.title = el.value.trim();
             else if (el.type === 'checkbox') a.w.options[el.dataset.opt] = el.checked;
             else if (el.dataset.opt === 'limit') a.w.options.limit = parseInt(el.value, 10) || 0;
-            else a.w.options[el.dataset.opt] = (el.dataset.opt === 'primary' || el.dataset.opt === 'height') ? el.value : el.value.trim();
+            else a.w.options[el.dataset.opt] = (el.dataset.opt === 'primary' || el.dataset.opt === 'height' || el.dataset.opt === 'display') ? el.value : el.value.trim();
             if (el.dataset.opt === 'height') renderPreview();
+            if (el.dataset.opt === 'display') render();
             dirty = true;
             statusLine();
             // The heading shows on the card: redraw it, keeping the options open.
@@ -340,6 +359,9 @@
     const S = k => T('sample_' + k);
     const heading = (w, key) => esc(w.title || tp(key));
 
+    // The line a tile shows when the design gives none - the same rule the portal uses.
+    function tileLine(st) { return tp(st.is_default ? 'tile_needs_attention' : (st.pauses_sla ? 'tile_waiting' : 'tile_working')); }
+
     function mockWidget(w) {
         const o = w.options || {};
         const cards = design.look === 'cards';
@@ -358,6 +380,12 @@
             case 'training':
                 return `<div class="portal-section"><div class="section-header"><h2>${esc(S('training'))}</h2></div><div class="pdp-pad">${esc(S('training_course'))}</div></div>`;
             case 'counts':
+                if (o.display === 'tiles') {
+                    const sts = (meta.statuses || []).length ? meta.statuses : [{ id: 0, name: S('status_open'), is_default: 1 }, { id: -1, name: S('status_in_progress') }, { id: -2, name: S('status_on_hold'), pauses_sla: 1 }];
+                    const nums = [2, 1, 0, 0, 0, 0];
+                    return `<div class="summary-cards ss-tiles">${sts.map((st, i) => `<div class="ss-tile${st.is_default && nums[i] ? ' is-hot' : ''}"><div class="ss-tile-label">${esc(st.name)}</div><div class="ss-tile-value">${nums[i] || 0}</div><div class="ss-tile-sub">${esc((o.captions || {})[st.id] || tileLine(st))}</div></div>`).join('')}
+                        <div class="ss-tile"><div class="ss-tile-label">${esc(tp('tile_all'))}</div><div class="ss-tile-value">5</div><div class="ss-tile-sub">${esc(tp('tile_across_all'))}</div></div></div>`;
+                }
                 return `<div class="summary-cards">${[['open', 2, '#2563eb'], ['in_progress', 1, '#9333ea'], ['on_hold', 0, '#d97706']].map(([k, n, c]) =>
                     `<div class="summary-card" style="border-left: 4px solid ${c};"><div class="card-label">${esc(S('status_' + k))}</div><div class="card-value">${n}</div></div>`).join('')}
                     <div class="summary-card card-total"><div class="card-label">${esc(S('total'))}</div><div class="card-value">5</div></div></div>`;
@@ -427,7 +455,7 @@
         // The portal's own stylesheets, so the preview is the portal's look - not a copy of it.
         frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8">
             <link rel="stylesheet" href="../../assets/css/theme.css?v=34"><link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-            <link rel="stylesheet" href="../../assets/css/self-service.css?v=33"><link rel="stylesheet" href="../../assets/css/portal-styles.css?v=2"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=3">
+            <link rel="stylesheet" href="../../assets/css/self-service.css?v=34"><link rel="stylesheet" href="../../assets/css/portal-styles.css?v=2"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=3">
             </head><body></body></html>`;
         frame.addEventListener('load', function () {
             frameReady = true;

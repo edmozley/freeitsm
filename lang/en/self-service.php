@@ -384,6 +384,12 @@ return [
         'cards_request_service' => 'Request a service',
         'cards_get_it_help'     => 'Get IT help',
         'ticket_overview'       => 'Ticket overview',
+        // The ticket counts as tiles (portal designer, GH #604).
+        'tile_all'              => 'All tickets',
+        'tile_across_all'       => 'Across all statuses',
+        'tile_needs_attention'  => 'Needs attention',
+        'tile_waiting'          => 'Waiting on something',
+        'tile_working'          => 'Being worked on',
         'resolved'              => 'Resolved',
         'resolved_of_total'     => '{resolved} of {total} tickets resolved',
         'no_tickets_yet'        => 'No tickets yet',

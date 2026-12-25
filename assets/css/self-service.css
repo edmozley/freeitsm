@@ -1612,3 +1612,20 @@ body.ss-dashboard-cards .pd-col:has(> .pd-h-fill) > * { align-self: stretch; }
     .pd-h-fill { flex: none; }
     .pd-h-fill > .portal-section { height: auto; }
 }
+
+/* ── Ticket counts as tiles (portal designer, GH #604 - the mockup's row) ──
+   A label in small capitals, the number large, a line under it; the status tickets
+   start in is tinted while it has any. Theme tokens only, so dark mode and every
+   colour scheme follow. */
+.summary-cards.ss-tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3, 12px); }
+.ss-tile {
+    padding: var(--space-4, 16px) var(--space-4, 16px) var(--space-3, 12px);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 8px);
+    min-width: 0;
+}
+.ss-tile.is-hot { background: color-mix(in srgb, var(--ss-accent, var(--accent)) 9%, var(--surface)); border-color: color-mix(in srgb, var(--ss-accent, var(--accent)) 30%, var(--border)); }
+.ss-tile-label { font-size: var(--font-size-xs, 11px); font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-tile-value { font-size: var(--font-size-4xl, 24px); font-weight: 600; line-height: 1.2; color: var(--text); margin-top: var(--space-2, 8px); }
+.ss-tile.is-hot .ss-tile-value { color: var(--ss-accent-hover, var(--accent-hover)); }
+.ss-tile-sub { font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin-top: var(--space-1, 4px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { .summary-cards.ss-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

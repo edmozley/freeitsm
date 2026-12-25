@@ -144,3 +144,6 @@ body {
 .pdz-menu-item { display: grid; gap: var(--space-1, 4px); padding-bottom: var(--space-2, 8px); border-bottom: 1px solid var(--border-soft, #f1f1f1); }
 .pdz-menu-item input[type=text] { width: 100%; box-sizing: border-box; }
 .pdz-some { font-style: normal; font-weight: 400; color: var(--text-faint, #999); }
+.pdz-caption { display: grid; gap: var(--space-1, 4px); margin-top: var(--space-2, 8px); }
+.pdz-caption small { color: var(--text-muted, #666); }
+.pdz-caption input { width: 100%; box-sizing: border-box; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); font: inherit; font-size: var(--font-size-md, 13px); }

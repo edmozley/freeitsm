@@ -175,17 +175,19 @@ try {
     if (portalDesignReady($conn) && !portalDesignLoad($conn, 990003)) {
         $conn->prepare('UPDATE users SET tenant_id = 990003 WHERE id = ?')->execute([$userId]);
         $own = ['look' => 'classic', 'template' => '', 'style' => ['scheme' => 'ocean', 'corners' => 'round', 'footer' => 'plain', 'footer_text' => 'ZZ desk <b>call</b> 0123'], 'menu' => ['tickets' => ['label' => 'ZZ My calls', 'hidden' => false], 'help' => ['label' => '', 'hidden' => true]], 'sections' => [
-            ['layout' => 'one_two', 'columns' => [[portalDesignWidget('status', ['height' => 'fill'])], [portalDesignWidget('tickets', ['height' => 'tall'], 'ZZ Your calls'), portalDesignWidget('welcome')]]],
+            ['layout' => 'one_two', 'columns' => [[portalDesignWidget('status', ['height' => 'fill'])], [portalDesignWidget('tickets', ['height' => 'tall'], 'ZZ Your calls'), portalDesignWidget('welcome'), portalDesignWidget('counts', ['display' => 'tiles', 'captions' => ['1' => 'ZZ <b>reply</b>']])]]],
         ]];
         ok("the company's design is stored", portalDesignSave($conn, 990003, $own) === []);
         $mine = call('self-service/index.php', $portalSession, $portalToken);
         ok("its people see it: the layout, and the heading in the company's own words",
-            strpos($mine, 'pd-section pd-one_two') !== false && strpos($mine, 'ZZ Your calls') !== false && strpos($mine, 'id="summaryCards"') === false);
+            strpos($mine, 'pd-section pd-one_two') !== false && strpos($mine, 'ZZ Your calls') !== false);
         ok('only the widgets it placed are drawn, in its order (status before tickets)',
             strpos($mine, 'id="statusContainer"') !== false && strpos($mine, 'id="statusContainer"') < strpos($mine, 'id="ticketsContainer"')
             && strpos($mine, 'id="articlesContainer"') === false);
         ok('every element id at most once', repeatedIds($mine) === [], implode(', ', repeatedIds($mine)));
         ok('a block set to Tall is drawn in its sized frame', strpos($mine, 'class="pd-h pd-h-tall"') !== false);
+        ok('the counts as tiles: the display and its captions handed to the script, escaped',
+            strpos($mine, 'data-display="tiles"') !== false && strpos($mine, 'ZZ <b>reply') === false && strpos($mine, '&lt;b&gt;') !== false);
         ok('a block set to Fill the column is drawn in its filling frame', strpos($mine, 'class="pd-h pd-h-fill"') !== false);
         $help = call('self-service/help-centre.php', $portalSession, $portalToken);
         ok("its style reaches another portal page (the Help Centre): the classes and the style sheet",

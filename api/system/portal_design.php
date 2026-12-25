@@ -36,6 +36,19 @@ function portalDesignCompanies(PDO $conn): array
     return array_map(function ($r) { return ['id' => (int)$r['id'], 'name' => (string)$r['name'], 'active' => (bool)$r['is_active']]; }, $rows);
 }
 
+/** The open, active ticket statuses - id, name and flags - in their order. */
+function portalDesignOpenStatuses(PDO $conn): array
+{
+    try {
+        $rows = $conn->query('SELECT id, name, is_default, pauses_sla FROM ticket_statuses WHERE is_active = 1 AND is_closed = 0 ORDER BY display_order, id')->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        return [];
+    }
+    return array_map(function ($r) {
+        return ['id' => (int)$r['id'], 'name' => (string)$r['name'], 'is_default' => (int)$r['is_default'], 'pauses_sla' => (int)$r['pauses_sla']];
+    }, $rows);
+}
+
 /** True when $tenant is 0 (the default) or a company that exists. */
 function portalDesignTenantOk(PDO $conn, int $tenant): bool
 {
@@ -85,6 +98,8 @@ try {
             'style_options' => PORTAL_DESIGN_STYLE,   // stage 3: each option's choices, the first the default
             'menu_items'    => PORTAL_DESIGN_MENU,    // the portal menu, in order
             'heights'       => PORTAL_DESIGN_HEIGHTS,
+            // The open statuses, for the Tiles captions (GH #604): one line of your own each.
+            'statuses'      => portalDesignOpenStatuses($conn),
             'looks'     => PORTAL_DESIGN_LOOKS,
             'widgets'   => $widgets,
             'companies' => portalDesignCompanies($conn),

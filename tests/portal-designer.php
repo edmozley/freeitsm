@@ -190,6 +190,19 @@ try {
     ok('a tall block is stored and reads back', portalDesignSave($conn, $A, $tall) === [] && portalDesignLoad($conn, $A)['sections'][2]['columns'][1][1]['options']['height'] === 'xtall');
     portalDesignDelete($conn, $A);
 
+    echo "\nTicket counts as tiles\n";
+    ok('the ticket counts default to bars, with no captions', portalDesignWidget('counts')['options']['display'] === 'bars' && portalDesignWidget('counts')['options']['captions'] === []);
+    $t = $classic; $t['sections'][0]['columns'][0][4]['options'] = ['display' => 'tiles', 'captions' => ['3' => 'Reply requested']];
+    ok('tiles with a caption of your own is a valid design', portalDesignValidate($t) === [], json_encode(portalDesignValidate($t)));
+    $bad = $t; $bad['sections'][0]['columns'][0][4]['options']['display'] = 'pie';
+    ok('an unknown way to show them is refused', refuses($bad, 'bars or tiles'));
+    $bad = $t; $bad['sections'][0]['columns'][0][4]['options']['captions'] = ['3' => str_repeat('x', 41)];
+    ok('a caption over 40 characters is refused', refuses($bad, '40 characters'));
+    $bad = $t; $bad['sections'][0]['columns'][0][4]['options']['captions'] = ['open' => 'x'];
+    ok('a caption not keyed by a status id is refused', refuses($bad, '40 characters'));
+    ok('tiles and captions are stored and read back', portalDesignSave($conn, $A, $t) === [] && portalDesignLoad($conn, $A)['sections'][0]['columns'][0][4]['options']['captions'] == ['3' => 'Reply requested']);
+    portalDesignDelete($conn, $A);
+
     echo "\nThe menu (your own names, hidden items)\n";
     $m = portalDesignMenu([]);
     ok('every menu item starts with no name of its own and shown', count($m) === count(PORTAL_DESIGN_MENU) && $m['tickets'] === ['label' => '', 'hidden' => false]);

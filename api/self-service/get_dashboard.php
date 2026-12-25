@@ -25,7 +25,7 @@ try {
 
     // Active statuses from the lookup — drives the summary card layout dynamically
     $statusListStmt = $conn->query(
-        "SELECT name, colour, is_closed
+        "SELECT id, name, colour, is_closed, is_default, pauses_sla
          FROM ticket_statuses
          WHERE is_active = 1
          ORDER BY display_order, id"
@@ -61,9 +61,14 @@ try {
     // so the frontend can render any layout) plus a total
     $statusSummary = array_map(function ($s) use ($countsByName) {
         return [
-            'name'      => $s['name'],
-            'colour'    => $s['colour'],
-            'is_closed' => (int)$s['is_closed'],
+            // id, is_default and pauses_sla (GH #604): the Tiles display of the ticket
+            // counts words each tile from them, and tints the status tickets start in.
+            'id'         => (int)$s['id'],
+            'name'       => $s['name'],
+            'colour'     => $s['colour'],
+            'is_closed'  => (int)$s['is_closed'],
+            'is_default' => (int)$s['is_default'],
+            'pauses_sla' => (int)$s['pauses_sla'],
             'count'     => $countsByName[$s['name']] ?? 0,
         ];
     }, $activeStatuses);
