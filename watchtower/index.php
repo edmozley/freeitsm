@@ -1203,7 +1203,9 @@ try {
         if (miss > 0) html += attentionItem('amber', T('roles_missing', { count: miss }));
         // Major incidents stage 4: reviews past their due date.
         if (mi.reviews_overdue > 0) html += attentionItem('amber', T('reviews_overdue', { count: mi.reviews_overdue }));
-        if (!act && !(mi.reviews_overdue > 0)) html += attentionItem('green', T('all_clear'));
+        // Stage 6: signals suggesting a major incident, waiting for someone to declare or dismiss.
+        if (mi.suggested > 0) html += attentionItem('amber', T('suggested', { count: mi.suggested }));
+        if (!act && !(mi.reviews_overdue > 0) && !(mi.suggested > 0)) html += attentionItem('green', T('all_clear'));
         html += '</div>';
         setBody('wtMajorIncidents', html);
     }

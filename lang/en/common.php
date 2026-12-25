@@ -768,6 +768,7 @@ return [
                 'ended' => 'A major incident you hold a role on has ended',
                 'update_due' => 'The next update on a major incident is due',
                 'review' => 'A major incident review is yours to write',
+                'suggested' => 'Something may be a major incident',
             ],
             'shipment' => [   // Logistics #554
                 'delivered' => 'A shipment you created was delivered - confirm it was received',
@@ -878,6 +879,7 @@ return [
                 'ended' => 'A major incident I hold a role on is resolved or stood down',
                 'update_due' => 'The next update is due on a major incident I manage, or hold a role reminded about updates',
                 'review' => 'A post-incident review is mine to write (I managed it, or it was handed to me)',
+                'suggested' => 'A signal suggests a major incident (I am allowed to declare one)',
             ],
             'shipment' => [   // Logistics #554
                 'delivered' => 'A shipment I created is delivered by the courier (so I can confirm it was received)',

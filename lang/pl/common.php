@@ -747,6 +747,7 @@ return [
                 'ended' => 'Incydent poważny, w którym masz rolę, został zakończony',
                 'update_due' => 'Nadszedł czas na kolejną aktualizację incydentu poważnego',
                 'review' => 'Przegląd incydentu poważnego jest do napisania przez Ciebie',
+                'suggested' => 'Coś może być incydentem poważnym',
             ],
             'shipment' => [
                 'delivered' => 'Utworzona przez Ciebie przesyłka została dostarczona - potwierdź jej odbiór',
@@ -850,6 +851,7 @@ return [
                 'ended' => 'Incydent poważny, w którym mam rolę, zostaje rozwiązany lub odwołany',
                 'update_due' => 'Nadszedł czas na kolejną aktualizację incydentu poważnego, którym kieruję lub w którym mam rolę otrzymującą przypomnienia o aktualizacjach',
                 'review' => 'Przegląd po incydencie jest do napisania przeze mnie (kierowałem nim lub został mi przekazany)',
+                'suggested' => 'Sygnał sugeruje incydent poważny (mogę go ogłosić)',
             ],
             'shipment' => [
                 'delivered' => 'Utworzona przeze mnie przesyłka zostaje dostarczona przez kuriera (abym mógł potwierdzić odbiór)',

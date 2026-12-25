@@ -130,3 +130,42 @@ function rpMiList(PDO $conn, int $analystId, array $o, array $range, $tenant): a
         ['key' => 'ran',      'label' => t('reporting.packs.mi.col_ran'),      'w' => 10, 'align' => 'right'],
     ]];
 }
+
+/**
+ * Major incidents stage 6 - the post-incident reviews block: the reviews completed in the period,
+ * how many on time, how often the root cause was known, the actions (tasks) they raised and how
+ * many are still open, and the reviews outstanding as the pack is built. Over the pack's company
+ * and the reader's departments, through each review's major incident's ticket.
+ */
+function rpMiReviews(PDO $conn, int $analystId, array $o, array $range, $tenant): array
+{
+    if (!rpMiReady($conn) || !MajorIncidentsService::reviewReady($conn)) return rpMiNotReady('kpi');
+    [$s, $sP] = rpMiScope($conn, $analystId, $tenant);
+    $st = $conn->prepare("SELECT
+            SUM(r.status = 'completed' AND r.completed_datetime >= ? AND r.completed_datetime < ?) AS completed,
+            SUM(r.status = 'completed' AND r.completed_datetime >= ? AND r.completed_datetime < ? AND DATE(r.completed_datetime) <= r.due_date) AS on_time,
+            SUM(r.status = 'completed' AND r.completed_datetime >= ? AND r.completed_datetime < ? AND r.root_cause_known = 1) AS root_known,
+            SUM(r.status = 'open') AS outstanding
+          FROM major_incident_reviews r JOIN major_incidents m ON m.id = r.major_incident_id JOIN tickets t ON t.id = m.ticket_id
+         WHERE 1 = 1$s");
+    $u = [$range['from_utc'], $range['to_utc']];
+    $st->execute(array_merge($u, $u, $u, $sP));
+    $r = $st->fetch(PDO::FETCH_ASSOC) ?: [];
+    $ac = $conn->prepare("SELECT COUNT(*) AS n, SUM(COALESCE(ts.is_closed, 0) = 0 AND tk.id IS NOT NULL) AS open
+          FROM major_incident_review_actions a JOIN major_incident_reviews r ON r.id = a.review_id
+          JOIN major_incidents m ON m.id = r.major_incident_id JOIN tickets t ON t.id = m.ticket_id
+     LEFT JOIN tasks tk ON tk.id = a.task_id LEFT JOIN task_statuses ts ON ts.id = tk.status_id
+         WHERE a.created_datetime >= ? AND a.created_datetime < ?$s");
+    $ac->execute(array_merge($u, $sP));
+    $a = $ac->fetch(PDO::FETCH_ASSOC) ?: [];
+    $done = (int)($r['completed'] ?? 0);
+    $pct = fn($k) => $done > 0 ? round(100 * (int)($r[$k] ?? 0) / $done) . '%' : '-';
+    return ['kind' => 'kpi', 'tiles' => [
+        ['label' => t('reporting.packs.mi.rv_completed'),   'value' => number_format($done)],
+        ['label' => t('reporting.packs.mi.rv_on_time'),     'value' => $pct('on_time'), 'hint' => t('reporting.packs.mi.rv_on_time_hint')],
+        ['label' => t('reporting.packs.mi.rv_root_known'),  'value' => $pct('root_known'), 'hint' => t('reporting.packs.mi.rv_root_known_hint')],
+        ['label' => t('reporting.packs.mi.rv_actions'),     'value' => number_format((int)($a['n'] ?? 0))],
+        ['label' => t('reporting.packs.mi.rv_actions_open'), 'value' => number_format((int)($a['open'] ?? 0))],
+        ['label' => t('reporting.packs.mi.rv_outstanding'), 'value' => number_format((int)($r['outstanding'] ?? 0)), 'hint' => t('reporting.packs.mi.rv_outstanding_hint')],
+    ]];
+}

@@ -313,6 +313,16 @@ function jobRegistry(): array
             'interval' => 5, 'grace' => 15, 'max_runtime' => 5,
             'needed'  => fn(PDO $c) => jobNeedOne($c, "SELECT 1 FROM major_incidents WHERE status = 'active' LIMIT 1"),
         ],
+        // Major incidents stage 6: the signals that suggest one. Needed while a signal is on - a
+        // Service Status major outage suggests by default (the setting unset), so: unless both are off.
+        'major_incident_signals' => [
+            'command' => 'php cron/major_incident_signals.php', 'web' => true,
+            'interval' => 5, 'grace' => 15, 'max_runtime' => 5,
+            'needed'  => function (PDO $c) {
+                try { $c->query("SELECT 1 FROM major_incident_suggestions LIMIT 0"); } catch (Throwable $e) { return false; }   // before Database Verification
+                return jobSettingStrict($c, 'mi_signal_status_outage') !== 'off' || in_array(jobSettingStrict($c, 'mi_signal_cmdb_cluster'), ['suggest', 'declare'], true);
+            },
+        ],
         'lms_reminders' => [
             'command' => 'php cron/lms_reminders.php', 'web' => true,
             'interval' => 1440, 'grace' => 360, 'max_runtime' => 10,

@@ -32,6 +32,10 @@
  * checklist, and its own overrides of Settings -> General; a stage's steps are ordinary workflows
  * on major_incident.stage_entered. Several can exist; one is the default (the ITIL starter).
  *
+ * Stage 6 (signals): a Service Status major outage, or many tickets about one CMDB object, can
+ * SUGGEST a major incident (Q3: a person declares) - or declare one by itself, when that signal is
+ * set to. scanSignals(), from cron/major_incident_signals.php.
+ *
  * TRAP: one ACTIVE major incident per ticket - checked inside the transaction with FOR UPDATE
  * on the ticket row, so two people pressing Declare at the same moment get one, not two.
  *
@@ -337,6 +341,14 @@ final class MajorIncidentsService
         $mgr->execute([$managerId]);
         if (!$mgr->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'The major incident manager must be an active analyst.');
         $criteriaIds = array_values(array_unique(array_filter(array_map('intval', (array)($in['criteria_ids'] ?? [])))));
+        // Stage 6: declared from a suggestion - it must still be open; its ticket (a CMDB signal) is the one
+        // declared on, and its Service Status incident (an outage signal) is linked.
+        $suggestion = null;
+        if (!empty($in['suggestion_id'])) {
+            $suggestion = self::suggestion($conn, $ctx->actorId, (int)$in['suggestion_id']);
+            if (!$suggestion || $suggestion['status'] !== 'open') throw new ServiceError('validation', 'not_open', 'That suggestion has already been dealt with.');
+            if (empty($in['ticket_id']) && empty($in['new_ticket']) && $suggestion['ticket']) $in['ticket_id'] = $suggestion['ticket']['id'];
+        }
         // Stage 5: the playbook it runs under - the one chosen (in use), else the default.
         $playbook = null;
         if (self::playbooksReady($conn)) {
@@ -399,6 +411,9 @@ final class MajorIncidentsService
                             VALUES (?, ?, 'active', ?, ?, ?, UTC_TIMESTAMP())")
                  ->execute([$ticket['tenant_id'], $ticketId, $summary !== '' ? mb_substr($summary, 0, 1000) : null, $bridge, $ctx->actorId > 0 ? $ctx->actorId : null]);
             $miId = (int)$conn->lastInsertId();
+            if ($suggestion && $suggestion['status_incident'] && self::commsReady($conn)) {
+                $conn->prepare("UPDATE major_incidents SET status_incident_id = ? WHERE id = ?")->execute([$suggestion['status_incident']['id'], $miId]);
+            }
             // Stage 3: it starts with the module's stakeholder list (Settings -> General), changeable on it.
             $stake = self::commsReady($conn) ? trim(self::settings($conn)['stakeholder_emails']) : '';
             if ($stake !== '') $conn->prepare("UPDATE major_incidents SET stakeholder_emails = ? WHERE id = ?")->execute([$stake, $miId]);
@@ -429,6 +444,11 @@ final class MajorIncidentsService
             $conn->prepare("UPDATE major_incidents SET playbook_id = ?, stage_id = ?, stage_datetime = UTC_TIMESTAMP() WHERE id = ?")
                  ->execute([$playbook['id'], $first ? $first['id'] : null, $miId]);
             self::event($conn, $miId, $ctx, 'playbook', $playbook['name']);
+        }
+        if ($suggestion) {
+            $conn->prepare("UPDATE major_incident_suggestions SET status = 'declared', major_incident_id = ?, decided_by = ?, decided_datetime = UTC_TIMESTAMP() WHERE id = ?")
+                 ->execute([$miId, $ctx->actorId > 0 ? $ctx->actorId : null, $suggestion['id']]);
+            self::event($conn, $miId, $ctx, 'from_signal', $suggestion['detail']);
         }
         self::dispatch($conn, 'major_incident.declared', $miId);
         if ($playbook) self::runOnDeclare($conn, $ctx, $miId, $playbook);
@@ -742,7 +762,9 @@ final class MajorIncidentsService
         return ['allowed' => true, 'active' => $d['active'], 'roles_missing' => (int)$s->fetchColumn(),
                 'ended_30d' => $d['resolved_30d'] + $d['stood_down_30d'],
                 // Stage 4: reviews past their due date (amber).
-                'reviews_overdue' => $d['reviews_overdue']];
+                'reviews_overdue' => $d['reviews_overdue'],
+                // Stage 6: suggestions nobody has declared or dismissed yet (amber).
+                'suggested' => count(self::signalSuggestions($conn, $analystId))];
     }
 
     public static function dashboard(PDO $conn, int $analystId): array
@@ -815,9 +837,13 @@ final class MajorIncidentsService
         // Stage 3: update every 30 minutes unless changed (the design's ITIL starter), no stakeholders.
         // Stage 4: a review of every resolved major incident, due in 5 working days (Q7, Closest to ITIL).
         $out = ['children_on_resolve' => 'ask', 'children_status_id' => null, 'update_every_minutes' => 30, 'stakeholder_emails' => '',
-                'review_mode' => 'required', 'review_due_days' => 5];
+                'review_mode' => 'required', 'review_due_days' => 5,
+                // Stage 6: a Service Status major outage suggests one (the design's default); the CMDB signal is off.
+                'signal_status_outage' => 'suggest', 'signal_cmdb_cluster' => 'off', 'signal_cmdb_count' => 5, 'signal_cmdb_minutes' => 30,
+                'signal_manager_id' => null];
         try {
-            $st = $conn->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('mi_children_on_resolve', 'mi_children_status_id', 'mi_update_every_minutes', 'mi_stakeholder_emails', 'mi_review_mode', 'mi_review_due_days')");
+            $st = $conn->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('mi_children_on_resolve', 'mi_children_status_id', 'mi_update_every_minutes', 'mi_stakeholder_emails', 'mi_review_mode', 'mi_review_due_days',
+                                                'mi_signal_status_outage', 'mi_signal_cmdb_cluster', 'mi_signal_cmdb_count', 'mi_signal_cmdb_minutes', 'mi_signal_manager_id')");
             foreach ($st->fetchAll(PDO::FETCH_KEY_PAIR) as $k => $v) {
                 if ($k === 'mi_children_on_resolve' && in_array($v, self::CHILDREN_MODES, true)) $out['children_on_resolve'] = $v;
                 if ($k === 'mi_children_status_id' && ctype_digit((string)$v) && (int)$v > 0) $out['children_status_id'] = (int)$v;
@@ -825,6 +851,10 @@ final class MajorIncidentsService
                 if ($k === 'mi_stakeholder_emails') $out['stakeholder_emails'] = (string)$v;
                 if ($k === 'mi_review_mode' && in_array($v, self::REVIEW_MODES, true)) $out['review_mode'] = $v;
                 if ($k === 'mi_review_due_days' && ctype_digit((string)$v) && (int)$v >= 1 && (int)$v <= 60) $out['review_due_days'] = (int)$v;
+                if (($k === 'mi_signal_status_outage' || $k === 'mi_signal_cmdb_cluster') && in_array($v, self::SIGNAL_MODES, true)) $out[substr($k, 3)] = $v;
+                if ($k === 'mi_signal_cmdb_count' && ctype_digit((string)$v) && (int)$v >= 2 && (int)$v <= 100) $out['signal_cmdb_count'] = (int)$v;
+                if ($k === 'mi_signal_cmdb_minutes' && ctype_digit((string)$v) && (int)$v >= 5 && (int)$v <= 1440) $out['signal_cmdb_minutes'] = (int)$v;
+                if ($k === 'mi_signal_manager_id' && ctype_digit((string)$v) && (int)$v > 0) $out['signal_manager_id'] = (int)$v;
             }
         } catch (PDOException $e) { /* defaults */ }
         return $out;
@@ -863,6 +893,36 @@ final class MajorIncidentsService
             $d = (int)$in['review_due_days'];
             if ($d < 1 || $d > 60) throw new ServiceError('validation', 'invalid_field', 'The review is due in 1 to 60 working days.');
             $put->execute(['mi_review_due_days', (string)$d]);
+        }
+        // Stage 6: the signals
+        foreach (['signal_status_outage', 'signal_cmdb_cluster'] as $k) {
+            if (!array_key_exists($k, $in)) continue;
+            if (!in_array($in[$k], self::SIGNAL_MODES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose off, suggest or declare.');
+            $put->execute(['mi_' . $k, $in[$k]]);
+        }
+        if (array_key_exists('signal_cmdb_count', $in)) {
+            $n = (int)$in['signal_cmdb_count'];
+            if ($n < 2 || $n > 100) throw new ServiceError('validation', 'invalid_field', 'Between 2 and 100 tickets.');
+            $put->execute(['mi_signal_cmdb_count', (string)$n]);
+        }
+        if (array_key_exists('signal_cmdb_minutes', $in)) {
+            $n = (int)$in['signal_cmdb_minutes'];
+            if ($n < 5 || $n > 1440) throw new ServiceError('validation', 'invalid_field', 'Between 5 and 1440 minutes.');
+            $put->execute(['mi_signal_cmdb_minutes', (string)$n]);
+        }
+        if (array_key_exists('signal_manager_id', $in)) {
+            $m = (int)$in['signal_manager_id'];
+            if ($m > 0) {
+                $c = $conn->prepare("SELECT 1 FROM analysts WHERE id = ? AND is_active = 1");
+                $c->execute([$m]);
+                if (!$c->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose an active analyst.');
+            }
+            $put->execute(['mi_signal_manager_id', $m > 0 ? (string)$m : '']);
+        }
+        $after = self::settings($conn);
+        foreach (['signal_status_outage', 'signal_cmdb_cluster'] as $k) {
+            // TRAP: "declare by itself" with nobody to manage it would never declare - refuse it rather than let it quietly suggest.
+            if ($after[$k] === 'declare' && !$after['signal_manager_id']) throw new ServiceError('validation', 'missing_field', 'Choose who manages a major incident declared by itself.');
         }
         return self::settings($conn);
     }
@@ -1077,6 +1137,188 @@ final class MajorIncidentsService
         }
         if ($done) self::event($conn, $miId, $ctx, 'children_resolved', $status['name'] . ': ' . implode(', ', $done));
         if ($left) self::event($conn, $miId, $ctx, 'children_not_resolved', mb_substr(implode('; ', $left), 0, 900));
+    }
+
+    // ======================================================================
+    //  Stage 6: signals - suggesting a major incident (wiki Major-Incidents-Design section 1)
+    // ======================================================================
+
+    /** The signals that can suggest one. */
+    const SIGNALS = ['status_outage', 'cmdb_cluster'];
+
+    /** What each signal does: nothing, suggest (a person declares - Q3), or declare by itself (opt-in). */
+    const SIGNAL_MODES = ['off', 'suggest', 'declare'];
+
+    public static function signalsReady(PDO $conn): bool
+    {
+        static $ok = null;
+        if ($ok === null) {
+            try { $conn->query("SELECT 1 FROM major_incident_suggestions LIMIT 0"); $ok = true; } catch (Throwable $e) { $ok = false; }
+        }
+        return $ok;
+    }
+
+    /**
+     * Looks for the signals (cron/major_incident_signals.php, every few minutes):
+     *   status_outage - an open Service Status incident with a service at the worst impact level,
+     *                   not linked to a major incident (one suggestion per status incident);
+     *   cmdb_cluster  - N open tickets about the same CMDB object raised in the last M minutes,
+     *                   none of them a major incident or its child (one suggestion a day per object).
+     * Each new one is suggested (the bell for everyone allowed to declare who can see it) or, when
+     * that signal is set to declare, declared by itself with the manager chosen in Settings - and if
+     * that cannot be done, suggested instead. Returns ['suggested' => n, 'declared' => n].
+     */
+    public static function scanSignals(PDO $conn): array
+    {
+        $out = ['suggested' => 0, 'declared' => 0];
+        if (!self::ready($conn) || !self::signalsReady($conn)) return $out;
+        $s = self::settings($conn);
+        $found = [];
+        if ($s['signal_status_outage'] !== 'off') {
+            try {
+                $rows = $conn->query("SELECT i.id, i.title,
+                        (SELECT GROUP_CONCAT(ss.name ORDER BY ss.name SEPARATOR ', ') FROM status_incident_services sis JOIN status_services ss ON ss.id = sis.service_id WHERE sis.incident_id = i.id) AS services
+                      FROM status_incidents i LEFT JOIN service_incident_statuses sst ON sst.id = i.status_id
+                     WHERE (sst.is_resolved = 0 OR sst.id IS NULL) AND i.created_datetime >= UTC_TIMESTAMP() - INTERVAL 1 DAY
+                       AND EXISTS (SELECT 1 FROM status_incident_services sis JOIN service_impact_levels il ON il.id = sis.impact_level_id
+                                    WHERE sis.incident_id = i.id AND il.severity_order = (SELECT MIN(severity_order) FROM service_impact_levels WHERE is_active = 1))
+                       AND NOT EXISTS (SELECT 1 FROM major_incidents m WHERE m.status_incident_id = i.id)
+                       AND NOT EXISTS (SELECT 1 FROM major_incident_suggestions g WHERE g.status_incident_id = i.id)")->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($rows as $r) $found[] = ['signal' => 'status_outage', 'status_incident_id' => (int)$r['id'], 'ticket_id' => null, 'cmdb_object_id' => null, 'count' => null,
+                    'detail' => t('major-incidents.signals.detail_status', ['title' => $r['title'], 'services' => (string)$r['services']])];
+            } catch (Throwable $e) { error_log('major incidents: status outage signal: ' . $e->getMessage()); }
+        }
+        if ($s['signal_cmdb_cluster'] !== 'off') {
+            try {
+                $st = $conn->prepare("SELECT tco.cmdb_object_id, COUNT(DISTINCT t.id) AS n, MAX(t.id) AS newest, MAX(o.name) AS name
+                                        FROM ticket_cmdb_objects tco JOIN tickets t ON t.id = tco.ticket_id
+                                   LEFT JOIN ticket_statuses ts ON ts.id = t.status_id
+                                   LEFT JOIN cmdb_objects o ON o.id = tco.cmdb_object_id
+                                       WHERE t.created_datetime >= UTC_TIMESTAMP() - INTERVAL ? MINUTE AND t.deleted_datetime IS NULL AND COALESCE(ts.is_closed, 0) = 0
+                                         AND NOT EXISTS (SELECT 1 FROM major_incidents m WHERE m.ticket_id = t.id AND m.status = 'active')
+                                         AND NOT EXISTS (SELECT 1 FROM ticket_links tl JOIN major_incidents m ON m.ticket_id = tl.source_ticket_id AND m.status = 'active'
+                                                          WHERE tl.relation_type = 'parent' AND tl.target_ticket_id = t.id)
+                                    GROUP BY tco.cmdb_object_id HAVING n >= ?");
+                $st->execute([$s['signal_cmdb_minutes'], $s['signal_cmdb_count']]);
+                $seen = $conn->prepare("SELECT 1 FROM major_incident_suggestions WHERE signal_type = 'cmdb_cluster' AND cmdb_object_id = ? AND created_datetime >= UTC_TIMESTAMP() - INTERVAL 1 DAY");
+                foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                    $seen->execute([(int)$r['cmdb_object_id']]);
+                    if ($seen->fetchColumn()) continue;
+                    $found[] = ['signal' => 'cmdb_cluster', 'status_incident_id' => null, 'ticket_id' => (int)$r['newest'], 'cmdb_object_id' => (int)$r['cmdb_object_id'], 'count' => (int)$r['n'],
+                        'detail' => t('major-incidents.signals.detail_cmdb', ['n' => (int)$r['n'], 'name' => (string)$r['name'], 'minutes' => $s['signal_cmdb_minutes']])];
+                }
+            } catch (Throwable $e) { error_log('major incidents: CMDB signal: ' . $e->getMessage()); }
+        }
+        foreach ($found as $f) {
+            $conn->prepare("INSERT INTO major_incident_suggestions (signal_type, status, ticket_id, status_incident_id, cmdb_object_id, ticket_count, detail, created_datetime)
+                            VALUES (?, 'open', ?, ?, ?, ?, ?, UTC_TIMESTAMP())")
+                 ->execute([$f['signal'], $f['ticket_id'], $f['status_incident_id'], $f['cmdb_object_id'], $f['count'], mb_substr($f['detail'], 0, 500)]);
+            $sid = (int)$conn->lastInsertId();
+            if ($s['signal_' . $f['signal']] === 'declare' && self::autoDeclare($conn, $sid, $f, $s)) { $out['declared']++; continue; }
+            self::tellDeclarers($conn, $sid, $f);
+            $out['suggested']++;
+        }
+        return $out;
+    }
+
+    /** Declares a suggestion by itself (the signal is set to declare). False = it could not; it stays a suggestion. */
+    private static function autoDeclare(PDO $conn, int $suggestionId, array $f, array $s): bool
+    {
+        $mgr = (int)($s['signal_manager_id'] ?? 0);
+        if ($mgr <= 0) return false;
+        try {
+            $sys = ActorContext::system();
+            $in = ['manager_analyst_id' => $mgr, 'summary' => $f['detail'], 'suggestion_id' => $suggestionId];
+            if ($f['ticket_id']) $in['ticket_id'] = $f['ticket_id'];
+            else {
+                $e = $conn->prepare("SELECT email FROM analysts WHERE id = ?");
+                $e->execute([$mgr]);
+                $t = $conn->prepare("SELECT title FROM status_incidents WHERE id = ?");
+                $t->execute([(int)$f['status_incident_id']]);
+                $in['new_ticket'] = ['subject' => mb_substr((string)$t->fetchColumn(), 0, 255), 'description' => $f['detail'], 'requester_email' => (string)$e->fetchColumn()];
+            }
+            self::declare($conn, $sys, $in);
+            return true;
+        } catch (Throwable $e) {
+            error_log('major incidents: auto declare: ' . $e->getMessage());
+            $conn->prepare("UPDATE major_incident_suggestions SET detail = CONCAT(detail, ' ', ?) WHERE id = ?")
+                 ->execute([mb_substr(t('major-incidents.signals.auto_failed', ['why' => $e instanceof ServiceError ? $e->getMessage() : 'an error']), 0, 200), $suggestionId]);
+            return false;
+        }
+    }
+
+    /** The bell for everyone allowed to declare (and, for a ticket's signal, able to see the ticket). */
+    private static function tellDeclarers(PDO $conn, int $suggestionId, array $f): void
+    {
+        try {
+            require_once __DIR__ . '/notifications.php';
+            foreach ($conn->query("SELECT id FROM analysts WHERE is_active = 1")->fetchAll(PDO::FETCH_COLUMN) as $a) {
+                $a = (int)$a;
+                if (!self::canDeclare($conn, $a) || !analystCanAccessModule($conn, $a, 'major-incidents')) continue;
+                if ($f['ticket_id'] && !analystCanAccessTicket($conn, $a, (int)$f['ticket_id'])) continue;
+                if (!NotificationsService::typeEnabled($conn, $a, 'major_incident.suggested')) continue;
+                NotificationsService::notify($conn, ['analyst_id' => $a, 'event_type' => 'major_incident.suggested', 'entity_type' => 'major_incident_suggestion',
+                    'entity_id' => $suggestionId, 'entity_ref' => t('major-incidents.signals.ref'), 'title' => mb_substr($f['detail'], 0, 250), 'body' => t('major-incidents.signals.bell_body')]);
+            }
+        } catch (Throwable $e) { error_log('major incidents: tell declarers: ' . $e->getMessage()); }
+    }
+
+    /** One suggestion row, shaped for the screens. */
+    private static function shapeSuggestion(PDO $conn, array $r): array
+    {
+        return ['id' => (int)$r['id'], 'signal' => $r['signal_type'], 'status' => $r['status'], 'detail' => $r['detail'], 'created_datetime' => $r['created_datetime'],
+                'ticket' => $r['ticket_id'] ? ['id' => (int)$r['ticket_id'], 'number' => $r['ticket_number'], 'subject' => $r['subject']] : null,
+                'status_incident' => $r['status_incident_id'] ? ['id' => (int)$r['status_incident_id'], 'title' => $r['si_title']] : null,
+                'major_incident_id' => $r['major_incident_id'] !== null ? (int)$r['major_incident_id'] : null];
+    }
+
+    /** The open suggestions this analyst may see - for the Dashboard and Watchtower. */
+    public static function signalSuggestions(PDO $conn, int $analystId, string $status = 'open'): array
+    {
+        if (!self::signalsReady($conn)) return [];
+        $st = $conn->prepare("SELECT g.*, t.ticket_number, t.subject, i.title AS si_title FROM major_incident_suggestions g
+                           LEFT JOIN tickets t ON t.id = g.ticket_id LEFT JOIN status_incidents i ON i.id = g.status_incident_id
+                               WHERE g.status = ? ORDER BY g.created_datetime DESC, g.id DESC LIMIT 100");
+        $st->execute([$status]);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if ($r['ticket_id'] && !analystCanAccessTicket($conn, $analystId, (int)$r['ticket_id'])) continue;
+            $out[] = self::shapeSuggestion($conn, $r);
+        }
+        return $out;
+    }
+
+    /** One suggestion, if this analyst may see it (the declare form prefills from it). */
+    public static function suggestion(PDO $conn, int $analystId, int $id): ?array
+    {
+        if (!self::signalsReady($conn) || $id <= 0) return null;
+        $st = $conn->prepare("SELECT g.*, t.ticket_number, t.subject, i.title AS si_title FROM major_incident_suggestions g
+                           LEFT JOIN tickets t ON t.id = g.ticket_id LEFT JOIN status_incidents i ON i.id = g.status_incident_id WHERE g.id = ?");
+        $st->execute([$id]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$r || ($r['ticket_id'] && $analystId > 0 && !analystCanAccessTicket($conn, $analystId, (int)$r['ticket_id']))) return null;
+        return self::shapeSuggestion($conn, $r);
+    }
+
+    /** The open suggestion about a ticket (its banner), or null. */
+    public static function suggestionForTicket(PDO $conn, int $analystId, int $ticketId): ?array
+    {
+        if (!self::signalsReady($conn)) return null;
+        $st = $conn->prepare("SELECT id FROM major_incident_suggestions WHERE ticket_id = ? AND status = 'open' ORDER BY id DESC LIMIT 1");
+        $st->execute([$ticketId]);
+        $id = (int)$st->fetchColumn();
+        return $id ? self::suggestion($conn, $analystId, $id) : null;
+    }
+
+    /** Not a major incident after all: dismissed (kept, with who and when - and never suggested again). */
+    public static function dismissSuggestion(PDO $conn, ActorContext $ctx, int $id): void
+    {
+        if ($ctx->actorId > 0 && !self::canDeclare($conn, $ctx->actorId)) throw new ServiceError('forbidden', 'forbidden', 'You are not allowed to declare major incidents.');
+        $g = self::suggestion($conn, $ctx->actorId, $id);
+        if (!$g) throw new ServiceError('not_found', 'not_found', 'Suggestion not found.');
+        if ($g['status'] !== 'open') throw new ServiceError('validation', 'not_open', 'It has already been dealt with.');
+        $conn->prepare("UPDATE major_incident_suggestions SET status = 'dismissed', decided_by = ?, decided_datetime = UTC_TIMESTAMP() WHERE id = ? AND status = 'open'")
+             ->execute([$ctx->actorId > 0 ? $ctx->actorId : null, $id]);
     }
 
     // ======================================================================
@@ -1402,7 +1644,8 @@ final class MajorIncidentsService
             catch (Throwable $e) { self::event($conn, $miId, $ctx, 'playbook_step_failed', t('major-incidents.playbook.on_' . $what) . ': ' . ($e instanceof ServiceError ? $e->getMessage() : 'it could not be done')); }
         };
         if ($p['on_declare_channel'] && $ctx->actorId > 0) $try('channel', fn() => self::openChannel($conn, $ctx, $miId));
-        if ($p['on_declare_status']) $try('status', fn() => self::openStatusIncident($conn, $ctx, $miId, []));
+        $linked = (int)$conn->query("SELECT COALESCE(status_incident_id, 0) FROM major_incidents WHERE id = " . (int)$miId)->fetchColumn();
+        if ($p['on_declare_status'] && !$linked) $try('status', fn() => self::openStatusIncident($conn, $ctx, $miId, []));
         if ($p['on_declare_priority_id']) $try('priority', function () use ($conn, $ctx, $miId, $p) {
             $t = $conn->prepare("SELECT ticket_id FROM major_incidents WHERE id = ?");
             $t->execute([$miId]);

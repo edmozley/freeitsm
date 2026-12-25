@@ -432,6 +432,8 @@ return [
         'affects_files_offline_sync' => 'Keeping server copies of files marked "Make available offline" up to date',
         'name_lms_reminders'         => 'Training reminders',
         'name_major_incident_updates'    => 'Major incidents: update due reminders',
+        'name_major_incident_signals'    => 'Major incidents: signals that suggest one',
+        'affects_major_incident_signals' => 'Suggesting a major incident when Service Status shows a major outage, or many tickets name one CMDB object',
         'affects_major_incident_updates' => 'Telling a major incident manager and communications lead when the next update is due',
         'name_access_reviews'        => 'Access reviews',
         'affects_lms_reminders'      => 'LMS reminder emails',
@@ -1453,6 +1455,16 @@ return [
             'col_status'          => 'Status',
             'col_declared'        => 'Declared',
             'col_ran'             => 'Ran for',
+            // Stage 6: the reviews block
+            'rv_completed'        => 'Reviews completed',
+            'rv_on_time'          => 'Completed on time',
+            'rv_on_time_hint'     => 'Completed on or before their due date',
+            'rv_root_known'       => 'Root cause known',
+            'rv_root_known_hint'  => 'Of the reviews completed in the period',
+            'rv_actions'          => 'Actions raised',
+            'rv_actions_open'     => 'Actions still open',
+            'rv_outstanding'      => 'Reviews outstanding',
+            'rv_outstanding_hint' => 'Not completed yet, as the pack is built',
         ],
         'lgx' => [
             'not_ready'         => 'Logistics is not set up yet - run System -> Database Verification.',
@@ -1739,6 +1751,7 @@ return [
             'lgx_list'           => ['title' => 'Shipments',                  'desc' => 'A list of shipments - those created in the period, or what stands now: open, in delivery exception, or past the expected date. Direction, from and to, courier, state and number of assets.'],
             'mi_kpis'            => ['title' => 'Major incidents summary',     'desc' => 'Major incidents declared, resolved and stood down in the period, the average time to resolve, and how many are live as the pack is built.'],
             'mi_trend'           => ['title' => 'Major incidents over time',   'desc' => 'How many major incidents were declared each day, week or month of the period.'],
+            'mi_reviews'         => ['title' => 'Post-incident reviews',       'desc' => 'Reviews completed in the period, how many on time, how often the root cause was known, the actions they raised and how many are still open, and the reviews outstanding.'],
             'mi_list'            => ['title' => 'Major incidents',             'desc' => 'Each major incident declared in the period - its ticket, its manager, how it ended and how long it ran.'],
 
             'software_kpis'         => ['title' => 'Software summary',         'desc' => 'Applications, machines reporting, installations and licence renewals.'],

@@ -5736,6 +5736,30 @@ CREATE TABLE IF NOT EXISTS `major_incident_stage_checks` (
     CONSTRAINT `fk_major_incident_stage_checks_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Stage 6: signals that SUGGEST a major incident (Q3: a person declares, unless a signal is set
+-- to declare by itself). One row per suggestion: what fired, what it is about, and what became of
+-- it - declared (which major incident), dismissed (by whom), or still open.
+CREATE TABLE IF NOT EXISTS `major_incident_suggestions` (
+    `id`                  INT NOT NULL AUTO_INCREMENT,
+    `signal_type`         VARCHAR(20) NOT NULL,      -- status_outage | cmdb_cluster  (TRAP: SIGNAL is a reserved word)
+    `status`              VARCHAR(10) NOT NULL DEFAULT 'open',   -- open | declared | dismissed
+    `ticket_id`           INT NULL,                  -- cmdb_cluster: the newest of the tickets
+    `status_incident_id`  INT NULL,                  -- status_outage: the Service Status incident
+    `cmdb_object_id`      INT NULL,
+    `ticket_count`        INT NULL,
+    `detail`              VARCHAR(500) NULL,
+    `created_datetime`    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `decided_by`          INT NULL,
+    `decided_datetime`    DATETIME NULL,
+    `major_incident_id`   INT NULL,
+    `is_demo`             TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_major_incident_suggestions_status` (`status`, `created_datetime`),
+    KEY `idx_major_incident_suggestions_ticket` (`ticket_id`),
+    KEY `idx_major_incident_suggestions_si` (`status_incident_id`),
+    KEY `idx_major_incident_suggestions_cmdb` (`cmdb_object_id`, `created_datetime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `problem_statuses` (
     `id`               INT NOT NULL AUTO_INCREMENT,
     `name`             VARCHAR(100) NOT NULL,

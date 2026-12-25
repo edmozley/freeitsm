@@ -24,6 +24,8 @@
  *        {action: review_action, id, title, assigned_analyst_id, due_date}  |  {action: review_problem, id}  |  {action: complete_review, id}
  *   Stage 5, playbooks:
  *   POST {action: check_item, id, item_id, done}  |  {action: move_stage, id, stage_id}   (declare takes playbook_id)
+ *   Stage 6, signals: the dashboard and for_ticket carry the open suggestions; declare_form&suggestion=N
+ *   prefills from one; POST {action: dismiss_suggestion, suggestion_id}   (declare takes suggestion_id)
  */
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
@@ -53,9 +55,12 @@ try {
             exit;
         }
         $ctx = ActorContext::fromSession($conn);
-        echo json_encode(['success' => true,
-            'major_incident' => MajorIncidentsService::forTicket($conn, $ctx, (int)($_GET['ticket_id'] ?? 0)),
-            'can_declare' => MajorIncidentsService::canDeclare($conn, $analystId)]);
+        $tid = (int)($_GET['ticket_id'] ?? 0);
+        $mi = MajorIncidentsService::forTicket($conn, $ctx, $tid);
+        $can = MajorIncidentsService::canDeclare($conn, $analystId);
+        echo json_encode(['success' => true, 'major_incident' => $mi, 'can_declare' => $can,
+            // Stage 6: a signal's suggestion about this ticket - only to someone who may declare.
+            'suggestion' => !$mi && $can ? MajorIncidentsService::suggestionForTicket($conn, $analystId, $tid) : null]);
         exit;
     }
 
@@ -104,6 +109,7 @@ try {
                 $out = ['numbers' => MajorIncidentsService::dashboard($conn, $analystId),
                         'active' => MajorIncidentsService::listFor($conn, $analystId, ['status' => 'active'], 50),
                         'recent' => MajorIncidentsService::listFor($conn, $analystId, ['status' => 'closed'], 10),
+                        'suggestions' => MajorIncidentsService::signalSuggestions($conn, $analystId),   // stage 6
                         'can_declare' => MajorIncidentsService::canDeclare($conn, $analystId)];
                 break;
             case 'declare_form':
@@ -115,6 +121,8 @@ try {
                         'me_email' => (function () use ($conn, $analystId) { $s = $conn->prepare('SELECT email FROM analysts WHERE id = ?'); $s->execute([$analystId]);
                             $e = (string)$s->fetchColumn(); return filter_var($e, FILTER_VALIDATE_EMAIL) ? $e : ''; })(),
                         'can_declare' => MajorIncidentsService::canDeclare($conn, $analystId),
+                        // Stage 6: declaring from a signal's suggestion prefills from it.
+                        'suggestion' => isset($_GET['suggestion']) ? MajorIncidentsService::suggestion($conn, $analystId, (int)$_GET['suggestion']) : null,
                         // Stage 5: the playbooks in use, to choose one when declaring (the default first).
                         'playbooks' => array_map(function ($p) { return ['id' => $p['id'], 'name' => $p['name'], 'is_default' => $p['is_default'], 'description' => $p['description']]; },
                                                  MajorIncidentsService::playbooks($conn, true))];
@@ -219,6 +227,10 @@ try {
             $out = [];
             break;
         // Stage 5
+        case 'dismiss_suggestion':
+            MajorIncidentsService::dismissSuggestion($conn, $ctx, (int)($in['suggestion_id'] ?? 0));
+            $out = [];
+            break;
         case 'check_item':
             MajorIncidentsService::checkItem($conn, $ctx, $id, (int)($in['item_id'] ?? 0), !empty($in['done']));
             $out = [];

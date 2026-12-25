@@ -194,6 +194,8 @@ return [
         'checked' => 'Ticked',
         'unchecked' => 'Unticked',
         'playbook_step_failed' => 'A playbook step could not be done',
+        // Stage 6
+        'from_signal' => 'Declared from a signal',
     ],
 
     // Stage 3: communication (the Communication card, the Update dialog, MajorIncidentsService)
@@ -280,6 +282,25 @@ return [
         'due_since_last' => 'The next update is due - nothing has gone out since the last one.',
         'due_since_declared' => 'The first update is due.',
         'told_n' => '{n} people told',
+    ],
+
+    // Stage 6: signals that suggest a major incident (the Dashboard, the ticket banner, the bell)
+    'signals' => [
+        'ref' => 'Suggested major incident',
+        'bell_body' => 'Look on the Major incidents Dashboard - declare it, or dismiss it if it is not one.',
+        'detail_status' => 'Service Status shows a major outage: {title} ({services})',
+        'detail_cmdb' => '{n} tickets about {name} in the last {minutes} minutes',
+        'auto_failed' => '(It could not be declared by itself: {why})',
+        'title' => 'Suggested',
+        'hint' => 'Signals that this may be a major incident. Declare it, or dismiss it if it is not one - a person decides.',
+        'declare' => 'Declare',
+        'dismiss' => 'Dismiss',
+        'dismissed' => 'Dismissed.',
+        'dismiss_confirm' => 'Dismiss this suggestion? The same thing is not suggested again.',
+        'banner' => 'This may be a major incident: {detail}',
+        'signal_status_outage' => 'Service Status major outage',
+        'signal_cmdb_cluster' => 'Many tickets about one CMDB object',
+        'prefill' => 'Declaring from a suggestion: {detail}',
     ],
 
     // Stage 5: playbooks (the Playbook card, the declare form, MajorIncidentsService)
@@ -477,6 +498,21 @@ return [
         'stage_items' => 'Checklist - one item per line',
         'stage_items_hint' => 'What should be done in this stage. Ticks are kept on each major incident; changing the words of an item starts it fresh.',
         'steps_need_workflows' => 'Steps are workflows - someone with Workflows access adds them.',
+        // Stage 6: signals
+        'signals_heading' => 'Signals',
+        'signals_intro' => 'Things that suggest a major incident. A suggestion goes to everyone allowed to declare (the bell, a banner on the ticket, the Dashboard); a person declares it or dismisses it.',
+        'signal_status' => 'A Service Status major outage',
+        'signal_status_hint' => 'An open Service Status incident with a service at the worst impact level, not already a major incident. Suggests unless you change it.',
+        'signal_cmdb' => 'Many tickets about one CMDB object',
+        'signal_cmdb_hint' => 'Open tickets naming the same CMDB object, raised within the time below. Off unless you switch it on.',
+        'mode_off' => 'Off',
+        'mode_suggest' => 'Suggest a major incident',
+        'mode_declare' => 'Declare one by itself',
+        'cmdb_count' => 'How many tickets',
+        'cmdb_minutes' => 'Within (minutes)',
+        'signal_manager' => 'Who manages one declared by itself',
+        'signal_manager_none' => 'Nobody chosen',
+        'signal_manager_hint' => 'Needed only when a signal declares by itself. ITIL expects a person to declare, so suggest is the default.',
     ],
 
     // Help (major-incidents/help.php) - see that file's header for how the keys become the page.
@@ -607,6 +643,13 @@ return [
             'p1' => 'Every major incident follows a <strong>playbook</strong> - the procedure your organisation agreed. When you declare, choose one (the default is chosen for you). The playbook can open a War Room channel, open a Service Status incident and set the ticket\'s priority the moment it is declared.',
             'p2' => 'The <strong>Playbook</strong> card shows the stages - for the starter playbook <em>Declared, Investigating, Fix applied, Monitoring</em> - and the checklist of the stage it is in. Tick items as they are done (who and when is kept). Press <strong>Next</strong> to move on; if something is not ticked you are asked, never stopped - at 3am the next step matters more than the box.',
             'p3' => 'Entering a stage runs its <strong>steps</strong> - workflows on <strong>A major incident enters a stage of its playbook</strong>. Anyone with a role on it, its manager, and anyone allowed to declare can tick and move it on.',
+        ],
+        'signals' => [
+            'title' => 'Signals: suggested major incidents',
+            'lead' => 'FreeITSM can notice something big - a person decides.',
+            'p1' => 'Two signals can <strong>suggest</strong> a major incident: a <strong>Service Status major outage</strong> (an open status incident with a service at the worst impact level - on unless you change it) and <strong>many tickets about one CMDB object</strong> in a short time (off unless you switch it on). Set both in <strong>Settings -> General -> Signals</strong>.',
+            'p2' => 'A suggestion reaches everyone allowed to declare: the bell, an amber banner on the ticket, the <strong>Suggested</strong> list on the Dashboard and Watchtower. <strong>Declare</strong> opens the declare form already filled in - on the ticket, or with the Service Status incident linked; <strong>Dismiss</strong> says it is not one, and the same thing is not suggested again.',
+            'p3' => 'A signal can also be set to <strong>declare one by itself</strong>, with the manager you choose. It is off by default: declaring is a judgement, and a false alarm at 3am wakes everyone.',
         ],
         'playbooks_setup' => [
             'title' => 'Designing a playbook',

@@ -50,7 +50,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('major-incidents', t('major-incidents.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=7">
+    <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=8">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -113,6 +113,33 @@ $panel = function (string $id) use ($activeTabId) {
                     <label for="msReviewDays"><?php echo $S('review_due_days'); ?></label>
                     <input type="number" id="msReviewDays" min="1" max="60" step="1">
                     <p class="mi-set-hint"><?php echo $S('review_due_hint'); ?></p>
+                </div>
+                <?php /* Stage 6: the signals that suggest a major incident. */ ?>
+                <h3><?php echo $S('signals_heading'); ?></h3>
+                <p class="mi-set-hint"><?php echo $S('signals_intro'); ?></p>
+                <?php $modes = function () use ($S) { $o = ''; foreach (['off', 'suggest', 'declare'] as $m) $o .= '<option value="' . $m . '">' . $S('mode_' . $m) . '</option>'; return $o; }; ?>
+                <div class="form-group">
+                    <label for="msSigStatus"><?php echo $S('signal_status'); ?></label>
+                    <select id="msSigStatus"><?php echo $modes(); ?></select>
+                    <p class="mi-set-hint"><?php echo $S('signal_status_hint'); ?></p>
+                </div>
+                <div class="form-group">
+                    <label for="msSigCmdb"><?php echo $S('signal_cmdb'); ?></label>
+                    <select id="msSigCmdb"><?php echo $modes(); ?></select>
+                    <p class="mi-set-hint"><?php echo $S('signal_cmdb_hint'); ?></p>
+                </div>
+                <div class="form-group">
+                    <label for="msSigCount"><?php echo $S('cmdb_count'); ?></label>
+                    <input type="number" id="msSigCount" min="2" max="100" step="1">
+                </div>
+                <div class="form-group">
+                    <label for="msSigMinutes"><?php echo $S('cmdb_minutes'); ?></label>
+                    <input type="number" id="msSigMinutes" min="5" max="1440" step="5">
+                </div>
+                <div class="form-group">
+                    <label for="msSigManager"><?php echo $S('signal_manager'); ?></label>
+                    <select id="msSigManager"></select>
+                    <p class="mi-set-hint"><?php echo $S('signal_manager_hint'); ?></p>
                 </div>
                 <button type="button" class="btn btn-primary" id="msSaveGeneral"><?php echo $C('save'); ?></button>
                 <span class="mi-set-saved" id="msGeneralSaved" hidden><?php echo $S('saved'); ?></span>
@@ -277,7 +304,7 @@ $panel = function (string $id) use ($activeTabId) {
             </div>
         </div>
     </div>
-    <script src="../../assets/js/major-incidents-settings.js?v=5"></script>
+    <script src="../../assets/js/major-incidents-settings.js?v=6"></script>
 <?php else: ?>
     <script>
     /** The switcher renderSettingsTabBar()'s buttons call - here only so the tabs work before Database Verification. */

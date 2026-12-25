@@ -39,6 +39,8 @@ try {
                           'playbooks' => MajorIncidentsService::playbooks($conn), 'stage_steps' => MajorIncidentsService::stageSteps($conn),
                           'priorities' => $conn->query("SELECT id, name FROM ticket_priorities ORDER BY display_order, id")->fetchAll(PDO::FETCH_ASSOC),
                           'can_workflows' => analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'workflow'),
+                          // Stage 6: who may manage a major incident a signal declares by itself.
+                          'analysts' => $conn->query("SELECT id, full_name AS name FROM analysts WHERE is_active = 1 ORDER BY full_name")->fetchAll(PDO::FETCH_ASSOC),
                           'general' => MajorIncidentsService::settings($conn),
                           'ticket_statuses' => array_map(function ($s) { return ['id' => (int)$s['id'], 'name' => $s['name'], 'is_closed' => (bool)(int)$s['is_closed']]; }, $statuses)]);
         exit;

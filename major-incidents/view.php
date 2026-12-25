@@ -31,6 +31,13 @@ $id = isset($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] 
 $ticketId = isset($_GET['ticket_id']) && ctype_digit((string)$_GET['ticket_id']) ? (int)$_GET['ticket_id'] : 0;
 $mayDeclare = $ready && MajorIncidentsService::canDeclare($conn, (int)$_SESSION['analyst_id']);
 if (!$id && !$mayDeclare) { header('Location: ./'); exit; }
+// Stage 6: Declare from a signal's suggestion (?new=1&suggestion=N) - on its ticket when it has one.
+$suggestionId = isset($_GET['suggestion']) && ctype_digit((string)$_GET['suggestion']) ? (int)$_GET['suggestion'] : 0;
+if (!$id && $suggestionId && $ready) {
+    $sg = MajorIncidentsService::suggestion($conn, (int)$_SESSION['analyst_id'], $suggestionId);
+    if ($sg && $sg['ticket'] && !$ticketId) $ticketId = (int)$sg['ticket']['id'];
+    if (!$sg || $sg['status'] !== 'open') $suggestionId = 0;
+}
 // Recently viewed (entityVisit never throws): only a major incident this analyst may actually see.
 if ($id > 0 && $ready && MajorIncidentsService::canSee($conn, (int)$_SESSION['analyst_id'], $id)) {
     require_once '../includes/recent_trail.php';
@@ -52,7 +59,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
     <title><?php echo htmlspecialchars(pageTitle('major-incidents', $id ? MajorIncidentsService::reference($id) : t('major-incidents.declare.title'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=7">
+    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=8">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -60,7 +67,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <script>window.MI_API = '../api/major-incidents/incidents.php'; window.MI_PAGE = 'view'; window.MI_BASE = <?php echo json_encode(BASE_URL); ?>;
-        window.MI_ID = <?php echo $id; ?>; window.MI_TICKET_ID = <?php echo $ticketId; ?>;</script>
+        window.MI_ID = <?php echo $id; ?>; window.MI_TICKET_ID = <?php echo $ticketId; ?>; window.MI_SUGGESTION = <?php echo isset($suggestionId) ? (int)$suggestionId : 0; ?>;</script>
 </head>
 <body class="page-shell">
     <?php include 'includes/header.php'; ?>
@@ -294,7 +301,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
 <?php endif; ?>
     </div>
 <?php if ($ready): ?>
-    <script src="../assets/js/major-incidents.js?v=5"></script>
+    <script src="../assets/js/major-incidents.js?v=6"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

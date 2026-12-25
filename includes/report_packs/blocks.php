@@ -333,6 +333,9 @@ function rpHandlers(): array
                 'chart'    => rpOptSelect(t('reporting.packs.opt.chart'), ['bar' => t('reporting.packs.chart.bar'), 'line' => t('reporting.packs.chart.line')], 'bar'),
             ],
         ],
+        'mi.reviews' => [   // stage 6
+            'module' => 'major-incidents', 'kind' => 'kpi', 'fn' => 'rpMiReviews', 'opts' => [],
+        ],
         'mi.list' => [
             'module' => 'major-incidents', 'kind' => 'table', 'fn' => 'rpMiList',
             'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 1000, 200)],
@@ -723,6 +726,7 @@ function rpToolboxItems(): array
         'mi_kpis'  => ['handler' => 'mi.kpis',  'area' => 'major_incidents', 'span' => 12, 'opts' => [], 'kw' => 'major incidents summary declared resolved stood down time to resolve live outage'],
         'mi_trend' => ['handler' => 'mi.trend', 'area' => 'major_incidents', 'span' => 12, 'opts' => [], 'kw' => 'major incidents per month trend over time outages'],
         'mi_list'  => ['handler' => 'mi.list',  'area' => 'major_incidents', 'span' => 12, 'opts' => [], 'kw' => 'major incidents list table manager how long outage'],
+        'mi_reviews' => ['handler' => 'mi.reviews', 'area' => 'major_incidents', 'span' => 12, 'opts' => [], 'kw' => 'major incidents post-incident review root cause actions on time lessons'],
 
         // Software
         'software_kpis'         => ['handler' => 'software.kpis',         'area' => 'software', 'span' => 12, 'opts' => [], 'kw' => 'summary applications machines installs'],

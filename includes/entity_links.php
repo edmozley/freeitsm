@@ -118,6 +118,10 @@ function entityLink(string $type, int $id): ?string {
         case 'major_incident':
             return 'major-incidents/view.php?id=' . $id;
 
+        // Stage 6: a signal's suggestion - the Dashboard lists it with Declare and Dismiss.
+        case 'major_incident_suggestion':
+            return 'major-incidents/dashboard.php?suggestion=' . $id;
+
         // People (#153): a person is a row in `users`, a company a row in `tenants`.
         case 'person':
             return 'people/person.php?id=' . $id;
@@ -183,7 +187,7 @@ function entityLink(string $type, int $id): ?string {
 function entityLinkTypes(): array {
     return [
         'ticket', 'task', 'problem', 'change',
-        'asset', 'cmdb_object', 'knowledge_article', 'contract', 'domain', 'project', 'purchase_order', 'shipment', 'major_incident',
+        'asset', 'cmdb_object', 'knowledge_article', 'contract', 'domain', 'project', 'purchase_order', 'shipment', 'major_incident', 'major_incident_suggestion',
         'person', 'company', 'supplier', 'supplier_contact', 'jml_case', 'help_unanswered', 'virt_connection', 'consumable',
         'catalogue_request', 'portal_registration', 'access_service',
         'files_storage', 'reply_template_suggestion', 'reply_template',

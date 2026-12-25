@@ -65,6 +65,15 @@
             // Stage 4: the review.
             if ($('msReviewMode')) $('msReviewMode').value = data.general.review_mode || 'required';
             if ($('msReviewDays')) $('msReviewDays').value = String(data.general.review_due_days || 5);
+            // Stage 6: the signals.
+            if ($('msSigStatus')) {
+                $('msSigStatus').value = data.general.signal_status_outage || 'suggest';
+                $('msSigCmdb').value = data.general.signal_cmdb_cluster || 'off';
+                $('msSigCount').value = String(data.general.signal_cmdb_count || 5);
+                $('msSigMinutes').value = String(data.general.signal_cmdb_minutes || 30);
+                $('msSigManager').innerHTML = '<option value="">' + esc(S('signal_manager_none')) + '</option>' + (data.analysts || []).map(a => '<option value="' + a.id + '">' + esc(a.name) + '</option>').join('');
+                $('msSigManager').value = data.general.signal_manager_id ? String(data.general.signal_manager_id) : '';
+            }
         }
         // Stage 5: the playbooks, each with its stages, their checklists and steps (workflows).
         if ($('msPlaybooks')) {
@@ -137,6 +146,9 @@
         const item = { children_on_resolve: $('msChildrenMode').value, children_status_id: $('msChildrenStatus').value || 0 };
         if ($('msUpdateEvery')) { item.update_every_minutes = parseInt($('msUpdateEvery').value, 10) || 0; item.stakeholder_emails = $('msStakeholders').value; }
         if ($('msReviewMode')) { item.review_mode = $('msReviewMode').value; item.review_due_days = parseInt($('msReviewDays').value, 10) || 0; }
+        if ($('msSigStatus')) { item.signal_status_outage = $('msSigStatus').value; item.signal_cmdb_cluster = $('msSigCmdb').value;
+            item.signal_cmdb_count = parseInt($('msSigCount').value, 10) || 0; item.signal_cmdb_minutes = parseInt($('msSigMinutes').value, 10) || 0;
+            item.signal_manager_id = parseInt($('msSigManager').value, 10) || 0; }
         const ok = await post({ action: 'save_general', item });
         if (ok) { toast(S('saved')); load(); }
     });

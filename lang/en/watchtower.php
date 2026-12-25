@@ -264,6 +264,7 @@ return [
         'roles_missing'   => '<span class="wt-attention-bold">{count}</span> live major incident(s) with a required role nobody holds yet',
         'active'          => '<span class="wt-attention-bold">{count}</span> major incident(s) live now',
         'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> post-incident review(s) past their due date',
+        'suggested'       => '<span class="wt-attention-bold">{count}</span> signal(s) suggesting a major incident',
         'all_clear'       => 'No live major incidents',
     ],
     // Logistics (#554)

@@ -7,7 +7,8 @@
  *    this ticket (view.php?new=1&ticket_id=N), the same form as declaring from the module.
  *  - loadTicketMajorIncident(ticketId): inbox.js calls it when a ticket opens. If the ticket is an
  *    ACTIVE major incident it draws the red banner above the toolbar (reference, how long, its
- *    manager, Open) and hides Declare.
+ *    manager, Open) and hides Declare. Stage 6: when a signal suggests this ticket may be a major
+ *    incident, an amber banner says so, for someone allowed to declare, with Declare and Dismiss.
  *
  * TRAP: the ticket pane re-renders while the request is out - ticketReadGuard() (inbox.js) says
  * whether the answer still belongs to the ticket on screen; drawing without it put one ticket's
@@ -29,9 +30,18 @@
                 <span>${esc(T('ticket.declare'))}</span>
             </button>`;
     };
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const b = e.target.closest('[data-mi-declare]');
         if (b) location.href = '../major-incidents/view.php?new=1&ticket_id=' + encodeURIComponent(b.dataset.miDeclare);
+        // Stage 6: Dismiss on the suggestion banner.
+        const x = e.target.closest('[data-mi-dismiss]');
+        if (!x) return;
+        const q = T('signals.dismiss_confirm');
+        if (!(typeof window.showConfirm === 'function' ? await window.showConfirm(q) : window.confirm(q))) return;
+        const r = await fetch('../api/major-incidents/incidents.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'dismiss_suggestion', suggestion_id: parseInt(x.dataset.miDismiss, 10) }) }).then(res => res.json()).catch(() => ({ success: false }));
+        if (r.success) { const bn = x.closest('.mi-ticket-banner'); if (bn) bn.remove(); if (typeof window.showToast === 'function') window.showToast(T('signals.dismissed'), 'success'); }
+        else if (typeof window.showToast === 'function') window.showToast(r.error || 'Error', 'error');
     });
 
     function since(utc) {
@@ -44,11 +54,12 @@
     window.loadTicketMajorIncident = async function (ticketId) {
         if (!cfg.on || !ticketId) return;
         const isCurrent = typeof ticketReadGuard === 'function' ? ticketReadGuard(ticketId) : () => true;
-        let mi = null;
+        let mi = null, suggestion = null;
         try {
             const r = await fetch('../api/major-incidents/incidents.php?action=for_ticket&ticket_id=' + encodeURIComponent(ticketId), { credentials: 'same-origin' });
             const d = await r.json();
             mi = d.success ? d.major_incident : null;
+            suggestion = d.success ? d.suggestion : null;
         } catch (e) {
             return;   // quiet: the banner is a pointer; the major incident's own page is the record
         }
@@ -56,6 +67,17 @@
         const pane = document.getElementById('readingPane');
         if (!pane) return;
         pane.querySelectorAll('.mi-ticket-banner').forEach(b => b.remove());
+        if (!mi && suggestion) {
+            const toolbar0 = pane.querySelector('.action-toolbar');
+            const sb = document.createElement('div');
+            sb.className = 'mi-ticket-banner mi-suggest-banner';
+            sb.setAttribute('role', 'status');
+            sb.innerHTML = `<span>⚠️ ${esc(T('signals.banner', { detail: suggestion.detail || '' }))}</span>
+                <a href="../major-incidents/view.php?new=1&amp;suggestion=${encodeURIComponent(suggestion.id)}">${esc(T('signals.declare'))}</a>
+                <button type="button" class="mi-link" data-mi-dismiss="${esc(suggestion.id)}">${esc(T('signals.dismiss'))}</button>`;
+            if (toolbar0 && toolbar0.parentNode) toolbar0.parentNode.insertBefore(sb, toolbar0); else pane.prepend(sb);
+            return;
+        }
         if (!mi) return;
         const btn = document.getElementById('miDeclareTicketBtn');
         if (btn) btn.remove();

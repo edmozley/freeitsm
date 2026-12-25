@@ -747,6 +747,7 @@ return [
                 'ended' => 'Insiden besar tempat Anda memegang peran telah berakhir',
                 'update_due' => 'Pembaruan berikutnya untuk insiden besar sudah waktunya',
                 'review' => 'Tinjauan insiden besar menjadi tugas Anda untuk ditulis',
+                'suggested' => 'Sesuatu mungkin merupakan insiden besar',
             ],
             'shipment' => [
                 'delivered' => 'Pengiriman yang Anda buat telah diantar - konfirmasikan bahwa sudah diterima',
@@ -850,6 +851,7 @@ return [
                 'ended' => 'Insiden besar tempat saya memegang peran teratasi atau ditarik kembali',
                 'update_due' => 'Pembaruan berikutnya sudah waktunya pada insiden besar yang saya kelola, atau tempat saya memegang peran yang diingatkan tentang pembaruan',
                 'review' => 'Tinjauan pascainsiden menjadi tugas saya untuk ditulis (saya mengelolanya, atau diserahkan kepada saya)',
+                'suggested' => 'Sebuah sinyal menyarankan insiden besar (saya boleh mendeklarasikannya)',
             ],
             'shipment' => [
                 'delivered' => 'Pengiriman yang saya buat diantar oleh kurir (agar saya dapat mengonfirmasi penerimaannya)',

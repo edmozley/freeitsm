@@ -3816,6 +3816,22 @@ return [
         'display_order' => 'INT NOT NULL DEFAULT 0',
         'is_demo'       => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
+    // Stage 6: signals
+    'major_incident_suggestions' => [
+        'id'                 => 'INT NOT NULL AUTO_INCREMENT',
+        'signal_type'        => 'VARCHAR(20) NOT NULL',
+        'status'             => "VARCHAR(10) NOT NULL DEFAULT 'open'",
+        'ticket_id'          => 'INT NULL',
+        'status_incident_id' => 'INT NULL',
+        'cmdb_object_id'     => 'INT NULL',
+        'ticket_count'       => 'INT NULL',
+        'detail'             => 'VARCHAR(500) NULL',
+        'created_datetime'   => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'decided_by'         => 'INT NULL',
+        'decided_datetime'   => 'DATETIME NULL',
+        'major_incident_id'  => 'INT NULL',
+        'is_demo'            => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
     'major_incident_stage_checks' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
         'major_incident_id' => 'INT NOT NULL',

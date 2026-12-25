@@ -36,7 +36,7 @@ $translationNamespaces = ['common', 'major-incidents'];
 // The page: groups of sections, in order; the permission an admin section describes (data-cap).
 $groups = [
     'start'   => ['overview' => null, 'declare' => 'major_incidents.declare', 'run' => null, 'roles_held' => null, 'timeline' => null, 'children' => null, 'playbooks' => null, 'communication' => null, 'end' => null, 'review' => null, 'ticket' => null],
-    'setup'   => ['general' => 'major_incidents.general', 'playbooks_setup' => 'major_incidents.playbooks', 'criteria' => 'major_incidents.criteria', 'roles' => 'major_incidents.roles', 'review_template' => 'major_incidents.review', 'perms' => 'major_incidents.manage'],
+    'setup'   => ['general' => 'major_incidents.general', 'signals' => 'major_incidents.general', 'playbooks_setup' => 'major_incidents.playbooks', 'criteria' => 'major_incidents.criteria', 'roles' => 'major_incidents.roles', 'review_template' => 'major_incidents.review', 'perms' => 'major_incidents.manage'],
     'more'    => ['dashboard' => null, 'workflows' => null, 'next' => null],
 ];
 $en = (require '../lang/en/major-incidents.php')['help'];
@@ -121,7 +121,7 @@ function helpBody(string $id, array $keys): string
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/help.css?v=6">
-    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=7">
+    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=8">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body class="mi-help" data-mobile-module="major-incidents" data-mobile-page="major-incidents-help">

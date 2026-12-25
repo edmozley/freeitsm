@@ -288,6 +288,8 @@ class NotificationsService
             'major_incident.update_due'  => ['default' => true,  'entity' => 'major_incident'],
             // Stage 4: a post-incident review is yours (it was started, or handed to you).
             'major_incident.review'      => ['default' => true,  'entity' => 'major_incident'],
+            // Stage 6: a signal suggests a major incident - to everyone allowed to declare who can see it.
+            'major_incident.suggested'   => ['default' => true,  'entity' => 'major_incident_suggestion'],
             // GH #505: adding somebody to (or taking them out of) a group for an access
             // service failed - to the analysts who manage access services, and to whoever
             // asked for it. On: a failed change is never silent (access_services.php).
@@ -577,7 +579,7 @@ class NotificationsService
         'catalogue_request' => 'forms',   // GH #160
         'purchase_order' => 'purchase-orders',   // 7.0.0 PO stage 2
         'shipment' => 'logistics',   // #554
-        'major_incident' => 'major-incidents',
+        'major_incident' => 'major-incidents', 'major_incident_suggestion' => 'major-incidents',
         'access_grant' => 'access',   // GH #572
         'access_service_owned' => 'access',   // GH #574
     ];

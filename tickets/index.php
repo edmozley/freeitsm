@@ -128,7 +128,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script>window.TICKET_WORKSPACE = <?php echo json_encode($workspaceConfig); ?>;</script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../assets/css/record-preview.css?v=1">
-    <?php if ($miTicket['on']): ?><link rel="stylesheet" href="../assets/css/major-incidents.css?v=7"><?php endif; ?>
+    <?php if ($miTicket['on']): ?><link rel="stylesheet" href="../assets/css/major-incidents.css?v=8"><?php endif; ?>
     <script src="../assets/js/record-preview.js?v=4"></script>
     <script src="../assets/js/tinymce/tinymce.min.js?v=8.10.2"></script>
 </head>
@@ -1355,7 +1355,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/category-cascade.js?v=1"></script>
     <script src="../assets/js/task-side-panel.js?v=1"></script>
     <script src="../assets/js/inbox.js?v=250"></script>
-    <?php if ($miTicket['on']): ?><script src="../assets/js/major-incident-ticket.js?v=1"></script><?php endif; ?>
+    <?php if ($miTicket['on']): ?><script src="../assets/js/major-incident-ticket.js?v=2"></script><?php endif; ?>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>

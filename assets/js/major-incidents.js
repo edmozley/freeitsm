@@ -65,7 +65,25 @@
                 ${m.update_overdue ? `<span class="mi-missing">${esc(T('comms.overdue', { time: fmtMins(-minsUntil(m.next_update_due)) }))}</span>` : ''}</a>`).join('')
             : `<div class="mi-calm">${esc(T('dashboard.none_active'))}</div>`;
         $('miRecent').innerHTML = d.recent.length ? table(d.recent) : `<div class="mi-empty">${esc(T('list.none'))}</div>`;
+        // Stage 6: signals suggesting a major incident - Declare (prefilled) or Dismiss.
+        const sg = d.suggestions || [];
+        if ($('miSuggested')) $('miSuggested').innerHTML = sg.length ? `<section class="mi-suggested"><h2 class="mi-h2">${esc(T('signals.title'))}</h2>
+                <p class="mi-dim">${esc(T('signals.hint'))}</p>` + sg.map(g => `<div class="mi-suggested-row" id="miSg${g.id}">
+                <span class="mi-suggested-what"><strong>${esc(T('signals.signal_' + g.signal))}</strong><span class="mi-sub">${esc(g.detail || '')}</span>
+                    <span class="mi-dim">${esc(when(g.created_datetime))}${g.ticket ? ` - <a class="mi-name" href="${ticketUrl(g.ticket.id)}">${esc(g.ticket.number)}</a>` : ''}</span></span>
+                ${d.can_declare ? `<a class="btn btn-primary btn-sm mi-btn-declare" href="view.php?new=1&amp;suggestion=${g.id}">${esc(T('signals.declare'))}</a>
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="${g.id}">${esc(T('signals.dismiss'))}</button>` : ''}</div>`).join('') + '</section>' : '';
     }
+    document.addEventListener('click', async e => {
+        const b = e.target.closest('[data-dismiss]');
+        if (!b) return;
+        const q = T('signals.dismiss_confirm');
+        if (!(typeof window.showConfirm === 'function' ? await window.showConfirm(q) : window.confirm(q))) return;
+        const r = await post({ action: 'dismiss_suggestion', suggestion_id: parseInt(b.dataset.dismiss, 10) });
+        if (!r.success) { toast(r.error, 'error'); return; }
+        toast(T('signals.dismissed'));
+        if (window.MI_PAGE === 'dashboard') dashboard();
+    });
 
     // ============================================================= the list
     function table(rows) {
@@ -88,13 +106,22 @@
 
     // ============================================================= Declare
     async function declareForm() {
-        const d = await get('action=declare_form');
+        const d = await get('action=declare_form' + (window.MI_SUGGESTION ? '&suggestion=' + window.MI_SUGGESTION : ''));
         if (!d.success) { showError(d.error); return; }
         $('miCriteriaPick').innerHTML = d.criteria.length ? d.criteria.map(c => `<label class="mi-check"><input type="checkbox" value="${c.id}">
                 <span><strong>${esc(c.name)}</strong>${c.description ? `<span class="mi-sub">${esc(c.description)}</span>` : ''}</span></label>`).join('')
             : `<span class="mi-dim">${esc(T('declare.no_criteria'))}</span>`;
         if ($('miReporter')) $('miReporter').value = d.me_email || '';
         $('miManager').innerHTML = d.analysts.map(a => `<option value="${a.id}"${a.id === d.me ? ' selected' : ''}>${esc(a.name)}</option>`).join('');
+        // Stage 6: declaring from a signal's suggestion - say so, and start from what it found.
+        if (d.suggestion) {
+            const note = document.createElement('p');
+            note.className = 'mi-note';
+            note.textContent = T('signals.prefill', { detail: d.suggestion.detail || '' });
+            $('miDeclareIntro').after(note);
+            if (!$('miSummary').value) $('miSummary').value = d.suggestion.detail || '';
+            if ($('miSubject') && d.suggestion.status_incident) $('miSubject').value = d.suggestion.status_incident.title || '';
+        }
         // Stage 5: the playbook - shown when there is a choice; the default is chosen.
         const pbs = d.playbooks || [];
         if ($('miPlaybookGroup')) {
@@ -112,6 +139,7 @@
                 manager_analyst_id: parseInt($('miManager').value, 10) || 0,
                 criteria_ids: [...document.querySelectorAll('#miCriteriaPick input:checked')].map(i => parseInt(i.value, 10)) };
             if ($('miPlaybookGroup') && !$('miPlaybookGroup').hidden) body.playbook_id = parseInt($('miPlaybook').value, 10) || 0;
+            if (d.suggestion) body.suggestion_id = d.suggestion.id;   // stage 6
             if (window.MI_TICKET_ID) body.ticket_id = window.MI_TICKET_ID;
             else body.new_ticket = { subject: $('miSubject').value, description: $('miDescription').value, requester_email: $('miReporter').value.trim() };
             const r = await post(body);
