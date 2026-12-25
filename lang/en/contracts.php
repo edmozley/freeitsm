@@ -55,6 +55,7 @@ return [
     'actions' => [
         'view' => 'View',
         'edit' => 'Edit',
+        'delete' => 'Delete',   // #615
     ],
 
     // Search result type badges (used by index.php search)
@@ -142,6 +143,10 @@ return [
         'asset_reference_placeholder'  => 'Reference',
         'unlink_asset'                 => 'Remove',
         'unlink_asset_message'         => 'This removes the equipment from this contract. The equipment itself is not deleted and stays in Asset Management.',
+        // #615: deleting a contract
+        'delete_title'                 => 'Delete this contract',
+        'delete_message'               => 'This deletes the contract, its terms, its earlier terms and its equipment links for good. Tasks, calendar events, purchase orders, domains, projects and documents linked to it are kept and simply lose the link. It cannot be undone - to keep its history, give it an inactive status instead.',
+        'delete_failed'                => 'The contract could not be deleted. Please try again.',
         'asset_picker_title'           => 'Add equipment to this contract',
         'asset_search_placeholder'     => 'Search by name, model, serial, asset tag or location',
         'no_assets_found'              => 'Nothing matched. Try a model, a serial number or a location.',
@@ -633,6 +638,7 @@ return [
         'managing_step6'     => '<strong>Save</strong> and the contract appears on your dashboard. You can return to edit it at any time or update the status as it moves through its lifecycle.',
         'managing_dashboard' => 'The contracts dashboard gives you an at-a-glance view of all active, expiring, and expired contracts. The sidebar shows summary statistics &mdash; total contracts, those expiring soon, and quick links to create new records or jump to suppliers.',
         'managing_customers' => '<strong>Contracts you sell.</strong> A contract can be with a <em>customer</em> as well as a supplier &mdash; for example a support contract you provide. Choose <strong>Customer</strong> under <em>Contract with</em>, then pick the company, a person, or both. The list shows who each contract is with, and the drop-down above it narrows the list to suppliers or customers. Every contract also <strong>belongs to a company</strong> &mdash; chosen in <em>Company</em> at the top of the form, the company you are working in by default. Only analysts who can see that company see the contract, and the contracts list shows the company you have switched to. Who a contract is <em>with</em> is separate: a contract can belong to your own company and be with a customer.',
+        'managing_delete'    => '<strong>Deleting a contract.</strong> Open it and press <strong>Delete</strong> at the top. Its terms, earlier terms and equipment links go with it; tasks, calendar events, purchase orders, domains, projects and documents linked to it are kept and simply lose the link. It cannot be undone, so to keep a contract\'s history give it an inactive status instead.',
         'managing_tip'       => 'Use the review date field to set reminders well before a contract\'s end date. This gives your procurement or legal team enough lead time to negotiate renewals on favourable terms.',
 
         'terms_title'             => 'Contract terms &mdash; rich text tabs',

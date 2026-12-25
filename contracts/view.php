@@ -163,6 +163,9 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
 
         .btn-edit-contract { background: var(--con-accent, #f59e0b); color: #fff; border: none; }
         .btn-edit-contract:hover { background: var(--con-accent-hover, #d97706); }
+        /* #615: Delete - outlined, so it never reads as the main action beside Edit. */
+        .btn-delete-contract { background: transparent; color: var(--danger-accent, #c62828); border: 1px solid currentColor; }
+        .btn-delete-contract:hover { background: var(--danger-bg, #fee2e2); }
         .btn-back { background: var(--surface-3, #e0e0e0); color: var(--text, #333); border: none; }
         .btn-back:hover { background: var(--surface-hover, #d0d0d0); }
 
@@ -556,6 +559,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
                         ${window.CT_SHOW_CALENDAR ? `<button type="button" class="btn btn-create-event" onclick="openEventModal()"><span class="cv-act-icon" aria-hidden="true">📅</span><span class="cv-act-label">${escapeHtml(window.t('contracts.detail.calendar'))}</span></button>` : ''}
                         ${window.CT_SHOW_ASSETS ? `<button type="button" class="btn btn-equipment-report" onclick="openReportModal()"><span class="cv-act-icon" aria-hidden="true">🖨️</span><span class="cv-act-label">${escapeHtml(window.t('contracts.report.button'))}</span></button>` : ''}<!-- GH #217: each button only while its module is on -->
                         <a href="edit.php?id=${c.id}" class="btn btn-edit-contract"><span class="cv-act-icon" aria-hidden="true">✏️</span><span class="cv-act-label">${escapeHtml(window.t('contracts.actions.edit'))}</span></a>
+                        <button type="button" class="btn btn-delete-contract" id="cvDelete" onclick="deleteContract()"><span class="cv-act-icon" aria-hidden="true">🗑️</span><span class="cv-act-label">${escapeHtml(window.t('contracts.actions.delete'))}</span></button>
                     </div>
                 </div>
                 <div class="contract-details">
@@ -997,6 +1001,29 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
                     body: JSON.stringify({ link_id: linkId, reference: value })
                 });
             } catch (e) { /* the field keeps what was typed; the next load corrects it */ }
+        }
+
+        /** #615: delete this contract, after saying exactly what goes with it. */
+        async function deleteContract() {
+            const okToGo = typeof window.showConfirm === 'function'
+                ? await window.showConfirm({
+                      title: window.t('contracts.detail.delete_title'),
+                      message: window.t('contracts.detail.delete_message'),
+                      okLabel: window.t('contracts.actions.delete'), okClass: 'danger'
+                  })
+                : confirm(window.t('contracts.detail.delete_message'));
+            if (!okToGo) return;
+            try {
+                const resp = await fetch(CONTRACTS_API + 'delete_contract.php', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: parseInt(contractId, 10) })
+                });
+                const data = await resp.json();
+                if (!data.success) { showToast(data.error || window.t('contracts.detail.delete_failed'), 'error'); return; }
+                window.location.href = 'index.php';
+            } catch (e) {
+                showToast(window.t('contracts.detail.delete_failed'), 'error');
+            }
         }
 
         async function unlinkAsset(linkId) {

@@ -209,6 +209,7 @@ $translationNamespaces = ['common', 'contracts'];
                     </div>
                     <p><?php echo t('contracts.help.managing_dashboard'); ?></p>
                     <p><?php echo t('contracts.help.managing_customers'); ?></p>
+                    <p><?php echo t('contracts.help.managing_delete'); ?></p><?php /* #615 */ ?>
                     <p class="help-note"><?php echo t('contracts.help.managing_tip'); ?></p>
                 </div>
 

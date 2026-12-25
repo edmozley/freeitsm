@@ -141,7 +141,9 @@ class ContractsService
             $conn->prepare("DELETE FROM contract_term_values WHERE contract_id = ?")->execute([$id]);
             // GH #577: software_licences too - Database Verification adds the column but no
             // foreign key, so an upgraded install has nothing else to clear it.
-            foreach (['tasks', 'calendar_events', 'rfps', 'software_licences'] as $t) {
+            // #615: purchase_orders too - its contract_id has no foreign key, so a deleted contract
+            // would leave a purchase order pointing at nothing.
+            foreach (['tasks', 'calendar_events', 'rfps', 'software_licences', 'purchase_orders'] as $t) {
                 try {
                     $conn->prepare("UPDATE `$t` SET contract_id = NULL WHERE contract_id = ?")->execute([$id]);
                 } catch (Exception) { /* table absent on a minimal install */ }
@@ -152,6 +154,9 @@ class ContractsService
             if ($conn->inTransaction()) $conn->rollBack();
             throw $e;
         }
+        // #615: its documents stay in the document library - only their link to this contract goes.
+        require_once __DIR__ . '/../documents.php';
+        documentsDetachParent($conn, 'contract', $id);
         searchUnindexRecordSafe($conn, SEARCH_SOURCE_CONTRACT, $id);
         WorkflowEngine::dispatch('contract.deleted', ['contract' => ['id' => $id, 'title' => $row['title'] ?? null, 'status_id' => isset($row['contract_status_id']) ? (int)$row['contract_status_id'] : null, 'supplier_id' => isset($row['supplier_id']) ? (int)$row['supplier_id'] : null,
             'party_type' => $row['party_type'] ?? 'supplier',
