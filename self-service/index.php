@@ -991,7 +991,16 @@ require __DIR__ . "/includes/header.php";
                     $ssType = $ssW['widget'] ?? '';
                     if (isset($ssDrawn[$ssType]) || !isset($ssWidgets[$ssType])) continue;   // once each - see the TRAP above
                     $ssDrawn[$ssType] = true;
-                    $ssWidgets[$ssType]($ssW);
+                    // A fixed height (GH #604): the block in a sized frame, its content
+                    // scrolling inside. Automatic draws exactly as before - no frame.
+                    $ssHeight = $ssW['options']['height'] ?? 'auto';
+                    if ($ssHeight !== 'auto' && in_array($ssHeight, PORTAL_DESIGN_HEIGHTS, true)) {
+                        echo '<div class="pd-h pd-h-' . $ssHeight . '">';
+                        $ssWidgets[$ssType]($ssW);
+                        echo '</div>';
+                    } else {
+                        $ssWidgets[$ssType]($ssW);
+                    }
                 }
                 echo '</div>';
             }

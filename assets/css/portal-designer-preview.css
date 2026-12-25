@@ -25,3 +25,9 @@ body { margin: 0; }
 body.ss-dashboard-cards .ap-waiting { margin: 0; }
 .req-pill { display: inline-block; font-size: var(--font-size-sm, 12px); font-weight: 600; padding: var(--space-1, 4px) var(--space-3, 12px); border-radius: var(--radius-pill, 999px); }
 .req-pill.sent { background: var(--info-bg, #e0f2fe); color: var(--info-text, #075985); }
+/* The resize handle along a block's bottom edge (a block that takes a height). */
+.pdp-resize {
+    position: absolute; left: 30%; right: 30%; bottom: calc(var(--space-1, 4px) * -1); height: var(--space-3, 12px);
+    cursor: ns-resize; border-radius: var(--radius-pill, 999px); background: transparent; z-index: 3; touch-action: none;
+}
+.pdp-w:hover .pdp-resize { background: color-mix(in srgb, var(--ss-accent, var(--accent)) 45%, transparent); }

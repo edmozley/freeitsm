@@ -185,10 +185,21 @@ function portalDesignWidgets(): array
     ];
 }
 
+/**
+ * A block's height (Ed, 25 Dec 2026: "some things are more useful if they are taller").
+ * 'auto' (the default) is as tall as its content, as always; the others fix the height
+ * (self-service.css "Block heights") and the content scrolls inside it. Only for the
+ * blocks that are a panel with a heading (PORTAL_DESIGN_TALL) - a welcome line or a
+ * row of buttons has no inside to scroll.
+ */
+const PORTAL_DESIGN_HEIGHTS = ['auto', 'small', 'medium', 'tall', 'xtall'];
+const PORTAL_DESIGN_TALL = ['training', 'overview', 'tickets', 'requests', 'status', 'articles'];
+
 /** One widget entry with its options filled from the defaults. */
 function portalDesignWidget(string $type, array $options = [], string $title = ''): array
 {
     $defaults = portalDesignWidgets()[$type]['options'] ?? [];
+    if (in_array($type, PORTAL_DESIGN_TALL, true)) $defaults['height'] = 'auto';
     return ['widget' => $type, 'title' => $title, 'options' => array_merge($defaults, array_intersect_key($options, $defaults))];
 }
 
@@ -385,11 +396,13 @@ function portalDesignValidate(array $design): array
                 if (!in_array($widths[$ci], $widgets[$type]['widths'], true)) $errors[] = "Section $n: the $type widget does not fit a {$widths[$ci]} column.";
                 if (!$text($w['title'] ?? '')) $errors[] = "The $type widget's heading must be at most 60 characters.";
                 foreach (($w['options'] ?? []) as $k => $v) {
-                    $def = $widgets[$type]['options'][$k] ?? null;
-                    if ($def === null && !array_key_exists($k, $widgets[$type]['options'])) { $errors[] = "The $type widget has no option $k."; continue; }
+                    $known = $widgets[$type]['options'] + (in_array($type, PORTAL_DESIGN_TALL, true) ? ['height' => 'auto'] : []);
+                    $def = $known[$k] ?? null;
+                    if ($def === null && !array_key_exists($k, $known)) { $errors[] = "The $type widget has no option $k."; continue; }
                     if (is_bool($def) && !is_bool($v)) $errors[] = "The $type widget's $k must be on or off.";
                     elseif (is_int($def) && (!is_int($v) || $v < 0 || $v > 50)) $errors[] = "The $type widget's $k must be a number from 0 to 50.";
                     elseif ($k === 'primary' && !in_array($v, ['none', 'service', 'help'], true)) $errors[] = 'Unknown highlighted button.';
+                    elseif ($k === 'height' && !in_array($v, PORTAL_DESIGN_HEIGHTS, true)) $errors[] = "The $type widget's height must be one of the sizes offered.";
                     elseif (is_string($def) && $k !== 'primary' && !$text($v)) $errors[] = "The $type widget's $k must be at most 60 characters.";
                 }
             }

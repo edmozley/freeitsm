@@ -114,7 +114,7 @@ requireModuleAccess('system');
         </div>
     </div>
     <script src="../../assets/js/toast.js"></script>
-    <script src="../../assets/js/portal-designer.js?v=6"></script>
+    <script src="../../assets/js/portal-designer.js?v=7"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

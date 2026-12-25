@@ -321,7 +321,7 @@ try {
     <title><?php echo htmlspecialchars($pageTitle); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=34">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/self-service.css?v=28">
+    <link rel="stylesheet" href="../assets/css/self-service.css?v=29">
 <?php if ($ssStyleClasses): ?>
     <!-- The design's style (GH #604, stage 3). Only fetched when one is chosen. -->
     <link rel="stylesheet" href="../assets/css/portal-styles.css?v=1">

@@ -74,14 +74,14 @@ try {
     ok('Classic is the 7.8.0 page, block for block',
         shape($classic) === 'one[welcome,approvals,actions,training,counts,requests] two_one[tickets|status] one[articles]', shape($classic));
     ok('Classic shows every recent ticket the API returns, with no Show more',
-        $classic['sections'][1]['columns'][0][0]['options'] === ['limit' => 0, 'show_more' => false]);
+        $classic['sections'][1]['columns'][0][0]['options'] === ['limit' => 0, 'show_more' => false, 'height' => 'auto']);
     ok('Classic highlights neither button', $classic['sections'][0]['columns'][0][2]['options']['primary'] === 'none');
     $cards = portalDesignTemplate('cards', ['cards_service_label' => 'ZZ Order', 'cards_help_label' => '', 'cards_primary_action' => 'help']);
     ok("Cards is #619's arrangement",
         shape($cards) === 'two_one[welcome|actions] one[approvals,training] two_one[tickets,requests|overview,status,articles]', shape($cards));
     $act = $cards['sections'][0]['columns'][1][0]['options'];
     ok('Cards takes the button labels and the highlighted button from Appearance', $act['service_label'] === 'ZZ Order' && $act['help_label'] === '' && $act['primary'] === 'help', json_encode($act));
-    ok('Cards shows six recent tickets with Show more', $cards['sections'][2]['columns'][0][0]['options'] === ['limit' => 6, 'show_more' => true]);
+    ok('Cards shows six recent tickets with Show more', $cards['sections'][2]['columns'][0][0]['options'] === ['limit' => 6, 'show_more' => true, 'height' => 'auto']);
     ok('both templates pass their own checks', portalDesignValidate($classic) === [] && portalDesignValidate($cards) === [], json_encode([portalDesignValidate($classic), portalDesignValidate($cards)]));
 
     echo "\nThe checks (portalDesignValidate)\n";
@@ -121,7 +121,7 @@ try {
     ok('it reads back the same - layouts, widgets, order, heading, options',
         $back && shape($back) === shape($mine) && $back['look'] === 'cards' && $back['stored'] === true
         && $back['sections'][2]['columns'][0][0]['title'] === 'ZZ Your calls'
-        && $back['sections'][2]['columns'][0][0]['options'] === ['limit' => 6, 'show_more' => true], $back ? shape($back) : 'null');
+        && $back['sections'][2]['columns'][0][0]['options'] === ['limit' => 6, 'show_more' => true, 'height' => 'auto'], $back ? shape($back) : 'null');
     if ($defaultBefore) portalDesignDelete($conn, 0);
     $settings = ['home_layout' => 'classic'];
     ok('company A sees its own design', portalDesignFor($conn, $A, $settings)['tenant_id'] === $A);
@@ -175,6 +175,17 @@ try {
     ok('and its style reads back exactly', $back && $back['style']['scheme'] === 'custom' && $back['style']['accent'] === '#0f766e'
         && $back['style']['corners'] === 'round' && $back['style']['footer_text'] === 'ZZ IT desk - call 0123' && $back['style']['cards'] === 'look',
         $back ? json_encode($back['style']) : 'null');
+    portalDesignDelete($conn, $A);
+
+    echo "\nBlock heights\n";
+    ok('a panel block takes a height, Automatic by default', portalDesignWidget('tickets')['options']['height'] === 'auto');
+    ok('a block with no inside to scroll (welcome) takes none', !array_key_exists('height', portalDesignWidget('welcome')['options']));
+    $bad = $cards; $bad['sections'][2]['columns'][0][0]['options']['height'] = 'gigantic';
+    ok('an unknown height is refused', refuses($bad, 'height'));
+    $bad = $cards; $bad['sections'][0]['columns'][0][0]['options']['height'] = 'tall';
+    ok('a height on a block that takes none is refused', refuses($bad, 'no option height'));
+    $tall = $cards; $tall['sections'][2]['columns'][1][1]['options']['height'] = 'xtall';
+    ok('a tall block is stored and reads back', portalDesignSave($conn, $A, $tall) === [] && portalDesignLoad($conn, $A)['sections'][2]['columns'][1][1]['options']['height'] === 'xtall');
     portalDesignDelete($conn, $A);
 
     echo "\nThe menu (your own names, hidden items)\n";

@@ -152,6 +152,10 @@
             h += `<label class="pdz-opt"><span>${esc(T('opt_limit'))}</span><select data-opt="limit" data-key="${key}">
                 ${LIMITS.map(n => `<option value="${n}"${Number(o.limit) === n ? ' selected' : ''}>${n === 0 ? esc(T('opt_limit_all')) : n}</option>`).join('')}</select></label>`;
         }
+        if ('height' in o) {
+            h += `<label class="pdz-opt"><span>${esc(T('opt_height'))}</span><select data-opt="height" data-key="${key}">
+                ${meta.heights.map(v => `<option value="${v}"${o.height === v ? ' selected' : ''}>${esc(T('height_' + v))}</option>`).join('')}</select></label>`;
+        }
         if ('show_more' in o) {
             h += `<label class="pdz-opt pdz-tick"><input type="checkbox" data-opt="show_more" data-key="${key}"${o.show_more ? ' checked' : ''}> <span>${esc(T('opt_show_more'))}</span></label>`;
         }
@@ -261,7 +265,8 @@
             if (el.dataset.opt === 'title') a.w.title = el.value.trim();
             else if (el.type === 'checkbox') a.w.options[el.dataset.opt] = el.checked;
             else if (el.dataset.opt === 'limit') a.w.options.limit = parseInt(el.value, 10) || 0;
-            else a.w.options[el.dataset.opt] = el.dataset.opt === 'primary' ? el.value : el.value.trim();
+            else a.w.options[el.dataset.opt] = (el.dataset.opt === 'primary' || el.dataset.opt === 'height') ? el.value : el.value.trim();
+            if (el.dataset.opt === 'height') renderPreview();
             dirty = true;
             statusLine();
             // The heading shows on the card: redraw it, keeping the options open.
@@ -394,7 +399,12 @@
             const widths = meta.layouts[s.layout] || ['full'];
             return `<div class="pd-section pd-${esc(s.layout)}">` + widths.map((width, ci) => {
                 const col = s.columns[ci] || [];
-                const inner = col.map((w, wi) => `<div class="pdp-w" draggable="true" data-drag="col" data-s="${si}" data-c="${ci}" data-i="${wi}" data-widget="${esc(w.widget)}" title="${esc(T('w_' + w.widget))}">${mockWidget(w)}</div>`).join('');
+                const inner = col.map((w, wi) => {
+                    const h = (w.options || {}).height;
+                    const body = h && h !== 'auto' ? `<div class="pd-h pd-h-${esc(h)}">${mockWidget(w)}</div>` : mockWidget(w);
+                    const grip = h !== undefined ? `<div class="pdp-resize" data-resize="${si}.${ci}.${wi}" title="${esc(T('resize_hint'))}"></div>` : '';
+                    return `<div class="pdp-w" draggable="true" data-drag="col" data-s="${si}" data-c="${ci}" data-i="${wi}" data-widget="${esc(w.widget)}" title="${esc(T('w_' + w.widget))}">${body}${grip}</div>`;
+                }).join('');
                 return `<div class="pd-col pd-w-${width}" data-drop="col" data-s="${si}" data-c="${ci}" data-width="${width}">${inner || `<div class="pdp-empty">${esc(T('column_empty'))}</div>`}</div>`;
             }).join('') + '</div>';
         }).join('');
@@ -417,11 +427,12 @@
         // The portal's own stylesheets, so the preview is the portal's look - not a copy of it.
         frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8">
             <link rel="stylesheet" href="../../assets/css/theme.css?v=34"><link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-            <link rel="stylesheet" href="../../assets/css/self-service.css?v=28"><link rel="stylesheet" href="../../assets/css/portal-styles.css?v=1"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=2">
+            <link rel="stylesheet" href="../../assets/css/self-service.css?v=29"><link rel="stylesheet" href="../../assets/css/portal-styles.css?v=1"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=3">
             </head><body></body></html>`;
         frame.addEventListener('load', function () {
             frameReady = true;
             bindDrag(frame.contentDocument);
+            bindResize(frame.contentDocument);
             // Double-click a block in the preview: open its options in Arrange.
             frame.contentDocument.addEventListener('dblclick', function (e) {
                 const w = e.target.closest && e.target.closest('[data-drag="col"]');
@@ -431,6 +442,38 @@
             });
             renderPreview();
         }, { once: true });
+    }
+
+    // Drag a block's bottom edge in the preview to make it taller or shorter; it snaps
+    // to the nearest height on release (the same sizes as the Height choice).
+    const HEIGHT_PX = { small: 240, medium: 360, tall: 520, xtall: 720 };
+    function bindResize(d) {
+        let res = null;
+        d.addEventListener('pointerdown', function (e) {
+            const g = e.target.closest && e.target.closest('[data-resize]');
+            if (!g) return;
+            e.preventDefault(); e.stopPropagation();
+            const box = g.parentElement;
+            res = { key: g.dataset.resize, box, startY: e.clientY, startH: box.getBoundingClientRect().height };
+            box.setAttribute('draggable', 'false');
+            try { g.setPointerCapture(e.pointerId); } catch (err) { /* resizing still works without capture */ }
+        });
+        d.addEventListener('pointermove', function (e) {
+            if (!res) return;
+            res.box.style.height = Math.max(120, res.startH + e.clientY - res.startY) + 'px';
+            res.box.style.overflow = 'hidden';
+        });
+        d.addEventListener('pointerup', function (e) {
+            if (!res) return;
+            const px = res.box.getBoundingClientRect().height;
+            const near = Object.entries(HEIGHT_PX).reduce((a, b) => Math.abs(b[1] - px) < Math.abs(a[1] - px) ? b : a);
+            // Dragged back up to about its own height: Automatic again.
+            const choice = px < 180 ? 'auto' : near[0];
+            const a = widgetAt(res.key);
+            a.w.options.height = choice;
+            res = null;
+            changed();
+        });
     }
 
     function setView(v) {

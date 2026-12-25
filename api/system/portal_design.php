@@ -67,7 +67,8 @@ try {
         $design = $own ?? portalDesignFor($conn, $tenant, $settings);
         $widgets = [];
         foreach (portalDesignWidgets() as $key => $w) {
-            $widgets[$key] = ['widths' => $w['widths'], 'module' => $w['module'], 'options' => $w['options']];
+            $widgets[$key] = ['widths' => $w['widths'], 'module' => $w['module'],
+                'options' => $w['options'] + (in_array($key, PORTAL_DESIGN_TALL, true) ? ['height' => 'auto'] : [])];
         }
         echo json_encode([
             'success'   => true,
@@ -83,6 +84,7 @@ try {
             'layouts'   => PORTAL_DESIGN_LAYOUTS,
             'style_options' => PORTAL_DESIGN_STYLE,   // stage 3: each option's choices, the first the default
             'menu_items'    => PORTAL_DESIGN_MENU,    // the portal menu, in order
+            'heights'       => PORTAL_DESIGN_HEIGHTS,
             'looks'     => PORTAL_DESIGN_LOOKS,
             'widgets'   => $widgets,
             'companies' => portalDesignCompanies($conn),

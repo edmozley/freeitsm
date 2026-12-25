@@ -1581,3 +1581,17 @@ body.ss-dashboard-cards .dashboard-popular .section-header .section-link:hover {
         margin-bottom: var(--space-1, 4px);
     }
 }
+
+/* ── Block heights (portal designer, GH #604) ──────────────────────────────
+   A block with a fixed height is drawn in .pd-h: the panel fills it, its heading
+   stays put and the rest scrolls. Automatic (the default) adds no frame at all. */
+.pd-h > .portal-section { display: flex; flex-direction: column; height: 100%; }
+.pd-h > .portal-section > :not(.section-header) { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.pd-h > .portal-section > [hidden] { display: none; }
+.pd-h-small  { height: 240px; }
+.pd-h-medium { height: 360px; }
+.pd-h-tall   { height: 520px; }
+.pd-h-xtall  { height: 720px; }
+/* A block that is hidden until it has something to show (Your requests, Training) takes
+   its frame with it - otherwise a sized frame would leave an empty gap. */
+.pd-h:has(> .portal-section[style*="display:none"], > .portal-section[style*="display: none"]) { display: none; }
