@@ -749,8 +749,46 @@ final class PurchaseOrdersService
      * The list, with filters: q (number, their number, party, title, notes, line text),
      * status_id, stage, tile (a dashboard tile), direction, supplier_id, cost_centre_id,
      * contract_id, from, to (po_date), overdue (1), limit, offset.
+     *
+     * Tile and overdue are computed from the shaped row, so they cannot be applied in
+     * the SQL WHERE. Fetch and filter the complete result BEFORE slicing it: filtering
+     * one SQL page afterwards makes older matches unreachable and can return an empty
+     * list even when the dashboard tile counts matches across the whole install. The
+     * existing ROWS_CAP still bounds the filtered path.
      */
     public static function list(PDO $conn, ActorContext $ctx, array $f = []): array
+    {
+        if (empty($f['overdue']) && empty($f['tile'])) {
+            return self::listPage($conn, $ctx, $f);
+        }
+
+        $limit  = max(1, min(500, (int)($f['limit'] ?? 200)));
+        $offset = max(0, (int)($f['offset'] ?? 0));
+        [$rows] = self::allRows($conn, $ctx, $f);
+        return array_slice($rows, $offset, $limit);
+    }
+
+    /** Apply the filters which need a shaped row, after the raw SQL pages are complete. */
+    private static function filterListRows(PDO $conn, ActorContext $ctx, array $rows, array $f): array
+    {
+        if (!empty($f['overdue'])) {
+            $rows = array_values(array_filter($rows, function ($r) { return $r['overdue']; }));
+        }
+        if (empty($f['tile'])) return $rows;
+        $tile = (string)$f['tile'];
+        if ($tile === 'mine') {
+            // Waiting on me is asked of the approval engine, never stored on the PO.
+            $mine = self::waitingOn($conn, $ctx->actorId);
+            $rows = array_values(array_filter($rows, function ($r) use ($mine) { return in_array($r['id'], $mine, true); }));
+        } else {
+            $fin = self::settings($conn)['finished_at'];
+            $rows = array_values(array_filter($rows, function ($r) use ($tile, $fin) { return self::inTile($r, $tile, $fin); }));
+        }
+        return $rows;
+    }
+
+    /** One raw SQL page. Post-filters are deliberately handled by list()/allRows(). */
+    private static function listPage(PDO $conn, ActorContext $ctx, array $f = []): array
     {
         self::need($conn);
         [$scope, $args] = self::scopeSql($conn, $ctx->actorId, $ctx->companyScope);
@@ -793,17 +831,7 @@ final class PurchaseOrdersService
         $st = $conn->prepare(self::baseSelect($conn) . " WHERE $where ORDER BY po.created_datetime DESC, po.id DESC LIMIT $limit OFFSET $offset");
         $st->execute($args);
         $days = self::settings($conn)['overdue_days'];
-        $rows = array_map(function ($r) use ($days) { return self::shape($r, $days); }, $st->fetchAll(PDO::FETCH_ASSOC));
-        if (!empty($f['overdue'])) $rows = array_values(array_filter($rows, function ($r) { return $r['overdue']; }));
-        if (!empty($f['tile']) && $f['tile'] === 'mine') {
-            // 7.0.0 stage 2: waiting on me - asked of the approval engine, never stored.
-            $mine = self::waitingOn($conn, $ctx->actorId);
-            $rows = array_values(array_filter($rows, function ($r) use ($mine) { return in_array($r['id'], $mine, true); }));
-        } elseif (!empty($f['tile'])) {
-            $fin = self::settings($conn)['finished_at'];
-            $rows = array_values(array_filter($rows, function ($r) use ($f, $fin) { return self::inTile($r, (string)$f['tile'], $fin); }));
-        }
-        return $rows;
+        return array_map(function ($r) use ($days) { return self::shape($r, $days); }, $st->fetchAll(PDO::FETCH_ASSOC));
     }
 
     /**
@@ -3139,19 +3167,21 @@ final class PurchaseOrdersService
     }
 
     /**
-     * All the rows list() gives for $f, a page at a time - list() alone stops at 500, which
-     * would make a dashboard quietly wrong on a busy install. Stops at ROWS_CAP and says so.
+     * All the rows list() gives for $f, a raw SQL page at a time. Post-filters run only
+     * after every page is present; applying them per page would also stop the loop early
+     * whenever a filtered page happened to contain fewer than 500 matches. ROWS_CAP stays.
      */
     private const ROWS_CAP = 20000;
     private static function allRows(PDO $conn, ActorContext $ctx, array $f): array
     {
         $rows = [];
+        $capped = true;
         for ($offset = 0; $offset < self::ROWS_CAP; $offset += 500) {
-            $page = self::list($conn, $ctx, $f + ['limit' => 500, 'offset' => $offset]);
+            $page = self::listPage($conn, $ctx, array_merge($f, ['limit' => 500, 'offset' => $offset]));
             $rows = array_merge($rows, $page);
-            if (count($page) < 500) return [$rows, false];
+            if (count($page) < 500) { $capped = false; break; }
         }
-        return [$rows, true];
+        return [self::filterListRows($conn, $ctx, $rows, $f), $capped];
     }
 
     /**

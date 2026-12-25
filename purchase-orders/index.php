@@ -9,6 +9,7 @@
 session_start();
 require_once '../config.php';
 require_once '../includes/functions.php';
+require_once '../includes/money.php';
 require_once '../includes/i18n.php';
 require_once '../includes/timezone.php';
 require_once '../includes/theme.php';
@@ -38,6 +39,8 @@ $translationNamespaces = ['common', 'purchase-orders'];
     <?php echo Tz::scriptTag(); ?>
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
+    <?php echo Money::scriptTag(); ?>
+    <script src="../assets/js/money.js?v=1"></script>
     <script>window.PO_API = '../api/purchase-orders/po.php'; window.PO_PAGE = 'list'; window.PO_ROOT = '../';</script>
 </head>
 <body class="page-shell">
@@ -66,7 +69,7 @@ $translationNamespaces = ['common', 'purchase-orders'];
         <div id="poParty"></div><?php /* 7.0.0: one organisation at a glance, when its name in From / to is clicked */ ?>
         <div class="po-card" id="poList"><div class="po-empty small">...</div></div>
     </div>
-    <script src="../assets/js/purchase-orders.js?v=39"></script>
+    <script src="../assets/js/purchase-orders.js?v=40"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

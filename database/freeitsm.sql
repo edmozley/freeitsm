@@ -8078,7 +8078,7 @@ CREATE TABLE IF NOT EXISTS `contracts` (
     `notice_decided_datetime`   DATETIME NULL,
     `notice_sent_date`          DATE NULL,
     `notice_sent_by`            INT NULL,
-    `contract_value`            DECIMAL(18,2) NULL,
+    `contract_value`            DECIMAL(19,3) NULL,
     `currency`                  VARCHAR(3) NULL,
     `payment_schedule_id`       INT NULL,
     `cost_centre`               VARCHAR(100) NULL,

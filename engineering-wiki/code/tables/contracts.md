@@ -19,7 +19,7 @@
 | `contract_end` | `DATE NULL` |  |
 | `notice_period_days` | `INT NULL` |  |
 | `notice_date` | `DATE NULL` |  |
-| `contract_value` | `DECIMAL(18,2) NULL` |  |
+| `contract_value` | `DECIMAL(19,3) NULL` |  |
 | `currency` | `VARCHAR(3) NULL` |  |
 | `payment_schedule_id` | `INT NULL` |  |
 | `cost_centre` | `VARCHAR(100) NULL` |  |

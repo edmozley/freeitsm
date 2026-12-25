@@ -506,6 +506,30 @@ try {
         // Non-fatal — the built-in words fit either way; only a long policy word would be cut.
     }
 
+    // `contracts.contract_value` was DECIMAL(18,2), but the currency registry includes
+    // three-decimal currencies (KWD, BHD, IQD, JOD, LYD, OMR and TND). The schema loop
+    // only ADDs missing columns, so widen the known old type here. DECIMAL(19,3) keeps
+    // the old 16 integer digits while adding a third decimal; later or already-wider
+    // column types are deliberately left alone.
+    try {
+        $cvCol = $conn->prepare(
+            "SELECT COLUMN_TYPE FROM information_schema.columns
+             WHERE table_schema = ? AND table_name = 'contracts' AND column_name = 'contract_value'"
+        );
+        $cvCol->execute([$dbName]);
+        $cvType = $cvCol->fetchColumn();
+        if (is_string($cvType) && strtolower($cvType) === 'decimal(18,2)') {
+            $conn->exec("ALTER TABLE `contracts` MODIFY `contract_value` DECIMAL(19,3) NULL");
+            $results[] = [
+                'table'   => 'contracts',
+                'status'  => 'updated',
+                'details' => ['contract_value: DECIMAL(18,2) → DECIMAL(19,3) (three-decimal currencies)'],
+            ];
+        }
+    } catch (Exception $e) {
+        // Non-fatal — existing values remain readable; precise new values need this widening.
+    }
+
     // `calendar_sync_events.ticket_id` was NOT NULL back when only a ticket
     // could reach a calendar. A task now can (#75), and a row belongs to one or
     // the other, never both — so a task's row has no ticket to name. Same

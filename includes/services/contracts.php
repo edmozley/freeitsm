@@ -675,15 +675,20 @@ class ContractsService
             $f['notice_period_days'] = max(0, (int)$get('notice_period_days'));
         }
 
+        $value = $get('contract_value');
         $f['contract_value'] = null;
-        if ($get('contract_value') !== null && $get('contract_value') !== '') {
-            if (!is_numeric($get('contract_value'))) {
-                throw new ServiceError('validation', 'invalid_field', "'contract_value' must be a number.");
-            }
-            $f['contract_value'] = (string)round((float)$get('contract_value'), 2);
+        if ($value !== null && $value !== '' && !is_numeric($value)) {
+            throw new ServiceError('validation', 'invalid_field', "'contract_value' must be a number.");
         }
         // Optional; when given, a currency FreeITSM recognises (includes/money.php, GH #189).
         $f['currency'] = moneyServiceCurrency($get('currency'));
+        if ($value !== null && $value !== '') {
+            // Store at the currency's own precision: JPY 0, GBP 2, KWD 3. The viewer's
+            // Money format may round further for display, but saving must not silently
+            // truncate a three-decimal currency to two. Blank currency keeps the old 2dp.
+            $decimals = $f['currency'] !== null ? Money::registry()[$f['currency']][2] : 2;
+            $f['contract_value'] = (string)round((float)$value, $decimals);
+        }
 
         $f['cost_centre']  = ($v = trim((string)$get('cost_centre', ''))) !== '' ? $v : null;
         $f['dms_link']     = ($v = trim((string)$get('dms_link', ''))) !== '' ? $v : null;

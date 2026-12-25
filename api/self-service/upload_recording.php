@@ -83,7 +83,7 @@ try {
     $recordingId = (int)$conn->lastInsertId();
     echo json_encode(['success' => true, 'recording_id' => $recordingId]);
 } catch (Exception $e) {
-    @unlink($destPath);
+    @unlink($stored['path']);
     echo json_encode(['success' => false, 'error' => 'Database error']);
     error_log('upload_recording.php: ' . $e->getMessage());
 }

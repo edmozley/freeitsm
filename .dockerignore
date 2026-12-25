@@ -3,8 +3,14 @@
 .claude/
 .vscode/
 .idea/
-*.md
+# Documentation is not application code; keep Markdown out of the image web root
+# at every depth. Exceptions are runtime requirements, documentation or licenses.
+**/*.md
 !README.md
+# Last match wins: these files are read at runtime or must ship with TinyMCE.
+!engineering-wiki/**/*.md
+!database/demo-data/files/**/*.md
+!assets/js/tinymce/**/*.md
 docker-compose.yml
 Dockerfile
 .dockerignore

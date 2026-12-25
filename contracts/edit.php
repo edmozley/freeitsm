@@ -419,7 +419,7 @@ $contract_id = $_GET['id'] ?? null;
                     <div class="form-row">
                         <div class="form-group">
                             <label for="contractValue"><?php echo htmlspecialchars(t('contracts.detail.contract_value')); ?></label>
-                            <input type="number" id="contractValue" step="0.01" min="0" placeholder="<?php echo htmlspecialchars(t('contracts.edit.contract_value_ph')); ?>">
+                            <input type="number" id="contractValue" step="any" min="0" placeholder="<?php echo htmlspecialchars(t('contracts.edit.contract_value_ph')); ?>">
                         </div>
                         <div class="form-group">
                             <label for="currency"><?php echo htmlspecialchars(t('contracts.edit.currency')); ?></label>
@@ -569,6 +569,7 @@ $contract_id = $_GET['id'] ?? null;
         document.addEventListener('DOMContentLoaded', async function() {
             loadStats();
             populateCurrencies();
+            document.getElementById('currency').addEventListener('change', syncContractValueStep);
             await Promise.all([
                 loadCustomerCompanies(),
                 loadSuppliers(),
@@ -615,6 +616,15 @@ $contract_id = $_GET['id'] ?? null;
             Money.fill(document.getElementById('currency'),
                 selected !== undefined ? selected : (contractId ? '' : Money.def()),
                 { blank: '-- ' + window.t('contracts.edit.none') + ' --' });
+            syncContractValueStep();
+        }
+
+        /** Native number validation uses the same registry precision as the save service. */
+        function syncContractValueStep() {
+            const code = document.getElementById('currency').value;
+            const decimals = code ? Money.info(code)[2] : 2;
+            document.getElementById('contractValue').step = decimals === 0
+                ? '1' : (1 / Math.pow(10, decimals)).toFixed(decimals);
         }
 
         async function loadSuppliers() {
