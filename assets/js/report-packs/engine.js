@@ -382,8 +382,9 @@
         }
         if (data && data.snapshot && data.snapshotNote) {
             const st = themeStyle(theme, { size: theme.size - 2.5, i: true, color: '#777777' });
-            out.draw.push(txt(0, baselineFor(out.h, st.size), data.snapshotNote, st));
-            out.h += st.size * PT * LINE + 0.6;
+            const slh = st.size * PT * LINE;
+            wrapPlain(data.snapshotNote, width, st).forEach((l, j) => out.draw.push(txt(0, baselineFor(out.h + j * slh, st.size), l.text, st, l.width)));
+            out.h += wrapPlain(data.snapshotNote, width, st).length * slh + 0.6;
         }
         if (out.h) out.h += 1.2;
         return out;
@@ -496,9 +497,12 @@
         let footDraw = [], footH = 0;
         const footNote = data.note || (!rows.length ? data.empty : null);
         if (footNote) {
+            // TRAP (#618): wrapped to the table's width like every cell - a single txt() line runs
+            // off the page (a 16:9 slide, a narrow half-width block, a longer translation).
             const st = themeStyle(theme, { size: fs, i: true, color: '#666666' });
-            footDraw = [txt(0, baselineFor(1, fs), footNote, st)];
-            footH = lh + 2;
+            const ls = wrapPlain(footNote, width, st);
+            footDraw = ls.map((l, j) => txt(0, baselineFor(1 + j * lh, fs), l.text, st, l.width));
+            footH = ls.length * lh + 2;
         }
         return { table: true, top, headH, headDraw, rows, footDraw, footH, width };
     }
@@ -582,7 +586,8 @@
         let empty = null;
         if (!units.length) {
             const st = themeStyle(theme, { size: fs, i: true, color: '#666666' });
-            empty = { h: fs * PT * LINE + 2, draw: [txt(0, baselineFor(1, fs), data.empty || '', st)] };
+            const ls = wrapPlain(data.empty || '', width, st), elh = fs * PT * LINE;
+            empty = { h: ls.length * elh + 2, draw: ls.map((l, j) => txt(0, baselineFor(1 + j * elh, fs), l.text, st, l.width)) };
         }
         return { uptime: true, top, units, empty };
     }
@@ -975,7 +980,8 @@
                 const G = measureGantt(data, width, theme);
                 if (!G.rows.length) {
                     const st = themeStyle(theme, { size: theme.size - 1, i: true, color: '#666666' });
-                    return { h: t.h + 8, draw: t.draw.concat([txt(0, baselineFor(t.h + 1, st.size), data.empty || '', st)]) };
+                    const ls = wrapPlain(data.empty || '', width, st), glh = st.size * PT * LINE;
+                    return { h: t.h + 2 + ls.length * glh + 2, draw: t.draw.concat(ls.map((l, j) => txt(0, baselineFor(t.h + 1 + j * glh, st.size), l.text, st, l.width))) };
                 }
                 let y = t.h; const draw = t.draw.slice();
                 [G.head].concat(G.rows).forEach(u => { u.draw.forEach(d => draw.push(shift(d, y))); y += u.h; });
@@ -1080,5 +1086,6 @@
     window.RPEngine = {
         PT, LINE, GUTTER, PAGE_SIZES, FONT_CSS,
         textWidth, hasUnsupported, layoutDoc, wrapPlain, paginate, pageGeometry, blockSpan, onColour, styleKey,
+        measureBlock,   // #618: so a test can measure one block's layout
     };
 })();

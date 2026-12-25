@@ -53,7 +53,7 @@ $translationNamespaces = ['common', 'reporting'];
     </script>
     <script src="../../assets/js/pdf-writer.js?v=4"></script>   <!-- the shared PDF writer: PDFKit + bundled fonts (GH #254) -->
     <script src="../../assets/js/chart.min.js?v=4.6.1"></script>
-    <script src="../../assets/js/report-packs/engine.js?v=4"></script>
+    <script src="../../assets/js/report-packs/engine.js?v=5"></script>
     <script src="../../assets/js/report-packs/charts.js?v=1"></script>
     <script src="../../assets/js/report-packs/render-svg.js?v=1"></script>
     <script src="../../assets/js/report-packs/render-pdf.js?v=2"></script>
