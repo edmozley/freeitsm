@@ -4413,6 +4413,7 @@ return [
         'height_medium' => 'Mellem',
         'height_tall' => 'Høj',
         'height_xtall' => 'Ekstra høj',
+        'height_fill' => 'Fyld kolonnen - på niveau med naboerne',
         'resize_hint' => 'Træk for at gøre den højere eller lavere',
         'opt_service_label' => 'Knap til at anmode om en tjeneste',
         'opt_help_label' => 'Knap til IT-hjælp',

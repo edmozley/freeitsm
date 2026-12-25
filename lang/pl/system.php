@@ -4413,6 +4413,7 @@ return [
         'height_medium' => 'Średnia',
         'height_tall' => 'Wysoka',
         'height_xtall' => 'Bardzo wysoka',
+        'height_fill' => 'Wypełnij kolumnę - równo z sąsiednimi',
         'resize_hint' => 'Przeciągnij, aby zwiększyć lub zmniejszyć wysokość',
         'opt_service_label' => 'Przycisk Zamów usługę',
         'opt_help_label' => 'Przycisk Uzyskaj pomoc IT',

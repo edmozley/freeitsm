@@ -4411,6 +4411,7 @@ return [
         'height_medium' => 'Mittel',
         'height_tall' => 'Hoch',
         'height_xtall' => 'Extra hoch',
+        'height_fill' => 'Spalte ausfüllen - bündig mit den Nachbarn',
         'resize_hint' => 'Ziehen Sie, um den Block höher oder niedriger zu machen',
         'opt_service_label' => 'Schaltfläche „Dienst anfordern“',
         'opt_help_label' => 'Schaltfläche „IT-Hilfe“',

@@ -4411,6 +4411,7 @@ return [
         'height_medium' => 'Gemiddeld',
         'height_tall' => 'Hoog',
         'height_xtall' => 'Extra hoog',
+        'height_fill' => 'Kolom vullen - op gelijke hoogte als de buren',
         'resize_hint' => 'Sleep om hoger of lager te maken',
         'opt_service_label' => 'Knop Dienst aanvragen',
         'opt_help_label' => 'Knop IT-hulp vragen',

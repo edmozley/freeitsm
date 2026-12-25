@@ -4411,6 +4411,7 @@ return [
         'height_medium' => 'Medium',
         'height_tall' => 'Hoog',
         'height_xtall' => 'Ekstra hoog',
+        'height_fill' => 'Vul die kolom - gelyk met die bure',
         'resize_hint' => 'Sleep om dit hoër of laer te maak',
         'opt_service_label' => 'Knoppie vir versoek om \'n diens',
         'opt_help_label' => 'Knoppie vir IT-hulp',

@@ -4413,6 +4413,7 @@ return [
         'height_medium' => 'Sederhana',
         'height_tall' => 'Tinggi',
         'height_xtall' => 'Sangat tinggi',
+        'height_fill' => 'Penuhi lajur - sejajar dengan sebelahnya',
         'resize_hint' => 'Seret untuk menjadikannya lebih tinggi atau lebih rendah',
         'opt_service_label' => 'Butang Minta perkhidmatan',
         'opt_help_label' => 'Butang Dapatkan bantuan IT',

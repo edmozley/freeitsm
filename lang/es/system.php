@@ -4411,6 +4411,7 @@ return [
         'height_medium' => 'Media',
         'height_tall' => 'Alta',
         'height_xtall' => 'Muy alta',
+        'height_fill' => 'Llenar la columna - al mismo nivel que las vecinas',
         'resize_hint' => 'Arrastre para hacerlo más alto o más bajo',
         'opt_service_label' => 'Botón de solicitar un servicio',
         'opt_help_label' => 'Botón de ayuda de TI',

@@ -4413,6 +4413,7 @@ return [
         'height_medium' => 'મધ્યમ',
         'height_tall' => 'ઊંચું',
         'height_xtall' => 'વધુ ઊંચું',
+        'height_fill' => 'કૉલમ ભરો - પાસેની કૉલમ સાથે સમાન સ્તરે',
         'resize_hint' => 'ઊંચું અથવા નીચું કરવા ખેંચો',
         'opt_service_label' => 'સર્વિસ વિનંતીનું બટન',
         'opt_help_label' => 'IT મદદનું બટન',

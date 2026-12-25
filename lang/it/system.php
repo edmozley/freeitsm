@@ -4411,6 +4411,7 @@ return [
         'height_medium' => 'Media',
         'height_tall' => 'Alta',
         'height_xtall' => 'Molto alta',
+        'height_fill' => 'Riempi la colonna - allineata alle vicine',
         'resize_hint' => 'Trascina per renderlo più alto o più basso',
         'opt_service_label' => 'Pulsante Richiedi un servizio',
         'opt_help_label' => 'Pulsante Chiedi aiuto all\'IT',

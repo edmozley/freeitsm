@@ -4411,6 +4411,7 @@ return [
         'height_medium' => 'Sedang',
         'height_tall' => 'Tinggi',
         'height_xtall' => 'Sangat tinggi',
+        'height_fill' => 'Isi kolom - sejajar dengan sebelahnya',
         'resize_hint' => 'Seret untuk membuatnya lebih tinggi atau lebih pendek',
         'opt_service_label' => 'Tombol Minta layanan',
         'opt_help_label' => 'Tombol Minta bantuan IT',

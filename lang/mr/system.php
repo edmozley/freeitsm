@@ -4411,6 +4411,7 @@ return [
         'height_medium' => 'मध्यम',
         'height_tall' => 'उंच',
         'height_xtall' => 'खूप उंच',
+        'height_fill' => 'कॉलम भरा - शेजारच्या कॉलमशी समान पातळीवर',
         'resize_hint' => 'उंच किंवा कमी करण्यासाठी ओढा',
         'opt_service_label' => 'सेवा मागवा बटण',
         'opt_help_label' => 'IT मदत मिळवा बटण',

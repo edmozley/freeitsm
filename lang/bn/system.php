@@ -4411,6 +4411,7 @@ return [
         'height_medium' => 'মাঝারি',
         'height_tall' => 'উঁচু',
         'height_xtall' => 'অতিরিক্ত উঁচু',
+        'height_fill' => 'কলাম পূরণ করুন - পাশের কলামগুলোর সমান',
         'resize_hint' => 'উঁচু বা নিচু করতে টানুন',
         'opt_service_label' => 'সার্ভিস অনুরোধের বোতাম',
         'opt_help_label' => 'আইটি সহায়তার বোতাম',
