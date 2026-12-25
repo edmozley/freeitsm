@@ -343,6 +343,102 @@ class Money {
     }
 
     /**
+     * Round an amount as decimal text, without casting string input to float.
+     *
+     * String input is exact and must use plain decimal notation; exponent
+     * strings are refused. Int/float input is accepted for JSON adapters. A
+     * float keeps PHP's normal string precision, with any E notation expanded
+     * before the same decimal rounding. Non-finite floats and other types are
+     * refused. Rounding is half away from zero; the result is minimal plain
+     * decimal text and negative zero is "0".
+     *
+     * When $maxIntegerDigits is given, both an already-wide integer and a
+     * rounding carry that crosses the boundary are refused. The caller maps
+     * InvalidArgumentException to its own field-specific ServiceError.
+     *
+     * @param mixed $value
+     * @throws InvalidArgumentException for invalid input or range
+     */
+    public static function roundDecimal($value, int $decimals, ?int $maxIntegerDigits = null): string {
+        if ($decimals < 0 || ($maxIntegerDigits !== null && $maxIntegerDigits < 1)) {
+            throw new InvalidArgumentException('has an invalid rounding precision.');
+        }
+        if (is_int($value)) {
+            $v = (string)$value;
+        } elseif (is_float($value)) {
+            if (!is_finite($value)) throw new InvalidArgumentException('must be a finite number.');
+            $v = (string)$value;
+            if (stripos($v, 'e') !== false) $v = self::expandDecimalExponent($v);
+        } elseif (is_string($value)) {
+            $v = trim($value);
+        } else {
+            throw new InvalidArgumentException('must be a plain decimal number.');
+        }
+
+        if (!preg_match('/\A([+-]?)(\d*)(?:\.(\d*))?\z/', $v, $m)
+            || ($m[2] === '' && ($m[3] ?? '') === '')) {
+            throw new InvalidArgumentException('must be a plain decimal number.');
+        }
+        $negative = $m[1] === '-';
+        $int = ltrim($m[2], '0');
+        if ($int === '') $int = '0';
+        $frac = $m[3] ?? '';
+        if ($maxIntegerDigits !== null && strlen($int) > $maxIntegerDigits) {
+            throw new InvalidArgumentException("exceeds the supported $maxIntegerDigits-integer-digit range.");
+        }
+
+        // Round the absolute decimal text, then reapply the sign: this is
+        // half away from zero, including a carry across the decimal point.
+        $roundUp = strlen($frac) > $decimals && $frac[$decimals] >= '5';
+        $frac = str_pad(substr($frac, 0, $decimals), $decimals, '0');
+        if ($roundUp) {
+            $digits = $int . $frac;
+            $carry = 1;
+            for ($i = strlen($digits) - 1; $i >= 0 && $carry; $i--) {
+                if ($digits[$i] === '9') $digits[$i] = '0';
+                else {
+                    $digits[$i] = (string)((int)$digits[$i] + 1);
+                    $carry = 0;
+                }
+            }
+            if ($carry) $digits = '1' . $digits;
+            if ($decimals === 0) {
+                $int = $digits;
+                $frac = '';
+            } else {
+                $int = substr($digits, 0, strlen($digits) - $decimals);
+                $frac = substr($digits, -$decimals);
+            }
+        }
+
+        $int = ltrim($int, '0');
+        if ($int === '') $int = '0';
+        if ($maxIntegerDigits !== null && strlen($int) > $maxIntegerDigits) {
+            throw new InvalidArgumentException("exceeds the supported $maxIntegerDigits-integer-digit range.");
+        }
+        $frac = rtrim($frac, '0');
+        $out = $int . ($frac !== '' ? '.' . $frac : '');
+        return $negative && $out !== '0' ? '-' . $out : $out;
+    }
+
+    /** Expand the E notation PHP can produce when casting a float to string. */
+    private static function expandDecimalExponent(string $v): string {
+        if (!preg_match('/\A([+-]?)(\d+)(?:\.(\d*))?[eE]([+-]?\d+)\z/', $v, $m)) {
+            throw new InvalidArgumentException('must be a finite number.');
+        }
+        $digits = $m[2] . ($m[3] ?? '');
+        $point = strlen($m[2]) + (int)$m[4];
+        if ($point <= 0) {
+            $out = '0.' . str_repeat('0', -$point) . $digits;
+        } elseif ($point >= strlen($digits)) {
+            $out = $digits . str_repeat('0', $point - strlen($digits));
+        } else {
+            $out = substr($digits, 0, $point) . '.' . substr($digits, $point);
+        }
+        return $m[1] . $out;
+    }
+
+    /**
      * Insert the thousands separator into a string of digits.
      *
      * @param string $int       the whole-number digits, no sign

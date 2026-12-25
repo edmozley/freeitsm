@@ -692,7 +692,14 @@ class ContractsService
             // Money format may round further for display, but saving must not silently
             // truncate a three-decimal currency to two. Blank currency keeps the old 2dp.
             $decimals = $f['currency'] !== null ? Money::registry()[$f['currency']][2] : 2;
-            $f['contract_value'] = (string)round((float)$value, $decimals);
+            try {
+                // DECIMAL(19,3) holds 16 integer digits. String input stays exact;
+                // JSON int/float input is accepted without a second float cast.
+                $f['contract_value'] = Money::roundDecimal($value, $decimals, 16);
+            } catch (InvalidArgumentException $e) {
+                // roundDecimal()'s messages are static and contain no input text.
+                throw new ServiceError('validation', 'invalid_field', "'contract_value' " . $e->getMessage());
+            }
         }
 
         $f['cost_centre']  = ($v = trim((string)$get('cost_centre', ''))) !== '' ? $v : null;
