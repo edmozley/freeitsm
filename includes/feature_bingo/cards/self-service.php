@@ -167,6 +167,19 @@ return [
         'link'     => 'system/portal-designer/',
         'check'    => ['rows', 'portal_designs'],
     ],
+    [
+        // The portal designer's style (GH #604, stage 3).
+        'id'       => 'self-service.portal_styled',
+        'module'   => 'self-service',
+        'tier'     => 'extra',
+        'category' => 'look',
+        'title'    => 'A portal in your own style',
+        'what'     => 'A style for the whole portal from System -> Portal home page -> Style: a colour scheme or your own colour, the header, background, cards, corners, shadows, fonts, buttons, tables and a footer.',
+        'why'      => 'The portal is the part of FreeITSM most of your organisation sees; in your colours and your style it feels like your own service desk.',
+        'done'     => 'A portal design has a style chosen.',
+        'link'     => 'system/portal-designer/',
+        'check'    => ['rows', 'portal_designs', 'style IS NOT NULL'],   // the default style is stored as NULL
+    ],
 
     // ---------------------------------------------------------------------
     // System -> Self-service portal: what people may do

@@ -48,6 +48,7 @@
         meta = d;
         tenant = d.tenant;
         design = JSON.parse(JSON.stringify(d.design));
+        design.style = normStyle(design.style);
         dirty = false;
         openWidget = null;
         fillBar();
@@ -89,6 +90,7 @@
         $('pdzTray').innerHTML = left.length
             ? left.map(w => `<div class="pdz-chip" draggable="true" data-drag="tray" data-widget="${esc(w)}">${esc(T('w_' + w))}<small>${esc(meta.widgets[w].widths.map(x => T('width_' + x)).join(' · '))}</small></div>`).join('')
             : `<div class="pdz-tray-empty">${esc(T('tray_empty'))}</div>`;
+        renderStyle();
         renderPreview();
     }
 
@@ -400,17 +402,18 @@
         if (view !== 'preview' || !frameReady) return;
         const d = frame.contentDocument;
         d.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') || 'default');
-        d.body.className = design.look === 'cards' ? 'ss-dashboard-cards' : '';
+        d.body.className = (design.look === 'cards' ? 'ss-dashboard-cards ' : '') + styleClasses(design.style).join(' ');
         const a = meta.appearance || {};
-        d.body.style.cssText = (a.header_colour ? '--ss-header-bg:' + a.header_colour + ';' : '') + (a.table_header_colour ? '--ss-table-header-bg:' + a.table_header_colour + ';' : '');
-        d.body.innerHTML = previewBody();
+        d.body.style.cssText = (a.header_colour ? '--ss-header-bg:' + a.header_colour + ';' : '') + (a.table_header_colour ? '--ss-table-header-bg:' + a.table_header_colour + ';' : '') + styleVars(design.style);
+        d.body.innerHTML = previewBody()
+            + (design.style.footer !== 'none' ? `<footer class="pds-footer">${esc(design.style.footer_text || S('portal_name'))}</footer>` : '');
     }
 
     function startFrame() {
         // The portal's own stylesheets, so the preview is the portal's look - not a copy of it.
         frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8">
-            <link rel="stylesheet" href="../../assets/css/theme.css?v=33"><link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-            <link rel="stylesheet" href="../../assets/css/self-service.css?v=28"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=2">
+            <link rel="stylesheet" href="../../assets/css/theme.css?v=34"><link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+            <link rel="stylesheet" href="../../assets/css/self-service.css?v=28"><link rel="stylesheet" href="../../assets/css/portal-styles.css?v=1"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=2">
             </head><body></body></html>`;
         frame.addEventListener('load', function () {
             frameReady = true;
@@ -441,13 +444,103 @@
         $('pdzPreview').classList.toggle('pdz-phone', b.dataset.device === 'phone');
     }));
 
+
+    // ── the style (stage 3) ─────────────────────────────────────────────
+    // Mirrors includes/portal_designer.php exactly - the same option list (from the
+    // server), the same body classes, the same ink for a custom colour - so the
+    // preview is what the portal will draw.
+    const STYLE_GROUPS = [
+        ['group_colour',  ['scheme']],
+        ['group_header',  ['header', 'header_size', 'nav']],
+        ['group_page',    ['background', 'width', 'spacing']],
+        ['group_cards',   ['cards', 'corners', 'shadows']],
+        ['group_text',    ['font', 'text', 'headings']],
+        ['group_buttons', ['buttons', 'button_fill', 'button_size']],
+        ['group_tables',  ['tables', 'badges']],
+        ['group_footer',  ['footer']],
+    ];
+    function normStyle(st) {
+        const out = {};
+        Object.entries(meta.style_options).forEach(([k, choices]) => { out[k] = choices.includes(st && st[k]) ? st[k] : choices[0]; });
+        out.accent = /^#[0-9a-f]{6}$/i.test((st && st.accent) || '') ? st.accent.toLowerCase() : '';
+        out.footer_text = (st && typeof st.footer_text === 'string') ? st.footer_text.slice(0, 200) : '';
+        return out;
+    }
+    function styleClasses(st) {
+        const cls = [];
+        Object.entries(meta.style_options).forEach(([k, choices]) => { if (st[k] !== choices[0]) cls.push('pds-' + k.replace(/_/g, '-') + '-' + st[k]); });
+        const i = cls.indexOf('pds-scheme-custom');
+        if (i >= 0 && !st.accent) cls.splice(i, 1);
+        if (cls.some(c => c.indexOf('pds-scheme-') === 0)) cls.push('pds-schemed');
+        return cls;
+    }
+    function inkFor(hex) {   // portalDesignStyleVars(): white or near-black, whichever contrasts more
+        const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+        const n = parseInt(hex.slice(1), 16);
+        const l = 0.2126 * lin(n >> 16 & 255) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255);
+        return (1.05 / (l + 0.05)) >= ((l + 0.05) / 0.0556) ? '#ffffff' : '#111111';
+    }
+    function styleVars(st) {
+        return st.scheme === 'custom' && st.accent ? '--pds-accent:' + st.accent + ';--pds-ink:' + inkFor(st.accent) + ';' : '';
+    }
+
+    function styleHtml() {
+        const st = design.style;
+        const opt = (k, v) => `<option value="${esc(v)}"${st[k] === v ? ' selected' : ''}>${esc(T('st_' + k + '_' + v))}</option>`;
+        const field = k => `<label class="pdz-opt"><span>${esc(T('st_' + k))}</span><select data-style="${esc(k)}">${meta.style_options[k].map(v => opt(k, v)).join('')}</select></label>`;
+        const swatches = meta.style_options.scheme.map(v => {
+            const colour = v === 'portal' ? 'var(--ss-accent)' : (v === 'custom' ? (st.accent || 'var(--surface-3)') : 'var(--pds-' + v + '-accent)');
+            return `<button type="button" class="pdz-swatch${st.scheme === v ? ' on' : ''}" data-scheme="${esc(v)}" title="${esc(T('st_scheme_' + v))}" aria-label="${esc(T('st_scheme_' + v))}" aria-pressed="${st.scheme === v}">
+                <span style="background:${esc(colour)}"></span><small>${esc(T('st_scheme_' + v))}</small></button>`;
+        }).join('');
+        return STYLE_GROUPS.map(([g, keys]) => `<fieldset class="pdz-style-group"><legend>${esc(T(g))}</legend>`
+            + (g === 'group_colour'
+                ? `<div class="pdz-swatches">${swatches}</div>`
+                  + (st.scheme === 'custom' ? `<label class="pdz-opt"><span>${esc(T('st_accent'))}</span><input type="color" data-style="accent" value="${esc(st.accent || '#0369a1')}"></label>` : '')
+                : keys.map(field).join('')
+                  + (g === 'group_footer' && st.footer !== 'none'
+                      ? `<label class="pdz-opt"><span>${esc(T('st_footer_text'))}</span><input type="text" maxlength="200" autocomplete="off" data-style="footer_text" value="${esc(st.footer_text)}" placeholder="${esc(T('st_footer_text_ph'))}"></label>` : ''))
+            + '</fieldset>').join('')
+            + `<button type="button" class="pdz-btn" data-act="style-reset">${esc(T('st_reset'))}</button>`;
+    }
+    function renderStyle() { $('pdzStyle').innerHTML = styleHtml(); }
+
+    $('pdzStyle').addEventListener('change', function (e) {
+        const k = e.target.dataset.style;
+        if (!k) return;
+        design.style[k] = k === 'footer_text' ? e.target.value.trim() : e.target.value;
+        if (k === 'accent' && design.style.scheme !== 'custom') design.style.scheme = 'custom';
+        changed();
+    });
+    $('pdzStyle').addEventListener('input', function (e) {
+        // The colour picker: show the colour live as it is dragged, without a full redraw.
+        if (e.target.dataset.style !== 'accent') return;
+        design.style.accent = e.target.value;
+        dirty = true;
+        renderPreview();
+    });
+    $('pdzStyle').addEventListener('click', function (e) {
+        const sw = e.target.closest('[data-scheme]');
+        if (sw) { design.style.scheme = sw.dataset.scheme; changed(); return; }
+        if (e.target.closest('[data-act="style-reset"]')) { design.style = normStyle({}); changed(); }
+    });
+    document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', function () {
+        document.querySelectorAll('[data-side]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+        $('pdzSideBlocks').hidden = b.dataset.side !== 'blocks';
+        $('pdzSideStyle').hidden = b.dataset.side !== 'style';
+        // Styling is seen, not arranged: open the preview with it.
+        if (b.dataset.side === 'style' && view !== 'preview') setView('preview');
+    }));
+
     // ── the bar ─────────────────────────────────────────────────────────
     $('pdzLook').addEventListener('change', function () { design.look = this.value; changed(); });
     $('pdzUseTemplate').addEventListener('click', function () {
         const k = $('pdzTemplate').value;
         if (dirty && !confirm(T('use_confirm'))) return;
+        const keep = design.style;
         design = JSON.parse(JSON.stringify(meta.templates[k]));
         design.template = k;
+        design.style = keep;   // a template is a layout; the style you chose stays
         openWidget = null;
         changed();
     });

@@ -145,6 +145,38 @@ try {
     portalDesignSave($conn, $B, $classic);
     ok("and company B's design once it has one", portalDesignForUser($conn, $userId, $settings)['tenant_id'] === $B);
 
+    echo "\nThe style (stage 3)\n";
+    $def = portalDesignStyle([]);
+    ok('every option starts at its first choice, the look\'s own', $def['scheme'] === 'portal' && $def['cards'] === 'look' && $def['width'] === 'full' && $def['footer'] === 'none' && $def['accent'] === '' && $def['footer_text'] === '');
+    ok('the default style adds no class at all (nothing changes, no style sheet is loaded)', portalDesignStyleClasses($def) === []);
+    ok('a template carries the default style', portalDesignTemplate('classic')['style'] === $def && portalDesignTemplate('cards')['style'] === $def);
+    $cls = portalDesignStyleClasses(['scheme' => 'berry', 'button_fill' => 'outline', 'footer' => 'sticky']);
+    ok('each choice is a class, underscores as hyphens, plus pds-schemed for a scheme',
+        $cls === ['pds-scheme-berry', 'pds-button-fill-outline', 'pds-footer-sticky', 'pds-schemed'], implode(' ', $cls));
+    ok('an unknown stored choice reads as the default', portalDesignStyle(['corners' => 'wobbly'])['corners'] === 'look');
+    ok('"your own colour" with no colour chosen adds nothing', portalDesignStyleClasses(['scheme' => 'custom']) === []);
+    ok('a light custom colour gets dark ink (yellow #facc15)', portalDesignStyleVars(['scheme' => 'custom', 'accent' => '#facc15']) === '--pds-accent:#facc15;--pds-ink:#111111;');
+    ok('a dark custom colour gets white ink (navy #1e3a8a)', portalDesignStyleVars(['scheme' => 'custom', 'accent' => '#1E3A8A']) === '--pds-accent:#1e3a8a;--pds-ink:#ffffff;');
+    ok('no custom colour, no variables', portalDesignStyleVars(['scheme' => 'ocean', 'accent' => '#facc15']) === '');
+    $bad = $classic; $bad['style'] = ['sparkle' => 'yes'];
+    ok('an unknown style option is refused', refuses($bad, 'unknown style option'));
+    $bad = $classic; $bad['style'] = ['header' => 'neon'];
+    ok('an unknown choice is refused', refuses($bad, 'unknown choice'));
+    $bad = $classic; $bad['style'] = ['accent' => 'red; background:url(x)'];
+    ok('an accent that is not a #rrggbb colour is refused', refuses($bad, 'accent colour'));
+    $bad = $classic; $bad['style'] = ['footer_text' => "Line one\nLine two"];
+    ok('footer text over two lines is refused', refuses($bad, 'footer text'));
+    $bad = $classic; $bad['style'] = ['footer_text' => str_repeat('x', 201)];
+    ok('footer text over 200 characters is refused', refuses($bad, 'footer text'));
+    $styled = $classic;
+    $styled['style'] = ['scheme' => 'custom', 'accent' => '#0f766e', 'corners' => 'round', 'footer' => 'plain', 'footer_text' => 'ZZ IT desk - call 0123'];
+    ok('a styled design is stored', portalDesignSave($conn, $A, $styled) === []);
+    $back = portalDesignLoad($conn, $A);
+    ok('and its style reads back exactly', $back && $back['style']['scheme'] === 'custom' && $back['style']['accent'] === '#0f766e'
+        && $back['style']['corners'] === 'round' && $back['style']['footer_text'] === 'ZZ IT desk - call 0123' && $back['style']['cards'] === 'look',
+        $back ? json_encode($back['style']) : 'null');
+    portalDesignDelete($conn, $A);
+
     echo "\nThe foreign keys\n";
     $id = (int)$conn->query("SELECT id FROM portal_designs WHERE tenant_id = $B")->fetchColumn();
     $conn->prepare('DELETE FROM portal_designs WHERE id = ?')->execute([$id]);

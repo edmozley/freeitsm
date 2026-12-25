@@ -290,6 +290,25 @@ try {
 } catch (Throwable) {
     // The portal must render even if the settings cannot be read.
 }
+
+/* The portal design (includes/portal_designer.php, GH #604): this person's company's,
+   else the default, else the Appearance template. Resolved on EVERY portal page -
+   the home page draws its blocks from it, and its STYLE (stage 3: colours, header,
+   cards, corners, fonts, footer...) applies to the whole portal, so the home page
+   never looks like a different product from the page you click into next. */
+$ssHomeDesign = null;
+$ssStyleClasses = [];
+$ssStyleVars = '';
+$ssStyle = null;
+try {
+    require_once __DIR__ . '/../../includes/portal_designer.php';
+    $ssHomeDesign = portalDesignForUser(connectToDatabase(), (int)$ss_user_id, $ssAppearance);
+    $ssStyle = portalDesignStyle($ssHomeDesign['style'] ?? []);
+    $ssStyleClasses = portalDesignStyleClasses($ssStyle);
+    $ssStyleVars = portalDesignStyleVars($ssStyle);
+} catch (Throwable $e) {
+    $ssHomeDesign = null;   // index.php falls back to Classic - the portal must render
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>"
@@ -300,9 +319,13 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($pageTitle); ?></title>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=33">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=34">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/self-service.css?v=28">
+<?php if ($ssStyleClasses): ?>
+    <!-- The design's style (GH #604, stage 3). Only fetched when one is chosen. -->
+    <link rel="stylesheet" href="../assets/css/portal-styles.css?v=1">
+<?php endif; ?>
 <?php if ($ssAppearance['background_pattern'] !== ''): ?>
     <!-- Only fetched when a pattern is actually in use. -->
     <link rel="stylesheet" href="../assets/css/self-service-patterns.css?v=4">
@@ -344,21 +367,13 @@ $ssLogoOnPage = ($ssLogoUrl !== '' && ($ssAppearance['logo_position'] ?? 'header
 if ($ssLogoOnPage) {
     $ssBodyClass = trim($ssBodyClass . ' ss-page-logo');
 }
-// The home page is drawn from a design (includes/portal_designer.php, GH #604): this
-// person's company's, else the default, else the Appearance template. Resolved here,
-// once, because the body class below depends on its look; index.php draws it.
-// Scoped to the dashboard so every other portal screen keeps its existing layout.
-$ssHomeDesign = null;
-if (($activeNav ?? '') === 'dashboard') {
-    try {
-        require_once __DIR__ . '/../../includes/portal_designer.php';
-        $ssHomeDesign = portalDesignForUser(connectToDatabase(), (int)$ss_user_id, $ssAppearance);
-    } catch (Throwable $e) {
-        $ssHomeDesign = null;   // index.php falls back to Classic - the portal must render
-    }
-    if ($ssHomeDesign && $ssHomeDesign['look'] === 'cards') {
-        $ssBodyClass = trim($ssBodyClass . ' ss-dashboard-cards');
-    }
+// The look's class is the home page's only (its layout); the style is everywhere.
+if (($activeNav ?? '') === 'dashboard' && $ssHomeDesign && $ssHomeDesign['look'] === 'cards') {
+    $ssBodyClass = trim($ssBodyClass . ' ss-dashboard-cards');
+}
+if ($ssStyleClasses) {
+    $ssBodyClass = trim($ssBodyClass . ' ' . implode(' ', $ssStyleClasses));
+    $ssVars .= $ssStyleVars;   // a custom accent: validated #rrggbb and its ink, from portalDesignStyleVars()
 }
 ?>
 <body class="<?php echo htmlspecialchars($ssBodyClass); ?>"<?php echo $ssVars !== '' ? ' style="' . htmlspecialchars($ssVars, ENT_QUOTES) . '"' : ''; ?>>

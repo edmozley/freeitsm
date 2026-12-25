@@ -1,0 +1,220 @@
+/* ═══ The portal designer's style (GH #604, stage 3) ═══════════════════════════
+   One class on <body> per style choice that is not its default -
+   pds-<option>-<choice>, from portalDesignStyleClasses() - on EVERY portal page.
+   Only fetched when a choice is made, so an install that never touches the style
+   loads nothing new and draws exactly what it drew before.
+
+   How it works: most options do not restyle elements one by one; they change the
+   theme's own TOKENS (--radius-*, --space-*, --font-size-*, --ss-accent...) for the
+   portal, so every rule that already reads a token follows - including dark mode,
+   because the colour tokens are defined per theme in theme.css. Colours are tokens
+   or mixes of them (the accent, the surface, the theme's --shadow); no fixed colour
+   lives here.
+
+   TRAP: never restyle the phone navigation drawer from here - its rules in
+   self-service.css (max-width: 768px) carry !important for a reason. The nav
+   options below are desktop-only for that reason. */
+
+/* ── Colour schemes ─────────────────────────────────────────────────────── */
+body.pds-scheme-ocean    { --ss-accent: var(--pds-ocean-accent);    --ss-accent-hover: var(--pds-ocean-hover);    --ss-accent-soft: var(--pds-ocean-soft); }
+body.pds-scheme-forest   { --ss-accent: var(--pds-forest-accent);   --ss-accent-hover: var(--pds-forest-hover);   --ss-accent-soft: var(--pds-forest-soft); }
+body.pds-scheme-sunset   { --ss-accent: var(--pds-sunset-accent);   --ss-accent-hover: var(--pds-sunset-hover);   --ss-accent-soft: var(--pds-sunset-soft); }
+body.pds-scheme-berry    { --ss-accent: var(--pds-berry-accent);    --ss-accent-hover: var(--pds-berry-hover);    --ss-accent-soft: var(--pds-berry-soft); }
+body.pds-scheme-violet   { --ss-accent: var(--pds-violet-accent);   --ss-accent-hover: var(--pds-violet-hover);   --ss-accent-soft: var(--pds-violet-soft); }
+body.pds-scheme-slate    { --ss-accent: var(--pds-slate-accent);    --ss-accent-hover: var(--pds-slate-hover);    --ss-accent-soft: var(--pds-slate-soft); }
+body.pds-scheme-graphite { --ss-accent: var(--pds-graphite-accent); --ss-accent-hover: var(--pds-graphite-hover); --ss-accent-soft: var(--pds-graphite-soft); }
+/* Your own colour: the accent and its ink come from the server (portalDesignStyleVars),
+   which picks dark or white ink by the colour's luminance. Dark mode lifts it. */
+body.pds-scheme-custom {
+    --ss-accent: var(--pds-accent);
+    --ss-accent-hover: color-mix(in srgb, var(--pds-accent) 80%, black);
+    --ss-accent-soft: color-mix(in srgb, var(--pds-accent) 14%, var(--surface, white));
+    --ss-on-accent: var(--pds-ink);
+}
+[data-theme="dark"] body.pds-scheme-custom {
+    --ss-accent: color-mix(in srgb, var(--pds-accent) 55%, white);
+    --ss-accent-hover: color-mix(in srgb, var(--pds-accent) 35%, white);
+    --ss-accent-soft: color-mix(in srgb, var(--pds-accent) 25%, var(--surface, black));
+    --ss-on-accent: var(--pds-ink);
+}
+/* A scheme recolours the bar too - over an Appearance header colour, which is
+   set on <body> and would otherwise win - and the Cards look's own accent. */
+body.pds-schemed .portal-header { background: linear-gradient(135deg, var(--ss-accent), var(--ss-accent-hover)); }
+body.pds-schemed { --ss-dashboard-accent: var(--ss-accent); }
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+body.pds-header-gradient .portal-header {
+    background: linear-gradient(115deg, var(--ss-accent), color-mix(in srgb, var(--ss-accent) 50%, var(--ss-accent-hover)) 55%, color-mix(in srgb, var(--ss-accent-hover) 70%, black));
+}
+body.pds-header-glass .portal-header {
+    background: color-mix(in srgb, var(--ss-accent) 70%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+body.pds-header-light .portal-header {
+    background: var(--surface, white);
+    color: var(--text);
+    box-shadow: 0 1px 0 var(--border);
+    border-bottom: 3px solid var(--ss-accent);
+}
+[data-theme="dark"] body.pds-header-light .portal-header { box-shadow: 0 1px 0 var(--border); }
+body.pds-header-light .portal-brand { color: var(--text); }
+body.pds-header-light .portal-brand:not(.has-custom-logo) img { filter: brightness(0); }
+[data-theme="dark"] body.pds-header-light .portal-brand:not(.has-custom-logo) img { filter: brightness(0) invert(1); }
+@media (min-width: 769px) {
+    body.pds-header-light .portal-nav .nav-btn { background: transparent; border-color: transparent; color: var(--text-muted); }
+    body.pds-header-light .portal-nav .nav-btn:hover { background: var(--ss-accent-soft); color: var(--ss-accent-hover); }
+    body.pds-header-light .portal-nav .nav-btn.active { background: var(--ss-accent-soft); color: var(--ss-accent); }
+}
+
+body.pds-header-size-compact { --ss-chrome: 40px; }
+body.pds-header-size-compact.ss-page-logo { --ss-chrome: 116px; }
+body.pds-header-size-compact .portal-header { height: 40px; }
+body.pds-header-size-tall { --ss-chrome: 64px; }
+body.pds-header-size-tall.ss-page-logo { --ss-chrome: 140px; }
+body.pds-header-size-tall .portal-header { height: 64px; }
+
+/* ── Navigation buttons (desktop only - see the TRAP above) ─────────────── */
+@media (min-width: 769px) {
+    body.pds-nav-pills .portal-nav .nav-btn { border-radius: var(--radius-pill, 999px); }
+    body.pds-nav-underline .portal-nav .nav-btn,
+    body.pds-nav-plain .portal-nav .nav-btn { background: transparent; border-color: transparent; border-radius: 0; }
+    body.pds-nav-underline .portal-nav .nav-btn { box-shadow: inset 0 -2px 0 transparent; }
+    body.pds-nav-underline .portal-nav .nav-btn:hover { box-shadow: inset 0 -2px 0 color-mix(in srgb, currentColor 50%, transparent); }
+    body.pds-nav-underline .portal-nav .nav-btn.active { box-shadow: inset 0 -3px 0 currentColor; }
+    body.pds-nav-plain .portal-nav .nav-btn.active { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; }
+}
+
+/* ── Page background ────────────────────────────────────────────────────── */
+body.pds-background-wash {
+    background: linear-gradient(180deg, var(--ss-accent-soft), var(--app-bg) 460px) fixed, var(--app-bg);
+}
+body.pds-background-mesh {
+    background:
+        radial-gradient(at 8% 12%, color-mix(in srgb, var(--ss-accent) 26%, transparent), transparent 42%),
+        radial-gradient(at 92% 18%, color-mix(in srgb, var(--ss-accent-hover) 20%, transparent), transparent 40%),
+        radial-gradient(at 55% 100%, color-mix(in srgb, var(--ss-accent) 16%, transparent), transparent 50%),
+        var(--app-bg);
+    background-attachment: fixed;
+}
+body.pds-background-dusk {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--ss-accent-hover) 75%, black), color-mix(in srgb, var(--ss-accent) 45%, black) 55%, color-mix(in srgb, var(--ss-accent) 20%, black)) fixed;
+}
+/* On the dusk background, text straight on the page is light; anything on a card
+   keeps the theme's own text colour. */
+body.pds-background-dusk .portal-layout { color: color-mix(in srgb, white 92%, transparent); }
+body.pds-background-dusk .portal-layout :is(.portal-section, .summary-card, .portal-action, .article-card, .tr-dash-card, .ap-waiting, dialog, table),
+body.pds-background-dusk.ss-dashboard-cards .welcome-section { color: var(--text); }
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+body.pds-cards-flat .portal-layout :is(.portal-section, .summary-card, .portal-action, .article-card, .tr-dash-card) { border-color: transparent; box-shadow: none; }
+body.pds-cards-outlined .portal-layout :is(.portal-section, .summary-card, .portal-action, .article-card, .tr-dash-card) { border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); box-shadow: none; }
+body.pds-cards-raised .portal-layout :is(.portal-section, .summary-card, .portal-action, .article-card, .tr-dash-card) { border-color: transparent; box-shadow: 0 6px 20px var(--shadow); }
+body.pds-cards-glass .portal-layout :is(.portal-section, .summary-card, .portal-action, .article-card, .tr-dash-card) {
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    border: 1px solid color-mix(in srgb, var(--surface) 60%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+body.pds-cards-glass .portal-layout .section-header { background: transparent; }
+body.pds-cards-tinted .portal-layout .section-header { background: var(--ss-accent-soft); border-bottom-color: color-mix(in srgb, var(--ss-accent) 25%, var(--border)); }
+body.pds-cards-tinted .portal-layout .portal-section { border-color: color-mix(in srgb, var(--ss-accent) 25%, var(--border)); }
+
+/* ── Corners: the theme's radius tokens, for the whole portal ───────────── */
+body.pds-corners-sharp   { --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; }
+body.pds-corners-soft    { --radius-sm: 3px; --radius-md: 4px; --radius-lg: 6px; --radius-xl: 6px; }
+body.pds-corners-rounded { --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; }
+body.pds-corners-round   { --radius-sm: 12px; --radius-md: 16px; --radius-lg: 22px; --radius-xl: 28px; }
+
+/* ── Shadows ────────────────────────────────────────────────────────────── */
+body.pds-shadows-none     .portal-layout :is(.portal-section, .summary-card, .portal-action, .article-card, .tr-dash-card) { box-shadow: none; }
+body.pds-shadows-subtle   .portal-layout :is(.portal-section, .summary-card, .portal-action, .article-card, .tr-dash-card) { box-shadow: 0 1px 2px var(--shadow); }
+body.pds-shadows-soft     .portal-layout :is(.portal-section, .summary-card, .portal-action, .article-card, .tr-dash-card) { box-shadow: 0 6px 18px var(--shadow); }
+body.pds-shadows-floating .portal-layout :is(.portal-section, .summary-card, .portal-action, .article-card, .tr-dash-card) { box-shadow: 0 18px 44px var(--shadow), 0 2px 6px var(--shadow); }
+
+/* ── Spacing: the theme's space tokens, inside the page ─────────────────── */
+body.pds-spacing-compact .portal-layout { --space-1: 3px; --space-2: 6px; --space-3: 9px; --space-4: 12px; --space-5: 15px; --space-6: 18px; --space-8: 24px; }
+body.pds-spacing-roomy   .portal-layout { --space-1: 5px; --space-2: 10px; --space-3: 15px; --space-4: 20px; --space-5: 26px; --space-6: 32px; --space-8: 42px; }
+
+/* ── Fonts: families already on people's computers (no downloaded fonts -
+      a font fetched from another site would make every visitor's browser
+      contact it). ────────────────────────────────────────────────────────── */
+body.pds-font-modern   { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, sans-serif; }
+body.pds-font-friendly { font-family: "Trebuchet MS", "Gill Sans", "Gill Sans MT", Candara, Calibri, sans-serif; }
+body.pds-font-rounded  { font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Varela Round", "Segoe UI", sans-serif; }
+body.pds-font-classic  { font-family: Georgia, Cambria, "Times New Roman", Times, serif; }
+body.pds-font-elegant  { font-family: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif; }
+
+/* Text size: the theme's font-size tokens, scaled for the portal. */
+body.pds-text-smaller { --font-size-xs: 10px; --font-size-sm: 11px; --font-size-md: 12px; --font-size-lg: 13px; --font-size-xl: 15px; --font-size-2xl: 17px; --font-size-3xl: 19px; --font-size-4xl: 22px; }
+body.pds-text-larger  { --font-size-xs: 12px; --font-size-sm: 13px; --font-size-md: 14px; --font-size-lg: 16px; --font-size-xl: 18px; --font-size-2xl: 20px; --font-size-3xl: 23px; --font-size-4xl: 28px; }
+
+body.pds-headings-light .portal-layout :is(h1, h2, h3) { font-weight: 400; }
+body.pds-headings-bold  .portal-layout :is(h1, h2, h3) { font-weight: 700; }
+body.pds-headings-heavy .portal-layout :is(h1, h2, h3) { font-weight: 800; letter-spacing: -.02em; }
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+body.pds-buttons-square  .portal-layout :is(.btn, .portal-action, .dashboard-more) { border-radius: 0; }
+body.pds-buttons-rounded .portal-layout :is(.btn, .portal-action, .dashboard-more) { border-radius: var(--radius-lg, 8px); }
+body.pds-buttons-pill    .portal-layout :is(.btn, .portal-action, .dashboard-more) { border-radius: var(--radius-pill, 999px); }
+body.pds-buttons-pill    .portal-layout .portal-action-icon { border-radius: var(--radius-pill, 999px); }
+
+body.pds-button-fill-filled .portal-layout :is(.btn-secondary, .portal-action:not(.is-primary)) {
+    background: var(--ss-accent); border-color: var(--ss-accent); color: var(--ss-on-accent, white);
+}
+body.pds-button-fill-filled .portal-layout .portal-action:not(.is-primary) .portal-action-title { color: inherit; }
+body.pds-button-fill-outline .portal-layout :is(.btn-primary, .portal-action.is-primary) {
+    background: transparent; border: 2px solid var(--ss-accent); color: var(--ss-accent);
+}
+body.pds-button-fill-outline .portal-layout .portal-action.is-primary .portal-action-title { color: var(--ss-accent); }
+body.pds-button-fill-soft .portal-layout :is(.btn-primary, .portal-action.is-primary, .btn-secondary, .portal-action) {
+    background: var(--ss-accent-soft); border-color: transparent; color: var(--ss-accent-hover);
+}
+body.pds-button-fill-soft .portal-layout .portal-action .portal-action-title { color: var(--ss-accent-hover); }
+
+body.pds-button-size-small .portal-layout .btn { padding: var(--space-1, 4px) var(--space-3, 12px); font-size: var(--font-size-sm, 12px); }
+body.pds-button-size-small .portal-layout .portal-action { min-height: 0; padding: var(--space-2, 8px) var(--space-3, 12px); }
+body.pds-button-size-large .portal-layout .btn { padding: var(--space-3, 12px) var(--space-6, 24px); font-size: var(--font-size-lg, 14px); }
+body.pds-button-size-large .portal-layout .portal-action { padding: var(--space-5, 20px); font-size: var(--font-size-lg, 14px); }
+
+/* ── Tables ─────────────────────────────────────────────────────────────── */
+body.pds-tables-lined .portal-layout .ticket-table td { border-bottom: 1px solid var(--border); }
+body.pds-tables-striped .portal-layout .ticket-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--ss-accent) 5%, var(--surface)); }
+body.pds-tables-striped .portal-layout .ticket-table td { border-bottom-color: transparent; }
+body.pds-tables-plain .portal-layout .ticket-table :is(th, td) { border-color: transparent; }
+body.pds-tables-plain .portal-layout .ticket-table th { background: transparent; }
+body.pds-tables-boxed .portal-layout .ticket-table { border: 1px solid var(--border); }
+body.pds-tables-boxed .portal-layout .ticket-table :is(th, td) { border: 1px solid var(--border); }
+
+/* ── Status badges. A badge's colour comes from its status (inline, from the
+      database); "solid" paints the badge in that colour and the text in the
+      surface colour (-webkit-text-fill-color leaves currentColor alone). ──── */
+body.pds-badges-solid .portal-layout :is(.status-badge, .impact-badge, .priority-badge, .req-pill) {
+    box-shadow: inset 0 0 0 999px currentColor; -webkit-text-fill-color: var(--surface, white); border-color: transparent;
+}
+body.pds-badges-outline .portal-layout :is(.status-badge, .impact-badge, .priority-badge, .req-pill) {
+    background: transparent !important; border: 1px solid currentColor;
+}
+body.pds-badges-square .portal-layout :is(.status-badge, .impact-badge, .priority-badge, .req-pill) { border-radius: var(--radius-sm, 4px); }
+
+/* ── Page width: full by default (the UI style guide), or a centred page. ── */
+body.pds-width-1200:not(.portal-app) .portal-layout { max-width: 1200px; margin-left: auto; margin-right: auto; }
+body.pds-width-1400:not(.portal-app) .portal-layout { max-width: 1400px; margin-left: auto; margin-right: auto; }
+body.pds-width-1600:not(.portal-app) .portal-layout { max-width: 1600px; margin-left: auto; margin-right: auto; }
+
+/* ── Footer (drawn by self-service/includes/footer.php when chosen) ──────── */
+.pds-footer {
+    padding: var(--space-4, 16px) var(--space-8, 32px);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: var(--font-size-sm, 12px);
+    text-align: center;
+}
+body.pds-footer-sticky .pds-footer { position: sticky; bottom: 0; z-index: 50; box-shadow: 0 -2px 10px var(--shadow); }
+body.pds-background-dusk .pds-footer { background: color-mix(in srgb, var(--surface) 85%, transparent); }
+/* A footer belongs at the bottom of the window, not halfway up a short page: the
+   page fills the window and the content takes the slack. Not on the full-height
+   app pages (body.portal-app), which size themselves and show no footer. */
+body:is(.pds-footer-plain, .pds-footer-sticky):not(.portal-app) { display: flex; flex-direction: column; min-height: 100vh; }
+body:is(.pds-footer-plain, .pds-footer-sticky):not(.portal-app) > .portal-layout { flex: 1 0 auto; }

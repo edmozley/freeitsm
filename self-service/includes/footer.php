@@ -29,6 +29,14 @@ $pageScripts = $pageScripts ?? '';
 $pageData    = $pageData ?? [];
 ?>
     </div><!-- /.portal-layout -->
+<?php
+/* The design's footer (GH #604, stage 3): only when one is chosen, and never on the
+   full-height app pages (body.portal-app - a ticket's conversation, a course), whose
+   layout is "the window minus the chrome" and has no room below. Plain text only:
+   the footer text is validated on save (one line, 200 characters) and escaped here. */
+if (!empty($ssStyle) && ($ssStyle['footer'] ?? 'none') !== 'none' && strpos(' ' . ($ssBodyClass ?? '') . ' ', ' portal-app ') === false): ?>
+    <footer class="pds-footer"><?php echo htmlspecialchars($ssStyle['footer_text'] !== '' ? $ssStyle['footer_text'] : t('self-service.portal')); ?></footer>
+<?php endif; ?>
 
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces ?? ['common', 'self-service']), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <script src="../assets/js/i18n.js?v=4"></script>

@@ -46,6 +46,86 @@ const PORTAL_DESIGN_LOOKS = ['classic', 'cards'];
 const PORTAL_DESIGN_TEMPLATES = ['classic', 'cards'];
 
 /**
+ * The style (stage 3): every option and its choices. The FIRST choice of each is
+ * the default and means "as the look draws it" - a design that leaves them all at
+ * the default draws exactly what it drew before stage 3 (Classic: 7.8.0's page).
+ * Each other choice becomes a body class, pds-<option>-<choice>, styled in
+ * assets/css/portal-styles.css on EVERY portal page, not only the home page.
+ * Ed, 25 Dec 2026: "get super creative" - colours, header, background, cards,
+ * corners, shadows, spacing, fonts, buttons, tables, badges, footer, width.
+ * TRAP: choices are fixed lists (no typed config); the only typed values are the
+ * custom accent colour (a #rrggbb picked from a colour picker) and the footer text.
+ */
+const PORTAL_DESIGN_STYLE = [
+    'scheme'      => ['portal', 'ocean', 'forest', 'sunset', 'berry', 'violet', 'slate', 'graphite', 'custom'],
+    'header'      => ['standard', 'gradient', 'glass', 'light'],
+    'header_size' => ['standard', 'compact', 'tall'],
+    'nav'         => ['look', 'pills', 'underline', 'plain'],
+    'background'  => ['plain', 'wash', 'mesh', 'dusk'],
+    'cards'       => ['look', 'flat', 'outlined', 'raised', 'glass', 'tinted'],
+    'corners'     => ['look', 'sharp', 'soft', 'rounded', 'round'],
+    'shadows'     => ['look', 'none', 'subtle', 'soft', 'floating'],
+    'spacing'     => ['look', 'compact', 'roomy'],
+    'font'        => ['standard', 'modern', 'friendly', 'rounded', 'classic', 'elegant'],
+    'text'        => ['standard', 'smaller', 'larger'],
+    'headings'    => ['standard', 'light', 'bold', 'heavy'],
+    'buttons'     => ['look', 'square', 'rounded', 'pill'],
+    'button_fill' => ['look', 'filled', 'outline', 'soft'],
+    'button_size' => ['standard', 'small', 'large'],
+    'tables'      => ['look', 'lined', 'striped', 'plain', 'boxed'],
+    'badges'      => ['look', 'solid', 'outline', 'square'],
+    'width'       => ['full', '1200', '1400', '1600'],
+    'footer'      => ['none', 'plain', 'sticky'],
+];
+
+/** A style with every option present: unknown or missing choices become the default. */
+function portalDesignStyle($style): array
+{
+    $style = is_array($style) ? $style : [];
+    $out = [];
+    foreach (PORTAL_DESIGN_STYLE as $k => $choices) {
+        $out[$k] = in_array($style[$k] ?? null, $choices, true) ? $style[$k] : $choices[0];
+    }
+    $accent = (string)($style['accent'] ?? '');
+    $out['accent'] = preg_match('/^#[0-9a-fA-F]{6}$/', $accent) ? strtolower($accent) : '';
+    $text = (string)($style['footer_text'] ?? '');
+    $out['footer_text'] = preg_match('/^[^\x00-\x1F\x7F]{0,200}$/u', $text) ? $text : '';
+    return $out;
+}
+
+/** The body classes for a style: one per option that is not its default. */
+function portalDesignStyleClasses(array $style): array
+{
+    $style = portalDesignStyle($style);
+    $classes = [];
+    foreach (PORTAL_DESIGN_STYLE as $k => $choices) {
+        if ($style[$k] !== $choices[0]) $classes[] = 'pds-' . str_replace('_', '-', $k) . '-' . $style[$k];
+    }
+    // A custom scheme with no colour chosen draws as the portal's own colours.
+    if ($style['scheme'] === 'custom' && $style['accent'] === '') $classes = array_values(array_diff($classes, ['pds-scheme-custom']));
+    // One class for "a scheme is in use", so the header rule is written once.
+    if (preg_grep('/^pds-scheme-/', $classes)) $classes[] = 'pds-schemed';
+    return $classes;
+}
+
+/**
+ * The CSS custom properties a custom accent needs: the colour, and the ink on it -
+ * dark or white, whichever reads better (relative luminance, WCAG). The dark theme
+ * lightens the accent in CSS and always uses dark ink on it.
+ */
+function portalDesignStyleVars(array $style): string
+{
+    $style = portalDesignStyle($style);
+    if ($style['scheme'] !== 'custom' || $style['accent'] === '') return '';
+    $hex = substr($style['accent'], 1);
+    $lin = function (int $c): float { $c /= 255; return $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4; };
+    $l = 0.2126 * $lin(hexdec(substr($hex, 0, 2))) + 0.7152 * $lin(hexdec(substr($hex, 2, 2))) + 0.0722 * $lin(hexdec(substr($hex, 4, 2)));
+    // White ink when it contrasts better than near-black (#111: luminance about 0.0056).
+    $ink = (1.05 / ($l + 0.05)) >= (($l + 0.05) / 0.0556) ? '#ffffff' : '#111111';
+    return '--pds-accent:' . $style['accent'] . ';--pds-ink:' . $ink . ';';
+}
+
+/**
  * Every widget: the widths it can be drawn at, the portal module it needs (null =
  * always available), and its options with their defaults. A widget is never
  * offered for a column it does not fit.
@@ -91,7 +171,7 @@ function portalDesignTemplate(string $template, array $settings = []): array
             'help_label'    => (string)($settings['cards_help_label'] ?? ''),
             'primary'       => (string)($settings['cards_primary_action'] ?? 'service'),
         ]);
-        return ['tenant_id' => 0, 'look' => 'cards', 'template' => 'cards', 'stored' => false, 'sections' => [
+        return ['tenant_id' => 0, 'look' => 'cards', 'template' => 'cards', 'stored' => false, 'style' => portalDesignStyle([]), 'sections' => [
             ['layout' => 'two_one', 'columns' => [[portalDesignWidget('welcome')], [$actions]]],
             ['layout' => 'one',     'columns' => [[portalDesignWidget('approvals'), portalDesignWidget('training')]]],
             ['layout' => 'two_one', 'columns' => [
@@ -100,7 +180,7 @@ function portalDesignTemplate(string $template, array $settings = []): array
             ]],
         ]];
     }
-    return ['tenant_id' => 0, 'look' => 'classic', 'template' => 'classic', 'stored' => false, 'sections' => [
+    return ['tenant_id' => 0, 'look' => 'classic', 'template' => 'classic', 'stored' => false, 'style' => portalDesignStyle([]), 'sections' => [
         ['layout' => 'one', 'columns' => [[
             portalDesignWidget('welcome'), portalDesignWidget('approvals'), portalDesignWidget('actions'),
             portalDesignWidget('training'), portalDesignWidget('counts'), portalDesignWidget('requests'),
@@ -123,11 +203,26 @@ function portalDesignReady(PDO $conn): bool
     }
 }
 
+/** True once Database Verification has added the style column (stage 3). */
+function portalDesignHasStyle(PDO $conn): bool
+{
+    static $has = null;
+    if ($has !== null) return $has;
+    try {
+        $conn->query('SELECT style FROM portal_designs LIMIT 0');
+        return $has = true;
+    } catch (Throwable $e) {
+        return $has = false;
+    }
+}
+
 /** The stored design for exactly this tenant (0 = the default), or null. */
 function portalDesignLoad(PDO $conn, int $tenantId): ?array
 {
     if (!portalDesignReady($conn)) return null;
-    $d = $conn->prepare('SELECT id, tenant_id, look, template FROM portal_designs WHERE tenant_id = ?');
+    // SELECT *: the style column (stage 3) may not exist yet on an install that has not
+    // run Database Verification since; a missing one reads as the default style.
+    $d = $conn->prepare('SELECT * FROM portal_designs WHERE tenant_id = ?');
     $d->execute([$tenantId]);
     $row = $d->fetch(PDO::FETCH_ASSOC);
     if (!$row) return null;
@@ -153,6 +248,7 @@ function portalDesignLoad(PDO $conn, int $tenantId): ?array
         'look'      => in_array($row['look'], PORTAL_DESIGN_LOOKS, true) ? $row['look'] : 'classic',
         'template'  => (string)$row['template'],
         'stored'    => true,
+        'style'     => portalDesignStyle(json_decode((string)($row['style'] ?? ''), true)),
         'sections'  => $sections,
     ];
 }
@@ -200,6 +296,17 @@ function portalDesignValidate(array $design): array
     $errors = [];
     $widgets = portalDesignWidgets();
     if (!in_array($design['look'] ?? '', PORTAL_DESIGN_LOOKS, true)) $errors[] = 'Unknown look.';
+    foreach (($design['style'] ?? []) as $k => $v) {
+        if ($k === 'accent') {
+            if ($v !== '' && !(is_string($v) && preg_match('/^#[0-9a-fA-F]{6}$/', $v))) $errors[] = 'The accent colour must be a colour such as #0369a1.';
+        } elseif ($k === 'footer_text') {
+            if (!is_string($v) || !preg_match('/^[^\x00-\x1F\x7F]{0,200}$/u', $v)) $errors[] = 'The footer text must be at most 200 characters on one line.';
+        } elseif (!isset(PORTAL_DESIGN_STYLE[$k])) {
+            $errors[] = "Unknown style option $k.";
+        } elseif (!in_array($v, PORTAL_DESIGN_STYLE[$k], true)) {
+            $errors[] = "Unknown choice for $k.";
+        }
+    }
     $sections = $design['sections'] ?? null;
     if (!is_array($sections) || !$sections) return array_merge($errors, ['A design needs at least one section.']);
     if (count($sections) > 30) $errors[] = 'A design can have at most 30 sections.';
@@ -252,6 +359,12 @@ function portalDesignSave(PDO $conn, int $tenantId, array $design, ?int $analyst
         $conn->prepare('INSERT INTO portal_designs (tenant_id, look, template, updated_by, created_datetime, updated_datetime) VALUES (?, ?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())')
              ->execute([$tenantId, $design['look'], $template, $analystId]);
         $designId = (int)$conn->lastInsertId();
+        if (portalDesignHasStyle($conn)) {
+            // Every option at its default is stored as NULL: "no style chosen" (Feature Bingo reads it).
+            $st = portalDesignStyle($design['style'] ?? []);
+            $conn->prepare('UPDATE portal_designs SET style = ? WHERE id = ?')
+                 ->execute([portalDesignStyleClasses($st) || $st['footer_text'] !== '' ? json_encode($st) : null, $designId]);
+        }
         $sIns = $conn->prepare('INSERT INTO portal_design_sections (design_id, sort_order, layout) VALUES (?, ?, ?)');
         $wIns = $conn->prepare('INSERT INTO portal_design_widgets (section_id, col, sort_order, widget, title, options) VALUES (?, ?, ?, ?, ?, ?)');
         foreach (array_values($design['sections']) as $si => $sec) {

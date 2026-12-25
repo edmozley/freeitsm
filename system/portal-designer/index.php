@@ -37,9 +37,9 @@ requireModuleAccess('system');
     <title><?php echo htmlspecialchars(pageTitle('system', t('system.portal_designer.heading'))); ?></title>
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <script src="../../assets/js/i18n.js?v=4"></script>
-    <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=34">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/portal-designer.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/portal-designer.css?v=3">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="system" data-mobile-page="portal-designer">
@@ -93,14 +93,23 @@ requireModuleAccess('system');
                 </div>
             </div>
             <aside class="pdz-tray">
-                <h2><?php echo htmlspecialchars(t('system.portal_designer.tray_heading')); ?></h2>
-                <p><?php echo htmlspecialchars(t('system.portal_designer.tray_desc')); ?></p>
-                <div class="pdz-tray-list" id="pdzTray"></div>
+                <div class="pdz-side-tabs" role="tablist">
+                    <button type="button" class="pdz-view active" data-side="blocks" role="tab" aria-selected="true"><?php echo htmlspecialchars(t('system.portal_designer.tray_heading')); ?></button>
+                    <button type="button" class="pdz-view" data-side="style" role="tab" aria-selected="false"><?php echo htmlspecialchars(t('system.portal_designer.style_heading')); ?></button>
+                </div>
+                <div id="pdzSideBlocks">
+                    <p><?php echo htmlspecialchars(t('system.portal_designer.tray_desc')); ?></p>
+                    <div class="pdz-tray-list" id="pdzTray"></div>
+                </div>
+                <div id="pdzSideStyle" hidden>
+                    <p><?php echo htmlspecialchars(t('system.portal_designer.style_desc')); ?></p>
+                    <div id="pdzStyle"></div>
+                </div>
             </aside>
         </div>
     </div>
     <script src="../../assets/js/toast.js"></script>
-    <script src="../../assets/js/portal-designer.js?v=3"></script>
+    <script src="../../assets/js/portal-designer.js?v=5"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

@@ -85,6 +85,31 @@ require __DIR__ . '/_top.php';
     <p><strong>Start from</strong> a template and press <strong>Use</strong> to replace what is on the canvas with it - then change anything. Nothing is saved until you press Save, and Classic is always there to go back to.</p>
 </div>
 
+<!-- 4b. Style -->
+<div class="help-section" id="style">
+    <div class="help-section-header"><?php echo helpSectionNum('style'); ?>
+        <div>
+            <h3>Style</h3>
+            <p>How the whole portal looks - every page, not only the home page. Open <strong>Style</strong> beside Blocks; the preview shows each change straight away.</p>
+        </div>
+    </div>
+    <div class="help-table"><table>
+        <thead><tr><th>Group</th><th>Choices</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Colour</strong></td><td>A colour scheme - Ocean, Forest, Sunset, Berry, Violet, Slate, Graphite - or <strong>Your own</strong> colour from a colour picker. Each scheme has a light and a dark version, checked to stay readable; with your own colour, FreeITSM picks dark or white text on it by how light it is.</td></tr>
+            <tr><td><strong>Header</strong></td><td>Standard, gradient, glass (see-through) or light; compact, standard or tall; menu buttons as pills, underlined or plain text</td></tr>
+            <tr><td><strong>Page</strong></td><td>A plain background, a soft wash, a colour mesh or dusk; full width or a narrower page; compact or roomy spacing</td></tr>
+            <tr><td><strong>Cards</strong></td><td>Flat, outlined, raised, glass or with tinted headings; corners from sharp to extra round; shadows from none to floating</td></tr>
+            <tr><td><strong>Text</strong></td><td>Modern, friendly, rounded, classic serif or elegant serif; smaller or larger text; light, bold or heavy headings</td></tr>
+            <tr><td><strong>Buttons</strong></td><td>Square, rounded or pill; filled, outlined or a soft tint; small or large</td></tr>
+            <tr><td><strong>Tables and badges</strong></td><td>Lined, striped, plain or boxed tables; solid or outlined status badges, or square corners</td></tr>
+            <tr><td><strong>Footer</strong></td><td>None, at the end of the page, or always at the bottom of the window - with your own text, up to 200 characters</td></tr>
+        </tbody>
+    </table></div>
+    <p>Every option starts at <em>as the look draws it</em>, which changes nothing. <strong>Reset</strong> puts them all back. A template you pick with <strong>Use</strong> replaces the layout and keeps your style.</p>
+    <div class="help-note">The fonts are ones already on people's computers - FreeITSM never downloads a font from another website, which would make every visitor's browser contact it. Where a computer does not have the font, it shows the nearest one it has.</div>
+</div>
+
 <!-- 5. Companies -->
 <div class="help-section" id="companies">
     <div class="help-section-header"><?php echo helpSectionNum('companies'); ?>

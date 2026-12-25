@@ -206,6 +206,15 @@
        degraded STATE colours are data. Emerald is the registered brand. */
     --ss-accent:       #10b981;  --ss-accent-hover:  #059669;
     --ss-accent-soft:  #d1fae5;  --ss-on-accent:     #ffffff;
+    /* Portal designer colour schemes (GH #604, assets/css/portal-styles.css). White text
+       on every accent here reads at 4.5:1 or better. */
+    --pds-ocean-accent: #0369a1;  --pds-ocean-hover: #075985;  --pds-ocean-soft: #e0f2fe;
+    --pds-forest-accent: #15803d;  --pds-forest-hover: #166534;  --pds-forest-soft: #dcfce7;
+    --pds-sunset-accent: #c2410c;  --pds-sunset-hover: #9a3412;  --pds-sunset-soft: #ffedd5;
+    --pds-berry-accent: #be185d;  --pds-berry-hover: #9d174d;  --pds-berry-soft: #fce7f3;
+    --pds-violet-accent: #6d28d9;  --pds-violet-hover: #5b21b6;  --pds-violet-soft: #ede9fe;
+    --pds-slate-accent: #334155;  --pds-slate-hover: #1e293b;  --pds-slate-soft: #e2e8f0;
+    --pds-graphite-accent: #262626;  --pds-graphite-hover: #0a0a0a;  --pds-graphite-soft: #e5e5e5;
 
     /* Network Mapper module (cyan) accents — editor CHROME only; the diagram
        canvas + nodes stay a light worksheet. Cyan is the registered brand. */
@@ -373,6 +382,15 @@
 
     --ss-accent:       #34d399;  --ss-accent-hover:  #6ee7b7;
     --ss-accent-soft:  #0f2e24;  --ss-on-accent:     #ffffff;
+    /* Portal designer colour schemes, dark: lifted to read on a dark surface, with dark
+       ink on them (portal-styles.css), never white. */
+    --pds-ocean-accent: #38bdf8;  --pds-ocean-hover: #7dd3fc;  --pds-ocean-soft: #0c2a3d;
+    --pds-forest-accent: #4ade80;  --pds-forest-hover: #86efac;  --pds-forest-soft: #0f2e1a;
+    --pds-sunset-accent: #fb923c;  --pds-sunset-hover: #fdba74;  --pds-sunset-soft: #3a1d0b;
+    --pds-berry-accent: #f472b6;  --pds-berry-hover: #f9a8d4;  --pds-berry-soft: #3a0f24;
+    --pds-violet-accent: #a78bfa;  --pds-violet-hover: #c4b5fd;  --pds-violet-soft: #241a3d;
+    --pds-slate-accent: #94a3b8;  --pds-slate-hover: #cbd5e1;  --pds-slate-soft: #1e2633;
+    --pds-graphite-accent: #d4d4d4;  --pds-graphite-hover: #f5f5f5;  --pds-graphite-soft: #262626;
 
     /* Network Mapper module (cyan) — accent nudged lighter to read on dark */
     --nm-accent:       #22d3ee;  --nm-accent-hover:  #67e8f9;

@@ -157,6 +157,7 @@ try {
         strpos($bodyClass($classic), 'ss-dashboard-cards') === false && strpos($classic, 'pd-section pd-two_one') !== false && strpos($classic, 'id="ticketOverviewBody"') === false,
         $bodyClass($classic));
     ok('Classic: every element id at most once', repeatedIds($classic) === [], implode(', ', repeatedIds($classic)));
+    ok('with no style chosen, no style sheet and no footer (nothing new is loaded)', strpos($classic, 'portal-styles.css') === false && strpos($classic, 'pds-footer') === false && strpos($bodyClass($classic), 'pds-') === false);
     $setLayout('cards');
     $cards = call('self-service/index.php', $portalSession, $portalToken);
     ok('Cards: the Cards class on <body>, its two main-and-side sections and the ticket overview',
@@ -172,7 +173,7 @@ try {
     require_once __DIR__ . '/../includes/portal_designer.php';
     if (portalDesignReady($conn) && !portalDesignLoad($conn, 990003)) {
         $conn->prepare('UPDATE users SET tenant_id = 990003 WHERE id = ?')->execute([$userId]);
-        $own = ['look' => 'classic', 'template' => '', 'sections' => [
+        $own = ['look' => 'classic', 'template' => '', 'style' => ['scheme' => 'ocean', 'corners' => 'round', 'footer' => 'plain', 'footer_text' => 'ZZ desk <b>call</b> 0123'], 'sections' => [
             ['layout' => 'one_two', 'columns' => [[portalDesignWidget('status')], [portalDesignWidget('tickets', [], 'ZZ Your calls'), portalDesignWidget('welcome')]]],
         ]];
         ok("the company's design is stored", portalDesignSave($conn, 990003, $own) === []);
@@ -183,6 +184,10 @@ try {
             strpos($mine, 'id="statusContainer"') !== false && strpos($mine, 'id="statusContainer"') < strpos($mine, 'id="ticketsContainer"')
             && strpos($mine, 'id="articlesContainer"') === false);
         ok('every element id at most once', repeatedIds($mine) === [], implode(', ', repeatedIds($mine)));
+        $help = call('self-service/help-centre.php', $portalSession, $portalToken);
+        ok("its style reaches another portal page (the Help Centre): the classes and the style sheet",
+            strpos($bodyClass($help), 'pds-scheme-ocean') !== false && strpos($bodyClass($help), 'pds-corners-round') !== false && strpos($help, 'portal-styles.css') !== false, $bodyClass($help));
+        ok('the footer is there, its text escaped', strpos($help, 'ZZ desk &lt;b&gt;call&lt;/b&gt; 0123') !== false && strpos($help, 'ZZ desk <b>') === false);
         $conn->prepare('UPDATE users SET tenant_id = 990004 WHERE id = ?')->execute([$userId]);
         $other = call('self-service/index.php', $portalSession, $portalToken);
         ok("someone in another company never sees it (they get the template)", strpos($other, 'ZZ Your calls') === false && strpos($other, 'pd-one_two') === false);

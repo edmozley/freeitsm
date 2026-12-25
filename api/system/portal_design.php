@@ -81,6 +81,7 @@ try {
                 'cards'   => portalDesignTemplate('cards', $settings),
             ],
             'layouts'   => PORTAL_DESIGN_LAYOUTS,
+            'style_options' => PORTAL_DESIGN_STYLE,   // stage 3: each option's choices, the first the default
             'looks'     => PORTAL_DESIGN_LOOKS,
             'widgets'   => $widgets,
             'companies' => portalDesignCompanies($conn),

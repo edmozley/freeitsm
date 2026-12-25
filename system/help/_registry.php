@@ -515,11 +515,12 @@ function getHelpTopics() {
                 ['id' => 'sections',  'label' => 'Sections and columns'],
                 ['id' => 'blocks',    'label' => 'Blocks'],
                 ['id' => 'looks',     'label' => 'Looks and templates'],
+                ['id' => 'style',     'label' => 'Style'],
                 ['id' => 'companies', 'label' => 'A design for each company'],
             ],
             'terms' => 'self-service portal home page dashboard designer layout arrange drag drop blocks widgets'
                      . ' sections columns two thirds one third cards classic template look heading rename terminology'
-                     . ' company per company multi-company brand',
+                     . ' company per company multi-company brand style colour scheme header background cards corners shadows font buttons footer sticky',
         ],
         'portal-profile' => [
             'hero' => 'Portal profile',

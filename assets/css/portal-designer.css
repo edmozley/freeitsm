@@ -120,3 +120,20 @@ body {
 .pdz-frame-wrap iframe { display: block; width: 100%; height: 1100px; border: 0; margin: 0 auto; }
 /* Phone: the frame at a phone's width, so the portal's own phone rules take over. */
 .pdz-phone .pdz-frame-wrap iframe { width: 390px; max-width: 100%; }
+
+/* ── Style tab (stage 3) ────────────────────────────────────────────────── */
+.pdz-side-tabs { display: flex; gap: var(--space-2, 8px); margin-bottom: var(--space-3, 12px); }
+#pdzSideBlocks[hidden], #pdzSideStyle[hidden] { display: none; }
+#pdzStyle { display: grid; gap: var(--space-3, 12px); }
+.pdz-style-group { margin: 0; padding: var(--space-3, 12px); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px); display: grid; gap: var(--space-2, 8px); }
+.pdz-style-group legend { padding: 0 var(--space-1, 4px); font-size: var(--font-size-xs, 11px); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted, #666); }
+.pdz-style-group select, .pdz-style-group input[type=text] { width: 100%; box-sizing: border-box; }
+.pdz-swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2, 8px); }
+.pdz-swatch {
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-1, 4px); padding: var(--space-2, 8px) var(--space-1, 4px);
+    border: 2px solid transparent; border-radius: var(--radius-md, 6px); background: var(--surface-2, #f7f8f9); cursor: pointer; font: inherit;
+}
+.pdz-swatch span { width: 28px; height: 28px; border-radius: var(--radius-pill, 999px); box-shadow: inset 0 0 0 1px var(--border, #ccc); }
+.pdz-swatch small { font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666); }
+.pdz-swatch.on { border-color: var(--accent, #546e7a); }
+.pdz-opt input[type=color] { width: 100%; height: 34px; padding: var(--space-1, 4px); border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); }

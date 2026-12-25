@@ -5770,6 +5770,7 @@ CREATE TABLE IF NOT EXISTS `portal_designs` (
     `tenant_id`        INT NOT NULL DEFAULT 0,          -- 0 = the default design
     `look`             VARCHAR(20) NOT NULL DEFAULT 'classic',   -- classic | cards
     `template`         VARCHAR(20) NOT NULL DEFAULT '',  -- the template it started from
+    `style`            TEXT NULL,                        -- JSON, PORTAL_DESIGN_STYLE choices (stage 3); NULL = every default
     `updated_by`       INT NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime` DATETIME NULL,
