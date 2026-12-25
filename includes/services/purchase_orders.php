@@ -758,14 +758,35 @@ final class PurchaseOrdersService
      */
     public static function list(PDO $conn, ActorContext $ctx, array $f = []): array
     {
+        return self::listWithMeta($conn, $ctx, $f)['rows'];
+    }
+
+    /**
+     * The list plus whether a filtered fetch found rows beyond ROWS_CAP. The
+     * ordinary list() shape stays unchanged for its many callers; capped here
+     * describes the fetch-all safety bound, not the requested limit/offset window.
+     * has_more is known for the filtered path and null for an unprobed SQL window.
+     *
+     * @return array{rows: list<array>, capped: bool, has_more: bool|null}
+     */
+    public static function listWithMeta(PDO $conn, ActorContext $ctx, array $f = []): array
+    {
         if (empty($f['overdue']) && empty($f['tile'])) {
-            return self::listPage($conn, $ctx, $f);
+            // The SQL window has not looked beyond itself; the REST adapter
+            // probes one row when it needs to distinguish full from capped.
+            return ['rows' => self::listPage($conn, $ctx, $f), 'capped' => false, 'has_more' => null];
         }
 
         $limit  = max(1, min(500, (int)($f['limit'] ?? 200)));
         $offset = max(0, (int)($f['offset'] ?? 0));
-        [$rows] = self::allRows($conn, $ctx, $f);
-        return array_slice($rows, $offset, $limit);
+        [$rows, $capped] = self::allRows($conn, $ctx, $f);
+        return [
+            'rows' => array_slice($rows, $offset, $limit),
+            'capped' => $capped,
+            // This path already holds the complete filtered result (up to the
+            // safety cap), so it need not be fetched again for a boundary probe.
+            'has_more' => count($rows) > $offset + $limit,
+        ];
     }
 
     /** Apply the filters which need a shaped row, after the raw SQL pages are complete. */
@@ -842,7 +863,7 @@ final class PurchaseOrdersService
      */
     public static function dashboard(PDO $conn, ActorContext $ctx, array $f = []): array
     {
-        [$rows] = self::allRows($conn, $ctx, self::costCentreFilter($f));   // every PO, not just the latest 500 (GH #614: of one cost centre, when chosen)
+        [$rows, $capped] = self::allRows($conn, $ctx, self::costCentreFilter($f));   // every PO, not just the latest 500 (GH #614: of one cost centre, when chosen)
         $settings = self::settings($conn);
         // #603: whose tile choice and statuses - the company this person is working in (its own
         // choice, else the install's); in the all-companies view, the install's.
@@ -876,7 +897,7 @@ final class PurchaseOrdersService
                 $tiles[] = ['key' => $k, 'count' => $n];
             }
         }
-        return ['tiles' => $tiles, 'overdue_days' => $settings['overdue_days']];
+        return ['tiles' => $tiles, 'overdue_days' => $settings['overdue_days'], 'capped' => $capped];
     }
 
     /**
@@ -3045,14 +3066,14 @@ final class PurchaseOrdersService
      * added together - the money figures come one block per currency.
      *
      * @param array $party  one of ['supplier_id' => int], ['customer_tenant_id' => int], ['party_name' => string]
-     * @return array{name:string, kind:string, link:?string, count:int, open:int, waiting:int, years:array{0:int,1:int}, months:string[], money:array, statuses:array}
+     * @return array{name:string, kind:string, link:?string, capped:bool, count:int, open:int, waiting:int, years:array{0:int,1:int}, months:string[], money:array, statuses:array}
      */
     public static function partySummary(PDO $conn, ActorContext $ctx, array $party): array
     {
         $f = array_intersect_key($party, array_flip(['supplier_id', 'customer_tenant_id', 'party_name']));
         if (!$f) throw new ServiceError('validation', 'invalid_field', 'Say which organisation.');
         if (!analystCanAccessModule($conn, $ctx->actorId, 'purchase-orders')) throw new ServiceError('forbidden', 'forbidden', 'You need the Purchase orders module for that.');
-        [$rows] = self::allRows($conn, $ctx, $f);
+        [$rows, $capped] = self::allRows($conn, $ctx, $f);
         $kind = isset($f['supplier_id']) ? 'supplier' : (isset($f['customer_tenant_id']) ? 'customer' : 'other');
         $name = $rows ? (string)$rows[0]['party'] : '';
         if ($name === '' && $kind === 'supplier') {
@@ -3067,7 +3088,7 @@ final class PurchaseOrdersService
             $link = $kind === 'supplier' ? entityLink('supplier', (int)$f['supplier_id']) : entityLink('company', (int)$f['customer_tenant_id']);
         }
 
-        return ['name' => $name, 'kind' => $kind, 'link' => $link] + self::summarise($conn, $rows);
+        return ['name' => $name, 'kind' => $kind, 'link' => $link, 'capped' => $capped] + self::summarise($conn, $rows);
     }
 
     /**
@@ -3170,16 +3191,25 @@ final class PurchaseOrdersService
      * All the rows list() gives for $f, a raw SQL page at a time. Post-filters run only
      * after every page is present; applying them per page would also stop the loop early
      * whenever a filtered page happened to contain fewer than 500 matches. ROWS_CAP stays.
+     * The optional cap is a test seam; production callers use ROWS_CAP.
      */
     private const ROWS_CAP = 20000;
-    private static function allRows(PDO $conn, ActorContext $ctx, array $f): array
+    private static function allRows(PDO $conn, ActorContext $ctx, array $f, int $rowCap = self::ROWS_CAP): array
     {
+        $cap = max(1, $rowCap);
         $rows = [];
         $capped = true;
-        for ($offset = 0; $offset < self::ROWS_CAP; $offset += 500) {
-            $page = self::listPage($conn, $ctx, array_merge($f, ['limit' => 500, 'offset' => $offset]));
+        for ($offset = 0; $offset < $cap; $offset += 500) {
+            $limit = min(500, $cap - $offset);
+            $page = self::listPage($conn, $ctx, array_merge($f, ['limit' => $limit, 'offset' => $offset]));
             $rows = array_merge($rows, $page);
-            if (count($page) < 500) { $capped = false; break; }
+            if (count($page) < $limit) { $capped = false; break; }
+        }
+        if ($capped) {
+            // A full final page is not proof of another row: probe once so an
+            // exactly-at-the-cap result is not reported as truncated.
+            $probe = self::listPage($conn, $ctx, array_merge($f, ['limit' => 1, 'offset' => $cap]));
+            $capped = count($probe) > 0;
         }
         return [self::filterListRows($conn, $ctx, $rows, $f), $capped];
     }

@@ -11335,7 +11335,7 @@
                     "p": "\/purchase-orders",
                     "perm": "purchase_orders.read",
                     "s": "List \/ search purchase orders",
-                    "d": "Purchase orders in the key's companies, newest first, with their status, other party, total and how long they have been waiting. The same rows the Purchase orders list shows the key's analyst. q searches the number, their number, title, notes, the other party and line text. Up to 500 matches are looked through per call; page through them with page and per_page.",
+                    "d": "Purchase orders in the key's companies, newest first, with their status, other party, total and how long they have been waiting. The same rows the Purchase orders list shows the key's analyst. q searches the number, their number, title, notes, the other party and line text. A window of up to 500 matches is selected per call, then page and per_page slice that window. meta.capped is true when more matches may exist outside the window or rows were found beyond the filtered 20,000-row safety cap; then meta.total is the window count, not the install-wide total. Narrow the filters to reach older rows.",
                     "params": [
                         {
                             "name": "q",
