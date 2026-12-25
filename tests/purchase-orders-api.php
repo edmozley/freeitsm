@@ -12,6 +12,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *   FREEITSM_TEST_DATABASE=<throwaway db> FREEITSM_TEST_URL=http://localhost/<that install> php tests/purchase-orders-api.php
  *
  * Makes ZZ purchase orders, a ZZ analyst and ZZ API keys, and removes them in finally.
+ * The final cap cases add 500/501 isolated rows, also tracked and deleted by id.
  * Refuses to run unless config.php points at FREEITSM_TEST_DATABASE.
  */
 chdir(__DIR__ . '/..');
@@ -32,6 +33,7 @@ if (!PurchaseOrdersService::ready($conn)) { echo "(skipped: run Database Verific
 
 $admin = (int)$conn->query("SELECT id FROM analysts WHERE is_active = 1 AND is_admin = 1 ORDER BY id LIMIT 1")->fetchColumn();
 $made = ['keys' => [], 'analyst' => 0, 'supplier' => 0];
+$capIds = [];
 
 /** The REST API with a key. */
 $rest = function (string $method, string $path, string $key, ?array $body = null) use ($base): array {
@@ -180,9 +182,41 @@ try {
     check('DELETE /purchase-orders/{id}', $st === 200 && !empty($j['data']['deleted']), json_encode($j));
     [$st] = $rest('GET', "/purchase-orders/$id", $full);
     check('...and it is gone (404)', $st === 404, (string)$st);
+
+    echo "\nList cap metadata\n";
+    $capToken = 'ZZ API CAP' . getmypid();
+    $capStatus = (int)$conn->query("SELECT id FROM purchase_order_statuses WHERE stage = 'new' AND is_active = 1 ORDER BY display_order LIMIT 1")->fetchColumn();
+    if (!$capStatus) throw new RuntimeException('A New status is required for the cap fixtures.');
+    $capInsert = $conn->prepare("INSERT INTO purchase_orders
+        (title, direction, party_type, party_name, status_id, status_changed_datetime, created_datetime)
+        VALUES (?, 'issued', 'other', ?, ?, '2000-01-01 00:00:00', ?)");
+    for ($i = 0; $i < 500; $i++) {
+        $capInsert->execute([$capToken . ' ' . $i, $capToken, $capStatus, gmdate('Y-m-d H:i:s')]);
+        $capIds[] = (int)$conn->lastInsertId();
+    }
+    $capPath = '/purchase-orders?q=' . rawurlencode($capToken) . '&per_page=100';
+    [$st, $j] = $rest('GET', $capPath, $read);
+    check('exactly 500 matches is a full window, not a capped result', $st === 200 && ($j['meta']['total'] ?? null) === 500
+        && ($j['meta']['capped'] ?? null) === false && count($j['data'] ?? []) === 100, json_encode($j['meta'] ?? $j));
+    [$st, $j] = $rest('GET', $capPath . '&overdue=true', $read);
+    check('the filtered path also distinguishes exactly 500', $st === 200 && ($j['meta']['total'] ?? null) === 500
+        && ($j['meta']['capped'] ?? null) === false && count($j['data'] ?? []) === 100, json_encode($j['meta'] ?? $j));
+
+    $capInsert->execute([$capToken . ' 500', $capToken, $capStatus, gmdate('Y-m-d H:i:s')]);
+    $capIds[] = (int)$conn->lastInsertId();
+    [$st, $j] = $rest('GET', $capPath, $read);
+    check('match 501 sets capped while the documented window stays 500', $st === 200 && ($j['meta']['total'] ?? null) === 500
+        && ($j['meta']['total_pages'] ?? null) === 5 && ($j['meta']['capped'] ?? null) === true, json_encode($j['meta'] ?? $j));
+    [$st, $j] = $rest('GET', $capPath . '&overdue=true', $read);
+    check('the filtered path marks match 501 from its existing result', $st === 200 && ($j['meta']['total'] ?? null) === 500
+        && ($j['meta']['total_pages'] ?? null) === 5 && ($j['meta']['capped'] ?? null) === true, json_encode($j['meta'] ?? $j));
+    [$st, $j] = $rest('GET', $capPath . '&page=6', $read);
+    check('the cap flag remains visible on an empty page beyond the window', $st === 200 && ($j['data'] ?? null) === []
+        && ($j['meta']['capped'] ?? null) === true, json_encode($j));
 } catch (Throwable $e) {
     check('no exception', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
+    foreach ($capIds as $capId) $conn->exec('DELETE FROM purchase_orders WHERE id = ' . (int)$capId);
     foreach ($conn->query("SELECT id FROM purchase_orders WHERE title LIKE 'ZZ API %'")->fetchAll(PDO::FETCH_COLUMN) as $po) {
         try { $conn->exec("DELETE FROM approvals WHERE subject_type = 'purchase_order' AND subject_id = " . (int)$po); } catch (Throwable $e) {}
         $conn->exec("DELETE FROM purchase_orders WHERE id = " . (int)$po);

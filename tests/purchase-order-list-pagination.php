@@ -10,7 +10,9 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  * beside an empty list. allRows() also stopped early when a filtered page had <500 rows.
  *
  * This creates 507 isolated ZZ rows: two old Ordered matches behind 505 newer New rows.
- * The first raw page therefore has no match at all. Everything is removed in `finally`.
+ * The first raw page therefore has no match at all. The same fixture checks the
+ * list metadata and, through a 500-row test cap, both sides of the cap boundary.
+ * Everything is removed in `finally`.
  *
  * Run: FREEITSM_TEST_DATABASE=freeitsm_prtest php tests/purchase-order-list-pagination.php
  */
@@ -74,6 +76,30 @@ try {
     $page2 = PurchaseOrdersService::list($conn, $ctx, ['q' => $token, 'limit' => 500, 'offset' => 500]);
     ok('ordinary unfiltered SQL pagination is preserved', count($page1) === 500 && count($page2) === 7,
         count($page1) . ' + ' . count($page2));
+
+    $meta = PurchaseOrdersService::listWithMeta($conn, $ctx, ['q' => $token, 'tile' => 'ordered']);
+    ok('list metadata preserves the filtered rows and reports no cap', $ids($meta['rows']) === [$newer, $older]
+        && $meta['capped'] === false && $meta['has_more'] === false, json_encode($meta));
+    $more = PurchaseOrdersService::listWithMeta($conn, $ctx, ['q' => $token, 'tile' => 'ordered', 'limit' => 1]);
+    ok('filtered metadata knows when another row follows the window', $ids($more['rows']) === [$newer]
+        && $more['capped'] === false && $more['has_more'] === true, json_encode($more));
+
+    $allRows = new ReflectionMethod(PurchaseOrdersService::class, 'allRows');
+    $allRows->setAccessible(true);
+    $overCap = $allRows->invoke(null, $conn, $ctx, ['q' => $token], 500);
+    ok('a row beyond the fetch cap sets capped', count($overCap[0]) === 500 && $overCap[1] === true,
+        count($overCap[0]) . ' rows, capped=' . json_encode($overCap[1]));
+
+    $summary = PurchaseOrdersService::partySummary($conn, $ctx, ['party_name' => $token]);
+    ok('party summary exposes its uncapped state to the existing UI', array_key_exists('capped', $summary) && $summary['capped'] === false);
+
+    // Leave exactly 500 matching rows. The finally block still owns every id,
+    // including these already-deleted rows, so a partial failure cannot leak fixtures.
+    $delete = $conn->prepare('DELETE FROM purchase_orders WHERE id = ?');
+    foreach (array_slice($created, -7) as $id) $delete->execute([$id]);
+    $exactCap = $allRows->invoke(null, $conn, $ctx, ['q' => $token], 500);
+    ok('exactly at the fetch cap is not falsely reported as capped', count($exactCap[0]) === 500 && $exactCap[1] === false,
+        count($exactCap[0]) . ' rows, capped=' . json_encode($exactCap[1]));
 } finally {
     $cleanup = $conn->prepare('DELETE FROM purchase_orders WHERE id = ?');
     foreach ($created as $id) $cleanup->execute([$id]);

@@ -134,11 +134,21 @@ function apiPurchaseOrdersList(PDO $conn, array $apiKey, array $params, array $b
         if ($_GET['overdue'] === 'true') $f['overdue'] = 1;
     }
     // "Overdue" is worked out in PHP (working days), so the page is cut from the filtered list.
-    $all = PurchaseOrdersService::list($conn, ActorContext::fromApiKey($apiKey), $f + ['limit' => API_PO_LIST_MAX]);
+    $ctx = ActorContext::fromApiKey($apiKey);
+    $result = PurchaseOrdersService::listWithMeta($conn, $ctx, $f + ['limit' => API_PO_LIST_MAX]);
+    $all = $result['rows'];
     [$page, $perPage, $offset] = apiPagination();
     $total = count($all);
+    $capped = $result['capped'] || ($result['has_more'] ?? false);
+    if ($total === API_PO_LIST_MAX && !$capped && $result['has_more'] === null) {
+        // Only an unprobed SQL window needs another query. The filtered path
+        // already knew whether its complete result had another row.
+        $extra = PurchaseOrdersService::listWithMeta($conn, $ctx, $f + ['limit' => 1, 'offset' => API_PO_LIST_MAX]);
+        $capped = $capped || $extra['capped'] || ($extra['has_more'] ?? false) || count($extra['rows']) > 0;
+    }
     apiRespond(array_map('apiSerializePurchaseOrder', array_slice($all, $offset, $perPage)), 200, [
         'page' => $page, 'per_page' => $perPage, 'total' => $total, 'total_pages' => (int)ceil($total / max(1, $perPage)),
+        'capped' => $capped,
     ]);
 }
 
