@@ -73,6 +73,14 @@ CREATE TABLE IF NOT EXISTS `widgets` (
     PRIMARY KEY (`id`),
     KEY `idx_widget_name` (`name`(400))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `moves` (
+    `id` INT NOT NULL AUTO_INCREMENT,
+    `reverses_id` INT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_moves_reverses` (`reverses_id`),   -- undone once, never twice
+    KEY `idx_moves_last` (`id`, `reverses_id`)    -- a comment on the last line
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SQL;
 
 $rows = dbVerifyParseIndexesFromSql($sql);
@@ -80,7 +88,9 @@ $byName = [];
 foreach ($rows as $r) $byName[$r[1]] = $r;
 
 section('1. Every index kind is parsed, and given the right type');
-ok('found exactly 5 named indexes (PRIMARY and FOREIGN KEY ignored)', count($rows) === 5);
+ok('found exactly 7 named indexes (PRIMARY and FOREIGN KEY ignored)', count($rows) === 7);
+ok('a key line with a trailing comment is still an index (uq_consumable_movements_reverses was lost this way)',
+   ($byName['uq_moves_reverses'][2] ?? null) === 'unique' && ($byName['idx_moves_last'][3] ?? null) === '(`id`,`reverses_id`)');
 ok("plain KEY            -> 'key'",      ($byName['idx_sd_ticket'][2]   ?? null) === 'key');
 ok("UNIQUE KEY           -> 'unique'",   ($byName['uq_sd_source'][2]    ?? null) === 'unique');
 ok("FULLTEXT KEY         -> 'fulltext'", ($byName['ft_sd_all'][2]       ?? null) === 'fulltext');
@@ -92,7 +102,7 @@ ok('multi-column full-text columns kept',($byName['ft_sd_all'][3]       ?? null)
 // count above would STILL be 5. Assert the distinction exists at all.
 $types = array_count_values(array_column($rows, 2));
 ok('CONTROL — the three types are distinguishable, not all "key"',
-   ($types['fulltext'] ?? 0) === 2 && ($types['unique'] ?? 0) === 1 && ($types['key'] ?? 0) === 2);
+   ($types['fulltext'] ?? 0) === 2 && ($types['unique'] ?? 0) === 2 && ($types['key'] ?? 0) === 3);
 
 section('2. PRIMARY KEY and FOREIGN KEY are never treated as backfillable indexes');
 ok('no index named like a primary key', !isset($byName['PRIMARY']));

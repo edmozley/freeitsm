@@ -3817,6 +3817,30 @@ return [
         'is_demo'       => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     // Stage 6: signals
+    'portal_designs' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'tenant_id'        => 'INT NOT NULL DEFAULT 0',
+        'look'             => "VARCHAR(20) NOT NULL DEFAULT 'classic'",
+        'template'         => "VARCHAR(20) NOT NULL DEFAULT ''",
+        'updated_by'       => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime' => 'DATETIME NULL',
+    ],
+    'portal_design_sections' => [
+        'id'         => 'INT NOT NULL AUTO_INCREMENT',
+        'design_id'  => 'INT NOT NULL',
+        'sort_order' => 'INT NOT NULL DEFAULT 0',
+        'layout'     => "VARCHAR(20) NOT NULL DEFAULT 'one'",
+    ],
+    'portal_design_widgets' => [
+        'id'         => 'INT NOT NULL AUTO_INCREMENT',
+        'section_id' => 'INT NOT NULL',
+        'col'        => 'TINYINT NOT NULL DEFAULT 0',
+        'sort_order' => 'INT NOT NULL DEFAULT 0',
+        'widget'     => 'VARCHAR(40) NOT NULL',
+        'title'      => 'VARCHAR(60) NULL',
+        'options'    => 'TEXT NULL',
+    ],
     'major_incident_suggestions' => [
         'id'                 => 'INT NOT NULL AUTO_INCREMENT',
         'signal_type'        => 'VARCHAR(20) NOT NULL',

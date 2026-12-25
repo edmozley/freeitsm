@@ -5760,6 +5760,45 @@ CREATE TABLE IF NOT EXISTS `major_incident_suggestions` (
     KEY `idx_major_incident_suggestions_cmdb` (`cmdb_object_id`, `created_datetime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ── Portal designer (wiki Portal-Designer-Design, GH #604) ──────────────────
+-- The portal home page for one company, or the default (tenant_id 0) for everyone
+-- whose company has none. No row at all = the template named by System ->
+-- Self-service portal -> Appearance -> Home page layout, so an install that never
+-- stores a design sees no change. includes/portal_designer.php is the only writer.
+CREATE TABLE IF NOT EXISTS `portal_designs` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `tenant_id`        INT NOT NULL DEFAULT 0,          -- 0 = the default design
+    `look`             VARCHAR(20) NOT NULL DEFAULT 'classic',   -- classic | cards
+    `template`         VARCHAR(20) NOT NULL DEFAULT '',  -- the template it started from
+    `updated_by`       INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime` DATETIME NULL,
+    PRIMARY KEY (`id`),
+    -- one design per company
+    UNIQUE KEY `uq_portal_designs_tenant` (`tenant_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `portal_design_sections` (
+    `id`         INT NOT NULL AUTO_INCREMENT,
+    `design_id`  INT NOT NULL,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `layout`     VARCHAR(20) NOT NULL DEFAULT 'one',   -- one | halves | two_one | one_two | thirds
+    PRIMARY KEY (`id`),
+    KEY `idx_portal_design_sections_design` (`design_id`, `sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `portal_design_widgets` (
+    `id`         INT NOT NULL AUTO_INCREMENT,
+    `section_id` INT NOT NULL,
+    `col`        TINYINT NOT NULL DEFAULT 0,             -- 0-based column within the section
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `widget`     VARCHAR(40) NOT NULL,                   -- portalDesignWidgets() key; each at most once per design
+    `title`      VARCHAR(60) NULL,                       -- your own heading; NULL = the translated default
+    `options`    TEXT NULL,                              -- JSON, checked by portalDesignValidate()
+    PRIMARY KEY (`id`),
+    KEY `idx_portal_design_widgets_section` (`section_id`, `col`, `sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `problem_statuses` (
     `id`               INT NOT NULL AUTO_INCREMENT,
     `name`             VARCHAR(100) NOT NULL,

@@ -32,7 +32,12 @@ function dbVerifyParseIndexesFromSql(string $sql): array {
     $rows = [];
     foreach ($blocks as $b) {
         foreach (explode("\n", $b[2]) as $line) {
-            $line = trim($line);
+            // TRAP: drop a trailing "-- comment" first. The pattern below is anchored to
+            // the end of the line, so a commented key line silently matched nothing and
+            // its index was never restored on an upgraded install - which is how
+            // uq_consumable_movements_reverses (a reversal undone twice) went missing
+            // (found 25 Dec 2026, while adding the portal designer's tables).
+            $line = trim(preg_replace('/\s--(\s.*)?$/', '', $line));
             // cols may contain nested () for prefix lengths, e.g. (`name`(400)),
             // so capture through to the last ).
             if (preg_match('/^(UNIQUE|FULLTEXT)?\s*(?:KEY|INDEX)\s+`([a-zA-Z0-9_]+)`\s*(\(.*\))\s*,?\s*$/i', $line, $m)) {
