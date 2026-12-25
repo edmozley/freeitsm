@@ -1,0 +1,122 @@
+/* System -> Portal home page - the portal designer (GH #604, stage 2).
+   Colours, corners, spacing and type are theme tokens only, so dark mode follows.
+   The canvas draws each section's columns in the proportions the portal will
+   (two thirds = 2fr), so what you arrange is the shape you get. */
+
+body {
+    --accent: var(--sys-accent, #546e7a);
+    --accent-hover: var(--sys-accent-hover, #37474f);
+    --on-accent: var(--sys-on-accent, #fff);
+}
+.pdz-container { height: calc(100vh - 48px); overflow-y: auto; }
+
+/* ── The bar: company, look, template, Save ─────────────────────────────── */
+.pdz-bar {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4, 16px);
+    padding: var(--space-4, 16px) var(--space-5, 20px);
+    background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px);
+}
+.pdz-field { display: flex; flex-direction: column; gap: var(--space-1, 4px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); font-weight: 600; }
+.pdz-field select, .pdz-opt select, .pdz-opt input[type=text], .pdz-add-section select, .pdz-add-widget, .pdz-section-head select {
+    padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px);
+    background: var(--surface, #fff); color: var(--text, #333); font: inherit; font-size: var(--font-size-md, 13px); font-weight: 400;
+}
+.pdz-inline { display: flex; gap: var(--space-2, 8px); }
+.pdz-spacer { flex: 1; }
+.pdz-btn {
+    padding: var(--space-2, 8px) var(--space-4, 16px); border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px);
+    background: var(--surface, #fff); color: var(--text, #333); font: inherit; font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer;
+}
+.pdz-btn:hover:not(:disabled) { border-color: var(--accent, #546e7a); }
+.pdz-btn:disabled { opacity: .55; cursor: progress; }
+.pdz-primary { background: var(--accent, #546e7a); border-color: var(--accent, #546e7a); color: var(--on-accent, #fff); }
+.pdz-primary:hover:not(:disabled) { background: var(--accent-hover, #37474f); }
+.pdz-btn[hidden] { display: none; }
+.pdz-status { margin: var(--space-3, 12px) 0; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+.pdz-dirty { color: var(--warning-text, #92400e); margin-left: var(--space-2, 8px); }
+.pdz-errors {
+    margin: 0 0 var(--space-3, 12px); padding: var(--space-3, 12px) var(--space-4, 16px); border-radius: var(--radius-md, 6px);
+    background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); font-size: var(--font-size-md, 13px);
+}
+.pdz-errors[hidden] { display: none; }
+
+/* ── Canvas and tray ────────────────────────────────────────────────────── */
+.pdz-main { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--space-5, 20px); align-items: start; }
+.pdz-loading, .pdz-tray-empty, .pdz-col-empty { color: var(--text-faint, #999); font-size: var(--font-size-md, 13px); }
+.pdz-col-empty { padding: var(--space-4, 16px) var(--space-2, 8px); text-align: center; }
+.pdz-section {
+    margin-bottom: var(--space-4, 16px); padding: var(--space-3, 12px);
+    background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px);
+}
+.pdz-section-head { display: flex; align-items: center; gap: var(--space-2, 8px); margin-bottom: var(--space-3, 12px); }
+.pdz-section-name { font-weight: 700; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+.pdz-cols { display: grid; gap: var(--space-3, 12px); }
+.pdz-col {
+    min-width: 0; min-height: 90px; padding: var(--space-2, 8px);
+    border: 2px dashed var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); background: var(--surface-2, #f7f8f9);
+    display: flex; flex-direction: column; gap: var(--space-2, 8px);
+}
+.pdz-col.pdz-over { border-color: var(--accent, #546e7a); background: var(--accent-soft, #eceff1); }
+.pdz-col.pdz-no { border-color: var(--danger-text, #991b1b); }
+.pdz-col-width { font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: .4px; color: var(--text-faint, #999); font-weight: 700; }
+.pdz-add-widget { width: 100%; margin-top: auto; }
+
+.pdz-widget {
+    background: var(--surface, #fff); border: 1px solid var(--border, #d6dde1); border-radius: var(--radius-md, 6px);
+    cursor: grab;
+}
+.pdz-widget.dragging, .pdz-chip.dragging { opacity: .45; }
+.pdz-widget-head { display: flex; align-items: center; gap: var(--space-1, 4px); padding: var(--space-2, 8px); }
+.pdz-widget-name { flex: 1; min-width: 0; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #333); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdz-widget-name em { font-weight: 400; color: var(--text-muted, #666); }
+.pdz-grip { color: var(--text-faint, #999); letter-spacing: -2px; margin-right: var(--space-1, 4px); }
+.pdz-icon {
+    width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-sm, 4px);
+    background: none; color: var(--text-muted, #666); cursor: pointer; font-size: var(--font-size-md, 13px); line-height: 1;
+}
+.pdz-icon:hover:not(:disabled) { border-color: var(--border, #cfd8dc); color: var(--text, #333); }
+.pdz-icon:disabled { opacity: .3; cursor: default; }
+.pdz-danger:hover:not(:disabled) { color: var(--danger-text, #991b1b); }
+.pdz-link { background: none; border: none; padding: 0 var(--space-1, 4px); color: var(--accent, #546e7a); font: inherit; font-size: var(--font-size-sm, 12px); font-weight: 600; cursor: pointer; }
+.pdz-options { display: grid; gap: var(--space-3, 12px); padding: var(--space-2, 8px) var(--space-3, 12px) var(--space-3, 12px); border-top: 1px solid var(--border-soft, #f1f1f1); cursor: default; }
+.pdz-opt { display: flex; flex-direction: column; gap: var(--space-1, 4px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
+.pdz-opt.pdz-tick { flex-direction: row; align-items: center; color: var(--text, #333); }
+.pdz-add-section { display: flex; align-items: flex-end; gap: var(--space-2, 8px); padding: var(--space-2, 8px) 0 var(--space-6, 24px); }
+.pdz-add-section label { display: flex; flex-direction: column; gap: var(--space-1, 4px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); font-weight: 600; }
+
+.pdz-tray {
+    position: sticky; top: var(--space-4, 16px); padding: var(--space-4, 16px);
+    background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px);
+}
+.pdz-tray h2 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
+.pdz-tray p { margin: 0 0 var(--space-3, 12px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); line-height: 1.5; }
+.pdz-tray-list { display: flex; flex-direction: column; gap: var(--space-2, 8px); }
+.pdz-chip {
+    padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border, #d6dde1); border-radius: var(--radius-md, 6px);
+    background: var(--surface-2, #f7f8f9); cursor: grab; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #333);
+}
+.pdz-chip small { display: block; font-weight: 400; color: var(--text-faint, #999); font-size: var(--font-size-xs, 11px); }
+
+/* Phones: everything in one column - the tray below the canvas. Desktop untouched. */
+@media (max-width: 900px) {
+    .pdz-main { grid-template-columns: minmax(0, 1fr); }
+    .pdz-tray { position: static; }
+    .pdz-cols { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* ── Arrange / Preview (GH #604) ────────────────────────────────────────── */
+.pdz-work { min-width: 0; }
+.pdz-views { display: flex; align-items: center; gap: var(--space-2, 8px); margin-bottom: var(--space-3, 12px); }
+.pdz-devices { display: flex; gap: var(--space-2, 8px); }
+.pdz-devices[hidden] { display: none; }
+.pdz-view {
+    padding: var(--space-2, 8px) var(--space-4, 16px); border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px);
+    background: var(--surface, #fff); color: var(--text-muted, #666); font: inherit; font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer;
+}
+.pdz-view.active { background: var(--accent, #546e7a); border-color: var(--accent, #546e7a); color: var(--on-accent, #fff); }
+.pdz-canvas[hidden], .pdz-preview[hidden] { display: none; }
+.pdz-preview-note { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
+.pdz-frame-wrap { border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px); overflow: hidden; background: var(--surface-2, #f7f8f9); }
+.pdz-frame-wrap iframe { display: block; width: 100%; height: 1100px; border: 0; margin: 0 auto; }
+/* Phone: the frame at a phone's width, so the portal's own phone rules take over. */
+.pdz-phone .pdz-frame-wrap iframe { width: 390px; max-width: 100%; }

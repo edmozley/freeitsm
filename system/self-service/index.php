@@ -132,6 +132,8 @@ requireModuleAccess('system');
             <div class="ssp-field">
                 <label class="ssp-label" for="sspHomeLayout"><?php echo htmlspecialchars(t('system.self_service.home_layout_label')); ?></label>
                 <div class="ssp-desc"><?php echo htmlspecialchars(t('system.self_service.home_layout_desc')); ?></div>
+                <?php /* GH #604: the designer arranges it block by block; this choice is the template it starts from. */ ?>
+                <div class="ssp-desc"><a href="../portal-designer/"><?php echo htmlspecialchars(t('system.self_service.home_layout_designer')); ?></a></div>
                 <select class="ssp-input" id="sspHomeLayout" style="max-width: 320px;">
                     <option value="classic"><?php echo htmlspecialchars(t('system.self_service.home_layout_classic')); ?></option>
                     <option value="cards"><?php echo htmlspecialchars(t('system.self_service.home_layout_cards')); ?></option>

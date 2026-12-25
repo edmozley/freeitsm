@@ -1,0 +1,27 @@
+/* Inside the portal designer's preview frame only (GH #604). The portal's own
+   stylesheets draw the page; this adds the handles for arranging it - an outline
+   on the block under the pointer, and the column a dragged block may drop into.
+   Tokens only, so it follows the theme. */
+body { margin: 0; }
+.pdp-w { position: relative; cursor: grab; border-radius: var(--radius-lg, 8px); }
+.pdp-w:hover { outline: 2px dashed var(--ss-accent, var(--accent, #10b981)); outline-offset: var(--space-1, 4px); }
+.pdp-w.dragging { opacity: .4; }
+.pdp-w a { pointer-events: none; }   /* a preview link goes nowhere */
+.pd-col { min-height: var(--space-8, 32px); border-radius: var(--radius-lg, 8px); }
+.pd-col.pdz-over { outline: 2px solid var(--ss-accent, var(--accent, #10b981)); outline-offset: var(--space-1, 4px); }
+.pd-col.pdz-no { outline: 2px solid var(--danger-text, #991b1b); outline-offset: var(--space-1, 4px); }
+.pdp-empty {
+    padding: var(--space-5, 20px); text-align: center; font-size: var(--font-size-md, 13px);
+    color: var(--text-faint, #999); border: 2px dashed var(--border, #cfd8dc); border-radius: var(--radius-lg, 8px);
+}
+.pdp-pad { padding: var(--space-4, 16px) var(--space-5, 20px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+.pdp-ap { display: flex; justify-content: space-between; }
+/* Two blocks keep their styles in self-service/index.php itself (the approvals banner
+   and the request pills), not in self-service.css, so the preview carries a copy -
+   keep them in step with that file. */
+.ap-waiting { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px);
+    margin: 0 0 var(--space-4, 16px); padding: var(--space-3, 12px) var(--space-4, 16px); border-radius: var(--radius-xl, 10px); text-decoration: none;
+    background: var(--info-bg); color: var(--info-text); border-left: 4px solid var(--ss-accent, var(--accent)); font-size: var(--font-size-lg, 14px); }
+body.ss-dashboard-cards .ap-waiting { margin: 0; }
+.req-pill { display: inline-block; font-size: var(--font-size-sm, 12px); font-weight: 600; padding: var(--space-1, 4px) var(--space-3, 12px); border-radius: var(--radius-pill, 999px); }
+.req-pill.sent { background: var(--info-bg, #e0f2fe); color: var(--info-text, #075985); }

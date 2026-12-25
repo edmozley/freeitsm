@@ -1,0 +1,495 @@
+/**
+ * System -> Portal home page - the portal designer's screen (stage 2, GH #604).
+ *
+ * Edits one design as plain data (the shape includes/portal_designer.php uses) and
+ * redraws after every change. Widgets are dragged from the tray or between columns,
+ * or added from each column's list; a widget is only ever offered for, or dropped
+ * into, a column whose width it fits - the server checks it all again on save
+ * (portalDesignValidate), so nothing here is the last line of defence.
+ *
+ * TRAP: a widget appears at most once in a design (the portal finds its containers
+ * by id). The tray holds exactly the widgets not yet placed, and a drop MOVES a
+ * widget - it never copies one.
+ */
+(function () {
+    'use strict';
+    const API = '../../api/system/portal_design.php';
+    const T = (k, p) => window.t('system.portal_designer.' + k, p);
+    const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+    const $ = id => document.getElementById(id);
+    // Column widths as grid tracks, so the canvas shows the proportions the page will.
+    const TRACK = { full: '1fr', two_thirds: '2fr', half: '1fr', one_third: '1fr' };
+    const LIMITS = [0, 3, 5, 6, 8, 10];
+
+    let meta = null;      // the GET response: layouts, widgets, templates, companies
+    let design = null;    // the design being edited
+    let tenant = 0;
+    let dirty = false;
+    let openWidget = null;   // the widget whose options are open
+
+    function toast(msg, kind) { if (typeof showToast === 'function') showToast(msg, kind); }
+
+    function placed() {
+        const set = new Set();
+        design.sections.forEach(s => s.columns.forEach(c => c.forEach(w => set.add(w.widget))));
+        return set;
+    }
+    function fits(type, width) { return (meta.widgets[type] || { widths: [] }).widths.includes(width); }
+    function blankWidget(type) {
+        return { widget: type, title: '', options: JSON.parse(JSON.stringify(meta.widgets[type].options || {})) };
+    }
+    function changed() { dirty = true; render(); }
+
+    // ── loading ─────────────────────────────────────────────────────────
+    async function load(t) {
+        const r = await fetch(API + '?tenant=' + encodeURIComponent(t), { credentials: 'same-origin' });
+        const d = await r.json();
+        if (!d.success) { toast(d.error || T('save_failed'), 'error'); return; }
+        meta = d;
+        tenant = d.tenant;
+        design = JSON.parse(JSON.stringify(d.design));
+        dirty = false;
+        openWidget = null;
+        fillBar();
+        render();
+    }
+
+    function fillBar() {
+        const company = $('pdzCompany');
+        $('pdzCompanyField').hidden = !meta.companies.length;
+        company.innerHTML = `<option value="0">${esc(T('company_default'))}</option>`
+            + meta.companies.map(c => `<option value="${c.id}">${esc(c.name)}${c.active ? '' : ' (' + esc(T('inactive')) + ')'}</option>`).join('');
+        company.value = String(tenant);
+        $('pdzLook').innerHTML = meta.looks.map(l => `<option value="${esc(l)}">${esc(T('look_' + l))}</option>`).join('');
+        $('pdzTemplate').innerHTML = Object.keys(meta.templates).map(k => `<option value="${esc(k)}">${esc(T('tpl_' + k))}</option>`).join('');
+        $('pdzRemove').hidden = !meta.stored;
+    }
+
+    function statusLine() {
+        let s;
+        if (meta.stored) s = tenant ? T('status_own') : T('status_default_own');
+        else if (meta.inherits === 'default') s = T('status_inherits_default');
+        else s = T('status_inherits_template', { template: T('tpl_' + (meta.design.template || 'classic')) });
+        if (!meta.ready) s = T('not_ready');
+        $('pdzStatus').innerHTML = esc(s) + (dirty ? ` <strong class="pdz-dirty">${esc(T('unsaved'))}</strong>` : '');
+    }
+
+    // ── drawing ─────────────────────────────────────────────────────────
+    function render() {
+        $('pdzLook').value = design.look;
+        statusLine();
+        const used = placed();
+        $('pdzCanvas').innerHTML = design.sections.map((s, si) => sectionHtml(s, si, used)).join('')
+            + `<div class="pdz-add-section">
+                   <label><span>${esc(T('add_section'))}</span>
+                   <select id="pdzNewLayout">${Object.keys(meta.layouts).map(l => `<option value="${esc(l)}">${esc(T('layout_' + l))}</option>`).join('')}</select></label>
+                   <button type="button" class="pdz-btn" data-act="add-section">${esc(T('add'))}</button>
+               </div>`;
+        const left = Object.keys(meta.widgets).filter(w => !used.has(w));
+        $('pdzTray').innerHTML = left.length
+            ? left.map(w => `<div class="pdz-chip" draggable="true" data-drag="tray" data-widget="${esc(w)}">${esc(T('w_' + w))}<small>${esc(meta.widgets[w].widths.map(x => T('width_' + x)).join(' · '))}</small></div>`).join('')
+            : `<div class="pdz-tray-empty">${esc(T('tray_empty'))}</div>`;
+        renderPreview();
+    }
+
+    function sectionHtml(s, si, used) {
+        const widths = meta.layouts[s.layout] || ['full'];
+        const n = design.sections.length;
+        return `<section class="pdz-section" data-s="${si}">
+            <div class="pdz-section-head">
+                <span class="pdz-section-name">${esc(T('section', { n: si + 1 }))}</span>
+                <select data-act="layout" data-s="${si}" aria-label="${esc(T('layout'))}">${Object.keys(meta.layouts).map(l => `<option value="${esc(l)}"${l === s.layout ? ' selected' : ''}>${esc(T('layout_' + l))}</option>`).join('')}</select>
+                <span class="pdz-spacer"></span>
+                <button type="button" class="pdz-icon" data-act="up" data-s="${si}" title="${esc(T('move_up'))}" aria-label="${esc(T('move_up'))}"${si === 0 ? ' disabled' : ''}>&#8593;</button>
+                <button type="button" class="pdz-icon" data-act="down" data-s="${si}" title="${esc(T('move_down'))}" aria-label="${esc(T('move_down'))}"${si === n - 1 ? ' disabled' : ''}>&#8595;</button>
+                <button type="button" class="pdz-icon pdz-danger" data-act="delete-section" data-s="${si}" title="${esc(T('delete_section'))}" aria-label="${esc(T('delete_section'))}">&#10005;</button>
+            </div>
+            <div class="pdz-cols" style="grid-template-columns:${widths.map(w => TRACK[w] || '1fr').join(' ')}">
+                ${widths.map((w, ci) => columnHtml(s, si, ci, w, used)).join('')}
+            </div>
+        </section>`;
+    }
+
+    function columnHtml(s, si, ci, width, used) {
+        const col = s.columns[ci] || [];
+        const addable = Object.keys(meta.widgets).filter(k => !used.has(k) && fits(k, width));
+        return `<div class="pdz-col" data-drop="col" data-s="${si}" data-c="${ci}" data-width="${esc(width)}">
+            <div class="pdz-col-width">${esc(T('width_' + width))}</div>
+            ${col.map((w, wi) => widgetHtml(w, si, ci, wi, col.length)).join('') || `<div class="pdz-col-empty">${esc(T('column_empty'))}</div>`}
+            ${addable.length ? `<select class="pdz-add-widget" data-act="add-widget" data-s="${si}" data-c="${ci}" aria-label="${esc(T('add_widget'))}">
+                <option value="">${esc(T('add_widget'))}</option>
+                ${addable.map(k => `<option value="${esc(k)}">${esc(T('w_' + k))}</option>`).join('')}
+            </select>` : ''}
+        </div>`;
+    }
+
+    function widgetHtml(w, si, ci, wi, count) {
+        const key = si + '.' + ci + '.' + wi;
+        const isOpen = openWidget === key;
+        const title = w.title ? ` <em>"${esc(w.title)}"</em>` : '';
+        return `<div class="pdz-widget${isOpen ? ' open' : ''}" draggable="true" data-drag="col" data-s="${si}" data-c="${ci}" data-i="${wi}" data-widget="${esc(w.widget)}">
+            <div class="pdz-widget-head">
+                <span class="pdz-grip" aria-hidden="true">&#8942;&#8942;</span>
+                <span class="pdz-widget-name">${esc(T('w_' + w.widget))}${title}</span>
+                <button type="button" class="pdz-icon" data-act="w-up" data-key="${key}" title="${esc(T('move_up'))}" aria-label="${esc(T('move_up'))}"${wi === 0 ? ' disabled' : ''}>&#8593;</button>
+                <button type="button" class="pdz-icon" data-act="w-down" data-key="${key}" title="${esc(T('move_down'))}" aria-label="${esc(T('move_down'))}"${wi === count - 1 ? ' disabled' : ''}>&#8595;</button>
+                <button type="button" class="pdz-link" data-act="w-edit" data-key="${key}">${esc(isOpen ? T('done') : T('edit'))}</button>
+                <button type="button" class="pdz-icon pdz-danger" data-act="w-remove" data-key="${key}" title="${esc(T('remove_widget'))}" aria-label="${esc(T('remove_widget'))}">&#10005;</button>
+            </div>
+            ${isOpen ? optionsHtml(w, key) : ''}
+        </div>`;
+    }
+
+    function optionsHtml(w, key) {
+        const o = w.options || {};
+        let h = `<label class="pdz-opt"><span>${esc(T('opt_heading'))}</span>
+            <input type="text" maxlength="60" autocomplete="off" data-opt="title" data-key="${key}" value="${esc(w.title || '')}" placeholder="${esc(T('opt_heading_ph'))}"></label>`;
+        if ('limit' in o) {
+            h += `<label class="pdz-opt"><span>${esc(T('opt_limit'))}</span><select data-opt="limit" data-key="${key}">
+                ${LIMITS.map(n => `<option value="${n}"${Number(o.limit) === n ? ' selected' : ''}>${n === 0 ? esc(T('opt_limit_all')) : n}</option>`).join('')}</select></label>`;
+        }
+        if ('show_more' in o) {
+            h += `<label class="pdz-opt pdz-tick"><input type="checkbox" data-opt="show_more" data-key="${key}"${o.show_more ? ' checked' : ''}> <span>${esc(T('opt_show_more'))}</span></label>`;
+        }
+        if ('service_label' in o) {
+            h += `<label class="pdz-opt"><span>${esc(T('opt_service_label'))}</span><input type="text" maxlength="60" autocomplete="off" data-opt="service_label" data-key="${key}" value="${esc(o.service_label)}" placeholder="${esc(T('opt_label_ph'))}"></label>`
+               + `<label class="pdz-opt"><span>${esc(T('opt_help_label'))}</span><input type="text" maxlength="60" autocomplete="off" data-opt="help_label" data-key="${key}" value="${esc(o.help_label)}" placeholder="${esc(T('opt_label_ph'))}"></label>`
+               + `<label class="pdz-opt"><span>${esc(T('opt_primary'))}</span><select data-opt="primary" data-key="${key}">
+                    ${['none', 'service', 'help'].map(p => `<option value="${p}"${o.primary === p ? ' selected' : ''}>${esc(T('primary_' + p))}</option>`).join('')}</select></label>`;
+        }
+        return `<div class="pdz-options">${h}</div>`;
+    }
+
+    function widgetAt(key) {
+        const [s, c, i] = key.split('.').map(Number);
+        return { s, c, i, w: design.sections[s].columns[c][i] };
+    }
+
+    // ── changes ─────────────────────────────────────────────────────────
+    function setLayout(si, layout) {
+        const s = design.sections[si];
+        const widths = meta.layouts[layout];
+        const all = [].concat(...s.columns);
+        const cols = widths.map(() => []);
+        // Keep every widget: each goes to the first new column it fits, in order.
+        const homeless = [];
+        all.forEach(w => {
+            const ci = widths.findIndex(width => fits(w.widget, width));
+            if (ci >= 0) cols[ci].push(w); else homeless.push(w);
+        });
+        if (homeless.length) toast(T('back_to_tray', { list: homeless.map(w => T('w_' + w.widget)).join(', ') }), 'info');
+        s.layout = layout;
+        s.columns = cols;
+        openWidget = null;
+        changed();
+    }
+
+    function moveWidget(from, toS, toC, toI) {
+        const width = meta.layouts[design.sections[toS].layout][toC];
+        let w;
+        if (from.tray) {
+            w = blankWidget(from.widget);
+        } else {
+            w = design.sections[from.s].columns[from.c][from.i];
+        }
+        if (!fits(w.widget, width)) {
+            toast(T('not_fit', { widget: T('w_' + w.widget), width: T('width_' + width) }), 'error');
+            return;
+        }
+        if (!from.tray) {
+            design.sections[from.s].columns[from.c].splice(from.i, 1);
+            if (from.s === toS && from.c === toC && from.i < toI) toI--;
+        }
+        const col = design.sections[toS].columns[toC];
+        col.splice(Math.max(0, Math.min(toI, col.length)), 0, w);
+        openWidget = null;
+        changed();
+    }
+
+    document.addEventListener('click', function (e) {
+        const b = e.target.closest('[data-act]');
+        if (!b || b.tagName === 'SELECT') return;
+        const act = b.dataset.act;
+        const si = Number(b.dataset.s);
+        if (act === 'add-section') {
+            const layout = $('pdzNewLayout').value;
+            design.sections.push({ layout, columns: meta.layouts[layout].map(() => []) });
+            changed();
+        } else if (act === 'up' || act === 'down') {
+            const to = act === 'up' ? si - 1 : si + 1;
+            [design.sections[si], design.sections[to]] = [design.sections[to], design.sections[si]];
+            openWidget = null;
+            changed();
+        } else if (act === 'delete-section') {
+            const n = [].concat(...design.sections[si].columns).length;
+            if (n && !confirm(T('delete_section_confirm', { n }))) return;
+            design.sections.splice(si, 1);
+            openWidget = null;
+            changed();
+        } else if (act === 'w-up' || act === 'w-down') {
+            const a = widgetAt(b.dataset.key);
+            const col = design.sections[a.s].columns[a.c];
+            const to = act === 'w-up' ? a.i - 1 : a.i + 1;
+            [col[a.i], col[to]] = [col[to], col[a.i]];
+            openWidget = null;
+            changed();
+        } else if (act === 'w-edit') {
+            openWidget = openWidget === b.dataset.key ? null : b.dataset.key;
+            render();
+        } else if (act === 'w-remove') {
+            const a = widgetAt(b.dataset.key);
+            design.sections[a.s].columns[a.c].splice(a.i, 1);
+            openWidget = null;
+            changed();
+        }
+    });
+
+    document.addEventListener('change', function (e) {
+        const el = e.target;
+        if (el.dataset.act === 'layout') { setLayout(Number(el.dataset.s), el.value); return; }
+        if (el.dataset.act === 'add-widget' && el.value) {
+            const si = Number(el.dataset.s), ci = Number(el.dataset.c);
+            moveWidget({ tray: true, widget: el.value }, si, ci, design.sections[si].columns[ci].length);
+            return;
+        }
+        if (el.dataset.opt) {
+            const a = widgetAt(el.dataset.key);
+            if (el.dataset.opt === 'title') a.w.title = el.value.trim();
+            else if (el.type === 'checkbox') a.w.options[el.dataset.opt] = el.checked;
+            else if (el.dataset.opt === 'limit') a.w.options.limit = parseInt(el.value, 10) || 0;
+            else a.w.options[el.dataset.opt] = el.dataset.opt === 'primary' ? el.value : el.value.trim();
+            dirty = true;
+            statusLine();
+            // The heading shows on the card: redraw it, keeping the options open.
+            if (el.dataset.opt === 'title') render();
+        }
+    });
+
+    // ── drag and drop ───────────────────────────────────────────────────
+    // The same handlers serve the Arrange view and the preview's frame (bindDrag),
+    // so a block can be dragged from Blocks into either, or around inside either.
+    let dragging = null;
+    const el = e => (e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement);
+    function onDragStart(e) {
+        const src = el(e) && el(e).closest('[data-drag]');
+        if (!src) return;
+        dragging = src.dataset.drag === 'tray'
+            ? { tray: true, widget: src.dataset.widget }
+            : { s: Number(src.dataset.s), c: Number(src.dataset.c), i: Number(src.dataset.i), widget: src.dataset.widget };
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', src.dataset.widget);
+        src.classList.add('dragging');
+    }
+    function clearMarks() {
+        [document, frameDoc()].forEach(d => d && d.querySelectorAll('.dragging, .pdz-over, .pdz-no')
+            .forEach(x => x.classList.remove('dragging', 'pdz-over', 'pdz-no')));
+    }
+    function onDragEnd() { dragging = null; clearMarks(); }
+    function onDragOver(e) {
+        const col = el(e) && el(e).closest('[data-drop="col"]');
+        if (!col || !dragging) return;
+        const ok = fits(dragging.widget, col.dataset.width);
+        col.classList.toggle('pdz-over', ok);
+        col.classList.toggle('pdz-no', !ok);
+        if (ok) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+    }
+    function onDragLeave(e) {
+        const col = el(e) && el(e).closest('[data-drop="col"]');
+        if (col && !col.contains(e.relatedTarget)) col.classList.remove('pdz-over', 'pdz-no');
+    }
+    function onDrop(e) {
+        const col = el(e) && el(e).closest('[data-drop="col"]');
+        if (!col || !dragging) return;
+        e.preventDefault();
+        const toS = Number(col.dataset.s), toC = Number(col.dataset.c);
+        // Dropped on a block: before it. Anywhere else in the column: at the end.
+        const over = el(e).closest('[data-drag="col"]');
+        const toI = over ? Number(over.dataset.i) : design.sections[toS].columns[toC].length;
+        const from = dragging;
+        dragging = null;
+        clearMarks();
+        moveWidget(from, toS, toC, toI);
+    }
+    function bindDrag(d) {
+        d.addEventListener('dragstart', onDragStart);
+        d.addEventListener('dragend', onDragEnd);
+        d.addEventListener('dragover', onDragOver);
+        d.addEventListener('dragleave', onDragLeave);
+        d.addEventListener('drop', onDrop);
+    }
+    bindDrag(document);
+
+    // ── the preview ─────────────────────────────────────────────────────
+    // A picture of the portal home page in the chosen look: the portal's own
+    // stylesheet and markup, filled with SAMPLE content - the person designing is
+    // not a portal user, and a preview must never show somebody's real tickets.
+    const frame = $('pdzFrame');
+    let view = 'arrange';
+    let frameReady = false;
+    function frameDoc() { return frameReady ? frame.contentDocument : null; }
+    const tp = k => window.t('self-service.dashboard.' + k);
+    const S = k => T('sample_' + k);
+    const heading = (w, key) => esc(w.title || tp(key));
+
+    function mockWidget(w) {
+        const o = w.options || {};
+        const cards = design.look === 'cards';
+        const more = `<a class="section-link dashboard-more">${esc(tp('show_more_tickets'))}</a>`;
+        switch (w.widget) {
+            case 'welcome':
+                return `<div class="welcome-section"><h1>${esc(w.title || tp('welcome').replace('{name}', S('name')))}</h1><p>${esc(tp('welcome_sub'))}</p></div>`;
+            case 'actions': {
+                const help = o.help_label || tp(cards ? 'cards_get_it_help' : 'action_new_ticket');
+                const svc = o.service_label || tp(cards ? 'cards_request_service' : 'action_catalogue');
+                const btn = (cls, label, on) => `<a class="portal-action ${cls}${on ? ' is-primary' : ''}"><span class="portal-action-icon">+</span><span class="portal-action-title">${esc(label)}</span></a>`;
+                return `<div class="portal-actions">${btn('portal-action-help', help, o.primary === 'help')}${btn('portal-action-service', svc, o.primary === 'service')}</div>`;
+            }
+            case 'approvals':
+                return `<a class="ap-waiting pdp-ap"><span>${esc(S('approvals'))}</span><span>&rarr;</span></a>`;
+            case 'training':
+                return `<div class="portal-section"><div class="section-header"><h2>${esc(S('training'))}</h2></div><div class="pdp-pad">${esc(S('training_course'))}</div></div>`;
+            case 'counts':
+                return `<div class="summary-cards">${[['open', 2, '#2563eb'], ['in_progress', 1, '#9333ea'], ['on_hold', 0, '#d97706']].map(([k, n, c]) =>
+                    `<div class="summary-card" style="border-left: 4px solid ${c};"><div class="card-label">${esc(S('status_' + k))}</div><div class="card-value">${n}</div></div>`).join('')}
+                    <div class="summary-card card-total"><div class="card-label">${esc(S('total'))}</div><div class="card-value">5</div></div></div>`;
+            case 'overview':
+                return `<div class="portal-section dashboard-ticket-overview"><div class="section-header"><h2>${heading(w, 'ticket_overview')}</h2></div>
+                    <div class="ticket-overview-body"><div class="ticket-overview-layout">
+                    <div class="resolution-donut" style="--resolved-pct:40%"><div class="resolution-donut-center"><strong>40%</strong><span>${esc(tp('resolved'))}</span></div></div>
+                    <div class="ticket-overview-detail"><div class="ticket-overview-summary">${esc(tp('resolved_of_total').replace('{resolved}', '2').replace('{total}', '5'))}</div>
+                    <div class="ticket-overview-statuses">${[['resolved', 2], ['open', 2], ['in_progress', 1]].map(([k, n]) => `<div class="ticket-overview-row"><span>${esc(k === 'resolved' ? tp('resolved') : S('status_' + k))}</span><strong>${n}</strong></div>`).join('')}</div></div></div></div></div>`;
+            case 'tickets': {
+                const n = o.limit ? Math.min(o.limit, 5) : 5;
+                const rows = [1, 2, 3, 4, 5].slice(0, n).map(i => `<tr><td><span class="ticket-number">ABC-${100 + i}</span></td><td><a class="ticket-link">${esc(S('ticket_' + i))}</a></td>
+                    <td><span class="status-badge" style="background-color:#2563eb1f;color:#2563eb;border:1px solid #2563eb33">${esc(S(i % 2 ? 'status_open' : 'status_in_progress'))}</span></td>
+                    <td><span class="priority-badge">${esc(S('priority'))}</span></td><td><span class="ticket-date">${esc(S('date'))}</span></td></tr>`).join('');
+                return `<div class="portal-section${cards ? ' dashboard-recent-tickets' : ''}"><div class="section-header"><h2>${heading(w, 'recent_tickets')}</h2>${o.show_more ? more : ''}</div>
+                    <table class="ticket-table${cards ? ' dashboard-ticket-table' : ''}"><thead><tr><th>${esc(tp('col_ticket'))}</th><th>${esc(tp('col_subject'))}</th><th>${esc(tp('col_status'))}</th><th>${esc(tp('col_priority'))}</th><th>${esc(tp('col_updated'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+            }
+            case 'requests': {
+                const n = o.limit ? Math.min(o.limit, 3) : 3;
+                const rows = [1, 2, 3].slice(0, n).map(i => `<tr><td>${esc(S('request_' + i))}</td><td><span class="req-pill sent">${esc(S('sent'))}</span></td><td><span class="ticket-date">${esc(S('date'))}</span></td></tr>`).join('');
+                return `<div class="portal-section"><div class="section-header"><h2>${heading(w, 'your_requests')}</h2>${o.show_more ? more : ''}</div>
+                    <table class="ticket-table req-table"><thead><tr><th>${esc(S('col_request'))}</th><th>${esc(tp('col_status'))}</th><th>${esc(S('col_submitted'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+            }
+            case 'status':
+                return `<div class="portal-section${cards ? ' dashboard-system-status' : ''}"><div class="section-header"><h2>${heading(w, 'system_status')}</h2></div>
+                    <div class="all-operational">${esc(tp('all_operational'))}</div><div class="service-list">${[1, 2, 3].map(i => `<div class="service-item"><span class="svc-name">${esc(S('service_' + i))}</span><span class="impact-badge" style="background-color:#16a34a1f;color:#16a34a;border:1px solid #16a34a33">${esc(S('operational'))}</span></div>`).join('')}</div></div>`;
+            case 'articles':
+                return `<div class="portal-section${cards ? ' dashboard-popular' : ''}"><div class="section-header"><h2>${heading(w, 'popular_articles')}</h2><a class="section-link">${esc(tp('browse_knowledge'))}</a></div>
+                    <div class="article-grid">${[1, 2, 3].map(i => `<a class="article-card"><div class="article-card-title">${esc(S('article_' + i))}</div><div class="article-card-preview">${esc(S('article_preview'))}</div></a>`).join('')}</div></div>`;
+        }
+        return '';
+    }
+
+    function previewBody() {
+        const navs = ['nav_dashboard', 'nav_tickets', 'nav_knowledge', 'nav_help'].map((k, i) => `<a class="nav-btn${i === 0 ? ' active' : ''}">${esc(S(k))}</a>`).join('');
+        const sections = design.sections.map((s, si) => {
+            const widths = meta.layouts[s.layout] || ['full'];
+            return `<div class="pd-section pd-${esc(s.layout)}">` + widths.map((width, ci) => {
+                const col = s.columns[ci] || [];
+                const inner = col.map((w, wi) => `<div class="pdp-w" draggable="true" data-drag="col" data-s="${si}" data-c="${ci}" data-i="${wi}" data-widget="${esc(w.widget)}" title="${esc(T('w_' + w.widget))}">${mockWidget(w)}</div>`).join('');
+                return `<div class="pd-col pd-w-${width}" data-drop="col" data-s="${si}" data-c="${ci}" data-width="${width}">${inner || `<div class="pdp-empty">${esc(T('column_empty'))}</div>`}</div>`;
+            }).join('') + '</div>';
+        }).join('');
+        return `<div class="portal-header"><div class="portal-brand"><span>${esc(S('portal_name'))}</span></div><nav class="portal-nav">${navs}</nav></div>
+            <div class="portal-layout">${sections}</div>`;
+    }
+
+    function renderPreview() {
+        if (view !== 'preview' || !frameReady) return;
+        const d = frame.contentDocument;
+        d.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') || 'default');
+        d.body.className = design.look === 'cards' ? 'ss-dashboard-cards' : '';
+        const a = meta.appearance || {};
+        d.body.style.cssText = (a.header_colour ? '--ss-header-bg:' + a.header_colour + ';' : '') + (a.table_header_colour ? '--ss-table-header-bg:' + a.table_header_colour + ';' : '');
+        d.body.innerHTML = previewBody();
+    }
+
+    function startFrame() {
+        // The portal's own stylesheets, so the preview is the portal's look - not a copy of it.
+        frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8">
+            <link rel="stylesheet" href="../../assets/css/theme.css?v=33"><link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+            <link rel="stylesheet" href="../../assets/css/self-service.css?v=28"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=2">
+            </head><body></body></html>`;
+        frame.addEventListener('load', function () {
+            frameReady = true;
+            bindDrag(frame.contentDocument);
+            // Double-click a block in the preview: open its options in Arrange.
+            frame.contentDocument.addEventListener('dblclick', function (e) {
+                const w = e.target.closest && e.target.closest('[data-drag="col"]');
+                if (!w) return;
+                openWidget = w.dataset.s + '.' + w.dataset.c + '.' + w.dataset.i;
+                setView('arrange');
+            });
+            renderPreview();
+        }, { once: true });
+    }
+
+    function setView(v) {
+        view = v;
+        document.querySelectorAll('[data-view]').forEach(b => { b.classList.toggle('active', b.dataset.view === v); b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false'); });
+        $('pdzCanvas').hidden = v !== 'arrange';
+        $('pdzPreview').hidden = v !== 'preview';
+        $('pdzDevices').hidden = v !== 'preview';
+        if (v === 'preview' && !frame.srcdoc) startFrame();
+        render();
+    }
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+    document.querySelectorAll('[data-device]').forEach(b => b.addEventListener('click', function () {
+        document.querySelectorAll('[data-device]').forEach(x => x.classList.toggle('active', x === b));
+        $('pdzPreview').classList.toggle('pdz-phone', b.dataset.device === 'phone');
+    }));
+
+    // ── the bar ─────────────────────────────────────────────────────────
+    $('pdzLook').addEventListener('change', function () { design.look = this.value; changed(); });
+    $('pdzUseTemplate').addEventListener('click', function () {
+        const k = $('pdzTemplate').value;
+        if (dirty && !confirm(T('use_confirm'))) return;
+        design = JSON.parse(JSON.stringify(meta.templates[k]));
+        design.template = k;
+        openWidget = null;
+        changed();
+    });
+    $('pdzCompany').addEventListener('change', function () {
+        if (dirty && !confirm(T('switch_confirm'))) { this.value = String(tenant); return; }
+        load(Number(this.value));
+    });
+    $('pdzSave').addEventListener('click', async function () {
+        const btn = this;
+        btn.disabled = true;
+        $('pdzErrors').hidden = true;
+        try {
+            const r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'save', tenant, design }) });
+            const d = await r.json();
+            if (!d.success) {
+                const list = d.errors || [d.error || T('save_failed')];
+                $('pdzErrors').innerHTML = list.map(x => `<div>${esc(x)}</div>`).join('');
+                $('pdzErrors').hidden = false;
+                toast(T('save_failed'), 'error');
+                return;
+            }
+            toast(T('saved'), 'success');
+            await load(tenant);
+        } catch (err) {
+            toast(T('save_failed'), 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    });
+    $('pdzRemove').addEventListener('click', async function () {
+        if (!confirm(tenant ? T('remove_confirm_company') : T('remove_confirm_default'))) return;
+        const r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'remove', tenant }) });
+        const d = await r.json();
+        if (!d.success) { toast(d.error || T('save_failed'), 'error'); return; }
+        toast(T('removed'), 'success');
+        load(tenant);
+    });
+    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+    // Deep link by id: ?tenant=N opens that company's design.
+    const q = new URLSearchParams(location.search);
+    load(Math.max(0, parseInt(q.get('tenant') || '0', 10) || 0));
+})();

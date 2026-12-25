@@ -154,6 +154,19 @@ return [
         'link'     => 'system/self-service/#appearance',
         'check'    => ['setting', 'self_service_home_layout', 'eq', 'cards'],
     ],
+    [
+        // The portal designer (GH #604).
+        'id'       => 'self-service.portal_designed',
+        'module'   => 'self-service',
+        'tier'     => 'extra',
+        'category' => 'look',
+        'title'    => 'Your own portal home page',
+        'what'     => 'A home page arranged in System -> Portal home page: sections with a column layout and the blocks you choose, in your own words - and on a multi-company system, a design for each company.',
+        'why'      => 'Your people land on the things they actually come for, named the way your organisation talks.',
+        'done'     => 'A portal home page design is saved.',
+        'link'     => 'system/portal-designer/',
+        'check'    => ['rows', 'portal_designs'],
+    ],
 
     // ---------------------------------------------------------------------
     // System -> Self-service portal: what people may do

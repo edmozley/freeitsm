@@ -124,6 +124,16 @@ function getSystemAreas() {
             'desc'     => 'system.landing.self_service_desc',
             'keywords' => 'system.landing.self_service_keywords',
         ],
+        // The portal designer (GH #604): the portal home page, arranged. Beside the
+        // portal's own settings - Appearance names the template it starts from.
+        [
+            'icon'     => 'portal_designer',
+            'url'      => 'portal-designer/',
+            'group'    => 'portal',
+            'title'    => 'system.landing.portal_designer_title',
+            'desc'     => 'system.landing.portal_designer_desc',
+            'keywords' => 'system.landing.portal_designer_keywords',
+        ],
         // What people may change about THEMSELVES in the portal (#133). Beside
         // the status portal: both decide what the portal lets end users do.
         [
@@ -571,6 +581,7 @@ function systemAreaIcon($key) {
         // A browser window with a brush: appearance plus behaviour, which is
         // what this screen owns.
         'self_service' => '<rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M2 9h20"></path><path d="M13.5 14.5 16 12l2.5 2.5L16 17z"></path><path d="M6 13h4"></path><path d="M6 16h3"></path>',
+        'portal_designer' => '<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M12 9v12"></path>',
         'portal_profile' => '<circle cx="9" cy="7" r="4"></circle><path d="M2 21v-2a4 4 0 0 1 4-4h5"></path><path d="M18.4 12.6a1.9 1.9 0 0 1 2.7 2.7L15 21.4l-3.6.9.9-3.6z"></path>',
         'encryption'  => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
         // A shipping container with a padlock on its door - "HTTPS for the container".

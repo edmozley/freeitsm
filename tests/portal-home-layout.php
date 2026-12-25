@@ -103,6 +103,12 @@ $admin = (int)$conn->query("SELECT id FROM analysts WHERE is_active = 1 AND is_a
 $adminToken = bin2hex(random_bytes(16));
 $adminSession = 'analyst_id|i:' . $admin . ';is_admin|i:1;csrf_token|s:32:"' . $adminToken . '";';
 
+// A stored default design (System -> Portal home page) would replace the templates
+// this test checks: set it aside for the run, and put it back in finally.
+require_once __DIR__ . '/../includes/portal_designer.php';
+$designBefore = portalDesignReady($conn) ? portalDesignLoad($conn, 0) : null;
+if ($designBefore) portalDesignDelete($conn, 0);
+
 $userId = 0;
 try {
     echo "\nThe setting and its default\n";
@@ -191,6 +197,7 @@ try {
     }
     if (function_exists('portalDesignDelete')) portalDesignDelete($conn, 990003);
     $putBack();
+    if ($designBefore) portalDesignSave($conn, 0, $designBefore);
     $left = $conn->query("SELECT COUNT(*) FROM users WHERE email = 'zz-home-layout@example.invalid'")->fetchColumn()
           + $conn->query("SELECT COUNT(*) FROM tickets WHERE subject LIKE 'ZZ home layout %'")->fetchColumn();
     ok('nothing left behind', (int)$left === 0, "$left rows");

@@ -1124,14 +1124,16 @@ body.ss-dashboard-cards .ap-waiting,
 body.ss-dashboard-cards .summary-cards,
 body.ss-dashboard-cards #trainingSection,
 body.ss-dashboard-cards #requestsSection { margin-bottom: 0; }
-body.ss-dashboard-cards .ticket-overview-body { padding: var(--space-5, 20px); }
-body.ss-dashboard-cards .ticket-overview-layout {
+/* The ticket overview widget is styled in EVERY look, not only Cards: a design (GH #604)
+   can place it under Classic too. Only its accent colours below are Cards-specific. */
+.ticket-overview-body { padding: var(--space-5, 20px); }
+.ticket-overview-layout {
     display: grid;
     grid-template-columns: 112px minmax(0, 1fr);
     align-items: center;
     gap: var(--space-5, 20px);
 }
-body.ss-dashboard-cards .resolution-donut {
+.resolution-donut {
     display: grid;
     place-items: center;
     width: 112px;
@@ -1139,7 +1141,7 @@ body.ss-dashboard-cards .resolution-donut {
     border-radius: 50%;
     background: conic-gradient(var(--ss-accent, var(--accent, #47758a)) 0 var(--resolved-pct, 0%), var(--surface-3, #e9eff3) var(--resolved-pct, 0%) 100%);
 }
-body.ss-dashboard-cards .resolution-donut-center {
+.resolution-donut-center {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1149,24 +1151,24 @@ body.ss-dashboard-cards .resolution-donut-center {
     border-radius: 50%;
     background: var(--surface, #fff);
 }
-body.ss-dashboard-cards .resolution-donut-center strong {
+.resolution-donut-center strong {
     color: var(--text, #253746);
     font-size: var(--font-size-3xl, 24px);
     line-height: 1.1;
 }
-body.ss-dashboard-cards .resolution-donut-center span {
+.resolution-donut-center span {
     margin-top: var(--space-1, 4px);
     color: var(--text-muted, #61717c);
     font-size: var(--font-size-xs, 11px);
 }
-body.ss-dashboard-cards .ticket-overview-summary {
+.ticket-overview-summary {
     margin-bottom: var(--space-3, 12px);
     color: var(--text-muted, #61717c);
     font-size: var(--font-size-sm, 12px);
     line-height: 1.45;
 }
-body.ss-dashboard-cards .ticket-overview-statuses { display: grid; gap: 0; }
-body.ss-dashboard-cards .ticket-overview-row {
+.ticket-overview-statuses { display: grid; gap: 0; }
+.ticket-overview-row {
     display: flex;
     justify-content: space-between;
     gap: var(--space-3, 12px);
@@ -1175,8 +1177,8 @@ body.ss-dashboard-cards .ticket-overview-row {
     color: var(--text, #334155);
     font-size: var(--font-size-sm, 12px);
 }
-body.ss-dashboard-cards .ticket-overview-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-body.ss-dashboard-cards .ticket-overview-row strong { color: var(--text, #253746); font-weight: 650; }
+.ticket-overview-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticket-overview-row strong { color: var(--text, #253746); font-weight: 650; }
 /* The Cards look's sections: every section a grid, the columns independent stacks
    (so the side column never moves with the number of rows in the main one), and
    the proportions of #619's design. */

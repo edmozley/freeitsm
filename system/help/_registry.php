@@ -507,6 +507,20 @@ function getHelpTopics() {
                      . ' external update resolved uptime downtime service health portal'
                      . ' customers can see incidents should i turn this on',
         ],
+        'portal-designer' => [
+            'hero' => 'Portal home page',
+            'sub'  => 'Arrange the page people land on in the self-service portal - sections, columns and blocks - with a design for each company if you need one.',
+            'sections' => [
+                ['id' => 'overview',  'label' => 'What this page does'],
+                ['id' => 'sections',  'label' => 'Sections and columns'],
+                ['id' => 'blocks',    'label' => 'Blocks'],
+                ['id' => 'looks',     'label' => 'Looks and templates'],
+                ['id' => 'companies', 'label' => 'A design for each company'],
+            ],
+            'terms' => 'self-service portal home page dashboard designer layout arrange drag drop blocks widgets'
+                     . ' sections columns two thirds one third cards classic template look heading rename terminology'
+                     . ' company per company multi-company brand',
+        ],
         'portal-profile' => [
             'hero' => 'Portal profile',
             'sub'  => 'Which of their own contact details people may change in the self-service portal, and whether a customer from your address book may change theirs there too.',
