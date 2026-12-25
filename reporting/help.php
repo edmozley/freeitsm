@@ -349,6 +349,20 @@ $translationNamespaces = ['common', 'reporting'];
                     <p><?php echo htmlspecialchars(t('reporting.help.s4_combine')); ?></p>
 
                     <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.s4_tip')); ?></p>
+
+                    <!-- Reporting views for Excel, Power BI and SQL tools (includes/reporting_views.php) -->
+                    <h4 id="own-reports"><?php echo htmlspecialchars(t('reporting.help.own_heading')); ?></h4>
+                    <p><?php echo htmlspecialchars(t('reporting.help.own_intro')); ?></p>
+                    <div class="help-defs">
+                        <?php foreach (['what', 'setup', 'account', 'connect'] as $k): ?>
+                        <div class="help-def">
+                            <span class="help-def-term"><?php echo htmlspecialchars(t('reporting.help.own_' . $k)); ?></span>
+                            <div class="help-def-desc"><?php echo htmlspecialchars(t('reporting.help.own_' . $k . '_body')); ?></div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.own_wiki')); ?>
+                        <a href="https://github.com/edmozley/freeitsm/wiki/Reporting-On-Your-Data" target="_blank" rel="noopener"><?php echo htmlspecialchars(t('reporting.help.own_wiki_link')); ?></a></p>
                 </div>
 
                 <!-- Section 6: Settings & Filters -->

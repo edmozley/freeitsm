@@ -753,6 +753,19 @@ return [
         's4_metric4_body'  => 'Which categories generate the most tickets over time. A spike in a particular category can signal a failing system, a bad software update, or a gap in user training that needs addressing.',
         's4_combine'     => 'Use these metrics together rather than in isolation. For example, a high resolution rate combined with a high repeat contact rate may indicate that tickets are being closed too quickly without solving the underlying problem.',
         's4_tip'         => 'Schedule a weekly review of your key metrics with the team. Patterns that are invisible day-to-day often become obvious when viewed on a weekly or monthly cadence.',
+        // Reporting views (includes/reporting_views.php; wiki Reporting-On-Your-Data).
+        'own_heading'      => 'Your own reports: Excel, Power BI and SQL',
+        'own_intro'        => 'When Report Packs do not do what you need, you can report straight from the database through read-only reporting views - tickets, changes, problems and assets so far, with more added over time.',
+        'own_what'         => 'Reporting views',
+        'own_what_body'    => 'Ready-made, read-only tables in your FreeITSM database. They settle the database\'s traps for you (the ticket\'s real owner, the Default company, closed versus a status called Resolved, deleted tickets, times in UTC), leave out message text and confidential subjects, and keep their columns from one release to the next.',
+        'own_setup'        => 'Creating them',
+        'own_setup_body'   => 'System -> Database Verification creates them, and refreshes them when an update changes them. If it shows a reporting views warning, the database account FreeITSM uses is not allowed to create views - ask whoever runs your database to allow it.',
+        'own_account'      => 'A read-only account',
+        'own_account_body' => 'Never connect a reporting tool with FreeITSM\'s own database account. Give a separate account permission to read the reporting views and nothing else - it can then never see a message or a password.',
+        'own_connect'      => 'Connecting',
+        'own_connect_body' => 'Excel and Power BI connect through the free MySQL ODBC driver; any SQL tool connects directly. Every view and column is described in the data dictionary, with worked queries for the questions people ask most.',
+        'own_wiki'         => 'Step-by-step setup, the data dictionary and worked queries are on the wiki:',
+        'own_wiki_link'    => 'Reporting on your data',
 
         // Section 5: Settings & filters
         's5_heading' => 'Settings & filters',
