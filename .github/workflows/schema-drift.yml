@@ -108,3 +108,8 @@ jobs:
       #    count looking right.
       - name: Index parser tests
         run: php tests/db-verify-indexes/run.php
+
+      # 5. The reporting views (includes/reporting_views.php): each SELECT gives exactly the
+      #    columns its data dictionary lists, and the worked queries read only the views.
+      - name: Reporting views match their data dictionary
+        run: php tests/reporting-views.php

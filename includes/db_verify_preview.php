@@ -222,11 +222,27 @@ function dbVerifyPreview(PDO $conn, array $schema, string $dbName): array
         }
     }
 
+    // Reporting views (includes/reporting_views.php): which a run would create or
+    // refresh. Read only - nothing is created here. A refresh changes no data.
+    require_once __DIR__ . '/reporting_views.php';
+    $viewsToRefresh = [];
+    try {
+        $haveViews = $conn->query("SELECT TABLE_NAME FROM information_schema.VIEWS WHERE TABLE_SCHEMA = DATABASE()")->fetchAll(PDO::FETCH_COLUMN);
+        $fp = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'reporting_views_fingerprint'")->fetchColumn();
+        foreach (array_keys(reportingViews()) as $v) {
+            if (!in_array($v, $haveViews, true) || (string)$fp !== reportingViewsFingerprint()) $viewsToRefresh[] = $v;
+        }
+    } catch (Throwable $e) {
+        // A database that cannot answer this cannot have the views yet either.
+        $viewsToRefresh = array_keys(reportingViews());
+    }
+
     return [
         'tables_to_create' => $tablesToCreate,
         'columns_to_add'   => $columnsToAdd,
         'destructive'      => $destructive,
         'repairs'          => $repairs,
+        'reporting_views'  => $viewsToRefresh,
         'summary'          => [
             'creates' => count($tablesToCreate),
             'adds'    => count($columnsToAdd),

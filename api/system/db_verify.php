@@ -5230,6 +5230,17 @@ try {
         }
     }
 
+    // Reporting views (AR-17, includes/reporting_views.php): read-only views for Excel,
+    // Power BI and SQL tools. LAST, because they read the tables and columns made above.
+    // Recreated only when their SQL changed or one is missing. A failure is a WARNING,
+    // not an error: many hosts do not give the database user CREATE VIEW, and that must
+    // not block the run or leave the "run Database Verification" reminder up for ever.
+    require_once '../../includes/reporting_views.php';
+    $rv = reportingViewsApply($conn);
+    if ($rv['status'] !== 'ok') {
+        $results[] = ['table' => 'reporting views', 'status' => $rv['status'], 'details' => $rv['details']];
+    }
+
     // GH #369: record the version the database is now up to, so every page can tell
     // an administrator when an upgrade has not been followed by this. Only after a
     // run with no errors - a failed run leaves the reminder showing.
