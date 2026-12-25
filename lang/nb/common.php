@@ -745,6 +745,9 @@ return [
             'major_incident' => [
                 'role' => 'Du har fått en rolle i en større hendelse',
                 'ended' => 'En større hendelse du har en rolle i, er avsluttet',
+                'update_due' => 'Neste oppdatering på en større hendelse forfaller',
+                'review' => 'En gjennomgang av en større hendelse er din å skrive',
+                'suggested' => 'Noe kan være en større hendelse',
             ],
             'shipment' => [
                 'delivered' => 'En forsendelse du opprettet er levert - bekreft at den er mottatt',
@@ -846,6 +849,9 @@ return [
             'major_incident' => [
                 'role' => 'Jeg får en rolle i en større hendelse (lederen når en erklæres)',
                 'ended' => 'En større hendelse jeg har en rolle i, er løst eller avblåst',
+                'update_due' => 'Neste oppdatering forfaller på en større hendelse jeg leder, eller har en rolle som påminnes om oppdateringer',
+                'review' => 'En gjennomgang etter en hendelse er min å skrive (jeg ledet den, eller den ble overlatt til meg)',
+                'suggested' => 'Et signal foreslår en større hendelse (jeg har lov til å erklære en)',
             ],
             'shipment' => [
                 'delivered' => 'En forsendelse jeg opprettet er levert av transportøren (slik at jeg kan bekrefte mottak)',

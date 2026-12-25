@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Het beschrijven van de afbeeldingen in openbare artikelen, zodat de websitechat de juiste kan kiezen',
         'affects_files_offline_sync' => 'Serverkopieën van bestanden gemarkeerd met "Offline beschikbaar maken" actueel houden',
         'name_lms_reminders' => 'Trainingsherinneringen',
+        'name_major_incident_updates' => 'Majeure incidenten: herinneringen voor updates die aan de beurt zijn',
+        'name_major_incident_signals' => 'Majeure incidenten: signalen die er een suggereren',
+        'affects_major_incident_signals' => 'Een majeur incident voorstellen wanneer Servicestatus een grote storing toont, of veel tickets één CMDB-object noemen',
+        'affects_major_incident_updates' => 'Een manager en communicatieverantwoordelijke van een majeur incident laten weten wanneer de volgende update aan de beurt is',
         'name_access_reviews' => 'Toegangsbeoordelingen',
         'affects_lms_reminders' => 'LMS-herinneringsmails',
         'affects_access_reviews' => 'Toegangsbeoordelingen die starten wanneer ze aan de beurt zijn, en hun herinneringsmails',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Status',
             'col_declared' => 'Afgekondigd',
             'col_ran' => 'Duur',
+            'rv_completed' => 'Afgeronde evaluaties',
+            'rv_on_time' => 'Op tijd afgerond',
+            'rv_on_time_hint' => 'Afgerond op of vóór de vervaldatum',
+            'rv_root_known' => 'Hoofdoorzaak bekend',
+            'rv_root_known_hint' => 'Van de evaluaties die in de periode zijn afgerond',
+            'rv_actions' => 'Aangemaakte acties',
+            'rv_actions_open' => 'Acties nog open',
+            'rv_outstanding' => 'Openstaande evaluaties',
+            'rv_outstanding_hint' => 'Nog niet afgerond, op het moment dat het pakket wordt samengesteld',
         ],
         'lgx' => [
             'not_ready' => 'Logistiek is nog niet ingesteld - voer Systeem -> Databaseverificatie uit.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Majeure incidenten in de tijd',
                 'desc' => 'Hoeveel majeure incidenten er in de periode per dag, week of maand zijn afgekondigd.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Evaluaties na het incident',
+                'desc' => 'Evaluaties die in de periode zijn afgerond, hoeveel op tijd, hoe vaak de hoofdoorzaak bekend was, de acties die ze opleverden en hoeveel daarvan nog open zijn, en de openstaande evaluaties.',
             ],
             'mi_list' => [
                 'title' => 'Majeure incidenten',

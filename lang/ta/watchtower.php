@@ -209,6 +209,8 @@ return [
         'metric_ended' => '30 நாட்களில் முடிந்தவை',
         'roles_missing' => 'தேவையான ஒரு பங்கை இன்னும் யாரும் வகிக்காத <span class="wt-attention-bold">{count}</span> செயலில் உள்ள முக்கிய சம்பவம்(ங்கள்)',
         'active' => 'இப்போது செயலில் உள்ள <span class="wt-attention-bold">{count}</span> முக்கிய சம்பவம்(ங்கள்)',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> சம்பவத்திற்குப் பிந்தைய மறுஆய்வு(கள்) காலக்கெடுவைக் கடந்தன',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> சிக்னல்(கள்) ஒரு முக்கிய சம்பவத்தைப் பரிந்துரைக்கின்றன',
         'all_clear' => 'செயலில் உள்ள முக்கிய சம்பவங்கள் இல்லை',
     ],
     'logistics' => [

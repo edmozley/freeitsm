@@ -47,6 +47,7 @@ return [
     'actions' => [
         'view' => 'Bekyk',
         'edit' => 'Wysig',
+        'delete' => 'Skrap',
     ],
     'search' => [
         'type_contract' => 'kontrak',
@@ -126,6 +127,9 @@ return [
         'asset_reference_placeholder' => 'Verwysing',
         'unlink_asset' => 'Verwyder',
         'unlink_asset_message' => 'Dit verwyder die toerusting van hierdie kontrak. Die toerusting self word nie geskrap nie en bly in Batebestuur.',
+        'delete_title' => 'Skrap hierdie kontrak',
+        'delete_message' => 'Dit skrap die kontrak, sy terme, sy vroeëre terme en sy toerustingskakels vir goed. Take, kalendergebeurtenisse, aankoopbestellings, domeine, projekte en dokumente wat daaraan gekoppel is, bly behoue en verloor net die skakel. Dit kan nie ongedaan gemaak word nie - gee die kontrak eerder \'n onaktiewe status om sy geskiedenis te behou.',
+        'delete_failed' => 'Die kontrak kon nie geskrap word nie. Probeer asseblief weer.',
         'asset_picker_title' => 'Voeg toerusting by hierdie kontrak',
         'asset_search_placeholder' => 'Soek volgens naam, model, reeksnommer, baatmerker of ligging',
         'no_assets_found' => 'Niks het gepas nie. Probeer \'n model, \'n reeksnommer of \'n ligging.',
@@ -605,6 +609,7 @@ return [
         'managing_step6' => '<strong>Stoor</strong> en die kontrak verskyn op jou paneelbord. Jy kan enige tyd terugkeer om dit te wysig of die status op te dateer soos dit deur sy lewensiklus beweeg.',
         'managing_dashboard' => 'Die kontrakpaneelbord gee jou \'n oorsig met een oogopslag van alle aktiewe, binnekort vervallende en vervalde kontrakte. Die kantbalk wys opsommingsstatistiek &mdash; totale kontrakte, dié wat binnekort verval, en vinnige skakels om nuwe rekords te skep of na verskaffers te spring.',
         'managing_customers' => '<strong>Kontrakte wat jy verkoop.</strong> \'n Kontrak kan met \'n <em>kliënt</em> sowel as \'n verskaffer wees &mdash; byvoorbeeld \'n ondersteuningskontrak wat jy lewer. Kies <strong>Kliënt</strong> onder <em>Kontrak met</em>, kies dan die maatskappy, \'n persoon, of albei. Die lys wys met wie elke kontrak is, en die aftreklys daarbo beperk die lys tot verskaffers of kliënte. Elke kontrak <strong>behoort ook aan \'n maatskappy</strong> &mdash; gekies in <em>Maatskappy</em> bo-aan die vorm, standaard die maatskappy waarin jy werk. Slegs ontleders wat daardie maatskappy kan sien, sien die kontrak, en die kontrakte-lys wys die maatskappy waarheen jy oorgeskakel het. Met wie \'n kontrak <em>is</em>, staan los daarvan: \'n kontrak kan aan jou eie maatskappy behoort en met \'n kliënt wees.',
+        'managing_delete' => '<strong>\'n Kontrak skrap.</strong> Maak dit oop en druk <strong>Skrap</strong> bo-aan. Sy terme, vroeëre terme en toerustingskakels gaan saam daarmee; take, kalendergebeurtenisse, aankoopbestellings, domeine, projekte en dokumente wat daaraan gekoppel is, bly behoue en verloor net die skakel. Dit kan nie ongedaan gemaak word nie, so gee die kontrak eerder \'n onaktiewe status om sy geskiedenis te behou.',
         'managing_tip' => 'Gebruik die hersieningsdatumveld om herinneringe ruim voor \'n kontrak se einddatum te stel. Dit gee jou verkryging- of regspan genoeg leityd om hernuwings op gunstige terme te onderhandel.',
         'terms_title' => 'Kontrakterme &mdash; ryk-teks-oortjies',
         'terms_intro' => 'Elke kontrak kan veelvuldige term-oortjies hê, elk met ryk geformateerde teks. Hier vang jy die kern van die ooreenkoms vas &mdash; diensvlakke, prestasie-aanwysers, verpligtinge en spesiale voorwaardes.',

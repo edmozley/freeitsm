@@ -47,6 +47,7 @@ return [
     'actions' => [
         'view' => 'Lihat',
         'edit' => 'Ubah',
+        'delete' => 'Hapus',
     ],
     'search' => [
         'type_contract' => 'kontrak',
@@ -126,6 +127,9 @@ return [
         'asset_reference_placeholder' => 'Referensi',
         'unlink_asset' => 'Hapus',
         'unlink_asset_message' => 'Ini akan menghapus peralatan dari kontrak ini. Peralatannya sendiri tidak dihapus dan tetap ada di Manajemen Aset.',
+        'delete_title' => 'Hapus kontrak ini',
+        'delete_message' => 'Ini menghapus kontrak, ketentuannya, ketentuan sebelumnya, dan tautan peralatannya secara permanen. Tugas, acara kalender, pesanan pembelian, domain, proyek, dan dokumen yang tertaut padanya tetap disimpan dan hanya kehilangan tautannya. Tindakan ini tidak dapat dibatalkan - untuk menyimpan riwayatnya, beri kontrak status tidak aktif.',
+        'delete_failed' => 'Kontrak tidak dapat dihapus. Silakan coba lagi.',
         'asset_picker_title' => 'Tambahkan peralatan ke kontrak ini',
         'asset_search_placeholder' => 'Cari berdasarkan nama, model, nomor seri, tag aset, atau lokasi',
         'no_assets_found' => 'Tidak ada yang cocok. Coba model, nomor seri, atau lokasi.',
@@ -605,6 +609,7 @@ return [
         'managing_step6' => '<strong>Simpan</strong> dan kontrak muncul di dasbor Anda. Anda dapat kembali untuk mengubahnya kapan saja atau memperbarui statusnya seiring perjalanannya dalam siklus hidup.',
         'managing_dashboard' => 'Dasbor kontrak memberi Anda tampilan sekilas semua kontrak yang aktif, segera berakhir, dan kedaluwarsa. Bilah samping menampilkan statistik ringkasan &mdash; total kontrak, yang segera berakhir, dan tautan cepat untuk membuat catatan baru atau beralih ke pemasok.',
         'managing_customers' => '<strong>Kontrak yang Anda jual.</strong> Sebuah kontrak dapat dibuat dengan <em>pelanggan</em> maupun pemasok &mdash; misalnya kontrak dukungan yang Anda sediakan. Pilih <strong>Pelanggan</strong> di bawah <em>Kontrak dengan</em>, lalu pilih perusahaan, orang, atau keduanya. Daftar menampilkan dengan siapa setiap kontrak dibuat, dan dropdown di atasnya mempersempit daftar menjadi pemasok atau pelanggan. Setiap kontrak juga <strong>dimiliki oleh sebuah perusahaan</strong> &mdash; dipilih di <em>Perusahaan</em> di bagian atas formulir, yaitu perusahaan tempat Anda bekerja secara default. Hanya analis yang dapat melihat perusahaan itu yang melihat kontraknya, dan daftar kontrak menampilkan perusahaan yang sedang Anda pilih. Dengan siapa kontrak <em>dibuat</em> adalah hal yang terpisah: kontrak dapat dimiliki oleh perusahaan Anda sendiri dan dibuat dengan pelanggan.',
+        'managing_delete' => '<strong>Menghapus kontrak.</strong> Buka kontrak dan tekan <strong>Hapus</strong> di bagian atas. Ketentuannya, ketentuan sebelumnya, dan tautan peralatannya ikut terhapus; tugas, acara kalender, pesanan pembelian, domain, proyek, dan dokumen yang tertaut padanya tetap disimpan dan hanya kehilangan tautannya. Tindakan ini tidak dapat dibatalkan, jadi untuk menyimpan riwayat kontrak, beri kontrak status tidak aktif.',
         'managing_tip' => 'Gunakan kolom tanggal tinjauan untuk mengatur pengingat jauh sebelum tanggal berakhir kontrak. Ini memberi tim pengadaan atau hukum Anda waktu yang cukup untuk menegosiasikan perpanjangan dengan ketentuan yang menguntungkan.',
         'terms_title' => 'Ketentuan kontrak &mdash; tab teks kaya',
         'terms_intro' => 'Setiap kontrak dapat memiliki beberapa tab ketentuan, masing-masing berisi teks berformat. Di sinilah Anda mencatat inti perjanjian &mdash; tingkat layanan, indikator kinerja, kewajiban, dan kondisi khusus.',

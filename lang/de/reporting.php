@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Beschreiben der Bilder in öffentlichen Artikeln, damit der Website-Chat das richtige auswählen kann',
         'affects_files_offline_sync' => 'Hält Serverkopien von Dateien aktuell, die als „Offline verfügbar machen“ markiert sind',
         'name_lms_reminders' => 'Schulungserinnerungen',
+        'name_major_incident_updates' => 'Major Incidents: Erinnerungen an fällige Updates',
+        'name_major_incident_signals' => 'Major Incidents: Hinweise auf einen Major Incident',
+        'affects_major_incident_signals' => 'Schlägt einen Major Incident vor, wenn der Servicestatus einen schweren Ausfall zeigt oder viele Tickets ein CMDB-Objekt nennen',
+        'affects_major_incident_updates' => 'Benachrichtigt die Major-Incident-Leitung und die Kommunikationsverantwortung, wenn das nächste Update fällig ist',
         'name_access_reviews' => 'Zugriffsüberprüfungen',
         'affects_lms_reminders' => 'Erinnerungs-E-Mails des LMS',
         'affects_access_reviews' => 'Zugriffsüberprüfungen, die bei Fälligkeit starten, und ihre Erinnerungs-E-Mails',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Status',
             'col_declared' => 'Ausgerufen',
             'col_ran' => 'Dauer',
+            'rv_completed' => 'Abgeschlossene Reviews',
+            'rv_on_time' => 'Rechtzeitig abgeschlossen',
+            'rv_on_time_hint' => 'Am Fälligkeitsdatum oder davor abgeschlossen',
+            'rv_root_known' => 'Ursache bekannt',
+            'rv_root_known_hint' => 'Von den im Zeitraum abgeschlossenen Reviews',
+            'rv_actions' => 'Angelegte Maßnahmen',
+            'rv_actions_open' => 'Noch offene Maßnahmen',
+            'rv_outstanding' => 'Ausstehende Reviews',
+            'rv_outstanding_hint' => 'Beim Erstellen des Packs noch nicht abgeschlossen',
         ],
         'lgx' => [
             'not_ready' => 'Logistik ist noch nicht eingerichtet - führen Sie System -> Datenbankprüfung aus.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Major Incidents im Zeitverlauf',
                 'desc' => 'Wie viele Major Incidents in jedem Tag, jeder Woche oder jedem Monat des Zeitraums ausgerufen wurden.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Post-Incident-Reviews',
+                'desc' => 'Im Zeitraum abgeschlossene Reviews, wie viele davon rechtzeitig, wie oft die Ursache bekannt war, die angelegten Maßnahmen und wie viele davon noch offen sind sowie die ausstehenden Reviews.',
             ],
             'mi_list' => [
                 'title' => 'Major Incidents',

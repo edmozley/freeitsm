@@ -209,6 +209,8 @@ return [
         'metric_ended' => '৩০ দিনে শেষ হয়েছে',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span>টি লাইভ মেজর ইনসিডেন্টে একটি আবশ্যক ভূমিকা এখনও কেউ ধারণ করছেন না',
         'active' => '<span class="wt-attention-bold">{count}</span>টি মেজর ইনসিডেন্ট এখন লাইভ',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span>টি ইনসিডেন্ট-পরবর্তী পর্যালোচনার শেষ তারিখ পেরিয়ে গেছে',
+        'suggested' => '<span class="wt-attention-bold">{count}</span>টি সংকেত মেজর ইনসিডেন্টের ইঙ্গিত দিচ্ছে',
         'all_clear' => 'কোনো লাইভ মেজর ইনসিডেন্ট নেই',
     ],
     'logistics' => [

@@ -209,6 +209,8 @@ return [
         'metric_ended' => 'Завершені за 30 днів',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> діючих серйозних інцидентів, де обов\'язкову роль ще ніхто не виконує',
         'active' => '<span class="wt-attention-bold">{count}</span> серйозних інцидентів діють зараз',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> аналізів після інциденту прострочено',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> сигналів, що наводять на серйозний інцидент',
         'all_clear' => 'Діючих серйозних інцидентів немає',
     ],
     'logistics' => [

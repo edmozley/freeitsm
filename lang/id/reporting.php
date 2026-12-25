@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Mendeskripsikan gambar di artikel publik, agar chat web dapat memilih gambar yang tepat',
         'affects_files_offline_sync' => 'Menjaga salinan server dari berkas yang ditandai "Sediakan secara offline" tetap mutakhir',
         'name_lms_reminders' => 'Pengingat pelatihan',
+        'name_major_incident_updates' => 'Insiden besar: pengingat pembaruan jatuh tempo',
+        'name_major_incident_signals' => 'Insiden besar: sinyal yang menyarankan satu',
+        'affects_major_incident_signals' => 'Menyarankan insiden besar saat Service Status menunjukkan pemadaman besar, atau banyak tiket menyebut satu objek CMDB',
+        'affects_major_incident_updates' => 'Memberi tahu manajer insiden besar dan pemimpin komunikasi kapan pembaruan berikutnya jatuh tempo',
         'name_access_reviews' => 'Peninjauan akses',
         'affects_lms_reminders' => 'Email pengingat LMS',
         'affects_access_reviews' => 'Peninjauan akses yang dimulai saat jatuh tempo, dan email pengingatnya',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Status',
             'col_declared' => 'Dinyatakan',
             'col_ran' => 'Berlangsung',
+            'rv_completed' => 'Peninjauan selesai',
+            'rv_on_time' => 'Selesai tepat waktu',
+            'rv_on_time_hint' => 'Selesai pada atau sebelum tanggal jatuh tempo',
+            'rv_root_known' => 'Akar penyebab diketahui',
+            'rv_root_known_hint' => 'Dari peninjauan yang selesai pada periode ini',
+            'rv_actions' => 'Tindakan dibuat',
+            'rv_actions_open' => 'Tindakan masih terbuka',
+            'rv_outstanding' => 'Peninjauan belum selesai',
+            'rv_outstanding_hint' => 'Belum selesai, saat paket dibuat',
         ],
         'lgx' => [
             'not_ready' => 'Logistik belum disiapkan - jalankan Sistem -> Verifikasi Database.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Insiden besar dari waktu ke waktu',
                 'desc' => 'Berapa banyak insiden besar yang dinyatakan setiap hari, minggu, atau bulan pada periode itu.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Peninjauan pasca-insiden',
+                'desc' => 'Peninjauan yang selesai pada periode ini, berapa banyak yang tepat waktu, seberapa sering akar penyebab diketahui, tindakan yang dihasilkannya dan berapa yang masih terbuka, serta peninjauan yang belum selesai.',
             ],
             'mi_list' => [
                 'title' => 'Insiden besar',

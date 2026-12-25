@@ -47,6 +47,7 @@ return [
     'actions' => [
         'view' => 'Wyświetl',
         'edit' => 'Edytuj',
+        'delete' => 'Usuń',
     ],
     'search' => [
         'type_contract' => 'kontrakt',
@@ -126,6 +127,9 @@ return [
         'asset_reference_placeholder' => 'Referencja',
         'unlink_asset' => 'Usuń',
         'unlink_asset_message' => 'To usuwa sprzęt z tego kontraktu. Sam sprzęt nie zostaje usunięty i pozostaje w module Zasoby.',
+        'delete_title' => 'Usuń ten kontrakt',
+        'delete_message' => 'Usuwa to kontrakt, jego warunki, jego wcześniejsze warunki i powiązania ze sprzętem - bezpowrotnie. Zadania, wydarzenia kalendarza, zamówienia zakupu, domeny, projekty i dokumenty z nim powiązane zostają i po prostu tracą powiązanie. Nie można tego cofnąć - aby zachować historię, nadaj kontraktowi status nieaktywny.',
+        'delete_failed' => 'Nie udało się usunąć kontraktu. Spróbuj ponownie.',
         'asset_picker_title' => 'Dodaj sprzęt do tego kontraktu',
         'asset_search_placeholder' => 'Szukaj według nazwy, modelu, numeru seryjnego, tagu zasobu lub lokalizacji',
         'no_assets_found' => 'Brak wyników. Spróbuj modelu, numeru seryjnego lub lokalizacji.',
@@ -605,6 +609,7 @@ return [
         'managing_step6' => 'Kliknij <strong>Zapisz</strong>, a kontrakt pojawi się na Twoim pulpicie. W każdej chwili możesz do niego wrócić, aby go edytować lub zaktualizować status w miarę przechodzenia przez kolejne etapy cyklu życia.',
         'managing_dashboard' => 'Pulpit kontraktów daje jednym rzutem oka widok wszystkich kontraktów aktywnych, wygasających i wygasłych. Panel boczny pokazuje statystyki zbiorcze &mdash; łączną liczbę kontraktów, te wygasające wkrótce oraz szybkie linki do tworzenia nowych rekordów lub przechodzenia do dostawców.',
         'managing_customers' => '<strong>Umowy, które sprzedajesz.</strong> Umowa może być zawarta z <em>klientem</em>, a nie tylko z dostawcą &mdash; na przykład umowa wsparcia, którą świadczysz. Wybierz <strong>Klient</strong> w polu <em>Umowa z</em>, a następnie wskaż firmę, osobę lub obie. Lista pokazuje, z kim jest każda umowa, a lista rozwijana nad nią zawęża listę do dostawców lub klientów. Każda umowa <strong>należy też do firmy</strong> &mdash; wybranej w polu <em>Firma</em> na górze formularza, domyślnie jest to firma, w której pracujesz. Umowę widzą tylko analitycy, którzy widzą tę firmę, a lista umów pokazuje firmę, na którą się przełączyłeś. To, z kim umowa <em>jest zawarta</em>, to osobna sprawa: umowa może należeć do Twojej firmy i być zawarta z klientem.',
+        'managing_delete' => '<strong>Usuwanie kontraktu.</strong> Otwórz go i kliknij <strong>Usuń</strong> u góry. Jego warunki, wcześniejsze warunki i powiązania ze sprzętem znikają razem z nim; zadania, wydarzenia kalendarza, zamówienia zakupu, domeny, projekty i dokumenty z nim powiązane zostają i po prostu tracą powiązanie. Nie można tego cofnąć, więc aby zachować historię kontraktu, nadaj mu status nieaktywny.',
         'managing_tip' => 'Skorzystaj z pola daty przeglądu, aby ustawić przypomnienia z dużym wyprzedzeniem przed datą zakończenia kontraktu. Daje to Twojemu zespołowi zakupów lub prawnemu wystarczająco dużo czasu na wynegocjowanie odnowienia na korzystnych warunkach.',
         'terms_title' => 'Warunki kontraktu &mdash; zakładki z tekstem sformatowanym',
         'terms_intro' => 'Każdy kontrakt może mieć wiele zakładek z warunkami, z których każda zawiera sformatowany tekst. To tutaj zapisujesz istotę umowy &mdash; poziomy usług, wskaźniki wydajności, obowiązki i warunki szczególne.',

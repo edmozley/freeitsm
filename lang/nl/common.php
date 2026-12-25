@@ -745,6 +745,9 @@ return [
             'major_incident' => [
                 'role' => 'Je hebt een rol gekregen bij een majeur incident',
                 'ended' => 'Een majeur incident waarbij je een rol hebt, is beëindigd',
+                'update_due' => 'De volgende update over een majeur incident is aan de beurt',
+                'review' => 'Een evaluatie van een majeur incident is aan jou om te schrijven',
+                'suggested' => 'Iets is mogelijk een majeur incident',
             ],
             'shipment' => [
                 'delivered' => 'Een zending die je hebt aangemaakt is afgeleverd - bevestig de ontvangst',
@@ -846,6 +849,9 @@ return [
             'major_incident' => [
                 'role' => 'Ik krijg een rol bij een majeur incident (de manager wanneer er een wordt afgekondigd)',
                 'ended' => 'Een majeur incident waarbij ik een rol heb, is opgelost of ingetrokken',
+                'update_due' => 'De volgende update is aan de beurt bij een majeur incident dat ik beheer, of waarin ik een rol heb die aan updates wordt herinnerd',
+                'review' => 'Een evaluatie na het incident is aan mij om te schrijven (ik heb het beheerd, of het is aan mij overgedragen)',
+                'suggested' => 'Een signaal wijst op een majeur incident (ik mag er een afkondigen)',
             ],
             'shipment' => [
                 'delivered' => 'Een zending die ik heb aangemaakt wordt door de koerier afgeleverd (zodat ik de ontvangst kan bevestigen)',

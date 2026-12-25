@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Description des images des articles publics, pour que le chat du site web puisse choisir la bonne',
         'affects_files_offline_sync' => 'Tenir à jour les copies sur le serveur des fichiers marqués « Rendre disponible hors ligne »',
         'name_lms_reminders' => 'Rappels de formation',
+        'name_major_incident_updates' => 'Incidents majeurs : rappels de mise à jour',
+        'name_major_incident_signals' => 'Incidents majeurs : signaux qui en suggèrent un',
+        'affects_major_incident_signals' => 'Suggérer un incident majeur lorsque État des services indique une panne majeure, ou que de nombreux tickets désignent un même objet CMDB',
+        'affects_major_incident_updates' => 'Prévenir le responsable de l\'incident majeur et le responsable de la communication lorsque la prochaine mise à jour est due',
         'name_access_reviews' => 'Revues des accès',
         'affects_lms_reminders' => 'E-mails de rappel du LMS',
         'affects_access_reviews' => 'Revues des accès qui démarrent à échéance, et leurs e-mails de rappel',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Statut',
             'col_declared' => 'Déclaré',
             'col_ran' => 'Durée',
+            'rv_completed' => 'Revues terminées',
+            'rv_on_time' => 'Terminées dans les délais',
+            'rv_on_time_hint' => 'Terminées à leur échéance ou avant',
+            'rv_root_known' => 'Cause racine connue',
+            'rv_root_known_hint' => 'Parmi les revues terminées sur la période',
+            'rv_actions' => 'Actions créées',
+            'rv_actions_open' => 'Actions encore ouvertes',
+            'rv_outstanding' => 'Revues en attente',
+            'rv_outstanding_hint' => 'Pas encore terminées, au moment de la création du pack',
         ],
         'lgx' => [
             'not_ready' => 'La logistique n\'est pas encore configurée - lancez Système -> Vérification de la base de données.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Incidents majeurs dans le temps',
                 'desc' => 'Combien d\'incidents majeurs ont été déclarés chaque jour, semaine ou mois de la période.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Revues post-incident',
+                'desc' => 'Les revues terminées sur la période, combien dans les délais, la fréquence à laquelle la cause racine était connue, les actions créées et combien sont encore ouvertes, et les revues en attente.',
             ],
             'mi_list' => [
                 'title' => 'Incidents majeurs',

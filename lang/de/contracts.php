@@ -47,6 +47,7 @@ return [
     'actions' => [
         'view' => 'Anzeigen',
         'edit' => 'Bearbeiten',
+        'delete' => 'Löschen',
     ],
     'search' => [
         'type_contract' => 'Vertrag',
@@ -126,6 +127,9 @@ return [
         'asset_reference_placeholder' => 'Referenz',
         'unlink_asset' => 'Entfernen',
         'unlink_asset_message' => 'Damit wird das Gerät aus diesem Vertrag entfernt. Das Gerät selbst wird nicht gelöscht und bleibt in der Geräteverwaltung.',
+        'delete_title' => 'Diesen Vertrag löschen',
+        'delete_message' => 'Damit werden der Vertrag, seine Konditionen, seine früheren Konditionen und seine Gerätezuordnungen endgültig gelöscht. Aufgaben, Kalendertermine, Bestellungen, Domains, Projekte und Dokumente, die mit ihm verknüpft sind, bleiben erhalten und verlieren nur die Verknüpfung. Das lässt sich nicht rückgängig machen - um den Verlauf zu behalten, geben Sie dem Vertrag stattdessen einen inaktiven Status.',
+        'delete_failed' => 'Der Vertrag konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.',
         'asset_picker_title' => 'Gerät zu diesem Vertrag hinzufügen',
         'asset_search_placeholder' => 'Nach Name, Modell, Seriennummer, Inventarnummer oder Standort suchen',
         'no_assets_found' => 'Keine Treffer. Versuchen Sie ein Modell, eine Seriennummer oder einen Standort.',
@@ -605,6 +609,7 @@ return [
         'managing_step6' => '<strong>Speichern</strong> Sie, und der Vertrag erscheint in Ihrem Dashboard. Sie können ihn jederzeit erneut bearbeiten oder den Status anpassen, während er seinen Lebenszyklus durchläuft.',
         'managing_dashboard' => 'Das Vertrags-Dashboard bietet einen schnellen Überblick über alle aktiven, ablaufenden und abgelaufenen Verträge. Die Seitenleiste zeigt zusammenfassende Statistiken &mdash; Gesamtzahl der Verträge, bald ablaufende Verträge und Schnellzugriffe zum Erstellen neuer Datensätze oder zu den Lieferanten.',
         'managing_customers' => '<strong>Verträge, die Sie verkaufen.</strong> Ein Vertrag kann ebenso mit einem <em>Kunden</em> wie mit einem Lieferanten bestehen &mdash; zum Beispiel ein Supportvertrag, den Sie anbieten. Wählen Sie unter <em>Vertrag mit</em> die Option <strong>Kunde</strong> und dann das Unternehmen, eine Person oder beides. Die Liste zeigt, mit wem jeder Vertrag besteht, und das Dropdown darüber schränkt die Liste auf Lieferanten oder Kunden ein. Jeder Vertrag <strong>gehört außerdem zu einem Unternehmen</strong> &mdash; ausgewählt unter <em>Unternehmen</em> oben im Formular, standardmäßig das Unternehmen, in dem Sie gerade arbeiten. Nur Agenten, die dieses Unternehmen sehen können, sehen den Vertrag, und die Vertragsliste zeigt das Unternehmen, zu dem Sie gewechselt haben. Mit wem ein Vertrag <em>besteht</em>, ist davon getrennt: Ein Vertrag kann zu Ihrem eigenen Unternehmen gehören und mit einem Kunden bestehen.',
+        'managing_delete' => '<strong>Einen Vertrag löschen.</strong> Öffnen Sie ihn und klicken Sie oben auf <strong>Löschen</strong>. Seine Konditionen, früheren Konditionen und Gerätezuordnungen werden mit gelöscht; Aufgaben, Kalendertermine, Bestellungen, Domains, Projekte und Dokumente, die mit ihm verknüpft sind, bleiben erhalten und verlieren nur die Verknüpfung. Das lässt sich nicht rückgängig machen. Um den Verlauf eines Vertrags zu behalten, geben Sie ihm stattdessen einen inaktiven Status.',
         'managing_tip' => 'Nutzen Sie das Überprüfungsdatum, um rechtzeitig vor dem Vertragsende Erinnerungen zu setzen. So hat Ihr Einkaufs- oder Rechtsteam genug Vorlauf, um Verlängerungen zu günstigen Bedingungen auszuhandeln.',
         'terms_title' => 'Vertragsbedingungen &mdash; Rich-Text-Reiter',
         'terms_intro' => 'Jeder Vertrag kann mehrere Bedingungs-Reiter haben, die jeweils formatierten Text enthalten. Hier halten Sie den inhaltlichen Kern der Vereinbarung fest &mdash; Service Levels, Leistungskennzahlen, Verpflichtungen und besondere Bedingungen.',

@@ -19,6 +19,7 @@ return [
     ],
     'board' => [
         'services' => 'Tjenester',
+        'major_incident' => 'Større hændelse',
         'service_count' => '{count} tjenester',
         'loading' => 'Indlæser...',
         'no_services' => 'Ingen tjenester er konfigureret. Gå til Indstillinger for at tilføje tjenester.',

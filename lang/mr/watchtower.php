@@ -209,6 +209,8 @@ return [
         'metric_ended' => '30 दिवसांत संपले',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> सुरू असलेले मेजर इंसिडेंट ज्यांच्या आवश्यक भूमिकेवर अद्याप कोणीही नाही',
         'active' => '<span class="wt-attention-bold">{count}</span> मेजर इंसिडेंट सध्या सुरू आहेत',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> इंसिडेंटनंतरच्या पुनरावलोकनांची मुदत उलटून गेली आहे',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> सिग्नल मेजर इंसिडेंट सुचवतात',
         'all_clear' => 'सुरू असलेला कोणताही मेजर इंसिडेंट नाही',
     ],
     'logistics' => [

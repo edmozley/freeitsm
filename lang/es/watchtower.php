@@ -197,6 +197,8 @@ return [
         'metric_ended' => 'Finalizados en 30 días',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> incidente(s) grave(s) activo(s) con un rol obligatorio que nadie ocupa todavía',
         'active' => '<span class="wt-attention-bold">{count}</span> incidente(s) grave(s) activo(s) ahora',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> revisión(es) posterior(es) al incidente fuera de plazo',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> señal(es) que sugieren un incidente grave',
         'all_clear' => 'No hay incidentes graves activos',
     ],
     'logistics' => [

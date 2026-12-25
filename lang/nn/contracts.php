@@ -47,6 +47,7 @@ return [
     'actions' => [
         'view' => 'Vis',
         'edit' => 'Rediger',
+        'delete' => 'Slett',
     ],
     'search' => [
         'type_contract' => 'kontrakt',
@@ -126,6 +127,9 @@ return [
         'asset_reference_placeholder' => 'Referanse',
         'unlink_asset' => 'Fjern',
         'unlink_asset_message' => 'Dette fjernar utstyret frå denne kontrakten. Sjølve utstyret blir ikkje sletta, og blir verande i Ressursforvaltning.',
+        'delete_title' => 'Slett denne kontrakten',
+        'delete_message' => 'Dette slettar kontrakten, vilkåra, dei tidlegare vilkåra og utstyrskoplingane for godt. Oppgåver, kalenderhendingar, innkjøpsordrar, domene, prosjekt og dokument som er knytte til han, blir verande og mistar berre koplinga. Det kan ikkje angrast - for å behalde historikken kan du gje kontrakten ein inaktiv status i staden.',
+        'delete_failed' => 'Kontrakten kunne ikkje slettast. Prøv igjen.',
         'asset_picker_title' => 'Legg utstyr til denne kontrakten',
         'asset_search_placeholder' => 'Søk på namn, modell, serienummer, ressursmerke eller stad',
         'no_assets_found' => 'Ingenting matcha. Prøv ein modell, eit serienummer eller ein stad.',
@@ -605,6 +609,7 @@ return [
         'managing_step6' => '<strong>Lagre</strong>, og kontrakten dukkar opp i oversikta di. Du kan når som helst gå tilbake og redigere han, eller oppdatere statusen etter kvart som han rører seg gjennom livsløpet.',
         'managing_dashboard' => 'Kontraktsoversikta gjev deg eit raskt bilete av alle aktive kontraktar, dei som går ut og dei som er utgåtte. Sidepanelet viser oppsummert statistikk &mdash; kor mange kontraktar det er i alt, kva for nokre som snart går ut, og snarvegar til å opprette nye postar eller hoppe til leverandørar.',
         'managing_customers' => '<strong>Kontraktar du sel.</strong> Ein kontrakt kan vere med ein <em>kunde</em> i tillegg til ein leverandør &mdash; til dømes ein supportkontrakt du leverer. Vel <strong>Kunde</strong> under <em>Kontrakt med</em>, og vel så selskapet, ein person, eller begge. Lista viser kven kvar kontrakt er med, og nedtrekkslista over ho avgrensar lista til leverandørar eller kundar. Kvar kontrakt <strong>høyrer òg til eit selskap</strong> &mdash; vald i <em>Selskap</em> øvst i skjemaet, som standard selskapet du arbeider i. Berre analytikarar som kan sjå det selskapet, ser kontrakten, og kontraktslista viser selskapet du har bytt til. Kven ein kontrakt er <em>med</em>, er noko anna: ein kontrakt kan høyre til ditt eige selskap og vere med ein kunde.',
+        'managing_delete' => '<strong>Slette ein kontrakt.</strong> Opne han og trykk <strong>Slett</strong> øvst. Vilkåra, dei tidlegare vilkåra og utstyrskoplingane følgjer med; oppgåver, kalenderhendingar, innkjøpsordrar, domene, prosjekt og dokument som er knytte til han, blir verande og mistar berre koplinga. Det kan ikkje angrast, så for å behalde historikken til ein kontrakt kan du gje han ein inaktiv status i staden.',
         'managing_tip' => 'Bruk feltet for revisjonsdato til å setje påminningar i god tid før sluttdatoen til kontrakten. Då får innkjøps- eller juridisk avdeling nok tid til å forhandle fram fornyingar på gode vilkår.',
         'terms_title' => 'Kontraktsvilkår &mdash; faner med formatert tekst',
         'terms_intro' => 'Kvar kontrakt kan ha fleire vilkårsfaner, kvar med formatert tekst. Det er her du fangar opp innhaldet i avtalen &mdash; tenestenivå, ytingsindikatorar, plikter og særskilde vilkår.',

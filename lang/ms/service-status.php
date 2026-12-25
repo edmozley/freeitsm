@@ -19,6 +19,7 @@ return [
     ],
     'board' => [
         'services' => 'Perkhidmatan',
+        'major_incident' => 'Insiden besar',
         'service_count' => '{count} perkhidmatan',
         'loading' => 'Memuatkan...',
         'no_services' => 'Tiada perkhidmatan dikonfigurasi. Pergi ke Tetapan untuk menambah perkhidmatan.',

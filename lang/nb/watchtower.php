@@ -209,6 +209,8 @@ return [
         'metric_ended' => 'Avsluttet siste 30 dager',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> aktive større hendelser med en påkrevd rolle ingen har ennå',
         'active' => '<span class="wt-attention-bold">{count}</span> større hendelser er aktive nå',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> gjennomgang(er) etter hendelsen har passert fristen',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> signal(er) foreslår en større hendelse',
         'all_clear' => 'Ingen aktive større hendelser',
     ],
     'logistics' => [

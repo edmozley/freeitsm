@@ -197,6 +197,8 @@ return [
         'metric_ended' => 'Beendet in 30 Tagen',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> aktive(r) Major Incident(s) mit einer Pflichtrolle, die noch niemand innehat',
         'active' => '<span class="wt-attention-bold">{count}</span> Major Incident(s) aktuell aktiv',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> Post-Incident-Review(s) über dem Fälligkeitsdatum',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> Hinweis(e) auf einen Major Incident',
         'all_clear' => 'Keine aktiven Major Incidents',
     ],
     'logistics' => [

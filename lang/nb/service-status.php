@@ -19,6 +19,7 @@ return [
     ],
     'board' => [
         'services' => 'Tjenester',
+        'major_incident' => 'Større hendelse',
         'service_count' => '{count} tjenester',
         'loading' => 'Laster ...',
         'no_services' => 'Ingen tjenester er satt opp. Gå til Innstillinger for å legge til tjenester.',

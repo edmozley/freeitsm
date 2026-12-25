@@ -209,6 +209,8 @@ return [
         'metric_ended' => '30 દિવસમાં પૂરા થયા',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> ચાલુ મેજર ઇન્સિડન્ટમાં જરૂરી ભૂમિકા હજુ કોઈ પાસે નથી',
         'active' => '<span class="wt-attention-bold">{count}</span> મેજર ઇન્સિડન્ટ હમણાં ચાલુ છે',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> ઇન્સિડન્ટ-પછીની સમીક્ષા(ઓ)ની મુદત વીતી ગઈ છે',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> સિગ્નલ મેજર ઇન્સિડન્ટ સૂચવે છે',
         'all_clear' => 'કોઈ ચાલુ મેજર ઇન્સિડન્ટ નથી',
     ],
     'logistics' => [

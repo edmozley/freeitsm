@@ -19,6 +19,7 @@ return [
     ],
     'board' => [
         'services' => 'સેવાઓ',
+        'major_incident' => 'મેજર ઇન્સિડન્ટ',
         'service_count' => '{count} સેવાઓ',
         'loading' => 'લોડ થઈ રહ્યું છે...',
         'no_services' => 'કોઈ સેવા ગોઠવેલ નથી. સેવાઓ ઉમેરવા માટે સેટિંગ્સ પર જાઓ.',

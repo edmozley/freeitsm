@@ -209,6 +209,8 @@ return [
         'metric_ended' => 'Geëindig in 30 dae',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> aktiewe groot insident/insidente met \'n vereiste rol wat nog niemand hou nie',
         'active' => '<span class="wt-attention-bold">{count}</span> groot insident/insidente nou aktief',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> hersiening(s) ná die insident oor hul sperdatum',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> sein(e) wat op \'n groot insident dui',
         'all_clear' => 'Geen aktiewe groot insidente nie',
     ],
     'logistics' => [

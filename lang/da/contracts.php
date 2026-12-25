@@ -47,6 +47,7 @@ return [
     'actions' => [
         'view' => 'Vis',
         'edit' => 'Redigér',
+        'delete' => 'Slet',
     ],
     'search' => [
         'type_contract' => 'kontrakt',
@@ -126,6 +127,9 @@ return [
         'asset_reference_placeholder' => 'Reference',
         'unlink_asset' => 'Fjern',
         'unlink_asset_message' => 'Dette fjerner udstyret fra denne kontrakt. Selve udstyret slettes ikke og forbliver i Udstyrsstyring.',
+        'delete_title' => 'Slet denne kontrakt',
+        'delete_message' => 'Dette sletter kontrakten, dens vilkår, dens tidligere vilkår og dens udstyrsforbindelser for altid. Opgaver, kalenderbegivenheder, indkøbsordrer, domæner, projekter og dokumenter, der er knyttet til den, bevares og mister blot tilknytningen. Det kan ikke fortrydes - for at bevare dens historik skal du i stedet give den en inaktiv status.',
+        'delete_failed' => 'Kontrakten kunne ikke slettes. Prøv igen.',
         'asset_picker_title' => 'Tilføj udstyr til denne kontrakt',
         'asset_search_placeholder' => 'Søg efter navn, model, serienummer, aktivmærke eller placering',
         'no_assets_found' => 'Intet matchede. Prøv en model, et serienummer eller en placering.',
@@ -605,6 +609,7 @@ return [
         'managing_step6' => '<strong>Gem</strong>, og kontrakten vises på din oversigt. Du kan altid vende tilbage og redigere den eller opdatere status, efterhånden som den bevæger sig gennem sin livscyklus.',
         'managing_dashboard' => 'Kontraktoversigten giver dig et overblik over alle aktive, udløbende og udløbne kontrakter. Sidepanelet viser sammenfattende statistik &mdash; samlet antal kontrakter, dem der snart udløber, og genveje til at oprette nye poster eller gå til leverandører.',
         'managing_customers' => '<strong>Kontrakter, du sælger.</strong> En kontrakt kan være med en <em>kunde</em> såvel som en leverandør &mdash; for eksempel en supportkontrakt, du leverer. Vælg <strong>Kunde</strong> under <em>Kontrakt med</em>, og vælg derefter virksomheden, en person eller begge. Listen viser, hvem hver kontrakt er med, og drop-down-menuen over den indsnævrer listen til leverandører eller kunder. Hver kontrakt <strong>tilhører også en virksomhed</strong> &mdash; valgt under <em>Virksomhed</em> øverst i formularen, som standard den virksomhed, du arbejder i. Kun medarbejdere, der kan se den virksomhed, kan se kontrakten, og kontraktlisten viser den virksomhed, du har skiftet til. Hvem en kontrakt er <em>med</em>, er noget andet: en kontrakt kan tilhøre din egen virksomhed og være med en kunde.',
+        'managing_delete' => '<strong>Sletning af en kontrakt.</strong> Åbn den, og tryk på <strong>Slet</strong> øverst. Dens vilkår, tidligere vilkår og udstyrsforbindelser slettes med den; opgaver, kalenderbegivenheder, indkøbsordrer, domæner, projekter og dokumenter, der er knyttet til den, bevares og mister blot tilknytningen. Det kan ikke fortrydes, så for at bevare en kontrakts historik skal du i stedet give den en inaktiv status.',
         'managing_tip' => 'Brug feltet revisionsdato til at sætte påmindelser i god tid før en kontrakts slutdato. Det giver dit indkøbs- eller juridiske team nok tid til at forhandle fornyelser på gunstige vilkår.',
         'terms_title' => 'Kontraktvilkår &mdash; formaterede faneblade',
         'terms_intro' => 'Hver kontrakt kan have flere vilkårsfaneblade, som hver indeholder formateret tekst. Det er her, du fanger selve indholdet af aftalen &mdash; serviceniveauer, resultatindikatorer, forpligtelser og særlige betingelser.',

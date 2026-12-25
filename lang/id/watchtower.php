@@ -209,6 +209,8 @@ return [
         'metric_ended' => 'Berakhir dalam 30 hari',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> insiden besar aktif dengan peran wajib yang belum dipegang siapa pun',
         'active' => '<span class="wt-attention-bold">{count}</span> insiden besar aktif sekarang',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> peninjauan pasca-insiden melewati tanggal jatuh tempo',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> sinyal yang menyarankan insiden besar',
         'all_clear' => 'Tidak ada insiden besar yang aktif',
     ],
     'logistics' => [

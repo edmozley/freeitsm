@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Beskriver bildene i offentlige artikler, slik at nettchatten kan velge riktig bilde',
         'affects_files_offline_sync' => 'Holde serverkopier av filer merket «Gjør tilgjengelig frakoblet» oppdatert',
         'name_lms_reminders' => 'Påminnelser om opplæring',
+        'name_major_incident_updates' => 'Større hendelser: påminnelser om forfalte oppdateringer',
+        'name_major_incident_signals' => 'Større hendelser: signaler som foreslår en',
+        'affects_major_incident_signals' => 'Foreslår en større hendelse når Tjenestestatus viser et større avbrudd, eller mange saker nevner det samme CMDB-objektet',
+        'affects_major_incident_updates' => 'Forteller lederen av en større hendelse og kommunikasjonsansvarlig når neste oppdatering forfaller',
         'name_access_reviews' => 'Tilgangsgjennomganger',
         'affects_lms_reminders' => 'LMS-påminnelser på e-post',
         'affects_access_reviews' => 'Tilgangsgjennomganger som starter når de står for tur, og påminnelses-e-postene deres',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Status',
             'col_declared' => 'Erklært',
             'col_ran' => 'Varighet',
+            'rv_completed' => 'Fullførte gjennomganger',
+            'rv_on_time' => 'Fullført i tide',
+            'rv_on_time_hint' => 'Fullført på eller før fristen',
+            'rv_root_known' => 'Grunnårsak kjent',
+            'rv_root_known_hint' => 'Av gjennomgangene som ble fullført i perioden',
+            'rv_actions' => 'Opprettede tiltak',
+            'rv_actions_open' => 'Tiltak som fortsatt er åpne',
+            'rv_outstanding' => 'Gjennomganger som gjenstår',
+            'rv_outstanding_hint' => 'Ikke fullført ennå, da pakken ble bygget',
         ],
         'lgx' => [
             'not_ready' => 'Logistikk er ikke satt opp ennå - kjør System -> Databasekontroll.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Større hendelser over tid',
                 'desc' => 'Hvor mange større hendelser som ble erklært hver dag, uke eller måned i perioden.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Gjennomganger etter hendelser',
+                'desc' => 'Gjennomganger fullført i perioden, hvor mange i tide, hvor ofte grunnårsaken var kjent, tiltakene de opprettet og hvor mange som fortsatt er åpne, og gjennomgangene som gjenstår.',
             ],
             'mi_list' => [
                 'title' => 'Større hendelser',

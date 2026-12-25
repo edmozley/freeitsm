@@ -745,6 +745,9 @@ return [
             'major_incident' => [
                 'role' => 'Anda diberi peranan dalam insiden besar',
                 'ended' => 'Insiden besar yang anda pegang peranannya telah berakhir',
+                'update_due' => 'Kemas kini seterusnya untuk insiden besar perlu dibuat',
+                'review' => 'Semakan insiden besar menjadi tugas anda untuk ditulis',
+                'suggested' => 'Sesuatu mungkin insiden besar',
             ],
             'shipment' => [
                 'delivered' => 'Penghantaran yang anda cipta telah sampai - sahkan ia diterima',
@@ -846,6 +849,9 @@ return [
             'major_incident' => [
                 'role' => 'Saya diberi peranan dalam insiden besar (pengurus apabila insiden diisytiharkan)',
                 'ended' => 'Insiden besar yang saya pegang peranannya diselesaikan atau dibatalkan',
+                'update_due' => 'Kemas kini seterusnya perlu dibuat untuk insiden besar yang saya uruskan, atau saya memegang peranan yang diingatkan tentang kemas kini',
+                'review' => 'Semakan pasca-insiden menjadi tugas saya untuk ditulis (saya menguruskannya, atau ia diserahkan kepada saya)',
+                'suggested' => 'Satu isyarat mencadangkan insiden besar (saya dibenarkan mengisytiharkan satu)',
             ],
             'shipment' => [
                 'delivered' => 'Penghantaran yang saya cipta telah disampaikan oleh kurier (supaya saya boleh mengesahkan ia diterima)',

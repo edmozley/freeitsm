@@ -745,6 +745,9 @@ return [
             'major_incident' => [
                 'role' => 'Jy is \'n rol op \'n groot insident gegee',
                 'ended' => '\'n Groot insident waarop jy \'n rol het, het geëindig',
+                'update_due' => 'Die volgende opdatering oor \'n groot insident is verskuldig',
+                'review' => 'Jy moet \'n hersiening van \'n groot insident skryf',
+                'suggested' => 'Iets is dalk \'n groot insident',
             ],
             'shipment' => [
                 'delivered' => '\'n Besending wat jy geskep het, is afgelewer - bevestig dat dit ontvang is',
@@ -846,6 +849,9 @@ return [
             'major_incident' => [
                 'role' => 'Ek kry \'n rol op \'n groot insident (die bestuurder wanneer een verklaar word)',
                 'ended' => '\'n Groot insident waarop ek \'n rol het, word opgelos of teruggetrek',
+                'update_due' => 'Die volgende opdatering is verskuldig oor \'n groot insident wat ek bestuur, of waar ek \'n rol het wat oor opdaterings herinner word',
+                'review' => '\'n Hersiening ná die insident is myne om te skryf (ek het dit bestuur, of dit is aan my oorhandig)',
+                'suggested' => '\'n Sein dui op \'n groot insident (ek mag een verklaar)',
             ],
             'shipment' => [
                 'delivered' => '\'n Besending wat ek geskep het, word deur die koerier afgelewer (sodat ek kan bevestig dat dit ontvang is)',

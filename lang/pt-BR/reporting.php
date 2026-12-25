@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Descrever as imagens dos artigos públicos, para que o chat do site escolha a imagem certa',
         'affects_files_offline_sync' => 'Manter atualizadas as cópias no servidor dos arquivos marcados como "Disponibilizar offline"',
         'name_lms_reminders' => 'Lembretes de treinamento',
+        'name_major_incident_updates' => 'Incidentes graves: lembretes de atualização pendente',
+        'name_major_incident_signals' => 'Incidentes graves: sinais que sugerem um',
+        'affects_major_incident_signals' => 'Sugerir um incidente grave quando o Status dos serviços mostra uma indisponibilidade grave ou muitos tickets citam um mesmo objeto da CMDB',
+        'affects_major_incident_updates' => 'Avisar o gestor do incidente grave e o líder de comunicação quando a próxima atualização vence',
         'name_access_reviews' => 'Revisões de acesso',
         'affects_lms_reminders' => 'E-mails de lembrete do LMS',
         'affects_access_reviews' => 'Revisões de acesso iniciadas no prazo e seus e-mails de lembrete',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Status',
             'col_declared' => 'Declarado',
             'col_ran' => 'Duração',
+            'rv_completed' => 'Revisões concluídas',
+            'rv_on_time' => 'Concluídas no prazo',
+            'rv_on_time_hint' => 'Concluídas até a data de vencimento',
+            'rv_root_known' => 'Causa raiz conhecida',
+            'rv_root_known_hint' => 'Das revisões concluídas no período',
+            'rv_actions' => 'Ações criadas',
+            'rv_actions_open' => 'Ações ainda abertas',
+            'rv_outstanding' => 'Revisões pendentes',
+            'rv_outstanding_hint' => 'Ainda não concluídas, no momento em que o pacote é gerado',
         ],
         'lgx' => [
             'not_ready' => 'A Logística ainda não está configurada - execute Sistema -> Verificação do banco de dados.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Incidentes graves ao longo do tempo',
                 'desc' => 'Quantos incidentes graves foram declarados em cada dia, semana ou mês do período.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Revisões pós-incidente',
+                'desc' => 'Revisões concluídas no período, quantas no prazo, com que frequência a causa raiz era conhecida, as ações que geraram e quantas ainda estão abertas, e as revisões pendentes.',
             ],
             'mi_list' => [
                 'title' => 'Incidentes graves',

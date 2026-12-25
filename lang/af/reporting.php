@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Beskryf die beelde in openbare artikels, sodat die webwerfklets die regte een kan kies',
         'affects_files_offline_sync' => 'Bedienerkopieë van lêers wat as "Maak vanlyn beskikbaar" gemerk is, op datum hou',
         'name_lms_reminders' => 'Opleidingsherinneringe',
+        'name_major_incident_updates' => 'Groot insidente: herinnerings oor opdaterings wat verskuldig is',
+        'name_major_incident_signals' => 'Groot insidente: seine wat een voorstel',
+        'affects_major_incident_signals' => 'Stel \'n groot insident voor wanneer Diensstatus \'n groot onderbreking wys, of baie kaartjies een CMDB-objek noem',
+        'affects_major_incident_updates' => 'Laat \'n bestuurder en kommunikasieleier van \'n groot insident weet wanneer die volgende opdatering verskuldig is',
         'name_access_reviews' => 'Toegangshersienings',
         'affects_lms_reminders' => 'LMS-herinneringe-e-posse',
         'affects_access_reviews' => 'Toegangshersienings wat begin wanneer hulle aan die beurt is, en hul herinnering-e-posse',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Status',
             'col_declared' => 'Verklaar',
             'col_ran' => 'Het geduur',
+            'rv_completed' => 'Voltooide hersienings',
+            'rv_on_time' => 'Betyds voltooi',
+            'rv_on_time_hint' => 'Op of voor hul sperdatum voltooi',
+            'rv_root_known' => 'Grondoorsaak bekend',
+            'rv_root_known_hint' => 'Van die hersienings wat in die tydperk voltooi is',
+            'rv_actions' => 'Aksies geskep',
+            'rv_actions_open' => 'Aksies nog oop',
+            'rv_outstanding' => 'Hangende hersienings',
+            'rv_outstanding_hint' => 'Nog nie voltooi nie, soos die pak gebou word',
         ],
         'lgx' => [
             'not_ready' => 'Logistiek is nog nie opgestel nie - voer Stelsel -> Databasisverifikasie uit.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Groot insidente oor tyd',
                 'desc' => 'Hoeveel groot insidente elke dag, week of maand van die tydperk verklaar is.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Hersienings ná die insident',
+                'desc' => 'Hersienings wat in die tydperk voltooi is, hoeveel betyds, hoe dikwels die grondoorsaak bekend was, die aksies wat hulle geskep het en hoeveel nog oop is, en die hangende hersienings.',
             ],
             'mi_list' => [
                 'title' => 'Groot insidente',

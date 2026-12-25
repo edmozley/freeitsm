@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Opisywanie obrazów w publicznych artykułach, aby czat na stronie mógł wybrać właściwy',
         'affects_files_offline_sync' => 'Aktualizowanie kopii na serwerze dla plików oznaczonych „Udostępnij offline”',
         'name_lms_reminders' => 'Przypomnienia o szkoleniach',
+        'name_major_incident_updates' => 'Incydenty poważne: przypomnienia o terminie aktualizacji',
+        'name_major_incident_signals' => 'Incydenty poważne: sygnały sugerujące incydent',
+        'affects_major_incident_signals' => 'Sugerowanie incydentu poważnego, gdy Status usług pokazuje poważną awarię lub wiele zgłoszeń wskazuje jeden obiekt CMDB',
+        'affects_major_incident_updates' => 'Informowanie kierownika incydentu poważnego i lidera komunikacji, kiedy przypada kolejna aktualizacja',
         'name_access_reviews' => 'Przeglądy dostępu',
         'affects_lms_reminders' => 'Wiadomości e-mail z przypomnieniami LMS',
         'affects_access_reviews' => 'Przeglądy dostępu rozpoczynane w terminie i ich przypomnienia e-mail',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Status',
             'col_declared' => 'Ogłoszono',
             'col_ran' => 'Czas trwania',
+            'rv_completed' => 'Zakończone przeglądy',
+            'rv_on_time' => 'Zakończone w terminie',
+            'rv_on_time_hint' => 'Zakończone w terminie lub przed nim',
+            'rv_root_known' => 'Przyczyna źródłowa znana',
+            'rv_root_known_hint' => 'Spośród przeglądów zakończonych w okresie',
+            'rv_actions' => 'Utworzone akcje',
+            'rv_actions_open' => 'Akcje wciąż otwarte',
+            'rv_outstanding' => 'Przeglądy do wykonania',
+            'rv_outstanding_hint' => 'Jeszcze niezakończone w chwili tworzenia pakietu',
         ],
         'lgx' => [
             'not_ready' => 'Logistyka nie jest jeszcze skonfigurowana - uruchom System -> Weryfikacja bazy danych.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Incydenty poważne w czasie',
                 'desc' => 'Ile incydentów poważnych ogłoszono w każdym dniu, tygodniu lub miesiącu okresu.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Przeglądy po incydentach',
+                'desc' => 'Przeglądy zakończone w okresie, ile w terminie, jak często znano przyczynę źródłową, utworzone akcje i ile z nich jest wciąż otwartych oraz przeglądy do wykonania.',
             ],
             'mi_list' => [
                 'title' => 'Incydenty poważne',

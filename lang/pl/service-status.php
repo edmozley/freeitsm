@@ -19,6 +19,7 @@ return [
     ],
     'board' => [
         'services' => 'Usługi',
+        'major_incident' => 'Incydent poważny',
         'service_count' => '{count} usług',
         'loading' => 'Ładowanie...',
         'no_services' => 'Nie skonfigurowano żadnych usług. Przejdź do Ustawień, aby dodać usługi.',

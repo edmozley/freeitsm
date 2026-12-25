@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Skildrar bileta i offentlege artiklar, slik at nettchatten kan velje rett bilete',
         'affects_files_offline_sync' => 'Held serverkopiar av filer merka «Gjer tilgjengeleg fråkopla» oppdaterte',
         'name_lms_reminders' => 'Opplæringspåminningar',
+        'name_major_incident_updates' => 'Alvorlege hendingar: påminning om forfalne oppdateringar',
+        'name_major_incident_signals' => 'Alvorlege hendingar: signal som tyder på ei alvorleg hending',
+        'affects_major_incident_signals' => 'Foreslår ei alvorleg hending når Tenestestatus viser eit alvorleg utfall, eller mange saker nemner same CMDB-objekt',
+        'affects_major_incident_updates' => 'Varslar leiaren for den alvorlege hendinga og kommunikasjonsansvarleg når neste oppdatering forfell',
         'name_access_reviews' => 'Tilgangsgjennomgangar',
         'affects_lms_reminders' => 'LMS-påminningar på e-post',
         'affects_access_reviews' => 'Tilgangsgjennomgangar som startar når dei er forfalne, og påminningsbreva deira',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Status',
             'col_declared' => 'Erklært',
             'col_ran' => 'Varigheit',
+            'rv_completed' => 'Fullførte gjennomgangar',
+            'rv_on_time' => 'Fullførte i tide',
+            'rv_on_time_hint' => 'Fullførte på fristdatoen eller før',
+            'rv_root_known' => 'Rotårsak kjend',
+            'rv_root_known_hint' => 'Av gjennomgangane som vart fullførte i perioden',
+            'rv_actions' => 'Tiltak oppretta',
+            'rv_actions_open' => 'Tiltak som framleis er opne',
+            'rv_outstanding' => 'Gjennomgangar som står att',
+            'rv_outstanding_hint' => 'Ikkje fullførte enno, då pakken vart bygd',
         ],
         'lgx' => [
             'not_ready' => 'Logistikk er ikkje sett opp enno - køyr System -> Databaseverifisering.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Alvorlege hendingar over tid',
                 'desc' => 'Kor mange alvorlege hendingar som vart erklærte kvar dag, veke eller månad i perioden.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Gjennomgangar etter hending',
+                'desc' => 'Gjennomgangar som vart fullførte i perioden, kor mange som var i tide, kor ofte rotårsaka var kjend, tiltaka dei oppretta og kor mange av dei som framleis er opne, og gjennomgangane som står att.',
             ],
             'mi_list' => [
                 'title' => 'Alvorlege hendingar',

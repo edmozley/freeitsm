@@ -209,6 +209,8 @@ return [
         'metric_ended' => '30 ദിവസത്തിൽ അവസാനിച്ചത്',
         'roles_missing' => 'ആവശ്യമായ ഒരു റോൾ ഇതുവരെ ആരും വഹിക്കാത്ത <span class="wt-attention-bold">{count}</span> പ്രധാന ഇൻസിഡന്റ്(കൾ) തുടരുന്നു',
         'active' => '<span class="wt-attention-bold">{count}</span> പ്രധാന ഇൻസിഡന്റ്(കൾ) ഇപ്പോൾ തുടരുന്നു',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> ഇൻസിഡന്റിന് ശേഷമുള്ള അവലോകനം(ങ്ങൾ) അവസാന തീയതി കഴിഞ്ഞു',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> സിഗ്നൽ(കൾ) ഒരു പ്രധാന ഇൻസിഡന്റ് നിർദ്ദേശിക്കുന്നു',
         'all_clear' => 'തുടരുന്ന പ്രധാന ഇൻസിഡന്റുകളില്ല',
     ],
     'logistics' => [

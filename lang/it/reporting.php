@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Descrizione delle immagini degli articoli pubblici, così la chat del sito web può scegliere quella giusta',
         'affects_files_offline_sync' => 'Mantenere aggiornate le copie sul server dei file contrassegnati "Rendi disponibile offline"',
         'name_lms_reminders' => 'Promemoria di formazione',
+        'name_major_incident_updates' => 'Incidenti maggiori: promemoria degli aggiornamenti',
+        'name_major_incident_signals' => 'Incidenti maggiori: segnali che ne suggeriscono uno',
+        'affects_major_incident_signals' => 'Suggerire un incidente maggiore quando Stato dei servizi mostra un\'interruzione grave, o molti ticket indicano lo stesso oggetto CMDB',
+        'affects_major_incident_updates' => 'Avvisare il responsabile dell\'incidente maggiore e il responsabile della comunicazione quando è dovuto il prossimo aggiornamento',
         'name_access_reviews' => 'Revisioni degli accessi',
         'affects_lms_reminders' => 'Email di promemoria dell\'LMS',
         'affects_access_reviews' => 'Revisioni degli accessi avviate alla scadenza e le relative email di promemoria',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Stato',
             'col_declared' => 'Dichiarato',
             'col_ran' => 'Durata',
+            'rv_completed' => 'Revisioni completate',
+            'rv_on_time' => 'Completate in tempo',
+            'rv_on_time_hint' => 'Completate entro la scadenza',
+            'rv_root_known' => 'Causa radice nota',
+            'rv_root_known_hint' => 'Tra le revisioni completate nel periodo',
+            'rv_actions' => 'Azioni create',
+            'rv_actions_open' => 'Azioni ancora aperte',
+            'rv_outstanding' => 'Revisioni in sospeso',
+            'rv_outstanding_hint' => 'Non ancora completate, al momento della creazione del pacchetto',
         ],
         'lgx' => [
             'not_ready' => 'Logistica non è ancora configurata - esegui Sistema -> Verifica database.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Incidenti maggiori nel tempo',
                 'desc' => 'Quanti incidenti maggiori sono stati dichiarati in ogni giorno, settimana o mese del periodo.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Revisioni post-incidente',
+                'desc' => 'Le revisioni completate nel periodo, quante in tempo, quanto spesso la causa radice era nota, le azioni create e quante sono ancora aperte, e le revisioni in sospeso.',
             ],
             'mi_list' => [
                 'title' => 'Incidenti maggiori',

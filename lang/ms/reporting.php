@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Menerangkan imej dalam artikel awam, supaya sembang web dapat memilih imej yang betul',
         'affects_files_offline_sync' => 'Memastikan salinan pelayan bagi fail yang ditanda "Sediakan di luar talian" sentiasa terkini',
         'name_lms_reminders' => 'Peringatan latihan',
+        'name_major_incident_updates' => 'Insiden besar: peringatan kemas kini perlu dibuat',
+        'name_major_incident_signals' => 'Insiden besar: isyarat yang mencadangkan satu',
+        'affects_major_incident_signals' => 'Mencadangkan insiden besar apabila Status Perkhidmatan menunjukkan gangguan besar, atau banyak tiket menyebut satu objek CMDB',
+        'affects_major_incident_updates' => 'Memaklumkan pengurus insiden besar dan ketua komunikasi bila kemas kini seterusnya perlu dibuat',
         'name_access_reviews' => 'Semakan akses',
         'affects_lms_reminders' => 'E-mel peringatan LMS',
         'affects_access_reviews' => 'Semakan akses yang bermula apabila tiba masanya, dan e-mel peringatannya',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Status',
             'col_declared' => 'Diisytiharkan',
             'col_ran' => 'Tempoh berlangsung',
+            'rv_completed' => 'Semakan selesai',
+            'rv_on_time' => 'Selesai tepat pada masanya',
+            'rv_on_time_hint' => 'Selesai pada atau sebelum tarikh akhir',
+            'rv_root_known' => 'Punca utama diketahui',
+            'rv_root_known_hint' => 'Daripada semakan yang selesai dalam tempoh itu',
+            'rv_actions' => 'Tindakan dibangkitkan',
+            'rv_actions_open' => 'Tindakan masih terbuka',
+            'rv_outstanding' => 'Semakan belum selesai',
+            'rv_outstanding_hint' => 'Belum selesai, ketika pek dibina',
         ],
         'lgx' => [
             'not_ready' => 'Logistik belum disediakan - jalankan Sistem -> Pengesahan Pangkalan Data.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Insiden besar mengikut masa',
                 'desc' => 'Berapa banyak insiden besar diisytiharkan pada setiap hari, minggu atau bulan dalam tempoh itu.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Semakan pasca-insiden',
+                'desc' => 'Semakan yang selesai dalam tempoh itu, berapa banyak yang tepat pada masanya, kekerapan punca utama diketahui, tindakan yang dibangkitkannya dan berapa banyak yang masih terbuka, serta semakan yang belum selesai.',
             ],
             'mi_list' => [
                 'title' => 'Insiden besar',

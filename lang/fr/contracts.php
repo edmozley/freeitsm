@@ -47,6 +47,7 @@ return [
     'actions' => [
         'view' => 'Voir',
         'edit' => 'Modifier',
+        'delete' => 'Supprimer',
     ],
     'search' => [
         'type_contract' => 'contrat',
@@ -126,6 +127,9 @@ return [
         'asset_reference_placeholder' => 'Référence',
         'unlink_asset' => 'Retirer',
         'unlink_asset_message' => 'Cela retire l\'équipement de ce contrat. L\'équipement lui-même n\'est pas supprimé et reste dans la gestion des actifs.',
+        'delete_title' => 'Supprimer ce contrat',
+        'delete_message' => 'Cela supprime définitivement le contrat, ses conditions, ses conditions antérieures et ses liens avec les équipements. Les tâches, événements de calendrier, bons de commande, domaines, projets et documents qui lui sont liés sont conservés et perdent simplement le lien. Action irréversible - pour garder son historique, donnez-lui plutôt un statut inactif.',
+        'delete_failed' => 'Le contrat n\'a pas pu être supprimé. Veuillez réessayer.',
         'asset_picker_title' => 'Ajouter de l\'équipement à ce contrat',
         'asset_search_placeholder' => 'Rechercher par nom, modèle, numéro de série, étiquette d\'actif ou emplacement',
         'no_assets_found' => 'Aucune correspondance. Essayez un modèle, un numéro de série ou un emplacement.',
@@ -605,6 +609,7 @@ return [
         'managing_step6' => '<strong>Enregistrer</strong> et le contrat apparaît sur votre tableau de bord. Vous pouvez revenir le modifier à tout moment ou mettre à jour le statut au fil de son cycle de vie.',
         'managing_dashboard' => 'Le tableau de bord des contrats vous donne une vue d\'ensemble de tous les contrats actifs, expirant bientôt et expirés. Le panneau latéral affiche des statistiques récapitulatives &mdash; total des contrats, ceux expirant bientôt, et des liens rapides pour créer de nouveaux enregistrements ou accéder aux fournisseurs.',
         'managing_customers' => '<strong>Contrats que vous vendez.</strong> Un contrat peut être conclu avec un <em>client</em> aussi bien qu\'avec un fournisseur &mdash; par exemple un contrat de support que vous fournissez. Choisissez <strong>Client</strong> sous <em>Contrat avec</em>, puis sélectionnez l\'entreprise, une personne, ou les deux. La liste indique avec qui chaque contrat est conclu, et la liste déroulante au-dessus la restreint aux fournisseurs ou aux clients. Chaque contrat <strong>appartient aussi à une entreprise</strong> &mdash; choisie dans <em>Entreprise</em> en haut du formulaire, par défaut celle dans laquelle vous travaillez. Seuls les analystes qui voient cette entreprise voient le contrat, et la liste des contrats affiche l\'entreprise vers laquelle vous avez basculé. Savoir <em>avec</em> qui un contrat est conclu est une question distincte : un contrat peut appartenir à votre propre entreprise et être conclu avec un client.',
+        'managing_delete' => '<strong>Supprimer un contrat.</strong> Ouvrez-le et appuyez sur <strong>Supprimer</strong> en haut. Ses conditions, ses conditions antérieures et ses liens avec les équipements partent avec lui ; les tâches, événements de calendrier, bons de commande, domaines, projets et documents qui lui sont liés sont conservés et perdent simplement le lien. Action irréversible : pour garder l\'historique d\'un contrat, donnez-lui plutôt un statut inactif.',
         'managing_tip' => 'Utilisez le champ de date de révision pour définir des rappels bien avant la date de fin d\'un contrat. Cela donne à votre équipe achats ou juridique assez de délai pour négocier des renouvellements à des conditions favorables.',
         'terms_title' => 'Conditions du contrat &mdash; onglets de texte enrichi',
         'terms_intro' => 'Chaque contrat peut avoir plusieurs onglets de conditions, chacun contenant du texte enrichi. C\'est là que vous consignez le fond de l\'accord &mdash; niveaux de service, indicateurs de performance, obligations et conditions spéciales.',

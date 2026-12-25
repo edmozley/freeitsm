@@ -47,6 +47,7 @@ return [
     'actions' => [
         'view' => 'Bekijken',
         'edit' => 'Bewerken',
+        'delete' => 'Verwijderen',
     ],
     'search' => [
         'type_contract' => 'contract',
@@ -126,6 +127,9 @@ return [
         'asset_reference_placeholder' => 'Referentie',
         'unlink_asset' => 'Verwijderen',
         'unlink_asset_message' => 'Hiermee wordt de apparatuur van dit contract losgekoppeld. De apparatuur zelf wordt niet verwijderd en blijft in Assetbeheer staan.',
+        'delete_title' => 'Dit contract verwijderen',
+        'delete_message' => 'Hiermee worden het contract, de voorwaarden, de eerdere voorwaarden en de koppelingen met apparatuur definitief verwijderd. Taken, agenda-items, inkooporders, domeinen, projecten en documenten die eraan gekoppeld zijn, blijven behouden en raken alleen de koppeling kwijt. Dit kan niet ongedaan worden gemaakt - geef het contract liever een inactieve status om de geschiedenis te bewaren.',
+        'delete_failed' => 'Het contract kon niet worden verwijderd. Probeer het opnieuw.',
         'asset_picker_title' => 'Apparatuur aan dit contract toevoegen',
         'asset_search_placeholder' => 'Zoek op naam, model, serienummer, assettag of locatie',
         'no_assets_found' => 'Niets gevonden. Probeer een model, een serienummer of een locatie.',
@@ -605,6 +609,7 @@ return [
         'managing_step6' => '<strong>Opslaan</strong> en het contract verschijnt op je overzicht. Je kunt het op elk moment weer bewerken of de status bijwerken terwijl het zijn levenscyclus doorloopt.',
         'managing_dashboard' => 'Het contractoverzicht geeft in één oogopslag alle actieve, aflopende en verlopen contracten weer. De zijbalk toont samenvattende statistieken &mdash; totaal aantal contracten, de contracten die binnenkort aflopen en snelkoppelingen om nieuwe records aan te maken of naar leveranciers te gaan.',
         'managing_customers' => '<strong>Contracten die je verkoopt.</strong> Een contract kan met een <em>klant</em> zijn en ook met een leverancier &mdash; bijvoorbeeld een supportcontract dat je zelf levert. Kies <strong>Klant</strong> bij <em>Contract met</em> en kies dan het bedrijf, een persoon of beide. De lijst toont met wie elk contract is, en de keuzelijst erboven beperkt de lijst tot leveranciers of klanten. Elk contract <strong>behoort ook tot een bedrijf</strong> &mdash; te kiezen bij <em>Bedrijf</em> bovenaan het formulier, standaard het bedrijf waarin je werkt. Alleen analisten die dat bedrijf kunnen zien, zien het contract, en de contractlijst toont het bedrijf waarnaar je bent overgeschakeld. Met wie een contract <em>is</em>, staat daar los van: een contract kan tot je eigen bedrijf behoren en met een klant zijn.',
+        'managing_delete' => '<strong>Een contract verwijderen.</strong> Open het en klik bovenaan op <strong>Verwijderen</strong>. De voorwaarden, eerdere voorwaarden en koppelingen met apparatuur gaan mee; taken, agenda-items, inkooporders, domeinen, projecten en documenten die eraan gekoppeld zijn, blijven behouden en raken alleen de koppeling kwijt. Dit kan niet ongedaan worden gemaakt, dus geef het contract liever een inactieve status om de geschiedenis te bewaren.',
         'managing_tip' => 'Gebruik het veld voor de beoordelingsdatum om herinneringen ruim vóór de einddatum van een contract in te stellen. Zo hebben je inkoop- of juridische team genoeg tijd om verlengingen onder gunstige voorwaarden te bespreken.',
         'terms_title' => 'Contractvoorwaarden &mdash; tabbladen met opgemaakte tekst',
         'terms_intro' => 'Elk contract kan meerdere tabbladen met voorwaarden hebben, elk met opgemaakte tekst. Hier leg je de kern van de overeenkomst vast &mdash; serviceniveaus, prestatie-indicatoren, verplichtingen en bijzondere voorwaarden.',

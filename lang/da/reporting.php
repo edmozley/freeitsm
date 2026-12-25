@@ -403,6 +403,10 @@ return [
         'affects_knowledge_picture_descriptions' => 'Beskrivelse af billederne i offentlige artikler, så webstedets chat kan vælge det rigtige',
         'affects_files_offline_sync' => 'Holder serverkopier af filer markeret "Gør tilgængelig offline" opdaterede',
         'name_lms_reminders' => 'Påmindelser om undervisning',
+        'name_major_incident_updates' => 'Større hændelser: påmindelser om forfaldne opdateringer',
+        'name_major_incident_signals' => 'Større hændelser: signaler, der foreslår en',
+        'affects_major_incident_signals' => 'Foreslår en større hændelse, når Servicestatus viser et større udfald, eller mange sager nævner det samme CMDB-objekt',
+        'affects_major_incident_updates' => 'Fortæller lederen af en større hændelse og kommunikationsansvarlig, hvornår næste opdatering forfalder',
         'name_access_reviews' => 'Adgangsgennemgange',
         'affects_lms_reminders' => 'LMS-påmindelser på e-mail',
         'affects_access_reviews' => 'Adgangsgennemgange, der starter, når de skal, og deres påmindelses-e-mails',
@@ -1349,6 +1353,15 @@ return [
             'col_status' => 'Status',
             'col_declared' => 'Erklæret',
             'col_ran' => 'Varede',
+            'rv_completed' => 'Gennemførte gennemgange',
+            'rv_on_time' => 'Gennemført til tiden',
+            'rv_on_time_hint' => 'Gennemført på eller før fristen',
+            'rv_root_known' => 'Grundårsag kendt',
+            'rv_root_known_hint' => 'Af de gennemgange, der blev gennemført i perioden',
+            'rv_actions' => 'Oprettede handlinger',
+            'rv_actions_open' => 'Handlinger, der stadig er åbne',
+            'rv_outstanding' => 'Gennemgange, der udestår',
+            'rv_outstanding_hint' => 'Ikke gennemført endnu, da pakken blev bygget',
         ],
         'lgx' => [
             'not_ready' => 'Logistik er endnu ikke sat op - kør System -> Databaseverifikation.',
@@ -1776,6 +1789,10 @@ return [
             'mi_trend' => [
                 'title' => 'Major incidents over tid',
                 'desc' => 'Hvor mange major incidents der blev erklæret hver dag, uge eller måned i perioden.',
+            ],
+            'mi_reviews' => [
+                'title' => 'Gennemgange efter hændelser',
+                'desc' => 'Gennemgange gennemført i perioden, hvor mange til tiden, hvor ofte grundårsagen var kendt, de handlinger, de oprettede, og hvor mange der stadig er åbne, samt de gennemgange, der udestår.',
             ],
             'mi_list' => [
                 'title' => 'Major incidents',

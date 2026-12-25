@@ -47,6 +47,7 @@ return [
     'actions' => [
         'view' => 'Lihat',
         'edit' => 'Edit',
+        'delete' => 'Padam',
     ],
     'search' => [
         'type_contract' => 'kontrak',
@@ -126,6 +127,9 @@ return [
         'asset_reference_placeholder' => 'Rujukan',
         'unlink_asset' => 'Buang',
         'unlink_asset_message' => 'Ini membuang peralatan daripada kontrak ini. Peralatan itu sendiri tidak dipadam dan kekal dalam Pengurusan Aset.',
+        'delete_title' => 'Padam kontrak ini',
+        'delete_message' => 'Ini memadam kontrak, terma, terma terdahulu dan pautan peralatannya secara kekal. Tugasan, acara kalendar, pesanan belian, domain, projek dan dokumen yang dipautkan kepadanya dikekalkan dan hanya kehilangan pautan. Ia tidak boleh dibuat asal - untuk mengekalkan sejarahnya, berikan kontrak status tidak aktif.',
+        'delete_failed' => 'Kontrak tidak dapat dipadam. Sila cuba lagi.',
         'asset_picker_title' => 'Tambah peralatan pada kontrak ini',
         'asset_search_placeholder' => 'Cari mengikut nama, model, siri, tag aset atau lokasi',
         'no_assets_found' => 'Tiada padanan. Cuba model, nombor siri atau lokasi.',
@@ -605,6 +609,7 @@ return [
         'managing_step6' => '<strong>Simpan</strong> dan kontrak akan muncul pada papan pemuka anda. Anda boleh kembali untuk mengeditnya pada bila-bila masa atau mengemas kini status semasa ia bergerak melalui kitaran hayatnya.',
         'managing_dashboard' => 'Papan pemuka kontrak memberi anda pandangan sekali imbas semua kontrak yang aktif, akan tamat tempoh, dan telah tamat tempoh. Bar sisi menunjukkan statistik ringkasan &mdash; jumlah kontrak, yang akan tamat tempoh tidak lama lagi, dan pautan pantas untuk mencipta rekod baharu atau melompat ke pembekal.',
         'managing_customers' => '<strong>Kontrak yang anda jual.</strong> Kontrak boleh dibuat dengan <em>pelanggan</em> serta pembekal &mdash; contohnya kontrak sokongan yang anda sediakan. Pilih <strong>Pelanggan</strong> di bawah <em>Kontrak dengan</em>, kemudian pilih syarikat, seseorang, atau kedua-duanya. Senarai menunjukkan dengan siapa setiap kontrak dibuat, dan menu lungsur di atasnya mengecilkan senarai kepada pembekal atau pelanggan. Setiap kontrak juga <strong>dimiliki oleh sebuah syarikat</strong> &mdash; dipilih dalam <em>Syarikat</em> di bahagian atas borang, iaitu syarikat tempat anda bekerja secara lalai. Hanya penganalisis yang boleh melihat syarikat itu dapat melihat kontrak, dan senarai kontrak menunjukkan syarikat yang telah anda tukar kepadanya. Siapa kontrak itu dibuat <em>dengan</em> adalah berasingan: kontrak boleh dimiliki oleh syarikat anda sendiri dan dibuat dengan pelanggan.',
+        'managing_delete' => '<strong>Memadam kontrak.</strong> Buka kontrak dan tekan <strong>Padam</strong> di bahagian atas. Terma, terma terdahulu dan pautan peralatannya turut dipadam; tugasan, acara kalendar, pesanan belian, domain, projek dan dokumen yang dipautkan kepadanya dikekalkan dan hanya kehilangan pautan. Ia tidak boleh dibuat asal, jadi untuk mengekalkan sejarah kontrak, berikan kontrak status tidak aktif.',
         'managing_tip' => 'Gunakan medan tarikh semakan untuk menetapkan peringatan jauh sebelum tarikh tamat kontrak. Ini memberi pasukan perolehan atau undang-undang anda masa yang cukup untuk merunding pembaharuan pada terma yang menguntungkan.',
         'terms_title' => 'Terma kontrak &mdash; tab teks kaya',
         'terms_intro' => 'Setiap kontrak boleh mempunyai pelbagai tab terma, masing-masing mengandungi teks kaya yang diformat. Di sinilah anda merakam inti perjanjian &mdash; tahap perkhidmatan, penunjuk prestasi, obligasi, dan syarat khas.',

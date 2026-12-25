@@ -745,6 +745,9 @@ return [
             'major_incident' => [
                 'role' => 'Ti è stato assegnato un ruolo in un incidente maggiore',
                 'ended' => 'Un incidente maggiore in cui hai un ruolo è terminato',
+                'update_due' => 'Il prossimo aggiornamento di un incidente maggiore è dovuto',
+                'review' => 'La revisione di un incidente maggiore spetta a te',
+                'suggested' => 'Qualcosa potrebbe essere un incidente maggiore',
             ],
             'shipment' => [
                 'delivered' => 'Una spedizione da te creata è stata consegnata - conferma che è stata ricevuta',
@@ -846,6 +849,9 @@ return [
             'major_incident' => [
                 'role' => 'Mi viene assegnato un ruolo in un incidente maggiore (il responsabile, quando ne viene dichiarato uno)',
                 'ended' => 'Un incidente maggiore in cui ho un ruolo viene risolto o annullato',
+                'update_due' => 'Il prossimo aggiornamento è dovuto per un incidente maggiore che gestisco, o in cui ho un ruolo che riceve promemoria sugli aggiornamenti',
+                'review' => 'Una revisione post-incidente spetta a me (l\'ho gestito io, o mi è stata assegnata)',
+                'suggested' => 'Un segnale suggerisce un incidente maggiore (posso dichiararne uno)',
             ],
             'shipment' => [
                 'delivered' => 'Una spedizione che ho creato viene consegnata dal corriere (così posso confermare che è stata ricevuta)',

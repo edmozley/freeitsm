@@ -209,6 +209,8 @@ return [
         'metric_ended' => 'Zakończone w 30 dni',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> trwających incydentów poważnych z wymaganą rolą, której nikt jeszcze nie pełni',
         'active' => '<span class="wt-attention-bold">{count}</span> incydentów poważnych trwa teraz',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> przeglądów po incydencie po terminie',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> sygnałów sugerujących incydent poważny',
         'all_clear' => 'Brak trwających incydentów poważnych',
     ],
     'logistics' => [

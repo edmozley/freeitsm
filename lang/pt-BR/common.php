@@ -745,6 +745,9 @@ return [
             'major_incident' => [
                 'role' => 'Você recebeu uma função em um incidente grave',
                 'ended' => 'Um incidente grave em que você tem uma função foi encerrado',
+                'update_due' => 'A próxima atualização de um incidente grave vence',
+                'review' => 'Uma revisão de incidente grave é sua para escrever',
+                'suggested' => 'Algo pode ser um incidente grave',
             ],
             'shipment' => [
                 'delivered' => 'Uma remessa que você criou foi entregue - confirme o recebimento',
@@ -846,6 +849,9 @@ return [
             'major_incident' => [
                 'role' => 'Eu recebo uma função em um incidente grave (o gestor, quando um é declarado)',
                 'ended' => 'Um incidente grave em que tenho uma função é resolvido ou cancelado',
+                'update_due' => 'A próxima atualização vence em um incidente grave que gerencio, ou tenho uma função lembrada sobre atualizações',
+                'review' => 'Uma revisão pós-incidente é minha para escrever (eu o gerenciei, ou ela foi entregue a mim)',
+                'suggested' => 'Um sinal sugere um incidente grave (tenho permissão para declarar um)',
             ],
             'shipment' => [
                 'delivered' => 'Uma remessa que criei é entregue pela transportadora (para eu confirmar o recebimento)',

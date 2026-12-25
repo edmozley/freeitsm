@@ -19,6 +19,7 @@ return [
     ],
     'board' => [
         'services' => 'Dienste',
+        'major_incident' => 'Groot insident',
         'service_count' => '{count} dienste',
         'loading' => 'Laai tans...',
         'no_services' => 'Geen dienste gekonfigureer nie. Gaan na Instellings om dienste by te voeg.',

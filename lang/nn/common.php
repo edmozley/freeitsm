@@ -745,6 +745,9 @@ return [
             'major_incident' => [
                 'role' => 'Du fekk ei rolle på ei alvorleg hending',
                 'ended' => 'Ei alvorleg hending du har ei rolle på, er avslutta',
+                'update_due' => 'Neste oppdatering på ei alvorleg hending forfell',
+                'review' => 'Ein gjennomgang etter ei alvorleg hending skal skrivast av deg',
+                'suggested' => 'Noko kan vere ei alvorleg hending',
             ],
             'shipment' => [
                 'delivered' => 'Ei forsending du oppretta vart levert - stadfest at ho er motteken',
@@ -846,6 +849,9 @@ return [
             'major_incident' => [
                 'role' => 'Eg får ei rolle på ei alvorleg hending (leiaren når ei blir erklært)',
                 'ended' => 'Ei alvorleg hending eg har ei rolle på, blir løyst eller avlyst',
+                'update_due' => 'Neste oppdatering forfell på ei alvorleg hending eg leier, eller eg har ei rolle som blir påminna om oppdateringar',
+                'review' => 'Ein gjennomgang etter hending skal skrivast av meg (eg leidde han, eller han vart gitt til meg)',
+                'suggested' => 'Eit signal tyder på ei alvorleg hending (eg har lov til å erklære ei)',
             ],
             'shipment' => [
                 'delivered' => 'Ei forsending eg oppretta blir levert av transportøren (så eg kan stadfeste at ho er motteken)',

@@ -209,6 +209,8 @@ return [
         'metric_ended' => 'Beëindigd in 30 dagen',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> live majeure incident(en) met een verplichte rol die nog niemand heeft',
         'active' => '<span class="wt-attention-bold">{count}</span> majeur incident(en) nu live',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> evaluatie(s) na het incident voorbij de vervaldatum',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> signa(a)l(en) die op een majeur incident wijzen',
         'all_clear' => 'Geen live majeure incidenten',
     ],
     'logistics' => [

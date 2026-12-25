@@ -197,6 +197,8 @@ return [
         'metric_ended' => 'Έληξαν σε 30 ημέρες',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> ενεργό(-ά) μείζον(-ονα) περιστατικό(-ά) με απαραίτητο ρόλο που δεν τον κατέχει κανείς ακόμη',
         'active' => '<span class="wt-attention-bold">{count}</span> μείζον(-ονα) περιστατικό(-ά) ενεργό(-ά) τώρα',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> αξιολόγηση(-εις) μετά το περιστατικό εκτός προθεσμίας',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> ένδειξη(-εις) που υποδεικνύουν μείζον περιστατικό',
         'all_clear' => 'Κανένα ενεργό μείζον περιστατικό',
     ],
     'logistics' => [

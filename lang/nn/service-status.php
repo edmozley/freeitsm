@@ -19,6 +19,7 @@ return [
     ],
     'board' => [
         'services' => 'Tenester',
+        'major_incident' => 'Alvorleg hending',
         'service_count' => '{count} tenester',
         'loading' => 'Lastar...',
         'no_services' => 'Ingen tenester er sette opp. Gå til Innstillingar for å leggje til tenester.',

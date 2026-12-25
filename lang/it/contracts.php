@@ -47,6 +47,7 @@ return [
     'actions' => [
         'view' => 'Visualizza',
         'edit' => 'Modifica',
+        'delete' => 'Elimina',
     ],
     'search' => [
         'type_contract' => 'contratto',
@@ -126,6 +127,9 @@ return [
         'asset_reference_placeholder' => 'Riferimento',
         'unlink_asset' => 'Rimuovi',
         'unlink_asset_message' => 'Questa azione rimuove l\'attrezzatura da questo contratto. L\'attrezzatura stessa non viene eliminata e resta nella gestione asset.',
+        'delete_title' => 'Elimina questo contratto',
+        'delete_message' => 'Questo elimina definitivamente il contratto, le sue condizioni, le condizioni precedenti e i collegamenti alle apparecchiature. Attività, eventi del calendario, ordini d\'acquisto, domini, progetti e documenti collegati vengono conservati e perdono semplicemente il collegamento. Non si può annullare - per conservarne la cronologia, assegnagli invece uno stato inattivo.',
+        'delete_failed' => 'Non è stato possibile eliminare il contratto. Riprova.',
         'asset_picker_title' => 'Aggiungi attrezzatura a questo contratto',
         'asset_search_placeholder' => 'Cerca per nome, modello, numero di serie, asset tag o ubicazione',
         'no_assets_found' => 'Nessun risultato. Prova con un modello, un numero di serie o un\'ubicazione.',
@@ -605,6 +609,7 @@ return [
         'managing_step6' => '<strong>Salva</strong> e il contratto compare nella tua dashboard. Puoi tornare a modificarlo in qualsiasi momento o aggiornarne lo stato mentre avanza nel suo ciclo di vita.',
         'managing_dashboard' => 'La dashboard dei contratti ti dà una visione d\'insieme di tutti i contratti attivi, in scadenza e scaduti. La barra laterale mostra statistiche di riepilogo &mdash; contratti totali, quelli in scadenza a breve e collegamenti rapidi per creare nuovi record o passare ai fornitori.',
         'managing_customers' => '<strong>Contratti che vendi.</strong> Un contratto può essere con un <em>cliente</em> oltre che con un fornitore &mdash; per esempio un contratto di supporto che fornisci tu. Scegli <strong>Cliente</strong> in <em>Contratto con</em>, poi seleziona l\'azienda, una persona o entrambe. L\'elenco mostra con chi è ogni contratto, e il menu a tendina sopra lo restringe a fornitori o clienti. Ogni contratto <strong>appartiene anche a un\'azienda</strong> &mdash; scelta in <em>Azienda</em> in cima al modulo, che per impostazione predefinita è l\'azienda in cui stai lavorando. Solo gli analisti che vedono quell\'azienda vedono il contratto, e l\'elenco dei contratti mostra l\'azienda su cui sei passato. Il <em>con chi</em> di un contratto è un\'altra cosa: un contratto può appartenere alla tua azienda ed essere con un cliente.',
+        'managing_delete' => '<strong>Eliminare un contratto.</strong> Aprilo e premi <strong>Elimina</strong> in alto. Le sue condizioni, le condizioni precedenti e i collegamenti alle apparecchiature vengono eliminati con lui; attività, eventi del calendario, ordini d\'acquisto, domini, progetti e documenti collegati vengono conservati e perdono semplicemente il collegamento. Non si può annullare, quindi per conservare la cronologia di un contratto assegnagli invece uno stato inattivo.',
         'managing_tip' => 'Usa il campo della data di revisione per impostare promemoria con largo anticipo rispetto alla data di fine del contratto. Questo dà al tuo ufficio acquisti o legale il tempo sufficiente per negoziare i rinnovi a condizioni favorevoli.',
         'terms_title' => 'Termini contrattuali &mdash; schede di testo formattato',
         'terms_intro' => 'Ogni contratto può avere più schede dei termini, ciascuna con testo formattato. Qui raccogli la sostanza dell\'accordo &mdash; livelli di servizio, indicatori di prestazione, obblighi e condizioni particolari.',

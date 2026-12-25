@@ -47,6 +47,7 @@ return [
     'actions' => [
         'view' => 'Ver',
         'edit' => 'Editar',
+        'delete' => 'Eliminar',
     ],
     'search' => [
         'type_contract' => 'contrato',
@@ -126,6 +127,9 @@ return [
         'asset_reference_placeholder' => 'Referencia',
         'unlink_asset' => 'Quitar',
         'unlink_asset_message' => 'Esto quita el equipo de este contrato. El equipo en sí no se elimina y permanece en Gestión de activos.',
+        'delete_title' => 'Eliminar este contrato',
+        'delete_message' => 'Esto elimina para siempre el contrato, sus condiciones, sus condiciones anteriores y sus vínculos con equipos. Las tareas, eventos de calendario, órdenes de compra, dominios, proyectos y documentos vinculados a él se conservan y simplemente pierden el vínculo. No se puede deshacer; para conservar su historial, asígnele un estado inactivo.',
+        'delete_failed' => 'No se pudo eliminar el contrato. Inténtelo de nuevo.',
         'asset_picker_title' => 'Añadir equipo a este contrato',
         'asset_search_placeholder' => 'Buscar por nombre, modelo, serie, etiqueta de activo o ubicación',
         'no_assets_found' => 'Nada coincide. Pruebe con un modelo, un número de serie o una ubicación.',
@@ -605,6 +609,7 @@ return [
         'managing_step6' => '<strong>Guarde</strong> y el contrato aparecerá en su panel. Puede volver a editarlo en cualquier momento o actualizar el estado a medida que avanza en su ciclo de vida.',
         'managing_dashboard' => 'El panel de contratos le ofrece una vista de un vistazo de todos los contratos activos, próximos a vencer y vencidos. La barra lateral muestra estadísticas resumidas &mdash; total de contratos, los que vencen pronto, y accesos rápidos para crear nuevos registros o ir a proveedores.',
         'managing_customers' => '<strong>Contratos que usted vende.</strong> Un contrato puede ser con un <em>cliente</em> además de con un proveedor &mdash; por ejemplo, un contrato de soporte que usted presta. Elija <strong>Cliente</strong> en <em>Contrato con</em> y luego seleccione la empresa, una persona o ambas. La lista muestra con quién es cada contrato, y el desplegable de encima la reduce a proveedores o clientes. Además, cada contrato <strong>pertenece a una empresa</strong> &mdash; elegida en <em>Empresa</em>, en la parte superior del formulario, que por defecto es la empresa en la que está trabajando. Solo los analistas que pueden ver esa empresa ven el contrato, y la lista de contratos muestra la empresa a la que ha cambiado. Con quién es un contrato <em>es</em> aparte: un contrato puede pertenecer a su propia empresa y ser con un cliente.',
+        'managing_delete' => '<strong>Eliminar un contrato.</strong> Ábralo y pulse <strong>Eliminar</strong> en la parte superior. Sus condiciones, condiciones anteriores y vínculos con equipos se eliminan con él; las tareas, eventos de calendario, órdenes de compra, dominios, proyectos y documentos vinculados a él se conservan y simplemente pierden el vínculo. No se puede deshacer, así que para conservar el historial de un contrato asígnele un estado inactivo.',
         'managing_tip' => 'Use el campo de fecha de revisión para establecer avisos con bastante antelación a la fecha de fin del contrato. Esto le da a su equipo de compras o legal tiempo suficiente para negociar renovaciones en condiciones favorables.',
         'terms_title' => 'Cláusulas del contrato &mdash; pestañas de texto enriquecido',
         'terms_intro' => 'Cada contrato puede tener varias pestañas de cláusulas, cada una con texto enriquecido con formato. Aquí es donde se recoge el contenido del acuerdo &mdash; niveles de servicio, indicadores de rendimiento, obligaciones y condiciones especiales.',

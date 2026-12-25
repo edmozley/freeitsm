@@ -209,6 +209,8 @@ return [
         'metric_ended' => 'Avslutta siste 30 dagar',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> alvorleg(e) hending(ar) i gang med ei påkravd rolle som ingen har enno',
         'active' => '<span class="wt-attention-bold">{count}</span> alvorleg(e) hending(ar) i gang no',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> gjennomgang(ar) etter hending er forbi fristen',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> signal som tyder på ei alvorleg hending',
         'all_clear' => 'Ingen alvorlege hendingar i gang',
     ],
     'logistics' => [

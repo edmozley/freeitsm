@@ -209,6 +209,8 @@ return [
         'metric_ended' => 'Terminati in 30 giorni',
         'roles_missing' => '<span class="wt-attention-bold">{count}</span> incidenti maggiori in corso con un ruolo obbligatorio che nessuno ricopre ancora',
         'active' => '<span class="wt-attention-bold">{count}</span> incidenti maggiori in corso ora',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> revisione/i post-incidente oltre la scadenza',
+        'suggested' => '<span class="wt-attention-bold">{count}</span> segnale/i che suggeriscono un incidente maggiore',
         'all_clear' => 'Nessun incidente maggiore in corso',
     ],
     'logistics' => [
