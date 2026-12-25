@@ -20,8 +20,10 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *     finished or not - and no more; an expired upload and an orphaned piece file are gone;
  *   - #416's acceptance through pieces: a restricted draft gets a file via an upload; it is
  *     in the native Documents panel, the article's revision moves, a retry makes nothing new;
- *   - run the server with PHP's defaults (upload_max_filesize=2M, post_max_size=8M): the
- *     30 MB document goes up anyway, while a 3 MB multipart upload is refused (CONTROL).
+ *   - the 30 MB document goes up in 4 MiB pieces; a 53 MiB whole-multipart control is
+ *     refused without storing a document (above stock PHP's 2M/8M and Docker's 52M
+ *     file ceiling, below Docker's 54M post and nginx's 55m, and above the test's
+ *     40 MB app limit; the exact 400/422 refusal depends on the PHP SAPI).
  *
  * Writes ZZ analysts, keys, articles, documents, pictures and uploads; restores the two
  * size settings it changes and removes everything by the ids it made, in `finally`.
@@ -219,10 +221,28 @@ try {
     [$c4] = $call($key2, 'DELETE', "/uploads/$up");
     check('another key - even acting as the same analyst - cannot read, send to, hand over or delete it (404)', [$c1, $c2, $c3, $c4] === [404, 404, 404, 404], json_encode([$c1, $c2, $c3, $c4]));
 
-    // CONTROL: PHP's own limits are the defaults here - a 3 MB multipart upload cannot get in.
-    $three = $mkFile(substr($big, 0, 3 * 1048576));
-    [$c, $j] = $call($key, 'POST', "/knowledge/articles/$b/documents", ['title' => 'ZZ UP multipart'], null, '', [$three, 'three.txt', 'text/plain']);
-    check('CONTROL: on this server a 3 MB multipart upload is refused (upload_max_filesize = 2M)', $c === 422, "$c " . json_encode($j));
+    // CONTROL: 53 MiB exceeds stock PHP's 2M/8M and Docker's 52M file ceiling, but
+    // fits Docker's 54M post ceiling and nginx's 55m; it also exceeds the 40 MB app limit.
+    // Stock post-exceeded can answer 400 invalid_json or 422 missing_file depending on
+    // the SAPI's php://input behavior; Docker's file-exceeded path is 422 invalid_file.
+    $documentsBeforeControl = $count('SELECT COUNT(*) FROM documents');
+    $control = tempnam(sys_get_temp_dir(), 'zzup');
+    if ($control === false) throw new RuntimeException('Cannot create the multipart control file.');
+    $made['tmp'][] = $control;
+    $out = fopen($control, 'wb');
+    if (!$out) throw new RuntimeException('Cannot open the multipart control file.');
+    $controlChunk = substr($big, 0, 1048576);
+    for ($i = 0; $i < 53; $i++) {
+        if (fwrite($out, $controlChunk) !== 1048576) { fclose($out); throw new RuntimeException('Could not write the multipart control file.'); }
+    }
+    fclose($out);
+    [$c, $j] = $call($key, 'POST', "/knowledge/articles/$b/documents", ['title' => 'ZZ UP multipart'], null, '', [$control, 'too-large.txt', 'text/plain']);
+    $controlError = $j['error']['code'] ?? '';
+    $controlRefused = ($c === 400 && $controlError === 'invalid_json')
+        || ($c === 422 && in_array($controlError, ['missing_file', 'invalid_file'], true));
+    check('CONTROL: a 53 MiB whole multipart upload is refused and stores no document',
+       $controlRefused && $count('SELECT COUNT(*) FROM documents') === $documentsBeforeControl,
+       "$c " . json_encode($j));
 
     // ── Hand-over to a restricted draft (#416 through pieces) ──────────────
     $rev0 = KnowledgeTransferService::revision($conn, 'article', $a);
