@@ -170,14 +170,54 @@ document.addEventListener('DOMContentLoaded', loadTraining);
         // table to colour status badges without a hardcoded name → class mapping
         let statusColourMap = {};
 
+        function renderTicketOverview(summary) {
+            const container = document.getElementById('ticketOverviewBody');
+            if (!container) return;
+
+            const total = Math.max(0, Number(summary && summary.total) || 0);
+            const resolved = Math.max(0, Math.min(total, Number(summary && summary.resolved) || 0));
+            const percent = total ? Math.round((resolved / total) * 100) : 0;
+            const statuses = Array.isArray(summary && summary.statuses) ? summary.statuses : [];
+            const statusRows = [
+                `<div class="ticket-overview-row"><span>${escapeHtml(window.t('self-service.dashboard.resolved'))}</span><strong>${resolved}</strong></div>`,
+                ...statuses
+                .filter(s => !s.is_closed)
+                .map(s => `<div class="ticket-overview-row"><span>${escapeHtml(s.name)}</span><strong>${Number(s.count) || 0}</strong></div>`)
+            ].join('');
+            const totalText = total
+                ? window.t('self-service.dashboard.resolved_of_total', { resolved, total })
+                : window.t('self-service.dashboard.no_tickets_yet');
+
+            container.innerHTML = `
+                <div class="ticket-overview-layout">
+                    <div class="resolution-donut" style="--resolved-pct:${percent}%" role="img" aria-label="${escapeHtml(totalText)}">
+                        <div class="resolution-donut-center">
+                            <strong>${percent}%</strong>
+                            <span>${escapeHtml(window.t('self-service.dashboard.resolved'))}</span>
+                        </div>
+                    </div>
+                    <div class="ticket-overview-detail">
+                        <div class="ticket-overview-summary">${escapeHtml(totalText)}</div>
+                        <div class="ticket-overview-statuses">${statusRows}</div>
+                    </div>
+                </div>`;
+        }
+
         function renderSummaryCards(summary) {
             const container = document.getElementById('summaryCards');
             if (!container) return;
             const list = summary && Array.isArray(summary.statuses) ? summary.statuses : [];
-
-            // Refresh the colour lookup for badge rendering
             statusColourMap = {};
             list.forEach(s => { statusColourMap[s.name] = s.colour || '#0078d4'; });
+
+            if (document.body.classList.contains('ss-dashboard-cards')) {
+                container.style.display = 'none';
+                renderTicketOverview(summary);
+                return;
+            }
+            container.style.display = '';
+
+            // Refresh the colour lookup for badge rendering
 
             // One card per non-closed active status, plus a Total card
             const cards = list
@@ -282,12 +322,13 @@ document.addEventListener('DOMContentLoaded', loadTraining);
             if (!section || !container) return;
 
             const list = Array.isArray(requests) ? requests : [];
+            const cardsLayout = document.body.classList.contains('ss-dashboard-cards');
             cancelRequests = {};
             list.forEach(r => { cancelRequests[r.id] = r; });
             if (list.length === 0) { section.style.display = 'none'; return; }
             section.style.display = '';
 
-            const rows = list.map(r => {
+            const rows = list.map((r, index) => {
                 let statusCell;
                 if (r.approval_status === 'approved') {
                     const link = r.ticket_number
@@ -327,7 +368,7 @@ document.addEventListener('DOMContentLoaded', loadTraining);
                     ? `<details class="ticket-date"><summary>${escapeHtml(window.t('self-service.dashboard.req_changed', { n: r.changes.length }))}</summary>`
                       + r.changes.map(c => `<div>${escapeHtml(window.t('self-service.dashboard.req_changed_line', { field: c.label, old: c.old || blank, new: c.new || blank }))} · ${formatDate(c.at)}</div>`).join('')
                       + `</details>` : '';
-                return `<tr>
+                return `<tr${cardsLayout && index >= 6 ? ' hidden data-request-extra' : ''}>
                     <td>${escapeHtml(r.form_title)}${r.price_label ? `<div class="ticket-date">${escapeHtml(r.price_label)}</div>` : ''}${changes}</td>
                     <td>${statusCell}</td>
                     <td><span class="ticket-date">${formatDate(r.submitted_date)}</span></td>
@@ -349,6 +390,14 @@ document.addEventListener('DOMContentLoaded', loadTraining);
                 </tr></thead>
                 <tbody>${rows}</tbody>
             </table>`;
+            const moreButton = document.getElementById('requestsShowMore');
+            if (moreButton) {
+                moreButton.hidden = !(cardsLayout && list.length > 6);
+                moreButton.addEventListener('click', () => {
+                    container.querySelectorAll('tr[data-request-extra]').forEach(row => { row.hidden = false; });
+                    moreButton.hidden = true;
+                });
+            }
         }
 
         function renderRecentTickets(tickets) {
@@ -359,7 +408,10 @@ document.addEventListener('DOMContentLoaded', loadTraining);
                 return;
             }
 
-            let html = `<table class="ticket-table">
+            let html = `<table class="ticket-table dashboard-ticket-table">
+                <colgroup>
+                    <col style="width:22%"><col style="width:26%"><col style="width:17%"><col style="width:15%"><col style="width:20%">
+                </colgroup>
                 <thead>
                     <tr>
                         <th>${escapeHtml(window.t('self-service.dashboard.col_ticket'))}</th>
@@ -613,6 +665,14 @@ JS;
 
 require __DIR__ . "/includes/header.php";
 ?>
+        <?php
+        $ssCardsLayout = ($ssAppearance['home_layout'] ?? 'classic') === 'cards';
+        $ssCardsServiceLabel = ($ssAppearance['cards_service_label'] ?? '') !== ''
+            ? $ssAppearance['cards_service_label'] : t('self-service.dashboard.cards_request_service');
+        $ssCardsHelpLabel = ($ssAppearance['cards_help_label'] ?? '') !== ''
+            ? $ssAppearance['cards_help_label'] : t('self-service.dashboard.cards_get_it_help');
+        $ssCardsPrimary = portalModuleOn('forms') ? ($ssAppearance['cards_primary_action'] ?? 'service') : 'help';
+        ?>
         <div class="welcome-section">
             <h1><?php echo htmlspecialchars(t('self-service.dashboard.welcome', ['name' => $ss_user_name])); ?></h1>
             <p><?php echo htmlspecialchars(t('self-service.dashboard.welcome_sub')); ?></p>
@@ -664,20 +724,20 @@ require __DIR__ . "/includes/header.php";
             <!-- The explanatory line is a tooltip, not body text: it was the only
                  thing forcing these wider than a status card, and they line up
                  with the cards below because both use the same grid tracks. -->
-            <a class="portal-action" href="new-ticket.php"
-               title="<?php echo htmlspecialchars(t('self-service.dashboard.action_new_ticket_sub')); ?>">
+            <a class="portal-action portal-action-help<?php echo $ssCardsLayout && $ssCardsPrimary === 'help' ? ' is-primary' : ''; ?>" href="new-ticket.php"
+               title="<?php echo htmlspecialchars($ssCardsLayout ? $ssCardsHelpLabel : t('self-service.dashboard.action_new_ticket_sub')); ?>">
                 <span class="portal-action-icon">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </span>
-                <span class="portal-action-title"><?php echo htmlspecialchars(t('self-service.dashboard.action_new_ticket')); ?></span>
+                <span class="portal-action-title"><?php echo htmlspecialchars($ssCardsLayout ? $ssCardsHelpLabel : t('self-service.dashboard.action_new_ticket')); ?></span>
             </a>
             <?php if (portalModuleOn('forms')): /* GH #217 */ ?>
-            <a class="portal-action" href="catalogue.php"
-               title="<?php echo htmlspecialchars(t('self-service.dashboard.action_catalogue_sub')); ?>">
+            <a class="portal-action portal-action-service<?php echo $ssCardsLayout && $ssCardsPrimary === 'service' ? ' is-primary' : ''; ?>" href="catalogue.php"
+               title="<?php echo htmlspecialchars($ssCardsLayout ? $ssCardsServiceLabel : t('self-service.dashboard.action_catalogue_sub')); ?>">
                 <span class="portal-action-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="17" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h6M9 19h3"/></svg>
                 </span>
-                <span class="portal-action-title"><?php echo htmlspecialchars(t('self-service.dashboard.action_catalogue')); ?></span>
+                <span class="portal-action-title"><?php echo htmlspecialchars($ssCardsLayout ? $ssCardsServiceLabel : t('self-service.dashboard.action_catalogue')); ?></span>
             </a>
             <?php endif; ?>
         </div>
@@ -793,12 +853,6 @@ require __DIR__ . "/includes/header.php";
             .req-dialog .req-danger { background: var(--danger, #dc2626); color: #fff; border: none; }
             .req-dialog .req-danger:disabled { opacity: 0.6; }
         </style>
-        <div class="portal-section" id="requestsSection" style="display:none;">
-            <div class="section-header">
-                <h2><?php echo htmlspecialchars(t('self-service.dashboard.your_requests')); ?></h2>
-            </div>
-            <div id="requestsContainer"></div>
-        </div>
         <?php /* Cancel a request (GH #348) - asked for by mistake, or no longer needed.
                  The reason is required: the approver reads it. */ ?>
         <dialog class="req-dialog" id="reqCancelDialog">
@@ -813,52 +867,94 @@ require __DIR__ . "/includes/header.php";
             </div>
         </dialog>
 
-        <!-- Two column layout -->
-        <div class="portal-grid">
-            <!-- Recent Tickets -->
-            <div class="portal-section">
-                <div class="section-header">
-                    <h2><?php echo htmlspecialchars(t('self-service.dashboard.recent_tickets')); ?></h2>
+        <?php if ($ssCardsLayout): ?>
+        <!-- Independent columns keep the sidebar stack from moving with the
+             number of ticket or request rows in the main column. -->
+        <div class="ss-dashboard-content">
+            <div class="dashboard-main-column">
+                <div class="portal-section dashboard-recent-tickets">
+                    <div class="section-header">
+                        <h2><?php echo htmlspecialchars(t('self-service.dashboard.recent_tickets')); ?></h2>
+                        <a class="section-link dashboard-more" href="tickets.php"><?php echo htmlspecialchars(t('self-service.dashboard.show_more_tickets')); ?></a>
+                    </div>
+                    <div id="ticketsContainer">
+                        <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_tickets')); ?></div>
+                    </div>
                 </div>
-                <div id="ticketsContainer">
-                    <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_tickets')); ?></div>
+                <div class="portal-section" id="requestsSection" style="display:none;">
+                    <div class="section-header">
+                        <h2><?php echo htmlspecialchars(t('self-service.dashboard.your_requests')); ?></h2>
+                        <?php if ($ssCardsLayout): ?>
+                        <button type="button" class="section-link dashboard-more" id="requestsShowMore" hidden><?php echo htmlspecialchars(t('self-service.dashboard.show_more_tickets')); ?></button>
+                        <?php endif; ?>
+                    </div>
+                    <div id="requestsContainer"></div>
                 </div>
             </div>
-
-            <!-- System Status. Not drawn while Service Status is switched off (GH #217). -->
+            <div class="dashboard-sidebar">
+                <div class="portal-section dashboard-ticket-overview">
+                    <div class="section-header">
+                        <h2><?php echo htmlspecialchars(t('self-service.dashboard.ticket_overview')); ?></h2>
+                    </div>
+                    <div class="ticket-overview-body" id="ticketOverviewBody">
+                        <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_tickets')); ?></div>
+                    </div>
+                </div>
+                <?php if (portalModuleOn('service-status')): ?>
+                <div class="portal-section dashboard-system-status">
+                    <div class="section-header">
+                        <h2><?php echo htmlspecialchars(t('self-service.dashboard.system_status')); ?></h2>
+                    </div>
+                    <div id="statusContainer">
+                        <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_status')); ?></div>
+                    </div>
+                    <div id="statusIncidents" hidden></div>
+                    <div id="statusPlanned" hidden></div>
+                </div>
+                <?php endif; ?>
+                <?php if (portalModuleOn('knowledge')): ?>
+                <div class="portal-section dashboard-popular">
+                    <div class="section-header">
+                        <h2><?php echo htmlspecialchars(t('self-service.dashboard.popular_articles')); ?></h2>
+                        <a class="section-link" href="help-centre.php"><?php echo htmlspecialchars(t('self-service.dashboard.browse_knowledge')); ?></a>
+                    </div>
+                    <div id="articlesContainer">
+                        <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_articles')); ?></div>
+                    </div>
+                </div>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php else: ?>
+        <!-- Classic keeps its existing section order and two-column ticket/status grid. -->
+        <div class="portal-section" id="requestsSection" style="display:none;">
+            <div class="section-header">
+                <h2><?php echo htmlspecialchars(t('self-service.dashboard.your_requests')); ?></h2>
+            </div>
+            <div id="requestsContainer"></div>
+        </div>
+        <div class="portal-grid">
+            <div class="portal-section">
+                <div class="section-header"><h2><?php echo htmlspecialchars(t('self-service.dashboard.recent_tickets')); ?></h2></div>
+                <div id="ticketsContainer"><div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_tickets')); ?></div></div>
+            </div>
             <?php if (portalModuleOn('service-status')): ?>
             <div class="portal-section">
-                <div class="section-header">
-                    <h2><?php echo htmlspecialchars(t('self-service.dashboard.system_status')); ?></h2>
-                </div>
-                <div id="statusContainer">
-                    <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_status')); ?></div>
-                </div>
-                <?php /* Incidents behind an outage (#99). Hidden until there is
-                         something to show, which on most installs is always —
-                         it needs an administrator to switch it on AND somebody
-                         to have written an external update. */ ?>
+                <div class="section-header"><h2><?php echo htmlspecialchars(t('self-service.dashboard.system_status')); ?></h2></div>
+                <div id="statusContainer"><div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_status')); ?></div></div>
                 <div id="statusIncidents" hidden></div>
-                <?php /* Planned maintenance not yet started (3.2.0) - behind the
-                         same switch as the incidents above. */ ?>
                 <div id="statusPlanned" hidden></div>
             </div>
             <?php endif; ?>
         </div>
-
-        <!-- Popular articles. Deflection: the answer someone came to raise a
-             ticket about is often already written down. Links into the existing
-             Knowledge reader (help-centre.php?id=) rather than rendering the
-             article here — there is exactly one portal article viewer. -->
-        <?php if (portalModuleOn('knowledge')): /* GH #217 */ ?>
+        <?php if (portalModuleOn('knowledge')): ?>
         <div class="portal-section">
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('self-service.dashboard.popular_articles')); ?></h2>
                 <a class="section-link" href="help-centre.php"><?php echo htmlspecialchars(t('self-service.dashboard.browse_knowledge')); ?></a>
             </div>
-            <div id="articlesContainer">
-                <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_articles')); ?></div>
-            </div>
+            <div id="articlesContainer"><div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_articles')); ?></div></div>
         </div>
+        <?php endif; ?>
         <?php endif; ?>
 <?php require __DIR__ . "/includes/footer.php";

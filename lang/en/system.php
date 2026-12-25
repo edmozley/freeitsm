@@ -3850,6 +3850,16 @@ return [
         'appearance_heading' => 'Appearance',
         'appearance_desc'    => 'These apply to the portal only. The logo under <strong>System &rarr; Branding</strong> still covers the app, the login screen and your emails.',
 
+        'home_layout_label'   => 'Home page layout',
+        'home_layout_desc'    => 'Choose the existing dashboard or the refreshed card layout. The existing dashboard stays in use until you choose Cards.',
+        'home_layout_classic' => 'Classic (as today)',
+        'home_layout_cards'   => 'Cards',
+        'cards_actions_label' => 'Cards dashboard actions',
+        'cards_actions_desc' => 'Change the button labels and choose which action is highlighted. Leave a label empty to use the translated default.',
+        'cards_service_label' => 'Service request button label',
+        'cards_help_label' => 'Submit ticket button label',
+        'cards_primary_label' => 'Highlighted button',
+
         'logo_label'       => 'Portal logo',
         'logo_desc'        => 'A different logo for the portal &mdash; useful when the service desk trades under another name, or when the main logo was drawn for a dark app header and looks wrong on a light page. Leave it empty to use the main logo.',
         'logo_remove'      => 'Remove',

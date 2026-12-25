@@ -302,7 +302,7 @@ try {
     <title><?php echo htmlspecialchars($pageTitle); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/self-service.css?v=23">
+    <link rel="stylesheet" href="../assets/css/self-service.css?v=26">
 <?php if ($ssAppearance['background_pattern'] !== ''): ?>
     <!-- Only fetched when a pattern is actually in use. -->
     <link rel="stylesheet" href="../assets/css/self-service-patterns.css?v=4">
@@ -343,6 +343,11 @@ $ssLogoOnPage = ($ssLogoUrl !== '' && ($ssAppearance['logo_position'] ?? 'header
 // their bottom could not be reached at all. See --ss-chrome in self-service.css.
 if ($ssLogoOnPage) {
     $ssBodyClass = trim($ssBodyClass . ' ss-page-logo');
+}
+// The new dashboard is an explicit appearance choice. Scope its styling to the
+// dashboard page so every other portal screen keeps its existing layout.
+if (($activeNav ?? '') === 'dashboard' && ($ssAppearance['home_layout'] ?? 'classic') === 'cards') {
+    $ssBodyClass = trim($ssBodyClass . ' ss-dashboard-cards');
 }
 ?>
 <body class="<?php echo htmlspecialchars($ssBodyClass); ?>"<?php echo $ssVars !== '' ? ' style="' . htmlspecialchars($ssVars, ENT_QUOTES) . '"' : ''; ?>>

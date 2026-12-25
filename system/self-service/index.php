@@ -130,6 +130,28 @@ requireModuleAccess('system');
             <p><?php echo t('system.self_service.appearance_desc'); ?></p>
 
             <div class="ssp-field">
+                <label class="ssp-label" for="sspHomeLayout"><?php echo htmlspecialchars(t('system.self_service.home_layout_label')); ?></label>
+                <div class="ssp-desc"><?php echo htmlspecialchars(t('system.self_service.home_layout_desc')); ?></div>
+                <select class="ssp-input" id="sspHomeLayout" style="max-width: 320px;">
+                    <option value="classic"><?php echo htmlspecialchars(t('system.self_service.home_layout_classic')); ?></option>
+                    <option value="cards"><?php echo htmlspecialchars(t('system.self_service.home_layout_cards')); ?></option>
+                </select>
+            </div>
+            <div class="ssp-field" id="sspCardsActions" hidden>
+                <span class="ssp-label"><?php echo htmlspecialchars(t('system.self_service.cards_actions_label')); ?></span>
+                <div class="ssp-desc"><?php echo htmlspecialchars(t('system.self_service.cards_actions_desc')); ?></div>
+                <label class="ssp-label" for="sspCardsServiceLabel"><?php echo htmlspecialchars(t('system.self_service.cards_service_label')); ?></label>
+                <input class="ssp-input" type="text" id="sspCardsServiceLabel" maxlength="60" placeholder="<?php echo htmlspecialchars(t('self-service.dashboard.cards_request_service')); ?>">
+                <label class="ssp-label" for="sspCardsHelpLabel" style="margin-top: 12px;"><?php echo htmlspecialchars(t('system.self_service.cards_help_label')); ?></label>
+                <input class="ssp-input" type="text" id="sspCardsHelpLabel" maxlength="60" placeholder="<?php echo htmlspecialchars(t('self-service.dashboard.cards_get_it_help')); ?>">
+                <label class="ssp-label" for="sspCardsPrimary" style="margin-top: 12px;"><?php echo htmlspecialchars(t('system.self_service.cards_primary_label')); ?></label>
+                <select class="ssp-input" id="sspCardsPrimary" style="max-width: 320px;">
+                    <option value="service"><?php echo htmlspecialchars(t('self-service.dashboard.cards_request_service')); ?></option>
+                    <option value="help"><?php echo htmlspecialchars(t('self-service.dashboard.cards_get_it_help')); ?></option>
+                </select>
+            </div>
+
+            <div class="ssp-field">
                 <label class="ssp-label" for="sspLogoFile"><?php echo htmlspecialchars(t('system.self_service.logo_label')); ?></label>
                 <div class="ssp-desc"><?php echo t('system.self_service.logo_desc'); ?></div>
                 <?php /* A picker, not a path box. The old field asked for a
@@ -430,7 +452,21 @@ requireModuleAccess('system');
         body.className = 'ssp-preview-body' + (sspPattern ? ' ssp-pat-' + sspPattern : '');
     }
 
+    function sspCardsActionsShow() {
+        document.getElementById('sspCardsActions').hidden = document.getElementById('sspHomeLayout').value !== 'cards';
+        const primary = document.getElementById('sspCardsPrimary');
+        const service = document.getElementById('sspCardsServiceLabel');
+        const help = document.getElementById('sspCardsHelpLabel');
+        primary.options[0].textContent = service.value.trim() || service.placeholder;
+        primary.options[1].textContent = help.value.trim() || help.placeholder;
+    }
+
     function sspPaint(s) {
+        document.getElementById('sspHomeLayout').value = s.home_layout || 'classic';
+        document.getElementById('sspCardsServiceLabel').value = s.cards_service_label || '';
+        document.getElementById('sspCardsHelpLabel').value = s.cards_help_label || '';
+        document.getElementById('sspCardsPrimary').value = s.cards_primary_action || 'service';
+        sspCardsActionsShow();
         sspSetLogo(s.logo_path || '');
         document.getElementById('sspLogoPosition').value = s.logo_position || 'header';
         document.getElementById('sspHeaderColour').value = s.header_colour || '';
@@ -484,6 +520,10 @@ requireModuleAccess('system');
                 method: 'POST', credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
+                    home_layout:         document.getElementById('sspHomeLayout').value,
+                    cards_service_label: document.getElementById('sspCardsServiceLabel').value.trim(),
+                    cards_help_label:    document.getElementById('sspCardsHelpLabel').value.trim(),
+                    cards_primary_action: document.getElementById('sspCardsPrimary').value,
                     logo_position:       document.getElementById('sspLogoPosition').value,
                     // logo_path is NOT sent here. The file rides in its own
                     // multipart request (sspUploadLogo); sending an empty
@@ -520,6 +560,9 @@ requireModuleAccess('system');
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('sspHomeLayout').addEventListener('change', sspCardsActionsShow);
+        document.getElementById('sspCardsServiceLabel').addEventListener('input', sspCardsActionsShow);
+        document.getElementById('sspCardsHelpLabel').addEventListener('input', sspCardsActionsShow);
         sspBindColour('sspHeaderColour', 'sspHeaderColourPick');
         sspBindColour('sspTableColour', 'sspTableColourPick');
         // GH #151. A listener on the old logo path box stood here after the box

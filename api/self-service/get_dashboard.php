@@ -37,19 +37,23 @@ try {
     $countStmt = $conn->prepare(
         // Deleted tickets must not be counted — the customer can't open them, so
         // including them makes the summary disagree with the list underneath it.
-        "SELECT ts.name AS status, COUNT(*) as count
+        "SELECT ts.name AS status, ts.is_closed, COUNT(*) as count
          FROM tickets t
          LEFT JOIN ticket_statuses ts ON ts.id = t.status_id
          WHERE t.user_id = ? AND t.deleted_datetime IS NULL
-         GROUP BY ts.name"
+         GROUP BY ts.name, ts.is_closed"
     );
     $countStmt->execute([$userId]);
     $rows = $countStmt->fetchAll(PDO::FETCH_ASSOC);
 
     $countsByName = [];
+    $resolvedCount = 0;
     foreach ($rows as $row) {
         if ($row['status'] !== null) {
-            $countsByName[$row['status']] = (int)$row['count'];
+            $countsByName[$row['status']] = ($countsByName[$row['status']] ?? 0) + (int)$row['count'];
+        }
+        if ((int)($row['is_closed'] ?? 0) === 1) {
+            $resolvedCount += (int)$row['count'];
         }
     }
 
@@ -71,10 +75,11 @@ try {
 
     $ticketSummary = [
         'total'    => $totalCount,
+        'resolved' => $resolvedCount,
         'statuses' => $statusSummary,
     ];
 
-    // Recent tickets (last 10) — include status colour so the frontend can render
+    // Recent tickets (last six) — include status colour so the frontend can render
     // the badge inline without a hardcoded class lookup
     $ticketStmt = $conn->prepare(
         "SELECT t.id, t.ticket_number, t.subject,
@@ -88,7 +93,7 @@ try {
          LEFT JOIN departments d ON t.department_id = d.id
          WHERE t.user_id = ? AND t.deleted_datetime IS NULL
          ORDER BY t.updated_datetime DESC
-         LIMIT 10"
+         LIMIT 6"
     );
     $ticketStmt->execute([$userId]);
     $recentTickets = $ticketStmt->fetchAll(PDO::FETCH_ASSOC);

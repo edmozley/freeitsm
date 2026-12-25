@@ -31,6 +31,9 @@ const SELF_SERVICE_JML_SCOPES = ['all', 'raised'];
 
 /** Where the portal logo sits. 'header' is the nav bar, and the default. */
 const SELF_SERVICE_LOGO_POSITIONS = ['header', 'page'];
+/** Home page layouts. Classic is the existing dashboard and stays the default. */
+const SELF_SERVICE_HOME_LAYOUTS = ['classic', 'cards'];
+const SELF_SERVICE_PRIMARY_ACTIONS = ['service', 'help'];
 
 /**
  * Every self-service portal setting, with its default.
@@ -38,7 +41,7 @@ const SELF_SERVICE_LOGO_POSITIONS = ['header', 'page'];
  * @param bool $fresh  read the table again rather than this request's copy (for tests)
  *
  * @return array{
- *   logo_path:string, header_colour:string, table_header_colour:string,
+ *   logo_path:string, header_colour:string, table_header_colour:string, home_layout:string,
  *   background_pattern:string, allow_self_close:bool, show_my_assets:bool,
  *   org_chart:string, org_chart_groups:int[], jml_cases:string, jml_cases_groups:int[]
  * }
@@ -54,6 +57,12 @@ function selfServicePortalSettings(PDO $conn, bool $fresh = false): array
         'self_service_header_colour'       => '',   // empty = follow the theme
         'self_service_table_header_colour' => '',
         'self_service_background_pattern'  => '',
+        // The existing dashboard remains the default; the refreshed card layout is opt-in.
+        'self_service_home_layout'          => 'classic',
+        // Empty labels use the portal's translated defaults.
+        'self_service_cards_service_label'  => '',
+        'self_service_cards_help_label'     => '',
+        'self_service_cards_primary_action' => 'service',
         'self_service_allow_self_close'    => '0',  // off: closing a ticket is a real action
         'self_service_show_my_assets'      => '0',
         // GH #437: licences (theirs and their devices') and software added by hand, on My
@@ -119,6 +128,12 @@ function selfServicePortalSettings(PDO $conn, bool $fresh = false): array
         'header_colour'       => $colour('self_service_header_colour'),
         'table_header_colour' => $colour('self_service_table_header_colour'),
         'background_pattern'  => $pattern,
+        'home_layout'         => in_array($get('self_service_home_layout'), SELF_SERVICE_HOME_LAYOUTS, true)
+                                 ? $get('self_service_home_layout') : 'classic',
+        'cards_service_label'  => $get('self_service_cards_service_label'),
+        'cards_help_label'     => $get('self_service_cards_help_label'),
+        'cards_primary_action' => in_array($get('self_service_cards_primary_action'), SELF_SERVICE_PRIMARY_ACTIONS, true)
+                                 ? $get('self_service_cards_primary_action') : 'service',
         'allow_self_close'    => $get('self_service_allow_self_close') === '1',
         'show_my_assets'      => $get('self_service_show_my_assets') === '1',
         'show_my_licences'    => $get('self_service_show_my_licences') === '1',
