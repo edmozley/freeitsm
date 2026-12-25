@@ -610,6 +610,7 @@ return [
         'group_closed' => 'Wcześniej',
         'group_closed_capped' => 'Wcześniej (pokazano {shown} z {total})',
         'open_title' => 'Otwórz to zgłoszenie',
+        'major_incident' => 'To zgłoszenie jest incydentem poważnym',
     ],
     'software' => [
         'applications' => 'Aplikacje',

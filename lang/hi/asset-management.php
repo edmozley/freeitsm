@@ -610,6 +610,7 @@ return [
         'group_closed' => 'पहले के',
         'group_closed_capped' => 'पहले के ({total} में से {shown} दिखाए जा रहे हैं)',
         'open_title' => 'यह टिकट खोलें',
+        'major_incident' => 'यह टिकट एक मेजर इंसिडेंट है',
     ],
     'software' => [
         'applications' => 'एप्लिकेशन',

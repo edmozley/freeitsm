@@ -102,6 +102,7 @@ return [
         'access' => 'Доступ',
         'purchase_orders' => 'Заказы на закупку',
         'logistics' => 'Логистика',
+        'major_incidents' => 'Крупные инциденты',
         'knowledge' => 'База знаний',
         'assets' => 'Активы',
         'tasks' => 'Задачи',
@@ -201,6 +202,14 @@ return [
         'overdue' => 'Заказов на закупку, ожидающих слишком долго: <span class="wt-attention-bold">{count}</span>',
         'spend_month' => 'Расходы за этот месяц: {amount}',
         'all_clear' => 'Ничего не ждёт',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'Активно сейчас',
+        'metric_missing' => 'Ролей к заполнению',
+        'metric_ended' => 'Завершено за 30 дней',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> активных крупных инцидентов с обязательной ролью, которую пока никто не занимает',
+        'active' => '<span class="wt-attention-bold">{count}</span> крупных инцидентов активно сейчас',
+        'all_clear' => 'Активных крупных инцидентов нет',
     ],
     'logistics' => [
         'metric_exception' => 'Проблемы',

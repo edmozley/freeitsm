@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Lieferant',
         'type_purchase_order' => 'Bestellung',
         'type_shipment' => 'Sendung',
+        'type_major_incident' => 'Major Incident',
         'type_supplier_contact' => 'Lieferantenkontakt',
         'type_ci' => 'Objekt',
         'type_asset' => 'Asset',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Lieferantenkontakte',
         'group_purchase_order' => 'Bestellungen',
         'group_shipment' => 'Sendungen',
+        'group_major_incident' => 'Major Incidents',
         'group_asset' => 'Assets',
         'group_ci' => 'Konfigurationsobjekte',
         'group_document' => 'Dokumente',
@@ -741,7 +743,7 @@ return [
                 'decided' => 'Über eine von Ihnen gesendete Bestellung wurde entschieden',
             ],
             'major_incident' => [
-                'role'  => 'Ihnen wurde eine Rolle in einem Major Incident zugewiesen',
+                'role' => 'Ihnen wurde eine Rolle in einem Major Incident zugewiesen',
                 'ended' => 'Ein Major Incident, in dem Sie eine Rolle haben, ist beendet',
             ],
             'shipment' => [
@@ -842,7 +844,7 @@ return [
                 'decided' => 'Eine Bestellung, die ich zur Genehmigung gesendet oder erfasst habe, wurde genehmigt, zur Korrektur zurückgegeben oder abgelehnt',
             ],
             'major_incident' => [
-                'role'  => 'Mir wird eine Rolle in einem Major Incident zugewiesen (die Leitung, wenn einer ausgerufen wird)',
+                'role' => 'Mir wird eine Rolle in einem Major Incident zugewiesen (die Leitung, wenn einer ausgerufen wird)',
                 'ended' => 'Ein Major Incident, in dem ich eine Rolle habe, ist behoben oder zurückgezogen',
             ],
             'shipment' => [
@@ -1088,6 +1090,10 @@ return [
         'ship_tracking' => 'Sendungsverfolgung',
         'ship_expected' => 'Erwartet',
         'ship_assets' => 'Assets',
+        'mi_ticket' => 'Ticket',
+        'mi_manager' => 'Incident Manager',
+        'mi_declared' => 'Ausgerufen (UTC)',
+        'mi_resolved' => 'Beendet (UTC)',
         'health' => 'Zustand',
         'starts' => 'Beginnt',
         'target_end' => 'Geplantes Ende',

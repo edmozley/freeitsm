@@ -610,6 +610,7 @@ return [
         'group_closed' => 'અગાઉ',
         'group_closed_capped' => 'અગાઉ ({total} માંથી {shown} બતાવેલ)',
         'open_title' => 'આ ટિકિટ ખોલો',
+        'major_incident' => 'આ ટિકિટ એક મેજર ઇન્સિડન્ટ છે',
     ],
     'software' => [
         'applications' => 'એપ્લિકેશન્સ',

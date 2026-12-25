@@ -210,6 +210,7 @@ return [
             'lead' => 'Quién hace qué mientras está en curso.',
             'p1' => 'Cada rol tiene una lista al lado: elija a la persona que lo desempeña. Elija <strong>Nadie</strong> para retirar un rol. Cada cambio queda escrito en el cronograma.',
             'p2' => 'El <strong>Responsable del incidente grave</strong> siempre tiene a alguien: asigne el rol a otra persona para traspasarlo. Los roles marcados con <strong>*</strong> son obligatorios: alguien debe desempeñarlos antes de poder resolver el incidente grave.',
+            'p3' => 'A quien se le asigna un rol se le avisa en la campana (y por correo, si lo elige), y a todos los que tienen un rol se les avisa cuando el incidente grave se resuelve o se anula; nunca a la persona que hizo el cambio. Cada aviso se puede desactivar en <strong>Preferencias</strong>.',
         ],
         'timeline' => [
             'title' => 'El cronograma',

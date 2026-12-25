@@ -610,6 +610,7 @@ return [
         'group_closed' => 'পূর্ববর্তী',
         'group_closed_capped' => 'পূর্ববর্তী ({total}-এর মধ্যে {shown}টি দেখানো হচ্ছে)',
         'open_title' => 'এই টিকিট খুলুন',
+        'major_incident' => 'এই টিকিটটি একটি মেজর ইনসিডেন্ট',
     ],
     'software' => [
         'applications' => 'অ্যাপ্লিকেশন',

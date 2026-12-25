@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Proveedor',
         'type_purchase_order' => 'Orden de compra',
         'type_shipment' => 'Envío',
+        'type_major_incident' => 'Incidente grave',
         'type_supplier_contact' => 'Contacto del proveedor',
         'type_ci' => 'Elemento de configuración',
         'type_asset' => 'Activo',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Contactos de proveedores',
         'group_purchase_order' => 'Órdenes de compra',
         'group_shipment' => 'Envíos',
+        'group_major_incident' => 'Incidentes graves',
         'group_asset' => 'Activos',
         'group_ci' => 'Elementos de configuración',
         'group_document' => 'Documentos',
@@ -741,7 +743,7 @@ return [
                 'decided' => 'Se ha decidido una orden de compra que usted envió',
             ],
             'major_incident' => [
-                'role'  => 'Se le ha asignado un rol en un incidente grave',
+                'role' => 'Se le ha asignado un rol en un incidente grave',
                 'ended' => 'Ha terminado un incidente grave en el que tiene un rol',
             ],
             'shipment' => [
@@ -842,7 +844,7 @@ return [
                 'decided' => 'Una orden de compra que envié a aprobación o registré se aprueba, se devuelve para correcciones o se rechaza',
             ],
             'major_incident' => [
-                'role'  => 'Se me asigna un rol en un incidente grave (el responsable, cuando se declara uno)',
+                'role' => 'Se me asigna un rol en un incidente grave (el responsable, cuando se declara uno)',
                 'ended' => 'Un incidente grave en el que tengo un rol se resuelve o se desestima',
             ],
             'shipment' => [
@@ -1088,6 +1090,10 @@ return [
         'ship_tracking' => 'Seguimiento',
         'ship_expected' => 'Previsto',
         'ship_assets' => 'Activos',
+        'mi_ticket' => 'Ticket',
+        'mi_manager' => 'Responsable',
+        'mi_declared' => 'Declarado (UTC)',
+        'mi_resolved' => 'Finalizado (UTC)',
         'health' => 'Estado de salud',
         'starts' => 'Comienza',
         'target_end' => 'Fin previsto',

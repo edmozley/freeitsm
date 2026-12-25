@@ -102,6 +102,7 @@ return [
         'access' => 'Toegang',
         'purchase_orders' => 'Inkooporders',
         'logistics' => 'Logistiek',
+        'major_incidents' => 'Majeure incidenten',
         'knowledge' => 'Kennis',
         'assets' => 'Assets',
         'tasks' => 'Taken',
@@ -201,6 +202,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> inkooporder(s) wachten te lang',
         'spend_month' => 'Uitgaven deze maand: {amount}',
         'all_clear' => 'Niets wacht',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'Nu live',
+        'metric_missing' => 'Rollen in te vullen',
+        'metric_ended' => 'Beëindigd in 30 dagen',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> live majeure incident(en) met een verplichte rol die nog niemand heeft',
+        'active' => '<span class="wt-attention-bold">{count}</span> majeur incident(en) nu live',
+        'all_clear' => 'Geen live majeure incidenten',
     ],
     'logistics' => [
         'metric_exception' => 'Uitzonderingen',

@@ -610,6 +610,7 @@ return [
         'group_closed' => 'മുമ്പ്',
         'group_closed_capped' => 'മുമ്പ് ({total}-ൽ {shown} കാണിക്കുന്നു)',
         'open_title' => 'ഈ ടിക്കറ്റ് തുറക്കുക',
+        'major_incident' => 'ഈ ടിക്കറ്റ് ഒരു പ്രധാന ഇൻസിഡന്റ് ആണ്',
     ],
     'software' => [
         'applications' => 'ആപ്ലിക്കേഷനുകൾ',

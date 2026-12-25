@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Leverandør',
         'type_purchase_order' => 'Innkjøpsordre',
         'type_shipment' => 'Forsending',
+        'type_major_incident' => 'Alvorleg hending',
         'type_supplier_contact' => 'Leverandørkontakt',
         'type_ci' => 'Konfigurasjonselement',
         'type_asset' => 'Ressurs',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Leverandørkontaktar',
         'group_purchase_order' => 'Innkjøpsordrar',
         'group_shipment' => 'Forsendingar',
+        'group_major_incident' => 'Alvorlege hendingar',
         'group_asset' => 'Ressursar',
         'group_ci' => 'Konfigurasjonselement',
         'group_document' => 'Dokument',
@@ -740,6 +742,10 @@ return [
                 'awaiting' => 'Ein innkjøpsordre ventar på godkjenninga di',
                 'decided' => 'Ein innkjøpsordre du har sendt, er avgjord',
             ],
+            'major_incident' => [
+                'role' => 'Du fekk ei rolle på ei alvorleg hending',
+                'ended' => 'Ei alvorleg hending du har ei rolle på, er avslutta',
+            ],
             'shipment' => [
                 'delivered' => 'Ei forsending du oppretta vart levert - stadfest at ho er motteken',
                 'exception' => 'Ei forsending du oppretta har eit leveringsavvik',
@@ -836,6 +842,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Ein innkjøpsordre kjem til eit godkjenningssteg eg avgjer',
                 'decided' => 'Ein innkjøpsordre eg har sendt til godkjenning eller registrert, blir godkjend, returnert for retting eller avvist',
+            ],
+            'major_incident' => [
+                'role' => 'Eg får ei rolle på ei alvorleg hending (leiaren når ei blir erklært)',
+                'ended' => 'Ei alvorleg hending eg har ei rolle på, blir løyst eller avlyst',
             ],
             'shipment' => [
                 'delivered' => 'Ei forsending eg oppretta blir levert av transportøren (så eg kan stadfeste at ho er motteken)',
@@ -1080,6 +1090,10 @@ return [
         'ship_tracking' => 'Sporing',
         'ship_expected' => 'Venta',
         'ship_assets' => 'Ressursar',
+        'mi_ticket' => 'Sak',
+        'mi_manager' => 'Leiar',
+        'mi_declared' => 'Erklært (UTC)',
+        'mi_resolved' => 'Avslutta (UTC)',
         'health' => 'Tilstand',
         'starts' => 'Startar',
         'target_end' => 'Planlagd slutt',

@@ -210,6 +210,7 @@ return [
             'lead' => 'Kven som gjer kva medan det pågår.',
             'p1' => 'Kvar rolle har ei liste ved sida av seg: vel personen som har rolla. Vel <strong>Ingen</strong> for å ta bort ei rolle. Kvar endring blir skriven på tidslinja.',
             'p2' => '<strong>Leiar for alvorleg hending</strong> har alltid nokon - gi rolla til ein annan for å overlevere. Roller merkte med <strong>*</strong> er påkravde: nokon må ha dei før den alvorlege hendinga kan løysast.',
+            'p3' => 'Den som får ei rolle, får beskjed i bjella (og på e-post, viss ho eller han vel det), og alle som har ei rolle, får beskjed når den alvorlege hendinga blir løyst eller avlyst - aldri den som gjorde endringa. Kvart varsel kan slåast av under <strong>Innstillingar</strong>.',
         ],
         'timeline' => [
             'title' => 'Tidslinja',

@@ -210,6 +210,7 @@ return [
             'lead' => 'Kto co robi, gdy trwa incydent.',
             'p1' => 'Przy każdej roli jest lista: wybierz osobę, która ją pełni. Wybierz <strong>Nikt</strong>, aby odebrać rolę. Każda zmiana jest zapisywana na osi czasu.',
             'p2' => '<strong>Kierownik incydentu poważnego</strong> zawsze ma kogoś - przydziel rolę innej osobie, aby przekazać obowiązki. Role oznaczone <strong>*</strong> są wymagane: ktoś musi je pełnić, zanim incydent poważny będzie można rozwiązać.',
+            'p3' => 'Osoba, której przydzielono rolę, dostaje powiadomienie pod dzwonkiem (oraz e-mailem, jeśli tak wybierze), a każdy, kto ma rolę, jest powiadamiany o rozwiązaniu lub odwołaniu incydentu poważnego - nigdy osoba, która dokonała zmiany. Każde powiadomienie można wyłączyć w <strong>Preferencjach</strong>.',
         ],
         'timeline' => [
             'title' => 'Oś czasu',

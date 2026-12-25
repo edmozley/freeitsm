@@ -102,6 +102,7 @@ return [
         'access' => 'Tilgang',
         'purchase_orders' => 'Innkjøpsordrer',
         'logistics' => 'Logistikk',
+        'major_incidents' => 'Større hendelser',
         'knowledge' => 'Kunnskap',
         'assets' => 'Ressurser',
         'tasks' => 'Oppgaver',
@@ -201,6 +202,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> innkjøpsordre(r) har ventet for lenge',
         'spend_month' => 'Forbruk denne måneden: {amount}',
         'all_clear' => 'Ingenting venter',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'Aktive nå',
+        'metric_missing' => 'Roller å besette',
+        'metric_ended' => 'Avsluttet siste 30 dager',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> aktive større hendelser med en påkrevd rolle ingen har ennå',
+        'active' => '<span class="wt-attention-bold">{count}</span> større hendelser er aktive nå',
+        'all_clear' => 'Ingen aktive større hendelser',
     ],
     'logistics' => [
         'metric_exception' => 'Avvik',

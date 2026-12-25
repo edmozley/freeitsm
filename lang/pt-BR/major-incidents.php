@@ -210,6 +210,7 @@ return [
             'lead' => 'Quem faz o quê enquanto ele está em andamento.',
             'p1' => 'Cada função tem uma lista ao lado: escolha a pessoa que a exerce. Escolha <strong>Ninguém</strong> para retirar uma função. Cada alteração é registrada na linha do tempo.',
             'p2' => 'O <strong>Gestor do incidente grave</strong> sempre tem alguém - atribua a função a outra pessoa para passar o comando. As funções marcadas com <strong>*</strong> são obrigatórias: alguém precisa exercê-las antes que o incidente grave possa ser resolvido.',
+            'p3' => 'Quem recebe uma função é avisado pelo sino (e por e-mail, se quiser), e todos que têm uma função são avisados quando o incidente grave é resolvido ou cancelado - nunca quem fez a alteração. Cada aviso pode ser desativado em <strong>Preferências</strong>.',
         ],
         'timeline' => [
             'title' => 'A linha do tempo',

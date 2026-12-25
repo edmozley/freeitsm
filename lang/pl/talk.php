@@ -103,9 +103,11 @@ return [
         'purchase_order_spend' => 'wydatki na zamówienia zakupu',
         'purchase_orders_waiting_for_me' => 'zamówienia zakupu czekające na Twoje zatwierdzenie',
         'purchase_order_budgets' => 'budżety zamówień zakupu',
-        'search_shipments'   => 'przesyłki',   // Logistics (#554)
-        'get_shipment'       => 'przesyłkę',
+        'search_shipments' => 'przesyłki',
+        'get_shipment' => 'przesyłkę',
         'logistics_attention' => 'co trzeba dopilnować w Logistics',
+        'search_major_incidents' => 'incydenty poważne',
+        'get_major_incident' => 'incydent poważny',
         'find_file' => 'Pliki',
         'search_wiki' => 'wiki inżynierskie',
         'job_run' => 'uruchomienia zadań w tle',

@@ -103,9 +103,11 @@ return [
         'purchase_order_spend' => 'கொள்முதல் ஆணைச் செலவு',
         'purchase_orders_waiting_for_me' => 'உங்கள் ஒப்புதலுக்காகக் காத்திருக்கும் கொள்முதல் ஆணைகள்',
         'purchase_order_budgets' => 'கொள்முதல் ஆணை பட்ஜெட்கள்',
-        'search_shipments'   => 'ஏற்றுமதிகள்',   // Logistics (#554)
-        'get_shipment'       => 'அந்த ஏற்றுமதி',
+        'search_shipments' => 'ஏற்றுமதிகள்',
+        'get_shipment' => 'அந்த ஏற்றுமதி',
         'logistics_attention' => 'Logistics-இல் பின்தொடர வேண்டியவை',
+        'search_major_incidents' => 'முக்கிய சம்பவங்கள்',
+        'get_major_incident' => 'அந்த முக்கிய சம்பவம்',
         'find_file' => 'கோப்புகள்',
         'search_wiki' => 'பொறியியல் விக்கி',
         'job_run' => 'பின்னணி வேலை இயக்கங்கள்',

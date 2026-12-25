@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Fornitore',
         'type_purchase_order' => 'Ordine d\'acquisto',
         'type_shipment' => 'Spedizione',
+        'type_major_incident' => 'Incidente maggiore',
         'type_supplier_contact' => 'Contatto fornitore',
         'type_ci' => 'Elemento di configurazione',
         'type_asset' => 'Asset',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Contatti dei fornitori',
         'group_purchase_order' => 'Ordini d\'acquisto',
         'group_shipment' => 'Spedizioni',
+        'group_major_incident' => 'Incidenti maggiori',
         'group_asset' => 'Asset',
         'group_ci' => 'Elementi di configurazione',
         'group_document' => 'Documenti',
@@ -740,6 +742,10 @@ return [
                 'awaiting' => 'Un ordine d\'acquisto attende la tua approvazione',
                 'decided' => 'Un ordine d\'acquisto che hai inviato è stato deciso',
             ],
+            'major_incident' => [
+                'role' => 'Ti è stato assegnato un ruolo in un incidente maggiore',
+                'ended' => 'Un incidente maggiore in cui hai un ruolo è terminato',
+            ],
             'shipment' => [
                 'delivered' => 'Una spedizione da te creata è stata consegnata - conferma che è stata ricevuta',
                 'exception' => 'Una spedizione da te creata ha un\'eccezione di consegna',
@@ -836,6 +842,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Un ordine d\'acquisto arriva a un passaggio di approvazione che decido io',
                 'decided' => 'Un ordine d\'acquisto che ho inviato in approvazione, o registrato, viene approvato, restituito per correzioni o rifiutato',
+            ],
+            'major_incident' => [
+                'role' => 'Mi viene assegnato un ruolo in un incidente maggiore (il responsabile, quando ne viene dichiarato uno)',
+                'ended' => 'Un incidente maggiore in cui ho un ruolo viene risolto o annullato',
             ],
             'shipment' => [
                 'delivered' => 'Una spedizione che ho creato viene consegnata dal corriere (così posso confermare che è stata ricevuta)',
@@ -1080,6 +1090,10 @@ return [
         'ship_tracking' => 'Tracking',
         'ship_expected' => 'Prevista',
         'ship_assets' => 'Asset',
+        'mi_ticket' => 'Ticket',
+        'mi_manager' => 'Responsabile',
+        'mi_declared' => 'Dichiarato (UTC)',
+        'mi_resolved' => 'Terminato (UTC)',
         'health' => 'Stato di salute',
         'starts' => 'Inizio',
         'target_end' => 'Fine prevista',

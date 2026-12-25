@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Fournisseur',
         'type_purchase_order' => 'Bon de commande',
         'type_shipment' => 'Expédition',
+        'type_major_incident' => 'Incident majeur',
         'type_supplier_contact' => 'Contact fournisseur',
         'type_ci' => 'Élément de configuration',
         'type_asset' => 'Actif',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Contacts fournisseurs',
         'group_purchase_order' => 'Bons de commande',
         'group_shipment' => 'Expéditions',
+        'group_major_incident' => 'Incidents majeurs',
         'group_asset' => 'Actifs',
         'group_ci' => 'Éléments de configuration',
         'group_document' => 'Documents',
@@ -741,7 +743,7 @@ return [
                 'decided' => 'Un bon de commande que vous avez envoyé a été tranché',
             ],
             'major_incident' => [
-                'role'  => 'Un rôle vous a été attribué dans un incident majeur',
+                'role' => 'Un rôle vous a été attribué dans un incident majeur',
                 'ended' => 'Un incident majeur dans lequel vous avez un rôle est terminé',
             ],
             'shipment' => [
@@ -842,7 +844,7 @@ return [
                 'decided' => 'Un bon de commande que j\'ai envoyé pour approbation ou enregistré est approuvé, renvoyé pour corrections ou refusé',
             ],
             'major_incident' => [
-                'role'  => 'Un rôle m\'est attribué dans un incident majeur (le responsable, quand un incident est déclaré)',
+                'role' => 'Un rôle m\'est attribué dans un incident majeur (le responsable, quand un incident est déclaré)',
                 'ended' => 'Un incident majeur dans lequel j\'ai un rôle est résolu ou l\'alerte est levée',
             ],
             'shipment' => [
@@ -1088,6 +1090,10 @@ return [
         'ship_tracking' => 'Suivi',
         'ship_expected' => 'Prévue',
         'ship_assets' => 'Actifs',
+        'mi_ticket' => 'Ticket',
+        'mi_manager' => 'Responsable',
+        'mi_declared' => 'Déclaré (UTC)',
+        'mi_resolved' => 'Terminé (UTC)',
         'health' => 'Santé',
         'starts' => 'Début',
         'target_end' => 'Fin prévue',

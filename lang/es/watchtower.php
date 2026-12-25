@@ -102,6 +102,7 @@ return [
         'access' => 'Acceso',
         'purchase_orders' => 'Órdenes de compra',
         'logistics' => 'Logística',
+        'major_incidents' => 'Incidentes graves',
         'knowledge' => 'Conocimiento',
         'assets' => 'Activos',
         'tasks' => 'Tareas',
@@ -189,6 +190,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> orden(es) de compra esperando demasiado',
         'spend_month' => 'Gasto de este mes: {amount}',
         'all_clear' => 'Nada pendiente',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'Activos ahora',
+        'metric_missing' => 'Roles por cubrir',
+        'metric_ended' => 'Finalizados en 30 días',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> incidente(s) grave(s) activo(s) con un rol obligatorio que nadie ocupa todavía',
+        'active' => '<span class="wt-attention-bold">{count}</span> incidente(s) grave(s) activo(s) ahora',
+        'all_clear' => 'No hay incidentes graves activos',
     ],
     'logistics' => [
         'metric_exception' => 'Excepciones',

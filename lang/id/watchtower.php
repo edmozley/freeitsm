@@ -102,6 +102,7 @@ return [
         'access' => 'Akses',
         'purchase_orders' => 'Pesanan pembelian',
         'logistics' => 'Logistik',
+        'major_incidents' => 'Insiden besar',
         'knowledge' => 'Pengetahuan',
         'assets' => 'Aset',
         'tasks' => 'Tugas',
@@ -201,6 +202,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> pesanan pembelian menunggu terlalu lama',
         'spend_month' => 'Pengeluaran bulan ini: {amount}',
         'all_clear' => 'Tidak ada yang menunggu',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'Aktif sekarang',
+        'metric_missing' => 'Peran yang perlu diisi',
+        'metric_ended' => 'Berakhir dalam 30 hari',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> insiden besar aktif dengan peran wajib yang belum dipegang siapa pun',
+        'active' => '<span class="wt-attention-bold">{count}</span> insiden besar aktif sekarang',
+        'all_clear' => 'Tidak ada insiden besar yang aktif',
     ],
     'logistics' => [
         'metric_exception' => 'Pengecualian',

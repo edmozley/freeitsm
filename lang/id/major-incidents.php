@@ -210,6 +210,7 @@ return [
             'lead' => 'Siapa melakukan apa selama insiden berjalan.',
             'p1' => 'Setiap peran memiliki daftar di sebelahnya: pilih orang yang memegangnya. Pilih <strong>Tidak ada</strong> untuk mencabut peran. Setiap perubahan dicatat di linimasa.',
             'p2' => '<strong>Manajer insiden besar</strong> selalu ada orangnya - berikan peran ke orang lain untuk menyerahkannya. Peran bertanda <strong>*</strong> wajib: harus dipegang seseorang sebelum insiden besar bisa diselesaikan.',
+            'p3' => 'Siapa pun yang diberi peran akan diberi tahu lewat lonceng (dan lewat email, jika dipilih), dan semua pemegang peran diberi tahu saat insiden besar diselesaikan atau dibatalkan - kecuali orang yang membuat perubahan itu. Setiap pemberitahuan dapat dimatikan di <strong>Preferensi</strong>.',
         ],
         'timeline' => [
             'title' => 'Linimasa',

@@ -610,6 +610,7 @@ return [
         'group_closed' => 'Παλαιότερα',
         'group_closed_capped' => 'Παλαιότερα (εμφανίζονται {shown} από {total})',
         'open_title' => 'Άνοιγμα αυτού του αιτήματος',
+        'major_incident' => 'Αυτό το αίτημα είναι μείζον περιστατικό',
     ],
     'software' => [
         'applications' => 'Εφαρμογές',

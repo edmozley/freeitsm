@@ -102,6 +102,7 @@ return [
         'access' => 'অ্যাক্সেস',
         'purchase_orders' => 'পারচেজ অর্ডার',
         'logistics' => 'লজিস্টিকস',
+        'major_incidents' => 'মেজর ইনসিডেন্ট',
         'knowledge' => 'নলেজ',
         'assets' => 'অ্যাসেট',
         'tasks' => 'কাজ',
@@ -201,6 +202,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span>টি পারচেজ অর্ডার অনেকক্ষণ ধরে অপেক্ষায় আছে',
         'spend_month' => 'এই মাসের খরচ: {amount}',
         'all_clear' => 'কিছুই অপেক্ষায় নেই',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'এখন লাইভ',
+        'metric_missing' => 'পূরণ করার ভূমিকা',
+        'metric_ended' => '৩০ দিনে শেষ হয়েছে',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span>টি লাইভ মেজর ইনসিডেন্টে একটি আবশ্যক ভূমিকা এখনও কেউ ধারণ করছেন না',
+        'active' => '<span class="wt-attention-bold">{count}</span>টি মেজর ইনসিডেন্ট এখন লাইভ',
+        'all_clear' => 'কোনো লাইভ মেজর ইনসিডেন্ট নেই',
     ],
     'logistics' => [
         'metric_exception' => 'এক্সসেপশন',

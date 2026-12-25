@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Verskaffer',
         'type_purchase_order' => 'Aankoopbestelling',
         'type_shipment' => 'Besending',
+        'type_major_incident' => 'Groot insident',
         'type_supplier_contact' => 'Verskaffer-kontak',
         'type_ci' => 'Konfigurasie-item',
         'type_asset' => 'Bate',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Verskaffer-kontakte',
         'group_purchase_order' => 'Aankoopbestellings',
         'group_shipment' => 'Besendings',
+        'group_major_incident' => 'Groot insidente',
         'group_asset' => 'Bates',
         'group_ci' => 'Konfigurasie-items',
         'group_document' => 'Dokumente',
@@ -740,6 +742,10 @@ return [
                 'awaiting' => '\'n Aankoopbestelling wag vir jou goedkeuring',
                 'decided' => 'Daar is oor \'n aankoopbestelling wat jy gestuur het, besluit',
             ],
+            'major_incident' => [
+                'role' => 'Jy is \'n rol op \'n groot insident gegee',
+                'ended' => '\'n Groot insident waarop jy \'n rol het, het geëindig',
+            ],
             'shipment' => [
                 'delivered' => '\'n Besending wat jy geskep het, is afgelewer - bevestig dat dit ontvang is',
                 'exception' => '\'n Besending wat jy geskep het, het \'n afleweringsuitsondering',
@@ -836,6 +842,10 @@ return [
             'purchase_order' => [
                 'awaiting' => '\'n Aankoopbestelling bereik \'n goedkeuringstap waaroor ek besluit',
                 'decided' => '\'n Aankoopbestelling wat ek vir goedkeuring gestuur of geregistreer het, is goedgekeur, vir regstellings teruggestuur of verwerp',
+            ],
+            'major_incident' => [
+                'role' => 'Ek kry \'n rol op \'n groot insident (die bestuurder wanneer een verklaar word)',
+                'ended' => '\'n Groot insident waarop ek \'n rol het, word opgelos of teruggetrek',
             ],
             'shipment' => [
                 'delivered' => '\'n Besending wat ek geskep het, word deur die koerier afgelewer (sodat ek kan bevestig dat dit ontvang is)',
@@ -1080,6 +1090,10 @@ return [
         'ship_tracking' => 'Naspoor',
         'ship_expected' => 'Verwag',
         'ship_assets' => 'Bates',
+        'mi_ticket' => 'Kaartjie',
+        'mi_manager' => 'Bestuurder',
+        'mi_declared' => 'Verklaar (UTC)',
+        'mi_resolved' => 'Geëindig (UTC)',
         'health' => 'Gesondheid',
         'starts' => 'Begin',
         'target_end' => 'Beoogde einde',

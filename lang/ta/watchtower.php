@@ -102,6 +102,7 @@ return [
         'access' => 'அணுகல்',
         'purchase_orders' => 'கொள்முதல் ஆணைகள்',
         'logistics' => 'Logistics',
+        'major_incidents' => 'முக்கிய சம்பவங்கள்',
         'knowledge' => 'அறிவுத்தளம்',
         'assets' => 'சொத்துகள்',
         'tasks' => 'பணிகள்',
@@ -201,6 +202,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> கொள்முதல் ஆணை(கள்) மிக நீண்ட நேரமாகக் காத்திருக்கின்றன',
         'spend_month' => 'இந்த மாத செலவு: {amount}',
         'all_clear' => 'காத்திருப்பது எதுவுமில்லை',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'இப்போது செயலில்',
+        'metric_missing' => 'நிரப்ப வேண்டிய பங்குகள்',
+        'metric_ended' => '30 நாட்களில் முடிந்தவை',
+        'roles_missing' => 'தேவையான ஒரு பங்கை இன்னும் யாரும் வகிக்காத <span class="wt-attention-bold">{count}</span> செயலில் உள்ள முக்கிய சம்பவம்(ங்கள்)',
+        'active' => 'இப்போது செயலில் உள்ள <span class="wt-attention-bold">{count}</span> முக்கிய சம்பவம்(ங்கள்)',
+        'all_clear' => 'செயலில் உள்ள முக்கிய சம்பவங்கள் இல்லை',
     ],
     'logistics' => [
         'metric_exception' => 'சிக்கல்கள்',

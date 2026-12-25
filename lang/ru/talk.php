@@ -103,9 +103,11 @@ return [
         'purchase_order_spend' => 'расходы по заказам на закупку',
         'purchase_orders_waiting_for_me' => 'заказы на закупку, ожидающие вашего согласования',
         'purchase_order_budgets' => 'бюджеты заказов на закупку',
-        'search_shipments'   => 'отправления',   // Logistics (#554)
-        'get_shipment'       => 'отправление',
+        'search_shipments' => 'отправления',
+        'get_shipment' => 'отправление',
         'logistics_attention' => 'что нужно проконтролировать в Logistics',
+        'search_major_incidents' => 'крупные инциденты',
+        'get_major_incident' => 'крупный инцидент',
         'find_file' => 'Файлы',
         'search_wiki' => 'инженерная вики',
         'job_run' => 'запуски фоновых заданий',

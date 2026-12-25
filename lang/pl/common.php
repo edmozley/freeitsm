@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Dostawca',
         'type_purchase_order' => 'Zamówienie zakupu',
         'type_shipment' => 'Przesyłka',
+        'type_major_incident' => 'Incydent poważny',
         'type_supplier_contact' => 'Kontakt dostawcy',
         'type_ci' => 'Element konfiguracji',
         'type_asset' => 'Zasób',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Kontakty dostawców',
         'group_purchase_order' => 'Zamówienia zakupu',
         'group_shipment' => 'Przesyłki',
+        'group_major_incident' => 'Incydenty poważne',
         'group_asset' => 'Zasoby',
         'group_ci' => 'Elementy konfiguracji',
         'group_document' => 'Dokumenty',
@@ -741,7 +743,7 @@ return [
                 'decided' => 'Podjęto decyzję w sprawie wysłanego przez Ciebie zamówienia zakupu',
             ],
             'major_incident' => [
-                'role'  => 'Przydzielono Ci rolę w incydencie poważnym',
+                'role' => 'Przydzielono Ci rolę w incydencie poważnym',
                 'ended' => 'Incydent poważny, w którym masz rolę, został zakończony',
             ],
             'shipment' => [
@@ -842,7 +844,7 @@ return [
                 'decided' => 'Zamówienie zakupu, które wysłałem do akceptacji lub zarejestrowałem, zostało zaakceptowane, zwrócone do poprawy lub odrzucone',
             ],
             'major_incident' => [
-                'role'  => 'Otrzymuję rolę w incydencie poważnym (kierownika, gdy incydent zostaje ogłoszony)',
+                'role' => 'Otrzymuję rolę w incydencie poważnym (kierownika, gdy incydent zostaje ogłoszony)',
                 'ended' => 'Incydent poważny, w którym mam rolę, zostaje rozwiązany lub odwołany',
             ],
             'shipment' => [
@@ -1102,6 +1104,10 @@ return [
         'ship_tracking' => 'Śledzenie',
         'ship_expected' => 'Oczekiwana',
         'ship_assets' => 'Zasoby',
+        'mi_ticket' => 'Zgłoszenie',
+        'mi_manager' => 'Koordynator',
+        'mi_declared' => 'Ogłoszono (UTC)',
+        'mi_resolved' => 'Zakończono (UTC)',
         'health' => 'Kondycja',
         'starts' => 'Początek',
         'target_end' => 'Planowany koniec',

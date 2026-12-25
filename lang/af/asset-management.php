@@ -610,6 +610,7 @@ return [
         'group_closed' => 'Voorheen',
         'group_closed_capped' => 'Voorheen ({shown} van {total} word gewys)',
         'open_title' => 'Maak hierdie kaartjie oop',
+        'major_incident' => 'Hierdie kaartjie is \'n groot insident',
     ],
     'software' => [
         'applications' => 'Toepassings',

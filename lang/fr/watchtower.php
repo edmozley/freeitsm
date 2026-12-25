@@ -102,6 +102,7 @@ return [
         'access' => 'Accès',
         'purchase_orders' => 'Bons de commande',
         'logistics' => 'Logistique',
+        'major_incidents' => 'Incidents majeurs',
         'knowledge' => 'Connaissances',
         'assets' => 'Actifs',
         'tasks' => 'Tâches',
@@ -201,6 +202,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> bon(s) de commande en attente depuis trop longtemps',
         'spend_month' => 'Dépenses du mois : {amount}',
         'all_clear' => 'Rien en attente',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'En cours',
+        'metric_missing' => 'Rôles à pourvoir',
+        'metric_ended' => 'Terminés en 30 jours',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> incident(s) majeur(s) en cours avec un rôle obligatoire que personne ne tient encore',
+        'active' => '<span class="wt-attention-bold">{count}</span> incident(s) majeur(s) en cours',
+        'all_clear' => 'Aucun incident majeur en cours',
     ],
     'logistics' => [
         'metric_exception' => 'Exceptions',

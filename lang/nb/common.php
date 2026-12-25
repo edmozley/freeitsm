@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Leverandør',
         'type_purchase_order' => 'Innkjøpsordre',
         'type_shipment' => 'Forsendelse',
+        'type_major_incident' => 'Større hendelse',
         'type_supplier_contact' => 'Leverandørkontakt',
         'type_ci' => 'Konfig.element',
         'type_asset' => 'Ressurs',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Leverandørkontakter',
         'group_purchase_order' => 'Innkjøpsordrer',
         'group_shipment' => 'Forsendelser',
+        'group_major_incident' => 'Større hendelser',
         'group_asset' => 'Ressurser',
         'group_ci' => 'Konfigurasjonselementer',
         'group_document' => 'Dokumenter',
@@ -740,6 +742,10 @@ return [
                 'awaiting' => 'En innkjøpsordre venter på godkjenningen din',
                 'decided' => 'En innkjøpsordre du sendte er avgjort',
             ],
+            'major_incident' => [
+                'role' => 'Du har fått en rolle i en større hendelse',
+                'ended' => 'En større hendelse du har en rolle i, er avsluttet',
+            ],
             'shipment' => [
                 'delivered' => 'En forsendelse du opprettet er levert - bekreft at den er mottatt',
                 'exception' => 'En forsendelse du opprettet har et leveringsavvik',
@@ -836,6 +842,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'En innkjøpsordre når et godkjenningstrinn jeg avgjør',
                 'decided' => 'En innkjøpsordre jeg sendte til godkjenning, eller registrerte, er godkjent, sendt tilbake for rettinger eller avvist',
+            ],
+            'major_incident' => [
+                'role' => 'Jeg får en rolle i en større hendelse (lederen når en erklæres)',
+                'ended' => 'En større hendelse jeg har en rolle i, er løst eller avblåst',
             ],
             'shipment' => [
                 'delivered' => 'En forsendelse jeg opprettet er levert av transportøren (slik at jeg kan bekrefte mottak)',
@@ -1080,6 +1090,10 @@ return [
         'ship_tracking' => 'Sporing',
         'ship_expected' => 'Forventet',
         'ship_assets' => 'Ressurser',
+        'mi_ticket' => 'Sak',
+        'mi_manager' => 'Leder',
+        'mi_declared' => 'Erklært (UTC)',
+        'mi_resolved' => 'Avsluttet (UTC)',
         'health' => 'Tilstand',
         'starts' => 'Starter',
         'target_end' => 'Planlagt slutt',

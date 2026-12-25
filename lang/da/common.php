@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Leverandør',
         'type_purchase_order' => 'Indkøbsordre',
         'type_shipment' => 'Forsendelse',
+        'type_major_incident' => 'Major incident',
         'type_supplier_contact' => 'Leverandørkontakt',
         'type_ci' => 'Konfig.element',
         'type_asset' => 'Aktiv',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Leverandørkontakter',
         'group_purchase_order' => 'Indkøbsordrer',
         'group_shipment' => 'Forsendelser',
+        'group_major_incident' => 'Major incidents',
         'group_asset' => 'Aktiver',
         'group_ci' => 'Konfigurationselementer',
         'group_document' => 'Dokumenter',
@@ -741,7 +743,7 @@ return [
                 'decided' => 'En indkøbsordre, du har sendt, er afgjort',
             ],
             'major_incident' => [
-                'role'  => 'Du har fået en rolle i en større hændelse',
+                'role' => 'Du har fået en rolle i en større hændelse',
                 'ended' => 'En større hændelse, du har en rolle i, er afsluttet',
             ],
             'shipment' => [
@@ -842,7 +844,7 @@ return [
                 'decided' => 'En indkøbsordre, jeg har sendt til godkendelse eller registreret, er godkendt, sendt retur til rettelse eller afvist',
             ],
             'major_incident' => [
-                'role'  => 'Jeg får en rolle i en større hændelse (lederen, når en erklæres)',
+                'role' => 'Jeg får en rolle i en større hændelse (lederen, når en erklæres)',
                 'ended' => 'En større hændelse, jeg har en rolle i, er løst eller trukket tilbage',
             ],
             'shipment' => [
@@ -1088,6 +1090,10 @@ return [
         'ship_tracking' => 'Sporing',
         'ship_expected' => 'Forventet',
         'ship_assets' => 'Aktiver',
+        'mi_ticket' => 'Sag',
+        'mi_manager' => 'Leder',
+        'mi_declared' => 'Erklæret (UTC)',
+        'mi_resolved' => 'Afsluttet (UTC)',
         'health' => 'Tilstand',
         'starts' => 'Starter',
         'target_end' => 'Planlagt slut',

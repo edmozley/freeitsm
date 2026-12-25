@@ -102,6 +102,7 @@ return [
         'access' => 'Доступ',
         'purchase_orders' => 'Замовлення на закупівлю',
         'logistics' => 'Логістика',
+        'major_incidents' => 'Серйозні інциденти',
         'knowledge' => 'База знань',
         'assets' => 'Активи',
         'tasks' => 'Завдання',
@@ -201,6 +202,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> замовлень на закупівлю чекають задовго',
         'spend_month' => 'Витрати цього місяця: {amount}',
         'all_clear' => 'Нічого не чекає',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'Діють зараз',
+        'metric_missing' => 'Ролі для заповнення',
+        'metric_ended' => 'Завершені за 30 днів',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> діючих серйозних інцидентів, де обов\'язкову роль ще ніхто не виконує',
+        'active' => '<span class="wt-attention-bold">{count}</span> серйозних інцидентів діють зараз',
+        'all_clear' => 'Діючих серйозних інцидентів немає',
     ],
     'logistics' => [
         'metric_exception' => 'Винятки',

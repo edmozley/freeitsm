@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Leverancier',
         'type_purchase_order' => 'Inkooporder',
         'type_shipment' => 'Zending',
+        'type_major_incident' => 'Majeur incident',
         'type_supplier_contact' => 'Leverancierscontact',
         'type_ci' => 'Configuratie-item',
         'type_asset' => 'Asset',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Leverancierscontacten',
         'group_purchase_order' => 'Inkooporders',
         'group_shipment' => 'Zendingen',
+        'group_major_incident' => 'Majeure incidenten',
         'group_asset' => 'Assets',
         'group_ci' => 'Configuratie-items',
         'group_document' => 'Documenten',
@@ -740,6 +742,10 @@ return [
                 'awaiting' => 'Een inkooporder wacht op jouw goedkeuring',
                 'decided' => 'Er is een beslissing genomen over een inkooporder die je hebt verstuurd',
             ],
+            'major_incident' => [
+                'role' => 'Je hebt een rol gekregen bij een majeur incident',
+                'ended' => 'Een majeur incident waarbij je een rol hebt, is beëindigd',
+            ],
             'shipment' => [
                 'delivered' => 'Een zending die je hebt aangemaakt is afgeleverd - bevestig de ontvangst',
                 'exception' => 'Een zending die je hebt aangemaakt heeft een bezorgprobleem',
@@ -836,6 +842,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Een inkooporder bereikt een goedkeuringsstap waarover ik beslis',
                 'decided' => 'Een inkooporder die ik ter goedkeuring heb verstuurd of geregistreerd, is goedgekeurd, teruggestuurd voor correcties of afgewezen',
+            ],
+            'major_incident' => [
+                'role' => 'Ik krijg een rol bij een majeur incident (de manager wanneer er een wordt afgekondigd)',
+                'ended' => 'Een majeur incident waarbij ik een rol heb, is opgelost of ingetrokken',
             ],
             'shipment' => [
                 'delivered' => 'Een zending die ik heb aangemaakt wordt door de koerier afgeleverd (zodat ik de ontvangst kan bevestigen)',
@@ -1080,6 +1090,10 @@ return [
         'ship_tracking' => 'Tracking',
         'ship_expected' => 'Verwacht',
         'ship_assets' => 'Assets',
+        'mi_ticket' => 'Ticket',
+        'mi_manager' => 'Manager',
+        'mi_declared' => 'Afgekondigd (UTC)',
+        'mi_resolved' => 'Beëindigd (UTC)',
         'health' => 'Gezondheid',
         'starts' => 'Begint',
         'target_end' => 'Geplande einddatum',

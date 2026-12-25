@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Pembekal',
         'type_purchase_order' => 'Pesanan belian',
         'type_shipment' => 'Penghantaran',
+        'type_major_incident' => 'Insiden besar',
         'type_supplier_contact' => 'Kenalan pembekal',
         'type_ci' => 'Item konfigurasi',
         'type_asset' => 'Aset',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Kenalan pembekal',
         'group_purchase_order' => 'Pesanan belian',
         'group_shipment' => 'Penghantaran',
+        'group_major_incident' => 'Insiden besar',
         'group_asset' => 'Aset',
         'group_ci' => 'Item konfigurasi',
         'group_document' => 'Dokumen',
@@ -740,6 +742,10 @@ return [
                 'awaiting' => 'Sebuah pesanan belian menunggu kelulusan anda',
                 'decided' => 'Pesanan belian yang anda hantar telah diputuskan',
             ],
+            'major_incident' => [
+                'role' => 'Anda diberi peranan dalam insiden besar',
+                'ended' => 'Insiden besar yang anda pegang peranannya telah berakhir',
+            ],
             'shipment' => [
                 'delivered' => 'Penghantaran yang anda cipta telah sampai - sahkan ia diterima',
                 'exception' => 'Penghantaran yang anda cipta mengalami pengecualian penghantaran',
@@ -836,6 +842,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Pesanan belian sampai ke langkah kelulusan yang saya putuskan',
                 'decided' => 'Pesanan belian yang saya hantar untuk kelulusan, atau daftarkan, diluluskan, dikembalikan untuk pembetulan atau ditolak',
+            ],
+            'major_incident' => [
+                'role' => 'Saya diberi peranan dalam insiden besar (pengurus apabila insiden diisytiharkan)',
+                'ended' => 'Insiden besar yang saya pegang peranannya diselesaikan atau dibatalkan',
             ],
             'shipment' => [
                 'delivered' => 'Penghantaran yang saya cipta telah disampaikan oleh kurier (supaya saya boleh mengesahkan ia diterima)',
@@ -1080,6 +1090,10 @@ return [
         'ship_tracking' => 'Penjejakan',
         'ship_expected' => 'Dijangka',
         'ship_assets' => 'Aset',
+        'mi_ticket' => 'Tiket',
+        'mi_manager' => 'Pengurus',
+        'mi_declared' => 'Diisytiharkan (UTC)',
+        'mi_resolved' => 'Tamat (UTC)',
         'health' => 'Kesihatan',
         'starts' => 'Bermula',
         'target_end' => 'Sasaran tamat',

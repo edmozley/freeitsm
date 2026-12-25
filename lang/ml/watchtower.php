@@ -102,6 +102,7 @@ return [
         'access' => 'ആക്സസ്',
         'purchase_orders' => 'പർച്ചേസ് ഓർഡറുകൾ',
         'logistics' => 'ലോജിസ്റ്റിക്സ്',
+        'major_incidents' => 'പ്രധാന ഇൻസിഡന്റുകൾ',
         'knowledge' => 'അറിവ്',
         'assets' => 'ആസ്തികൾ',
         'tasks' => 'ടാസ്‌കുകൾ',
@@ -201,6 +202,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> പർച്ചേസ് ഓർഡർ(കൾ) വളരെ നേരമായി കാത്തിരിക്കുന്നു',
         'spend_month' => 'ഈ മാസത്തെ ചെലവ്: {amount}',
         'all_clear' => 'കാത്തിരിക്കുന്നതൊന്നുമില്ല',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'ഇപ്പോൾ തുടരുന്നത്',
+        'metric_missing' => 'നികത്തേണ്ട റോളുകൾ',
+        'metric_ended' => '30 ദിവസത്തിൽ അവസാനിച്ചത്',
+        'roles_missing' => 'ആവശ്യമായ ഒരു റോൾ ഇതുവരെ ആരും വഹിക്കാത്ത <span class="wt-attention-bold">{count}</span> പ്രധാന ഇൻസിഡന്റ്(കൾ) തുടരുന്നു',
+        'active' => '<span class="wt-attention-bold">{count}</span> പ്രധാന ഇൻസിഡന്റ്(കൾ) ഇപ്പോൾ തുടരുന്നു',
+        'all_clear' => 'തുടരുന്ന പ്രധാന ഇൻസിഡന്റുകളില്ല',
     ],
     'logistics' => [
         'metric_exception' => 'എക്സെപ്ഷനുകൾ',

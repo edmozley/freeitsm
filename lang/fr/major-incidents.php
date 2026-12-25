@@ -210,6 +210,7 @@ return [
             'lead' => 'Qui fait quoi pendant l\'incident.',
             'p1' => 'Chaque rôle a une liste à côté : choisissez la personne qui le tient. Choisissez <strong>Personne</strong> pour retirer un rôle. Chaque changement est écrit dans la chronologie.',
             'p2' => 'Le <strong>Responsable de l\'incident majeur</strong> a toujours quelqu\'un - donnez le rôle à une autre personne pour passer la main. Les rôles marqués <strong>*</strong> sont obligatoires : quelqu\'un doit les tenir avant que l\'incident majeur puisse être résolu.',
+            'p3' => 'Toute personne à qui un rôle est attribué en est informée dans la cloche (et par e-mail, si elle le souhaite), et toutes les personnes qui tiennent un rôle sont informées lorsque l\'incident majeur est résolu ou levé - jamais celle qui a fait le changement. Chaque notification peut être désactivée dans <strong>Préférences</strong>.',
         ],
         'timeline' => [
             'title' => 'La chronologie',

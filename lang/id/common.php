@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Pemasok',
         'type_purchase_order' => 'Pesanan pembelian',
         'type_shipment' => 'Pengiriman',
+        'type_major_incident' => 'Insiden besar',
         'type_supplier_contact' => 'Kontak pemasok',
         'type_ci' => 'Item konfigurasi',
         'type_asset' => 'Aset',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Kontak pemasok',
         'group_purchase_order' => 'Pesanan pembelian',
         'group_shipment' => 'Pengiriman',
+        'group_major_incident' => 'Insiden besar',
         'group_asset' => 'Aset',
         'group_ci' => 'Item konfigurasi',
         'group_document' => 'Dokumen',
@@ -741,7 +743,7 @@ return [
                 'decided' => 'Pesanan pembelian yang Anda kirim telah diputuskan',
             ],
             'major_incident' => [
-                'role'  => 'Anda diberi peran dalam insiden besar',
+                'role' => 'Anda diberi peran dalam insiden besar',
                 'ended' => 'Insiden besar tempat Anda memegang peran telah berakhir',
             ],
             'shipment' => [
@@ -842,7 +844,7 @@ return [
                 'decided' => 'Pesanan pembelian yang saya kirim untuk persetujuan atau saya daftarkan disetujui, dikembalikan untuk diperbaiki, atau ditolak',
             ],
             'major_incident' => [
-                'role'  => 'Saya diberi peran dalam insiden besar (pengelola, saat insiden dinyatakan)',
+                'role' => 'Saya diberi peran dalam insiden besar (pengelola, saat insiden dinyatakan)',
                 'ended' => 'Insiden besar tempat saya memegang peran teratasi atau ditarik kembali',
             ],
             'shipment' => [
@@ -1088,6 +1090,10 @@ return [
         'ship_tracking' => 'Pelacakan',
         'ship_expected' => 'Perkiraan',
         'ship_assets' => 'Aset',
+        'mi_ticket' => 'Tiket',
+        'mi_manager' => 'Manajer',
+        'mi_declared' => 'Dinyatakan (UTC)',
+        'mi_resolved' => 'Berakhir (UTC)',
         'health' => 'Kesehatan',
         'starts' => 'Mulai',
         'target_end' => 'Target selesai',

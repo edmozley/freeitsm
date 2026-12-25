@@ -610,6 +610,7 @@ return [
         'group_closed' => 'முன்பு',
         'group_closed_capped' => 'முன்பு ({total}-இல் {shown} காட்டப்படுகிறது)',
         'open_title' => 'இந்த டிக்கெட்டைத் திற',
+        'major_incident' => 'இந்த டிக்கெட் ஒரு முக்கிய சம்பவம்',
     ],
     'software' => [
         'applications' => 'பயன்பாடுகள்',

@@ -610,6 +610,7 @@ return [
         'group_closed' => 'Eerder',
         'group_closed_capped' => 'Eerder ({shown} van {total} getoond)',
         'open_title' => 'Dit ticket openen',
+        'major_incident' => 'Dit ticket is een majeur incident',
     ],
     'software' => [
         'applications' => 'Applicaties',

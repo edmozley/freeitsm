@@ -102,6 +102,7 @@ return [
         'access' => 'Dostęp',
         'purchase_orders' => 'Zamówienia zakupu',
         'logistics' => 'Logistyka',
+        'major_incidents' => 'Incydenty poważne',
         'knowledge' => 'Baza wiedzy',
         'assets' => 'Zasoby',
         'tasks' => 'Zadania',
@@ -201,6 +202,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> zamówień zakupu czeka zbyt długo',
         'spend_month' => 'Wydatki w tym miesiącu: {amount}',
         'all_clear' => 'Nic nie czeka',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'Trwające teraz',
+        'metric_missing' => 'Role do obsadzenia',
+        'metric_ended' => 'Zakończone w 30 dni',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> trwających incydentów poważnych z wymaganą rolą, której nikt jeszcze nie pełni',
+        'active' => '<span class="wt-attention-bold">{count}</span> incydentów poważnych trwa teraz',
+        'all_clear' => 'Brak trwających incydentów poważnych',
     ],
     'logistics' => [
         'metric_exception' => 'Wyjątki',

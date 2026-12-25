@@ -103,9 +103,11 @@ return [
         'purchase_order_spend' => 'পারচেজ অর্ডারের খরচ',
         'purchase_orders_waiting_for_me' => 'আপনার অনুমোদনের অপেক্ষায় থাকা পারচেজ অর্ডার',
         'purchase_order_budgets' => 'পারচেজ অর্ডারের বাজেট',
-        'search_shipments'   => 'চালানগুলি',   // Logistics (#554)
-        'get_shipment'       => 'চালানটি',
+        'search_shipments' => 'চালানগুলি',
+        'get_shipment' => 'চালানটি',
         'logistics_attention' => 'Logistics-এ যা অনুসরণ করতে হবে',
+        'search_major_incidents' => 'মেজর ইনসিডেন্ট',
+        'get_major_incident' => 'মেজর ইনসিডেন্টটি',
         'find_file' => 'ফাইল',
         'search_wiki' => 'ইঞ্জিনিয়ারিং উইকি',
         'job_run' => 'ব্যাকগ্রাউন্ড জবের রান',

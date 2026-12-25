@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Fornecedor',
         'type_purchase_order' => 'Pedido de compra',
         'type_shipment' => 'Remessa',
+        'type_major_incident' => 'Incidente grave',
         'type_supplier_contact' => 'Contato do fornecedor',
         'type_ci' => 'Item de configuração',
         'type_asset' => 'Ativo',
@@ -245,6 +246,7 @@ return [
         'group_supplier_contact' => 'Contatos de fornecedores',
         'group_purchase_order' => 'Pedidos de compra',
         'group_shipment' => 'Remessas',
+        'group_major_incident' => 'Incidentes graves',
         'group_asset' => 'Ativos',
         'group_ci' => 'Itens de configuração',
         'group_document' => 'Documentos',
@@ -740,6 +742,10 @@ return [
                 'awaiting' => 'Um pedido de compra está aguardando sua aprovação',
                 'decided' => 'Um pedido de compra que você enviou foi decidido',
             ],
+            'major_incident' => [
+                'role' => 'Você recebeu uma função em um incidente grave',
+                'ended' => 'Um incidente grave em que você tem uma função foi encerrado',
+            ],
             'shipment' => [
                 'delivered' => 'Uma remessa que você criou foi entregue - confirme o recebimento',
                 'exception' => 'Uma remessa que você criou teve uma exceção de entrega',
@@ -836,6 +842,10 @@ return [
             'purchase_order' => [
                 'awaiting' => 'Um pedido de compra chega a uma etapa de aprovação que eu decido',
                 'decided' => 'Um pedido de compra que enviei para aprovação, ou registrei, é aprovado, devolvido para correções ou rejeitado',
+            ],
+            'major_incident' => [
+                'role' => 'Eu recebo uma função em um incidente grave (o gestor, quando um é declarado)',
+                'ended' => 'Um incidente grave em que tenho uma função é resolvido ou cancelado',
             ],
             'shipment' => [
                 'delivered' => 'Uma remessa que criei é entregue pela transportadora (para eu confirmar o recebimento)',
@@ -1080,6 +1090,10 @@ return [
         'ship_tracking' => 'Rastreamento',
         'ship_expected' => 'Previsto',
         'ship_assets' => 'Ativos',
+        'mi_ticket' => 'Ticket',
+        'mi_manager' => 'Gestor',
+        'mi_declared' => 'Declarado (UTC)',
+        'mi_resolved' => 'Encerrado (UTC)',
         'health' => 'Saúde',
         'starts' => 'Início',
         'target_end' => 'Término previsto',

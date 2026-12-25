@@ -610,6 +610,7 @@ return [
         'group_closed' => 'Vorherige',
         'group_closed_capped' => 'Vorherige (zeigt {shown} von {total})',
         'open_title' => 'Dieses Ticket öffnen',
+        'major_incident' => 'Dieses Ticket ist ein Major Incident',
     ],
     'software' => [
         'applications' => 'Anwendungen',

@@ -210,6 +210,7 @@ return [
             'lead' => 'Siapa melakukan apa semasa ia berjalan.',
             'p1' => 'Setiap peranan mempunyai senarai di sebelahnya: pilih orang yang memegangnya. Pilih <strong>Tiada sesiapa</strong> untuk menarik balik sesuatu peranan. Setiap perubahan ditulis pada garis masa.',
             'p2' => '<strong>Pengurus insiden besar</strong> sentiasa ada orangnya - berikan peranan kepada orang lain untuk menyerahkannya. Peranan bertanda <strong>*</strong> adalah wajib: ia mesti dipegang seseorang sebelum insiden besar boleh diselesaikan.',
+            'p3' => 'Sesiapa yang diberi peranan akan dimaklumkan melalui loceng (dan melalui e-mel, jika dipilih), dan semua pemegang peranan dimaklumkan apabila insiden besar diselesaikan atau dibatalkan - tidak pernah kepada orang yang membuat perubahan. Setiap notis boleh dimatikan dalam <strong>Keutamaan</strong>.',
         ],
         'timeline' => [
             'title' => 'Garis masa',

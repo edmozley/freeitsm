@@ -102,6 +102,7 @@ return [
         'access' => 'Πρόσβαση',
         'purchase_orders' => 'Εντολές αγοράς',
         'logistics' => 'Εφοδιαστική',
+        'major_incidents' => 'Μείζονα περιστατικά',
         'knowledge' => 'Γνωσιακή βάση',
         'assets' => 'Πάγια',
         'tasks' => 'Εργασίες',
@@ -189,6 +190,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> εντολή/ές αγοράς αναμένουν πολύ',
         'spend_month' => 'Έξοδα αυτού του μήνα: {amount}',
         'all_clear' => 'Τίποτα σε αναμονή',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'Ενεργά τώρα',
+        'metric_missing' => 'Ρόλοι προς κάλυψη',
+        'metric_ended' => 'Έληξαν σε 30 ημέρες',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> ενεργό(-ά) μείζον(-ονα) περιστατικό(-ά) με απαραίτητο ρόλο που δεν τον κατέχει κανείς ακόμη',
+        'active' => '<span class="wt-attention-bold">{count}</span> μείζον(-ονα) περιστατικό(-ά) ενεργό(-ά) τώρα',
+        'all_clear' => 'Κανένα ενεργό μείζον περιστατικό',
     ],
     'logistics' => [
         'metric_exception' => 'Εξαιρέσεις',

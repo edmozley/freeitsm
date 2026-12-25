@@ -610,6 +610,7 @@ return [
         'group_closed' => 'पूर्वीची',
         'group_closed_capped' => 'पूर्वीची ({total} पैकी {shown} दाखवत आहे)',
         'open_title' => 'हे तिकीट उघडा',
+        'major_incident' => 'हे तिकीट मेजर इंसिडेंट आहे',
     ],
     'software' => [
         'applications' => 'अनुप्रयोग',

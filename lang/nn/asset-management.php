@@ -610,6 +610,7 @@ return [
         'group_closed' => 'Tidlegare',
         'group_closed_capped' => 'Tidlegare (viser {shown} av {total})',
         'open_title' => 'Opne denne saka',
+        'major_incident' => 'Denne saka er ei alvorleg hending',
     ],
     'software' => [
         'applications' => 'Applikasjonar',

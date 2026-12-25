@@ -102,6 +102,7 @@ return [
         'access' => 'Zugriff',
         'purchase_orders' => 'Bestellungen',
         'logistics' => 'Logistik',
+        'major_incidents' => 'Major Incidents',
         'knowledge' => 'Wissen',
         'assets' => 'Assets',
         'tasks' => 'Aufgaben',
@@ -189,6 +190,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> Bestellung(en) warten zu lange',
         'spend_month' => 'Ausgaben in diesem Monat: {amount}',
         'all_clear' => 'Nichts wartet',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'Aktuell aktiv',
+        'metric_missing' => 'Offene Rollen',
+        'metric_ended' => 'Beendet in 30 Tagen',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> aktive(r) Major Incident(s) mit einer Pflichtrolle, die noch niemand innehat',
+        'active' => '<span class="wt-attention-bold">{count}</span> Major Incident(s) aktuell aktiv',
+        'all_clear' => 'Keine aktiven Major Incidents',
     ],
     'logistics' => [
         'metric_exception' => 'Ausnahmen',

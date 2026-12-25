@@ -210,6 +210,7 @@ return [
             'lead' => 'Wie wat doen terwyl dit loop.',
             'p1' => 'Elke rol het \'n lys langsaan: kies die persoon wat dit beklee. Kies <strong>Niemand</strong> om \'n rol weg te neem. Elke verandering word op die tydlyn geskryf.',
             'p2' => 'Die <strong>Bestuurder van die groot insident</strong> het altyd iemand - gee die rol aan \'n ander persoon om oor te dra. Rolle gemerk met <strong>*</strong> is vereis: hulle moet deur iemand beklee word voordat die groot insident opgelos kan word.',
+            'p3' => 'Wie ook al \'n rol kry, word in die klokkie ingelig (en per e-pos, as hulle dit kies), en almal wat \'n rol hou, word ingelig wanneer die groot insident opgelos of teruggetrek word - nooit die persoon wat die verandering gemaak het nie. Elke kennisgewing kan in <strong>Voorkeure</strong> afgeskakel word.',
         ],
         'timeline' => [
             'title' => 'Die tydlyn',

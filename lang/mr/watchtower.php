@@ -102,6 +102,7 @@ return [
         'access' => 'प्रवेश',
         'purchase_orders' => 'खरेदी ऑर्डर',
         'logistics' => 'लॉजिस्टिक्स',
+        'major_incidents' => 'मेजर इंसिडेंट',
         'knowledge' => 'ज्ञान',
         'assets' => 'मालमत्ता',
         'tasks' => 'कार्ये',
@@ -201,6 +202,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> खरेदी ऑर्डर खूप वेळ प्रतीक्षेत आहेत',
         'spend_month' => 'या महिन्याचा खर्च: {amount}',
         'all_clear' => 'काहीही प्रलंबित नाही',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'सध्या सुरू',
+        'metric_missing' => 'भरायच्या भूमिका',
+        'metric_ended' => '30 दिवसांत संपले',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> सुरू असलेले मेजर इंसिडेंट ज्यांच्या आवश्यक भूमिकेवर अद्याप कोणीही नाही',
+        'active' => '<span class="wt-attention-bold">{count}</span> मेजर इंसिडेंट सध्या सुरू आहेत',
+        'all_clear' => 'सुरू असलेला कोणताही मेजर इंसिडेंट नाही',
     ],
     'logistics' => [
         'metric_exception' => 'अपवाद',

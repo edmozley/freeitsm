@@ -103,9 +103,11 @@ return [
         'purchase_order_spend' => 'uitgaven aan inkooporders',
         'purchase_orders_waiting_for_me' => 'inkooporders die op jouw goedkeuring wachten',
         'purchase_order_budgets' => 'inkooporderbudgetten',
-        'search_shipments'   => 'zendingen',   // Logistics (#554)
-        'get_shipment'       => 'de zending',
+        'search_shipments' => 'zendingen',
+        'get_shipment' => 'de zending',
         'logistics_attention' => 'wat er in Logistics opgevolgd moet worden',
+        'search_major_incidents' => 'majeure incidenten',
+        'get_major_incident' => 'het majeure incident',
         'find_file' => 'Bestanden',
         'search_wiki' => 'de Engineering wiki',
         'job_run' => 'uitvoeringen van achtergrondjobs',

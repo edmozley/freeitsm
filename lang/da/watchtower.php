@@ -102,6 +102,7 @@ return [
         'access' => 'Adgang',
         'purchase_orders' => 'Indkøbsordrer',
         'logistics' => 'Logistik',
+        'major_incidents' => 'Major incidents',
         'knowledge' => 'Viden',
         'assets' => 'Aktiver',
         'tasks' => 'Opgaver',
@@ -189,6 +190,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> indkøbsordre(r) har ventet for længe',
         'spend_month' => 'Forbrug denne måned: {amount}',
         'all_clear' => 'Intet venter',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'Aktive nu',
+        'metric_missing' => 'Roller at besætte',
+        'metric_ended' => 'Afsluttet på 30 dage',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> aktiv(e) major incident(s) med en påkrævet rolle, som ingen har endnu',
+        'active' => '<span class="wt-attention-bold">{count}</span> major incident(s) aktive nu',
+        'all_clear' => 'Ingen aktive major incidents',
     ],
     'logistics' => [
         'metric_exception' => 'Afvigelser',

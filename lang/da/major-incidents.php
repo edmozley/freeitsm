@@ -210,6 +210,7 @@ return [
             'lead' => 'Hvem der gør hvad, mens den kører.',
             'p1' => 'Hver rolle har en liste ved siden af: vælg den person, der har den. Vælg <strong>Ingen</strong> for at fjerne en rolle. Hver ændring skrives på tidslinjen.',
             'p2' => '<strong>Leder af større hændelse</strong> har altid nogen - giv rollen til en anden for at overdrage. Roller markeret med <strong>*</strong> er påkrævede: de skal have en indehaver, før den større hændelse kan løses.',
+            'p3' => 'Den, der får en rolle, får besked i klokken (og på e-mail, hvis vedkommende vælger det), og alle, der har en rolle, får besked, når major incidenten er løst eller afblæst - aldrig den person, der foretog ændringen. Hver besked kan slås fra under <strong>Præferencer</strong>.',
         ],
         'timeline' => [
             'title' => 'Tidslinjen',

@@ -102,6 +102,7 @@ return [
         'access' => 'એક્સેસ',
         'purchase_orders' => 'પરચેઝ ઓર્ડર',
         'logistics' => 'Logistics',
+        'major_incidents' => 'મેજર ઇન્સિડન્ટ',
         'knowledge' => 'જ્ઞાન',
         'assets' => 'સંપત્તિઓ',
         'tasks' => 'કાર્યો',
@@ -201,6 +202,14 @@ return [
         'overdue' => '<span class="wt-attention-bold">{count}</span> પરચેઝ ઓર્ડર બહુ લાંબા સમયથી રાહ જોઈ રહ્યા છે',
         'spend_month' => 'આ મહિનાનો ખર્ચ: {amount}',
         'all_clear' => 'કંઈ બાકી નથી',
+    ],
+    'major_incidents' => [
+        'metric_active' => 'હમણાં ચાલુ',
+        'metric_missing' => 'ભરવાની ભૂમિકાઓ',
+        'metric_ended' => '30 દિવસમાં પૂરા થયા',
+        'roles_missing' => '<span class="wt-attention-bold">{count}</span> ચાલુ મેજર ઇન્સિડન્ટમાં જરૂરી ભૂમિકા હજુ કોઈ પાસે નથી',
+        'active' => '<span class="wt-attention-bold">{count}</span> મેજર ઇન્સિડન્ટ હમણાં ચાલુ છે',
+        'all_clear' => 'કોઈ ચાલુ મેજર ઇન્સિડન્ટ નથી',
     ],
     'logistics' => [
         'metric_exception' => 'અપવાદો',

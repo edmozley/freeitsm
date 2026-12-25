@@ -610,6 +610,7 @@ return [
         'group_closed' => 'Sebelumnya',
         'group_closed_capped' => 'Sebelumnya (menampilkan {shown} dari {total})',
         'open_title' => 'Buka tiket ini',
+        'major_incident' => 'Tiket ini adalah insiden besar',
     ],
     'software' => [
         'applications' => 'Aplikasi',

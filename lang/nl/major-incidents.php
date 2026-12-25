@@ -210,6 +210,7 @@ return [
             'lead' => 'Wie wat doet terwijl het loopt.',
             'p1' => 'Elke rol heeft een lijst ernaast: kies de persoon die de rol vervult. Kies <strong>Niemand</strong> om een rol weg te halen. Elke wijziging komt op de tijdlijn.',
             'p2' => 'De <strong>Manager majeur incident</strong> heeft altijd iemand - geef de rol aan een ander om over te dragen. Rollen met een <strong>*</strong> zijn verplicht: iemand moet ze vervullen voordat het majeure incident kan worden opgelost.',
+            'p3' => 'Wie een rol krijgt, hoort dat via de bel (en per e-mail, als diegene dat wil), en iedereen met een rol hoort het wanneer het majeure incident is opgelost of ingetrokken - nooit de persoon die de wijziging heeft gedaan. Elke melding kan worden uitgezet bij <strong>Voorkeuren</strong>.',
         ],
         'timeline' => [
             'title' => 'De tijdlijn',

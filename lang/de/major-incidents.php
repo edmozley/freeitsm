@@ -210,6 +210,7 @@ return [
             'lead' => 'Wer während des Incidents was tut.',
             'p1' => 'Neben jeder Rolle steht eine Liste: Wählen Sie die Person, die sie innehat. Wählen Sie <strong>Niemand</strong>, um eine Rolle zu entziehen. Jede Änderung wird in der Zeitleiste festgehalten.',
             'p2' => 'Der <strong>Major-Incident-Manager</strong> hat immer jemanden - vergeben Sie die Rolle an eine andere Person, um zu übergeben. Mit <strong>*</strong> markierte Rollen sind erforderlich: Sie müssen vergeben sein, bevor der Major Incident behoben werden kann.',
+            'p3' => 'Wer eine Rolle erhält, wird in der Glocke benachrichtigt (und auf Wunsch per E-Mail), und alle, die eine Rolle innehaben, werden benachrichtigt, wenn der Major Incident gelöst oder zurückgenommen wird - nie die Person, die die Änderung vorgenommen hat. Jede Benachrichtigung lässt sich in den <strong>Einstellungen</strong> abschalten.',
         ],
         'timeline' => [
             'title' => 'Die Zeitleiste',

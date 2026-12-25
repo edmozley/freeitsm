@@ -610,6 +610,7 @@ return [
         'group_closed' => 'Раніше',
         'group_closed_capped' => 'Раніше (показано {shown} з {total})',
         'open_title' => 'Відкрити цю заявку',
+        'major_incident' => 'Ця заявка є серйозним інцидентом',
     ],
     'software' => [
         'applications' => 'Застосунки',

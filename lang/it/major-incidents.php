@@ -210,6 +210,7 @@ return [
             'lead' => 'Chi fa cosa mentre è in corso.',
             'p1' => 'Ogni ruolo ha un elenco accanto: scegli la persona che lo ricopre. Scegli <strong>Nessuno</strong> per togliere un ruolo. Ogni modifica viene scritta nella timeline.',
             'p2' => 'Il <strong>Responsabile dell\'incidente maggiore</strong> ha sempre qualcuno - assegna il ruolo a un\'altra persona per passare la mano. I ruoli contrassegnati con <strong>*</strong> sono obbligatori: devono essere ricoperti da qualcuno prima che l\'incidente maggiore possa essere risolto.',
+            'p3' => 'Chi riceve un ruolo viene avvisato nella campanella (e via email, se lo desidera), e tutti coloro che hanno un ruolo vengono avvisati quando l\'incidente maggiore è risolto o annullato, tranne la persona che ha effettuato la modifica. Ogni avviso può essere disattivato in <strong>Preferenze</strong>.',
         ],
         'timeline' => [
             'title' => 'La timeline',
