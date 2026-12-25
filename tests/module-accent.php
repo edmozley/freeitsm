@@ -69,5 +69,13 @@ foreach (['red', '#fff', 'url(x)', '#12345g', '#0f766e;}body{display:none'] as $
 }
 ok('an unknown module with a valid colour still gets an accent (no own set)', declOf(moduleAccentCss('zz', ['#0f766e', '#115e59'], []), '--accent') === '#0f766e');
 
+// Every module accent set in theme.css is in MODULE_ACCENT_PREFIX - else that module's hand-tuned
+// light AND dark shades are never used, and its pages fall back to the header colour, which is too
+// dark to read as text in dark mode (Major incidents and Logistics, 25 Dec 2026).
+preg_match_all('/--([a-z]+)-accent\s*:/', (string)file_get_contents(__DIR__ . '/../assets/css/theme.css'), $tm);
+$sets = array_diff(array_unique($tm[1]), ['danger', 'info', 'success', 'warning', 'on']);
+$missing = array_diff($sets, array_values(MODULE_ACCENT_PREFIX));
+ok('every module accent set in theme.css is mapped in MODULE_ACCENT_PREFIX', !$missing, implode(', ', $missing));
+
 echo "\n$pass passed, $fail failed\n";
 exit($fail ? 1 : 0);

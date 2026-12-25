@@ -43,6 +43,7 @@ const MODULE_ACCENT_PREFIX = [
     'contracts' => 'con', 'domains' => 'dom', 'files' => 'fil', 'service-status' => 'ss',
     'network-mapper' => 'nm', 'workflow' => 'wf', 'process-mapper' => 'pmap', 'wiki' => 'wiki',
     'lms' => 'lms', 'watchtower' => 'wt', 'system' => 'sys',
+    'logistics' => 'lgx', 'major-incidents' => 'mi',
 ];
 
 /** The light and dark surfaces in theme.css that accent text must read against. */
