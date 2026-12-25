@@ -746,6 +746,7 @@ return [
                 'role' => 'Se le ha asignado un rol en un incidente grave',
                 'ended' => 'Ha terminado un incidente grave en el que tiene un rol',
                 'update_due' => 'Toca enviar la siguiente actualización de un incidente grave',
+                'review' => 'Le toca redactar la revisión de un incidente grave',
             ],
             'shipment' => [
                 'delivered' => 'Un envío que creó ha sido entregado: confirme que se ha recibido',
@@ -848,6 +849,7 @@ return [
                 'role' => 'Se me asigna un rol en un incidente grave (el responsable, cuando se declara uno)',
                 'ended' => 'Un incidente grave en el que tengo un rol se resuelve o se desestima',
                 'update_due' => 'Toca enviar la siguiente actualización de un incidente grave que dirijo, o en el que tengo un rol que recibe recordatorios de actualizaciones',
+                'review' => 'Me toca redactar una revisión posterior al incidente (lo dirigí, o me la han asignado)',
             ],
             'shipment' => [
                 'delivered' => 'Un envío que he creado es entregado por el transportista (para que pueda confirmar que se ha recibido)',

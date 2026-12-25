@@ -24,6 +24,10 @@
  * with an "update due" bell (remindDue(), from cron/major_incident_updates.php), and the
  * two-way links to a Service Status incident and a War Room channel.
  *
+ * Stage 4 (the review): resolving starts a post-incident review - owned by the manager, due in
+ * N working days, its questions copied from the template - whose actions become tasks and whose
+ * "root cause not known" becomes a linked problem.
+ *
  * TRAP: one ACTIVE major incident per ticket - checked inside the transaction with FOR UPDATE
  * on the ticket row, so two people pressing Declare at the same moment get one, not two.
  *
@@ -157,7 +161,7 @@ final class MajorIncidentsService
      */
     public static function move(PDO $conn, string $kind, int $id, int $dir): void
     {
-        $table = $kind === 'role' ? 'major_incident_roles' : 'major_incident_criteria';
+        $table = $kind === 'role' ? 'major_incident_roles' : ($kind === 'question' ? 'major_incident_review_questions' : 'major_incident_criteria');
         $ids = $conn->query("SELECT id FROM $table ORDER BY " . ($kind === 'role' ? 'is_manager DESC, ' : '') . "display_order, id")->fetchAll(PDO::FETCH_COLUMN);
         $ids = array_map('intval', $ids);
         $i = array_search($id, $ids, true);
@@ -483,8 +487,9 @@ final class MajorIncidentsService
      * @param string $how  resolved | stood_down
      * @param ?bool $resolveChildren  the children too (only asked when Settings -> General says Ask)
      * @param ?bool $resolveStatus  stage 3: the linked Service Status incident too (Resolve offers it, ticked)
+     * @param ?bool $startReview  stage 4: when the review is optional, start one (required: always started)
      */
-    public static function close(PDO $conn, ActorContext $ctx, int $miId, string $how, string $note = '', ?bool $resolveChildren = null, ?bool $resolveStatus = null): void
+    public static function close(PDO $conn, ActorContext $ctx, int $miId, string $how, string $note = '', ?bool $resolveChildren = null, ?bool $resolveStatus = null, ?bool $startReview = null): void
     {
         $mi = self::loadForActor($conn, $ctx, $miId);
         self::assertCanRun($conn, $ctx, $mi);
@@ -515,6 +520,14 @@ final class MajorIncidentsService
         $mode = self::settings($conn)['children_on_resolve'];
         if ($mode === 'always' || ($mode === 'ask' && $resolveChildren === true)) self::resolveChildren($conn, $ctx, $miId, $note);
         if ($resolveStatus === true && !empty($mi['status_incident_id'])) self::resolveStatusIncident($conn, $ctx, $mi, $note);
+        // Stage 4: the post-incident review - always when required (the default), when ticked when optional.
+        if (self::reviewReady($conn)) {
+            $rm = self::settings($conn)['review_mode'];
+            if ($rm === 'required' || $startReview === true) {
+                try { self::startReview($conn, $ctx, $miId); }
+                catch (Throwable $e) { error_log('major incidents: start review: ' . $e->getMessage()); self::event($conn, $miId, $ctx, 'review_not_started', $e->getMessage()); }
+            }
+        }
         self::dispatch($conn, 'major_incident.resolved', $miId);
     }
 
@@ -585,6 +598,11 @@ final class MajorIncidentsService
             'can_update'        => $mi['status'] === 'active',
             // Stage 3: null until Database Verification has added the columns.
             'comms'             => self::commsReady($conn) ? self::commsFor($conn, $ctx, $mi) : null,
+            // Stage 4: null when it has none (or before Database Verification); review_mode says what Resolve does.
+            'review'            => self::review($conn, $ctx, $id),
+            'review_mode'       => self::reviewReady($conn) ? self::settings($conn)['review_mode'] : null,
+            'review_due_days'   => self::settings($conn)['review_due_days'],
+            'can_start_review'  => $mi['status'] === 'resolved' && self::reviewReady($conn) && ($actor <= 0 || self::canReview($conn, $actor, $id)),
         ];
     }
 
@@ -610,7 +628,7 @@ final class MajorIncidentsService
     /**
      * The list: major incidents whose ticket this analyst can see, newest first.
      *
-     * @param array $f  status (active | resolved | stood_down | closed | '' all), q (search), since (Y-m-d, declared on or after)
+     * @param array $f  status (active | resolved | stood_down | closed | review_open | review_overdue | '' all), q (search), since (Y-m-d, declared on or after)
      */
     public static function listFor(PDO $conn, int $analystId, array $f = [], int $limit = 500): array
     {
@@ -619,6 +637,11 @@ final class MajorIncidentsService
         $st = (string)($f['status'] ?? '');
         if ($st === 'closed') $where .= " AND m.status IN ('resolved', 'stood_down')";
         elseif (in_array($st, self::STATUSES, true)) { $where .= ' AND m.status = ?'; $args[] = $st; }
+        // Stage 4: the reviews not completed, or past their due date (the Dashboard tile and Watchtower link here).
+        elseif (($st === 'review_open' || $st === 'review_overdue') && self::reviewReady($conn)) {
+            $where .= " AND EXISTS (SELECT 1 FROM major_incident_reviews rv WHERE rv.major_incident_id = m.id AND rv.status = 'open'"
+                    . ($st === 'review_overdue' ? ' AND rv.due_date < CURDATE()' : '') . ')';
+        }
         $q = trim((string)($f['q'] ?? ''));
         if ($q !== '') {
             // "MI-0007", "mi7" or "7" finds the major incident by its own reference too.
@@ -636,6 +659,9 @@ final class MajorIncidentsService
             array_push($args, ...$ids);
         }
         $comms = self::commsReady($conn) ? 'm.last_comms_datetime, m.update_every_minutes,' : 'NULL AS last_comms_datetime, NULL AS update_every_minutes,';
+        $comms .= self::reviewReady($conn)
+            ? ' (SELECT rv.status FROM major_incident_reviews rv WHERE rv.major_incident_id = m.id) AS review_status, (SELECT rv.due_date FROM major_incident_reviews rv WHERE rv.major_incident_id = m.id) AS review_due,'
+            : ' NULL AS review_status, NULL AS review_due,';
         $every = self::settings($conn)['update_every_minutes'];
         $sql = "SELECT m.id, m.status, m.summary, m.declared_datetime, m.resolved_datetime, m.ticket_id, $comms
                        t.ticket_number, t.subject, a.full_name AS manager_name
@@ -659,6 +685,9 @@ final class MajorIncidentsService
                 'ticket_id' => (int)$r['ticket_id'], 'ticket_number' => $r['ticket_number'], 'subject' => $r['subject'], 'manager_name' => $r['manager_name'],
                 'last_update_datetime' => $r['last_comms_datetime'], 'next_update_due' => $due,
                 'update_overdue' => $due !== null && strtotime($due . ' UTC') <= time(),
+                // Stage 4
+                'review_status' => $r['review_status'], 'review_due' => $r['review_due'],
+                'review_overdue' => $r['review_status'] === 'open' && $r['review_due'] && $r['review_due'] < date('Y-m-d'),
             ];
         }, $s->fetchAll(PDO::FETCH_ASSOC));
     }
@@ -686,7 +715,9 @@ final class MajorIncidentsService
                                                                 WHERE h.major_incident_id = m.id AND h.role_id = r.id))");
         $s->execute($args);
         return ['allowed' => true, 'active' => $d['active'], 'roles_missing' => (int)$s->fetchColumn(),
-                'ended_30d' => $d['resolved_30d'] + $d['stood_down_30d']];
+                'ended_30d' => $d['resolved_30d'] + $d['stood_down_30d'],
+                // Stage 4: reviews past their due date (amber).
+                'reviews_overdue' => $d['reviews_overdue']];
     }
 
     public static function dashboard(PDO $conn, int $analystId): array
@@ -708,6 +739,9 @@ final class MajorIncidentsService
             'resolved_30d'   => $one("AND m.status = 'resolved' AND m.resolved_datetime >= UTC_TIMESTAMP() - INTERVAL 30 DAY"),
             'stood_down_30d' => $one("AND m.status = 'stood_down' AND m.resolved_datetime >= UTC_TIMESTAMP() - INTERVAL 30 DAY"),
             'avg_hours_90d'  => $mins === null || $mins === false ? null : round(((float)$mins) / 60, 1),
+            // Stage 4
+            'reviews_open'    => ($rv = self::reviewsOutstanding($conn, $analystId))['open'],
+            'reviews_overdue' => $rv['overdue'],
         ];
     }
 
@@ -754,14 +788,18 @@ final class MajorIncidentsService
     public static function settings(PDO $conn): array
     {
         // Stage 3: update every 30 minutes unless changed (the design's ITIL starter), no stakeholders.
-        $out = ['children_on_resolve' => 'ask', 'children_status_id' => null, 'update_every_minutes' => 30, 'stakeholder_emails' => ''];
+        // Stage 4: a review of every resolved major incident, due in 5 working days (Q7, Closest to ITIL).
+        $out = ['children_on_resolve' => 'ask', 'children_status_id' => null, 'update_every_minutes' => 30, 'stakeholder_emails' => '',
+                'review_mode' => 'required', 'review_due_days' => 5];
         try {
-            $st = $conn->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('mi_children_on_resolve', 'mi_children_status_id', 'mi_update_every_minutes', 'mi_stakeholder_emails')");
+            $st = $conn->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('mi_children_on_resolve', 'mi_children_status_id', 'mi_update_every_minutes', 'mi_stakeholder_emails', 'mi_review_mode', 'mi_review_due_days')");
             foreach ($st->fetchAll(PDO::FETCH_KEY_PAIR) as $k => $v) {
                 if ($k === 'mi_children_on_resolve' && in_array($v, self::CHILDREN_MODES, true)) $out['children_on_resolve'] = $v;
                 if ($k === 'mi_children_status_id' && ctype_digit((string)$v) && (int)$v > 0) $out['children_status_id'] = (int)$v;
                 if ($k === 'mi_update_every_minutes' && ctype_digit((string)$v) && in_array((int)$v, self::CADENCE_CHOICES, true)) $out['update_every_minutes'] = (int)$v;
                 if ($k === 'mi_stakeholder_emails') $out['stakeholder_emails'] = (string)$v;
+                if ($k === 'mi_review_mode' && in_array($v, self::REVIEW_MODES, true)) $out['review_mode'] = $v;
+                if ($k === 'mi_review_due_days' && ctype_digit((string)$v) && (int)$v >= 1 && (int)$v <= 60) $out['review_due_days'] = (int)$v;
             }
         } catch (PDOException $e) { /* defaults */ }
         return $out;
@@ -791,6 +829,15 @@ final class MajorIncidentsService
         }
         if (array_key_exists('stakeholder_emails', $in)) {
             $put->execute(['mi_stakeholder_emails', implode("\n", self::cleanEmails((string)$in['stakeholder_emails']))]);
+        }
+        if (array_key_exists('review_mode', $in)) {
+            if (!in_array($in['review_mode'], self::REVIEW_MODES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose required or optional.');
+            $put->execute(['mi_review_mode', $in['review_mode']]);
+        }
+        if (array_key_exists('review_due_days', $in)) {
+            $d = (int)$in['review_due_days'];
+            if ($d < 1 || $d > 60) throw new ServiceError('validation', 'invalid_field', 'The review is due in 1 to 60 working days.');
+            $put->execute(['mi_review_due_days', (string)$d]);
         }
         return self::settings($conn);
     }
@@ -1005,6 +1052,323 @@ final class MajorIncidentsService
         }
         if ($done) self::event($conn, $miId, $ctx, 'children_resolved', $status['name'] . ': ' . implode(', ', $done));
         if ($left) self::event($conn, $miId, $ctx, 'children_not_resolved', mb_substr(implode('; ', $left), 0, 900));
+    }
+
+    // ======================================================================
+    //  Stage 4: the post-incident review (wiki Major-Incidents-Design section 5)
+    // ======================================================================
+
+    /** Is a review made when a major incident is resolved? required (the default, Q7) or optional (offered, unticked). */
+    const REVIEW_MODES = ['required', 'optional'];
+
+    /** Are the stage 4 tables there yet? */
+    public static function reviewReady(PDO $conn): bool
+    {
+        static $ok = null;
+        if ($ok === null) {
+            try {
+                $conn->query("SELECT 1 FROM major_incident_reviews LIMIT 0");
+                $conn->query("SELECT 1 FROM major_incident_review_answers LIMIT 0");
+                $conn->query("SELECT 1 FROM major_incident_review_questions LIMIT 0");
+                $conn->query("SELECT 1 FROM major_incident_review_actions LIMIT 0");
+                $ok = true;
+            } catch (Throwable $e) { $ok = false; }
+        }
+        return $ok;
+    }
+
+    /** The review questions (Settings -> Review), in order. */
+    public static function reviewQuestions(PDO $conn, bool $activeOnly = false): array
+    {
+        if (!self::reviewReady($conn)) return [];
+        $rows = $conn->query("SELECT id, question, hint, display_order, is_active FROM major_incident_review_questions"
+            . ($activeOnly ? " WHERE is_active = 1" : "") . " ORDER BY display_order, id")->fetchAll(PDO::FETCH_ASSOC);
+        return array_map(fn($r) => ['id' => (int)$r['id'], 'question' => $r['question'], 'hint' => $r['hint'], 'is_active' => (bool)(int)$r['is_active']], $rows);
+    }
+
+    /**
+     * Saves a review question (id absent = new). Nothing is deleted: a review keeps the questions
+     * it was made with (copied), so an unwanted question is switched off.
+     *
+     * @param array $in  id?, question, hint, is_active
+     */
+    public static function saveReviewQuestion(PDO $conn, ActorContext $ctx, array $in): int
+    {
+        $q = trim((string)($in['question'] ?? ''));
+        if ($q === '') throw new ServiceError('validation', 'missing_field', 'Write the question.');
+        $hint = trim((string)($in['hint'] ?? '')) ?: null;
+        $active = !array_key_exists('is_active', $in) || !empty($in['is_active']) ? 1 : 0;
+        $id = (int)($in['id'] ?? 0);
+        if ($id) {
+            $conn->prepare("UPDATE major_incident_review_questions SET question = ?, hint = ?, is_active = ? WHERE id = ?")
+                 ->execute([mb_substr($q, 0, 300), $hint ? mb_substr($hint, 0, 500) : null, $active, $id]);
+            return $id;
+        }
+        $next = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM major_incident_review_questions")->fetchColumn();
+        $conn->prepare("INSERT INTO major_incident_review_questions (question, hint, display_order, is_active) VALUES (?, ?, ?, ?)")
+             ->execute([mb_substr($q, 0, 300), $hint ? mb_substr($hint, 0, 500) : null, $next, $active]);
+        return (int)$conn->lastInsertId();
+    }
+
+    /**
+     * $days working days (Monday to Friday) after $from, as Y-m-d in the install's time zone.
+     * Bank holidays are not known here - a review due on one is simply due that day.
+     */
+    public static function addWorkingDays(string $from, int $days): string
+    {
+        $d = new DateTimeImmutable($from);
+        $left = max(0, $days);
+        while ($left > 0) {
+            $d = $d->modify('+1 day');
+            if ((int)$d->format('N') <= 5) $left--;
+        }
+        return $d->format('Y-m-d');
+    }
+
+    /**
+     * Starts the review of a resolved major incident: owned by its manager, due in the working
+     * days set in Settings -> General, with the questions of the template COPIED onto it (a
+     * template changed later never rewrites a review). One per major incident; calling it again
+     * returns the one there is. The owner is told.
+     */
+    public static function startReview(PDO $conn, ActorContext $ctx, int $miId): int
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        if (!self::reviewReady($conn)) throw new ServiceError('validation', 'not_ready', 'Run System -> Database Verification first.');
+        if ($mi['status'] !== 'resolved') throw new ServiceError('validation', 'not_resolved', 'A review is for a resolved major incident.');
+        $have = $conn->prepare("SELECT id FROM major_incident_reviews WHERE major_incident_id = ?");
+        $have->execute([$miId]);
+        if ($rid = (int)$have->fetchColumn()) return $rid;
+        $owner = $conn->prepare("SELECT h.analyst_id FROM major_incident_role_holders h JOIN major_incident_roles r ON r.id = h.role_id
+                                  WHERE h.major_incident_id = ? AND r.is_manager = 1 LIMIT 1");
+        $owner->execute([$miId]);
+        $ownerId = (int)$owner->fetchColumn() ?: ($ctx->actorId > 0 ? $ctx->actorId : null);
+        $due = self::addWorkingDays(date('Y-m-d'), self::settings($conn)['review_due_days']);
+        $conn->prepare("INSERT INTO major_incident_reviews (major_incident_id, status, owner_analyst_id, due_date, created_datetime) VALUES (?, 'open', ?, ?, UTC_TIMESTAMP())")
+             ->execute([$miId, $ownerId, $due]);
+        $rid = (int)$conn->lastInsertId();
+        $ins = $conn->prepare("INSERT INTO major_incident_review_answers (review_id, question_id, question, hint, display_order) VALUES (?, ?, ?, ?, ?)");
+        $n = 0;
+        foreach (self::reviewQuestions($conn, true) as $q) $ins->execute([$rid, $q['id'], $q['question'], $q['hint'], $n += 10]);
+        self::event($conn, $miId, $ctx, 'review_started', t('major-incidents.review.due_on', ['date' => $due]));
+        if ($ownerId) self::tell($conn, $ctx, $miId, [$ownerId], 'major_incident.review', t('major-incidents.review.due_on', ['date' => $due]));
+        return $rid;
+    }
+
+    /** May this analyst write the review - its owner, the manager, or anyone allowed to declare? */
+    public static function canReview(PDO $conn, int $analystId, int $miId): bool
+    {
+        if (self::canRun($conn, $analystId, $miId)) return true;
+        $st = $conn->prepare("SELECT 1 FROM major_incident_reviews WHERE major_incident_id = ? AND owner_analyst_id = ?");
+        $st->execute([$miId, $analystId]);
+        return (bool)$st->fetchColumn();
+    }
+
+    private static function loadReview(PDO $conn, ActorContext $ctx, int $miId, bool $forWriting): array
+    {
+        self::loadForActor($conn, $ctx, $miId);
+        $st = $conn->prepare("SELECT * FROM major_incident_reviews WHERE major_incident_id = ?");
+        $st->execute([$miId]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$r) throw new ServiceError('not_found', 'not_found', 'This major incident has no review.');
+        if ($forWriting) {
+            if ($ctx->actorId > 0 && !self::canReview($conn, $ctx->actorId, $miId)) {
+                throw new ServiceError('forbidden', 'forbidden', 'Only the review\'s owner, the major incident manager, or someone allowed to declare major incidents can change it.');
+            }
+            if ($r['status'] === 'completed') throw new ServiceError('validation', 'completed', 'This review is complete.');
+        }
+        return $r;
+    }
+
+    /**
+     * The review, for the page: its owner and due date, the questions and answers, the root cause,
+     * the problem, the actions (the tasks, with their status), and the facts drawn from the
+     * timeline - when it was declared and resolved, how long it ran, the updates sent and how many
+     * were late. Null when it has none.
+     */
+    public static function review(PDO $conn, ActorContext $ctx, int $miId): ?array
+    {
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        if (!self::reviewReady($conn)) return null;
+        $st = $conn->prepare("SELECT r.*, a.full_name AS owner_name, c.full_name AS completed_by_name FROM major_incident_reviews r
+                           LEFT JOIN analysts a ON a.id = r.owner_analyst_id LEFT JOIN analysts c ON c.id = r.completed_by WHERE r.major_incident_id = ?");
+        $st->execute([$miId]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$r) return null;
+        $rid = (int)$r['id'];
+        $an = $conn->prepare("SELECT id, question, hint, answer FROM major_incident_review_answers WHERE review_id = ? ORDER BY display_order, id");
+        $an->execute([$rid]);
+        $ac = $conn->prepare("SELECT ra.task_id, t.title, ts.name AS status, COALESCE(ts.is_closed, 0) AS is_closed, t.due_date, a.full_name AS assignee
+                                FROM major_incident_review_actions ra
+                           LEFT JOIN tasks t ON t.id = ra.task_id
+                           LEFT JOIN task_statuses ts ON ts.id = t.status_id
+                           LEFT JOIN analysts a ON a.id = t.assigned_analyst_id
+                               WHERE ra.review_id = ? ORDER BY ra.id");
+        $ac->execute([$rid]);
+        $problem = null;
+        if ($r['problem_id']) {
+            $p = $conn->prepare("SELECT p.id, p.title, ps.name AS status FROM problems p LEFT JOIN problem_statuses ps ON ps.id = p.status_id WHERE p.id = ?");
+            $p->execute([(int)$r['problem_id']]);
+            $pr = $p->fetch(PDO::FETCH_ASSOC);
+            require_once __DIR__ . '/problems.php';
+            $problem = $pr ? ['id' => (int)$pr['id'], 'reference' => ProblemsService::reference((int)$pr['id']), 'title' => $pr['title'], 'status' => $pr['status']]
+                           : ['id' => (int)$r['problem_id'], 'gone' => true];
+        }
+        $ev = $conn->prepare("SELECT event, COUNT(*) FROM major_incident_events WHERE major_incident_id = ? GROUP BY event");
+        $ev->execute([$miId]);
+        $count = $ev->fetchAll(PDO::FETCH_KEY_PAIR);
+        $kids = $conn->prepare("SELECT COUNT(*) FROM ticket_links WHERE relation_type = 'parent' AND source_ticket_id = ?");
+        $kids->execute([(int)$mi['ticket_id']]);
+        $actor = $ctx->actorId;
+        return [
+            'id' => $rid, 'status' => $r['status'], 'owner' => $r['owner_analyst_id'] ? ['id' => (int)$r['owner_analyst_id'], 'name' => $r['owner_name']] : null,
+            'due_date' => $r['due_date'], 'overdue' => $r['status'] === 'open' && $r['due_date'] && $r['due_date'] < date('Y-m-d'),
+            'answers' => array_map(fn($a) => ['id' => (int)$a['id'], 'question' => $a['question'], 'hint' => $a['hint'], 'answer' => $a['answer']], $an->fetchAll(PDO::FETCH_ASSOC)),
+            'root_cause_known' => $r['root_cause_known'] === null ? null : (bool)(int)$r['root_cause_known'],
+            'root_cause' => $r['root_cause'],
+            'problem' => $problem,
+            'actions' => array_map(fn($a) => ['task_id' => (int)$a['task_id'], 'title' => $a['title'], 'status' => $a['status'], 'is_closed' => (bool)(int)$a['is_closed'],
+                                               'due_date' => $a['due_date'], 'assignee' => $a['assignee'], 'gone' => $a['title'] === null], $ac->fetchAll(PDO::FETCH_ASSOC)),
+            'facts' => [
+                'declared' => $mi['declared_datetime'], 'resolved' => $mi['resolved_datetime'],
+                'minutes' => $mi['resolved_datetime'] ? (int)round((strtotime($mi['resolved_datetime'] . ' UTC') - strtotime($mi['declared_datetime'] . ' UTC')) / 60) : null,
+                'updates_sent' => (int)($count['comms'] ?? 0) + (int)($count['update_sent'] ?? 0),
+                'late_reminders' => (int)($count['update_due'] ?? 0),
+                'children' => (int)$kids->fetchColumn(),
+            ],
+            'completed_datetime' => $r['completed_datetime'], 'completed_by_name' => $r['completed_by_name'],
+            'can_edit' => $r['status'] === 'open' && ($actor <= 0 || self::canReview($conn, $actor, $miId)),
+            'can_tasks' => $actor <= 0 || analystCanAccessModule($conn, $actor, 'tasks'),
+            'can_problems' => $actor <= 0 || analystCanAccessModule($conn, $actor, 'problems'),
+        ];
+    }
+
+    /**
+     * Saves what is written - only the keys given: answers {answer id: text}, root_cause_known
+     * (true / false / null), root_cause, owner_analyst_id, due_date.
+     */
+    public static function saveReview(PDO $conn, ActorContext $ctx, int $miId, array $in): void
+    {
+        $r = self::loadReview($conn, $ctx, $miId, true);
+        $rid = (int)$r['id'];
+        if (isset($in['answers']) && is_array($in['answers'])) {
+            $u = $conn->prepare("UPDATE major_incident_review_answers SET answer = ? WHERE id = ? AND review_id = ?");
+            foreach ($in['answers'] as $aid => $text) {
+                $t = trim((string)$text);
+                $u->execute([$t !== '' ? mb_substr($t, 0, 20000) : null, (int)$aid, $rid]);
+            }
+        }
+        if (array_key_exists('root_cause_known', $in)) {
+            $v = $in['root_cause_known'];
+            $conn->prepare("UPDATE major_incident_reviews SET root_cause_known = ? WHERE id = ?")->execute([$v === null || $v === '' ? null : ($v ? 1 : 0), $rid]);
+        }
+        if (array_key_exists('root_cause', $in)) {
+            $t = trim((string)$in['root_cause']);
+            $conn->prepare("UPDATE major_incident_reviews SET root_cause = ? WHERE id = ?")->execute([$t !== '' ? mb_substr($t, 0, 20000) : null, $rid]);
+        }
+        if (array_key_exists('owner_analyst_id', $in)) {
+            $o = (int)$in['owner_analyst_id'];
+            $a = $conn->prepare("SELECT 1 FROM analysts WHERE id = ? AND is_active = 1");
+            $a->execute([$o]);
+            if (!$a->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose an active analyst.');
+            if ($o !== (int)$r['owner_analyst_id']) {
+                $conn->prepare("UPDATE major_incident_reviews SET owner_analyst_id = ? WHERE id = ?")->execute([$o, $rid]);
+                self::event($conn, $miId, $ctx, 'review_owner', self::analystName($conn, $o));
+                self::tell($conn, $ctx, $miId, [$o], 'major_incident.review', t('major-incidents.review.due_on', ['date' => (string)$r['due_date']]));
+            }
+        }
+        if (array_key_exists('due_date', $in)) {
+            $d = (string)$in['due_date'];
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || !strtotime($d)) throw new ServiceError('validation', 'invalid_field', 'Give the due date as a date.');
+            if ($d !== (string)$r['due_date']) {
+                $conn->prepare("UPDATE major_incident_reviews SET due_date = ? WHERE id = ?")->execute([$d, $rid]);
+                self::event($conn, $miId, $ctx, 'review_due', $d);
+            }
+        }
+    }
+
+    /**
+     * An action from the review becomes a TASK - on the major incident's ticket, so it is found
+     * from there and from Tasks, and its progress shows on the review. Returns the task id.
+     *
+     * @param array $in  title, assigned_analyst_id, due_date
+     */
+    public static function addReviewAction(PDO $conn, ActorContext $ctx, int $miId, array $in): int
+    {
+        $r = self::loadReview($conn, $ctx, $miId, true);
+        if ($ctx->actorId > 0 && !analystCanAccessModule($conn, $ctx->actorId, 'tasks')) throw new ServiceError('forbidden', 'forbidden', 'You do not have access to Tasks.');
+        $title = trim((string)($in['title'] ?? ''));
+        if ($title === '') throw new ServiceError('validation', 'missing_field', 'Say what needs doing.');
+        require_once __DIR__ . '/tasks.php';
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        $task = ['title' => mb_substr($title, 0, 255), 'ticket_id' => (int)$mi['ticket_id'],
+                 'description' => t('major-incidents.review.action_from', ['ref' => self::reference($miId)])];
+        if (!empty($in['assigned_analyst_id'])) $task['assigned_analyst_id'] = (int)$in['assigned_analyst_id'];
+        if (!empty($in['due_date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$in['due_date'])) $task['due_date'] = (string)$in['due_date'];
+        $taskId = (int)TasksService::saveTask($conn, $ctx, $task)['id'];
+        $conn->prepare("INSERT INTO major_incident_review_actions (review_id, task_id, created_datetime) VALUES (?, ?, UTC_TIMESTAMP())")->execute([(int)$r['id'], $taskId]);
+        self::event($conn, $miId, $ctx, 'review_action', $title);
+        return $taskId;
+    }
+
+    /**
+     * "The root cause is not known" becomes a PROBLEM, linked to the major incident's ticket, so
+     * problem management takes it on. One per review. Returns the problem id.
+     */
+    public static function openReviewProblem(PDO $conn, ActorContext $ctx, int $miId): int
+    {
+        $r = self::loadReview($conn, $ctx, $miId, true);
+        if (!empty($r['problem_id'])) throw new ServiceError('conflict', 'already_linked', 'This review already has a problem.');
+        if ($ctx->actorId > 0 && !analystCanAccessModule($conn, $ctx->actorId, 'problems')) throw new ServiceError('forbidden', 'forbidden', 'You do not have access to Problems.');
+        require_once __DIR__ . '/problems.php';
+        $mi = self::loadForActor($conn, $ctx, $miId);
+        $t = $conn->prepare("SELECT subject, tenant_id FROM tickets WHERE id = ?");
+        $t->execute([(int)$mi['ticket_id']]);
+        $tk = $t->fetch(PDO::FETCH_ASSOC) ?: ['subject' => '', 'tenant_id' => null];
+        $tenant = $tk['tenant_id'] !== null ? (int)$tk['tenant_id'] : (int)getDefaultTenantId($conn);
+        $pid = ProblemsService::createProblem($conn, $ctx, $tenant, [
+            'title' => mb_substr(t('major-incidents.review.problem_title', ['ref' => self::reference($miId), 'subject' => (string)$tk['subject']]), 0, 255),
+            'description' => (string)($mi['summary'] ?? ''),
+        ]);
+        ProblemsService::linkTicket($conn, $ctx, $pid, ['ticket_id' => (int)$mi['ticket_id']]);
+        $conn->prepare("UPDATE major_incident_reviews SET problem_id = ?, root_cause_known = 0 WHERE id = ?")->execute([$pid, (int)$r['id']]);
+        self::event($conn, $miId, $ctx, 'review_problem', ProblemsService::reference($pid));
+        return $pid;
+    }
+
+    /**
+     * Completes it: every question answered and the root cause decided (known, with what it was;
+     * or not known, with its problem). Then it is read-only, and major_incident.review_completed
+     * fires.
+     */
+    public static function completeReview(PDO $conn, ActorContext $ctx, int $miId): void
+    {
+        $r = self::loadReview($conn, $ctx, $miId, true);
+        $rid = (int)$r['id'];
+        $blank = $conn->prepare("SELECT question FROM major_incident_review_answers WHERE review_id = ? AND (answer IS NULL OR answer = '') ORDER BY display_order");
+        $blank->execute([$rid]);
+        $open = $blank->fetchAll(PDO::FETCH_COLUMN);
+        if ($open) throw new ServiceError('validation', 'unanswered', 'Answer these first: ' . implode('; ', $open));
+        if ($r['root_cause_known'] === null) throw new ServiceError('validation', 'root_cause', 'Say whether the root cause is known.');
+        if ((int)$r['root_cause_known'] === 1 && trim((string)$r['root_cause']) === '') throw new ServiceError('validation', 'root_cause', 'Write what the root cause was.');
+        if ((int)$r['root_cause_known'] === 0 && empty($r['problem_id'])) throw new ServiceError('validation', 'root_cause', 'Open a problem to find the root cause first.');
+        $conn->prepare("UPDATE major_incident_reviews SET status = 'completed', completed_by = ?, completed_datetime = UTC_TIMESTAMP() WHERE id = ? AND status = 'open'")
+             ->execute([$ctx->actorId > 0 ? $ctx->actorId : null, $rid]);
+        self::event($conn, $miId, $ctx, 'review_completed');
+        self::dispatch($conn, 'major_incident.review_completed', $miId, ['review' => ['due_date' => $r['due_date'], 'root_cause_known' => (int)$r['root_cause_known'] === 1]]);
+    }
+
+    /** Reviews not completed, and how many are past their due date - over what the analyst can see. */
+    public static function reviewsOutstanding(PDO $conn, int $analystId): array
+    {
+        if (!self::reviewReady($conn)) return ['open' => 0, 'overdue' => 0];
+        [$scope, $args] = ticketScopeFilter($conn, $analystId, 't');
+        $st = $conn->prepare("SELECT COUNT(*) AS open, SUM(r.due_date < CURDATE()) AS overdue FROM major_incident_reviews r
+                                JOIN major_incidents m ON m.id = r.major_incident_id JOIN tickets t ON t.id = m.ticket_id
+                               WHERE r.status = 'open' AND t.deleted_datetime IS NULL" . $scope);
+        $st->execute($args);
+        $x = $st->fetch(PDO::FETCH_ASSOC) ?: [];
+        return ['open' => (int)($x['open'] ?? 0), 'overdue' => (int)($x['overdue'] ?? 0)];
     }
 
     /**

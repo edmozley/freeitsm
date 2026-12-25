@@ -25,7 +25,7 @@ $current_page = 'list';
 $path_prefix = '../';
 $translationNamespaces = ['common', 'major-incidents'];
 $L = function (string $k, array $p = []) { return htmlspecialchars(t('major-incidents.' . $k, $p)); };
-$status = in_array($_GET['status'] ?? '', ['active', 'resolved', 'stood_down', 'closed'], true) ? $_GET['status'] : '';
+$status = in_array($_GET['status'] ?? '', ['active', 'resolved', 'stood_down', 'closed', 'review_open', 'review_overdue'], true) ? $_GET['status'] : '';
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active()); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode()); ?>">
@@ -36,7 +36,7 @@ $status = in_array($_GET['status'] ?? '', ['active', 'resolved', 'stood_down', '
     <title><?php echo htmlspecialchars(pageTitle('major-incidents')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=4">
+    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=5">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -57,7 +57,7 @@ $status = in_array($_GET['status'] ?? '', ['active', 'resolved', 'stood_down', '
             <input type="search" id="miSearch" placeholder="<?php echo $L('list.search'); ?>" aria-label="<?php echo $L('list.search'); ?>" autocomplete="off">
             <select id="miStatus" aria-label="<?php echo $L('list.status'); ?>">
                 <option value=""><?php echo $L('list.all'); ?></option>
-                <?php foreach (['active', 'closed', 'resolved', 'stood_down'] as $s): ?>
+                <?php foreach (['active', 'closed', 'resolved', 'stood_down', 'review_open', 'review_overdue'] as $s): ?>
                 <option value="<?php echo $s; ?>"<?php echo $status === $s ? ' selected' : ''; ?>><?php echo $L('status_filter.' . $s); ?></option>
                 <?php endforeach; ?>
             </select>
@@ -67,7 +67,7 @@ $status = in_array($_GET['status'] ?? '', ['active', 'resolved', 'stood_down', '
 <?php endif; ?>
     </div>
 <?php if ($ready): ?>
-    <script src="../assets/js/major-incidents.js?v=3"></script>
+    <script src="../assets/js/major-incidents.js?v=4"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

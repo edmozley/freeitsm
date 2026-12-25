@@ -746,6 +746,7 @@ return [
                 'role' => 'Du har fået en rolle i en større hændelse',
                 'ended' => 'En større hændelse, du har en rolle i, er afsluttet',
                 'update_due' => 'Den næste opdatering om en større hændelse er forfalden',
+                'review' => 'En gennemgang af en større hændelse er din at skrive',
             ],
             'shipment' => [
                 'delivered' => 'En forsendelse, du har oprettet, er leveret - bekræft at den er modtaget',
@@ -848,6 +849,7 @@ return [
                 'role' => 'Jeg får en rolle i en større hændelse (lederen, når en erklæres)',
                 'ended' => 'En større hændelse, jeg har en rolle i, er løst eller trukket tilbage',
                 'update_due' => 'Den næste opdatering er forfalden på en større hændelse, som jeg leder eller har en rolle i, der mindes om opdateringer',
+                'review' => 'En gennemgang efter en større hændelse er min at skrive (jeg ledte den, eller den blev givet til mig)',
             ],
             'shipment' => [
                 'delivered' => 'En forsendelse, jeg har oprettet, leveres af kureren (så jeg kan bekræfte, at den er modtaget)',

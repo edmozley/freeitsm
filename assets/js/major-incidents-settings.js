@@ -62,6 +62,18 @@
             // Stage 3: the update interval and the default stakeholders.
             if ($('msUpdateEvery')) $('msUpdateEvery').value = String(data.general.update_every_minutes === undefined ? 30 : data.general.update_every_minutes);
             if ($('msStakeholders')) $('msStakeholders').value = data.general.stakeholder_emails || '';
+            // Stage 4: the review.
+            if ($('msReviewMode')) $('msReviewMode').value = data.general.review_mode || 'required';
+            if ($('msReviewDays')) $('msReviewDays').value = String(data.general.review_due_days || 5);
+        }
+        if ($('msQuestions')) {
+            const qs = data.questions || [], n = qs.length;
+            $('msQuestions').innerHTML = n ? qs.map((q, i) => '<tr>'
+                + '<td><strong>' + esc(q.question) + '</strong></td>'
+                + '<td class="mi-set-desc">' + dim(q.hint) + '</td>'
+                + '<td class="mi-set-nowrap">' + moveBtns('question', q.id, i, n, 0) + '</td>'
+                + '<td>' + inUse(q.is_active) + '</td>'
+                + '<td class="mi-set-nowrap">' + editBtn('question', q.id, S('edit_question')) + '</td></tr>').join('') : empty(5);
         }
         if ($('msCriteria')) {
             const n = data.criteria.length;
@@ -96,6 +108,7 @@
     if ($('msSaveGeneral')) $('msSaveGeneral').addEventListener('click', async () => {
         const item = { children_on_resolve: $('msChildrenMode').value, children_status_id: $('msChildrenStatus').value || 0 };
         if ($('msUpdateEvery')) { item.update_every_minutes = parseInt($('msUpdateEvery').value, 10) || 0; item.stakeholder_emails = $('msStakeholders').value; }
+        if ($('msReviewMode')) { item.review_mode = $('msReviewMode').value; item.review_due_days = parseInt($('msReviewDays').value, 10) || 0; }
         const ok = await post({ action: 'save_general', item });
         if (ok) { toast(S('saved')); load(); }
     });
@@ -134,6 +147,21 @@
         openModal('msRoleModal');
     }
 
+    // Stage 4: a review question.
+    function questionDialog(q) {
+        $('msqTitle').textContent = q ? S('edit_question') : S('new_question');
+        $('msqId').value = q ? q.id : '';
+        $('msqQuestion').value = q ? q.question : '';
+        $('msqHint').value = q ? (q.hint || '') : '';
+        $('msqActive').checked = q ? !!q.is_active : true;
+        openModal('msQuestionModal');
+    }
+    if ($('msAddQuestion')) $('msAddQuestion').addEventListener('click', () => questionDialog(null));
+    if ($('msqSave')) $('msqSave').addEventListener('click', async () => {
+        const ok = await post({ action: 'save_question', item: { id: parseInt($('msqId').value, 10) || 0, question: $('msqQuestion').value,
+            hint: $('msqHint').value, is_active: $('msqActive').checked ? 1 : 0 } });
+        if (ok) { closeModal('msQuestionModal'); toast(S('saved')); load(); }
+    });
     if ($('msAddCriterion')) $('msAddCriterion').addEventListener('click', () => criterionDialog(null));
     if ($('msAddRole')) $('msAddRole').addEventListener('click', () => roleDialog(null));
 
@@ -156,6 +184,7 @@
             const id = Number(ed.dataset.id);
             if (ed.dataset.edit === 'criterion') criterionDialog(find(data.criteria, id));
             if (ed.dataset.edit === 'role') roleDialog(find(data.roles, id));
+            if (ed.dataset.edit === 'question') questionDialog(find(data.questions || [], id));
         }
         if (mv && !mv.disabled) {
             if (await post({ action: 'move', kind: mv.dataset.move, id: Number(mv.dataset.id), dir: Number(mv.dataset.dir) })) load();

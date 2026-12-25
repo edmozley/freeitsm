@@ -34,6 +34,7 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $statuses = $conn->query("SELECT id, name, is_closed FROM ticket_statuses ORDER BY display_order, id")->fetchAll(PDO::FETCH_ASSOC);
         echo json_encode(['success' => true, 'criteria' => MajorIncidentsService::criteria($conn), 'roles' => MajorIncidentsService::roles($conn),
+                          'questions' => MajorIncidentsService::reviewQuestions($conn),
                           'general' => MajorIncidentsService::settings($conn),
                           'ticket_statuses' => array_map(function ($s) { return ['id' => (int)$s['id'], 'name' => $s['name'], 'is_closed' => (bool)(int)$s['is_closed']]; }, $statuses)]);
         exit;
@@ -56,9 +57,15 @@ try {
             requireCapabilityJson(Cap::MAJOR_INCIDENTS_ROLES, $conn);
             $out = ['id' => MajorIncidentsService::saveRole($conn, $ctx, $item)];
             break;
+        case 'save_question':
+            // Stage 4: the review template.
+            requireCapabilityJson(Cap::MAJOR_INCIDENTS_REVIEW, $conn);
+            $out = ['id' => MajorIncidentsService::saveReviewQuestion($conn, $ctx, $item)];
+            break;
         case 'move':
-            $kind = ($in['kind'] ?? '') === 'role' ? 'role' : 'criterion';
+            $kind = in_array($in['kind'] ?? '', ['role', 'question'], true) ? $in['kind'] : 'criterion';
             if ($kind === 'role') requireCapabilityJson(Cap::MAJOR_INCIDENTS_ROLES, $conn);
+            elseif ($kind === 'question') requireCapabilityJson(Cap::MAJOR_INCIDENTS_REVIEW, $conn);
             else requireCapabilityJson(Cap::MAJOR_INCIDENTS_CRITERIA, $conn);
             MajorIncidentsService::move($conn, $kind, (int)($in['id'] ?? 0), (int)($in['dir'] ?? 1));
             $out = [];

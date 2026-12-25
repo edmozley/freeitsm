@@ -8,7 +8,8 @@
  * summary, link, ending it - is for its manager or someone allowed to declare (can_run, from
  * MajorIncidentsService::get). Drawn by assets/js/major-incidents.js (MI_PAGE 'view').
  * Stage 3 adds the Communication card (the update interval, Service Status, War Room, stakeholders),
- * the due / overdue banner and the Update dialog (one update, the audiences ticked).
+ * the due / overdue banner and the Update dialog (one update, the audiences ticked). Stage 4 adds
+ * the Post-incident review card (a resolved major incident) and the review tick on Resolve.
  */
 session_start();
 require_once '../config.php';
@@ -49,7 +50,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
     <title><?php echo htmlspecialchars(pageTitle('major-incidents', $id ? MajorIncidentsService::reference($id) : t('major-incidents.declare.title'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=4">
+    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=5">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -105,6 +106,10 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
                         <div class="mi-field"><div class="mi-label"><?php echo $L('view.summary'); ?></div><div id="miSummaryOut"></div></div>
                         <div class="mi-field"><div class="mi-label"><?php echo $L('view.bridge'); ?></div><div id="miBridgeOut"></div></div>
                     </div>
+                </section>
+                <section class="mi-card" id="miReviewCard" hidden>
+                    <h2><?php echo $L('review.title'); ?></h2>
+                    <div id="miReview"></div>
                 </section>
                 <section class="mi-card" id="miChildrenCard">
                     <div class="mi-card-title"><h2><?php echo $L('view.children'); ?> <span class="mi-count" id="miChildCount"></span></h2>
@@ -267,6 +272,8 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
                     <div class="form-group"><label for="mcNote" id="mcNoteLabel"></label><textarea id="mcNote" rows="3" maxlength="1000"></textarea></div>
                     <label class="mi-check" id="mcChildrenRow" hidden><input type="checkbox" id="mcChildren" checked> <span id="mcChildrenLabel"></span></label>
                     <label class="mi-check" id="mcStatusRow" hidden><input type="checkbox" id="mcStatus" checked> <span id="mcStatusLabel"></span></label>
+                    <label class="mi-check" id="mcReviewRow" hidden><input type="checkbox" id="mcReview"> <span><?php echo $L('review.resolve_start'); ?></span></label>
+                    <p class="mi-set-hint" id="mcReviewRequired" hidden></p>
                     <p class="mi-set-hint" id="mcChildrenAlways" hidden></p>
                 </div>
                 <div class="modal-footer">
@@ -278,7 +285,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
 <?php endif; ?>
     </div>
 <?php if ($ready): ?>
-    <script src="../assets/js/major-incidents.js?v=3"></script>
+    <script src="../assets/js/major-incidents.js?v=4"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

@@ -27,7 +27,13 @@ return [
             'id'        => 'general',
             'cap'       => capKey(Cap::MAJOR_INCIDENTS_GENERAL),
             'label_key' => 'major-incidents.settings.tab_general',
-            'grant'     => 'Change how major incidents work: what happens to the child tickets on Resolve',
+            'grant'     => 'Change how major incidents work: the child tickets on Resolve, the update interval, the stakeholders, whether a review is required',
+        ],
+        [
+            'id'        => 'review',
+            'cap'       => capKey(Cap::MAJOR_INCIDENTS_REVIEW),
+            'label_key' => 'major-incidents.settings.tab_review',
+            'grant'     => 'Maintain the questions every post-incident review asks',
         ],
         [
             'id'        => 'criteria',

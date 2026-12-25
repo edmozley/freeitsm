@@ -1201,7 +1201,9 @@ try {
             + '</div><div class="wt-attention">';
         if (act > 0) html += attentionItem('red', T('active', { count: act }));
         if (miss > 0) html += attentionItem('amber', T('roles_missing', { count: miss }));
-        if (!act) html += attentionItem('green', T('all_clear'));
+        // Major incidents stage 4: reviews past their due date.
+        if (mi.reviews_overdue > 0) html += attentionItem('amber', T('reviews_overdue', { count: mi.reviews_overdue }));
+        if (!act && !(mi.reviews_overdue > 0)) html += attentionItem('green', T('all_clear'));
         html += '</div>';
         setBody('wtMajorIncidents', html);
     }

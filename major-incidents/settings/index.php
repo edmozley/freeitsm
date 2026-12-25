@@ -50,7 +50,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('major-incidents', t('major-incidents.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=5">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -99,6 +99,21 @@ $panel = function (string $id) use ($activeTabId) {
                     <textarea id="msStakeholders" rows="4" maxlength="2000"></textarea>
                     <p class="mi-set-hint"><?php echo $S('stakeholders_hint'); ?></p>
                 </div>
+                <?php /* Stage 4: whether a review is required, and when it is due. */ ?>
+                <h3><?php echo $S('review_heading'); ?></h3>
+                <div class="form-group">
+                    <label for="msReviewMode"><?php echo $S('review_mode'); ?></label>
+                    <select id="msReviewMode">
+                        <option value="required"><?php echo $S('review_required'); ?></option>
+                        <option value="optional"><?php echo $S('review_optional'); ?></option>
+                    </select>
+                    <p class="mi-set-hint"><?php echo $S('review_mode_hint'); ?></p>
+                </div>
+                <div class="form-group">
+                    <label for="msReviewDays"><?php echo $S('review_due_days'); ?></label>
+                    <input type="number" id="msReviewDays" min="1" max="60" step="1">
+                    <p class="mi-set-hint"><?php echo $S('review_due_hint'); ?></p>
+                </div>
                 <button type="button" class="btn btn-primary" id="msSaveGeneral"><?php echo $C('save'); ?></button>
                 <span class="mi-set-saved" id="msGeneralSaved" hidden><?php echo $S('saved'); ?></span>
             </div>
@@ -114,6 +129,19 @@ $panel = function (string $id) use ($activeTabId) {
                 <thead><tr><th><?php echo $S('col_name'); ?></th><th><?php echo $S('col_description'); ?></th>
                     <th><?php echo $S('col_order'); ?></th><th><?php echo $S('col_active'); ?></th><th><?php echo $S('col_actions'); ?></th></tr></thead>
                 <tbody id="msCriteria"></tbody>
+            </table>
+        </div>
+        <?php endif; ?>
+        <?php if (settingsTabVisible($visibleTabs, 'review')): ?>
+        <div <?php echo $panel('review'); ?> data-capability="<?php echo capKey(Cap::MAJOR_INCIDENTS_REVIEW); ?>">
+            <div class="section-header">
+                <div><h2><?php echo $S('tab_review'); ?></h2><p class="mi-set-intro"><?php echo $S('review_intro'); ?></p></div>
+                <button type="button" class="btn btn-primary" id="msAddQuestion"><?php echo $C('add'); ?></button>
+            </div>
+            <table class="mi-set-table">
+                <thead><tr><th><?php echo $S('col_question'); ?></th><th><?php echo $S('col_hint'); ?></th>
+                    <th><?php echo $S('col_order'); ?></th><th><?php echo $S('col_active'); ?></th><th><?php echo $S('col_actions'); ?></th></tr></thead>
+                <tbody id="msQuestions"></tbody>
             </table>
         </div>
         <?php endif; ?>
@@ -134,6 +162,24 @@ $panel = function (string $id) use ($activeTabId) {
     </div>
 
 <?php if ($ready): ?>
+    <!-- Stage 4: a review question -->
+    <div class="modal" id="msQuestionModal" aria-hidden="true">
+        <div class="modal-content mi-set-modal">
+            <div class="modal-header" id="msqTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="msqId">
+                <div class="form-group"><label for="msqQuestion"><?php echo $S('col_question'); ?></label><input type="text" id="msqQuestion" maxlength="300" autocomplete="off" placeholder="<?php echo $S('question_ph'); ?>"></div>
+                <div class="form-group"><label for="msqHint"><?php echo $S('col_hint'); ?></label><textarea id="msqHint" rows="3" maxlength="500"></textarea>
+                    <p class="mi-set-hint"><?php echo $S('hint_hint'); ?></p></div>
+                <label class="mi-set-check"><input type="checkbox" id="msqActive" checked> <?php echo $S('col_active'); ?></label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-mi-close="msQuestionModal"><?php echo $C('cancel'); ?></button>
+                <button type="button" class="btn btn-primary" id="msqSave"><?php echo $C('save'); ?></button>
+            </div>
+        </div>
+    </div>
+
     <!-- A criterion -->
     <div class="modal" id="msCriterionModal" aria-hidden="true">
         <div class="modal-content mi-set-modal">
@@ -173,7 +219,7 @@ $panel = function (string $id) use ($activeTabId) {
             </div>
         </div>
     </div>
-    <script src="../../assets/js/major-incidents-settings.js?v=3"></script>
+    <script src="../../assets/js/major-incidents-settings.js?v=4"></script>
 <?php else: ?>
     <script>
     /** The switcher renderSettingsTabBar()'s buttons call - here only so the tabs work before Database Verification. */

@@ -176,3 +176,20 @@ body.mi-help { --accent: var(--mi-accent); --accent-hover: var(--mi-accent-hover
 .mi-own { width: 100%; margin-top: var(--space-2, 8px); }
 .mi-svc-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); margin-bottom: var(--space-2, 8px); }
 .mi-svc-row select { flex: 1 1 160px; min-width: 0; }
+
+/* Stage 4: the Post-incident review card. */
+.mi-review-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); margin-bottom: var(--space-3, 12px); }
+#miReview h3 { margin: var(--space-4, 16px) 0 var(--space-2, 8px); font-size: var(--font-size-base, 14px); }
+.mi-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-2, 8px); }
+.mi-fact { display: flex; flex-direction: column; padding: var(--space-2, 8px) var(--space-3, 12px); background: var(--surface-2); border-radius: var(--radius-md, 6px); }
+.mi-review-q { margin-bottom: var(--space-3, 12px); }
+.mi-review-q textarea, #mrRoot { width: 100%; margin-top: var(--space-1, 4px); }
+#miReview textarea, #miReview select, #miReview input[type="text"], #miReview input[type="date"] {
+    padding: var(--space-2, 8px); border: 1px solid var(--border, #ccc); border-radius: var(--radius-md, 6px);
+    background: var(--surface, #fff); color: var(--text, #333); font: inherit; font-size: var(--font-size-md, 13px); box-sizing: border-box; }
+#miReview .mi-grid select, #miReview .mi-grid input { width: 100%; }
+.mi-review-root { display: flex; flex-wrap: wrap; gap: var(--space-4, 16px); margin-bottom: var(--space-2, 8px); }
+.mi-review-root .mi-check { margin-top: 0; }
+.mi-review-add { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); }
+.mi-review-add input[type="text"] { flex: 2 1 220px; min-width: 0; }
+.mi-review-add select { flex: 1 1 160px; min-width: 0; }

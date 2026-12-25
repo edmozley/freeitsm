@@ -2852,6 +2852,17 @@ function mcpToolGetMajorIncident(PDO $conn, array $args, int $analystId, array $
         if ($cm['status_incident_id']) $out[] = 'It is on the Service Status page (a status incident is linked).';
         if ($cm['warroom_channel_id']) $out[] = 'It has a War Room channel.';
     }
+    // Stage 4: the post-incident review - its state only (the answers are people's words, kept for the page).
+    if (MajorIncidentsService::reviewReady($conn)) {
+        $rv = $conn->prepare("SELECT status, due_date, root_cause_known, problem_id, (SELECT COUNT(*) FROM major_incident_review_actions a WHERE a.review_id = r.id) AS actions
+                                FROM major_incident_reviews r WHERE major_incident_id = ?");
+        $rv->execute([$id]);
+        if ($r = $rv->fetch(PDO::FETCH_ASSOC)) {
+            $out[] = 'Post-incident review: ' . ($r['status'] === 'completed' ? 'completed' : 'open, due ' . $r['due_date'] . ($r['due_date'] < date('Y-m-d') ? ' (OVERDUE)' : ''))
+                   . '; root cause ' . ($r['root_cause_known'] === null ? 'not decided' : ((int)$r['root_cause_known'] ? 'known' : 'not known' . ($r['problem_id'] ? ' (a problem is open for it)' : '')))
+                   . '; ' . (int)$r['actions'] . ' action(s) as tasks.';
+        }
+    }
     if ($m['confidential']) {
         $out[] = '';
         $out[] = 'Its ticket is confidential, so its summary and timeline are not sent to AI. An administrator can change that in Tickets -> Settings -> General.';

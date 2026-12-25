@@ -2,7 +2,8 @@
  * Major incidents (wiki Major-Incidents-Design, stage 1) - the Dashboard (MI_PAGE 'dashboard'),
  * the list (MI_PAGE 'list') and one major incident (MI_PAGE 'view': Declare when MI_ID is 0,
  * otherwise run it - roles, summary, meeting link, updates, Resolve, Stand down). Stage 2 adds the
- * child tickets; stage 3 the Communication card, the due / overdue banner and the Update dialog.
+ * child tickets; stage 3 the Communication card, the due / overdue banner and the Update dialog;
+ * stage 4 the Post-incident review card.
  *
  * Everything is checked again in includes/services/major_incidents.php - nothing here is a rule
  * or a permission; can_run / can_declare only hide buttons the API would refuse anyway.
@@ -17,6 +18,8 @@
     const $ = id => document.getElementById(id);
     const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
     const when = s => s ? (typeof window.fmtDateTime === 'function' ? window.fmtDateTime(s) : String(s).slice(0, 16)) : '';
+    // A date with no time (a review's due date, a task's): the chosen date format, no zone conversion.
+    const day = s => s ? (typeof window.fmtNaiveDate === 'function' ? window.fmtNaiveDate(s) || s : s) : '';
     const get = qs => fetch(API + '?' + qs, { credentials: 'same-origin' }).then(r => r.json());
     const post = b => fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
     const toast = (m, k) => { if (typeof window.showToast === 'function') window.showToast(m, k || 'success'); };
@@ -48,6 +51,8 @@
             ['resolved_30d', n.resolved_30d, 'index.php?status=resolved', false],
             ['stood_down_30d', n.stood_down_30d, 'index.php?status=stood_down', false],
         ];
+        // Stage 4: reviews outstanding (amber when one is past its due date).
+        if (n.reviews_open !== undefined) tiles.push(['reviews_open', n.reviews_open, 'index.php?status=' + (n.reviews_overdue ? 'review_overdue' : 'review_open'), n.reviews_overdue > 0]);
         $('miTiles').innerHTML = tiles.map(([k, v, href, warn]) => `<a class="mi-tile${warn ? ' warn' : ''}" href="${href}">
                 <span class="mi-tile-n">${v}</span><span class="mi-tile-l">${esc(T('dashboard.tile.' + k))}</span></a>`).join('')
             + `<div class="mi-tile mi-tile-static"><span class="mi-tile-n">${n.avg_hours_90d === null ? '-' : esc(T('dashboard.hours', { n: n.avg_hours_90d }))}</span>
@@ -68,7 +73,7 @@
             <th>${esc(T('list.manager'))}</th><th>${esc(T('list.declared'))}</th><th>${esc(T('list.duration'))}</th></tr></thead><tbody>`
             + rows.map(m => `<tr><td><a class="mi-name" href="view.php?id=${m.id}">${esc(m.reference)}</a></td>
                 <td>${esc(m.subject)}<span class="mi-sub">${esc(m.ticket_number)}</span></td>
-                <td>${pill(m.status)}</td><td>${esc(m.manager_name || '-')}</td><td>${esc(when(m.declared_datetime))}</td>
+                <td>${pill(m.status)}${m.review_status === 'open' ? `<span class="mi-sub${m.review_overdue ? ' mi-missing' : ''}">${esc(T('review.title'))}: ${esc(T(m.review_overdue ? 'review.overdue' : 'review.due_on', { date: day(m.review_due) || '-' }))}</span>` : ''}</td><td>${esc(m.manager_name || '-')}</td><td>${esc(when(m.declared_datetime))}</td>
                 <td>${esc(duration(m.declared_datetime, m.resolved_datetime))}</td></tr>`).join('')
             + '</tbody></table>';
     }
@@ -351,6 +356,125 @@
         });
     }
 
+    // ---- Stage 4: the post-incident review ----
+    let reviewAnalysts = null;
+    async function drawReview() {
+        const card = $('miReviewCard'), rv = mi.review;
+        if (!rv) {
+            const offer = mi.can_start_review && mi.review_mode === 'optional';
+            card.hidden = !offer;
+            if (offer) $('miReview').innerHTML = `<p class="mi-dim">${esc(T('review.start_hint'))}</p>
+                <button type="button" class="btn btn-primary" id="mrStart">${esc(T('review.start'))}</button>`;
+            return;
+        }
+        card.hidden = false;
+        if (rv.can_edit && !reviewAnalysts) {
+            const f = await get('action=declare_form');
+            reviewAnalysts = f.success ? f.analysts : [];
+        }
+        const ed = rv.can_edit, people = reviewAnalysts || [];
+        const f = rv.facts;
+        const fact = (k, v) => `<div class="mi-fact"><span class="mi-dim">${esc(T('review.' + k))}</span><strong>${esc(v)}</strong></div>`;
+        const state = rv.status === 'completed'
+            ? `<span class="mi-pill mi-pill-resolved">${esc(T('review.status_completed'))}</span>`
+            : `<span class="mi-pill mi-pill-active">${esc(T('review.status_open'))}</span>`;
+        const owner = ed ? `<select id="mrOwner" aria-label="${esc(T('review.owner'))}">${people.map(a => `<option value="${a.id}"${rv.owner && rv.owner.id === a.id ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select>`
+            : esc(rv.owner ? rv.owner.name : '-');
+        const due = ed ? `<input type="date" id="mrDue" value="${esc(rv.due_date || '')}" aria-label="${esc(T('review.due'))}">` : esc(day(rv.due_date) || '-');
+        const answers = rv.answers.map(a => `<div class="mi-review-q"><label class="mi-label" for="mrA${a.id}">${esc(a.question)}</label>
+                ${a.hint ? `<div class="mi-sub">${esc(a.hint)}</div>` : ''}
+                ${ed ? `<textarea id="mrA${a.id}" data-answer="${a.id}" rows="3" maxlength="20000" placeholder="${esc(T('review.answer_ph'))}">${esc(a.answer || '')}</textarea>`
+                     : `<div class="mi-text">${a.answer ? esc(a.answer) : '<span class="mi-dim">-</span>'}</div>`}</div>`).join('');
+        const known = rv.root_cause_known;
+        const radio = (v, k) => `<label class="mi-check"><input type="radio" name="mrKnown" value="${v}"${(known === null ? '' : known ? '1' : '0') === v ? ' checked' : ''}${ed ? '' : ' disabled'}> ${esc(T('review.' + k))}</label>`;
+        const pr = rv.problem;
+        const problem = pr ? (pr.gone ? `<span class="mi-dim">${esc(T('review.problem_gone'))}</span>`
+                : `<a class="mi-name" href="${BASE}problem-management/?problem_id=${pr.id}">${esc(pr.reference)}</a> ${esc(pr.title)} <span class="mi-dim">${esc(pr.status || '')}</span>`)
+            : (ed && rv.can_problems ? `<p class="mi-dim">${esc(T('review.root_problem_hint'))}</p><button type="button" class="btn btn-secondary btn-sm" id="mrProblem">${esc(T('review.problem_new'))}</button>` : '');
+        const actions = rv.actions.length ? '<table class="mi-table mi-children"><tbody>' + rv.actions.map(a => a.gone
+                ? `<tr><td colspan="4" class="mi-dim">${esc(T('review.action_gone'))}</td></tr>`
+                : `<tr><td><a class="mi-name" href="${BASE}tasks/?task=${a.task_id}">${esc(a.title)}</a></td><td class="mi-dim">${esc(a.assignee || T('review.action_nobody'))}</td>
+                   <td class="mi-dim">${esc(day(a.due_date))}</td><td class="mi-dim">${esc(a.status || '')}</td></tr>`).join('') + '</tbody></table>'
+            : `<div class="mi-dim">${esc(T('review.no_actions'))}</div>`;
+        const addAction = ed && rv.can_tasks ? `<div class="mi-review-add">
+                <input type="text" id="mrActTitle" maxlength="255" autocomplete="off" placeholder="${esc(T('review.action_title_ph'))}" aria-label="${esc(T('review.action_title_ph'))}">
+                <select id="mrActWho" aria-label="${esc(T('review.action_who'))}"><option value="">${esc(T('review.action_nobody'))}</option>${people.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+                <input type="date" id="mrActBy" aria-label="${esc(T('review.action_by'))}">
+                <button type="button" class="btn btn-secondary" id="mrActAdd">${esc(T('review.action_add'))}</button></div>` : '';
+        $('miReview').innerHTML = `
+            <div class="mi-review-head">${state}
+                ${rv.overdue ? `<span class="mi-missing">${esc(T('review.overdue', { date: day(rv.due_date) }))}</span>` : ''}
+                ${rv.status === 'completed' ? `<span class="mi-dim">${esc(T('review.completed_by', { name: rv.completed_by_name || '-', when: when(rv.completed_datetime) }))}</span>` : ''}</div>
+            <div class="mi-grid">
+                <div class="form-group"><div class="mi-label">${esc(T('review.owner'))}</div>${owner}</div>
+                <div class="form-group"><div class="mi-label">${esc(T('review.due'))}</div>${due}</div>
+            </div>
+            <h3>${esc(T('review.facts'))}</h3>
+            <div class="mi-facts">${fact('fact_declared', when(f.declared))}${fact('fact_resolved', when(f.resolved))}
+                ${fact('fact_lasted', f.minutes === null ? '-' : duration(f.declared, f.resolved))}${fact('fact_updates', String(f.updates_sent))}
+                ${fact('fact_late', String(f.late_reminders))}${fact('fact_children', String(f.children))}</div>
+            <h3>${esc(T('review.questions'))}</h3>${answers}
+            <h3>${esc(T('review.root'))}</h3>
+            <div class="mi-review-root">${radio('1', 'root_known')}${radio('0', 'root_not_known')}${radio('', 'root_undecided')}</div>
+            <div id="mrRootKnown"${known === true || (ed && known !== false) ? '' : ' hidden'}>${ed ? `<textarea id="mrRoot" rows="3" maxlength="20000" placeholder="${esc(T('review.root_ph'))}" aria-label="${esc(T('review.root'))}">${esc(rv.root_cause || '')}</textarea>` : `<div class="mi-text">${esc(rv.root_cause || '')}</div>`}</div>
+            <div id="mrRootUnknown"${known === false ? '' : ' hidden'}>${problem}</div>
+            <h3>${esc(T('review.actions'))}</h3><p class="mi-dim">${esc(T('review.actions_hint'))}</p>${actions}${addAction}
+            ${ed ? `<div class="mi-actions"><button type="button" class="btn btn-primary" id="mrSave">${esc(window.t('common.save'))}</button>
+                <button type="button" class="btn btn-secondary" id="mrComplete">${esc(T('review.complete'))}</button></div>` : ''}`;
+        if (pr && !pr.gone) $('mrRootUnknown').hidden = false;
+        document.querySelectorAll('input[name=mrKnown]').forEach(r => r.addEventListener('change', () => {
+            const v = document.querySelector('input[name=mrKnown]:checked').value;
+            $('mrRootKnown').hidden = v === '0';
+            $('mrRootUnknown').hidden = v !== '0';
+        }));
+    }
+    function reviewBody() {
+        const answers = {};
+        document.querySelectorAll('#miReview [data-answer]').forEach(t => { answers[t.dataset.answer] = t.value; });
+        const k = document.querySelector('input[name=mrKnown]:checked');
+        const body = { action: 'save_review', id: mi.id, answers, root_cause_known: !k || k.value === '' ? null : k.value === '1' };
+        if ($('mrRoot')) body.root_cause = $('mrRoot').value;
+        if ($('mrOwner') && $('mrOwner').value) body.owner_analyst_id = parseInt($('mrOwner').value, 10);
+        if ($('mrDue') && $('mrDue').value) body.due_date = $('mrDue').value;
+        return body;
+    }
+    function wireReview() {
+        $('miReview').addEventListener('click', async e => {
+            const id = e.target.id;
+            if (id === 'mrStart') {
+                const r = await post({ action: 'start_review', id: mi.id });
+                if (!r.success) { toast(r.error, 'error'); return; }
+                view();
+            } else if (id === 'mrSave') {
+                const r = await post(reviewBody());
+                if (!r.success) { toast(r.error, 'error'); return; }
+                toast(T('review.saved')); view();
+            } else if (id === 'mrComplete') {
+                const q = T('review.complete_confirm');
+                if (!(typeof window.showConfirm === 'function' ? await window.showConfirm(q) : window.confirm(q))) return;
+                const s = await post(reviewBody());   // what is on the screen is saved first
+                if (!s.success) { toast(s.error, 'error'); return; }
+                const r = await post({ action: 'complete_review', id: mi.id });
+                if (!r.success) { toast(r.error, 'error'); view(); return; }
+                toast(T('review.completed')); view();
+            } else if (id === 'mrProblem') {
+                const s = await post(reviewBody());
+                if (!s.success) { toast(s.error, 'error'); return; }
+                const r = await post({ action: 'review_problem', id: mi.id });
+                if (!r.success) { toast(r.error, 'error'); return; }
+                view();
+            } else if (id === 'mrActAdd') {
+                const title = $('mrActTitle').value.trim();
+                if (!title) { $('mrActTitle').focus(); return; }
+                const s = await post(reviewBody());   // keep what was typed above
+                if (!s.success) { toast(s.error, 'error'); return; }
+                const r = await post({ action: 'review_action', id: mi.id, title, assigned_analyst_id: parseInt($('mrActWho').value, 10) || 0, due_date: $('mrActBy').value });
+                if (!r.success) { toast(r.error, 'error'); return; }
+                view();
+            }
+        });
+    }
+
     function drawView() {
         $('miView').hidden = false;
         $('miTitle').textContent = mi.reference + (mi.ticket ? ' - ' + mi.ticket.subject : '');
@@ -404,10 +528,12 @@
         $('miUpdateForm').hidden = !mi.can_update;
         $('miEndCard').hidden = !mi.can_run;
         drawComms();
+        drawReview();
     }
 
     function wireView() {
         wireComms();
+        wireReview();
         $('mdSave').addEventListener('click', async () => {
             const r = await post({ action: 'set_details', id: mi.id, summary: $('mdSummary').value, bridge_url: $('mdBridge').value.trim() });
             if (!r.success) { toast(r.error, 'error'); return; }
@@ -440,6 +566,11 @@
             $('mcStatusRow').hidden = !showStatus;
             $('mcStatus').checked = true;
             if (showStatus) $('mcStatusLabel').textContent = T('comms.resolve_status', { title: sti.title });
+            // Stage 4: the review - started by itself when required (said so), offered when optional.
+            $('mcReviewRow').hidden = !(h === 'resolved' && mi.review_mode === 'optional');
+            $('mcReview').checked = false;
+            $('mcReviewRequired').hidden = !(h === 'resolved' && mi.review_mode === 'required');
+            $('mcReviewRequired').textContent = T('review.resolve_required', { n: mi.review_due_days || 5 });
             openModal('miCloseModal');
             setTimeout(() => $('mcNote').focus(), 50);
         };
@@ -490,6 +621,7 @@
             const body = { action: 'close', id: mi.id, how, note: $('mcNote').value };
             if (!$('mcChildrenRow').hidden) body.resolve_children = $('mcChildren').checked;
             if (!$('mcStatusRow').hidden) body.resolve_status = $('mcStatus').checked;
+            if (!$('mcReviewRow').hidden) body.start_review = $('mcReview').checked;
             const r = await post(body);
             if (!r.success) { toast(r.error, 'error'); return; }
             closeModal('miCloseModal'); toast(T('view.saved')); view();

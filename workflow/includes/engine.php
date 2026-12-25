@@ -192,6 +192,8 @@ class WorkflowEngine
             'major_incident.stood_down' => 'A major incident is stood down (declared in error)',
             // Stage 3: an update was sent - take it to Teams, Slack or a webhook from here.
             'major_incident.update_sent' => 'A major incident update is sent',
+            // Stage 4: its post-incident review was completed.
+            'major_incident.review_completed' => 'A major incident review is completed',
             // GH #348: the requester withdrew it while it waited for approval.
             'catalogue_request.cancelled' => 'A catalogue request is cancelled by the requester',
             // GH #160 Part C1: one approval step passed and the request moved on to the next.
@@ -582,6 +584,7 @@ class WorkflowEngine
             'major_incident.resolved'   => array_merge($miFields, $fullTicket),
             'major_incident.stood_down' => array_merge($miFields, ['major_incident.stood_down_reason'], $fullTicket),
             'major_incident.update_sent' => array_merge($miFields, ['major_incident.update.message'], $fullTicket),
+            'major_incident.review_completed' => array_merge($miFields, ['major_incident.review.due_date'], $fullTicket),
             'access.change_approved' => [
                 'access_change.id', 'access_change.action', 'access_change.service.id', 'access_change.service.name',
                 'access_change.group.name', 'access_change.group.external_id', 'access_change.request_id', 'access_change.report_to',

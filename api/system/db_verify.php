@@ -1035,6 +1035,18 @@ try {
             $results[] = ['table' => 'major_incident_criteria', 'status' => 'seeded', 'details' => ['Inserted 4 default major incident criteria']];
         }
     }
+    // Stage 4: the review template - the questions ITIL's major incident review asks.
+    if ($tableExists('major_incident_review_questions')) {
+        if ((int) $conn->query("SELECT COUNT(*) FROM major_incident_review_questions")->fetchColumn() === 0) {
+            $conn->exec("INSERT INTO major_incident_review_questions (question, hint, display_order) VALUES
+                ('What happened?', 'In order: what was seen first, what was found, what fixed it. The timeline has the times.', 10),
+                ('Who and what was affected, and for how long?', 'The services, the sites, the number of people, and any cost or harm to the business.', 20),
+                ('What went well?', 'What helped - so it is done again next time.', 30),
+                ('What did not go well?', 'Slow steps, missing information, people not told - without blame.', 40),
+                ('What will we do differently?', 'Each change that needs doing becomes an action below, with a person and a date.', 50)");
+            $results[] = ['table' => 'major_incident_review_questions', 'status' => 'seeded', 'details' => ['Inserted 5 default review questions']];
+        }
+    }
     if ($tableExists('major_incident_roles')) {
         if ((int) $conn->query("SELECT COUNT(*) FROM major_incident_roles")->fetchColumn() === 0) {
             $conn->exec("INSERT INTO major_incident_roles (name, description, is_manager, is_required, display_order) VALUES
@@ -3746,6 +3758,9 @@ try {
         ['major_incident_role_holders', 'fk_major_incident_role_holders_mi', "ALTER TABLE major_incident_role_holders ADD CONSTRAINT fk_major_incident_role_holders_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
         ['major_incident_events', 'fk_major_incident_events_mi', "ALTER TABLE major_incident_events ADD CONSTRAINT fk_major_incident_events_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
         ['major_incident_comms', 'fk_major_incident_comms_mi', "ALTER TABLE major_incident_comms ADD CONSTRAINT fk_major_incident_comms_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
+        ['major_incident_reviews', 'fk_major_incident_reviews_mi', "ALTER TABLE major_incident_reviews ADD CONSTRAINT fk_major_incident_reviews_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
+        ['major_incident_review_answers', 'fk_major_incident_review_answers_review', "ALTER TABLE major_incident_review_answers ADD CONSTRAINT fk_major_incident_review_answers_review FOREIGN KEY (review_id) REFERENCES major_incident_reviews (id) ON DELETE CASCADE"],
+        ['major_incident_review_actions', 'fk_major_incident_review_actions_review', "ALTER TABLE major_incident_review_actions ADD CONSTRAINT fk_major_incident_review_actions_review FOREIGN KEY (review_id) REFERENCES major_incident_reviews (id) ON DELETE CASCADE"],
         ['contract_notice_cycles', 'fk_contract_notice_cycles_contract', "ALTER TABLE contract_notice_cycles ADD CONSTRAINT fk_contract_notice_cycles_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE CASCADE"],   // GH #570
         ['domain_finding_acceptances', 'fk_dom_accept_domain', "ALTER TABLE domain_finding_acceptances ADD CONSTRAINT fk_dom_accept_domain FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE"],
         ['change_checklist_steps', 'fk_change_chk_steps_chk', "ALTER TABLE change_checklist_steps ADD CONSTRAINT fk_change_chk_steps_chk FOREIGN KEY (change_checklist_id) REFERENCES change_checklists (id) ON DELETE CASCADE"],

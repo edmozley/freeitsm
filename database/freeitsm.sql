@@ -5612,6 +5612,64 @@ CREATE TABLE IF NOT EXISTS `major_incident_comms` (
     CONSTRAINT `fk_major_incident_comms_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Stage 4: the post-incident review. One per major incident, owned by its manager, due in N
+-- working days (Settings -> General); its questions are COPIED from the template when it starts,
+-- so changing the template never rewrites a review. Actions are tasks; "root cause not known"
+-- is a problem linked to the major incident's ticket.
+CREATE TABLE IF NOT EXISTS `major_incident_review_questions` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `question`       VARCHAR(300) NOT NULL,
+    `hint`           VARCHAR(500) NULL,
+    `display_order`  INT NOT NULL DEFAULT 0,
+    `is_active`      TINYINT(1) NOT NULL DEFAULT 1,
+    `is_demo`        TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `major_incident_reviews` (
+    `id`                 INT NOT NULL AUTO_INCREMENT,
+    `major_incident_id`  INT NOT NULL,
+    `status`             VARCHAR(12) NOT NULL DEFAULT 'open',   -- open | completed
+    `owner_analyst_id`   INT NULL,
+    `due_date`           DATE NULL,
+    `root_cause_known`   TINYINT(1) NULL,     -- NULL not decided, 1 known (root_cause says what), 0 not known (problem_id)
+    `root_cause`         TEXT NULL,
+    `problem_id`         INT NULL,
+    `created_datetime`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `completed_by`       INT NULL,
+    `completed_datetime` DATETIME NULL,
+    `is_demo`            TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_major_incident_reviews_mi` (`major_incident_id`),
+    KEY `idx_major_incident_reviews_open` (`status`, `due_date`),
+    CONSTRAINT `fk_major_incident_reviews_mi` FOREIGN KEY (`major_incident_id`) REFERENCES `major_incidents` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `major_incident_review_answers` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `review_id`      INT NOT NULL,
+    `question_id`    INT NULL,            -- the template question it came from (it may change or go)
+    `question`       VARCHAR(300) NOT NULL,
+    `hint`           VARCHAR(500) NULL,
+    `answer`         TEXT NULL,
+    `display_order`  INT NOT NULL DEFAULT 0,
+    `is_demo`        TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_major_incident_review_answers_review` (`review_id`),
+    CONSTRAINT `fk_major_incident_review_answers_review` FOREIGN KEY (`review_id`) REFERENCES `major_incident_reviews` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `major_incident_review_actions` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `review_id`         INT NOT NULL,
+    `task_id`           INT NOT NULL,     -- the task the action became (a deleted task shows as gone)
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_major_incident_review_actions_review` (`review_id`),
+    CONSTRAINT `fk_major_incident_review_actions_review` FOREIGN KEY (`review_id`) REFERENCES `major_incident_reviews` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `problem_statuses` (
     `id`               INT NOT NULL AUTO_INCREMENT,
     `name`             VARCHAR(100) NOT NULL,

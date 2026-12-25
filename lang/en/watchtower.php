@@ -263,6 +263,7 @@ return [
         'metric_ended'    => 'Ended in 30 days',
         'roles_missing'   => '<span class="wt-attention-bold">{count}</span> live major incident(s) with a required role nobody holds yet',
         'active'          => '<span class="wt-attention-bold">{count}</span> major incident(s) live now',
+        'reviews_overdue' => '<span class="wt-attention-bold">{count}</span> post-incident review(s) past their due date',
         'all_clear'       => 'No live major incidents',
     ],
     // Logistics (#554)

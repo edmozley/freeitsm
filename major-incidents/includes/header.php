@@ -24,7 +24,8 @@ $miHeaderAnalyst = (int) $_SESSION['analyst_id'];
 $miHeaderConn = connectToDatabase();
 $miCanSettings = analystHasCapability($miHeaderConn, $miHeaderAnalyst, Cap::MAJOR_INCIDENTS_GENERAL)
     || analystHasCapability($miHeaderConn, $miHeaderAnalyst, Cap::MAJOR_INCIDENTS_CRITERIA)
-    || analystHasCapability($miHeaderConn, $miHeaderAnalyst, Cap::MAJOR_INCIDENTS_ROLES);
+    || analystHasCapability($miHeaderConn, $miHeaderAnalyst, Cap::MAJOR_INCIDENTS_ROLES)
+    || analystHasCapability($miHeaderConn, $miHeaderAnalyst, Cap::MAJOR_INCIDENTS_REVIEW);
 
 require_once $path_prefix . 'includes/waffle-menu.php';
 ?>

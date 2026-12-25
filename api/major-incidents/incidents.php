@@ -19,6 +19,9 @@
  *        {action: set_cadence, id, minutes|null}  |  {action: set_stakeholders, id, emails}
  *        {action: open_status, id, title, services, message}  |  {action: link_status, id, status_incident_id}  |  {action: unlink_status, id}
  *        {action: open_channel, id}  |  {action: link_channel, id, channel_id}  |  {action: unlink_channel, id}
+ *   Stage 4, the review:
+ *   POST {action: start_review, id}  |  {action: save_review, id, answers {answer id: text}, root_cause_known, root_cause, owner_analyst_id, due_date}
+ *        {action: review_action, id, title, assigned_analyst_id, due_date}  |  {action: review_problem, id}  |  {action: complete_review, id}
  */
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
@@ -144,7 +147,8 @@ try {
         case 'close':
             $kids = array_key_exists('resolve_children', $in) ? (bool)$in['resolve_children'] : null;
             $status = array_key_exists('resolve_status', $in) ? (bool)$in['resolve_status'] : null;
-            MajorIncidentsService::close($conn, $ctx, $id, (string)($in['how'] ?? ''), (string)($in['note'] ?? ''), $kids, $status);
+            $review = array_key_exists('start_review', $in) ? (bool)$in['start_review'] : null;
+            MajorIncidentsService::close($conn, $ctx, $id, (string)($in['how'] ?? ''), (string)($in['note'] ?? ''), $kids, $status, $review);
             $out = [];
             break;
         case 'add_children':
@@ -189,6 +193,24 @@ try {
             break;
         case 'unlink_channel':
             MajorIncidentsService::unlinkChannel($conn, $ctx, $id);
+            $out = [];
+            break;
+        // Stage 4
+        case 'start_review':
+            $out = ['review_id' => MajorIncidentsService::startReview($conn, $ctx, $id)];
+            break;
+        case 'save_review':
+            MajorIncidentsService::saveReview($conn, $ctx, $id, array_intersect_key($in, ['answers' => 1, 'root_cause_known' => 1, 'root_cause' => 1, 'owner_analyst_id' => 1, 'due_date' => 1]));
+            $out = [];
+            break;
+        case 'review_action':
+            $out = ['task_id' => MajorIncidentsService::addReviewAction($conn, $ctx, $id, array_intersect_key($in, ['title' => 1, 'assigned_analyst_id' => 1, 'due_date' => 1]))];
+            break;
+        case 'review_problem':
+            $out = ['problem_id' => MajorIncidentsService::openReviewProblem($conn, $ctx, $id)];
+            break;
+        case 'complete_review':
+            MajorIncidentsService::completeReview($conn, $ctx, $id);
             $out = [];
             break;
         default:

@@ -257,7 +257,9 @@ function wtExtMajorIncidents(?array $mi): ?array
     $l = [];
     if ($act > 0) $l[] = wtExtLine(strip_tags($T('active', ['count' => $act])), 'red', 'major-incidents/?status=active');
     if ($miss > 0) $l[] = wtExtLine(strip_tags($T('roles_missing', ['count' => $miss])), 'amber', 'major-incidents/?status=active');
-    if (!$act) $l[] = wtExtLine($T('all_clear'), 'green');
+    $rev = (int)($mi['reviews_overdue'] ?? 0);   // stage 4
+    if ($rev > 0) $l[] = wtExtLine(strip_tags($T('reviews_overdue', ['count' => $rev])), 'amber', 'major-incidents/?status=review_overdue');
+    if (!$act && !$rev) $l[] = wtExtLine($T('all_clear'), 'green');
     return ['title' => t('watchtower.cards.major_incidents'), 'link' => 'major-incidents/dashboard.php', 'dot' => $act ? 'red' : 'green', 'metrics' => $m, 'lines' => $l];
 }
 
