@@ -1,0 +1,196 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "4db2395bb87ccdb72c3b",
+    "position": {
+        "x": 538,
+        "y": 565,
+        "z": 0,
+        "height": 312,
+        "width": 1038,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "tableEx",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_assets"
+                                        }
+                                    },
+                                    "Property": "asset_tag"
+                                }
+                            },
+                            "queryRef": "reporting_assets.asset_tag",
+                            "nativeQueryRef": "asset_tag",
+                            "displayName": "Asset tag"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_assets"
+                                        }
+                                    },
+                                    "Property": "hostname"
+                                }
+                            },
+                            "queryRef": "reporting_assets.hostname",
+                            "nativeQueryRef": "hostname",
+                            "displayName": "Hostname"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_assets"
+                                        }
+                                    },
+                                    "Property": "asset_type"
+                                }
+                            },
+                            "queryRef": "reporting_assets.asset_type",
+                            "nativeQueryRef": "asset_type",
+                            "displayName": "Asset type"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_assets"
+                                        }
+                                    },
+                                    "Property": "model"
+                                }
+                            },
+                            "queryRef": "reporting_assets.model",
+                            "nativeQueryRef": "model",
+                            "displayName": "Model"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_assets"
+                                        }
+                                    },
+                                    "Property": "location"
+                                }
+                            },
+                            "queryRef": "reporting_assets.location",
+                            "nativeQueryRef": "location",
+                            "displayName": "Location"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_assets"
+                                        }
+                                    },
+                                    "Property": "warranty_expiry"
+                                }
+                            },
+                            "queryRef": "reporting_assets.warranty_expiry",
+                            "nativeQueryRef": "warranty_expiry",
+                            "displayName": "Warranty expiry"
+                        },
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "Warranty days left"
+                                }
+                            },
+                            "queryRef": "Metrics.Warranty days left",
+                            "nativeQueryRef": "Warranty days left"
+                        }
+                    ]
+                }
+            },
+            "sortDefinition": {
+                "sort": [
+                    {
+                        "field": {
+                            "Measure": {
+                                "Expression": {
+                                    "SourceRef": {
+                                        "Entity": "Metrics"
+                                    }
+                                },
+                                "Property": "Warranty days left"
+                            }
+                        },
+                        "direction": "Ascending"
+                    }
+                ],
+                "isDefaultSort": true
+            }
+        },
+        "objects": {
+            "total": [
+                {
+                    "properties": {
+                        "totals": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "false"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "visualContainerObjects": {
+            "title": [
+                {
+                    "properties": {
+                        "show": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "true"
+                                }
+                            }
+                        },
+                        "text": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "'Warranties ending in the next 90 days'"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "subTitle": [
+                {
+                    "properties": {
+                        "show": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "false"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

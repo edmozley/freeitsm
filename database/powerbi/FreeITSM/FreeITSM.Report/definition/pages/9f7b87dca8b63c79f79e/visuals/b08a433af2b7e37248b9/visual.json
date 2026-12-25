@@ -1,0 +1,46 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "b08a433af2b7e37248b9",
+    "position": {
+        "x": 24,
+        "y": 12,
+        "z": 0,
+        "height": 84,
+        "width": 860,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "textbox",
+        "objects": {
+            "general": [
+                {
+                    "properties": {
+                        "paragraphs": [
+                            {
+                                "textRuns": [
+                                    {
+                                        "value": "Assets",
+                                        "textStyle": {
+                                            "fontWeight": "bold",
+                                            "fontSize": "22pt"
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "textRuns": [
+                                    {
+                                        "value": "The estate as it is now",
+                                        "textStyle": {
+                                            "fontSize": "10pt"
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    }
+}

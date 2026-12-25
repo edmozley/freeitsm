@@ -1,0 +1,282 @@
+/// Every change: its type, status and risk, who asked for it and who is doing it, and when it is planned.
+table reporting_changes
+	lineageTag: 7a5d3e7e-63f7-2b00-0631-a3f6a0ae4da7
+
+	/// The change's id.
+	column change_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 925d2258-398f-a444-d187-623b5f5b4518
+		summarizeBy: none
+		sourceColumn: change_id
+
+		annotation SummarizationSetBy = User
+
+	/// The reference people see, e.g. CHG-0042.
+	column change_ref
+		dataType: string
+		lineageTag: cc3dbe2f-44d9-79c0-1884-502de69afd22
+		summarizeBy: none
+		sourceColumn: change_ref
+
+		annotation SummarizationSetBy = User
+
+	/// The title.
+	column title
+		dataType: string
+		lineageTag: 55b23b51-d57b-e174-4a2e-3ff3000e07ac
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = User
+
+	/// The company it belongs to (never NULL - see reporting_tickets).
+	column company_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e725dc48-bf63-9584-6fd5-ac46403aca19
+		summarizeBy: none
+		sourceColumn: company_id
+
+		annotation SummarizationSetBy = User
+
+	/// That company's name.
+	column company_name
+		dataType: string
+		lineageTag: 754c4c72-b29a-e673-38d8-98982419c942
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = User
+
+	/// Standard, Normal, Emergency ... (your own types).
+	column change_type
+		dataType: string
+		lineageTag: 00358a02-f4b4-2858-449b-e167fe84f259
+		summarizeBy: none
+		sourceColumn: change_type
+
+		annotation SummarizationSetBy = User
+
+	/// The status name now.
+	column status
+		dataType: string
+		lineageTag: ac588a40-8fbc-c7e5-ce67-726e517e3e18
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	/// The stage that status belongs to (your statuses each sit in a stage).
+	column status_stage
+		dataType: string
+		lineageTag: 13941e0c-2da5-c9b8-b9cb-7356b0e64400
+		summarizeBy: none
+		sourceColumn: status_stage
+
+		annotation SummarizationSetBy = User
+
+	/// 1 when the status counts as closed (finished, cancelled, rejected ...).
+	column status_is_closed
+		dataType: int64
+		formatString: 0
+		lineageTag: 0603bae8-0187-26d6-e6d7-7915d7d19f9e
+		summarizeBy: none
+		sourceColumn: status_is_closed
+
+		annotation SummarizationSetBy = User
+
+	/// The priority name.
+	column priority
+		dataType: string
+		lineageTag: 9b714dbc-fb94-c140-7632-44271405a651
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = User
+
+	/// The impact name.
+	column impact
+		dataType: string
+		lineageTag: 693b800e-26ae-4c3d-b155-bb7ba049a68c
+		summarizeBy: none
+		sourceColumn: impact
+
+		annotation SummarizationSetBy = User
+
+	/// The category name (or the older free-text category, for changes made before categories were a list).
+	column category
+		dataType: string
+		lineageTag: f1e2e41c-f10a-87f9-a48e-df869cc10820
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	/// The risk level worked out from its risk policy, e.g. Low, Medium, High.
+	column risk_level
+		dataType: string
+		lineageTag: a85f42b0-4ee9-4243-4bac-4cd0d2484f73
+		summarizeBy: none
+		sourceColumn: risk_level
+
+		annotation SummarizationSetBy = User
+
+	/// The risk score (likelihood x impact).
+	column risk_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ea9a57e-6be1-d4ae-4ed0-d9b0bef3ee69
+		summarizeBy: none
+		sourceColumn: risk_score
+
+	/// 1 when it needs the change advisory board.
+	column cab_required
+		dataType: int64
+		formatString: 0
+		lineageTag: e4a59a5e-6026-2d49-c619-8a3302f76d0d
+		summarizeBy: none
+		sourceColumn: cab_required
+
+	/// The analyst who requested it.
+	column requester_id
+		dataType: int64
+		formatString: 0
+		lineageTag: edf9b42d-6078-90cc-c4af-afbfb5446aa2
+		summarizeBy: none
+		sourceColumn: requester_id
+
+		annotation SummarizationSetBy = User
+
+	/// Their name.
+	column requester_name
+		dataType: string
+		lineageTag: 98f44270-26ed-18ea-1c2f-81b6cf6182c5
+		summarizeBy: none
+		sourceColumn: requester_name
+
+		annotation SummarizationSetBy = User
+
+	/// The analyst doing it.
+	column assigned_to_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c87d2a8-df2b-fedb-d7a5-59b5e28f52f5
+		summarizeBy: none
+		sourceColumn: assigned_to_id
+
+		annotation SummarizationSetBy = User
+
+	/// Their name.
+	column assigned_to_name
+		dataType: string
+		lineageTag: 8f1e65ff-f9a4-070a-71c4-48d3b894e9a5
+		summarizeBy: none
+		sourceColumn: assigned_to_name
+
+		annotation SummarizationSetBy = User
+
+	/// When it was approved, in UTC, or NULL.
+	column approved_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: a2e7d20e-0c1d-97f5-c91c-0c93abca8767
+		summarizeBy: none
+		sourceColumn: approved_utc
+
+	/// Planned start of the work, in UTC.
+	column work_start_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: a46d9b11-2a69-72ab-3a14-6c8f6c7010ee
+		summarizeBy: none
+		sourceColumn: work_start_utc
+
+	/// Planned end of the work, in UTC.
+	column work_end_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 7a8a4b44-145c-3621-96d1-8e681d526e17
+		summarizeBy: none
+		sourceColumn: work_end_utc
+
+	/// Planned start of any outage, in UTC.
+	column outage_start_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: fa4d0336-9371-ffef-18e1-cb16eabfcec7
+		summarizeBy: none
+		sourceColumn: outage_start_utc
+
+	/// Planned end of any outage, in UTC.
+	column outage_end_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: d142a64f-a6d3-ba4b-2ff7-121970e840e6
+		summarizeBy: none
+		sourceColumn: outage_end_utc
+
+	/// From the post-implementation review: 1 successful, 0 not, NULL not reviewed.
+	column pir_was_successful
+		dataType: int64
+		formatString: 0
+		lineageTag: 4b2513b9-351e-1132-f273-e675426be747
+		summarizeBy: none
+		sourceColumn: pir_was_successful
+
+	/// When it was raised, in UTC.
+	column created_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 28e45d90-9945-40d3-2651-83e98f13f13f
+		summarizeBy: none
+		sourceColumn: created_utc
+
+	/// When it was last changed, in UTC.
+	column modified_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: ee14def2-6c7b-726d-4fce-2122b7906757
+		summarizeBy: none
+		sourceColumn: modified_utc
+
+	/// 1 for demo data.
+	column is_demo
+		dataType: int64
+		formatString: 0
+		lineageTag: ad4f6e93-54be-0445-b87f-670b76b7c86f
+		summarizeBy: none
+		sourceColumn: is_demo
+
+		annotation SummarizationSetBy = User
+
+	/// The date of created_utc (UTC), to join to the Date table.
+	column created_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 726c94c8-4fb4-3fd0-5e6b-c366c31233a5
+		summarizeBy: none
+		sourceColumn: created_date
+
+	/// The date of work_start_utc (UTC), to join to the Date table.
+	column work_start_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 20cbf6bf-8c93-aeac-bf5a-ae13bc43a150
+		summarizeBy: none
+		sourceColumn: work_start_date
+
+	partition reporting_changes = m
+		mode: import
+		source =
+				let
+				    Rows = Odbc.Query("Driver={" & OdbcDriver & "};Server=" & Server & ";Port=" & Port & ";Database=" & Database,
+				        "SELECT * FROM `reporting_changes`" & (if IncludeDemoData then "" else " WHERE is_demo = 0")),
+				    Local = Table.Buffer(Rows),
+				    NotSet = Table.ReplaceValue(Local, null, "(not set)", Replacer.ReplaceValue, {"company_name", "change_type", "status", "status_stage", "priority", "impact", "category", "risk_level", "requester_name", "assigned_to_name"}),
+				    With_created_date = Table.AddColumn(NotSet, "created_date", each if [created_utc] = null then null else DateTime.From(DateTime.Date([created_utc])), type datetime),
+				    With_work_start_date = Table.AddColumn(With_created_date, "work_start_date", each if [work_start_utc] = null then null else DateTime.From(DateTime.Date([work_start_utc])), type datetime)
+				in
+				    With_work_start_date
+
+	annotation PBI_ResultType = Table

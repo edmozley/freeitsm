@@ -1,0 +1,39 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "8d24d09cd137541344e6",
+    "position": {
+        "x": 806,
+        "y": 114,
+        "z": 0,
+        "height": 112,
+        "width": 183.5,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "card",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "Needing CAB (card)"
+                                }
+                            },
+                            "queryRef": "Metrics.Needing CAB (card)",
+                            "nativeQueryRef": "Needing CAB (card)",
+                            "displayName": "Needing CAB"
+                        }
+                    ]
+                }
+            }
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

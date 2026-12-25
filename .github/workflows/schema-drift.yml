@@ -113,3 +113,8 @@ jobs:
       #    columns its data dictionary lists, and the worked queries read only the views.
       - name: Reporting views match their data dictionary
         run: php tests/reporting-views.php
+
+      # 6. The Power BI template (database/powerbi/) is what scripts/gen_powerbi_template.php
+      #    writes, reads only the views, and the .pbit was saved from that project.
+      - name: Power BI template in step with the reporting views
+        run: php tests/powerbi-template.php

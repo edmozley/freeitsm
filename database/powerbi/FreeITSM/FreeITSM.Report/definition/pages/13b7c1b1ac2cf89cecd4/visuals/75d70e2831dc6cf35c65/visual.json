@@ -1,0 +1,39 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "75d70e2831dc6cf35c65",
+    "position": {
+        "x": 806,
+        "y": 114,
+        "z": 0,
+        "height": 112,
+        "width": 183.5,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "card",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "First-time fix % (card)"
+                                }
+                            },
+                            "queryRef": "Metrics.First-time fix % (card)",
+                            "nativeQueryRef": "First-time fix % (card)",
+                            "displayName": "First-time fix %"
+                        }
+                    ]
+                }
+            }
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

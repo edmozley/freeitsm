@@ -1,0 +1,61 @@
+/// One row per day: filter any page by date with this table.
+table Date
+	dataCategory: Time
+	lineageTag: 4ee7fa4c-7ed6-c340-7adf-755e99098afd
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 0cdfe2a5-a64f-da11-08fc-6b20b6f2281a
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 22b56f46-5404-005c-d9b5-45d750aa7295
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	column Month
+		dataType: string
+		lineageTag: 8fdd3ecf-b2b2-2504-81e3-0ee623acc834
+		summarizeBy: none
+		sourceColumn: [Month]
+
+	column 'Month name'
+		dataType: string
+		lineageTag: a2df4b9d-eef1-a83b-2320-b173dd7f4495
+		summarizeBy: none
+		sourceColumn: [Month name]
+		sortByColumn: Month
+
+	column Quarter
+		dataType: string
+		lineageTag: adf30f95-eea2-cb34-d0b4-8fec44581f94
+		summarizeBy: none
+		sourceColumn: [Quarter]
+
+	column 'Week starting'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: a755647d-c6eb-b683-6728-ad424a77cdd8
+		summarizeBy: none
+		sourceColumn: [Week starting]
+
+	partition Date = calculated
+		mode: import
+		source = ```
+				VAR firstDay = COALESCE(MIN(reporting_tickets[created_date]), TODAY() - 365)
+				RETURN ADDCOLUMNS(
+				    CALENDAR(DATE(YEAR(firstDay), 1, 1), DATE(YEAR(TODAY()) + 1, 12, 31)),
+				    "Year", YEAR([Date]),
+				    "Month", FORMAT([Date], "yyyy-mm"),
+				    "Month name", FORMAT([Date], "mmm yyyy"),
+				    "Quarter", YEAR([Date]) & " Q" & QUARTER([Date]),
+				    "Week starting", [Date] - WEEKDAY([Date], 2) + 1
+				)
+				```
+
+	annotation PBI_Id = f5f8776b9a19d3f1aeab

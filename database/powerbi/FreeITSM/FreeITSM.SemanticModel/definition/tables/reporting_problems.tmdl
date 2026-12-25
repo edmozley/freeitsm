@@ -1,0 +1,163 @@
+/// Every problem: its status and priority, whether it is a known error, who owns it, and how many tickets are linked to it.
+table reporting_problems
+	lineageTag: aadfcb57-f630-ac04-ce35-ee7c20944210
+
+	/// The problem's id.
+	column problem_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e6cb6e05-8914-7592-ceaf-83dac4e7ee68
+		summarizeBy: none
+		sourceColumn: problem_id
+
+		annotation SummarizationSetBy = User
+
+	/// The number people see, e.g. PRB-0007.
+	column problem_number
+		dataType: string
+		lineageTag: 12aba0fc-c600-e031-ca9d-abf257b7a6f3
+		summarizeBy: none
+		sourceColumn: problem_number
+
+		annotation SummarizationSetBy = User
+
+	/// The title.
+	column title
+		dataType: string
+		lineageTag: 3aa53167-1b60-0e05-1cb4-2318bc1b0a13
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = User
+
+	/// The company it belongs to (never NULL - see reporting_tickets).
+	column company_id
+		dataType: int64
+		formatString: 0
+		lineageTag: daa10a52-b710-28b9-5eaf-9c6ec93ea074
+		summarizeBy: none
+		sourceColumn: company_id
+
+		annotation SummarizationSetBy = User
+
+	/// That company's name.
+	column company_name
+		dataType: string
+		lineageTag: 44ebc360-dc38-ca91-1245-9396d77f417c
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = User
+
+	/// The status name now.
+	column status
+		dataType: string
+		lineageTag: 252aef26-cee6-45e3-eab3-b23c55f84501
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	/// 1 when the status counts as closed.
+	column status_is_closed
+		dataType: int64
+		formatString: 0
+		lineageTag: 92a0388b-49ec-3654-e80c-5d4f9e56250f
+		summarizeBy: none
+		sourceColumn: status_is_closed
+
+		annotation SummarizationSetBy = User
+
+	/// The priority name.
+	column priority
+		dataType: string
+		lineageTag: 8dadf229-b535-d345-dd34-b8943a1681b0
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = User
+
+	/// 1 when it is recorded as a known error (a root cause or workaround is known).
+	column is_known_error
+		dataType: int64
+		formatString: 0
+		lineageTag: 7cf9c914-a8e8-cd11-d8d8-4dc27a71fbfc
+		summarizeBy: none
+		sourceColumn: is_known_error
+
+		annotation SummarizationSetBy = User
+
+	/// The analyst who owns it.
+	column owner_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c8b6796-85ff-770b-a408-ced9c43d7662
+		summarizeBy: none
+		sourceColumn: owner_id
+
+		annotation SummarizationSetBy = User
+
+	/// Their name.
+	column owner_name
+		dataType: string
+		lineageTag: c1048562-29a8-668d-fb8d-cd99a83bb2a6
+		summarizeBy: none
+		sourceColumn: owner_name
+
+		annotation SummarizationSetBy = User
+
+	/// How many tickets are linked to it.
+	column linked_ticket_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 614ce45e-5cc5-7845-b990-bf8b396bb6cc
+		summarizeBy: none
+		sourceColumn: linked_ticket_count
+
+	/// When it was raised, in UTC.
+	column created_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: c8be45df-e3f1-75f1-3f30-42d3588ee937
+		summarizeBy: none
+		sourceColumn: created_utc
+
+	/// When it was closed, in UTC, or NULL.
+	column closed_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 45cd17b7-f327-db35-85bf-363ebb8f4c9d
+		summarizeBy: none
+		sourceColumn: closed_utc
+
+	/// 1 for demo data.
+	column is_demo
+		dataType: int64
+		formatString: 0
+		lineageTag: 86891d49-79ed-92bf-b5e6-14ce8c569a25
+		summarizeBy: none
+		sourceColumn: is_demo
+
+		annotation SummarizationSetBy = User
+
+	/// The date of created_utc (UTC), to join to the Date table.
+	column created_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 34866464-83de-8f3d-d390-1944d42b536c
+		summarizeBy: none
+		sourceColumn: created_date
+
+	partition reporting_problems = m
+		mode: import
+		source =
+				let
+				    Rows = Odbc.Query("Driver={" & OdbcDriver & "};Server=" & Server & ";Port=" & Port & ";Database=" & Database,
+				        "SELECT * FROM `reporting_problems`" & (if IncludeDemoData then "" else " WHERE is_demo = 0")),
+				    Local = Table.Buffer(Rows),
+				    NotSet = Table.ReplaceValue(Local, null, "(not set)", Replacer.ReplaceValue, {"company_name", "status", "priority", "owner_name"}),
+				    With_created_date = Table.AddColumn(NotSet, "created_date", each if [created_utc] = null then null else DateTime.From(DateTime.Date([created_utc])), type datetime)
+				in
+				    With_created_date
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,39 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "016dc2bf78b9a556728a",
+    "position": {
+        "x": 610.5,
+        "y": 114,
+        "z": 0,
+        "height": 112,
+        "width": 183.5,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "card",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "Changes next 14 days (card)"
+                                }
+                            },
+                            "queryRef": "Metrics.Changes next 14 days (card)",
+                            "nativeQueryRef": "Changes next 14 days (card)",
+                            "displayName": "Next 14 days"
+                        }
+                    ]
+                }
+            }
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

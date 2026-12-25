@@ -1,0 +1,39 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "ac935b9a95970a28dd31",
+    "position": {
+        "x": 1392.5,
+        "y": 114,
+        "z": 0,
+        "height": 112,
+        "width": 183.5,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "card",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "Assets in use (card)"
+                                }
+                            },
+                            "queryRef": "Metrics.Assets in use (card)",
+                            "nativeQueryRef": "Assets in use (card)",
+                            "displayName": "Assets in use"
+                        }
+                    ]
+                }
+            }
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

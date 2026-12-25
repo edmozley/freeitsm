@@ -1,0 +1,39 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "278565fe7d0e8f37dccb",
+    "position": {
+        "x": 219.5,
+        "y": 114,
+        "z": 0,
+        "height": 112,
+        "width": 183.5,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "card",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "Open changes (card)"
+                                }
+                            },
+                            "queryRef": "Metrics.Open changes (card)",
+                            "nativeQueryRef": "Open changes (card)",
+                            "displayName": "Open changes"
+                        }
+                    ]
+                }
+            }
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

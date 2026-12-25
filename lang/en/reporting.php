@@ -766,6 +766,22 @@ return [
         'own_connect_body' => 'Excel and Power BI connect through the free MySQL ODBC driver; any SQL tool connects directly. Every view and column is described in the data dictionary, with worked queries for the questions people ask most.',
         'own_wiki'         => 'Step-by-step setup, the data dictionary and worked queries are on the wiki:',
         'own_wiki_link'    => 'Reporting on your data',
+        // The Power BI template (database/powerbi/FreeITSM.pbit; wiki Power-BI-Template).
+        'pbi_heading'      => 'Power BI template',
+        'pbi_intro'        => 'A ready-made Power BI report on the reporting views: four pages of dashboards you can use as they are or change. It holds no data - it reads your own database when you open it.',
+        'pbi_download'     => 'Download',
+        'pbi_pages'        => 'What is in it',
+        'pbi_pages_body'   => 'Overview, Tickets, Changes and problems, and Assets: open and closed tickets, time to close, first-time fix, the open backlog by age, status, priority, team and owner, change success, known errors, warranties ending and asset spend - each page filtered by period and company.',
+        'pbi_driver'       => 'Before you start',
+        'pbi_driver_body'  => 'Install the free MySQL ODBC driver (Connector/ODBC, 64-bit) on the computer running Power BI Desktop, and create a read-only database account that can see the reporting views and nothing else.',
+        'pbi_open'         => 'Opening it',
+        'pbi_open_body'    => 'Power BI asks for the database server, port (usually 3306), the database name and the ODBC driver name exactly as Windows\' ODBC Data Sources (64-bit) app shows it. Leave Include demo data as false unless you are trying it on a demo install.',
+        'pbi_signin'       => 'Signing in',
+        'pbi_signin_body'  => 'Choose Database and sign in with the read-only account. Power BI keeps the sign-in on that computer; it is never saved in the report.',
+        'pbi_refresh'      => 'Keeping it up to date',
+        'pbi_refresh_body' => 'Refresh in Power BI Desktop whenever you like. To refresh on a schedule in the Power BI service, its on-premises data gateway must be able to reach your database. Times are UTC.',
+        'pbi_wiki'         => 'Step-by-step with pictures, and what each number counts:',
+        'pbi_wiki_link'    => 'Power BI template',
 
         // Section 5: Settings & filters
         's5_heading' => 'Settings & filters',

@@ -1,0 +1,33 @@
+relationship e4f9329f-9049-047d-eeb5-449c0c3eca71
+	fromColumn: reporting_tickets.created_date
+	toColumn: Date.Date
+
+relationship 9af46dc0-57f0-0130-ecb9-d5eaeeb63cf9
+	isActive: false
+	fromColumn: reporting_tickets.closed_date
+	toColumn: Date.Date
+
+relationship be1ff068-f48f-767c-1526-30913d1b2bf7
+	fromColumn: reporting_changes.created_date
+	toColumn: Date.Date
+
+relationship 997d939e-62f2-6b4c-c921-e69eaf96a20d
+	fromColumn: reporting_problems.created_date
+	toColumn: Date.Date
+
+relationship 923b92bd-a8b3-e804-94df-4659c03b0d04
+	fromColumn: reporting_tickets.company_id
+	toColumn: Company.company_id
+
+relationship d3ce3322-fe0b-8e3e-e8db-ca59f97508ea
+	fromColumn: reporting_changes.company_id
+	toColumn: Company.company_id
+
+relationship 48619a3a-a38e-0ee4-f066-eb9945782fcf
+	fromColumn: reporting_problems.company_id
+	toColumn: Company.company_id
+
+relationship 1920dea0-3565-8e40-3e71-d88a63e59a63
+	fromColumn: reporting_assets.company_id
+	toColumn: Company.company_id
+

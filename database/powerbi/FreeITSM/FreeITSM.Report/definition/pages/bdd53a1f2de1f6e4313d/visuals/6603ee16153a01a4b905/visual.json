@@ -1,0 +1,166 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "6603ee16153a01a4b905",
+    "position": {
+        "x": 538,
+        "y": 565,
+        "z": 0,
+        "height": 312,
+        "width": 1038,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "tableEx",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_problems"
+                                        }
+                                    },
+                                    "Property": "problem_number"
+                                }
+                            },
+                            "queryRef": "reporting_problems.problem_number",
+                            "nativeQueryRef": "problem_number",
+                            "displayName": "Problem number"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_problems"
+                                        }
+                                    },
+                                    "Property": "title"
+                                }
+                            },
+                            "queryRef": "reporting_problems.title",
+                            "nativeQueryRef": "title",
+                            "displayName": "Title"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_problems"
+                                        }
+                                    },
+                                    "Property": "priority"
+                                }
+                            },
+                            "queryRef": "reporting_problems.priority",
+                            "nativeQueryRef": "priority",
+                            "displayName": "Priority"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_problems"
+                                        }
+                                    },
+                                    "Property": "status"
+                                }
+                            },
+                            "queryRef": "reporting_problems.status",
+                            "nativeQueryRef": "status",
+                            "displayName": "Status"
+                        },
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "Tickets on open problems"
+                                }
+                            },
+                            "queryRef": "Metrics.Tickets on open problems",
+                            "nativeQueryRef": "Tickets on open problems"
+                        }
+                    ]
+                }
+            },
+            "sortDefinition": {
+                "sort": [
+                    {
+                        "field": {
+                            "Measure": {
+                                "Expression": {
+                                    "SourceRef": {
+                                        "Entity": "Metrics"
+                                    }
+                                },
+                                "Property": "Tickets on open problems"
+                            }
+                        },
+                        "direction": "Descending"
+                    }
+                ],
+                "isDefaultSort": true
+            }
+        },
+        "objects": {
+            "total": [
+                {
+                    "properties": {
+                        "totals": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "false"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "visualContainerObjects": {
+            "title": [
+                {
+                    "properties": {
+                        "show": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "true"
+                                }
+                            }
+                        },
+                        "text": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "'Open problems and the tickets on them'"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "subTitle": [
+                {
+                    "properties": {
+                        "show": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "false"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

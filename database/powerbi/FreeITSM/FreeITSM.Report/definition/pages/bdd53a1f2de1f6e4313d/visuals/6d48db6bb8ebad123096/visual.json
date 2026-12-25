@@ -1,0 +1,46 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "6d48db6bb8ebad123096",
+    "position": {
+        "x": 24,
+        "y": 12,
+        "z": 0,
+        "height": 84,
+        "width": 860,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "textbox",
+        "objects": {
+            "general": [
+                {
+                    "properties": {
+                        "paragraphs": [
+                            {
+                                "textRuns": [
+                                    {
+                                        "value": "Changes and problems",
+                                        "textStyle": {
+                                            "fontWeight": "bold",
+                                            "fontSize": "22pt"
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "textRuns": [
+                                    {
+                                        "value": "Changes raised in the period; open counts are as of now",
+                                        "textStyle": {
+                                            "fontSize": "10pt"
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    }
+}

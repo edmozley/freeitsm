@@ -1,0 +1,39 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "2e51e8f082cf416e8764",
+    "position": {
+        "x": 284.66666666666663,
+        "y": 114,
+        "z": 0,
+        "height": 112,
+        "width": 248.66666666666666,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "card",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "Closed tickets (card)"
+                                }
+                            },
+                            "queryRef": "Metrics.Closed tickets (card)",
+                            "nativeQueryRef": "Closed tickets (card)",
+                            "displayName": "Closed tickets"
+                        }
+                    ]
+                }
+            }
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

@@ -1,0 +1,21 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Server","Port","Database","OdbcDriver","IncludeDemoData","reporting_tickets","reporting_changes","reporting_problems","reporting_assets"]
+
+ref table reporting_tickets
+ref table reporting_changes
+ref table reporting_problems
+ref table reporting_assets
+ref table Date
+ref table Company
+ref table Metrics
+
+ref cultureInfo en-GB

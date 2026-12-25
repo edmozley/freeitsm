@@ -1,0 +1,326 @@
+/// Every ticket that is not in the trash: what it is, who raised it, who owns it, where it is now and when it opened and closed.
+table reporting_tickets
+	lineageTag: 8e9c7a2e-eaa4-5d86-daa2-e4d84af1e1a4
+
+	/// The ticket's id (the number in its web address).
+	column ticket_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ea2af59-4867-54dd-c083-9223188cc60b
+		summarizeBy: none
+		sourceColumn: ticket_id
+
+		annotation SummarizationSetBy = User
+
+	/// The ticket number people see, e.g. SD-2026-0042.
+	column ticket_number
+		dataType: string
+		lineageTag: d0e6270a-f768-56ca-a2c0-2ae47ade43f2
+		summarizeBy: none
+		sourceColumn: ticket_number
+
+		annotation SummarizationSetBy = User
+
+	/// The subject line. NULL for a confidential ticket - see is_confidential.
+	column subject
+		dataType: string
+		lineageTag: b49c030d-2cb4-4f6e-1f27-cd1973cbb62c
+		summarizeBy: none
+		sourceColumn: subject
+
+		annotation SummarizationSetBy = User
+
+	/// The company it belongs to. Never NULL: tickets with no company belong to the Default company.
+	column company_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e776fe8e-eec4-f17f-a214-6d2bc6ef0340
+		summarizeBy: none
+		sourceColumn: company_id
+
+		annotation SummarizationSetBy = User
+
+	/// That company's name.
+	column company_name
+		dataType: string
+		lineageTag: b988d7d4-9a50-e8f8-fd71-fb6b47c63066
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = User
+
+	/// The status name now, e.g. Open, In Progress, Resolved, Closed.
+	column status
+		dataType: string
+		lineageTag: 5a7d0f20-2668-bb0f-a10a-0dd7df4e32ab
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	/// 1 when the status counts as closed. Count closed tickets with this (or closed_utc), never by the status name: a status called "Resolved" may not be a closed one.
+	column status_is_closed
+		dataType: int64
+		formatString: 0
+		lineageTag: 26cac1b9-4f0c-01b1-513e-ffc442bf23fb
+		summarizeBy: none
+		sourceColumn: status_is_closed
+
+		annotation SummarizationSetBy = User
+
+	/// 1 when the status pauses the SLA clock (waiting on the requester or a supplier).
+	column status_pauses_sla
+		dataType: int64
+		formatString: 0
+		lineageTag: 617612f8-fddd-f5a5-eafa-45ef394572c1
+		summarizeBy: none
+		sourceColumn: status_pauses_sla
+
+		annotation SummarizationSetBy = User
+
+	/// The priority name.
+	column priority
+		dataType: string
+		lineageTag: 7f77f24a-6f2d-6dd9-c6bf-5d24d40f9319
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = User
+
+	/// The department name.
+	column department
+		dataType: string
+		lineageTag: 9a0233a4-bbb1-89ad-7690-8fbe7d07774f
+		summarizeBy: none
+		sourceColumn: department
+
+		annotation SummarizationSetBy = User
+
+	/// The ticket type (Incident, Service request ...).
+	column ticket_type
+		dataType: string
+		lineageTag: c46979c6-fd47-2f36-d977-58e070328a84
+		summarizeBy: none
+		sourceColumn: ticket_type
+
+		annotation SummarizationSetBy = User
+
+	/// The category name.
+	column category
+		dataType: string
+		lineageTag: 3d563694-510b-9526-0ce1-adc5c9bb4fd1
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	/// The category's parent, when categories are nested.
+	column parent_category
+		dataType: string
+		lineageTag: f01a3fa5-dc14-db10-ee8e-c024cb37ecf4
+		summarizeBy: none
+		sourceColumn: parent_category
+
+		annotation SummarizationSetBy = User
+
+	/// The category chosen when it was closed, if your install asks for one.
+	column closure_category
+		dataType: string
+		lineageTag: d522231d-44ea-87e9-d730-7785bdfe3c63
+		summarizeBy: none
+		sourceColumn: closure_category
+
+		annotation SummarizationSetBy = User
+
+	/// The resolution code chosen when it was closed, if your install asks for one.
+	column resolution_code
+		dataType: string
+		lineageTag: 3cbd5662-18c4-0e39-9179-39c130883e04
+		summarizeBy: none
+		sourceColumn: resolution_code
+
+		annotation SummarizationSetBy = User
+
+	/// How it came in: Email, Portal, Phone, Web chat ...
+	column origin
+		dataType: string
+		lineageTag: 575ce715-3f0c-79ad-dbca-bae10d5037b5
+		summarizeBy: none
+		sourceColumn: origin
+
+		annotation SummarizationSetBy = User
+
+	/// The team it is assigned to.
+	column team
+		dataType: string
+		lineageTag: bb75e73e-82a6-070f-2350-c3c4027a7e1e
+		summarizeBy: none
+		sourceColumn: team
+
+		annotation SummarizationSetBy = User
+
+	/// The analyst who owns it (the "Owner" on the ticket). Use this one: the older assigned-analyst column in the tickets table can be out of date.
+	column owner_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 652a4cf0-54d3-3b24-a155-e323f255b3d8
+		summarizeBy: none
+		sourceColumn: owner_id
+
+		annotation SummarizationSetBy = User
+
+	/// That analyst's name.
+	column owner_name
+		dataType: string
+		lineageTag: 6e9ca351-a8d8-1645-bb6c-98bcc207a9dc
+		summarizeBy: none
+		sourceColumn: owner_name
+
+		annotation SummarizationSetBy = User
+
+	/// The person who raised it (a portal user / requester).
+	column requester_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b3da77a5-975e-ff69-b13b-bfd1141881bd
+		summarizeBy: none
+		sourceColumn: requester_id
+
+		annotation SummarizationSetBy = User
+
+	/// Their name, or their email address when no name is recorded.
+	column requester_name
+		dataType: string
+		lineageTag: 01c2f9b4-0567-0222-b229-21f470eefe7a
+		summarizeBy: none
+		sourceColumn: requester_name
+
+		annotation SummarizationSetBy = User
+
+	/// Their email address.
+	column requester_email
+		dataType: string
+		lineageTag: 6ddddf33-2472-b01c-d82c-99ef06d1f41d
+		summarizeBy: none
+		sourceColumn: requester_email
+
+		annotation SummarizationSetBy = User
+
+	/// The location set on the ticket, if any.
+	column location
+		dataType: string
+		lineageTag: 8d2fb0ee-88f0-8ef2-4247-c28bb8e713b3
+		summarizeBy: none
+		sourceColumn: location
+
+		annotation SummarizationSetBy = User
+
+	/// When it was opened, in UTC. Convert to your own time zone before grouping by day.
+	column created_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 15bd8a43-cc2c-c750-cf10-4abd9677290d
+		summarizeBy: none
+		sourceColumn: created_utc
+
+	/// When it was last closed, in UTC. NULL while it is open.
+	column closed_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 72c3e48f-992e-9c79-a1a7-83ae7b38c367
+		summarizeBy: none
+		sourceColumn: closed_utc
+
+	/// Clock minutes from opened to closed. Not business hours and not SLA time (pauses are not taken off) - for SLA results use the Report Packs SLA compliance block.
+	column minutes_to_close
+		dataType: int64
+		formatString: 0
+		lineageTag: 497428c4-aead-ed2e-5c8d-1f426a1a424f
+		summarizeBy: none
+		sourceColumn: minutes_to_close
+
+	/// 1 when it was marked as fixed first time, 0 when not, NULL when not answered.
+	column first_time_fix
+		dataType: int64
+		formatString: 0
+		lineageTag: 7641fd46-5b0e-b942-ff06-76975bc8f9ea
+		summarizeBy: none
+		sourceColumn: first_time_fix
+
+	/// 1 for a confidential ticket (kept from the requester's managers). Its subject is NULL here.
+	column is_confidential
+		dataType: int64
+		formatString: 0
+		lineageTag: a1f93eaa-4ee9-4811-57b8-c7278f66849b
+		summarizeBy: none
+		sourceColumn: is_confidential
+
+		annotation SummarizationSetBy = User
+
+	/// The ticket it was merged into, or NULL. Leave these out to count each request once.
+	column merged_into_ticket_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e3c3e166-5322-6a60-104c-150036c34ea3
+		summarizeBy: none
+		sourceColumn: merged_into_ticket_id
+
+		annotation SummarizationSetBy = User
+
+	/// 1 for demo data loaded by System -> Demo data. Leave these out of real reports.
+	column is_demo
+		dataType: int64
+		formatString: 0
+		lineageTag: 0570865e-168f-9a0a-5eac-72f0f0d52b60
+		summarizeBy: none
+		sourceColumn: is_demo
+
+		annotation SummarizationSetBy = User
+
+	/// The date of created_utc (UTC), to join to the Date table.
+	column created_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 9b71e72b-64ac-e379-f8c4-d26afbd1e7d4
+		summarizeBy: none
+		sourceColumn: created_date
+
+	/// The date of closed_utc (UTC), to join to the Date table.
+	column closed_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: e5c8da05-7048-6a10-6c66-0316e79e903e
+		summarizeBy: none
+		sourceColumn: closed_date
+
+	column 'Age band' = ```
+				VAR d = NOW() - reporting_tickets[created_utc]
+				RETURN SWITCH(TRUE(), d < 1, "1. Under a day", d <= 7, "2. 1 to 7 days", d <= 30, "3. 8 to 30 days", "4. Over 30 days")
+				```
+		dataType: string
+		lineageTag: d2a00e93-50b2-4ed4-708c-5dc7e8c661bd
+		summarizeBy: none
+
+	column 'Hours to close' = ```
+				DIVIDE(reporting_tickets[minutes_to_close], 60)
+				```
+		dataType: double
+		formatString: #,0.0
+		lineageTag: a04068f6-9397-be64-c145-e126c3f6cf51
+		summarizeBy: none
+
+	partition reporting_tickets = m
+		mode: import
+		source =
+				let
+				    Rows = Odbc.Query("Driver={" & OdbcDriver & "};Server=" & Server & ";Port=" & Port & ";Database=" & Database,
+				        "SELECT * FROM `reporting_tickets`" & (if IncludeDemoData then "" else " WHERE is_demo = 0")),
+				    Local = Table.Buffer(Rows),
+				    NotSet = Table.ReplaceValue(Local, null, "(not set)", Replacer.ReplaceValue, {"company_name", "status", "priority", "department", "ticket_type", "category", "parent_category", "closure_category", "resolution_code", "origin", "team", "owner_name", "requester_name", "location"}),
+				    Confidential = Table.ReplaceValue(NotSet, null, "(confidential)", Replacer.ReplaceValue, {"subject"}),
+				    With_created_date = Table.AddColumn(Confidential, "created_date", each if [created_utc] = null then null else DateTime.From(DateTime.Date([created_utc])), type datetime),
+				    With_closed_date = Table.AddColumn(With_created_date, "closed_date", each if [closed_utc] = null then null else DateTime.From(DateTime.Date([closed_utc])), type datetime)
+				in
+				    With_closed_date
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,8 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+    "name": "9f7b87dca8b63c79f79e",
+    "displayName": "Assets",
+    "displayOption": "FitToPage",
+    "height": 900,
+    "width": 1600
+}

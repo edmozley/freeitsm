@@ -1,0 +1,28 @@
+/// Every company in the reporting views (records with no company are the Default company's).
+table Company
+	lineageTag: ca6630e8-2030-4949-e5af-fbbe87fa1542
+
+	column company_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 96c097ae-1e7a-c3ce-7307-aea6d58e6400
+		summarizeBy: none
+		sourceColumn: [company_id]
+
+	column Company
+		dataType: string
+		lineageTag: b213841b-9cb5-d608-b622-eb9acc8ace06
+		summarizeBy: none
+		sourceColumn: [Company]
+
+	partition Company = calculated
+		mode: import
+		source = ```
+				DISTINCT(UNION(
+				        SELECTCOLUMNS(reporting_tickets, "company_id", reporting_tickets[company_id], "Company", reporting_tickets[company_name]),
+				        SELECTCOLUMNS(reporting_changes, "company_id", reporting_changes[company_id], "Company", reporting_changes[company_name]),
+				        SELECTCOLUMNS(reporting_problems, "company_id", reporting_problems[company_id], "Company", reporting_problems[company_name]),
+				        SELECTCOLUMNS(reporting_assets, "company_id", reporting_assets[company_id], "Company", reporting_assets[company_name])
+				))
+				```

@@ -1,0 +1,181 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "0561a232923fe911317d",
+    "position": {
+        "x": 800,
+        "y": 552,
+        "z": 0,
+        "height": 325,
+        "width": 775,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "tableEx",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_tickets"
+                                        }
+                                    },
+                                    "Property": "ticket_number"
+                                }
+                            },
+                            "queryRef": "reporting_tickets.ticket_number",
+                            "nativeQueryRef": "ticket_number",
+                            "displayName": "Ticket number"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_tickets"
+                                        }
+                                    },
+                                    "Property": "subject"
+                                }
+                            },
+                            "queryRef": "reporting_tickets.subject",
+                            "nativeQueryRef": "subject",
+                            "displayName": "Subject"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_tickets"
+                                        }
+                                    },
+                                    "Property": "status"
+                                }
+                            },
+                            "queryRef": "reporting_tickets.status",
+                            "nativeQueryRef": "status",
+                            "displayName": "Status"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_tickets"
+                                        }
+                                    },
+                                    "Property": "priority"
+                                }
+                            },
+                            "queryRef": "reporting_tickets.priority",
+                            "nativeQueryRef": "priority",
+                            "displayName": "Priority"
+                        },
+                        {
+                            "field": {
+                                "Column": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "reporting_tickets"
+                                        }
+                                    },
+                                    "Property": "owner_name"
+                                }
+                            },
+                            "queryRef": "reporting_tickets.owner_name",
+                            "nativeQueryRef": "owner_name",
+                            "displayName": "Owner name"
+                        },
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "Age (days)"
+                                }
+                            },
+                            "queryRef": "Metrics.Age (days)",
+                            "nativeQueryRef": "Age (days)"
+                        }
+                    ]
+                }
+            },
+            "sortDefinition": {
+                "sort": [
+                    {
+                        "field": {
+                            "Measure": {
+                                "Expression": {
+                                    "SourceRef": {
+                                        "Entity": "Metrics"
+                                    }
+                                },
+                                "Property": "Age (days)"
+                            }
+                        },
+                        "direction": "Descending"
+                    }
+                ],
+                "isDefaultSort": true
+            }
+        },
+        "objects": {
+            "total": [
+                {
+                    "properties": {
+                        "totals": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "false"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "visualContainerObjects": {
+            "title": [
+                {
+                    "properties": {
+                        "show": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "true"
+                                }
+                            }
+                        },
+                        "text": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "'Open tickets, oldest first'"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "subTitle": [
+                {
+                    "properties": {
+                        "show": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "false"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

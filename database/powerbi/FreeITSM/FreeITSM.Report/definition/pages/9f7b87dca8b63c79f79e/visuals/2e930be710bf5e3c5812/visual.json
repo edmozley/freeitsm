@@ -1,0 +1,39 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "2e930be710bf5e3c5812",
+    "position": {
+        "x": 545.3333333333333,
+        "y": 114,
+        "z": 0,
+        "height": 112,
+        "width": 248.66666666666666,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "card",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "Out of warranty (card)"
+                                }
+                            },
+                            "queryRef": "Metrics.Out of warranty (card)",
+                            "nativeQueryRef": "Out of warranty (card)",
+                            "displayName": "Out of warranty"
+                        }
+                    ]
+                }
+            }
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

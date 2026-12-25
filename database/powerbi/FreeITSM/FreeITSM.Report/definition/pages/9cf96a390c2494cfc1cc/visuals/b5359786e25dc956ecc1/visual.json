@@ -1,0 +1,46 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "b5359786e25dc956ecc1",
+    "position": {
+        "x": 24,
+        "y": 12,
+        "z": 0,
+        "height": 84,
+        "width": 860,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "textbox",
+        "objects": {
+            "general": [
+                {
+                    "properties": {
+                        "paragraphs": [
+                            {
+                                "textRuns": [
+                                    {
+                                        "value": "Tickets",
+                                        "textStyle": {
+                                            "fontWeight": "bold",
+                                            "fontSize": "22pt"
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "textRuns": [
+                                    {
+                                        "value": "Opened and closed in the period; open counts are as of now",
+                                        "textStyle": {
+                                            "fontSize": "10pt"
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    }
+}

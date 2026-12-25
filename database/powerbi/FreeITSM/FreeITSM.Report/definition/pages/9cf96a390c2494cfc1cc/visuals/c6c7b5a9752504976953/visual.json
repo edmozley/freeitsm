@@ -1,0 +1,39 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "c6c7b5a9752504976953",
+    "position": {
+        "x": 1327.333333333333,
+        "y": 114,
+        "z": 0,
+        "height": 112,
+        "width": 248.66666666666666,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "card",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "Open over 30 days (card)"
+                                }
+                            },
+                            "queryRef": "Metrics.Open over 30 days (card)",
+                            "nativeQueryRef": "Open over 30 days (card)",
+                            "displayName": "Open over 30 days"
+                        }
+                    ]
+                }
+            }
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

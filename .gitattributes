@@ -5,3 +5,8 @@
 # literals. Converting them to CRLF on a Windows checkout would change what the
 # code writes into PDFs. Never convert - every checkout gets the tested bytes.
 assets/js/vendor/pdfkit/pdfkit.bundle.js -text
+
+# The Power BI template (scripts/gen_powerbi_template.php): the generator writes LF and
+# tests/powerbi-template.php compares bytes, so a CRLF checkout would fail the check. And
+# the .pbit is a zip. Never convert.
+database/powerbi/** -text

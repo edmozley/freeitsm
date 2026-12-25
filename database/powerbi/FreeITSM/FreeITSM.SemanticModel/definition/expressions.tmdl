@@ -1,0 +1,30 @@
+/// The database server FreeITSM uses (its name or address).
+expression Server = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 8e162125-2805-d031-95d0-3364dcce254d
+
+	annotation PBI_ResultType = Text
+
+/// The database port, usually 3306.
+expression Port = "3306" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a33d2b1e-3d75-a669-36f2-113e83e9014e
+
+	annotation PBI_ResultType = Text
+
+/// The name of FreeITSM's database.
+expression Database = "freeitsm" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 06f3481b-bd36-8330-e9dc-05d130c214f8
+
+	annotation PBI_ResultType = Text
+
+/// The MySQL ODBC driver name, exactly as Windows' ODBC Data Sources (64-bit) app shows it.
+expression OdbcDriver = "MySQL ODBC 26.7 Unicode Driver" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 29c7be99-7e3a-b9b2-e2e6-c49a17d22853
+
+	annotation PBI_ResultType = Text
+
+/// true to include System -> Demo data records (for trying the template on a demo install).
+expression IncludeDemoData = false meta [IsParameterQuery=true, Type="Logical", IsParameterQueryRequired=true]
+	lineageTag: 8e50316e-5df1-9d59-8199-31b2e24c0000
+
+	annotation PBI_ResultType = Logical
+

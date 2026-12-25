@@ -1,0 +1,314 @@
+/// The report's numbers. Each has its rule in its description.
+table Metrics
+	lineageTag: 5bd044ab-9ceb-0606-db46-2ce4a8e8b1eb
+
+	/// Tickets opened in the period (by opened date); a merged ticket counts once, in the ticket it was merged into.
+	measure Tickets = CALCULATE(COUNTROWS(reporting_tickets), ISBLANK(reporting_tickets[merged_into_ticket_id]))
+		formatString: #,0
+		displayFolder: Tickets
+		lineageTag: 87e55b7d-8efd-99ae-8cc5-c9fdcb461c45
+
+	/// What the card shows for Tickets.
+	measure 'Tickets (card)' = IF(ISBLANK([Tickets]), "0", FORMAT([Tickets], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: c0a8faa9-50c8-fa0e-636f-9633dea9a1fa
+
+	/// Tickets open now, whatever the date filter. Open = the status does not count as closed - a status called Resolved may still be open.
+	measure 'Open tickets' = CALCULATE(COUNTROWS(reporting_tickets), reporting_tickets[status_is_closed] = 0, ISBLANK(reporting_tickets[merged_into_ticket_id]), REMOVEFILTERS('Date'))
+		formatString: #,0
+		displayFolder: Tickets
+		lineageTag: 83845885-4eba-d242-2675-3da85d54df55
+
+	/// What the card shows for Open tickets.
+	measure 'Open tickets (card)' = IF(ISBLANK([Open tickets]), "0", FORMAT([Open tickets], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 696f95a8-7804-24bf-82bf-7f1f8ee8a9d5
+
+	/// Tickets closed in the period (by closed date).
+	measure 'Closed tickets' = CALCULATE(COUNTROWS(reporting_tickets), USERELATIONSHIP('Date'[Date], reporting_tickets[closed_date]), NOT ISBLANK(reporting_tickets[closed_utc]), ISBLANK(reporting_tickets[merged_into_ticket_id]))
+		formatString: #,0
+		displayFolder: Tickets
+		lineageTag: 40a50871-4f74-a56d-6882-07fc4747a467
+
+	/// What the card shows for Closed tickets.
+	measure 'Closed tickets (card)' = IF(ISBLANK([Closed tickets]), "0", FORMAT([Closed tickets], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 7ce79f2a-691d-3668-c80a-7a1c7ca73a14
+
+	/// Average clock hours from opened to closed, for tickets closed in the period. Not business hours, and SLA pauses are not taken off.
+	measure 'Avg hours to close' = CALCULATE(AVERAGE(reporting_tickets[Hours to close]), USERELATIONSHIP('Date'[Date], reporting_tickets[closed_date]), ISBLANK(reporting_tickets[merged_into_ticket_id]))
+		formatString: #,0.0
+		displayFolder: Tickets
+		lineageTag: 00b467da-32db-9607-e385-2211b0627c54
+
+	/// What the card shows for Avg hours to close.
+	measure 'Avg hours to close (card)' = IF(ISBLANK([Avg hours to close]), "-", FORMAT([Avg hours to close], "#,0.0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: a95a443e-5cbb-d6f3-e265-30c28f28827e
+
+	/// The middle value of clock hours to close - less pulled about by a few very long tickets than the average.
+	measure 'Median hours to close' = CALCULATE(MEDIAN(reporting_tickets[Hours to close]), USERELATIONSHIP('Date'[Date], reporting_tickets[closed_date]), ISBLANK(reporting_tickets[merged_into_ticket_id]))
+		formatString: #,0.0
+		displayFolder: Tickets
+		lineageTag: 2d8361da-362f-a47d-9bc9-2e7def2f0437
+
+	/// What the card shows for Median hours to close.
+	measure 'Median hours to close (card)' = IF(ISBLANK([Median hours to close]), "-", FORMAT([Median hours to close], "#,0.0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 9b679054-a616-aa9b-cc5e-1797c1096c98
+
+	/// Of the tickets closed in the period where the question was answered, the share fixed first time.
+	measure 'First-time fix %' = DIVIDE(CALCULATE(COUNTROWS(reporting_tickets), USERELATIONSHIP('Date'[Date], reporting_tickets[closed_date]), reporting_tickets[first_time_fix] = 1), CALCULATE(COUNTROWS(reporting_tickets), USERELATIONSHIP('Date'[Date], reporting_tickets[closed_date]), NOT ISBLANK(reporting_tickets[first_time_fix])))
+		formatString: 0%
+		displayFolder: Tickets
+		lineageTag: 6de785a7-e14e-63c1-7fa5-89858fd98e23
+
+	/// What the card shows for First-time fix %.
+	measure 'First-time fix % (card)' = IF(ISBLANK([First-time fix %]), "-", FORMAT([First-time fix %], "0%"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 1bc9a4fe-fcc1-d360-72c2-9e0f07205ce2
+
+	/// Open tickets opened more than 30 days ago.
+	measure 'Open over 30 days' = CALCULATE(COUNTROWS(reporting_tickets), reporting_tickets[status_is_closed] = 0, ISBLANK(reporting_tickets[merged_into_ticket_id]), reporting_tickets[created_utc] < NOW() - 30, REMOVEFILTERS('Date'))
+		formatString: #,0
+		displayFolder: Tickets
+		lineageTag: 3cbc65cd-f62d-f3b9-c5c9-142ac77333b1
+
+	/// What the card shows for Open over 30 days.
+	measure 'Open over 30 days (card)' = IF(ISBLANK([Open over 30 days]), "0", FORMAT([Open over 30 days], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: ee253616-8f3c-1474-b2ca-4d8972575831
+
+	/// How long the tickets open now have been open, on average.
+	measure 'Avg age of open (days)' = AVERAGEX(CALCULATETABLE(reporting_tickets, reporting_tickets[status_is_closed] = 0, ISBLANK(reporting_tickets[merged_into_ticket_id]), REMOVEFILTERS('Date')), NOW() - reporting_tickets[created_utc])
+		formatString: #,0.0
+		displayFolder: Tickets
+		lineageTag: a3490e9c-ffd8-dade-469f-febfeeead65e
+
+	/// What the card shows for Avg age of open (days).
+	measure 'Avg age of open (days) (card)' = IF(ISBLANK([Avg age of open (days)]), "-", FORMAT([Avg age of open (days)], "#,0.0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: a00e2317-14a0-97d0-d48c-12df90ceb2cf
+
+	/// For one open ticket: days since it was opened (blank for a closed one).
+	measure 'Age (days)' = IF(CALCULATE(COUNTROWS(reporting_tickets), reporting_tickets[status_is_closed] = 0) > 0, INT(NOW() - MAX(reporting_tickets[created_utc])))
+		formatString: 0
+		displayFolder: Tickets
+		lineageTag: 830726fc-1632-c36a-2311-01d20208bb7a
+
+	/// What the card shows for Age (days).
+	measure 'Age (days) (card)' = IF(ISBLANK([Age (days)]), "-", FORMAT([Age (days)], "0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 38333791-1c9b-ebca-cc98-a1ff992bc85c
+
+	/// For one asset in use whose warranty ends in the next 90 days: the days left (blank otherwise).
+	measure 'Warranty days left' = VAR d = MAX(reporting_assets[warranty_expiry]) RETURN IF(CALCULATE(COUNTROWS(reporting_assets), reporting_assets[status_is_retired] = 0, reporting_assets[warranty_expiry] >= TODAY(), reporting_assets[warranty_expiry] <= TODAY() + 90) > 0, INT(d - TODAY()))
+		formatString: 0
+		displayFolder: Assets
+		lineageTag: 63cd7a3b-e5f8-af44-2efb-0591e2c647e6
+
+	/// What the card shows for Warranty days left.
+	measure 'Warranty days left (card)' = IF(ISBLANK([Warranty days left]), "-", FORMAT([Warranty days left], "0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 827f78e4-0620-84bc-09f3-272750f50ccb
+
+	/// Changes raised in the period.
+	measure Changes = COUNTROWS(reporting_changes)
+		formatString: #,0
+		displayFolder: Changes
+		lineageTag: d44d2e5b-0aba-ea9a-5a4a-12c319dd7f0e
+
+	/// What the card shows for Changes.
+	measure 'Changes (card)' = IF(ISBLANK([Changes]), "0", FORMAT([Changes], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 05e32c56-dfff-2c89-5f75-71a0469280b7
+
+	/// Changes not yet closed, whatever the date filter.
+	measure 'Open changes' = CALCULATE(COUNTROWS(reporting_changes), reporting_changes[status_is_closed] = 0, REMOVEFILTERS('Date'))
+		formatString: #,0
+		displayFolder: Changes
+		lineageTag: 7a969419-92cd-adda-f980-ef0703496c0d
+
+	/// What the card shows for Open changes.
+	measure 'Open changes (card)' = IF(ISBLANK([Open changes]), "0", FORMAT([Open changes], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 599c9396-9d48-e40d-356b-5a1271a4cb7d
+
+	/// Of the changes with a post-implementation review, the share that were successful.
+	measure 'Change success %' = DIVIDE(CALCULATE(COUNTROWS(reporting_changes), reporting_changes[pir_was_successful] = 1), CALCULATE(COUNTROWS(reporting_changes), NOT ISBLANK(reporting_changes[pir_was_successful])))
+		formatString: 0%
+		displayFolder: Changes
+		lineageTag: ad152620-c713-22e0-c714-c63bf650a149
+
+	/// What the card shows for Change success %.
+	measure 'Change success % (card)' = IF(ISBLANK([Change success %]), "-", FORMAT([Change success %], "0%"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: d0d2fdcb-5348-a804-f006-60310c477b16
+
+	/// Open changes whose work starts in the next 14 days.
+	measure 'Changes next 14 days' = CALCULATE(COUNTROWS(reporting_changes), reporting_changes[work_start_utc] >= NOW(), reporting_changes[work_start_utc] < NOW() + 14, reporting_changes[status_is_closed] = 0, REMOVEFILTERS('Date'))
+		formatString: #,0
+		displayFolder: Changes
+		lineageTag: c08ea871-5839-647c-9a4a-34ff4f3c6934
+
+	/// What the card shows for Changes next 14 days.
+	measure 'Changes next 14 days (card)' = IF(ISBLANK([Changes next 14 days]), "0", FORMAT([Changes next 14 days], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: b5c9e5ea-e269-6c5f-b128-afd32347e1a1
+
+	/// Open changes that need the change advisory board.
+	measure 'Needing CAB' = CALCULATE(COUNTROWS(reporting_changes), reporting_changes[cab_required] = 1, reporting_changes[status_is_closed] = 0, REMOVEFILTERS('Date'))
+		formatString: #,0
+		displayFolder: Changes
+		lineageTag: 802f684c-343e-dd2f-5281-3f534cd18812
+
+	/// What the card shows for Needing CAB.
+	measure 'Needing CAB (card)' = IF(ISBLANK([Needing CAB]), "0", FORMAT([Needing CAB], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 39e21ef1-983a-58ee-e65e-10faf5ec544f
+
+	/// Problems raised in the period.
+	measure Problems = COUNTROWS(reporting_problems)
+		formatString: #,0
+		displayFolder: Problems
+		lineageTag: d7a0a972-ea99-e8e6-09e8-603dccb85bf2
+
+	/// What the card shows for Problems.
+	measure 'Problems (card)' = IF(ISBLANK([Problems]), "0", FORMAT([Problems], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 642fbbe8-69b2-5b12-7fe6-966bcf9daa2b
+
+	/// Problems not yet closed.
+	measure 'Open problems' = CALCULATE(COUNTROWS(reporting_problems), reporting_problems[status_is_closed] = 0, REMOVEFILTERS('Date'))
+		formatString: #,0
+		displayFolder: Problems
+		lineageTag: fb45837d-7c2d-406f-deb0-17022ce0e794
+
+	/// What the card shows for Open problems.
+	measure 'Open problems (card)' = IF(ISBLANK([Open problems]), "0", FORMAT([Open problems], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 50ab62f7-1595-3007-ed4a-4f3e949a9567
+
+	/// Open problems recorded as known errors.
+	measure 'Known errors' = CALCULATE(COUNTROWS(reporting_problems), reporting_problems[status_is_closed] = 0, reporting_problems[is_known_error] = 1, REMOVEFILTERS('Date'))
+		formatString: #,0
+		displayFolder: Problems
+		lineageTag: 4ea21f7a-17eb-4579-a67a-d9cd26b28725
+
+	/// What the card shows for Known errors.
+	measure 'Known errors (card)' = IF(ISBLANK([Known errors]), "0", FORMAT([Known errors], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: fb77eb28-7070-49cc-1fd2-e20bf86598b9
+
+	/// Tickets linked to the problems still open.
+	measure 'Tickets on open problems' = CALCULATE(SUM(reporting_problems[linked_ticket_count]), reporting_problems[status_is_closed] = 0, REMOVEFILTERS('Date'))
+		formatString: #,0
+		displayFolder: Problems
+		lineageTag: 2e846ec0-af35-a4fa-d606-d6859236f9a6
+
+	/// What the card shows for Tickets on open problems.
+	measure 'Tickets on open problems (card)' = IF(ISBLANK([Tickets on open problems]), "0", FORMAT([Tickets on open problems], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 67420c97-dfd8-c9a6-e216-9577b82c7abb
+
+	/// Assets whose status is not a retired one.
+	measure 'Assets in use' = CALCULATE(COUNTROWS(reporting_assets), reporting_assets[status_is_retired] = 0)
+		formatString: #,0
+		displayFolder: Assets
+		lineageTag: ef25e917-df10-08ec-0d57-ac0822a21ecb
+
+	/// What the card shows for Assets in use.
+	measure 'Assets in use (card)' = IF(ISBLANK([Assets in use]), "0", FORMAT([Assets in use], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 6f20f220-82fb-e568-7f65-e948e5c5a20a
+
+	/// Assets in use whose warranty ends in the next 90 days.
+	measure 'Warranty ending in 90 days' = CALCULATE(COUNTROWS(reporting_assets), reporting_assets[status_is_retired] = 0, reporting_assets[warranty_expiry] >= TODAY(), reporting_assets[warranty_expiry] <= TODAY() + 90)
+		formatString: #,0
+		displayFolder: Assets
+		lineageTag: c5d4cc9a-57fa-8c6f-0ca7-a0240f5c8880
+
+	/// What the card shows for Warranty ending in 90 days.
+	measure 'Warranty ending in 90 days (card)' = IF(ISBLANK([Warranty ending in 90 days]), "0", FORMAT([Warranty ending in 90 days], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: aa367475-151a-bafe-e531-25349b0362bc
+
+	/// Assets in use whose warranty has ended.
+	measure 'Out of warranty' = CALCULATE(COUNTROWS(reporting_assets), reporting_assets[status_is_retired] = 0, reporting_assets[warranty_expiry] < TODAY(), NOT ISBLANK(reporting_assets[warranty_expiry]))
+		formatString: #,0
+		displayFolder: Assets
+		lineageTag: 496d9918-9e49-1bee-4919-105e3945e01e
+
+	/// What the card shows for Out of warranty.
+	measure 'Out of warranty (card)' = IF(ISBLANK([Out of warranty]), "0", FORMAT([Out of warranty], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 5698a0a1-6259-449d-fd07-ae9511ae5df7
+
+	/// Assets in use that inventory has not seen for 30 days (only assets it has seen at least once).
+	measure 'Not seen for 30 days' = CALCULATE(COUNTROWS(reporting_assets), reporting_assets[status_is_retired] = 0, reporting_assets[last_seen_utc] < NOW() - 30, NOT ISBLANK(reporting_assets[last_seen_utc]))
+		formatString: #,0
+		displayFolder: Assets
+		lineageTag: 55adca02-f0a0-c67f-fdbb-98ca63549321
+
+	/// What the card shows for Not seen for 30 days.
+	measure 'Not seen for 30 days (card)' = IF(ISBLANK([Not seen for 30 days]), "0", FORMAT([Not seen for 30 days], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 3052bf4d-3bd9-7c75-eed6-a914777bd879
+
+	/// Assets in use assigned to nobody.
+	measure Unassigned = CALCULATE(COUNTROWS(reporting_assets), reporting_assets[status_is_retired] = 0, reporting_assets[assigned_people] = 0)
+		formatString: #,0
+		displayFolder: Assets
+		lineageTag: 440e04f9-d8ea-97d0-55dd-df4ecc567263
+
+	/// What the card shows for Unassigned.
+	measure 'Unassigned (card)' = IF(ISBLANK([Unassigned]), "0", FORMAT([Unassigned], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: 0afc4317-49e9-2950-faaa-b29b3605dba8
+
+	/// What the assets cost, as recorded on each, in your own currency.
+	measure 'Asset spend' = SUM(reporting_assets[purchase_cost])
+		formatString: #,0
+		displayFolder: Assets
+		lineageTag: 778477e9-c9f4-9cf7-a703-3d8fe94ce650
+
+	/// What the card shows for Asset spend.
+	measure 'Asset spend (card)' = IF(ISBLANK([Asset spend]), "0", FORMAT([Asset spend], "#,0"))
+		isHidden
+		displayFolder: Cards
+		lineageTag: a7784267-c361-9e75-b2cc-8526e6ba72f5
+
+	column Metric
+		dataType: string
+		isHidden
+		lineageTag: 552bbdd4-b43a-caee-2cdf-9a1cf3226872
+		summarizeBy: none
+		sourceColumn: [Metric]
+
+	partition Metrics = calculated
+		mode: import
+		source = ROW("Metric", BLANK())

@@ -1,0 +1,39 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+    "name": "9703f9c1b4b724c2c3e4",
+    "position": {
+        "x": 24,
+        "y": 114,
+        "z": 0,
+        "height": 112,
+        "width": 248.66666666666666,
+        "tabOrder": 0
+    },
+    "visual": {
+        "visualType": "card",
+        "query": {
+            "queryState": {
+                "Values": {
+                    "projections": [
+                        {
+                            "field": {
+                                "Measure": {
+                                    "Expression": {
+                                        "SourceRef": {
+                                            "Entity": "Metrics"
+                                        }
+                                    },
+                                    "Property": "Tickets (card)"
+                                }
+                            },
+                            "queryRef": "Metrics.Tickets (card)",
+                            "nativeQueryRef": "Tickets (card)",
+                            "displayName": "Tickets"
+                        }
+                    ]
+                }
+            }
+        },
+        "drillFilterOtherVisuals": true
+    }
+}

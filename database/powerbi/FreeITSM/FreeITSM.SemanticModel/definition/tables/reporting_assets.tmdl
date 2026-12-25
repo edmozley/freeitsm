@@ -1,0 +1,252 @@
+/// Every asset: what it is, where it is, its status, what it cost and when its warranty ends.
+table reporting_assets
+	lineageTag: d0bc9123-10cb-09f1-2481-0529fc88a32c
+
+	/// The asset's id.
+	column asset_id
+		dataType: int64
+		formatString: 0
+		lineageTag: de8ebe01-f5c4-9427-0141-73864c45827f
+		summarizeBy: none
+		sourceColumn: asset_id
+
+		annotation SummarizationSetBy = User
+
+	/// Its asset tag, if it has one.
+	column asset_tag
+		dataType: string
+		lineageTag: eef65f1e-3842-685b-42ff-99a011b0aaee
+		summarizeBy: none
+		sourceColumn: asset_tag
+
+		annotation SummarizationSetBy = User
+
+	/// Its name on the network.
+	column hostname
+		dataType: string
+		lineageTag: f73d47a2-7580-a351-bcf1-6cd50852e711
+		summarizeBy: none
+		sourceColumn: hostname
+
+		annotation SummarizationSetBy = User
+
+	/// The manufacturer.
+	column manufacturer
+		dataType: string
+		lineageTag: b516b091-8279-c795-e8e2-d0b01e778992
+		summarizeBy: none
+		sourceColumn: manufacturer
+
+		annotation SummarizationSetBy = User
+
+	/// The model.
+	column model
+		dataType: string
+		lineageTag: 8f75c37f-d3dd-56f1-9c79-cda2ae82fbd7
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = User
+
+	/// The serial number (service tag).
+	column serial_number
+		dataType: string
+		lineageTag: 5ce55a89-8787-4ed3-0733-bfad08c3faab
+		summarizeBy: none
+		sourceColumn: serial_number
+
+		annotation SummarizationSetBy = User
+
+	/// The operating system reported by inventory.
+	column operating_system
+		dataType: string
+		lineageTag: 2993ff2e-22f2-672f-aff3-d1031cb5e3f5
+		summarizeBy: none
+		sourceColumn: operating_system
+
+		annotation SummarizationSetBy = User
+
+	/// The company it belongs to (never NULL - see reporting_tickets).
+	column company_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c649c4dc-01bb-ac24-af0e-0c00811aa220
+		summarizeBy: none
+		sourceColumn: company_id
+
+		annotation SummarizationSetBy = User
+
+	/// That company's name.
+	column company_name
+		dataType: string
+		lineageTag: 5e802651-08d6-1d98-729a-1342a797d918
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = User
+
+	/// Its type (Laptop, Server, Phone ...).
+	column asset_type
+		dataType: string
+		lineageTag: afb226e8-151c-043a-1a6c-16e6a1ea67b6
+		summarizeBy: none
+		sourceColumn: asset_type
+
+		annotation SummarizationSetBy = User
+
+	/// Its status now.
+	column status
+		dataType: string
+		lineageTag: 1809f86f-4406-6cc8-d1bd-ec3e6280a867
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	/// 1 when the status counts as retired.
+	column status_is_retired
+		dataType: int64
+		formatString: 0
+		lineageTag: c959b74d-de37-a2c5-673d-43d9a912d4a3
+		summarizeBy: none
+		sourceColumn: status_is_retired
+
+		annotation SummarizationSetBy = User
+
+	/// Its location.
+	column location
+		dataType: string
+		lineageTag: faaad2c3-c6e3-bbc1-c61f-0bb6256061fa
+		summarizeBy: none
+		sourceColumn: location
+
+		annotation SummarizationSetBy = User
+
+	/// The supplier it was bought from.
+	column supplier
+		dataType: string
+		lineageTag: f23f959a-2522-f4d0-3c5d-da640339b252
+		summarizeBy: none
+		sourceColumn: supplier
+
+		annotation SummarizationSetBy = User
+
+	/// The cost centre it is charged to: its code ...
+	column cost_centre_code
+		dataType: string
+		lineageTag: 24cdf329-33c6-a362-c5ff-06009ae89c6b
+		summarizeBy: none
+		sourceColumn: cost_centre_code
+
+		annotation SummarizationSetBy = User
+
+	/// ... and its name.
+	column cost_centre_name
+		dataType: string
+		lineageTag: 13ec60e3-1030-befe-95a5-d645433dc514
+		summarizeBy: none
+		sourceColumn: cost_centre_name
+
+		annotation SummarizationSetBy = User
+
+	/// When it was bought.
+	column purchase_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: a0b0cf39-fc40-de59-6ee2-37505465bc34
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+	/// What it cost.
+	column purchase_cost
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9286c0f1-89ce-3e2b-3ed9-334785c8ea08
+		summarizeBy: none
+		sourceColumn: purchase_cost
+
+	/// When its warranty ends.
+	column warranty_expiry
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: c7fb78cb-d92d-a017-2b61-2b5a1a692c67
+		summarizeBy: none
+		sourceColumn: warranty_expiry
+
+	/// When its lease ends, if leased.
+	column lease_expiry
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 8fa6ca68-df1b-ffdd-11f1-bc34b8427f9d
+		summarizeBy: none
+		sourceColumn: lease_expiry
+
+	/// How many people it is assigned to now.
+	column assigned_people
+		dataType: int64
+		formatString: 0
+		lineageTag: 940f1478-d43f-faf7-9426-97fab1a181bb
+		summarizeBy: none
+		sourceColumn: assigned_people
+
+	/// When inventory first saw it, in UTC.
+	column first_seen_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 2ee282e0-1180-b61c-0ea6-1d9c3d09d0c4
+		summarizeBy: none
+		sourceColumn: first_seen_utc
+
+	/// When inventory last saw it, in UTC.
+	column last_seen_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 2a61b7ad-9d19-e03e-e6d0-1406b539ec27
+		summarizeBy: none
+		sourceColumn: last_seen_utc
+
+	/// When it was retired, in UTC, or NULL.
+	column retired_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 34fd1974-6b06-1b2f-cc9e-bc37b2fc4c86
+		summarizeBy: none
+		sourceColumn: retired_utc
+
+	/// 1 for demo data.
+	column is_demo
+		dataType: int64
+		formatString: 0
+		lineageTag: 706e0c07-a87b-ae4b-48fd-18411b6dc2ab
+		summarizeBy: none
+		sourceColumn: is_demo
+
+		annotation SummarizationSetBy = User
+
+	column 'Purchase year' = ```
+				IF(ISBLANK(reporting_assets[purchase_date]), BLANK(), YEAR(reporting_assets[purchase_date]))
+				```
+		dataType: int64
+		formatString: 0
+		lineageTag: 2dfd66c8-7171-c878-c66b-a91211ba300c
+		summarizeBy: none
+
+	column 'Warranty state' = ```
+				SWITCH(TRUE(), ISBLANK(reporting_assets[warranty_expiry]), "No warranty date", reporting_assets[warranty_expiry] < TODAY(), "Out of warranty", reporting_assets[warranty_expiry] <= TODAY() + 90, "Ends within 90 days", "In warranty")
+				```
+		dataType: string
+		lineageTag: 826fd4df-9fae-5ebc-e7e7-87f86ded9c6e
+		summarizeBy: none
+
+	partition reporting_assets = m
+		mode: import
+		source =
+				let
+				    Rows = Odbc.Query("Driver={" & OdbcDriver & "};Server=" & Server & ";Port=" & Port & ";Database=" & Database,
+				        "SELECT * FROM `reporting_assets`" & (if IncludeDemoData then "" else " WHERE is_demo = 0")),
+				    Local = Table.Buffer(Rows),
+				    NotSet = Table.ReplaceValue(Local, null, "(not set)", Replacer.ReplaceValue, {"company_name", "asset_type", "status", "location", "supplier", "cost_centre_name"})
+				in
+				    NotSet
+
+	annotation PBI_ResultType = Table

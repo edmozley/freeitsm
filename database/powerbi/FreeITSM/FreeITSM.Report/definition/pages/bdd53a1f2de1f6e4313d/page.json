@@ -1,0 +1,8 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+    "name": "bdd53a1f2de1f6e4313d",
+    "displayName": "Changes and problems",
+    "displayOption": "FitToPage",
+    "height": 900,
+    "width": 1600
+}

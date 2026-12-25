@@ -363,6 +363,21 @@ $translationNamespaces = ['common', 'reporting'];
                     </div>
                     <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.own_wiki')); ?>
                         <a href="https://github.com/edmozley/freeitsm/wiki/Reporting-On-Your-Data" target="_blank" rel="noopener"><?php echo htmlspecialchars(t('reporting.help.own_wiki_link')); ?></a></p>
+
+                    <!-- The Power BI template (database/powerbi/FreeITSM.pbit, served by api/reporting/powerbi_template.php) -->
+                    <h4 id="power-bi"><?php echo htmlspecialchars(t('reporting.help.pbi_heading')); ?></h4>
+                    <p><?php echo htmlspecialchars(t('reporting.help.pbi_intro')); ?></p>
+                    <p><a class="btn btn-primary" href="../api/reporting/powerbi_template.php" download><?php echo htmlspecialchars(t('reporting.help.pbi_download')); ?></a></p>
+                    <div class="help-defs">
+                        <?php foreach (['pages', 'driver', 'open', 'signin', 'refresh'] as $k): ?>
+                        <div class="help-def">
+                            <span class="help-def-term"><?php echo htmlspecialchars(t('reporting.help.pbi_' . $k)); ?></span>
+                            <div class="help-def-desc"><?php echo htmlspecialchars(t('reporting.help.pbi_' . $k . '_body')); ?></div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.pbi_wiki')); ?>
+                        <a href="https://github.com/edmozley/freeitsm/wiki/Power-BI-Template" target="_blank" rel="noopener"><?php echo htmlspecialchars(t('reporting.help.pbi_wiki_link')); ?></a></p>
                 </div>
 
                 <!-- Section 6: Settings & Filters -->
