@@ -427,7 +427,7 @@
         // The portal's own stylesheets, so the preview is the portal's look - not a copy of it.
         frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8">
             <link rel="stylesheet" href="../../assets/css/theme.css?v=34"><link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-            <link rel="stylesheet" href="../../assets/css/self-service.css?v=29"><link rel="stylesheet" href="../../assets/css/portal-styles.css?v=1"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=3">
+            <link rel="stylesheet" href="../../assets/css/self-service.css?v=29"><link rel="stylesheet" href="../../assets/css/portal-styles.css?v=2"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=3">
             </head><body></body></html>`;
         frame.addEventListener('load', function () {
             frameReady = true;

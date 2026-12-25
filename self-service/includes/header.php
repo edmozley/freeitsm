@@ -324,7 +324,7 @@ try {
     <link rel="stylesheet" href="../assets/css/self-service.css?v=29">
 <?php if ($ssStyleClasses): ?>
     <!-- The design's style (GH #604, stage 3). Only fetched when one is chosen. -->
-    <link rel="stylesheet" href="../assets/css/portal-styles.css?v=1">
+    <link rel="stylesheet" href="../assets/css/portal-styles.css?v=2">
 <?php endif; ?>
 <?php if ($ssAppearance['background_pattern'] !== ''): ?>
     <!-- Only fetched when a pattern is actually in use. -->

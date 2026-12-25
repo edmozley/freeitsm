@@ -61,10 +61,13 @@ body.pds-header-light .portal-header {
 body.pds-header-light .portal-brand { color: var(--text); }
 body.pds-header-light .portal-brand:not(.has-custom-logo) img { filter: brightness(0); }
 [data-theme="dark"] body.pds-header-light .portal-brand:not(.has-custom-logo) img { filter: brightness(0) invert(1); }
+/* TRAP: inbox.css sets the menu's text white with !important (.nav-btn:link,
+   :visited, :active - made for a coloured bar). On the light bar that white is
+   invisible, so these must match it: the same pseudo-classes, and !important too. */
 @media (min-width: 769px) {
-    body.pds-header-light .portal-nav .nav-btn { background: transparent; border-color: transparent; color: var(--text-muted); }
-    body.pds-header-light .portal-nav .nav-btn:hover { background: var(--ss-accent-soft); color: var(--ss-accent-hover); }
-    body.pds-header-light .portal-nav .nav-btn.active { background: var(--ss-accent-soft); color: var(--ss-accent); }
+    body.pds-header-light .portal-nav :is(.nav-btn, .nav-btn:link, .nav-btn:visited, .nav-btn:active) { background: transparent; border-color: transparent; color: var(--text-muted) !important; }
+    body.pds-header-light .portal-nav :is(.nav-btn:hover, .nav-btn:link:hover, .nav-btn:visited:hover) { background: var(--ss-accent-soft); color: var(--ss-accent-hover) !important; }
+    body.pds-header-light .portal-nav :is(.nav-btn.active, .nav-btn.active:link, .nav-btn.active:visited) { background: var(--ss-accent-soft); color: var(--ss-accent) !important; }
 }
 
 body.pds-header-size-compact { --ss-chrome: 40px; }
