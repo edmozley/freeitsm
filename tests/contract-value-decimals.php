@@ -12,6 +12,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *
  * The field checker is invoked through reflection and writes nothing. The information
  * schema assertion requires Database Verification to have run on the test database.
+ * Boundary cases pin exact plain-decimal output, float-generated exponent handling,
+ * and refusal of exponent strings or a post-round value wider than DECIMAL(19,3).
  *
  * Run: FREEITSM_TEST_DATABASE=freeitsm_prtest php tests/contract-value-decimals.php
  */
@@ -41,19 +43,44 @@ $fields = fn($value, $currency) => $method->invoke(null, $conn, [
     'contract_number' => 'ZZ-DECIMALS', 'title' => 'ZZ decimals',
     'contract_value' => $value, 'currency' => $currency,
 ]);
+$refused = function ($value, $currency) use ($fields): ?Throwable {
+    try { $fields($value, $currency); return null; } catch (Throwable $e) { return $e; }
+};
 
 $kwd = $fields('1234.567', 'KWD');
-ok('KWD keeps three decimals', abs((float)$kwd['contract_value'] - 1234.567) < 0.000001, (string)$kwd['contract_value']);
+ok('KWD keeps three decimals', $kwd['contract_value'] === '1234.567', (string)$kwd['contract_value']);
 $jpy = $fields('1500.75', 'JPY');
-ok('JPY rounds to its zero-decimal precision', (float)$jpy['contract_value'] === 1501.0, (string)$jpy['contract_value']);
+ok('JPY rounds to its zero-decimal precision', $jpy['contract_value'] === '1501', (string)$jpy['contract_value']);
 $gbp = $fields('1200.50', 'GBP');
-ok('GBP keeps its existing two-decimal behaviour', (float)$gbp['contract_value'] === 1200.5, (string)$gbp['contract_value']);
+ok('GBP keeps its existing two-decimal behaviour', $gbp['contract_value'] === '1200.5', (string)$gbp['contract_value']);
 $blank = $fields('1.235', null);
-ok('a blank currency keeps the old two-decimal fallback', (float)$blank['contract_value'] === 1.24, (string)$blank['contract_value']);
+ok('a blank currency keeps the old two-decimal fallback', $blank['contract_value'] === '1.24', (string)$blank['contract_value']);
 
 $bad = null;
 try { $fields('not-a-number', 'GBP'); } catch (ServiceError $e) { $bad = $e; }
 ok('a non-numeric value is still refused', $bad !== null);
+
+$max = $fields('9999999999999999.999', 'KWD');
+ok('the DECIMAL(19,3) maximum stays exact', $max['contract_value'] === '9999999999999999.999', (string)$max['contract_value']);
+$precise = $fields('12345678901234.567', 'KWD');
+ok('seventeen significant digits do not go through float', $precise['contract_value'] === '12345678901234.567', (string)$precise['contract_value']);
+$float = $fields(1.0e14, 'GBP');
+ok('a JSON float exponent is expanded without a second float cast', $float['contract_value'] === '100000000000000', (string)$float['contract_value']);
+ok('null still means an absent contract value', $fields(null, 'GBP')['contract_value'] === null);
+ok('an empty string still means an absent contract value', $fields('', 'GBP')['contract_value'] === null);
+
+$exponent = $refused('1e5', 'GBP');
+ok('an exponent string is refused as validation', $exponent instanceof ServiceError && $exponent->kind === 'validation' && $exponent->errorCode === 'invalid_field');
+ok('the exponent error asks for plain decimal notation', $exponent && str_contains($exponent->getMessage(), 'plain decimal'));
+$carry = $refused('9999999999999999.9995', 'KWD');
+ok('a rounding carry beyond DECIMAL(19,3) is refused', $carry instanceof ServiceError && $carry->kind === 'validation');
+ok('the range error names the 16-integer-digit ceiling', $carry && str_contains($carry->getMessage(), '16-integer-digit'));
+$wide = $refused('10000000000000000', 'GBP');
+ok('seventeen integer digits are refused before the database write', $wide instanceof ServiceError && $wide->errorCode === 'invalid_field');
+$nonfinite = $refused(INF, 'GBP');
+ok('a non-finite float is refused as validation', $nonfinite instanceof ServiceError && $nonfinite->kind === 'validation');
+$whitespace = $refused(' ', 'GBP');
+ok('whitespace-only input is not treated as an absent value', $whitespace instanceof ServiceError);
 
 $scale = $conn->query("SELECT NUMERIC_SCALE FROM information_schema.columns
     WHERE table_schema = DATABASE() AND table_name = 'contracts' AND column_name = 'contract_value'")->fetchColumn();
@@ -63,12 +90,14 @@ $sql = file_get_contents('database/freeitsm.sql');
 $schema = file_get_contents('includes/db_verify_schema.php');
 $migration = file_get_contents('api/system/db_verify.php');
 $form = file_get_contents('contracts/edit.php');
+$spec = file_get_contents('api/v1/spec.json');
 ok('fresh-install SQL uses DECIMAL(19,3)', str_contains($sql, '`contract_value`            DECIMAL(19,3) NULL'));
 ok('the Verification schema uses DECIMAL(19,3)', str_contains($schema, "'contract_value'            => 'DECIMAL(19,3) NULL'"));
 ok('the upgrade migration widens the known old type', str_contains($migration, 'MODIFY `contract_value` DECIMAL(19,3) NULL'));
 ok('the migration probes the old type before altering it', str_contains($migration, "strtolower(\$cvType) === 'decimal(18,2)'"));
 ok('the form starts unconstrained and syncs step from Money.info', str_contains($form, 'id="contractValue" step="any"')
     && str_contains($form, 'function syncContractValueStep()') && str_contains($form, 'Money.info(code)[2]'));
+ok('the API documents plain-decimal strings for exact writes', str_contains($spec, 'For exact decimal writes, send contract_value as a plain-decimal string'));
 
 echo "\n$pass passed, $fail failed\n";
 exit($fail ? 1 : 0);

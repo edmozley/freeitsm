@@ -27,6 +27,10 @@ function is_(string $what, $got, $want): void {
 function f($amount, ?string $code, string $fmt): string {
     return str_replace("\u{00A0}", '_', Money::format($amount, $code, $fmt));
 }
+function decimalRefused($value, int $decimals, ?int $maxIntegerDigits = null): ?Throwable {
+    try { Money::roundDecimal($value, $decimals, $maxIntegerDigits); return null; }
+    catch (Throwable $e) { return $e; }
+}
 
 echo "\nCurrencies (#189)\n" . str_repeat('=', 78) . "\n";
 
@@ -93,6 +97,74 @@ is_('blank is blank',              Money::format('', 'GBP'), '');
 is_('null is blank',               Money::format(null, 'GBP'), '');
 is_('text is blank',               Money::format('abc', 'GBP'), '');
 is_('a numeric string works',      f('2500', 'GBP', $std), '£2,500.00');
+
+echo "\nExact decimal writing (no binary float cast for strings):\n";
+$decimalCases = [
+    ['KWD precision', '1234.567', 3, '1234.567'],
+    ['JPY rounds half away from zero', '1500.75', 0, '1501'],
+    ['GBP keeps minimal output', '1200.50', 2, '1200.5'],
+    ['blank-currency precision', '1.235', 2, '1.24'],
+    ['positive half carries', '0.005', 2, '0.01'],
+    ['negative half carries away from zero', '-0.005', 2, '-0.01'],
+    ['below half rounds down', '0.0049', 2, '0'],
+    ['negative below half normalises zero', '-0.0049', 2, '0'],
+    ['integer half rounds up', '2.5', 0, '3'],
+    ['negative integer half rounds away', '-2.5', 0, '-3'],
+    ['carry crosses the decimal point', '999.9995', 3, '1000'],
+    ['carry from zero crosses the decimal point', '0.9995', 3, '1'],
+    ['negative carry from zero', '-0.9995', 3, '-1'],
+    ['two-place carry cascades', '9.995', 2, '10'],
+    ['leading dot is accepted', '.5', 2, '0.5'],
+    ['leading plus and dot are accepted', '+.5', 2, '0.5'],
+    ['trailing dot is accepted', '5.', 2, '5'],
+    ['leading zeroes are normalised', '007.500', 3, '7.5'],
+    ['negative zero is normalised', '-0.000', 3, '0'],
+    ['rounded negative zero is normalised', '-0.0004', 3, '0'],
+    ['surrounding whitespace is preserved as accepted input', ' 12.5 ', 2, '12.5'],
+    ['database read-back keeps its value', '1200.500', 2, '1200.5'],
+    ['database read-back at zero decimals', '1501.000', 0, '1501'],
+    ['negative database read-back', '-5.250', 2, '-5.25'],
+    ['decimal text is the rounding authority', '1.0049999999999999', 2, '1'],
+    ['zero is not treated as blank', '0', 2, '0'],
+    ['integer input is accepted', 5, 2, '5'],
+    ['ordinary JSON float input is accepted', 1234.5, 3, '1234.5'],
+    ['float-generated positive exponent is expanded', 1.0e14, 2, '100000000000000'],
+    ['float-generated negative exponent rounds safely', 0.00001, 3, '0'],
+    ['column maximum is exact', '9999999999999999.999', 3, '9999999999999999.999'],
+    ['column maximum rounds down without overflow', '9999999999999999.9994', 3, '9999999999999999.999'],
+    ['two-place column maximum is exact', '9999999999999999.99', 2, '9999999999999999.99'],
+    ['zero-place column maximum rounds down', '9999999999999999.4', 0, '9999999999999999'],
+    ['leading zeroes do not count toward the column width', '00009999999999999999.5', 3, '9999999999999999.5'],
+];
+foreach ($decimalCases as [$label, $value, $decimals, $want]) {
+    is_($label, Money::roundDecimal($value, $decimals, 16), $want);
+}
+
+$refusedCases = [
+    ['exponent string is refused', '1e3', 2, null],
+    ['uppercase exponent string is refused', '1E3', 2, null],
+    ['negative exponent string is refused', '1e-3', 2, null],
+    ['non-finite text is refused', 'INF', 2, null],
+    ['separators are refused', '1,000', 2, null],
+    ['whitespace-only input is not blank', ' ', 2, null],
+    ['empty input is refused by the primitive', '', 2, null],
+    ['null is refused by the primitive', null, 2, null],
+    ['boolean input is refused', true, 2, null],
+    ['array input is refused without a cast', [1], 2, null],
+    ['non-finite float is refused', INF, 2, null],
+    ['NaN float is refused', NAN, 2, null],
+    ['carry beyond the column is refused', '9999999999999999.9995', 3, 16],
+    ['two-place carry beyond the column is refused', '9999999999999999.995', 2, 16],
+    ['zero-place carry beyond the column is refused', '9999999999999999.5', 0, 16],
+    ['seventeen integer digits are refused', '99999999999999999', 2, 16],
+    ['negative carry beyond the column is refused', '-9999999999999999.9995', 3, 16],
+    ['float-generated exponent beyond the column is refused', 1.0e20, 2, 16],
+];
+foreach ($refusedCases as [$label, $value, $decimals, $max]) {
+    is_($label, decimalRefused($value, $decimals, $max) instanceof InvalidArgumentException, true);
+}
+$rangeError = decimalRefused('9999999999999999.9995', 3, 16);
+is_('range error names the integer-digit ceiling', $rangeError && str_contains($rangeError->getMessage(), '16-integer-digit'), true);
 
 echo "\n" . str_repeat('-', 78) . "\n  $pass passed, $fail failed\n\n";
 exit($fail ? 1 : 0);

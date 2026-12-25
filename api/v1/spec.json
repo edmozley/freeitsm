@@ -8355,7 +8355,7 @@
                         {
                             "name": "contract_value \/ currency",
                             "in": "body",
-                            "desc": "Amount + 3-letter currency code",
+                            "desc": "Amount + 3-letter currency code. For exact decimal writes, send contract_value as a plain-decimal string; exponent notation in strings is refused. JSON numbers are accepted with PHP's normal int/float precision.",
                             "req": false
                         },
                         {
