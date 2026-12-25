@@ -49,6 +49,7 @@
         tenant = d.tenant;
         design = JSON.parse(JSON.stringify(d.design));
         design.style = normStyle(design.style);
+        design.menu = normMenu(design.menu);
         dirty = false;
         openWidget = null;
         fillBar();
@@ -91,6 +92,7 @@
             ? left.map(w => `<div class="pdz-chip" draggable="true" data-drag="tray" data-widget="${esc(w)}">${esc(T('w_' + w))}<small>${esc(meta.widgets[w].widths.map(x => T('width_' + x)).join(' · '))}</small></div>`).join('')
             : `<div class="pdz-tray-empty">${esc(T('tray_empty'))}</div>`;
         renderStyle();
+        renderMenu();
         renderPreview();
     }
 
@@ -385,7 +387,9 @@
     }
 
     function previewBody() {
-        const navs = ['nav_dashboard', 'nav_tickets', 'nav_knowledge', 'nav_help'].map((k, i) => `<a class="nav-btn${i === 0 ? ' active' : ''}">${esc(S(k))}</a>`).join('');
+        const navs = ['dashboard', 'tickets', 'help_centre', 'help']
+            .filter(k => !design.menu[k].hidden)
+            .map((k, i) => `<a class="nav-btn${i === 0 ? ' active' : ''}">${esc(design.menu[k].label || navName(k))}</a>`).join('');
         const sections = design.sections.map((s, si) => {
             const widths = meta.layouts[s.layout] || ['full'];
             return `<div class="pd-section pd-${esc(s.layout)}">` + widths.map((width, ci) => {
@@ -528,9 +532,45 @@
         document.querySelectorAll('[data-side]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
         $('pdzSideBlocks').hidden = b.dataset.side !== 'blocks';
         $('pdzSideStyle').hidden = b.dataset.side !== 'style';
+        $('pdzSideMenu').hidden = b.dataset.side !== 'menu';
         // Styling is seen, not arranged: open the preview with it.
-        if (b.dataset.side === 'style' && view !== 'preview') setView('preview');
+        if ((b.dataset.side === 'style' || b.dataset.side === 'menu') && view !== 'preview') setView('preview');
     }));
+
+
+    // ── the menu ────────────────────────────────────────────────────────
+    // Your own name for each menu item (empty = the usual one, in each person's
+    // language) and whether it shows. Names and visibility only: who may open a
+    // page is still decided by the portal, so a hidden tab is not a permission.
+    const MENU_ONLY_SOME = ['team_tickets', 'approvals', 'training', 'equipment', 'my_access', 'services_i_own', 'org_chart', 'starters', 'ai'];
+    const navName = k => window.t('self-service.nav.' + k);
+    function normMenu(m) {
+        const out = {};
+        meta.menu_items.forEach(k => {
+            const it = (m && m[k]) || {};
+            out[k] = { label: typeof it.label === 'string' ? it.label.slice(0, 40) : '', hidden: k !== 'dashboard' && !!it.hidden };
+        });
+        return out;
+    }
+    function menuHtml() {
+        return meta.menu_items.map(k => {
+            const it = design.menu[k];
+            return `<div class="pdz-menu-item">
+                <label class="pdz-opt"><span>${esc(navName(k))}${MENU_ONLY_SOME.includes(k) ? ` <em class="pdz-some">${esc(T('menu_only_some'))}</em>` : ''}</span>
+                <input type="text" maxlength="40" autocomplete="off" data-menu="${esc(k)}" value="${esc(it.label)}" placeholder="${esc(navName(k))}"></label>
+                ${k === 'dashboard' ? '' : `<label class="pdz-opt pdz-tick"><input type="checkbox" data-menu-show="${esc(k)}"${it.hidden ? '' : ' checked'}> <span>${esc(T('menu_show'))}</span></label>`}
+            </div>`;
+        }).join('');
+    }
+    function renderMenu() { $('pdzMenu').innerHTML = menuHtml(); }
+    $('pdzMenu').addEventListener('change', function (e) {
+        if (e.target.dataset.menu) design.menu[e.target.dataset.menu].label = e.target.value.trim();
+        else if (e.target.dataset.menuShow) design.menu[e.target.dataset.menuShow].hidden = !e.target.checked;
+        else return;
+        dirty = true;
+        statusLine();
+        renderPreview();
+    });
 
     // ── the bar ─────────────────────────────────────────────────────────
     $('pdzLook').addEventListener('change', function () { design.look = this.value; changed(); });
@@ -538,9 +578,11 @@
         const k = $('pdzTemplate').value;
         if (dirty && !confirm(T('use_confirm'))) return;
         const keep = design.style;
+        const keepMenu = design.menu;
         design = JSON.parse(JSON.stringify(meta.templates[k]));
         design.template = k;
         design.style = keep;   // a template is a layout; the style you chose stays
+        design.menu = keepMenu;
         openWidget = null;
         changed();
     });

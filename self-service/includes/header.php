@@ -388,10 +388,17 @@ if ($ssStyleClasses) {
             <span><?php echo htmlspecialchars(t('self-service.portal')); ?></span>
         </div>
         <nav class="portal-nav" id="portalNav">
-            <?php foreach ($portalNav as $key => $item): ?>
+            <?php
+            // The design's own menu names and hidden items (GH #604). Only names and
+            // visibility in the MENU: what a person may open is still decided above
+            // and by every page - a renamed or hidden tab is not a permission.
+            $ssMenu = function_exists('portalDesignMenu') ? portalDesignMenu($ssHomeDesign['menu'] ?? []) : [];
+            foreach ($portalNav as $key => $item):
+                if (!empty($ssMenu[$key]['hidden'])) continue;
+                $ssLabel = ($ssMenu[$key]['label'] ?? '') !== '' ? $ssMenu[$key]['label'] : $item['label']; ?>
             <a href="<?php echo htmlspecialchars($item['href']); ?>"
                class="nav-btn<?php echo $key === $activeNav ? ' active' : ''; ?>">
-                <?php echo htmlspecialchars($item['label']); ?>
+                <?php echo htmlspecialchars($ssLabel); ?>
             </a>
             <?php endforeach; ?>
         </nav>

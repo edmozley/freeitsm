@@ -516,6 +516,7 @@ function getHelpTopics() {
                 ['id' => 'blocks',    'label' => 'Blocks'],
                 ['id' => 'looks',     'label' => 'Looks and templates'],
                 ['id' => 'style',     'label' => 'Style'],
+                ['id' => 'menu',      'label' => 'Menu'],
                 ['id' => 'companies', 'label' => 'A design for each company'],
             ],
             'terms' => 'self-service portal home page dashboard designer layout arrange drag drop blocks widgets'

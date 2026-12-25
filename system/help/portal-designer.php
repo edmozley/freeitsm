@@ -110,6 +110,18 @@ require __DIR__ . '/_top.php';
     <div class="help-note">The fonts are ones already on people's computers - FreeITSM never downloads a font from another website, which would make every visitor's browser contact it. Where a computer does not have the font, it shows the nearest one it has.</div>
 </div>
 
+<!-- 4c. Menu -->
+<div class="help-section" id="menu">
+    <div class="help-section-header"><?php echo helpSectionNum('menu'); ?>
+        <div>
+            <h3>Menu</h3>
+            <p>Your own names for the menu across the top of every portal page, and which items show.</p>
+        </div>
+    </div>
+    <p>Different organisations use different words - <em>My calls</em> rather than <em>My tickets</em>, <em>Guides</em> rather than <em>Knowledge</em>. Type a name to use it; leave it empty and everyone sees the usual name in their own language. Untick <strong>Show in the menu</strong> to take an item off the menu. The home page is always there.</p>
+    <div class="help-note"><strong>Hiding an item is not a permission.</strong> It takes the item off the menu; the page itself still decides who may open it, exactly as before. Items marked <em>only for some people</em> (a manager's tab, Training, My equipment...) appear only for the people they apply to, whatever you name them.</div>
+</div>
+
 <!-- 5. Companies -->
 <div class="help-section" id="companies">
     <div class="help-section-header"><?php echo helpSectionNum('companies'); ?>

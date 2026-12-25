@@ -173,7 +173,7 @@ try {
     require_once __DIR__ . '/../includes/portal_designer.php';
     if (portalDesignReady($conn) && !portalDesignLoad($conn, 990003)) {
         $conn->prepare('UPDATE users SET tenant_id = 990003 WHERE id = ?')->execute([$userId]);
-        $own = ['look' => 'classic', 'template' => '', 'style' => ['scheme' => 'ocean', 'corners' => 'round', 'footer' => 'plain', 'footer_text' => 'ZZ desk <b>call</b> 0123'], 'sections' => [
+        $own = ['look' => 'classic', 'template' => '', 'style' => ['scheme' => 'ocean', 'corners' => 'round', 'footer' => 'plain', 'footer_text' => 'ZZ desk <b>call</b> 0123'], 'menu' => ['tickets' => ['label' => 'ZZ My calls', 'hidden' => false], 'help' => ['label' => '', 'hidden' => true]], 'sections' => [
             ['layout' => 'one_two', 'columns' => [[portalDesignWidget('status')], [portalDesignWidget('tickets', [], 'ZZ Your calls'), portalDesignWidget('welcome')]]],
         ]];
         ok("the company's design is stored", portalDesignSave($conn, 990003, $own) === []);
@@ -187,6 +187,9 @@ try {
         $help = call('self-service/help-centre.php', $portalSession, $portalToken);
         ok("its style reaches another portal page (the Help Centre): the classes and the style sheet",
             strpos($bodyClass($help), 'pds-scheme-ocean') !== false && strpos($bodyClass($help), 'pds-corners-round') !== false && strpos($help, 'portal-styles.css') !== false, $bodyClass($help));
+        ok("the menu uses the company's own name, and leaves out the hidden item",
+            strpos($help, '>ZZ My calls<') !== false || preg_match('/nav-btn[^>]*>\s*ZZ My calls\s*</', $help) === 1);
+        ok('the hidden item is not in the menu (Help)', strpos($help, 'href="help.php"') === false, 'help.php link still in the menu');
         ok('the footer is there, its text escaped', strpos($help, 'ZZ desk &lt;b&gt;call&lt;/b&gt; 0123') !== false && strpos($help, 'ZZ desk <b>') === false);
         $conn->prepare('UPDATE users SET tenant_id = 990004 WHERE id = ?')->execute([$userId]);
         $other = call('self-service/index.php', $portalSession, $portalToken);

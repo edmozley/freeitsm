@@ -3823,6 +3823,7 @@ return [
         'look'             => "VARCHAR(20) NOT NULL DEFAULT 'classic'",
         'template'         => "VARCHAR(20) NOT NULL DEFAULT ''",
         'style'            => 'TEXT NULL',
+        'menu'             => 'TEXT NULL',
         'updated_by'       => 'INT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime' => 'DATETIME NULL',

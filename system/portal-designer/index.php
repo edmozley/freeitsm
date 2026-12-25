@@ -39,7 +39,7 @@ requireModuleAccess('system');
     <script src="../../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=34">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/portal-designer.css?v=3">
+    <link rel="stylesheet" href="../../assets/css/portal-designer.css?v=4">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="system" data-mobile-page="portal-designer">
@@ -96,10 +96,15 @@ requireModuleAccess('system');
                 <div class="pdz-side-tabs" role="tablist">
                     <button type="button" class="pdz-view active" data-side="blocks" role="tab" aria-selected="true"><?php echo htmlspecialchars(t('system.portal_designer.tray_heading')); ?></button>
                     <button type="button" class="pdz-view" data-side="style" role="tab" aria-selected="false"><?php echo htmlspecialchars(t('system.portal_designer.style_heading')); ?></button>
+                    <button type="button" class="pdz-view" data-side="menu" role="tab" aria-selected="false"><?php echo htmlspecialchars(t('system.portal_designer.menu_heading')); ?></button>
                 </div>
                 <div id="pdzSideBlocks">
                     <p><?php echo htmlspecialchars(t('system.portal_designer.tray_desc')); ?></p>
                     <div class="pdz-tray-list" id="pdzTray"></div>
+                </div>
+                <div id="pdzSideMenu" hidden>
+                    <p><?php echo htmlspecialchars(t('system.portal_designer.menu_desc')); ?></p>
+                    <div id="pdzMenu"></div>
                 </div>
                 <div id="pdzSideStyle" hidden>
                     <p><?php echo htmlspecialchars(t('system.portal_designer.style_desc')); ?></p>
@@ -109,7 +114,7 @@ requireModuleAccess('system');
         </div>
     </div>
     <script src="../../assets/js/toast.js"></script>
-    <script src="../../assets/js/portal-designer.js?v=5"></script>
+    <script src="../../assets/js/portal-designer.js?v=6"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

@@ -82,6 +82,7 @@ try {
             ],
             'layouts'   => PORTAL_DESIGN_LAYOUTS,
             'style_options' => PORTAL_DESIGN_STYLE,   // stage 3: each option's choices, the first the default
+            'menu_items'    => PORTAL_DESIGN_MENU,    // the portal menu, in order
             'looks'     => PORTAL_DESIGN_LOOKS,
             'widgets'   => $widgets,
             'companies' => portalDesignCompanies($conn),

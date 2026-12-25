@@ -177,6 +177,23 @@ try {
         $back ? json_encode($back['style']) : 'null');
     portalDesignDelete($conn, $A);
 
+    echo "\nThe menu (your own names, hidden items)\n";
+    $m = portalDesignMenu([]);
+    ok('every menu item starts with no name of its own and shown', count($m) === count(PORTAL_DESIGN_MENU) && $m['tickets'] === ['label' => '', 'hidden' => false]);
+    ok('a menu that changes nothing counts as the default', portalDesignMenuIsDefault($m));
+    ok('the home page can never be hidden, even if a stored menu says so', portalDesignMenu(['dashboard' => ['hidden' => true]])['dashboard']['hidden'] === false);
+    $bad = $classic; $bad['menu'] = ['dashboard' => ['label' => '', 'hidden' => true]];
+    ok('hiding the home page is refused on save', refuses($bad, 'home page cannot be hidden'));
+    $bad = $classic; $bad['menu'] = ['tickets' => ['label' => str_repeat('x', 41)]];
+    ok('a menu name over 40 characters is refused', refuses($bad, 'menu name'));
+    $bad = $classic; $bad['menu'] = ['secret_page' => ['label' => 'x']];
+    ok('an unknown menu item is refused', refuses($bad, 'unknown menu item'));
+    $named = $classic; $named['menu'] = ['tickets' => ['label' => 'ZZ My calls', 'hidden' => false], 'help' => ['label' => '', 'hidden' => true]];
+    ok('a design with its own menu is stored', portalDesignSave($conn, $A, $named) === []);
+    $back = portalDesignLoad($conn, $A);
+    ok('and the names and hidden items read back', $back && $back['menu']['tickets']['label'] === 'ZZ My calls' && $back['menu']['help']['hidden'] === true && $back['menu']['dashboard']['hidden'] === false);
+    portalDesignDelete($conn, $A);
+
     echo "\nThe foreign keys\n";
     $id = (int)$conn->query("SELECT id FROM portal_designs WHERE tenant_id = $B")->fetchColumn();
     $conn->prepare('DELETE FROM portal_designs WHERE id = ?')->execute([$id]);

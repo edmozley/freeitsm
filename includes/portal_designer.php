@@ -78,6 +78,42 @@ const PORTAL_DESIGN_STYLE = [
     'footer'      => ['none', 'plain', 'sticky'],
 ];
 
+/**
+ * The portal menu's items (the keys of $portalNav in self-service/includes/header.php),
+ * in order. A design can give each its own name and hide it (Ed, 25 Dec 2026:
+ * "different organisations will use different terminology").
+ * TRAP: hiding takes an item off the MENU only - it is not a permission. Every page
+ * still asks who may open it, as it always has; and an item the person may not use
+ * (a manager's tab, a switched-off module) stays hidden whatever the design says.
+ * The home page cannot be hidden.
+ */
+const PORTAL_DESIGN_MENU = ['dashboard', 'tickets', 'team_tickets', 'approvals', 'help_centre', 'training', 'equipment',
+                            'my_access', 'services_i_own', 'org_chart', 'starters', 'ai', 'help'];
+
+/** A menu with every item present: ['key' => ['label' => '', 'hidden' => false], ...]. */
+function portalDesignMenu($menu): array
+{
+    $menu = is_array($menu) ? $menu : [];
+    $out = [];
+    foreach (PORTAL_DESIGN_MENU as $k) {
+        $label = (string)($menu[$k]['label'] ?? '');
+        $out[$k] = [
+            'label'  => preg_match('/^[^\x00-\x1F\x7F]{0,40}$/u', $label) ? trim($label) : '',
+            'hidden' => $k !== 'dashboard' && !empty($menu[$k]['hidden']),
+        ];
+    }
+    return $out;
+}
+
+/** True when a menu changes nothing (every name empty, nothing hidden) - stored as NULL. */
+function portalDesignMenuIsDefault(array $menu): bool
+{
+    foreach (portalDesignMenu($menu) as $item) {
+        if ($item['label'] !== '' || $item['hidden']) return false;
+    }
+    return true;
+}
+
 /** A style with every option present: unknown or missing choices become the default. */
 function portalDesignStyle($style): array
 {
@@ -171,7 +207,7 @@ function portalDesignTemplate(string $template, array $settings = []): array
             'help_label'    => (string)($settings['cards_help_label'] ?? ''),
             'primary'       => (string)($settings['cards_primary_action'] ?? 'service'),
         ]);
-        return ['tenant_id' => 0, 'look' => 'cards', 'template' => 'cards', 'stored' => false, 'style' => portalDesignStyle([]), 'sections' => [
+        return ['tenant_id' => 0, 'look' => 'cards', 'template' => 'cards', 'stored' => false, 'style' => portalDesignStyle([]), 'menu' => portalDesignMenu([]), 'sections' => [
             ['layout' => 'two_one', 'columns' => [[portalDesignWidget('welcome')], [$actions]]],
             ['layout' => 'one',     'columns' => [[portalDesignWidget('approvals'), portalDesignWidget('training')]]],
             ['layout' => 'two_one', 'columns' => [
@@ -180,7 +216,7 @@ function portalDesignTemplate(string $template, array $settings = []): array
             ]],
         ]];
     }
-    return ['tenant_id' => 0, 'look' => 'classic', 'template' => 'classic', 'stored' => false, 'style' => portalDesignStyle([]), 'sections' => [
+    return ['tenant_id' => 0, 'look' => 'classic', 'template' => 'classic', 'stored' => false, 'style' => portalDesignStyle([]), 'menu' => portalDesignMenu([]), 'sections' => [
         ['layout' => 'one', 'columns' => [[
             portalDesignWidget('welcome'), portalDesignWidget('approvals'), portalDesignWidget('actions'),
             portalDesignWidget('training'), portalDesignWidget('counts'), portalDesignWidget('requests'),
@@ -210,6 +246,19 @@ function portalDesignHasStyle(PDO $conn): bool
     if ($has !== null) return $has;
     try {
         $conn->query('SELECT style FROM portal_designs LIMIT 0');
+        return $has = true;
+    } catch (Throwable $e) {
+        return $has = false;
+    }
+}
+
+/** True once Database Verification has added the menu column. */
+function portalDesignHasMenu(PDO $conn): bool
+{
+    static $has = null;
+    if ($has !== null) return $has;
+    try {
+        $conn->query('SELECT menu FROM portal_designs LIMIT 0');
         return $has = true;
     } catch (Throwable $e) {
         return $has = false;
@@ -249,6 +298,7 @@ function portalDesignLoad(PDO $conn, int $tenantId): ?array
         'template'  => (string)$row['template'],
         'stored'    => true,
         'style'     => portalDesignStyle(json_decode((string)($row['style'] ?? ''), true)),
+        'menu'      => portalDesignMenu(json_decode((string)($row['menu'] ?? ''), true)),
         'sections'  => $sections,
     ];
 }
@@ -307,6 +357,12 @@ function portalDesignValidate(array $design): array
             $errors[] = "Unknown choice for $k.";
         }
     }
+    foreach (($design['menu'] ?? []) as $k => $item) {
+        if (!in_array($k, PORTAL_DESIGN_MENU, true)) { $errors[] = "Unknown menu item $k."; continue; }
+        $label = is_array($item) ? ($item['label'] ?? '') : null;
+        if (!is_string($label) || !preg_match('/^[^\x00-\x1F\x7F]{0,40}$/u', $label)) $errors[] = 'A menu name must be at most 40 characters on one line.';
+        if ($k === 'dashboard' && !empty($item['hidden'])) $errors[] = 'The home page cannot be hidden from the menu.';
+    }
     $sections = $design['sections'] ?? null;
     if (!is_array($sections) || !$sections) return array_merge($errors, ['A design needs at least one section.']);
     if (count($sections) > 30) $errors[] = 'A design can have at most 30 sections.';
@@ -364,6 +420,11 @@ function portalDesignSave(PDO $conn, int $tenantId, array $design, ?int $analyst
             $st = portalDesignStyle($design['style'] ?? []);
             $conn->prepare('UPDATE portal_designs SET style = ? WHERE id = ?')
                  ->execute([portalDesignStyleClasses($st) || $st['footer_text'] !== '' ? json_encode($st) : null, $designId]);
+        }
+        if (portalDesignHasMenu($conn)) {
+            $menu = portalDesignMenu($design['menu'] ?? []);
+            $conn->prepare('UPDATE portal_designs SET menu = ? WHERE id = ?')
+                 ->execute([portalDesignMenuIsDefault($menu) ? null : json_encode($menu), $designId]);
         }
         $sIns = $conn->prepare('INSERT INTO portal_design_sections (design_id, sort_order, layout) VALUES (?, ?, ?)');
         $wIns = $conn->prepare('INSERT INTO portal_design_widgets (section_id, col, sort_order, widget, title, options) VALUES (?, ?, ?, ?, ?, ?)');
