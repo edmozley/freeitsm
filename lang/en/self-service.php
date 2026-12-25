@@ -382,7 +382,7 @@ return [
         'action_catalogue'      => 'Request',
         'action_catalogue_sub'  => 'Order from the request catalogue',
         'cards_request_service' => 'Request a service',
-        'cards_get_it_help'     => 'Submit ticket',
+        'cards_get_it_help'     => 'Get IT help',
         'ticket_overview'       => 'Ticket overview',
         'resolved'              => 'Resolved',
         'resolved_of_total'     => '{resolved} of {total} tickets resolved',

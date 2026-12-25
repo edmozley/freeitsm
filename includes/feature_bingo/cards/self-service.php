@@ -141,6 +141,19 @@ return [
         'link'     => 'system/self-service/',
         'check'    => ['setting', 'self_service_background_pattern', 'in', ['dots', 'grid', 'diagonal', 'flow', 'mesh']],
     ],
+    [
+        // PR #619 (@azmix2000, GH #604).
+        'id'       => 'self-service.portal_home_cards',
+        'module'   => 'self-service',
+        'tier'     => 'extra',
+        'category' => 'look',
+        'title'    => 'Portal home page in Cards',
+        'what'     => 'The Cards home page for the portal: Request a service and Get IT help up front, your tickets and requests in the main column, and a ticket overview, system status and popular articles beside them.',
+        'why'      => 'People land on the portal to do one of two things; putting both as large buttons at the top, with everything else a glance away, gets them there faster.',
+        'done'     => 'The portal home page uses the Cards layout.',
+        'link'     => 'system/self-service/#appearance',
+        'check'    => ['setting', 'self_service_home_layout', 'eq', 'cards'],
+    ],
 
     // ---------------------------------------------------------------------
     // System -> Self-service portal: what people may do

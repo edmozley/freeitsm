@@ -142,9 +142,9 @@ requireModuleAccess('system');
                 <div class="ssp-desc"><?php echo htmlspecialchars(t('system.self_service.cards_actions_desc')); ?></div>
                 <label class="ssp-label" for="sspCardsServiceLabel"><?php echo htmlspecialchars(t('system.self_service.cards_service_label')); ?></label>
                 <input class="ssp-input" type="text" id="sspCardsServiceLabel" maxlength="60" placeholder="<?php echo htmlspecialchars(t('self-service.dashboard.cards_request_service')); ?>">
-                <label class="ssp-label" for="sspCardsHelpLabel" style="margin-top: 12px;"><?php echo htmlspecialchars(t('system.self_service.cards_help_label')); ?></label>
+                <label class="ssp-label" for="sspCardsHelpLabel" style="margin-top: var(--space-3, 12px);"><?php echo htmlspecialchars(t('system.self_service.cards_help_label')); ?></label>
                 <input class="ssp-input" type="text" id="sspCardsHelpLabel" maxlength="60" placeholder="<?php echo htmlspecialchars(t('self-service.dashboard.cards_get_it_help')); ?>">
-                <label class="ssp-label" for="sspCardsPrimary" style="margin-top: 12px;"><?php echo htmlspecialchars(t('system.self_service.cards_primary_label')); ?></label>
+                <label class="ssp-label" for="sspCardsPrimary" style="margin-top: var(--space-3, 12px);"><?php echo htmlspecialchars(t('system.self_service.cards_primary_label')); ?></label>
                 <select class="ssp-input" id="sspCardsPrimary" style="max-width: 320px;">
                     <option value="service"><?php echo htmlspecialchars(t('self-service.dashboard.cards_request_service')); ?></option>
                     <option value="help"><?php echo htmlspecialchars(t('self-service.dashboard.cards_get_it_help')); ?></option>

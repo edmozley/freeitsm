@@ -192,7 +192,7 @@ return [
         'talk_keywords' => 'talk voice speak assistant ai ask question hands free car alexa',
         'self_service_title'    => 'Self-service portal',
         'self_service_desc'     => 'The portal logo, colours and background, and whether people may close their own tickets or see their equipment.',
-        'self_service_keywords' => 'self service portal branding logo colour color background pattern customer close ticket assets equipment',        'portal_profile_title'     => 'Portal profile',
+        'self_service_keywords' => 'self service portal branding logo colour color background pattern home page layout dashboard cards classic buttons customer close ticket assets equipment',        'portal_profile_title'     => 'Portal profile',
         'portal_profile_desc'      => 'Which of their own contact details people may change in the self-service portal, and whether a change reaches your address book.',
         'portal_profile_keywords'  => 'self-service portal profile my account contact details job title office phone mobile edit own details gdpr article 16 rectification carddav address book write back customers',
         // Feature Bingo
@@ -3857,7 +3857,7 @@ return [
         'cards_actions_label' => 'Cards dashboard actions',
         'cards_actions_desc' => 'Change the button labels and choose which action is highlighted. Leave a label empty to use the translated default.',
         'cards_service_label' => 'Service request button label',
-        'cards_help_label' => 'Submit ticket button label',
+        'cards_help_label' => 'Get IT help button label',
         'cards_primary_label' => 'Highlighted button',
 
         'logo_label'       => 'Portal logo',

@@ -1057,9 +1057,9 @@ body.ss-dashboard-cards .portal-layout {
     gap: var(--space-5, 20px) var(--space-6, 24px);
     align-content: start;
     width: 100%;
-    max-width: 1500px;
-    margin: 0 auto;
-    padding: clamp(24px, 3vw, 40px) clamp(20px, 3vw, 36px) 48px;
+    max-width: none;
+    margin: 0;
+    padding: clamp(24px, 3vw, 40px) clamp(20px, 3vw, 36px) var(--space-8, 32px);
 }
 body.ss-dashboard-cards { background: var(--surface-2, #f4f7fa); }
 body.ss-dashboard-cards .welcome-section {
@@ -1088,7 +1088,7 @@ body.ss-dashboard-cards .portal-action {
     min-height: 72px;
     padding: var(--space-4, 16px);
     border-radius: var(--radius-xl, 12px);
-    box-shadow: 0 2px 8px rgba(15, 35, 55, .05);
+    box-shadow: var(--shadow-2);
 }
 body.ss-dashboard-cards .portal-action-service {
     order: -1;
@@ -1134,7 +1134,7 @@ body.ss-dashboard-cards .resolution-donut {
     width: 112px;
     height: 112px;
     border-radius: 50%;
-    background: conic-gradient(#47758a 0 var(--resolved-pct, 0%), var(--surface-3, #e9eff3) var(--resolved-pct, 0%) 100%);
+    background: conic-gradient(var(--ss-accent, var(--accent, #47758a)) 0 var(--resolved-pct, 0%), var(--surface-3, #e9eff3) var(--resolved-pct, 0%) 100%);
 }
 body.ss-dashboard-cards .resolution-donut-center {
     display: flex;
@@ -1152,7 +1152,7 @@ body.ss-dashboard-cards .resolution-donut-center strong {
     line-height: 1.1;
 }
 body.ss-dashboard-cards .resolution-donut-center span {
-    margin-top: 3px;
+    margin-top: var(--space-1, 4px);
     color: var(--text-muted, #61717c);
     font-size: var(--font-size-xs, 11px);
 }
@@ -1167,7 +1167,7 @@ body.ss-dashboard-cards .ticket-overview-row {
     display: flex;
     justify-content: space-between;
     gap: var(--space-3, 12px);
-    padding: 7px 0;
+    padding: var(--space-2, 8px) 0;
     border-top: 1px solid var(--border, #e5e7eb);
     color: var(--text, #334155);
     font-size: var(--font-size-sm, 12px);
@@ -1203,7 +1203,7 @@ body.ss-dashboard-cards .portal-grid > .portal-section:nth-child(2),
 body.ss-dashboard-cards .dashboard-popular { grid-column: 2; }
 body.ss-dashboard-cards .portal-section {
     border-radius: var(--radius-xl, 12px);
-    box-shadow: 0 3px 14px rgba(15, 35, 55, .045);
+    box-shadow: var(--shadow-2);
 }
 body.ss-dashboard-cards .section-header {
     min-height: 62px;
@@ -1280,7 +1280,7 @@ body.ss-dashboard-cards .article-card {
 @media (max-width: 500px) {
     body.ss-dashboard-cards .portal-actions { grid-template-columns: minmax(0, 1fr); }
     body.ss-dashboard-cards .summary-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    body.ss-dashboard-cards .summary-card { min-height: 96px; gap: var(--space-3, 12px); padding: 14px; }
+    body.ss-dashboard-cards .summary-card { min-height: 96px; gap: var(--space-3, 12px); padding: var(--space-3, 12px); }
     body.ss-dashboard-cards .summary-icon { flex-basis: 38px; width: 38px; height: 38px; }
 }
 
@@ -1295,7 +1295,7 @@ body.ss-dashboard-cards .welcome-section {
     border-left: 4px solid var(--ss-accent, #0078d4);
     border-radius: var(--radius-xl, 14px);
     background: linear-gradient(132deg, var(--surface, #fff), var(--surface-2, #f2f6f7));
-    box-shadow: 0 8px 24px rgba(24, 46, 59, .055);
+    box-shadow: var(--shadow-2);
 }
 body.ss-dashboard-cards .welcome-section::after {
     content: "";
@@ -1328,7 +1328,7 @@ body.ss-dashboard-cards .portal-section {
     overflow: hidden;
     border-color: var(--border, #dce4e8);
     border-radius: var(--radius-xl, 14px);
-    box-shadow: 0 5px 18px rgba(24, 46, 59, .055);
+    box-shadow: var(--shadow-2);
 }
 body.ss-dashboard-cards .section-header {
     background: linear-gradient(110deg, var(--surface-2, #f3f6f7), var(--surface, #fff) 72%);
@@ -1344,12 +1344,12 @@ body.ss-dashboard-cards .dashboard-ticket-overview .section-header {
 body.ss-dashboard-cards .portal-action {
     min-height: 76px;
     border-radius: var(--radius-xl, 14px);
-    box-shadow: 0 4px 14px rgba(24, 46, 59, .07);
+    box-shadow: var(--shadow-2);
     transition: transform .16s ease, box-shadow .16s ease;
 }
 body.ss-dashboard-cards .portal-action:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(24, 46, 59, .11);
+    box-shadow: 0 8px 20px var(--shadow);
 }
 body.ss-dashboard-cards .portal-action:focus-visible {
     outline: 3px solid var(--ss-accent-soft, #ccecdf);
@@ -1365,11 +1365,11 @@ body.ss-dashboard-cards .article-card {
 }
 body.ss-dashboard-cards .article-card:hover {
     border-color: var(--ss-accent, #0078d4);
-    box-shadow: 0 4px 12px rgba(24, 46, 59, .07);
+    box-shadow: var(--shadow-2);
 }
 
 @media (max-width: 900px) {
-    body.ss-dashboard-cards .welcome-section { padding: 20px; }
+    body.ss-dashboard-cards .welcome-section { padding: var(--space-5, 20px); }
     body.ss-dashboard-cards .welcome-section::after { right: -110px; opacity: .45; }
 }
 
@@ -1385,7 +1385,7 @@ body.ss-dashboard-cards {
 body.ss-dashboard-cards .welcome-section {
     border-left-color: var(--ss-dashboard-accent);
     background: linear-gradient(112deg, var(--ss-dashboard-accent-soft), var(--surface, #fff) 52%, var(--surface-2, #f1f5f6));
-    box-shadow: 0 12px 30px rgba(20, 42, 54, .09);
+    box-shadow: var(--shadow-2);
 }
 body.ss-dashboard-cards .welcome-section::after {
     width: 280px;
@@ -1396,9 +1396,9 @@ body.ss-dashboard-cards .welcome-section::after {
     opacity: .95;
 }
 body.ss-dashboard-cards .portal-action.is-primary {
-    background: linear-gradient(135deg, var(--ss-dashboard-accent), color-mix(in srgb, var(--ss-dashboard-accent) 78%, #173344));
+    background: linear-gradient(135deg, var(--ss-dashboard-accent), color-mix(in srgb, var(--ss-dashboard-accent) 78%, var(--text, #173344)));
     border-color: var(--ss-dashboard-accent);
-    color: var(--ss-on-accent, #fff);
+    color: var(--on-accent, #fff);   /* TRAP: not --ss-on-accent - white on the dark-mode accent (see the .portal-layout rule) */
 }
 body.ss-dashboard-cards .portal-action.is-primary .portal-action-icon {
     color: var(--ss-dashboard-accent);
@@ -1409,7 +1409,7 @@ body.ss-dashboard-cards .portal-action:not(.is-primary) .portal-action-icon {
 }
 body.ss-dashboard-cards .portal-section {
     border-color: color-mix(in srgb, var(--ss-dashboard-accent) 13%, var(--border, #dce4e8));
-    box-shadow: 0 8px 24px rgba(20, 42, 54, .075);
+    box-shadow: var(--shadow-2);
 }
 body.ss-dashboard-cards .section-header {
     background: linear-gradient(108deg, var(--ss-dashboard-accent-soft), var(--surface, #fff) 70%);
@@ -1450,7 +1450,7 @@ body.ss-dashboard-cards .dashboard-popular .section-header .section-link {
     align-items: center;
     justify-content: center;
     min-height: 34px;
-    padding: 7px 12px;
+    padding: var(--space-2, 8px) var(--space-3, 12px);
     border: 1px solid color-mix(in srgb, var(--ss-dashboard-accent) 22%, var(--border, #dce4e8));
     border-radius: var(--radius-md, 8px);
     background: var(--ss-dashboard-accent-soft);

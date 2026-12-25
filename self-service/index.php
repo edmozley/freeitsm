@@ -393,10 +393,10 @@ document.addEventListener('DOMContentLoaded', loadTraining);
             const moreButton = document.getElementById('requestsShowMore');
             if (moreButton) {
                 moreButton.hidden = !(cardsLayout && list.length > 6);
-                moreButton.addEventListener('click', () => {
+                moreButton.onclick = () => {
                     container.querySelectorAll('tr[data-request-extra]').forEach(row => { row.hidden = false; });
                     moreButton.hidden = true;
-                });
+                };
             }
         }
 
@@ -408,10 +408,14 @@ document.addEventListener('DOMContentLoaded', loadTraining);
                 return;
             }
 
-            let html = `<table class="ticket-table dashboard-ticket-table">
-                <colgroup>
-                    <col style="width:22%"><col style="width:26%"><col style="width:17%"><col style="width:15%"><col style="width:20%">
-                </colgroup>
+            // TRAP: Cards (#619) shows six with fixed column widths; Classic keeps all ten
+            // and its own widths. Never shorten the API's list for Cards' sake - that
+            // would change Classic, which an install that never chose Cards must not see.
+            const cardsLayout = document.body.classList.contains('ss-dashboard-cards');
+            if (cardsLayout) tickets = tickets.slice(0, 6);
+
+            let html = `<table class="ticket-table${cardsLayout ? ' dashboard-ticket-table' : ''}">
+                ${cardsLayout ? '<colgroup><col style="width:22%"><col style="width:26%"><col style="width:17%"><col style="width:15%"><col style="width:20%"></colgroup>' : ''}
                 <thead>
                     <tr>
                         <th>${escapeHtml(window.t('self-service.dashboard.col_ticket'))}</th>
@@ -735,7 +739,11 @@ require __DIR__ . "/includes/header.php";
             <a class="portal-action portal-action-service<?php echo $ssCardsLayout && $ssCardsPrimary === 'service' ? ' is-primary' : ''; ?>" href="catalogue.php"
                title="<?php echo htmlspecialchars($ssCardsLayout ? $ssCardsServiceLabel : t('self-service.dashboard.action_catalogue_sub')); ?>">
                 <span class="portal-action-icon">
+                    <?php if ($ssCardsLayout): /* #619: a clipboard for "Request a service"; Classic keeps its cart */ ?>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="17" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h6M9 19h3"/></svg>
+                    <?php else: ?>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <?php endif; ?>
                 </span>
                 <span class="portal-action-title"><?php echo htmlspecialchars($ssCardsLayout ? $ssCardsServiceLabel : t('self-service.dashboard.action_catalogue')); ?></span>
             </a>
@@ -867,94 +875,105 @@ require __DIR__ . "/includes/header.php";
             </div>
         </dialog>
 
-        <?php if ($ssCardsLayout): ?>
-        <!-- Independent columns keep the sidebar stack from moving with the
-             number of ticket or request rows in the main column. -->
-        <div class="ss-dashboard-content">
-            <div class="dashboard-main-column">
-                <div class="portal-section dashboard-recent-tickets">
-                    <div class="section-header">
-                        <h2><?php echo htmlspecialchars(t('self-service.dashboard.recent_tickets')); ?></h2>
-                        <a class="section-link dashboard-more" href="tickets.php"><?php echo htmlspecialchars(t('self-service.dashboard.show_more_tickets')); ?></a>
-                    </div>
-                    <div id="ticketsContainer">
-                        <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_tickets')); ?></div>
-                    </div>
+        <?php
+        /* The home page blocks, each written ONCE (#619). Classic and Cards place the
+           same blocks in a different order, so every element id below exists once in
+           this file and once on the page.
+           TRAP: never copy a block's markup into a second layout - the page's script
+           finds its containers by id (getElementById finds only the first), and
+           tests/duplicate-element-ids.php fails a file that repeats one. These are the
+           first widgets of the portal designer (wiki Portal-Designer-Design). */
+        $ssBlockRecentTickets = function (bool $cards): void { ?>
+            <div class="portal-section<?php echo $cards ? ' dashboard-recent-tickets' : ''; ?>">
+                <div class="section-header">
+                    <h2><?php echo htmlspecialchars(t('self-service.dashboard.recent_tickets')); ?></h2>
+                    <?php if ($cards): ?>
+                    <a class="section-link dashboard-more" href="tickets.php"><?php echo htmlspecialchars(t('self-service.dashboard.show_more_tickets')); ?></a>
+                    <?php endif; ?>
                 </div>
-                <div class="portal-section" id="requestsSection" style="display:none;">
-                    <div class="section-header">
-                        <h2><?php echo htmlspecialchars(t('self-service.dashboard.your_requests')); ?></h2>
-                        <?php if ($ssCardsLayout): ?>
-                        <button type="button" class="section-link dashboard-more" id="requestsShowMore" hidden><?php echo htmlspecialchars(t('self-service.dashboard.show_more_tickets')); ?></button>
-                        <?php endif; ?>
-                    </div>
-                    <div id="requestsContainer"></div>
+                <div id="ticketsContainer">
+                    <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_tickets')); ?></div>
                 </div>
             </div>
+        <?php };
+        $ssBlockRequests = function (bool $cards): void { ?>
+            <div class="portal-section" id="requestsSection" style="display:none;">
+                <div class="section-header">
+                    <h2><?php echo htmlspecialchars(t('self-service.dashboard.your_requests')); ?></h2>
+                    <?php if ($cards): ?>
+                    <button type="button" class="section-link dashboard-more" id="requestsShowMore" hidden><?php echo htmlspecialchars(t('self-service.dashboard.show_more_tickets')); ?></button>
+                    <?php endif; ?>
+                </div>
+                <div id="requestsContainer"></div>
+            </div>
+        <?php };
+        // System Status. Not drawn while Service Status is switched off (GH #217).
+        $ssBlockStatus = function (string $class): void {
+            if (!portalModuleOn('service-status')) return; ?>
+            <div class="portal-section<?php echo $class !== '' ? ' ' . $class : ''; ?>">
+                <div class="section-header">
+                    <h2><?php echo htmlspecialchars(t('self-service.dashboard.system_status')); ?></h2>
+                </div>
+                <div id="statusContainer">
+                    <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_status')); ?></div>
+                </div>
+                <?php /* Incidents behind an outage (#99). Hidden until there is
+                         something to show, which on most installs is always -
+                         it needs an administrator to switch it on AND somebody
+                         to have written an external update. */ ?>
+                <div id="statusIncidents" hidden></div>
+                <?php /* Planned maintenance not yet started (3.2.0) - behind the
+                         same switch as the incidents above. */ ?>
+                <div id="statusPlanned" hidden></div>
+            </div>
+        <?php };
+        /* Popular articles. Deflection: the answer someone came to raise a ticket
+           about is often already written down. Links into the existing Knowledge
+           reader (help-centre.php?id=) rather than rendering the article here -
+           there is exactly one portal article viewer. Hidden with Knowledge off (GH #217). */
+        $ssBlockArticles = function (string $class): void {
+            if (!portalModuleOn('knowledge')) return; ?>
+            <div class="portal-section<?php echo $class !== '' ? ' ' . $class : ''; ?>">
+                <div class="section-header">
+                    <h2><?php echo htmlspecialchars(t('self-service.dashboard.popular_articles')); ?></h2>
+                    <a class="section-link" href="help-centre.php"><?php echo htmlspecialchars(t('self-service.dashboard.browse_knowledge')); ?></a>
+                </div>
+                <div id="articlesContainer">
+                    <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_articles')); ?></div>
+                </div>
+            </div>
+        <?php };
+        // Cards only: the resolved ring and the count per open status (#619).
+        $ssBlockOverview = function (): void { ?>
+            <div class="portal-section dashboard-ticket-overview">
+                <div class="section-header">
+                    <h2><?php echo htmlspecialchars(t('self-service.dashboard.ticket_overview')); ?></h2>
+                </div>
+                <div class="ticket-overview-body" id="ticketOverviewBody">
+                    <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_tickets')); ?></div>
+                </div>
+            </div>
+        <?php };
+        ?>
+
+        <?php if ($ssCardsLayout): ?>
+        <!-- Cards (#619). Independent columns keep the sidebar stack from moving
+             with the number of ticket or request rows in the main column. -->
+        <div class="ss-dashboard-content">
+            <div class="dashboard-main-column">
+                <?php $ssBlockRecentTickets(true); $ssBlockRequests(true); ?>
+            </div>
             <div class="dashboard-sidebar">
-                <div class="portal-section dashboard-ticket-overview">
-                    <div class="section-header">
-                        <h2><?php echo htmlspecialchars(t('self-service.dashboard.ticket_overview')); ?></h2>
-                    </div>
-                    <div class="ticket-overview-body" id="ticketOverviewBody">
-                        <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_tickets')); ?></div>
-                    </div>
-                </div>
-                <?php if (portalModuleOn('service-status')): ?>
-                <div class="portal-section dashboard-system-status">
-                    <div class="section-header">
-                        <h2><?php echo htmlspecialchars(t('self-service.dashboard.system_status')); ?></h2>
-                    </div>
-                    <div id="statusContainer">
-                        <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_status')); ?></div>
-                    </div>
-                    <div id="statusIncidents" hidden></div>
-                    <div id="statusPlanned" hidden></div>
-                </div>
-                <?php endif; ?>
-                <?php if (portalModuleOn('knowledge')): ?>
-                <div class="portal-section dashboard-popular">
-                    <div class="section-header">
-                        <h2><?php echo htmlspecialchars(t('self-service.dashboard.popular_articles')); ?></h2>
-                        <a class="section-link" href="help-centre.php"><?php echo htmlspecialchars(t('self-service.dashboard.browse_knowledge')); ?></a>
-                    </div>
-                    <div id="articlesContainer">
-                        <div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_articles')); ?></div>
-                    </div>
-                </div>
-                <?php endif; ?>
+                <?php $ssBlockOverview(); $ssBlockStatus('dashboard-system-status'); $ssBlockArticles('dashboard-popular'); ?>
             </div>
         </div>
         <?php else: ?>
-        <!-- Classic keeps its existing section order and two-column ticket/status grid. -->
-        <div class="portal-section" id="requestsSection" style="display:none;">
-            <div class="section-header">
-                <h2><?php echo htmlspecialchars(t('self-service.dashboard.your_requests')); ?></h2>
-            </div>
-            <div id="requestsContainer"></div>
-        </div>
+        <!-- Classic (as before #619): your requests, then recent tickets beside the
+             system status, then popular articles. -->
+        <?php $ssBlockRequests(false); ?>
         <div class="portal-grid">
-            <div class="portal-section">
-                <div class="section-header"><h2><?php echo htmlspecialchars(t('self-service.dashboard.recent_tickets')); ?></h2></div>
-                <div id="ticketsContainer"><div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_tickets')); ?></div></div>
-            </div>
-            <?php if (portalModuleOn('service-status')): ?>
-            <div class="portal-section">
-                <div class="section-header"><h2><?php echo htmlspecialchars(t('self-service.dashboard.system_status')); ?></h2></div>
-                <div id="statusContainer"><div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_status')); ?></div></div>
-                <div id="statusIncidents" hidden></div>
-                <div id="statusPlanned" hidden></div>
-            </div>
-            <?php endif; ?>
+            <?php $ssBlockRecentTickets(false); $ssBlockStatus(''); ?>
         </div>
-        <?php if (portalModuleOn('knowledge')): ?>
-        <div class="portal-section">
-            <div class="section-header">
-                <h2><?php echo htmlspecialchars(t('self-service.dashboard.popular_articles')); ?></h2>
-                <a class="section-link" href="help-centre.php"><?php echo htmlspecialchars(t('self-service.dashboard.browse_knowledge')); ?></a>
-            </div>
-            <div id="articlesContainer"><div class="loading-state"><?php echo htmlspecialchars(t('self-service.dashboard.loading_articles')); ?></div></div>
-        </div>
-        <?php endif; ?>
+        <?php $ssBlockArticles(''); ?>
         <?php endif; ?>
 <?php require __DIR__ . "/includes/footer.php";

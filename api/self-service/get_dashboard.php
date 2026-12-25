@@ -79,7 +79,7 @@ try {
         'statuses' => $statusSummary,
     ];
 
-    // Recent tickets (last six) — include status colour so the frontend can render
+    // Recent tickets (last 10; the Cards layout shows the first six) — include status colour so the frontend can render
     // the badge inline without a hardcoded class lookup
     $ticketStmt = $conn->prepare(
         "SELECT t.id, t.ticket_number, t.subject,
@@ -93,7 +93,7 @@ try {
          LEFT JOIN departments d ON t.department_id = d.id
          WHERE t.user_id = ? AND t.deleted_datetime IS NULL
          ORDER BY t.updated_datetime DESC
-         LIMIT 6"
+         LIMIT 10"
     );
     $ticketStmt->execute([$userId]);
     $recentTickets = $ticketStmt->fetchAll(PDO::FETCH_ASSOC);
