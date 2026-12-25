@@ -381,6 +381,13 @@ return [
         'action_new_ticket_sub' => 'Report a problem or ask for help',
         'action_catalogue'      => 'Request',
         'action_catalogue_sub'  => 'Order from the request catalogue',
+        'cards_request_service' => 'Request a service',
+        'cards_get_it_help'     => 'Submit ticket',
+        'ticket_overview'       => 'Ticket overview',
+        'resolved'              => 'Resolved',
+        'resolved_of_total'     => '{resolved} of {total} tickets resolved',
+        'no_tickets_yet'        => 'No tickets yet',
+        'show_more_tickets'     => 'Show more',
         'recent_tickets'     => 'Recent Tickets',
         // Catalogue-request approval status (#928)
         'your_requests'      => 'Your requests',

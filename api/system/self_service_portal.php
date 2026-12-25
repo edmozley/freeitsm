@@ -133,6 +133,30 @@ try {
         }
         $clean['self_service_background_pattern'] = $v;
     }
+    if (array_key_exists('home_layout', $in)) {
+        $v = trim((string)$in['home_layout']);
+        if (!in_array($v, SELF_SERVICE_HOME_LAYOUTS, true)) {
+            echo json_encode(['success' => false, 'error' => 'Unknown home page layout']);
+            exit;
+        }
+        $clean['self_service_home_layout'] = $v;
+    }
+    foreach (['cards_service_label', 'cards_help_label'] as $field) {
+        if (!array_key_exists($field, $in)) continue;
+        $v = is_string($in[$field]) ? trim($in[$field]) : null;
+        if ($v === null || ($v !== '' && !preg_match('/^[^\x00-\x1F\x7F]{1,60}$/u', $v))) {
+            echo json_encode(['success' => false, 'error' => 'Card labels must be at most 60 characters and contain no control characters.']);
+            exit;
+        }
+        $clean['self_service_' . $field] = $v;
+    }
+    if (array_key_exists('cards_primary_action', $in)) {
+        if (!in_array($in['cards_primary_action'], SELF_SERVICE_PRIMARY_ACTIONS, true)) {
+            echo json_encode(['success' => false, 'error' => 'Unknown primary card action.']);
+            exit;
+        }
+        $clean['self_service_cards_primary_action'] = $in['cards_primary_action'];
+    }
 
     // ── what the portal lets people do ──────────────────────────────────
     foreach (['allow_self_close' => 'self_service_allow_self_close',
