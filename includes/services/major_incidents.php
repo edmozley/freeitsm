@@ -1202,6 +1202,10 @@ final class MajorIncidentsService
      * message people see on the status page - and links the two. The message is PUBLIC (it is
      * what the status page is for); with no message the opening entry stays internal.
      *
+     * TRAP: ServiceStatusService::saveIncident() begins its OWN transaction, unconditionally - so
+     * it (this, sendTo('status'), resolveStatusIncident()) must never be called inside one; PDO
+     * refuses a second beginTransaction(). Link the row only after it returns.
+     *
      * @param array $in  title (default: the ticket's subject), services [{service_id, impact_level_id}], message
      */
     public static function openStatusIncident(PDO $conn, ActorContext $ctx, int $miId, array $in): int
