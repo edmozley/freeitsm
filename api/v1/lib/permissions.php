@@ -608,10 +608,33 @@ function apiV1PermissionCatalog(): array {
                 'update' => 'Change a company\'s name, ticket code, outside reference, tax ID or active flag (administrator keys for all companies only)',
             ],
         ],
+        // Organisational data - resources/org_data.php. Departments and teams belong to the whole
+        // install, so their writes need a key for all companies; locations are a company's own.
+        'departments' => [
+            'label'   => 'Departments',
+            'actions' => [
+                'create' => 'Create departments (keys for all companies, whose analyst may manage departments)',
+                'update' => 'Change a department and set the teams that work it (keys for all companies, whose analyst may manage departments)',
+            ],
+        ],
+        'teams' => [
+            'label'   => 'Teams',
+            'actions' => [
+                'create' => 'Create teams (administrator keys for all companies only)',
+                'update' => 'Change a team\'s name, description, order or active flag (administrator keys for all companies only)',
+            ],
+        ],
+        'asset_locations' => [
+            'label'   => 'Locations',
+            'actions' => [
+                'create' => 'Create locations in the key\'s companies (shared ones: keys for all companies)',
+                'update' => 'Change a location\'s name, parent, order or shared flag in the key\'s companies',
+            ],
+        ],
         'reference' => [
             'label'   => 'Reference data',
             'actions' => [
-                'read' => 'Read lookups: ticket statuses/priorities/types/origins, departments, asset types/statuses/locations, suppliers (lite list), problem statuses/priorities, change statuses/types/priorities/impacts/categories, knowledge tags, task statuses/priorities/tags, CMDB relationship types, contract statuses/term tabs, payment schedules, supplier types/statuses, calendar categories, service incident statuses / impact levels, morning-check statuses, workflow triggers/actions catalogues, CMDB icon catalogue',
+                'read' => 'Read lookups: ticket statuses/priorities/types/origins, departments, teams, asset types/statuses/locations, suppliers (lite list), problem statuses/priorities, change statuses/types/priorities/impacts/categories, knowledge tags, task statuses/priorities/tags, CMDB relationship types, contract statuses/term tabs, payment schedules, supplier types/statuses, calendar categories, service incident statuses / impact levels, morning-check statuses, workflow triggers/actions catalogues, CMDB icon catalogue',
             ],
         ],
     ];

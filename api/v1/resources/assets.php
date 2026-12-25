@@ -787,6 +787,19 @@ function apiAssetStatusesList(PDO $conn, array $apiKey, array $params, array $bo
 function apiAssetLocationsList(PDO $conn, array $apiKey, array $params, array $body): void {
     $rows = getTenantConfigRows($conn, 'asset_locations', 'asset_location', apiKeyDefaultTenantId($conn, $apiKey),
         'id, name, parent_id, display_order', '', '(parent_id IS NULL) DESC, parent_id, display_order, name');
+    // ?name= (ignoring case) and ?parent_id= (0 = top level): how a migration script finds
+    // a location it made last time. Two sites can share a name under different parents.
+    if (isset($_GET['name']) && trim((string)$_GET['name']) !== '') {
+        $want = mb_strtolower(trim((string)$_GET['name']));
+        $rows = array_values(array_filter($rows, function ($r) use ($want) { return mb_strtolower((string)$r['name']) === $want; }));
+    }
+    if (isset($_GET['parent_id']) && trim((string)$_GET['parent_id']) !== '') {
+        if (!ctype_digit(trim((string)$_GET['parent_id']))) apiError(400, 'invalid_parameter', "'parent_id' must be a location id, or 0 for the top level.");
+        $pid = (int)$_GET['parent_id'];
+        $rows = array_values(array_filter($rows, function ($r) use ($pid) {
+            return $pid === 0 ? $r['parent_id'] === null : (int)$r['parent_id'] === $pid;
+        }));
+    }
     apiRespond(array_map(function ($r) use ($conn) {
         $id = (int)$r['id'];
         return [

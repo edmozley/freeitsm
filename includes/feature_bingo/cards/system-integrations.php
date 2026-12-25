@@ -162,6 +162,19 @@ return [
         'link'     => 'system/api/',
         'check'    => ['rows', 'api_keys', 'allowed_ips IS NOT NULL OR allowed_hours IS NOT NULL'],
     ],
+    [
+        // Enterprise readiness (migration): departments, teams and locations over REST (org_data.php).
+        'id'       => 'system.api_org_data',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'integrations',
+        'title'    => 'Departments, teams and locations by API',
+        'what'     => 'A REST API key that can create and change your departments, teams and locations, so a script can bring them over from another service desk or keep them in step with another system.',
+        'why'      => 'Moving to FreeITSM, nobody has to type in every department, team and site by hand - and a script that stops halfway can simply be run again.',
+        'done'     => 'At least one REST API key may create departments, teams or locations.',
+        'link'     => 'system/api/',
+        'check'    => ['rows', 'api_keys', "permissions LIKE '%\"departments\"%' OR permissions LIKE '%\"teams\"%' OR permissions LIKE '%\"asset_locations\"%'"],
+    ],
 
     [
         'id'       => 'system.api_ticket_related',

@@ -7,6 +7,7 @@ require_once '../../config.php';
 require_once '../../includes/admin_api_guard.php'; // System admins only (issue #34)
 require_once '../../includes/functions.php';
 require_once '../../includes/analyst_signin.php';   // Follow team (GH #41)
+require_once '../../includes/services/teams.php';   // the team's own fields (shared with REST)
 
 header('Content-Type: application/json');
 
@@ -58,21 +59,13 @@ try {
         $hasAuth = false; // "Not set" is what an unverified install already has
     }
 
-    if ($id) {
-        // Update existing team
-        $sql = "UPDATE teams SET name = ?, description = ?, display_order = ?, is_active = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?";
-        $stmt = $conn->prepare($sql);
-        $stmt->execute([$name, $description, $displayOrder, $isActive, $id]);
-        $message = 'Team updated successfully';
-    } else {
-        // Create new team
-        $sql = "INSERT INTO teams (name, description, display_order, is_active) VALUES (?, ?, ?, ?)";
-        $stmt = $conn->prepare($sql);
-        $stmt->execute([$name, $description, $displayOrder, $isActive]);
-
-        $id = $conn->lastInsertId();
-        $message = 'Team created successfully';
-    }
+    // The team's own fields: the rules are in TeamsService, shared with the REST API.
+    // What the team GRANTS (modules, sign-in method) stays below, on this screen only.
+    $message = $id ? 'Team updated successfully' : 'Team created successfully';
+    $id = TeamsService::save($conn, [
+        'name' => $name, 'description' => $description,
+        'display_order' => $displayOrder, 'is_active' => $isActive,
+    ], $id ? (int)$id : null);
 
     // Persist the all-modules flag when the form provided it.
     if ($hasAllModules) {
@@ -98,7 +91,7 @@ try {
     }
 
     // The method, or the team being switched off, can move its members.
-    $signin = analystSignInApplyMany($conn, analystSignInTeamMemberIds($conn, (int)$id));
+    $signin = TeamsService::applySignIn($conn, (int)$id);
 
     echo json_encode([
         'success' => true,

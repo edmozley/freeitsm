@@ -6,6 +6,7 @@ session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
+require_once '../../includes/services/departments.php';
 
 // Changes data: never on a GET, which a link on another site can send (csrf.php).
 csrfRequireWriteMethod();
@@ -33,26 +34,9 @@ if (!$departmentId) {
 
 try {
     $conn = connectToDatabase();
-
-    // Start transaction
-    $conn->beginTransaction();
-
-    // Delete existing team assignments for this department
-    $deleteSql = "DELETE FROM department_teams WHERE department_id = ?";
-    $deleteStmt = $conn->prepare($deleteSql);
-    $deleteStmt->execute([$departmentId]);
-
-    // Insert new team assignments
-    if (!empty($teamIds)) {
-        $insertSql = "INSERT INTO department_teams (department_id, team_id) VALUES (?, ?)";
-        $insertStmt = $conn->prepare($insertSql);
-
-        foreach ($teamIds as $teamId) {
-            $insertStmt->execute([$departmentId, $teamId]);
-        }
-    }
-
-    $conn->commit();
+    // The rules (the department exists, every team exists, one transaction) are in
+    // DepartmentsService::setTeams(), shared with the REST API.
+    DepartmentsService::setTeams($conn, (int)$departmentId, is_array($teamIds) ? $teamIds : []);
 
     echo json_encode([
         'success' => true,
@@ -60,9 +44,6 @@ try {
     ]);
 
 } catch (Exception $e) {
-    if (isset($conn)) {
-        $conn->rollBack();
-    }
     echo json_encode([
         'success' => false,
         'error' => $e->getMessage()

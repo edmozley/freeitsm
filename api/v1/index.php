@@ -19,6 +19,7 @@ require_once __DIR__ . '/resources/users.php';
 require_once __DIR__ . '/resources/reference.php';
 require_once __DIR__ . '/resources/analysts.php';
 require_once __DIR__ . '/resources/companies.php';   // GH #279
+require_once __DIR__ . '/resources/org_data.php';    // departments, teams, locations (migration)
 require_once __DIR__ . '/resources/assets.php';
 require_once __DIR__ . '/resources/problems.php';
 require_once __DIR__ . '/resources/changes.php';
@@ -240,8 +241,11 @@ function apiHandleRoot(PDO $conn, array $apiKey, array $params, array $body): vo
             'GET /users', 'POST /users', 'GET /users/{id}',
             'PATCH /users/{id}', 'GET /analysts', 'GET /companies', 'POST /companies',
             'POST /companies/upsert', 'GET /companies/{id}', 'PATCH /companies/{id}', 'GET /statuses', 'GET /priorities',
-            'GET /ticket-types', 'GET /origins', 'GET /departments',
-            'GET /asset-types', 'GET /asset-statuses', 'GET /asset-locations', 'GET /suppliers',
+            'GET /ticket-types', 'GET /origins', 'GET /departments', 'POST /departments',
+            'GET /departments/{id}', 'PATCH /departments/{id}', 'PUT /departments/{id}/teams',
+            'GET /teams', 'POST /teams', 'GET /teams/{id}', 'PATCH /teams/{id}',
+            'GET /asset-types', 'GET /asset-statuses', 'GET /asset-locations', 'POST /asset-locations',
+            'GET /asset-locations/{id}', 'PATCH /asset-locations/{id}', 'GET /suppliers',
         ],
     ]);
 }

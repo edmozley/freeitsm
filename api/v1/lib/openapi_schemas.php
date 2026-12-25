@@ -1717,6 +1717,47 @@ return array (
         ),
       ),
     ),
+    // Organisational data (api/v1/resources/org_data.php): departments, teams, locations.
+    'Department' => [
+      'type' => 'object',
+      'description' => 'A ticket department. Departments belong to the whole install, not to one company.',
+      'properties' => [
+        'id' => ['type' => 'integer'],
+        'name' => ['type' => 'string'],
+        'description' => ['type' => 'string', 'nullable' => true],
+        'display_order' => ['type' => 'integer'],
+        'is_active' => ['type' => 'boolean'],
+        'default_sensitivity' => ['type' => 'string', 'enum' => ['normal', 'confidential'], 'description' => 'confidential = tickets in, or moved into, this department are confidential.'],
+        'default_team_id' => ['type' => 'integer', 'nullable' => true, 'description' => 'The team a workflow puts a ticket in with "Assign ticket to its department\'s default team".'],
+        'team_ids' => ['type' => 'array', 'items' => ['type' => 'integer'], 'description' => 'The teams that work this department.'],
+        'tickets_made_confidential' => ['type' => 'integer', 'description' => 'Writes only: how many tickets already in it this save made confidential.'],
+      ],
+    ],
+    'Team' => [
+      'type' => 'object',
+      'description' => 'A team, as an organisational record. What it grants (modules, companies, sign-in method, members) is not included.',
+      'properties' => [
+        'id' => ['type' => 'integer'],
+        'name' => ['type' => 'string'],
+        'description' => ['type' => 'string', 'nullable' => true],
+        'display_order' => ['type' => 'integer'],
+        'is_active' => ['type' => 'boolean'],
+        'department_ids' => ['type' => 'array', 'items' => ['type' => 'integer'], 'description' => 'The departments this team works.'],
+      ],
+    ],
+    'AssetLocationDetail' => [
+      'type' => 'object',
+      'description' => 'One location: a node in a tree of any depth, belonging to one company, or shared by all.',
+      'properties' => [
+        'id' => ['type' => 'integer'],
+        'name' => ['type' => 'string'],
+        'parent_id' => ['type' => 'integer', 'nullable' => true],
+        'display_order' => ['type' => 'integer'],
+        'is_shared' => ['type' => 'boolean', 'description' => 'Every company can pick it.'],
+        'company_id' => ['type' => 'integer', 'nullable' => true, 'description' => 'The company it belongs to; null for a shared location.'],
+        'path' => ['type' => 'string', 'description' => 'Full breadcrumb path, e.g. "UK › London › Office 1".'],
+      ],
+    ],
     'AssetNetworkAdapter' => 
     array (
       'type' => 'object',
@@ -17399,6 +17440,17 @@ return array (
         '$ref' => '#/components/schemas/ContractTerm',
       ),
     ),
+    'GET /departments/{id}' => ['$ref' => '#/components/schemas/Department'],
+    'POST /departments' => ['$ref' => '#/components/schemas/Department'],
+    'PATCH /departments/{id}' => ['$ref' => '#/components/schemas/Department'],
+    'PUT /departments/{id}/teams' => ['$ref' => '#/components/schemas/Department'],
+    'GET /teams' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/Team']],
+    'GET /teams/{id}' => ['$ref' => '#/components/schemas/Team'],
+    'POST /teams' => ['$ref' => '#/components/schemas/Team'],
+    'PATCH /teams/{id}' => ['$ref' => '#/components/schemas/Team'],
+    'GET /asset-locations/{id}' => ['$ref' => '#/components/schemas/AssetLocationDetail'],
+    'POST /asset-locations' => ['$ref' => '#/components/schemas/AssetLocationDetail'],
+    'PATCH /asset-locations/{id}' => ['$ref' => '#/components/schemas/AssetLocationDetail'],
     'GET /departments' => 
     array (
       'type' => 'array',

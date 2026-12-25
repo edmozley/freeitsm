@@ -20627,6 +20627,709 @@
             ]
         },
         {
+            "section": "Departments, teams and locations",
+            "items": [
+                {
+                    "m": "GET",
+                    "p": "\/departments\/{id}",
+                    "perm": "reference.read",
+                    "s": "Get a department",
+                    "d": "One department, active or not, with its sensitivity, default team and the teams that work it.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Department id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Departments, teams and locations",
+                    "slug": "get-departments-id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Get a department",
+                                "note": "team_ids lists the teams that work it.",
+                                "path": {
+                                    "id": "3"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "POST",
+                    "p": "\/departments",
+                    "perm": "departments.create",
+                    "s": "Create a department",
+                    "d": "Creates a ticket department. Needs a key scoped to all companies (departments belong to the whole install) whose analyst may manage departments - the tickets.departments permission, as Tickets -> Settings -> Departments does (403 otherwise). Returns the department (201). A name already used is 409 duplicate, with the existing department's id in error.details.existing_id - so a migration re-run can carry on with it.",
+                    "params": [
+                        {
+                            "name": "name",
+                            "in": "body",
+                            "desc": "Department name (100 characters at most), unique ignoring case",
+                            "req": true
+                        },
+                        {
+                            "name": "description",
+                            "in": "body",
+                            "desc": "Description (255 characters at most)",
+                            "req": false
+                        },
+                        {
+                            "name": "display_order",
+                            "in": "body",
+                            "desc": "Position in lists, lowest first",
+                            "req": false
+                        },
+                        {
+                            "name": "is_active",
+                            "in": "body",
+                            "desc": "false = no longer offered for new tickets. Refused (409) while it is the default department for new tickets",
+                            "req": false
+                        },
+                        {
+                            "name": "default_sensitivity",
+                            "in": "body",
+                            "desc": "'normal' or 'confidential'. Making it confidential also marks the tickets already in it confidential (the count is returned as tickets_made_confidential); making it normal changes no ticket",
+                            "req": false
+                        },
+                        {
+                            "name": "default_team_id",
+                            "in": "body",
+                            "desc": "The team a workflow puts a ticket in with \"Assign ticket to its department's default team\", or null",
+                            "req": false
+                        }
+                    ],
+                    "body": {
+                        "name": "Facilities",
+                        "description": "Buildings, desks and parking"
+                    },
+                    "section": "Departments, teams and locations",
+                    "slug": "post-departments",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "A new department",
+                                "note": "Name is the only required field.",
+                                "body": {
+                                    "name": "Facilities"
+                                }
+                            },
+                            {
+                                "title": "Confidential, with a default team",
+                                "note": "Tickets in it are kept from requesters' managers.",
+                                "body": {
+                                    "name": "HR cases",
+                                    "default_sensitivity": "confidential",
+                                    "default_team_id": 4
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 422,
+                                "slug": "missing_field",
+                                "when": "name is missing."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A field is too long or of the wrong type, or the sensitivity is not normal or confidential."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "duplicate",
+                                "when": "Another department has that name (error.details.existing_id)."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key is scoped to specific companies, or its analyst may not manage departments."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "PATCH",
+                    "p": "\/departments\/{id}",
+                    "perm": "departments.update",
+                    "s": "Update a department",
+                    "d": "Changes only the fields sent. Needs a key scoped to all companies (departments belong to the whole install) whose analyst may manage departments - the tickets.departments permission, as Tickets -> Settings -> Departments does (403 otherwise).",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Department id",
+                            "req": true
+                        },
+                        {
+                            "name": "name",
+                            "in": "body",
+                            "desc": "Department name (100 characters at most), unique ignoring case",
+                            "req": false
+                        },
+                        {
+                            "name": "description",
+                            "in": "body",
+                            "desc": "Description (255 characters at most)",
+                            "req": false
+                        },
+                        {
+                            "name": "display_order",
+                            "in": "body",
+                            "desc": "Position in lists, lowest first",
+                            "req": false
+                        },
+                        {
+                            "name": "is_active",
+                            "in": "body",
+                            "desc": "false = no longer offered for new tickets. Refused (409) while it is the default department for new tickets",
+                            "req": false
+                        },
+                        {
+                            "name": "default_sensitivity",
+                            "in": "body",
+                            "desc": "'normal' or 'confidential'. Making it confidential also marks the tickets already in it confidential (the count is returned as tickets_made_confidential); making it normal changes no ticket",
+                            "req": false
+                        },
+                        {
+                            "name": "default_team_id",
+                            "in": "body",
+                            "desc": "The team a workflow puts a ticket in with \"Assign ticket to its department's default team\", or null",
+                            "req": false
+                        }
+                    ],
+                    "body": {
+                        "is_active": false
+                    },
+                    "section": "Departments, teams and locations",
+                    "slug": "patch-departments-id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Rename",
+                                "path": {
+                                    "id": "3"
+                                },
+                                "body": {
+                                    "name": "Facilities and estates"
+                                }
+                            },
+                            {
+                                "title": "Switch off",
+                                "note": "Refused (409) while it is the default department for new tickets.",
+                                "path": {
+                                    "id": "3"
+                                },
+                                "body": {
+                                    "is_active": false
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No department has that id."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "It is the default department for new tickets and is being switched off."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "duplicate",
+                                "when": "Another department has that name."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key is scoped to specific companies, or its analyst may not manage departments."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "PUT",
+                    "p": "\/departments\/{id}\/teams",
+                    "perm": "departments.update",
+                    "s": "Set a department's teams",
+                    "d": "Sets the teams that work this department: the whole list, replacing the old one ([] for none). Needs a key scoped to all companies (departments belong to the whole install) whose analyst may manage departments - the tickets.departments permission, as Tickets -> Settings -> Departments does (403 otherwise).",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Department id",
+                            "req": true
+                        },
+                        {
+                            "name": "team_ids",
+                            "in": "body",
+                            "desc": "Every team that works it, by id",
+                            "req": true
+                        }
+                    ],
+                    "body": {
+                        "team_ids": [
+                            2,
+                            5
+                        ]
+                    },
+                    "section": "Departments, teams and locations",
+                    "slug": "put-departments-id-teams",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Two teams",
+                                "path": {
+                                    "id": "3"
+                                },
+                                "body": {
+                                    "team_ids": [
+                                        2,
+                                        5
+                                    ]
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 422,
+                                "slug": "missing_field",
+                                "when": "team_ids is missing or not a list."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A team id is not a number, or no team has it (error.details.missing_team_ids)."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No department has that id."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/teams",
+                    "perm": "reference.read",
+                    "s": "List teams",
+                    "d": "Every team, with the departments it works. Not paginated.",
+                    "params": [
+                        {
+                            "name": "name",
+                            "in": "query",
+                            "desc": "Exact name, ignoring case - how a migration script finds a team it made before",
+                            "req": false
+                        },
+                        {
+                            "name": "active",
+                            "in": "query",
+                            "desc": "true, false, or all (the default)",
+                            "req": false
+                        }
+                    ],
+                    "section": "Departments, teams and locations",
+                    "slug": "get-teams",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "All teams"
+                            },
+                            {
+                                "title": "Find one by name",
+                                "query": {
+                                    "name": "Service Desk"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/teams\/{id}",
+                    "perm": "reference.read",
+                    "s": "Get a team",
+                    "d": "One team, active or not, with the departments it works.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Team id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Departments, teams and locations",
+                    "slug": "get-teams-id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Get a team",
+                                "path": {
+                                    "id": "2"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "POST",
+                    "p": "\/teams",
+                    "perm": "teams.create",
+                    "s": "Create a team",
+                    "d": "Creates a team. Needs a key that acts as a System administrator and is scoped to all companies (403 otherwise), as System -> Teams does. What a team grants - modules, companies, sign-in method, members - is not here: it stays on System -> Teams and PATCH \/analysts\/{id}\/access. Returns the team (201). A name already used is 409 duplicate, with the existing team's id in error.details.existing_id.",
+                    "params": [
+                        {
+                            "name": "name",
+                            "in": "body",
+                            "desc": "Team name (100 characters at most), not another team's, ignoring case",
+                            "req": true
+                        },
+                        {
+                            "name": "description",
+                            "in": "body",
+                            "desc": "Description (500 characters at most)",
+                            "req": false
+                        },
+                        {
+                            "name": "display_order",
+                            "in": "body",
+                            "desc": "Position in lists, lowest first",
+                            "req": false
+                        },
+                        {
+                            "name": "is_active",
+                            "in": "body",
+                            "desc": "false = switched off. Members set to \"Follow team\" for their sign-in method are updated, as on System -> Teams",
+                            "req": false
+                        }
+                    ],
+                    "body": {
+                        "name": "Field engineers",
+                        "description": "On-site visits"
+                    },
+                    "section": "Departments, teams and locations",
+                    "slug": "post-teams",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "A new team",
+                                "body": {
+                                    "name": "Field engineers"
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 422,
+                                "slug": "missing_field",
+                                "when": "name is missing."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "duplicate",
+                                "when": "Another team has that name (error.details.existing_id)."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key does not act as an administrator, or is scoped to specific companies."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "PATCH",
+                    "p": "\/teams\/{id}",
+                    "perm": "teams.update",
+                    "s": "Update a team",
+                    "d": "Changes only the fields sent. Needs a key that acts as a System administrator and is scoped to all companies (403 otherwise), as System -> Teams does. What a team grants - modules, companies, sign-in method, members - is not here: it stays on System -> Teams and PATCH \/analysts\/{id}\/access.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Team id",
+                            "req": true
+                        },
+                        {
+                            "name": "name",
+                            "in": "body",
+                            "desc": "Team name (100 characters at most); a new or changed name may not be another team's, ignoring case",
+                            "req": false
+                        },
+                        {
+                            "name": "description",
+                            "in": "body",
+                            "desc": "Description (500 characters at most)",
+                            "req": false
+                        },
+                        {
+                            "name": "display_order",
+                            "in": "body",
+                            "desc": "Position in lists, lowest first",
+                            "req": false
+                        },
+                        {
+                            "name": "is_active",
+                            "in": "body",
+                            "desc": "false = switched off. Members set to \"Follow team\" for their sign-in method are updated, as on System -> Teams",
+                            "req": false
+                        }
+                    ],
+                    "body": {
+                        "description": "On-site visits, UK and Ireland"
+                    },
+                    "section": "Departments, teams and locations",
+                    "slug": "patch-teams-id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Change the description",
+                                "path": {
+                                    "id": "2"
+                                },
+                                "body": {
+                                    "description": "On-site visits, UK and Ireland"
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No team has that id."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "duplicate",
+                                "when": "Another team has the new name."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key does not act as an administrator, or is scoped to specific companies."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/asset-locations\/{id}",
+                    "perm": "reference.read",
+                    "s": "Get a location",
+                    "d": "One location, with its company (null for a shared one) and full path. A location in a company outside the key's is 404, the same as an unknown id.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Location id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Departments, teams and locations",
+                    "slug": "get-asset-locations-id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Get a location",
+                                "path": {
+                                    "id": "12"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "POST",
+                    "p": "\/asset-locations",
+                    "perm": "asset_locations.create",
+                    "s": "Create a location",
+                    "d": "Creates a location (a site, building, floor or room - any depth). A location is one company's own: it is made in company_id, else the key's default company, and the key must be scoped to that company. Needs a key whose analyst is an administrator, or has Assets and the assets.locations permission (403 otherwise). Returns the location (201).",
+                    "params": [
+                        {
+                            "name": "name",
+                            "in": "body",
+                            "desc": "Location name (100 characters at most)",
+                            "req": true
+                        },
+                        {
+                            "name": "company_id",
+                            "in": "body",
+                            "desc": "The company it belongs to (default: the key's default company). Ignored for a shared location",
+                            "req": false
+                        },
+                        {
+                            "name": "parent_id",
+                            "in": "body",
+                            "desc": "The location it sits inside, or null for the top level. It must be one the company can see (its own, or shared); a move can never put a location inside itself",
+                            "req": false
+                        },
+                        {
+                            "name": "display_order",
+                            "in": "body",
+                            "desc": "Position among its siblings, lowest first",
+                            "req": false
+                        },
+                        {
+                            "name": "is_shared",
+                            "in": "body",
+                            "desc": "true = every company can pick it (a data centre, a head office). Needs a key for all companies; a shared location must sit inside another shared one or at the top. Unsharing is refused (409) while another company's assets are there",
+                            "req": false
+                        }
+                    ],
+                    "body": {
+                        "name": "Floor 2",
+                        "parent_id": 7
+                    },
+                    "section": "Departments, teams and locations",
+                    "slug": "post-asset-locations",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "A site at the top level",
+                                "body": {
+                                    "name": "Manchester office"
+                                }
+                            },
+                            {
+                                "title": "A floor inside it",
+                                "note": "Build a tree top down: create the parent first and use its id.",
+                                "body": {
+                                    "name": "Floor 2",
+                                    "parent_id": 7
+                                }
+                            },
+                            {
+                                "title": "For another company",
+                                "body": {
+                                    "name": "Head office",
+                                    "company_id": 3
+                                }
+                            },
+                            {
+                                "title": "Shared by every company",
+                                "note": "Needs a key for all companies.",
+                                "body": {
+                                    "name": "Data centre",
+                                    "is_shared": true
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 422,
+                                "slug": "missing_field",
+                                "when": "name is missing."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "The parent is not one this company can see, or a shared location is put inside a private one."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key is not scoped to that company, may not share, or its analyst may not change locations."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "PATCH",
+                    "p": "\/asset-locations\/{id}",
+                    "perm": "asset_locations.update",
+                    "s": "Update a location",
+                    "d": "Changes only the fields sent. A location stays in its company - company_id is refused (422) - except that sharing or unsharing it makes it every company's, or the Default company's. Needs a key whose analyst is an administrator, or has Assets and the assets.locations permission (403 otherwise).",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Location id",
+                            "req": true
+                        },
+                        {
+                            "name": "name",
+                            "in": "body",
+                            "desc": "Location name (100 characters at most)",
+                            "req": false
+                        },
+                        {
+                            "name": "parent_id",
+                            "in": "body",
+                            "desc": "The location it sits inside, or null for the top level. It must be one the company can see (its own, or shared); a move can never put a location inside itself",
+                            "req": false
+                        },
+                        {
+                            "name": "display_order",
+                            "in": "body",
+                            "desc": "Position among its siblings, lowest first",
+                            "req": false
+                        },
+                        {
+                            "name": "is_shared",
+                            "in": "body",
+                            "desc": "true = every company can pick it (a data centre, a head office). Needs a key for all companies; a shared location must sit inside another shared one or at the top. Unsharing is refused (409) while another company's assets are there",
+                            "req": false
+                        }
+                    ],
+                    "body": {
+                        "parent_id": 9
+                    },
+                    "section": "Departments, teams and locations",
+                    "slug": "patch-asset-locations-id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Move it",
+                                "note": "Refused if the move would put it inside itself.",
+                                "path": {
+                                    "id": "12"
+                                },
+                                "body": {
+                                    "parent_id": 9
+                                }
+                            },
+                            {
+                                "title": "Rename",
+                                "path": {
+                                    "id": "12"
+                                },
+                                "body": {
+                                    "name": "Floor 2 (east)"
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No location has that id, or it is in a company outside the key's."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "company_id was sent, the parent is not available, or the move would nest it inside itself."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "Unsharing while another company's assets are there, or shared locations sit inside it."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "It belongs to another company, it is shared and the key cannot share, or the analyst may not change locations."
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
             "section": "Reference data",
             "items": [
                 {
@@ -20779,8 +21482,15 @@
                     "p": "\/departments",
                     "perm": "reference.read",
                     "s": "List departments",
-                    "d": "All departments.",
-                    "params": [],
+                    "d": "All departments. Create and change them with POST \/departments and PATCH \/departments\/{id}.",
+                    "params": [
+                        {
+                            "name": "name",
+                            "in": "query",
+                            "desc": "Exact name, ignoring case - how a migration script finds a department it made before",
+                            "req": false
+                        }
+                    ],
                     "section": "Reference data",
                     "slug": "get-departments",
                     "extras": {
@@ -20833,8 +21543,21 @@
                     "p": "\/asset-locations",
                     "perm": "reference.read",
                     "s": "List asset locations",
-                    "d": "All locations, flat, each with its full path (e.g. \"UK › London › Office 1\").",
-                    "params": [],
+                    "d": "The locations of the key's default company, flat, each with its full path (e.g. \"UK > London > Office 1\"). Create and change them with POST \/asset-locations and PATCH \/asset-locations\/{id}.",
+                    "params": [
+                        {
+                            "name": "name",
+                            "in": "query",
+                            "desc": "Exact name, ignoring case",
+                            "req": false
+                        },
+                        {
+                            "name": "parent_id",
+                            "in": "query",
+                            "desc": "Only the locations directly inside this one; 0 for the top level",
+                            "req": false
+                        }
+                    ],
                     "section": "Reference data",
                     "slug": "get-asset-locations",
                     "extras": {
@@ -27452,6 +28175,322 @@
                     "code": 403,
                     "slug": "forbidden",
                     "when": "The key does not act as an administrator, or is scoped to specific companies."
+                }
+            ]
+        },
+        "GET \/departments\/{id}": {
+            "examples": [
+                {
+                    "title": "Get a department",
+                    "note": "team_ids lists the teams that work it.",
+                    "path": {
+                        "id": "3"
+                    }
+                }
+            ]
+        },
+        "POST \/departments": {
+            "examples": [
+                {
+                    "title": "A new department",
+                    "note": "Name is the only required field.",
+                    "body": {
+                        "name": "Facilities"
+                    }
+                },
+                {
+                    "title": "Confidential, with a default team",
+                    "note": "Tickets in it are kept from requesters' managers.",
+                    "body": {
+                        "name": "HR cases",
+                        "default_sensitivity": "confidential",
+                        "default_team_id": 4
+                    }
+                }
+            ],
+            "errors": [
+                {
+                    "code": 422,
+                    "slug": "missing_field",
+                    "when": "name is missing."
+                },
+                {
+                    "code": 422,
+                    "slug": "invalid_field",
+                    "when": "A field is too long or of the wrong type, or the sensitivity is not normal or confidential."
+                },
+                {
+                    "code": 409,
+                    "slug": "duplicate",
+                    "when": "Another department has that name (error.details.existing_id)."
+                },
+                {
+                    "code": 403,
+                    "slug": "forbidden",
+                    "when": "The key is scoped to specific companies, or its analyst may not manage departments."
+                }
+            ]
+        },
+        "PATCH \/departments\/{id}": {
+            "examples": [
+                {
+                    "title": "Rename",
+                    "path": {
+                        "id": "3"
+                    },
+                    "body": {
+                        "name": "Facilities and estates"
+                    }
+                },
+                {
+                    "title": "Switch off",
+                    "note": "Refused (409) while it is the default department for new tickets.",
+                    "path": {
+                        "id": "3"
+                    },
+                    "body": {
+                        "is_active": false
+                    }
+                }
+            ],
+            "errors": [
+                {
+                    "code": 404,
+                    "slug": "not_found",
+                    "when": "No department has that id."
+                },
+                {
+                    "code": 409,
+                    "slug": "conflict",
+                    "when": "It is the default department for new tickets and is being switched off."
+                },
+                {
+                    "code": 409,
+                    "slug": "duplicate",
+                    "when": "Another department has that name."
+                },
+                {
+                    "code": 403,
+                    "slug": "forbidden",
+                    "when": "The key is scoped to specific companies, or its analyst may not manage departments."
+                }
+            ]
+        },
+        "PUT \/departments\/{id}\/teams": {
+            "examples": [
+                {
+                    "title": "Two teams",
+                    "path": {
+                        "id": "3"
+                    },
+                    "body": {
+                        "team_ids": [
+                            2,
+                            5
+                        ]
+                    }
+                }
+            ],
+            "errors": [
+                {
+                    "code": 422,
+                    "slug": "missing_field",
+                    "when": "team_ids is missing or not a list."
+                },
+                {
+                    "code": 422,
+                    "slug": "invalid_field",
+                    "when": "A team id is not a number, or no team has it (error.details.missing_team_ids)."
+                },
+                {
+                    "code": 404,
+                    "slug": "not_found",
+                    "when": "No department has that id."
+                }
+            ]
+        },
+        "GET \/teams": {
+            "examples": [
+                {
+                    "title": "All teams"
+                },
+                {
+                    "title": "Find one by name",
+                    "query": {
+                        "name": "Service Desk"
+                    }
+                }
+            ]
+        },
+        "GET \/teams\/{id}": {
+            "examples": [
+                {
+                    "title": "Get a team",
+                    "path": {
+                        "id": "2"
+                    }
+                }
+            ]
+        },
+        "POST \/teams": {
+            "examples": [
+                {
+                    "title": "A new team",
+                    "body": {
+                        "name": "Field engineers"
+                    }
+                }
+            ],
+            "errors": [
+                {
+                    "code": 422,
+                    "slug": "missing_field",
+                    "when": "name is missing."
+                },
+                {
+                    "code": 409,
+                    "slug": "duplicate",
+                    "when": "Another team has that name (error.details.existing_id)."
+                },
+                {
+                    "code": 403,
+                    "slug": "forbidden",
+                    "when": "The key does not act as an administrator, or is scoped to specific companies."
+                }
+            ]
+        },
+        "PATCH \/teams\/{id}": {
+            "examples": [
+                {
+                    "title": "Change the description",
+                    "path": {
+                        "id": "2"
+                    },
+                    "body": {
+                        "description": "On-site visits, UK and Ireland"
+                    }
+                }
+            ],
+            "errors": [
+                {
+                    "code": 404,
+                    "slug": "not_found",
+                    "when": "No team has that id."
+                },
+                {
+                    "code": 409,
+                    "slug": "duplicate",
+                    "when": "Another team has the new name."
+                },
+                {
+                    "code": 403,
+                    "slug": "forbidden",
+                    "when": "The key does not act as an administrator, or is scoped to specific companies."
+                }
+            ]
+        },
+        "GET \/asset-locations\/{id}": {
+            "examples": [
+                {
+                    "title": "Get a location",
+                    "path": {
+                        "id": "12"
+                    }
+                }
+            ]
+        },
+        "POST \/asset-locations": {
+            "examples": [
+                {
+                    "title": "A site at the top level",
+                    "body": {
+                        "name": "Manchester office"
+                    }
+                },
+                {
+                    "title": "A floor inside it",
+                    "note": "Build a tree top down: create the parent first and use its id.",
+                    "body": {
+                        "name": "Floor 2",
+                        "parent_id": 7
+                    }
+                },
+                {
+                    "title": "For another company",
+                    "body": {
+                        "name": "Head office",
+                        "company_id": 3
+                    }
+                },
+                {
+                    "title": "Shared by every company",
+                    "note": "Needs a key for all companies.",
+                    "body": {
+                        "name": "Data centre",
+                        "is_shared": true
+                    }
+                }
+            ],
+            "errors": [
+                {
+                    "code": 422,
+                    "slug": "missing_field",
+                    "when": "name is missing."
+                },
+                {
+                    "code": 422,
+                    "slug": "invalid_field",
+                    "when": "The parent is not one this company can see, or a shared location is put inside a private one."
+                },
+                {
+                    "code": 403,
+                    "slug": "forbidden",
+                    "when": "The key is not scoped to that company, may not share, or its analyst may not change locations."
+                }
+            ]
+        },
+        "PATCH \/asset-locations\/{id}": {
+            "examples": [
+                {
+                    "title": "Move it",
+                    "note": "Refused if the move would put it inside itself.",
+                    "path": {
+                        "id": "12"
+                    },
+                    "body": {
+                        "parent_id": 9
+                    }
+                },
+                {
+                    "title": "Rename",
+                    "path": {
+                        "id": "12"
+                    },
+                    "body": {
+                        "name": "Floor 2 (east)"
+                    }
+                }
+            ],
+            "errors": [
+                {
+                    "code": 404,
+                    "slug": "not_found",
+                    "when": "No location has that id, or it is in a company outside the key's."
+                },
+                {
+                    "code": 422,
+                    "slug": "invalid_field",
+                    "when": "company_id was sent, the parent is not available, or the move would nest it inside itself."
+                },
+                {
+                    "code": 409,
+                    "slug": "conflict",
+                    "when": "Unsharing while another company's assets are there, or shared locations sit inside it."
+                },
+                {
+                    "code": 403,
+                    "slug": "forbidden",
+                    "when": "It belongs to another company, it is shared and the key cannot share, or the analyst may not change locations."
                 }
             ]
         }

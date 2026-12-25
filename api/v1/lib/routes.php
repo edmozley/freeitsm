@@ -73,6 +73,9 @@ return [
     ['GET',    '#^/asset-types$#',                         ['reference', 'read'],             'apiAssetTypesList'],
     ['GET',    '#^/asset-statuses$#',                      ['reference', 'read'],             'apiAssetStatusesList'],
     ['GET',    '#^/asset-locations$#',                     ['reference', 'read'],             'apiAssetLocationsList'],
+    ['GET',    '#^/asset-locations/(\d+)$#',               ['reference', 'read'],             'apiAssetLocationsGet'],
+    ['POST',   '#^/asset-locations$#',                     ['asset_locations', 'create'],     'apiAssetLocationsCreate'],
+    ['PATCH',  '#^/asset-locations/(\d+)$#',               ['asset_locations', 'update'],     'apiAssetLocationsUpdate'],
     ['GET',    '#^/suppliers$#',                           ['reference', 'read'],             'apiSuppliersList'],
 
     ['GET',    '#^/problems$#',                            ['problems', 'read'],              'apiProblemsList'],
@@ -471,4 +474,13 @@ return [
     ['GET',    '#^/ticket-types$#',                        ['reference', 'read'],             'apiTicketTypesList'],
     ['GET',    '#^/origins$#',                             ['reference', 'read'],             'apiOriginsList'],
     ['GET',    '#^/departments$#',                         ['reference', 'read'],             'apiDepartmentsList'],
+    // Organisational data (enterprise readiness: migration) - resources/org_data.php.
+    ['GET',    '#^/departments/(\d+)$#',                   ['reference', 'read'],             'apiDepartmentsGet'],
+    ['POST',   '#^/departments$#',                         ['departments', 'create'],         'apiDepartmentsCreate'],
+    ['PATCH',  '#^/departments/(\d+)$#',                   ['departments', 'update'],         'apiDepartmentsUpdate'],
+    ['PUT',    '#^/departments/(\d+)/teams$#',             ['departments', 'update'],         'apiDepartmentsSetTeams'],
+    ['GET',    '#^/teams$#',                               ['reference', 'read'],             'apiTeamsList'],
+    ['GET',    '#^/teams/(\d+)$#',                         ['reference', 'read'],             'apiTeamsGet'],
+    ['POST',   '#^/teams$#',                               ['teams', 'create'],               'apiTeamsCreate'],
+    ['PATCH',  '#^/teams/(\d+)$#',                         ['teams', 'update'],               'apiTeamsUpdate'],
 ];

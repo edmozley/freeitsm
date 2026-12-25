@@ -111,11 +111,14 @@ function apiTenantConfigList(PDO $conn, array $apiKey, string $table, string $en
     }, $rows));
 }
 
-// GET /departments
+// GET /departments - ?name= finds one by name (ignoring case), so a migration script
+// re-run finds what it made last time instead of creating it again.
 function apiDepartmentsList(PDO $conn, array $apiKey, array $params, array $body): void {
-    $rows = $conn->query(
-        "SELECT id, name, description, is_active FROM departments ORDER BY display_order, name"
-    )->fetchAll(PDO::FETCH_ASSOC);
+    $byName = isset($_GET['name']) && trim((string)$_GET['name']) !== '';
+    $st = $conn->prepare("SELECT id, name, description, is_active FROM departments"
+        . ($byName ? " WHERE LOWER(name) = LOWER(?)" : '') . " ORDER BY display_order, name");
+    $st->execute($byName ? [trim((string)$_GET['name'])] : []);
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
     apiRespond(array_map(function ($d) {
         return [
             'id'          => (int)$d['id'],
