@@ -238,7 +238,13 @@ try {
     fclose($out);
     [$c, $j] = $call($key, 'POST', "/knowledge/articles/$b/documents", ['title' => 'ZZ UP multipart'], null, '', [$control, 'too-large.txt', 'text/plain']);
     $controlError = $j['error']['code'] ?? '';
-    $controlRefused = ($c === 400 && $controlError === 'invalid_json')
+    // TRAP: with PHP's display_errors on (a development server), PHP prints its
+    // "POST Content-Length ... exceeds the limit" warning into the response before
+    // FreeITSM runs, so the body is not JSON and $j is null. What this control proves
+    // is that the upload is REFUSED and nothing is stored, so a refusal status with no
+    // JSON passes; when there is JSON, its code must be one of FreeITSM's own.
+    $controlRefused = ($c === 400 && ($j === null || $controlError === 'invalid_json'))
+        || ($c === 413 && $j === null)
         || ($c === 422 && in_array($controlError, ['missing_file', 'invalid_file'], true));
     check('CONTROL: a 53 MiB whole multipart upload is refused and stores no document',
        $controlRefused && $count('SELECT COUNT(*) FROM documents') === $documentsBeforeControl,

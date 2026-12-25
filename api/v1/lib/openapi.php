@@ -114,6 +114,9 @@ function apiV1BaseSchemas(): array {
                 'per_page'    => ['type' => 'integer', 'example' => 25],
                 'total'       => ['type' => 'integer', 'example' => 137],
                 'total_pages' => ['type' => 'integer', 'example' => 6],
+                // PR #623: only lists that look through a fixed window send it (GET /purchase-orders).
+                'capped'      => ['type' => 'boolean', 'example' => false,
+                                  'description' => 'Only on lists that look through a fixed window of matches (GET /purchase-orders: 500). true = more matches may exist beyond the window, so total is the window count, not the install-wide total - narrow the filters.'],
             ],
         ],
         'ErrorResponse' => [
