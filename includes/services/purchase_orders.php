@@ -758,7 +758,8 @@ final class PurchaseOrdersService
      */
     public static function list(PDO $conn, ActorContext $ctx, array $f = []): array
     {
-        if (empty($f['overdue']) && empty($f['tile'])) {
+        $hasTile = array_key_exists('tile', $f) && $f['tile'] !== null && $f['tile'] !== '';
+        if (empty($f['overdue']) && !$hasTile) {
             return self::listPage($conn, $ctx, $f);
         }
 
@@ -774,8 +775,8 @@ final class PurchaseOrdersService
         if (!empty($f['overdue'])) {
             $rows = array_values(array_filter($rows, function ($r) { return $r['overdue']; }));
         }
-        if (empty($f['tile'])) return $rows;
-        $tile = (string)$f['tile'];
+        if (!array_key_exists('tile', $f) || $f['tile'] === null || $f['tile'] === '') return $rows;
+        $tile = is_scalar($f['tile']) ? (string)$f['tile'] : '';   // An array is invalid, never "no filter".
         if ($tile === 'mine') {
             // Waiting on me is asked of the approval engine, never stored on the PO.
             $mine = self::waitingOn($conn, $ctx->actorId);
@@ -896,19 +897,20 @@ final class PurchaseOrdersService
 
     private static function inTile(array $r, string $tile, string $finishedAt = 'delivered'): bool
     {
-        if (strpos($tile, 'status:') === 0) return $r['status_id'] === (int)substr($tile, 7);
+        if (preg_match('/\Astatus:(\d+)\z/', $tile, $m)) return $r['status_id'] === (int)$m[1];
         switch ($tile) {
             case 'open':      return self::isOpenStage($r['stage'], $finishedAt);   // #603
             case 'delivered': return $r['stage'] === 'delivered';
             case 'closed':    return $r['stage'] === 'closed';
             case 'received': return $r['direction'] === 'received';
             case 'new':      return in_array($r['stage'], ['new', 'documents'], true);
+            case 'approval': return $r['stage'] === 'approval';
             case 'returned': return $r['stage'] === 'returned';
             case 'overdue':  return $r['overdue'];
             case 'approved': return $r['stage'] === 'approved';
             case 'ordered':  return in_array($r['stage'], self::DELIVERY_STAGES, true);   // #603: and partially delivered
         }
-        return true;
+        return false;   // An unknown or malformed key must not silently disable the filter.
     }
 
     /**
