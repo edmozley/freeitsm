@@ -14,7 +14,6 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
-| 3786 | All modules       | Improvement | Translations for 7.10.0: the 129 new English strings (profile photos, editing and deleting ticket notes and replies, files on a form, catalogue categories, priority from a form answer, the News list counts, the Power BI template help) in all 22 maintained locales - one Sonnet translator per locale reading its own existing files, every chunk through i18n_repair_chunk + i18n_gated_merge (132 chunks verified, 0 refused) and i18n_merge_check (0 keys lost or changed); i18n gate 100% for every locale; German render-checked on System -> Profile photos and the person page. Translators noted an older gap: workflow step labels (Create a ticket, Priority from the answer to) and permission names are hard-coded English, so help text quotes them in English. |
 
 
 
@@ -1167,6 +1166,12 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 | 317 | Tasks             | Fix         | **Drag-reorder drop indicator invisible in scrolling board columns.** The purple line that shows where a dragged card will land vanished whenever its column had enough cards to scroll. Cause: `.board-cards` is a `flex-direction:column` container and the `.drop-indicator` is an empty `<div>` &mdash; so its min-content height is 0, and when the column overflowed, flexbox's `flex-shrink` compressed the indicator to 0px (the cards resist because their text gives them a min-content height; the empty indicator does not). Fixed by adding `flex-shrink:0` to `.drop-indicator` (and to `.task-card` for good measure, so cards can never be squished either). `tasks.css` bumped to `?v=6`. |
 
 ## Published
+
+### 7.10.1 - 27 December 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3786 | All modules       | Improvement | Translations for 7.10.0: the 129 new English strings (profile photos, editing and deleting ticket notes and replies, files on a form, catalogue categories, priority from a form answer, the News list counts, the Power BI template help) in all 22 maintained locales - one Sonnet translator per locale reading its own existing files, every chunk through i18n_repair_chunk + i18n_gated_merge (132 chunks verified, 0 refused) and i18n_merge_check (0 keys lost or changed); i18n gate 100% for every locale; German render-checked on System -> Profile photos and the person page. Translators noted an older gap: workflow step labels (Create a ticket, Priority from the answer to) and permission names are hard-coded English, so help text quotes them in English. |
 
 ### 7.10.0 - 26 December 2026
 
