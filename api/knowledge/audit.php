@@ -30,6 +30,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/safe_errors.php';   // only a ServiceError's own words are shown
 require_once '../../includes/tenancy.php';
 require_once '../../includes/knowledge/visibility.php';
 require_once '../../includes/knowledge/audit.php';
@@ -77,5 +78,5 @@ try {
         'entries' => knowledgeAuditHistory($conn, $type, $id, 200),
     ]);
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e, 'knowledge/audit')]);
 }

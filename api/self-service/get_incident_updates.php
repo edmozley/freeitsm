@@ -17,6 +17,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/safe_errors.php';   // only a ServiceError's own words are shown
 require_once '../../includes/service_status_portal.php';
 
 header('Content-Type: application/json');
@@ -31,7 +32,7 @@ if (!isset($_SESSION['ss_user_id'])) {
 try {
     $incidentId = (int)($_GET['incident_id'] ?? 0);
     if ($incidentId <= 0) {
-        throw new Exception('incident_id is required');
+        throw new ServiceError('validation', 'missing_field', 'incident_id is required');
     }
 
     $conn = connectToDatabase();
@@ -46,5 +47,5 @@ try {
         'updates' => ssPortalIncidentUpdates($conn, $incidentId),
     ]);
 } catch (Throwable $e) {
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e, 'self-service/get_incident_updates')]);
 }

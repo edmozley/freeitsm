@@ -19,6 +19,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/safe_errors.php';   // only a ServiceError's own words are shown
 require_once '../../includes/tenancy.php';
 require_once '../../includes/tenant_settings.php';
 require_once '../../includes/ticket_categories.php';
@@ -70,5 +71,5 @@ try {
                       'picker' => ticketCategoryPickerMode($conn)]);   // GH #549
 
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e, 'self-service/get_ticket_categories')]);
 }

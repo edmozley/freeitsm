@@ -23,6 +23,7 @@
 session_start();
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/safe_errors.php';   // only a ServiceError's own words are shown
 require_once '../../includes/users.php';   // portalProfileAccess(), userPersonFieldValue()
 
 header('Content-Type: application/json');
@@ -169,5 +170,5 @@ try {
         'address_book' => $access['address_book'] && (bool)$changed,
     ]);
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e, 'self-service/update_profile')]);
 }

@@ -6,6 +6,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/safe_errors.php';   // only a ServiceError's own words are shown
 require_once '../../includes/ticket_numbering.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/html_sanitise.php';
@@ -69,7 +70,7 @@ try {
     $user = $userStmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$user) {
-        throw new Exception('User not found');
+        throw new ServiceError('not_found', 'not_found', 'User not found');
     }
 
     // NULL, not '': a directory requester with no mailbox genuinely has no
@@ -375,7 +376,7 @@ try {
     if (isset($conn)) {
         $conn->rollBack();
     }
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e, 'self-service/create_ticket')]);
 }
 
 /**

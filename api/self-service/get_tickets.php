@@ -6,6 +6,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/safe_errors.php';   // only a ServiceError's own words are shown
 
 header('Content-Type: application/json');
 
@@ -60,5 +61,5 @@ try {
     echo json_encode(['success' => true, 'tickets' => $tickets]);
 
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e, 'self-service/get_tickets')]);
 }

@@ -16,6 +16,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/safe_errors.php';   // only a ServiceError's own words are shown
 require_once '../../includes/services/notifications.php';
 
 header('Content-Type: application/json');
@@ -40,13 +41,13 @@ try {
         exit;
     }
 
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception('POST required');
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new ServiceError('bad_request', 'bad_request', 'POST required');
     $in = json_decode(file_get_contents('php://input'), true) ?: [];
 
     if ($action === 'mark_read') {
         if (!empty($in['all']))                                  $n = NotificationsService::markAllRead($conn, $me);
         elseif (isset($in['ids']) && is_array($in['ids']))       $n = NotificationsService::markRead($conn, $me, $in['ids']);
-        else throw new Exception("Either 'ids' or 'all' is required.");
+        else throw new ServiceError('validation', 'missing_field', "Either 'ids' or 'all' is required.");
         echo json_encode(['success' => true, 'marked' => $n, 'unread' => NotificationsService::unreadCount($conn, $me)]);
         exit;
     }
@@ -54,13 +55,13 @@ try {
     if ($action === 'clear') {
         if (!empty($in['all']))                                  $n = NotificationsService::clearAll($conn, $me, !empty($in['include_unread']));
         elseif (isset($in['ids']) && is_array($in['ids']))       $n = NotificationsService::clear($conn, $me, $in['ids']);
-        else throw new Exception("Either 'ids' or 'all' is required.");
+        else throw new ServiceError('validation', 'missing_field', "Either 'ids' or 'all' is required.");
         echo json_encode(['success' => true, 'cleared' => $n, 'unread' => NotificationsService::unreadCount($conn, $me)]);
         exit;
     }
 
-    throw new Exception('Unknown action');
+    throw new ServiceError('validation', 'invalid_field', 'Unknown action');
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e, 'self-service/notifications')]);
 }

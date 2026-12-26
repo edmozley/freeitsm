@@ -53,6 +53,9 @@ jobs:
       - name: no .htaccess breaks Apache with PHP-FPM
         run: php tests/htaccess-php-guard.php
 
+      - name: failures show people only the words written for them
+        run: php tests/safe-errors.php
+
       # PR #609: the Docker image hands www-data only the folders the app writes to.
       # A folder missing from that list breaks its feature in Docker only.
       - name: the Docker image can write every folder the app writes to

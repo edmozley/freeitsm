@@ -6,6 +6,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/safe_errors.php';   // only a ServiceError's own words are shown
 require_once '../../includes/portal_visibility.php';
 require_once '../../includes/managers.php';   // portalTicketAccess() - who may see this ticket (#62)
 require_once '../../includes/services/ticket_fields.php';   // the requester's answers (#193)
@@ -295,5 +296,5 @@ try {
     ]);
 
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e, 'self-service/get_ticket_detail')]);
 }

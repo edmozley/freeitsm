@@ -11,6 +11,7 @@
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/base_url.php';  // BASE_URL - this file does not load functions.php, see GH #129
 require_once __DIR__ . '/../includes/db.php';   // dbConnectionOptions() — NOT in config.php, see GH #129
+require_once __DIR__ . '/../includes/safe_errors.php';  // ServiceError + safeErrorMessage(): what a failure may show
 require_once __DIR__ . '/../includes/ssl.php';  // sslApplyCurl() — this file does not load functions.php, see GH #129
 require_once __DIR__ . '/../includes/encryption.php';
 require_once __DIR__ . '/../includes/mailbox_graph.php';
@@ -80,7 +81,7 @@ try {
     }
 
 } catch (Exception $e) {
-    die('Error getting tokens: ' . htmlspecialchars($e->getMessage()));
+    die('Error getting tokens: ' . htmlspecialchars(safeErrorMessage($e, 'auth/oauth_callback', 'Something went wrong while connecting the mailbox. The details are in the server log.')));
 }
 
 /**
@@ -130,18 +131,19 @@ function getTokensFromAuthCodeForMailbox($authCode, $mailbox) {
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
     if (curl_errno($ch)) {
-        throw new Exception('cURL error: ' . curl_error($ch));
+        throw new ServiceError('conflict', 'oauth_network', 'Could not reach the sign-in service: ' . curl_error($ch));
     }
 
 
     if ($httpCode !== 200) {
-        throw new Exception('Failed to get tokens. HTTP Code: ' . $httpCode . '. Response: ' . $response);
+        // TRAP: never the raw reply in a message - it is shown, and its content is the provider's.
+        throw new ServiceError('conflict', 'oauth_token', oauthTokenErrorText((int)$httpCode, $response));
     }
 
     $tokenData = json_decode($response, true);
 
     if (!isset($tokenData['access_token'])) {
-        throw new Exception('Access token not found in response: ' . $response);
+        throw new ServiceError('conflict', 'oauth_token', 'The sign-in service answered without an access token.');
     }
 
     return [
@@ -191,7 +193,7 @@ function saveTokensToDatabase($conn, $mailboxId, $tokens, $record = null) {
     $stmt->execute([$jsonData, $primary, $addresses, $mailboxId]);
 
     if ($stmt->rowCount() === 0) {
-        throw new Exception('Failed to save tokens to database');
+        throw new ServiceError('conflict', 'oauth_save', 'Failed to save tokens to database');
     }
 }
 ?>

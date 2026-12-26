@@ -15,6 +15,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/safe_errors.php';   // only a ServiceError's own words are shown
 require_once '../../includes/knowledge/portal_reader.php';
 
 header('Content-Type: application/json');
@@ -94,5 +95,5 @@ try {
     echo json_encode(['success' => true, 'article' => $article]);
 
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e, 'self-service/get_knowledge_article')]);
 }

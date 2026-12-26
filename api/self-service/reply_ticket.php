@@ -18,6 +18,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/safe_errors.php';   // only a ServiceError's own words are shown
 require_once '../../includes/ticket_reply.php';
 require_once '../../includes/ticket_snooze.php';
 require_once '../../includes/ticket_recordings.php';
@@ -99,7 +100,7 @@ try {
     $userStmt->execute([$userId]);
     $user = $userStmt->fetch(PDO::FETCH_ASSOC);
     if (!$user) {
-        throw new Exception('User not found');
+        throw new ServiceError('not_found', 'not_found', 'User not found');
     }
 
     // NULL, not '' — see create_ticket.php. A requester who signs in through a
@@ -262,5 +263,5 @@ try {
     if (isset($conn) && $conn->inTransaction()) {
         $conn->rollBack();
     }
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e, 'self-service/reply_ticket')]);
 }

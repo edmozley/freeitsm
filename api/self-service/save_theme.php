@@ -10,6 +10,7 @@
 session_start();
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/safe_errors.php';   // only a ServiceError's own words are shown
 require_once '../../includes/theme.php';
 
 // Changes data: never on a GET, which a link on another site can send (csrf.php).
@@ -43,5 +44,5 @@ try {
 
     echo json_encode(['success' => true, 'theme' => $theme]);
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e, 'self-service/save_theme')]);
 }
