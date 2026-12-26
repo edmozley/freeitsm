@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Pembekal',
         'type_purchase_order' => 'Pesanan belian',
         'type_shipment' => 'Penghantaran',
+        'type_news_story' => 'Berita',
         'type_major_incident' => 'Insiden besar',
         'type_supplier_contact' => 'Kenalan pembekal',
         'type_ci' => 'Item konfigurasi',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Kenalan pembekal',
         'group_purchase_order' => 'Pesanan belian',
         'group_shipment' => 'Penghantaran',
+        'group_news_story' => 'Berita',
         'group_major_incident' => 'Insiden besar',
         'group_asset' => 'Aset',
         'group_ci' => 'Item konfigurasi',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Insiden besar',
             'description' => 'Isytihar dan kendalikan insiden besar - peranan, satu garis masa, komunikasi dan semakan selepas itu',
+        ],
+        'news' => [
+            'name' => 'Berita',
+            'description' => 'Tulis berita untuk portal layan diri, ditujukan kepada orang yang dimaksudkan',
         ],
         'calendar' => [
             'name' => 'Kalendar',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'Penjejakan',
         'ship_expected' => 'Dijangka',
         'ship_assets' => 'Aset',
+        'news_topic' => 'Topik',
+        'news_for' => 'Untuk',
+        'news_live' => 'Mula disiarkan',
+        'news_reads' => 'Dibaca',
+        'news_confirmed' => '{n} mengesahkan',
         'mi_ticket' => 'Tiket',
         'mi_manager' => 'Pengurus',
         'mi_declared' => 'Diisytiharkan (UTC)',

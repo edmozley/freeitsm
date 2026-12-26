@@ -102,6 +102,7 @@ return [
         'access' => 'ആക്സസ്',
         'purchase_orders' => 'പർച്ചേസ് ഓർഡറുകൾ',
         'logistics' => 'ലോജിസ്റ്റിക്സ്',
+        'news' => 'വാർത്തകൾ',
         'major_incidents' => 'പ്രധാന ഇൻസിഡന്റുകൾ',
         'knowledge' => 'അറിവ്',
         'assets' => 'ആസ്തികൾ',
@@ -220,6 +221,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> ഷിപ്പ്മെന്റ്(കൾ) ലഭിച്ചത് ആ വ്യക്തി അക്നോളജ് ചെയ്യാൻ കാത്തിരിക്കുന്നു',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> ഷിപ്പ്മെന്റ്(കൾ) വഴിയിൽ',
         'all_clear' => 'പിന്തുടരാൻ ഒന്നുമില്ല',
+    ],
+    'news' => [
+        'metric_overdue' => 'കാലാവധി കഴിഞ്ഞു',
+        'metric_outstanding' => 'സ്ഥിരീകരിക്കാൻ',
+        'metric_live' => 'ലൈവ്',
+        'scheduled' => '<span class="wt-attention-bold">{count}</span> സ്റ്റോറി(കൾ) ലൈവ് ആകാൻ ഷെഡ്യൂൾ ചെയ്തിരിക്കുന്നു',
+        'drafts' => '<span class="wt-attention-bold">{count}</span> ഡ്രാഫ്റ്റ്(കൾ) ഇതുവരെ പ്രസിദ്ധീകരിച്ചിട്ടില്ല',
+        'all_clear' => 'ബാക്കിയുള്ള സ്ഥിരീകരണങ്ങളില്ല',
     ],
     'domains' => [
         'metric_30d' => '30 ദിവസം',

@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'குழு டிக்கெட்டுகள்',
         'approvals' => 'ஒப்புதல்கள்',
         'help_centre' => 'அறிவுத்தளம்',
+        'news' => 'செய்திகள்',
         'equipment' => 'என் சாதனங்கள்',
         'org_chart' => 'நிறுவனம்',
         'starters' => 'Starters & leavers',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'அந்தப் புதுப்பிப்புகளை ஏற்ற முடியவில்லை.',
     ],
     'dashboard' => [
+        'latest_news' => 'சமீபத்திய செய்திகள்',
+        'all_news' => 'அனைத்துச் செய்திகளும்',
         'approvals_waiting_one' => '{n} கோரிக்கை உங்கள் ஒப்புதலுக்காகக் காத்திருக்கிறது',
         'approvals_waiting' => '{n} கோரிக்கைகள் உங்கள் ஒப்புதலுக்காகக் காத்திருக்கின்றன',
         'approvals_review' => 'மதிப்பாய்வு',

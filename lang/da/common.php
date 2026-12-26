@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Leverandør',
         'type_purchase_order' => 'Indkøbsordre',
         'type_shipment' => 'Forsendelse',
+        'type_news_story' => 'Nyhed',
         'type_major_incident' => 'Major incident',
         'type_supplier_contact' => 'Leverandørkontakt',
         'type_ci' => 'Konfig.element',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Leverandørkontakter',
         'group_purchase_order' => 'Indkøbsordrer',
         'group_shipment' => 'Forsendelser',
+        'group_news_story' => 'Nyheder',
         'group_major_incident' => 'Major incidents',
         'group_asset' => 'Aktiver',
         'group_ci' => 'Konfigurationselementer',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Større hændelser',
             'description' => 'Erklær og led en større hændelse - roller, én tidslinje, kommunikation og gennemgangen bagefter',
+        ],
+        'news' => [
+            'name' => 'Nyheder',
+            'description' => 'Skriv nyheder til selvbetjeningsportalen, rettet mod dem, de er til',
         ],
         'calendar' => [
             'name' => 'Kalender',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'Sporing',
         'ship_expected' => 'Forventet',
         'ship_assets' => 'Aktiver',
+        'news_topic' => 'Emne',
+        'news_for' => 'Til',
+        'news_live' => 'Gik live',
+        'news_reads' => 'Læst',
+        'news_confirmed' => '{n} har bekræftet',
         'mi_ticket' => 'Sag',
         'mi_manager' => 'Leder',
         'mi_declared' => 'Erklæret (UTC)',

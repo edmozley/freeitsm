@@ -102,6 +102,7 @@ return [
         'access' => 'Acceso',
         'purchase_orders' => 'Órdenes de compra',
         'logistics' => 'Logística',
+        'news' => 'Noticias',
         'major_incidents' => 'Incidentes graves',
         'knowledge' => 'Conocimiento',
         'assets' => 'Activos',
@@ -208,6 +209,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> envío(s) pendiente(s) de que la persona acuse recibo',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> envío(s) en camino',
         'all_clear' => 'Nada que reclamar',
+    ],
+    'news' => [
+        'metric_overdue' => 'Vencidas',
+        'metric_outstanding' => 'Por confirmar',
+        'metric_live' => 'Publicadas',
+        'scheduled' => '<span class="wt-attention-bold">{count}</span> noticia(s) programada(s) para publicarse',
+        'drafts' => '<span class="wt-attention-bold">{count}</span> borrador(es) sin publicar',
+        'all_clear' => 'No hay confirmaciones pendientes',
     ],
     'domains' => [
         'metric_30d' => '30 días',

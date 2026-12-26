@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'Αιτήματα ομάδας',
         'approvals' => 'Εγκρίσεις',
         'help_centre' => 'Γνωσιακή βάση',
+        'news' => 'Νέα',
         'equipment' => 'Ο εξοπλισμός μου',
         'org_chart' => 'Οργανισμός',
         'starters' => 'Προσλήψεις & αποχωρήσεις',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'Δεν ήταν δυνατή η φόρτωση αυτών των ενημερώσεων.',
     ],
     'dashboard' => [
+        'latest_news' => 'Τελευταία νέα',
+        'all_news' => 'Όλα τα νέα',
         'approvals_waiting_one' => '{n} αίτημα περιμένει την έγκρισή σας',
         'approvals_waiting' => '{n} αιτήματα περιμένουν την έγκρισή σας',
         'approvals_review' => 'Εξέταση',

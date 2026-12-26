@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Proveedor',
         'type_purchase_order' => 'Orden de compra',
         'type_shipment' => 'Envío',
+        'type_news_story' => 'Noticia',
         'type_major_incident' => 'Incidente grave',
         'type_supplier_contact' => 'Contacto del proveedor',
         'type_ci' => 'Elemento de configuración',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Contactos de proveedores',
         'group_purchase_order' => 'Órdenes de compra',
         'group_shipment' => 'Envíos',
+        'group_news_story' => 'Noticias',
         'group_major_incident' => 'Incidentes graves',
         'group_asset' => 'Activos',
         'group_ci' => 'Elementos de configuración',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Incidentes graves',
             'description' => 'Declare y gestione un incidente grave: roles, un único cronograma, comunicación y la revisión posterior',
+        ],
+        'news' => [
+            'name' => 'Noticias',
+            'description' => 'Escriba noticias para el portal de autoservicio, dirigidas a las personas para quienes son',
         ],
         'calendar' => [
             'name' => 'Calendario',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'Seguimiento',
         'ship_expected' => 'Previsto',
         'ship_assets' => 'Activos',
+        'news_topic' => 'Tema',
+        'news_for' => 'Para',
+        'news_live' => 'Publicada',
+        'news_reads' => 'Leída',
+        'news_confirmed' => '{n} confirmadas',
         'mi_ticket' => 'Ticket',
         'mi_manager' => 'Responsable',
         'mi_declared' => 'Declarado (UTC)',

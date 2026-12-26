@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'Team-Tickets',
         'approvals' => 'Genehmigungen',
         'help_centre' => 'Wissensdatenbank',
+        'news' => 'News',
         'equipment' => 'Meine Geräte',
         'org_chart' => 'Organisation',
         'starters' => 'Ein- und Austritte',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'Diese Aktualisierungen konnten nicht geladen werden.',
     ],
     'dashboard' => [
+        'latest_news' => 'Neueste Nachrichten',
+        'all_news' => 'Alle News',
         'approvals_waiting_one' => '{n} Anfrage wartet auf Ihre Genehmigung',
         'approvals_waiting' => '{n} Anfragen warten auf Ihre Genehmigung',
         'approvals_review' => 'Prüfen',

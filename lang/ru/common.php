@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Поставщик',
         'type_purchase_order' => 'Заказ на закупку',
         'type_shipment' => 'Отправление',
+        'type_news_story' => 'Новость',
         'type_major_incident' => 'Крупный инцидент',
         'type_supplier_contact' => 'Контакт поставщика',
         'type_ci' => 'Элемент конфигурации',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Контакты поставщиков',
         'group_purchase_order' => 'Заказы на закупку',
         'group_shipment' => 'Отправления',
+        'group_news_story' => 'Новости',
         'group_major_incident' => 'Крупные инциденты',
         'group_asset' => 'Активы',
         'group_ci' => 'Элементы конфигурации',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Крупные инциденты',
             'description' => 'Объявление крупного инцидента и работа над ним - роли, единая хронология, коммуникация и разбор после завершения',
+        ],
+        'news' => [
+            'name' => 'Новости',
+            'description' => 'Пишите новости для портала самообслуживания и адресуйте их тем, для кого они предназначены',
         ],
         'calendar' => [
             'name' => 'Календарь',
@@ -1118,6 +1124,11 @@ return [
         'ship_tracking' => 'Отслеживание',
         'ship_expected' => 'Ожидается',
         'ship_assets' => 'Активы',
+        'news_topic' => 'Тема',
+        'news_for' => 'Для кого',
+        'news_live' => 'Вышла',
+        'news_reads' => 'Прочитали',
+        'news_confirmed' => 'Подтвердили: {n}',
         'mi_ticket' => 'Заявка',
         'mi_manager' => 'Руководитель',
         'mi_declared' => 'Объявлен (UTC)',

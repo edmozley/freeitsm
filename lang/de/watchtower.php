@@ -102,6 +102,7 @@ return [
         'access' => 'Zugriff',
         'purchase_orders' => 'Bestellungen',
         'logistics' => 'Logistik',
+        'news' => 'News',
         'major_incidents' => 'Major Incidents',
         'knowledge' => 'Wissen',
         'assets' => 'Assets',
@@ -208,6 +209,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> Sendung(en) warten auf die Empfangsbestätigung der Person',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> Sendung(en) unterwegs',
         'all_clear' => 'Nichts nachzuverfolgen',
+    ],
+    'news' => [
+        'metric_overdue' => 'Überfällig',
+        'metric_outstanding' => 'Zu bestätigen',
+        'metric_live' => 'Online',
+        'scheduled' => '<span class="wt-attention-bold">{count}</span> Meldung(en) zur Veröffentlichung geplant',
+        'drafts' => '<span class="wt-attention-bold">{count}</span> Entwurf/Entwürfe noch nicht veröffentlicht',
+        'all_clear' => 'Keine Bestätigungen ausstehend',
     ],
     'domains' => [
         'metric_30d' => '30 Tage',

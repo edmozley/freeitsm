@@ -102,6 +102,7 @@ return [
         'access' => 'Πρόσβαση',
         'purchase_orders' => 'Εντολές αγοράς',
         'logistics' => 'Εφοδιαστική',
+        'news' => 'Νέα',
         'major_incidents' => 'Μείζονα περιστατικά',
         'knowledge' => 'Γνωσιακή βάση',
         'assets' => 'Πάγια',
@@ -208,6 +209,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> αποστολή/ές αναμένουν να επιβεβαιώσει το άτομο την παραλαβή',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> αποστολή/ές καθ\' οδόν',
         'all_clear' => 'Δεν υπάρχει τίποτα να παρακολουθήσετε',
+    ],
+    'news' => [
+        'metric_overdue' => 'Εκπρόθεσμες',
+        'metric_outstanding' => 'Προς επιβεβαίωση',
+        'metric_live' => 'Ενεργές',
+        'scheduled' => '<span class="wt-attention-bold">{count}</span> είδηση(-εις) προγραμματισμένη(-ες) προς δημοσίευση',
+        'drafts' => '<span class="wt-attention-bold">{count}</span> πρόχειρο(-α) δεν έχει(-ουν) δημοσιευτεί ακόμη',
+        'all_clear' => 'Δεν εκκρεμούν επιβεβαιώσεις',
     ],
     'domains' => [
         'metric_30d' => '30 ημέρες',

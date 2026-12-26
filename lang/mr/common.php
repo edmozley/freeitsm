@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'पुरवठादार',
         'type_purchase_order' => 'खरेदी ऑर्डर',
         'type_shipment' => 'शिपमेंट',
+        'type_news_story' => 'बातमी स्टोरी',
         'type_major_incident' => 'मेजर इंसिडेंट',
         'type_supplier_contact' => 'पुरवठादार संपर्क',
         'type_ci' => 'कॉन्फिग आयटम',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'पुरवठादार संपर्क',
         'group_purchase_order' => 'खरेदी ऑर्डर',
         'group_shipment' => 'शिपमेंट्स',
+        'group_news_story' => 'बातम्या',
         'group_major_incident' => 'मेजर इंसिडेंट',
         'group_asset' => 'मालमत्ता',
         'group_ci' => 'कॉन्फिगरेशन आयटम',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'मेजर इंसिडेंट',
             'description' => 'मेजर इंसिडेंट जाहीर करा आणि चालवा - भूमिका, एक टाइमलाइन, संवाद आणि नंतरचा आढावा',
+        ],
+        'news' => [
+            'name' => 'बातम्या',
+            'description' => 'सेल्फ-सर्व्हिस पोर्टलसाठी बातमी स्टोरीज लिहा, ज्यांच्यासाठी आहेत त्यांनाच उद्देशून',
         ],
         'calendar' => [
             'name' => 'दिनदर्शिका',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'ट्रॅकिंग',
         'ship_expected' => 'अपेक्षित',
         'ship_assets' => 'मालमत्ता',
+        'news_topic' => 'विषय',
+        'news_for' => 'कोणासाठी',
+        'news_live' => 'लाइव्ह झाली',
+        'news_reads' => 'वाचली',
+        'news_confirmed' => '{n} जणांनी पुष्टी केली',
         'mi_ticket' => 'तिकीट',
         'mi_manager' => 'व्यवस्थापक',
         'mi_declared' => 'घोषित (UTC)',

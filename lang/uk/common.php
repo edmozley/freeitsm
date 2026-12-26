@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Постачальник',
         'type_purchase_order' => 'Замовлення на закупівлю',
         'type_shipment' => 'Відправлення',
+        'type_news_story' => 'Новина',
         'type_major_incident' => 'Серйозний інцидент',
         'type_supplier_contact' => 'Контакт постачальника',
         'type_ci' => 'Конфігураційна одиниця',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Контакти постачальників',
         'group_purchase_order' => 'Замовлення на закупівлю',
         'group_shipment' => 'Відправлення',
+        'group_news_story' => 'Новини',
         'group_major_incident' => 'Серйозні інциденти',
         'group_asset' => 'Активи',
         'group_ci' => 'Конфігураційні одиниці',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Серйозні інциденти',
             'description' => 'Оголошення та ведення серйозного інциденту - ролі, єдина часова шкала, комунікація та огляд після нього',
+        ],
+        'news' => [
+            'name' => 'Новини',
+            'description' => 'Пишіть новини для порталу самообслуговування, адресовані тим, кого вони стосуються',
         ],
         'calendar' => [
             'name' => 'Календар',
@@ -1118,6 +1124,11 @@ return [
         'ship_tracking' => 'Відстеження',
         'ship_expected' => 'Очікується',
         'ship_assets' => 'Активи',
+        'news_topic' => 'Тема',
+        'news_for' => 'Для',
+        'news_live' => 'Опубліковано',
+        'news_reads' => 'Прочитали',
+        'news_confirmed' => 'Підтвердили: {n}',
         'mi_ticket' => 'Заявка',
         'mi_manager' => 'Керівник',
         'mi_declared' => 'Оголошено (UTC)',

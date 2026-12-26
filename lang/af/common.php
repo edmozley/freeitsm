@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Verskaffer',
         'type_purchase_order' => 'Aankoopbestelling',
         'type_shipment' => 'Besending',
+        'type_news_story' => 'Nuusberig',
         'type_major_incident' => 'Groot insident',
         'type_supplier_contact' => 'Verskaffer-kontak',
         'type_ci' => 'Konfigurasie-item',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Verskaffer-kontakte',
         'group_purchase_order' => 'Aankoopbestellings',
         'group_shipment' => 'Besendings',
+        'group_news_story' => 'Nuus',
         'group_major_incident' => 'Groot insidente',
         'group_asset' => 'Bates',
         'group_ci' => 'Konfigurasie-items',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Groot insidente',
             'description' => 'Verklaar en bestuur \'n groot insident - rolle, \'n enkele tydlyn, kommunikasie en die oorsig daarna',
+        ],
+        'news' => [
+            'name' => 'Nuus',
+            'description' => 'Skryf nuusberigte vir die selfdiens-portaal, gemik op die mense vir wie hulle bedoel is',
         ],
         'calendar' => [
             'name' => 'Kalender',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'Naspoor',
         'ship_expected' => 'Verwag',
         'ship_assets' => 'Bates',
+        'news_topic' => 'Onderwerp',
+        'news_for' => 'Vir',
+        'news_live' => 'Regstreeks gegaan',
+        'news_reads' => 'Gelees',
+        'news_confirmed' => '{n} bevestig',
         'mi_ticket' => 'Kaartjie',
         'mi_manager' => 'Bestuurder',
         'mi_declared' => 'Verklaar (UTC)',

@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'வழங்குநர்',
         'type_purchase_order' => 'கொள்முதல் ஆணை',
         'type_shipment' => 'ஷிப்மென்ட்',
+        'type_news_story' => 'செய்தி ஸ்டோரி',
         'type_major_incident' => 'முக்கிய சம்பவம்',
         'type_supplier_contact' => 'வழங்குநர் தொடர்பு',
         'type_ci' => 'கட்டமைவு உருப்படி',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'வழங்குநர் தொடர்புகள்',
         'group_purchase_order' => 'கொள்முதல் ஆணைகள்',
         'group_shipment' => 'ஷிப்மென்ட்கள்',
+        'group_news_story' => 'செய்திகள்',
         'group_major_incident' => 'முக்கிய சம்பவங்கள்',
         'group_asset' => 'சொத்துகள்',
         'group_ci' => 'கட்டமைவு உருப்படிகள்',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'முக்கிய சம்பவங்கள்',
             'description' => 'ஒரு முக்கிய சம்பவத்தை அறிவித்து நடத்துங்கள் - பங்குகள், ஒரே காலவரிசை, தகவல் தொடர்பு, பின்னர் மதிப்பாய்வு',
+        ],
+        'news' => [
+            'name' => 'செய்திகள்',
+            'description' => 'சுய-சேவை போர்டலுக்காக, யாருக்கானதோ அவர்களைக் குறிவைத்து செய்தி ஸ்டோரிகளை எழுதுங்கள்',
         ],
         'calendar' => [
             'name' => 'நாட்காட்டி',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'டிராக்கிங்',
         'ship_expected' => 'எதிர்பார்க்கப்படுவது',
         'ship_assets' => 'சொத்துகள்',
+        'news_topic' => 'தலைப்பு',
+        'news_for' => 'யாருக்கு',
+        'news_live' => 'நேரலையானது',
+        'news_reads' => 'படித்தவர்கள்',
+        'news_confirmed' => '{n} உறுதிப்படுத்தப்பட்டது',
         'mi_ticket' => 'டிக்கெட்',
         'mi_manager' => 'மேலாளர்',
         'mi_declared' => 'அறிவிக்கப்பட்டது (UTC)',

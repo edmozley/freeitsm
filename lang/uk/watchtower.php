@@ -102,6 +102,7 @@ return [
         'access' => 'Доступ',
         'purchase_orders' => 'Замовлення на закупівлю',
         'logistics' => 'Логістика',
+        'news' => 'Новини',
         'major_incidents' => 'Серйозні інциденти',
         'knowledge' => 'База знань',
         'assets' => 'Активи',
@@ -220,6 +221,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> відправлення очікує, поки особа підтвердить отримання',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> відправлення в дорозі',
         'all_clear' => 'Нічого відстежувати',
+    ],
+    'news' => [
+        'metric_overdue' => 'Прострочено',
+        'metric_outstanding' => 'Підтвердити',
+        'metric_live' => 'Активні',
+        'scheduled' => 'Новини, заплановані до публікації: <span class="wt-attention-bold">{count}</span>',
+        'drafts' => 'Ще не опубліковані чернетки: <span class="wt-attention-bold">{count}</span>',
+        'all_clear' => 'Немає неотриманих підтверджень',
     ],
     'domains' => [
         'metric_30d' => '30 днів',

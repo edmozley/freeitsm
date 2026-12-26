@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'വിതരണക്കാരൻ',
         'type_purchase_order' => 'Purchase order',
         'type_shipment' => 'ഷിപ്പ്മെന്റ്',
+        'type_news_story' => 'വാർത്താ സ്റ്റോറി',
         'type_major_incident' => 'പ്രധാന ഇൻസിഡന്റ്',
         'type_supplier_contact' => 'വിതരണക്കാരന്റെ കോൺടാക്റ്റ്',
         'type_ci' => 'കോൺഫിഗ് ഇനം',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'വിതരണക്കാരുടെ കോൺടാക്റ്റുകൾ',
         'group_purchase_order' => 'Purchase orders',
         'group_shipment' => 'ഷിപ്പ്മെന്റുകൾ',
+        'group_news_story' => 'വാർത്തകൾ',
         'group_major_incident' => 'പ്രധാന ഇൻസിഡന്റുകൾ',
         'group_asset' => 'ആസ്തികൾ',
         'group_ci' => 'കോൺഫിഗറേഷൻ ഇനങ്ങൾ',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'പ്രധാന ഇൻസിഡന്റുകൾ',
             'description' => 'ഒരു പ്രധാന ഇൻസിഡന്റ് പ്രഖ്യാപിച്ച് കൈകാര്യം ചെയ്യുക - റോളുകൾ, ഒരൊറ്റ ടൈംലൈൻ, ആശയവിനിമയം, ശേഷമുള്ള അവലോകനം',
+        ],
+        'news' => [
+            'name' => 'വാർത്തകൾ',
+            'description' => 'സെൽഫ്-സർവീസ് പോർട്ടലിനായി, ആർക്കുള്ളതാണോ അവരെ ലക്ഷ്യമിട്ട് വാർത്താ സ്റ്റോറികൾ എഴുതുക',
         ],
         'calendar' => [
             'name' => 'കലണ്ടർ',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'ട്രാക്കിംഗ്',
         'ship_expected' => 'പ്രതീക്ഷിക്കുന്നത്',
         'ship_assets' => 'ആസ്തികൾ',
+        'news_topic' => 'വിഷയം',
+        'news_for' => 'ആർക്ക്',
+        'news_live' => 'ലൈവ് ആയത്',
+        'news_reads' => 'വായിച്ചു',
+        'news_confirmed' => '{n} സ്ഥിരീകരിച്ചു',
         'mi_ticket' => 'ടിക്കറ്റ്',
         'mi_manager' => 'മാനേജർ',
         'mi_declared' => 'പ്രഖ്യാപിച്ചത് (UTC)',

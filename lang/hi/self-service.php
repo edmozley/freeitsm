@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'टीम के टिकट',
         'approvals' => 'अनुमोदन',
         'help_centre' => 'ज्ञान',
+        'news' => 'समाचार',
         'equipment' => 'मेरे उपकरण',
         'org_chart' => 'संगठन',
         'starters' => 'Starters & leavers',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'वे अपडेट लोड नहीं हो सके।',
     ],
     'dashboard' => [
+        'latest_news' => 'ताज़ा समाचार',
+        'all_news' => 'सभी समाचार',
         'approvals_waiting_one' => '{n} अनुरोध आपके अनुमोदन की प्रतीक्षा में है',
         'approvals_waiting' => '{n} अनुरोध आपके अनुमोदन की प्रतीक्षा में हैं',
         'approvals_review' => 'समीक्षा करें',

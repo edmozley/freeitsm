@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'ટીમ ટિકિટ',
         'approvals' => 'મંજૂરીઓ',
         'help_centre' => 'નોલેજ',
+        'news' => 'ન્યૂઝ',
         'equipment' => 'મારા સાધનો',
         'org_chart' => 'ઓર્ગેનાઇઝેશન',
         'starters' => 'સ્ટાર્ટર્સ અને લીવર્સ',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'તે અપડેટ્સ લોડ કરી શકાયા નથી.',
     ],
     'dashboard' => [
+        'latest_news' => 'તાજા ન્યૂઝ',
+        'all_news' => 'બધા ન્યૂઝ',
         'approvals_waiting_one' => '{n} વિનંતી તમારી મંજૂરીની રાહ જુએ છે',
         'approvals_waiting' => '{n} વિનંતીઓ તમારી મંજૂરીની રાહ જુએ છે',
         'approvals_review' => 'સમીક્ષા કરો',

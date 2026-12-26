@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'সরবরাহকারী',
         'type_purchase_order' => 'পারচেজ অর্ডার',
         'type_shipment' => 'শিপমেন্ট',
+        'type_news_story' => 'নিউজ স্টোরি',
         'type_major_incident' => 'মেজর ইনসিডেন্ট',
         'type_supplier_contact' => 'সরবরাহকারীর যোগাযোগ',
         'type_ci' => 'কনফিগ আইটেম',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'সরবরাহকারীর যোগাযোগ',
         'group_purchase_order' => 'পারচেজ অর্ডার',
         'group_shipment' => 'শিপমেন্ট',
+        'group_news_story' => 'নিউজ',
         'group_major_incident' => 'মেজর ইনসিডেন্ট',
         'group_asset' => 'অ্যাসেট',
         'group_ci' => 'কনফিগারেশন আইটেম',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'মেজর ইনসিডেন্ট',
             'description' => 'মেজর ইনসিডেন্ট ঘোষণা করুন ও পরিচালনা করুন - ভূমিকা, একটি টাইমলাইন, যোগাযোগ এবং পরে পর্যালোচনা',
+        ],
+        'news' => [
+            'name' => 'নিউজ',
+            'description' => 'সেলফ-সার্ভিস পোর্টালের জন্য, যাদের উদ্দেশ্যে তাদের দিকে লক্ষ্য করে নিউজ স্টোরি লিখুন',
         ],
         'calendar' => [
             'name' => 'ক্যালেন্ডার',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'ট্র্যাকিং',
         'ship_expected' => 'প্রত্যাশিত',
         'ship_assets' => 'অ্যাসেট',
+        'news_topic' => 'বিষয়',
+        'news_for' => 'যাদের জন্য',
+        'news_live' => 'লাইভ হয়েছে',
+        'news_reads' => 'পড়েছেন',
+        'news_confirmed' => '{n} জন নিশ্চিত করেছেন',
         'mi_ticket' => 'টিকিট',
         'mi_manager' => 'ম্যানেজার',
         'mi_declared' => 'ঘোষিত (UTC)',

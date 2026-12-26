@@ -102,6 +102,7 @@ return [
         'access' => 'অ্যাক্সেস',
         'purchase_orders' => 'পারচেজ অর্ডার',
         'logistics' => 'লজিস্টিকস',
+        'news' => 'নিউজ',
         'major_incidents' => 'মেজর ইনসিডেন্ট',
         'knowledge' => 'নলেজ',
         'assets' => 'অ্যাসেট',
@@ -220,6 +221,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span>টি শিপমেন্ট ব্যক্তির প্রাপ্তি স্বীকারের অপেক্ষায়',
         'in_transit' => '<span class="wt-attention-bold">{count}</span>টি শিপমেন্ট পথে',
         'all_clear' => 'পিছু নেওয়ার কিছু নেই',
+    ],
+    'news' => [
+        'metric_overdue' => 'বিলম্বিত',
+        'metric_outstanding' => 'নিশ্চিত বাকি',
+        'metric_live' => 'লাইভ',
+        'scheduled' => '<span class="wt-attention-bold">{count}</span>টি স্টোরি লাইভ হওয়ার জন্য শিডিউল করা',
+        'drafts' => '<span class="wt-attention-bold">{count}</span>টি খসড়া এখনও প্রকাশিত হয়নি',
+        'all_clear' => 'কোনো নিশ্চিতকরণ বাকি নেই',
     ],
     'domains' => [
         'metric_30d' => '৩০ দিন',

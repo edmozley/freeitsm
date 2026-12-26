@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Leverandør',
         'type_purchase_order' => 'Innkjøpsordre',
         'type_shipment' => 'Forsending',
+        'type_news_story' => 'Nyheitsoppslag',
         'type_major_incident' => 'Alvorleg hending',
         'type_supplier_contact' => 'Leverandørkontakt',
         'type_ci' => 'Konfigurasjonselement',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Leverandørkontaktar',
         'group_purchase_order' => 'Innkjøpsordrar',
         'group_shipment' => 'Forsendingar',
+        'group_news_story' => 'Nyheiter',
         'group_major_incident' => 'Alvorlege hendingar',
         'group_asset' => 'Ressursar',
         'group_ci' => 'Konfigurasjonselement',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Alvorlege hendingar',
             'description' => 'Erklær og køyr ei alvorleg hending - rollar, éi tidslinje, kommunikasjon og gjennomgangen etterpå',
+        ],
+        'news' => [
+            'name' => 'Nyheiter',
+            'description' => 'Skriv nyheitsoppslag til sjølvbetjeningsportalen, retta mot dei dei gjeld',
         ],
         'calendar' => [
             'name' => 'Kalender',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'Sporing',
         'ship_expected' => 'Venta',
         'ship_assets' => 'Ressursar',
+        'news_topic' => 'Emne',
+        'news_for' => 'For',
+        'news_live' => 'Vart synleg',
+        'news_reads' => 'Lese',
+        'news_confirmed' => '{n} stadfesta',
         'mi_ticket' => 'Sak',
         'mi_manager' => 'Leiar',
         'mi_declared' => 'Erklært (UTC)',

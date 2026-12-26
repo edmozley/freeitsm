@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'Заявки команди',
         'approvals' => 'Погодження',
         'help_centre' => 'База знань',
+        'news' => 'Новини',
         'equipment' => 'Моє обладнання',
         'org_chart' => 'Організація',
         'starters' => 'Нові та звільнені',
@@ -328,6 +329,8 @@ return [
         'load_failed' => 'Не вдалося завантажити ці оновлення.',
     ],
     'dashboard' => [
+        'latest_news' => 'Останні новини',
+        'all_news' => 'Усі новини',
         'approvals_waiting_one' => 'Запитів, що чекають на ваше погодження: {n}',
         'approvals_waiting' => 'Запитів, що чекають на ваше погодження: {n}',
         'approvals_review' => 'Переглянути',

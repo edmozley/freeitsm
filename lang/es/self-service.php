@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'Tickets del equipo',
         'approvals' => 'Aprobaciones',
         'help_centre' => 'Conocimiento',
+        'news' => 'Noticias',
         'equipment' => 'Mi equipo',
         'org_chart' => 'Organización',
         'starters' => 'Incorporaciones y bajas',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'No se han podido cargar esas actualizaciones.',
     ],
     'dashboard' => [
+        'latest_news' => 'Últimas noticias',
+        'all_news' => 'Todas las noticias',
         'approvals_waiting_one' => '{n} solicitud espera tu aprobación',
         'approvals_waiting' => '{n} solicitudes esperan tu aprobación',
         'approvals_review' => 'Revisar',

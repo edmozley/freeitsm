@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'Tiket tim',
         'approvals' => 'Persetujuan',
         'help_centre' => 'Pengetahuan',
+        'news' => 'Berita',
         'equipment' => 'Peralatan saya',
         'org_chart' => 'Organisasi',
         'starters' => 'Karyawan baru & keluar',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'Pembaruan tersebut tidak dapat dimuat.',
     ],
     'dashboard' => [
+        'latest_news' => 'Berita terbaru',
+        'all_news' => 'Semua berita',
         'approvals_waiting_one' => '{n} permintaan menunggu persetujuan Anda',
         'approvals_waiting' => '{n} permintaan menunggu persetujuan Anda',
         'approvals_review' => 'Tinjau',

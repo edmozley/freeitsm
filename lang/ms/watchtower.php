@@ -102,6 +102,7 @@ return [
         'access' => 'Akses',
         'purchase_orders' => 'Pesanan belian',
         'logistics' => 'Logistik',
+        'news' => 'Berita',
         'major_incidents' => 'Insiden besar',
         'knowledge' => 'Pengetahuan',
         'assets' => 'Aset',
@@ -220,6 +221,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> penghantaran menunggu individu mengakui penerimaan',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> penghantaran dalam perjalanan',
         'all_clear' => 'Tiada apa untuk disusuli',
+    ],
+    'news' => [
+        'metric_overdue' => 'Tertunggak',
+        'metric_outstanding' => 'Belum disahkan',
+        'metric_live' => 'Tersiar',
+        'scheduled' => '<span class="wt-attention-bold">{count}</span> berita dijadualkan untuk disiarkan',
+        'drafts' => '<span class="wt-attention-bold">{count}</span> draf belum diterbitkan',
+        'all_clear' => 'Tiada pengesahan yang belum diterima',
     ],
     'domains' => [
         'metric_30d' => '30 hari',

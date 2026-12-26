@@ -102,6 +102,7 @@ return [
         'access' => 'Доступ',
         'purchase_orders' => 'Заказы на закупку',
         'logistics' => 'Логистика',
+        'news' => 'Новости',
         'major_incidents' => 'Крупные инциденты',
         'knowledge' => 'База знаний',
         'assets' => 'Активы',
@@ -220,6 +221,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> отправл. ожидают подтверждения получения от человека',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> отправл. в пути',
         'all_clear' => 'Ничего не требует внимания',
+    ],
+    'news' => [
+        'metric_overdue' => 'Просрочено',
+        'metric_outstanding' => 'К подтверждению',
+        'metric_live' => 'Активны',
+        'scheduled' => 'Запланировано к выходу новостей: <span class="wt-attention-bold">{count}</span>',
+        'drafts' => 'Ещё не опубликовано черновиков: <span class="wt-attention-bold">{count}</span>',
+        'all_clear' => 'Ожидаемых подтверждений нет',
     ],
     'domains' => [
         'metric_30d' => '30 дней',

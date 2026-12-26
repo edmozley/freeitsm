@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'দলের টিকিট',
         'approvals' => 'অনুমোদন',
         'help_centre' => 'নলেজ',
+        'news' => 'নিউজ',
         'equipment' => 'আমার সরঞ্জাম',
         'org_chart' => 'সংগঠন',
         'starters' => 'স্টার্টার ও লিভার',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'সেই আপডেটগুলো লোড করা যায়নি।',
     ],
     'dashboard' => [
+        'latest_news' => 'সর্বশেষ নিউজ',
+        'all_news' => 'সব নিউজ',
         'approvals_waiting_one' => '{n}টি অনুরোধ আপনার অনুমোদনের অপেক্ষায় আছে',
         'approvals_waiting' => '{n}টি অনুরোধ আপনার অনুমোদনের অপেক্ষায় আছে',
         'approvals_review' => 'দেখুন',

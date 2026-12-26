@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'Tiket pasukan',
         'approvals' => 'Kelulusan',
         'help_centre' => 'Pengetahuan',
+        'news' => 'Berita',
         'equipment' => 'Peralatan saya',
         'org_chart' => 'Organisasi',
         'starters' => 'Pekerja baharu & berhenti',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'Kemas kini tersebut tidak dapat dimuatkan.',
     ],
     'dashboard' => [
+        'latest_news' => 'Berita terkini',
+        'all_news' => 'Semua berita',
         'approvals_waiting_one' => '{n} permintaan sedang menunggu kelulusan anda',
         'approvals_waiting' => '{n} permintaan sedang menunggu kelulusan anda',
         'approvals_review' => 'Semak',

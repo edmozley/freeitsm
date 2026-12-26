@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Leverancier',
         'type_purchase_order' => 'Inkooporder',
         'type_shipment' => 'Zending',
+        'type_news_story' => 'Nieuwsbericht',
         'type_major_incident' => 'Majeur incident',
         'type_supplier_contact' => 'Leverancierscontact',
         'type_ci' => 'Configuratie-item',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Leverancierscontacten',
         'group_purchase_order' => 'Inkooporders',
         'group_shipment' => 'Zendingen',
+        'group_news_story' => 'Nieuws',
         'group_major_incident' => 'Majeure incidenten',
         'group_asset' => 'Assets',
         'group_ci' => 'Configuratie-items',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Majeure incidenten',
             'description' => 'Een majeur incident afkondigen en aansturen - rollen, één tijdlijn, communicatie en de evaluatie achteraf',
+        ],
+        'news' => [
+            'name' => 'Nieuws',
+            'description' => 'Schrijf nieuwsberichten voor het selfserviceportaal, gericht op de mensen voor wie ze bedoeld zijn',
         ],
         'calendar' => [
             'name' => 'Agenda',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'Tracking',
         'ship_expected' => 'Verwacht',
         'ship_assets' => 'Assets',
+        'news_topic' => 'Onderwerp',
+        'news_for' => 'Voor',
+        'news_live' => 'Live gegaan',
+        'news_reads' => 'Gelezen',
+        'news_confirmed' => '{n} bevestigd',
         'mi_ticket' => 'Ticket',
         'mi_manager' => 'Manager',
         'mi_declared' => 'Afgekondigd (UTC)',

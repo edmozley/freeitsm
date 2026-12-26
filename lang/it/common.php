@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Fornitore',
         'type_purchase_order' => 'Ordine d\'acquisto',
         'type_shipment' => 'Spedizione',
+        'type_news_story' => 'Notizia',
         'type_major_incident' => 'Incidente maggiore',
         'type_supplier_contact' => 'Contatto fornitore',
         'type_ci' => 'Elemento di configurazione',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Contatti dei fornitori',
         'group_purchase_order' => 'Ordini d\'acquisto',
         'group_shipment' => 'Spedizioni',
+        'group_news_story' => 'Notizie',
         'group_major_incident' => 'Incidenti maggiori',
         'group_asset' => 'Asset',
         'group_ci' => 'Elementi di configurazione',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Incidenti maggiori',
             'description' => 'Dichiara e gestisci un incidente maggiore - ruoli, un\'unica timeline, comunicazione e revisione finale',
+        ],
+        'news' => [
+            'name' => 'Notizie',
+            'description' => 'Scrivi notizie per il portale self-service, rivolte alle persone interessate',
         ],
         'calendar' => [
             'name' => 'Calendario',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'Tracking',
         'ship_expected' => 'Prevista',
         'ship_assets' => 'Asset',
+        'news_topic' => 'Argomento',
+        'news_for' => 'Per',
+        'news_live' => 'Online dal',
+        'news_reads' => 'Letta da',
+        'news_confirmed' => 'Conferme: {n}',
         'mi_ticket' => 'Ticket',
         'mi_manager' => 'Responsabile',
         'mi_declared' => 'Dichiarato (UTC)',

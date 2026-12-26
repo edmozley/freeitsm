@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Dostawca',
         'type_purchase_order' => 'Zamówienie zakupu',
         'type_shipment' => 'Przesyłka',
+        'type_news_story' => 'Wiadomość',
         'type_major_incident' => 'Incydent poważny',
         'type_supplier_contact' => 'Kontakt dostawcy',
         'type_ci' => 'Element konfiguracji',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Kontakty dostawców',
         'group_purchase_order' => 'Zamówienia zakupu',
         'group_shipment' => 'Przesyłki',
+        'group_news_story' => 'Aktualności',
         'group_major_incident' => 'Incydenty poważne',
         'group_asset' => 'Zasoby',
         'group_ci' => 'Elementy konfiguracji',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Incydenty poważne',
             'description' => 'Ogłaszaj incydenty poważne i kieruj nimi - role, jedna oś czasu, komunikacja i przegląd po zakończeniu',
+        ],
+        'news' => [
+            'name' => 'Aktualności',
+            'description' => 'Pisz wiadomości na portal samoobsługowy, kierowane do osób, których dotyczą',
         ],
         'calendar' => [
             'name' => 'Kalendarz',
@@ -1118,6 +1124,11 @@ return [
         'ship_tracking' => 'Śledzenie',
         'ship_expected' => 'Oczekiwana',
         'ship_assets' => 'Zasoby',
+        'news_topic' => 'Temat',
+        'news_for' => 'Dla',
+        'news_live' => 'Opublikowano',
+        'news_reads' => 'Przeczytali',
+        'news_confirmed' => 'Potwierdzenia: {n}',
         'mi_ticket' => 'Zgłoszenie',
         'mi_manager' => 'Koordynator',
         'mi_declared' => 'Ogłoszono (UTC)',

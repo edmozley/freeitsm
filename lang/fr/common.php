@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Fournisseur',
         'type_purchase_order' => 'Bon de commande',
         'type_shipment' => 'Expédition',
+        'type_news_story' => 'Actualité',
         'type_major_incident' => 'Incident majeur',
         'type_supplier_contact' => 'Contact fournisseur',
         'type_ci' => 'Élément de configuration',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Contacts fournisseurs',
         'group_purchase_order' => 'Bons de commande',
         'group_shipment' => 'Expéditions',
+        'group_news_story' => 'Actualités',
         'group_major_incident' => 'Incidents majeurs',
         'group_asset' => 'Actifs',
         'group_ci' => 'Éléments de configuration',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Incidents majeurs',
             'description' => 'Déclarez et pilotez un incident majeur - rôles, chronologie unique, communication et revue après coup',
+        ],
+        'news' => [
+            'name' => 'Actualités',
+            'description' => 'Rédigez des actualités pour le portail libre-service, adressées aux personnes concernées',
         ],
         'calendar' => [
             'name' => 'Calendrier',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'Suivi',
         'ship_expected' => 'Prévue',
         'ship_assets' => 'Actifs',
+        'news_topic' => 'Sujet',
+        'news_for' => 'Pour',
+        'news_live' => 'Mise en ligne',
+        'news_reads' => 'Lue par',
+        'news_confirmed' => 'Confirmations : {n}',
         'mi_ticket' => 'Ticket',
         'mi_manager' => 'Responsable',
         'mi_declared' => 'Déclaré (UTC)',

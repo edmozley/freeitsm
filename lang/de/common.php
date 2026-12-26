@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Lieferant',
         'type_purchase_order' => 'Bestellung',
         'type_shipment' => 'Sendung',
+        'type_news_story' => 'News-Meldung',
         'type_major_incident' => 'Major Incident',
         'type_supplier_contact' => 'Lieferantenkontakt',
         'type_ci' => 'Objekt',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Lieferantenkontakte',
         'group_purchase_order' => 'Bestellungen',
         'group_shipment' => 'Sendungen',
+        'group_news_story' => 'News',
         'group_major_incident' => 'Major Incidents',
         'group_asset' => 'Assets',
         'group_ci' => 'Konfigurationsobjekte',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Major Incidents',
             'description' => 'Major Incidents ausrufen und leiten - Rollen, eine gemeinsame Zeitleiste, Kommunikation und die Überprüfung danach',
+        ],
+        'news' => [
+            'name' => 'News',
+            'description' => 'Meldungen für das Self-Service-Portal schreiben, gerichtet an die Personen, für die sie bestimmt sind',
         ],
         'calendar' => [
             'name' => 'Kalender',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'Sendungsverfolgung',
         'ship_expected' => 'Erwartet',
         'ship_assets' => 'Assets',
+        'news_topic' => 'Thema',
+        'news_for' => 'Für',
+        'news_live' => 'Online seit',
+        'news_reads' => 'Gelesen',
+        'news_confirmed' => '{n} bestätigt',
         'mi_ticket' => 'Ticket',
         'mi_manager' => 'Incident Manager',
         'mi_declared' => 'Ausgerufen (UTC)',

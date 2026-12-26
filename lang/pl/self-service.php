@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'Zgłoszenia zespołu',
         'approvals' => 'Zatwierdzenia',
         'help_centre' => 'Baza wiedzy',
+        'news' => 'Aktualności',
         'equipment' => 'Mój sprzęt',
         'org_chart' => 'Organizacja',
         'starters' => 'Nowi i odchodzący',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'Nie udało się wczytać tych aktualizacji.',
     ],
     'dashboard' => [
+        'latest_news' => 'Najnowsze wiadomości',
+        'all_news' => 'Wszystkie wiadomości',
         'approvals_waiting_one' => 'Wnioski czekające na Twoje zatwierdzenie: {n}',
         'approvals_waiting' => 'Wnioski czekające na Twoje zatwierdzenie: {n}',
         'approvals_review' => 'Przejrzyj',

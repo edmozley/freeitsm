@@ -102,6 +102,7 @@ return [
         'access' => 'அணுகல்',
         'purchase_orders' => 'கொள்முதல் ஆணைகள்',
         'logistics' => 'Logistics',
+        'news' => 'செய்திகள்',
         'major_incidents' => 'முக்கிய சம்பவங்கள்',
         'knowledge' => 'அறிவுத்தளம்',
         'assets' => 'சொத்துகள்',
@@ -220,6 +221,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> ஷிப்மென்ட்(கள்) பெற்றதற்கு நபரின் ஒப்புகைக்காகக் காத்திருக்கின்றன',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> ஷிப்மென்ட்(கள்) பயணத்தில் உள்ளன',
         'all_clear' => 'பின்தொடர எதுவுமில்லை',
+    ],
+    'news' => [
+        'metric_overdue' => 'காலதாமதம்',
+        'metric_outstanding' => 'உறுதிப்படுத்த',
+        'metric_live' => 'நேரலை',
+        'scheduled' => '<span class="wt-attention-bold">{count}</span> ஸ்டோரி(கள்) நேரலையாகத் திட்டமிடப்பட்டுள்ளன',
+        'drafts' => '<span class="wt-attention-bold">{count}</span> வரைவு(கள்) இன்னும் வெளியிடப்படவில்லை',
+        'all_clear' => 'நிலுவையில் உறுதிப்படுத்தல்கள் இல்லை',
     ],
     'domains' => [
         'metric_30d' => '30 நாட்கள்',

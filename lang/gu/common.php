@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'સપ્લાયર',
         'type_purchase_order' => 'પરચેઝ ઓર્ડર',
         'type_shipment' => 'શિપમેન્ટ',
+        'type_news_story' => 'ન્યૂઝ સ્ટોરી',
         'type_major_incident' => 'મેજર ઇન્સિડન્ટ',
         'type_supplier_contact' => 'સપ્લાયર સંપર્ક',
         'type_ci' => 'કોન્ફિગ આઇટમ',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'સપ્લાયર સંપર્કો',
         'group_purchase_order' => 'પરચેઝ ઓર્ડર',
         'group_shipment' => 'શિપમેન્ટ્સ',
+        'group_news_story' => 'ન્યૂઝ',
         'group_major_incident' => 'મેજર ઇન્સિડન્ટ',
         'group_asset' => 'સંપત્તિઓ',
         'group_ci' => 'કોન્ફિગરેશન આઇટમ્સ',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'મેજર ઇન્સિડન્ટ',
             'description' => 'મેજર ઇન્સિડન્ટ જાહેર કરો અને ચલાવો - ભૂમિકાઓ, એક ટાઇમલાઇન, સંચાર અને પછીની સમીક્ષા',
+        ],
+        'news' => [
+            'name' => 'ન્યૂઝ',
+            'description' => 'સ્વ-સેવા પોર્ટલ માટે, જેમના માટે છે તેમને લક્ષ્ય કરીને ન્યૂઝ સ્ટોરી લખો',
         ],
         'calendar' => [
             'name' => 'કેલેન્ડર',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'ટ્રેકિંગ',
         'ship_expected' => 'અપેક્ષિત',
         'ship_assets' => 'એસેટ્સ',
+        'news_topic' => 'વિષય',
+        'news_for' => 'કોના માટે',
+        'news_live' => 'લાઇવ થયું',
+        'news_reads' => 'વાંચ્યું',
+        'news_confirmed' => '{n} એ પુષ્ટિ કરી',
         'mi_ticket' => 'ટિકિટ',
         'mi_manager' => 'મેનેજર',
         'mi_declared' => 'જાહેર કર્યું (UTC)',

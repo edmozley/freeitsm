@@ -102,6 +102,7 @@ return [
         'access' => 'એક્સેસ',
         'purchase_orders' => 'પરચેઝ ઓર્ડર',
         'logistics' => 'Logistics',
+        'news' => 'ન્યૂઝ',
         'major_incidents' => 'મેજર ઇન્સિડન્ટ',
         'knowledge' => 'જ્ઞાન',
         'assets' => 'સંપત્તિઓ',
@@ -220,6 +221,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> શિપમેન્ટ વ્યક્તિ પ્રાપ્તિની સ્વીકૃતિ આપે તેની રાહ જુએ છે',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> શિપમેન્ટ રસ્તા પર છે',
         'all_clear' => 'ફોલો-અપ કરવાનું કંઈ નથી',
+    ],
+    'news' => [
+        'metric_overdue' => 'મુદત વીતી',
+        'metric_outstanding' => 'પુષ્ટિ બાકી',
+        'metric_live' => 'લાઇવ',
+        'scheduled' => '<span class="wt-attention-bold">{count}</span> સ્ટોરી લાઇવ થવા શેડ્યૂલ કરેલ',
+        'drafts' => '<span class="wt-attention-bold">{count}</span> ડ્રાફ્ટ હજી પ્રકાશિત નથી',
+        'all_clear' => 'કોઈ પુષ્ટિ બાકી નથી',
     ],
     'domains' => [
         'metric_30d' => '30 દિવસ',

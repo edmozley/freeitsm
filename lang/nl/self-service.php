@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'Teamtickets',
         'approvals' => 'Goedkeuringen',
         'help_centre' => 'Kennis',
+        'news' => 'Nieuws',
         'equipment' => 'Mijn apparatuur',
         'org_chart' => 'Organisatie',
         'starters' => 'Starters & leavers',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'Die updates konden niet worden geladen.',
     ],
     'dashboard' => [
+        'latest_news' => 'Laatste nieuws',
+        'all_news' => 'Al het nieuws',
         'approvals_waiting_one' => '{n} aanvraag wacht op jouw goedkeuring',
         'approvals_waiting' => '{n} aanvragen wachten op jouw goedkeuring',
         'approvals_review' => 'Bekijken',

@@ -102,6 +102,7 @@ return [
         'access' => 'Toegang',
         'purchase_orders' => 'Aankoopbestellings',
         'logistics' => 'Logistiek',
+        'news' => 'Nuus',
         'major_incidents' => 'Groot insidente',
         'knowledge' => 'Kennis',
         'assets' => 'Bates',
@@ -220,6 +221,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> besending(s) wag vir die persoon om ontvangs te erken',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> besending(s) op die pad',
         'all_clear' => 'Niks om te agtervolg nie',
+    ],
+    'news' => [
+        'metric_overdue' => 'Agterstallig',
+        'metric_outstanding' => 'Te bevestig',
+        'metric_live' => 'Regstreeks',
+        'scheduled' => '<span class="wt-attention-bold">{count}</span> berig(te) geskeduleer om regstreeks te gaan',
+        'drafts' => '<span class="wt-attention-bold">{count}</span> konsep(te) nog nie gepubliseer nie',
+        'all_clear' => 'Geen uitstaande bevestigings nie',
     ],
     'domains' => [
         'metric_30d' => '30 dae',

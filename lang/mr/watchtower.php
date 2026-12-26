@@ -102,6 +102,7 @@ return [
         'access' => 'प्रवेश',
         'purchase_orders' => 'खरेदी ऑर्डर',
         'logistics' => 'लॉजिस्टिक्स',
+        'news' => 'बातम्या',
         'major_incidents' => 'मेजर इंसिडेंट',
         'knowledge' => 'ज्ञान',
         'assets' => 'मालमत्ता',
@@ -220,6 +221,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> शिपमेंट(्स) प्राप्तीची पोचपावती देण्यासाठी व्यक्तीची वाट पाहत आहेत',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> शिपमेंट(्स) रस्त्यावर आहेत',
         'all_clear' => 'पाठपुरावा करण्यासारखे काही नाही',
+    ],
+    'news' => [
+        'metric_overdue' => 'मुदत उलटलेली',
+        'metric_outstanding' => 'पुष्टी बाकी',
+        'metric_live' => 'लाइव्ह',
+        'scheduled' => '<span class="wt-attention-bold">{count}</span> स्टोरी लाइव्ह होण्यासाठी शेड्यूल',
+        'drafts' => '<span class="wt-attention-bold">{count}</span> मसुदे अजून अप्रकाशित',
+        'all_clear' => 'कोणतीही पुष्टी प्रलंबित नाही',
     ],
     'domains' => [
         'metric_30d' => '30 दिवस',

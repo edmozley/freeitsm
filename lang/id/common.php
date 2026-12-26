@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Pemasok',
         'type_purchase_order' => 'Pesanan pembelian',
         'type_shipment' => 'Pengiriman',
+        'type_news_story' => 'Berita',
         'type_major_incident' => 'Insiden besar',
         'type_supplier_contact' => 'Kontak pemasok',
         'type_ci' => 'Item konfigurasi',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Kontak pemasok',
         'group_purchase_order' => 'Pesanan pembelian',
         'group_shipment' => 'Pengiriman',
+        'group_news_story' => 'Berita',
         'group_major_incident' => 'Insiden besar',
         'group_asset' => 'Aset',
         'group_ci' => 'Item konfigurasi',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Insiden besar',
             'description' => 'Deklarasikan dan jalankan insiden besar - peran, satu linimasa, komunikasi, dan tinjauan sesudahnya',
+        ],
+        'news' => [
+            'name' => 'Berita',
+            'description' => 'Tulis berita untuk portal swalayan, ditujukan kepada orang yang dimaksud',
         ],
         'calendar' => [
             'name' => 'Kalender',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'Pelacakan',
         'ship_expected' => 'Perkiraan',
         'ship_assets' => 'Aset',
+        'news_topic' => 'Topik',
+        'news_for' => 'Untuk',
+        'news_live' => 'Mulai tayang',
+        'news_reads' => 'Dibaca',
+        'news_confirmed' => '{n} mengonfirmasi',
         'mi_ticket' => 'Tiket',
         'mi_manager' => 'Manajer',
         'mi_declared' => 'Dinyatakan (UTC)',

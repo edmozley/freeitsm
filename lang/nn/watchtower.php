@@ -102,6 +102,7 @@ return [
         'access' => 'Tilgang',
         'purchase_orders' => 'Innkjøpsordrar',
         'logistics' => 'Logistikk',
+        'news' => 'Nyheiter',
         'major_incidents' => 'Alvorlege hendingar',
         'knowledge' => 'Kunnskap',
         'assets' => 'Ressursar',
@@ -220,6 +221,14 @@ return [
         'awaiting_ack' => '<span class="wt-attention-bold">{count}</span> forsending(ar) ventar på at personen kvitterer for mottaket',
         'in_transit' => '<span class="wt-attention-bold">{count}</span> forsending(ar) på vegen',
         'all_clear' => 'Ingenting å purre på',
+    ],
+    'news' => [
+        'metric_overdue' => 'Forfalle',
+        'metric_outstanding' => 'Å stadfeste',
+        'metric_live' => 'Ute',
+        'scheduled' => '<span class="wt-attention-bold">{count}</span> oppslag planlagde for publisering',
+        'drafts' => '<span class="wt-attention-bold">{count}</span> utkast ikkje publiserte enno',
+        'all_clear' => 'Ingen stadfestingar står att',
     ],
     'domains' => [
         'metric_30d' => '30 dagar',

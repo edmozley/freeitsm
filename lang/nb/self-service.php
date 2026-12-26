@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'Teamets saker',
         'approvals' => 'Godkjenninger',
         'help_centre' => 'Kunnskap',
+        'news' => 'Nyheter',
         'equipment' => 'Mitt utstyr',
         'org_chart' => 'Organisasjon',
         'starters' => 'Nyansatte og sluttende',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'Disse oppdateringene kunne ikke lastes.',
     ],
     'dashboard' => [
+        'latest_news' => 'Siste nytt',
+        'all_news' => 'Alle nyheter',
         'approvals_waiting_one' => '{n} bestilling venter på godkjenningen din',
         'approvals_waiting' => '{n} bestillinger venter på godkjenningen din',
         'approvals_review' => 'Gjennomgå',

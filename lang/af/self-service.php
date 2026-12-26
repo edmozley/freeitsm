@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'Spankaartjies',
         'approvals' => 'Goedkeurings',
         'help_centre' => 'Kennis',
+        'news' => 'Nuus',
         'equipment' => 'My toerusting',
         'org_chart' => 'Organisasie',
         'starters' => 'Intreders en vertrekkers',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'Daardie opdaterings kon nie gelaai word nie.',
     ],
     'dashboard' => [
+        'latest_news' => 'Nuutste nuus',
+        'all_news' => 'Alle nuus',
         'approvals_waiting_one' => '{n} versoek wag vir jou goedkeuring',
         'approvals_waiting' => '{n} versoeke wag vir jou goedkeuring',
         'approvals_review' => 'Hersien',

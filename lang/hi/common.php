@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'आपूर्तिकर्ता',
         'type_purchase_order' => 'खरीद ऑर्डर',
         'type_shipment' => 'शिपमेंट',
+        'type_news_story' => 'समाचार स्टोरी',
         'type_major_incident' => 'मेजर इंसिडेंट',
         'type_supplier_contact' => 'आपूर्तिकर्ता संपर्क',
         'type_ci' => 'कॉन्फ़िग आइटम',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'आपूर्तिकर्ता संपर्क',
         'group_purchase_order' => 'खरीद ऑर्डर',
         'group_shipment' => 'शिपमेंट',
+        'group_news_story' => 'समाचार',
         'group_major_incident' => 'मेजर इंसिडेंट',
         'group_asset' => 'संपत्तियाँ',
         'group_ci' => 'कॉन्फ़िगरेशन आइटम',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'मेजर इंसिडेंट',
             'description' => 'मेजर इंसिडेंट घोषित करें और चलाएँ - भूमिकाएँ, एक टाइमलाइन, संचार और बाद की समीक्षा',
+        ],
+        'news' => [
+            'name' => 'समाचार',
+            'description' => 'सेल्फ-सर्विस पोर्टल के लिए समाचार स्टोरी लिखें, उन्हीं लोगों के लिए जिनके लिए वे हैं',
         ],
         'calendar' => [
             'name' => 'कैलेंडर',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'ट्रैकिंग',
         'ship_expected' => 'अपेक्षित',
         'ship_assets' => 'एसेट',
+        'news_topic' => 'विषय',
+        'news_for' => 'किसके लिए',
+        'news_live' => 'लाइव हुई',
+        'news_reads' => 'पढ़ा',
+        'news_confirmed' => '{n} ने पुष्टि की',
         'mi_ticket' => 'टिकट',
         'mi_manager' => 'प्रबंधक',
         'mi_declared' => 'घोषित (UTC)',

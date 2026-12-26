@@ -228,6 +228,7 @@ return [
         'type_supplier' => 'Προμηθευτής',
         'type_purchase_order' => 'Εντολή αγοράς',
         'type_shipment' => 'Αποστολή',
+        'type_news_story' => 'Είδηση',
         'type_major_incident' => 'Μείζον περιστατικό',
         'type_supplier_contact' => 'Επαφή προμηθευτή',
         'type_ci' => 'Στοιχείο διαμόρφωσης',
@@ -246,6 +247,7 @@ return [
         'group_supplier_contact' => 'Επαφές προμηθευτών',
         'group_purchase_order' => 'Εντολές αγοράς',
         'group_shipment' => 'Αποστολές',
+        'group_news_story' => 'Νέα',
         'group_major_incident' => 'Μείζονα περιστατικά',
         'group_asset' => 'Πάγια',
         'group_ci' => 'Στοιχεία διαμόρφωσης',
@@ -305,6 +307,10 @@ return [
         'major-incidents' => [
             'name' => 'Μείζονα περιστατικά',
             'description' => 'Δηλώστε και διαχειριστείτε ένα μείζον περιστατικό - ρόλοι, ενιαίο χρονοδιάγραμμα, επικοινωνία και ο απολογισμός στη συνέχεια',
+        ],
+        'news' => [
+            'name' => 'Νέα',
+            'description' => 'Γράψτε ειδήσεις για την πύλη αυτοεξυπηρέτησης, απευθυνόμενες σε όσους αφορούν',
         ],
         'calendar' => [
             'name' => 'Ημερολόγιο',
@@ -1104,6 +1110,11 @@ return [
         'ship_tracking' => 'Παρακολούθηση',
         'ship_expected' => 'Αναμένεται',
         'ship_assets' => 'Πάγια',
+        'news_topic' => 'Θεματική',
+        'news_for' => 'Για',
+        'news_live' => 'Ενεργοποιήθηκε',
+        'news_reads' => 'Διάβασαν',
+        'news_confirmed' => '{n} επιβεβαίωσαν',
         'mi_ticket' => 'Αίτημα',
         'mi_manager' => 'Προϊστάμενος',
         'mi_declared' => 'Κήρυξη (UTC)',

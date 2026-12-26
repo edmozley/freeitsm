@@ -223,6 +223,7 @@ return [
         'team_tickets' => 'संघाची तिकिटे',
         'approvals' => 'मंजुऱ्या',
         'help_centre' => 'ज्ञान',
+        'news' => 'बातम्या',
         'equipment' => 'माझी उपकरणे',
         'org_chart' => 'संस्था',
         'starters' => 'स्टार्टर्स आणि लीव्हर्स',
@@ -327,6 +328,8 @@ return [
         'load_failed' => 'ती अद्यतने लोड करता आली नाहीत.',
     ],
     'dashboard' => [
+        'latest_news' => 'ताज्या बातम्या',
+        'all_news' => 'सर्व बातम्या',
         'approvals_waiting_one' => '{n} विनंती तुमच्या मंजुरीची वाट पाहत आहे',
         'approvals_waiting' => '{n} विनंत्या तुमच्या मंजुरीची वाट पाहत आहेत',
         'approvals_review' => 'पुनरावलोकन',
