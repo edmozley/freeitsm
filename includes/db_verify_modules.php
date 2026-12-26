@@ -95,6 +95,7 @@ $DB_VERIFY_MODULE_PREFIXES = [
     // --- Changes / Problems ---
     'change'           => 'changes',
     'problem'          => 'problems',
+    'news_'            => 'news',              // news_stories, news_blocks, ... (wiki News-Design)
     'major_incident'   => 'major-incidents',   // major_incidents, major_incident_* (wiki Major-Incidents-Design)
     // --- Assets / device sync ---
     'asset'            => 'assets',
@@ -151,6 +152,7 @@ function dbVerifyModuleLabels(): array {
         'changes'        => 'Changes',
         'problems'       => 'Problems',
         'major-incidents' => 'Major incidents',
+        'news'           => 'News',
         'calendar'       => 'Calendar',
         'service-status' => 'Service status',
         'war-room'       => 'War room',

@@ -350,6 +350,18 @@ enum Cap: string
     case MAJOR_INCIDENTS_REVIEW   = 'major_incidents.review';     // stage 4: Settings -> Review (the question template)
     case MAJOR_INCIDENTS_PLAYBOOKS = 'major_incidents.playbooks'; // stage 5: Settings -> Playbooks
 
+    // ---- News (wiki News-Design) ------------------------------------------------
+    // Reading stories is module access. WRITE drafts; PUBLISH puts a story live, withdraws it
+    // and changes one that is live - separate so a department can draft and IT approve
+    // (design, "Writing a story"). Sensitive: a published story reaches the whole portal.
+    // The settings tabs: General (defaults), Topics, Templates.
+    case NEWS_MANAGE    = 'news.manage';      // umbrella
+    case NEWS_GENERAL   = 'news.general';
+    case NEWS_TOPICS    = 'news.topics';
+    case NEWS_TEMPLATES = 'news.templates';
+    case NEWS_WRITE     = 'news.write';
+    case NEWS_PUBLISH   = 'news.publish';
+
     // ---- Files -------------------------------------------------------------
     // ⚠️ None of these lets anybody READ a file. Files is pessimistic: content is
     // reached only through a grant on the folder (files_permissions). FOLDERS is

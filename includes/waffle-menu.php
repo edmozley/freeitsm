@@ -169,6 +169,12 @@ $modules = [
         'path' => 'service-status/',
         'icon' => '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>'
     ],
+    // News (wiki News-Design): beside Service Status - the two that tell people things. A newspaper.
+    'news' => [
+        'name' => t('common.modules.news.name'),
+        'path' => 'news/',
+        'icon' => '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8V6Z"></path>'
+    ],
     'war-room' => [
         'name' => t('common.modules.war-room.name'),
         'path' => 'war-room/',

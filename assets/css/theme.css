@@ -188,6 +188,10 @@
     --mi-accent:       #991b1b;  --mi-accent-hover:  #7f1d1d;
     --mi-accent-soft:  #fee2e2;  --mi-on-accent:     #ffffff;
 
+    /* News module (deep purple) accents - its registered colour (module-colors.php). */
+    --news-accent:      #6b21a8;  --news-accent-hover: #581c87;
+    --news-accent-soft: #f3e8ff;  --news-on-accent:    #ffffff;
+
     /* Logistics module (slate blue) accents - help page; its registered colour (module-colors.php). */
     --lgx-accent:      #334e68;  --lgx-accent-hover: #243b53;
     --lgx-accent-soft: #e6edf4;  --lgx-on-accent:    #ffffff;
@@ -366,6 +370,10 @@
     /* Major incidents module (maroon) - lifted to a rose red so it reads on dark. */
     --mi-accent:       #f87171;  --mi-accent-hover:  #fca5a5;
     --mi-accent-soft:  #3b1414;  --mi-on-accent:     #111111;
+
+    /* News module (deep purple) - lifted to a lilac so it reads on dark. */
+    --news-accent:      #c084fc;  --news-accent-hover: #d8b4fe;
+    --news-accent-soft: #2a1840;  --news-on-accent:    #111111;
 
     /* Logistics module (slate blue) - lifted so it reads on dark; light enough that on-accent flips dark. */
     --lgx-accent:      #8fb3d9;  --lgx-accent-hover: #b4cde6;

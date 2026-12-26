@@ -5760,6 +5760,126 @@ CREATE TABLE IF NOT EXISTS `major_incident_suggestions` (
     KEY `idx_major_incident_suggestions_cmdb` (`cmdb_object_id`, `created_datetime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ── News (wiki News-Design, stage 1) ─────────────────────────────────────────
+-- Stories for the self-service portal, built from blocks (never free HTML), aimed at
+-- everyone, chosen companies and/or chosen People groups, optionally with "I've read this".
+-- Topics (News -> Settings -> Topics): a short list with a colour, shown on a story and
+-- used to filter the portal's News page.
+CREATE TABLE IF NOT EXISTS `news_topics` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `name`           VARCHAR(60) NOT NULL,
+    `colour`         VARCHAR(7) NOT NULL DEFAULT '#2563eb',
+    `display_order`  INT NOT NULL DEFAULT 0,
+    `is_active`      TINYINT(1) NOT NULL DEFAULT 1,
+    `is_demo`        TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- A story. status is what a person chose (draft | published | withdrawn); scheduled and
+-- expired are WORKED OUT from publish_at / expire_at against UTC now, never stored, so a
+-- story goes live and comes down with no job having to run. Times are UTC.
+-- Audience: is_everyone = 1 is for everybody; otherwise news_audiences narrows it to
+-- companies and/or People groups (a person must match both kinds when both are listed).
+CREATE TABLE IF NOT EXISTS `news_stories` (
+    `id`                   INT NOT NULL AUTO_INCREMENT,
+    `title`                VARCHAR(200) NOT NULL,
+    `summary`              VARCHAR(500) NULL,
+    `topic_id`             INT NULL,
+    `status`               VARCHAR(12) NOT NULL DEFAULT 'draft',
+    `publish_at`           DATETIME NULL,
+    `expire_at`            DATETIME NULL,
+    `published_datetime`   DATETIME NULL,
+    `is_everyone`          TINYINT(1) NOT NULL DEFAULT 1,
+    `is_pinned`            TINYINT(1) NOT NULL DEFAULT 0,
+    `confirm_required`     TINYINT(1) NOT NULL DEFAULT 0,
+    `confirm_by`           DATE NULL,
+    `template_id`          INT NULL,
+    `created_by`           INT NULL,
+    `created_datetime`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_by`           INT NULL,
+    `updated_datetime`     DATETIME NULL,
+    `published_by`         INT NULL,
+    `is_demo`              TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_news_stories_live` (`status`, `publish_at`, `expire_at`),
+    KEY `idx_news_stories_topic` (`topic_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The blocks of a story, in order. content is JSON in the block type's own shape,
+-- validated by NewsService::cleanBlock() - text is cleaned by the HTML sanitiser.
+CREATE TABLE IF NOT EXISTS `news_blocks` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `story_id`       INT NOT NULL,
+    `block_type`     VARCHAR(20) NOT NULL,
+    `display_order`  INT NOT NULL DEFAULT 0,
+    `content`        MEDIUMTEXT NOT NULL,
+    `is_demo`        TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_news_blocks_story` (`story_id`, `display_order`),
+    CONSTRAINT `fk_news_blocks_story` FOREIGN KEY (`story_id`) REFERENCES `news_stories` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Who a story is for, when it is not for everyone: audience_type company (tenants.id) |
+-- group (directory_groups.id, People -> Groups).
+CREATE TABLE IF NOT EXISTS `news_audiences` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `story_id`       INT NOT NULL,
+    `audience_type`  VARCHAR(10) NOT NULL,
+    `audience_id`    INT NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_news_audiences` (`story_id`, `audience_type`, `audience_id`),
+    CONSTRAINT `fk_news_audiences_story` FOREIGN KEY (`story_id`) REFERENCES `news_stories` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- A portal person opened a story (read_datetime, the first time) and, where the story asks
+-- for it, pressed "I've read this" (confirmed_datetime). One row per person per story.
+CREATE TABLE IF NOT EXISTS `news_reads` (
+    `id`                  INT NOT NULL AUTO_INCREMENT,
+    `story_id`            INT NOT NULL,
+    `user_id`             INT NOT NULL,
+    `read_datetime`       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `confirmed_datetime`  DATETIME NULL,
+    `is_demo`             TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_news_reads` (`story_id`, `user_id`),
+    KEY `idx_news_reads_user` (`user_id`),
+    CONSTRAINT `fk_news_reads_story` FOREIGN KEY (`story_id`) REFERENCES `news_stories` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Templates (News -> Settings -> Templates): a starting arrangement of blocks (JSON, the same
+-- shape as news_blocks) and the publishing options it sets (JSON: pinned, confirm, expire).
+-- builtin_key marks the seven that ship, so Database Verification never seeds one twice.
+CREATE TABLE IF NOT EXISTS `news_templates` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `name`           VARCHAR(100) NOT NULL,
+    `description`    VARCHAR(300) NULL,
+    `builtin_key`    VARCHAR(30) NULL,
+    `blocks`         MEDIUMTEXT NOT NULL,
+    `options`        TEXT NULL,
+    `display_order`  INT NOT NULL DEFAULT 0,
+    `is_active`      TINYINT(1) NOT NULL DEFAULT 1,
+    `is_demo`        TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_news_templates_builtin` (`builtin_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Pictures in stories, stored through uploadStoreFile() (file store news-images) under a
+-- random name. Served only by news image endpoints that check the reader may see the story.
+CREATE TABLE IF NOT EXISTS `news_images` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `story_id`         INT NULL,
+    `stored_name`      VARCHAR(100) NOT NULL,
+    `original_name`    VARCHAR(255) NULL,
+    `mime`             VARCHAR(50) NOT NULL,
+    `size_bytes`       INT NOT NULL DEFAULT 0,
+    `alt_text`         VARCHAR(300) NULL,
+    `uploaded_by`      INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_news_images_story` (`story_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ── Portal designer (wiki Portal-Designer-Design, GH #604) ──────────────────
 -- The portal home page for one company, or the default (tenant_id 0) for everyone
 -- whose company has none. No row at all = the template named by System ->

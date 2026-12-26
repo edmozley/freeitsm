@@ -40,6 +40,7 @@ const FILE_STORES = [
     'rfp-uploads'        => ['folder' => 'contracts/rfp-builder/uploads'],
     'war-room'           => ['folder' => 'war-room/attachments'],
     'form-images'        => ['folder' => 'forms/images'],
+    'news-images'        => ['folder' => 'news/images'],      // News: pictures in stories (served by the news image endpoints)
     'label-fonts'        => ['folder' => 'system/uploads/label-fonts'],
     'branding'           => ['folder' => 'system/uploads/branding', 'fixed' => true],
     'lms-content'        => ['folder' => 'lms/content',             'fixed' => true],

@@ -106,7 +106,7 @@ function connectToDatabase() {
  */
 function getModuleRegistry(): array {
     $keys = ['watchtower','tickets','assets','knowledge','changes','problems','calendar',
-             'morning-checks','reporting','software','forms','access','contracts','purchase-orders','logistics','domains','people','starters','service-status','files','major-incidents',
+             'morning-checks','reporting','software','forms','access','contracts','purchase-orders','logistics','domains','people','starters','service-status','news','files','major-incidents',
              'war-room','wiki','lms','process-mapper','checklists','tasks','projects','cmdb','network-mapper','workflow'];
     $out = [];
     foreach ($keys as $k) {

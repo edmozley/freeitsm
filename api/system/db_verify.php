@@ -1022,6 +1022,18 @@ try {
         }
     }
 
+    // News (wiki News-Design): two topics to start with, and the seven templates that ship -
+    // the templates by builtin_key, so a template someone renamed or retired is never added twice.
+    if ($tableExists('news_topics') && (int) $conn->query("SELECT COUNT(*) FROM news_topics")->fetchColumn() === 0) {
+        $conn->exec("INSERT INTO news_topics (name, colour, display_order) VALUES ('IT', '#2563eb', 1), ('Announcements', '#7c3aed', 2)");
+        $results[] = ['table' => 'news_topics', 'status' => 'seeded', 'details' => ['Inserted 2 default news topics']];
+    }
+    if ($tableExists('news_templates')) {
+        require_once __DIR__ . '/../../includes/services/news.php';
+        $added = NewsService::seedTemplates($conn);
+        if ($added > 0) $results[] = ['table' => 'news_templates', 'status' => 'seeded', 'details' => ["Inserted $added news templates"]];
+    }
+
     // Major incidents (wiki Major-Incidents-Design): the ITIL starter - four criteria and three
     // roles, the manager the one that always exists. Into empty tables only; a team renames,
     // adds and switches off its own.
@@ -3777,6 +3789,9 @@ try {
         ['ticket_message_translations', 'fk_ticket_msg_tr_email', "ALTER TABLE ticket_message_translations ADD CONSTRAINT fk_ticket_msg_tr_email FOREIGN KEY (email_id) REFERENCES emails (id) ON DELETE CASCADE"],   // translate a message
         ['ai_activity_text', 'fk_ai_activity_text_log', "ALTER TABLE ai_activity_text ADD CONSTRAINT fk_ai_activity_text_log FOREIGN KEY (log_id) REFERENCES ai_activity_log (id) ON DELETE CASCADE"],   // AI activity log
         ['contract_transfers', 'fk_contract_transfers_contract', "ALTER TABLE contract_transfers ADD CONSTRAINT fk_contract_transfers_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE CASCADE"],
+        ['news_blocks', 'fk_news_blocks_story', "ALTER TABLE news_blocks ADD CONSTRAINT fk_news_blocks_story FOREIGN KEY (story_id) REFERENCES news_stories (id) ON DELETE CASCADE"],   // News
+        ['news_audiences', 'fk_news_audiences_story', "ALTER TABLE news_audiences ADD CONSTRAINT fk_news_audiences_story FOREIGN KEY (story_id) REFERENCES news_stories (id) ON DELETE CASCADE"],
+        ['news_reads', 'fk_news_reads_story', "ALTER TABLE news_reads ADD CONSTRAINT fk_news_reads_story FOREIGN KEY (story_id) REFERENCES news_stories (id) ON DELETE CASCADE"],
         ['major_incidents', 'fk_major_incidents_ticket', "ALTER TABLE major_incidents ADD CONSTRAINT fk_major_incidents_ticket FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE"],
         ['major_incident_criteria_met', 'fk_major_incident_criteria_met_mi', "ALTER TABLE major_incident_criteria_met ADD CONSTRAINT fk_major_incident_criteria_met_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
         ['major_incident_role_holders', 'fk_major_incident_role_holders_mi', "ALTER TABLE major_incident_role_holders ADD CONSTRAINT fk_major_incident_role_holders_mi FOREIGN KEY (major_incident_id) REFERENCES major_incidents (id) ON DELETE CASCADE"],
