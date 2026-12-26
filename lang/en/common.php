@@ -1252,14 +1252,14 @@ return [
     // Profile photos (discussion #545): the Upload and Remove buttons on an avatar
     // (includes/person_photos.php, assets/js/person-photo.js).
     'person_photo' => [
-        'upload_title'         => 'Upload a photo',
+        'upload_title'         => 'Upload a photo (JPEG, PNG or WebP, at least 96 pixels, at most 5 MB)',
         'remove_title'         => 'Remove the photo',
         'remove_confirm_title' => 'Remove this photo?',
         'remove_confirm'       => 'Initials show instead. A photo from a directory comes back at the next sync unless one is set by hand.',
         'saved'                => 'Photo saved',
         'failed'               => 'The photo could not be saved.',
         'too_big'              => 'A photo can be at most 5 MB.',
-        'dialog_hint'          => 'Use the camera to upload a JPEG, PNG or WebP picture. It is cropped to a square from the middle and saved straight away.',
+        'dialog_hint'          => 'Use the camera to upload a JPEG, PNG or WebP picture of at least 96 by 96 pixels and at most 5 MB. It is cropped to a square from the middle and saved straight away.',
     ],
 
     // #625: the File question on a form, on the analyst's filler and the portal.

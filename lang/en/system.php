@@ -2173,7 +2173,7 @@ return [
 
         'photo_heading' => 'Your photo',
         'photo_desc'    => 'Shown beside your name in the header, on tickets and on the Analysts page.',
-        'photo_hint'    => 'Use the camera to upload a JPEG, PNG or WebP picture of at least 96 by 96 pixels. It is cropped to a square from the middle.',
+        'photo_hint'    => 'Use the camera to upload a JPEG, PNG or WebP picture of at least 96 by 96 pixels and at most 5 MB. It is cropped to a square from the middle.',
         'language_heading' => 'Interface language',
         'language_desc'    => 'The language used across the FreeITSM UI. Translations fall back to English for any strings not yet covered in your chosen language. Reloads the page on change.',
         'saving'           => 'Saving…',
