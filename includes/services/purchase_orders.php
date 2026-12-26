@@ -3110,8 +3110,12 @@ final class PurchaseOrdersService
         require_once __DIR__ . '/../i18n.php';
         if (($cf['cost_centre_id'] ?? null) === 'none') { $kind = 'cost_centre'; $name = t('purchase-orders.list.no_cost_centre'); }
         elseif (!empty($cf['cost_centre_id'])) {
-            $st = $conn->prepare("SELECT CONCAT(code, ' ', name) FROM cost_centres WHERE id = ?");
-            $st->execute([(int)$cf['cost_centre_id']]);
+            // TRAP: by id AND within the reader's companies, as the rows above are - a cost
+            // centre is one company's, so its code and name are only for those who may see it.
+            // Another company's id reads exactly like an unknown one (an empty heading).
+            [$ccSql, $ccArgs] = readerCompanySql($conn, ['analyst_id' => $ctx->actorId, 'company_scope' => $ctx->companyScope], 'cc.tenant_id');
+            $st = $conn->prepare("SELECT CONCAT(cc.code, ' ', cc.name) FROM cost_centres cc WHERE cc.id = ?" . $ccSql);
+            $st->execute(array_merge([(int)$cf['cost_centre_id']], $ccArgs));
             $kind = 'cost_centre'; $name = (string)$st->fetchColumn();
         }
         return ['name' => $name, 'kind' => $kind, 'link' => null, 'capped' => $capped] + self::summarise($conn, $rows, true);
