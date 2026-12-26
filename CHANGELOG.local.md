@@ -1167,7 +1167,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 ## Published
 
-### 7.10.1 - 27 December 2026
+### 7.10.1 - 26 December 2026
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
