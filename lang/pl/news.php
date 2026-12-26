@@ -42,10 +42,13 @@ return [
         'none' => 'Nie ma jeszcze wiadomości. Naciśnij Nowy, aby napisać pierwszą.',
         'none_match' => 'Brak pasujących wiadomości.',
         'count' => 'Liczba wiadomości: {n}',
+        'count_one' => '1 wiadomość',
         'pinned' => 'Przypięta',
         'everyone' => 'Wszyscy',
         'companies_n' => 'Firmy: {n}',
+        'companies_one' => '1 firma',
         'groups_n' => 'Grupy: {n}',
+        'groups_one' => '1 grupa',
         'demo' => 'Demo',
     ],
     'new' => [

@@ -42,10 +42,13 @@ return [
         'none' => 'Belum ada berita. Tekan Baharu untuk menulis yang pertama.',
         'none_match' => 'Tiada berita yang sepadan.',
         'count' => '{n} berita',
+        'count_one' => '1 berita',
         'pinned' => 'Disemat',
         'everyone' => 'Semua orang',
         'companies_n' => '{n} syarikat',
+        'companies_one' => '1 syarikat',
         'groups_n' => '{n} kumpulan',
+        'groups_one' => '1 kumpulan',
         'demo' => 'Demo',
     ],
     'new' => [

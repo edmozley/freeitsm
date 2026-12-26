@@ -708,6 +708,8 @@ return [
         'pbi_download' => 'Baixar',
         'pbi_pages' => 'O que contém',
         'pbi_pages_body' => 'Visão geral, Tickets, Alterações e problemas, e Ativos: tickets abertos e fechados, tempo até o fechamento, resolução no primeiro contato, o backlog aberto por idade, status, prioridade, equipe e responsável, sucesso das alterações, erros conhecidos, garantias prestes a vencer e gastos com ativos - cada página é filtrada por período e empresa.',
+        'pbi_rules' => 'Como ele conta',
+        'pbi_rules_body' => 'Cada solicitação conta uma vez: um ticket mesclado em outro fica fora de todos os números de tickets, incluindo a resolução no primeiro contato e a idade dos tickets abertos. Um modelo baixado antes de 26 de dezembro de 2026 contava os tickets mesclados nesses dois - baixe-o novamente para obter as medidas corrigidas.',
         'pbi_driver' => 'Antes de começar',
         'pbi_driver_body' => 'Instale o driver gratuito MySQL ODBC (Connector/ODBC, 64 bits) no computador que executa o Power BI Desktop e crie uma conta de banco de dados somente leitura que veja as visões de relatório e mais nada.',
         'pbi_open' => 'Como abrir',

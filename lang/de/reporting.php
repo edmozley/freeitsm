@@ -708,6 +708,8 @@ return [
         'pbi_download' => 'Herunterladen',
         'pbi_pages' => 'Was enthalten ist',
         'pbi_pages_body' => 'Übersicht, Tickets, Änderungen und Probleme sowie Assets: offene und geschlossene Tickets, Zeit bis zum Abschluss, Lösung beim ersten Kontakt, der offene Rückstand nach Alter, Status, Priorität, Team und Eigentümer, Erfolg von Änderungen, bekannte Fehler, auslaufende Garantien und Asset-Ausgaben - jede Seite lässt sich nach Zeitraum und Unternehmen filtern.',
+        'pbi_rules' => 'So wird gezählt',
+        'pbi_rules_body' => 'Jede Anfrage zählt einmal: Ein in ein anderes zusammengeführtes Ticket wird aus allen Ticketzahlen ausgeschlossen, auch aus der Lösung beim ersten Kontakt und dem Alter offener Tickets. Eine vor dem 26. Dezember 2026 heruntergeladene Vorlage hat zusammengeführte Tickets in diesen beiden mitgezählt - laden Sie sie erneut herunter, um die korrigierten Kennzahlen zu erhalten.',
         'pbi_driver' => 'Bevor Sie beginnen',
         'pbi_driver_body' => 'Installieren Sie den kostenlosen MySQL ODBC-Treiber (Connector/ODBC, 64-Bit) auf dem Computer, auf dem Power BI Desktop läuft, und legen Sie ein schreibgeschütztes Datenbankkonto an, das die Berichtsansichten sehen kann und sonst nichts.',
         'pbi_open' => 'Öffnen',

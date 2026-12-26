@@ -708,6 +708,8 @@ return [
         'pbi_download' => 'Muat turun',
         'pbi_pages' => 'Kandungannya',
         'pbi_pages_body' => 'Gambaran keseluruhan, Tiket, Perubahan dan masalah, serta Aset: tiket terbuka dan tertutup, masa untuk menutup, penyelesaian kali pertama, tunggakan terbuka mengikut usia, status, keutamaan, pasukan dan pemilik, kejayaan perubahan, ralat diketahui, waranti yang akan tamat dan perbelanjaan aset - setiap halaman ditapis mengikut tempoh dan syarikat.',
+        'pbi_rules' => 'Cara ia mengira',
+        'pbi_rules_body' => 'Setiap permohonan dikira sekali: tiket yang digabungkan ke dalam tiket lain dikecualikan daripada setiap bilangan tiket, termasuk penyelesaian kali pertama dan usia tiket terbuka. Templat yang dimuat turun sebelum 26 Disember 2026 mengira tiket yang digabungkan dalam kedua-dua ukuran itu - muat turun semula untuk mendapatkan ukuran yang telah dibetulkan.',
         'pbi_driver' => 'Sebelum anda mula',
         'pbi_driver_body' => 'Pasang pemacu MySQL ODBC percuma (Connector/ODBC, 64-bit) pada komputer yang menjalankan Power BI Desktop, dan cipta akaun pangkalan data baca sahaja yang boleh melihat paparan pelaporan dan tiada yang lain.',
         'pbi_open' => 'Membukanya',

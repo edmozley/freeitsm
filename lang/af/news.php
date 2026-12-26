@@ -42,10 +42,13 @@ return [
         'none' => 'Nog geen berigte nie. Druk Nuut om die eerste een te skryf.',
         'none_match' => 'Geen berigte pas nie.',
         'count' => '{n} berigte',
+        'count_one' => '1 berig',
         'pinned' => 'Vasgespeld',
         'everyone' => 'Almal',
         'companies_n' => '{n} maatskappye',
+        'companies_one' => '1 maatskappy',
         'groups_n' => '{n} groepe',
+        'groups_one' => '1 groep',
         'demo' => 'Demo',
     ],
     'new' => [

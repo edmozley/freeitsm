@@ -42,10 +42,13 @@ return [
         'none' => 'Aún no hay noticias. Pulse Nuevo para escribir la primera.',
         'none_match' => 'Ninguna noticia coincide.',
         'count' => '{n} noticias',
+        'count_one' => '1 noticia',
         'pinned' => 'Fijada',
         'everyone' => 'Todos',
         'companies_n' => '{n} empresas',
+        'companies_one' => '1 empresa',
         'groups_n' => '{n} grupos',
+        'groups_one' => '1 grupo',
         'demo' => 'Demo',
     ],
     'new' => [

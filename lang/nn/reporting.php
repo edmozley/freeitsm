@@ -708,6 +708,8 @@ return [
         'pbi_download' => 'Last ned',
         'pbi_pages' => 'Kva ho inneheld',
         'pbi_pages_body' => 'Oversikt, Saker, Endringar og problem og Ressursar: opne og lukka saker, tid til lukking, løyst første gong, den opne restansen etter alder, status, prioritet, team og eigar, suksess for endringar, kjende feil, garantiar som går ut og ressursutgifter - kvar side kan filtrerast etter periode og selskap.',
+        'pbi_rules' => 'Slik tel ho',
+        'pbi_rules_body' => 'Kvar førespurnad tel éin gong: ei sak som er slått saman med ei anna, blir halden utanfor alle sakstal, òg løyst på første forsøk og alderen på opne saker. Ein mal som er lasta ned før 26. desember 2026, talde med samanslåtte saker i desse to - last han ned på nytt for å få dei retta måla.',
         'pbi_driver' => 'Før du byrjar',
         'pbi_driver_body' => 'Installer den gratis MySQL ODBC-drivaren (Connector/ODBC, 64-bit) på datamaskina som køyrer Power BI Desktop, og opprett ein skrivebeskytta databasekonto som kan sjå rapporteringsvisingane og ingenting anna.',
         'pbi_open' => 'Slik opnar du ho',

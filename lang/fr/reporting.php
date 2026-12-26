@@ -708,6 +708,8 @@ return [
         'pbi_download' => 'Télécharger',
         'pbi_pages' => 'Ce qu\'il contient',
         'pbi_pages_body' => 'Vue d\'ensemble, Tickets, Modifications et problèmes, et Actifs : tickets ouverts et fermés, délai de clôture, résolution dès le premier contact, arriéré ouvert par ancienneté, statut, priorité, équipe et propriétaire, réussite des modifications, erreurs connues, garanties arrivant à échéance et dépenses d\'actifs ; chaque page est filtrée par période et par entreprise.',
+        'pbi_rules' => 'Comment il compte',
+        'pbi_rules_body' => 'Chaque demande compte une fois : un ticket fusionné dans un autre est exclu de tous les chiffres sur les tickets, y compris la résolution au premier contact et l\'ancienneté des tickets ouverts. Un modèle téléchargé avant le 26 décembre 2026 comptait les tickets fusionnés dans ces deux mesures - téléchargez-le à nouveau pour obtenir les mesures corrigées.',
         'pbi_driver' => 'Avant de commencer',
         'pbi_driver_body' => 'Installez le pilote gratuit MySQL ODBC (Connector/ODBC, 64 bits) sur l\'ordinateur qui exécute Power BI Desktop, et créez un compte de base de données en lecture seule qui peut voir les vues de reporting et rien d\'autre.',
         'pbi_open' => 'Ouverture',

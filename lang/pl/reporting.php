@@ -708,6 +708,8 @@ return [
         'pbi_download' => 'Pobierz',
         'pbi_pages' => 'Co zawiera',
         'pbi_pages_body' => 'Przegląd, Zgłoszenia, Zmiany i problemy oraz Zasoby: otwarte i zamknięte zgłoszenia, czas do zamknięcia, rozwiązanie za pierwszym razem, otwarte zaległości według wieku, statusu, priorytetu, zespołu i właściciela, powodzenie zmian, znane błędy, gwarancje, które się kończą, oraz wydatki na zasoby - każda strona jest filtrowana według okresu i firmy.',
+        'pbi_rules' => 'Jak liczy',
+        'pbi_rules_body' => 'Każdy wniosek jest liczony raz: zgłoszenie scalone z innym jest pomijane we wszystkich liczbach zgłoszeń, także w rozwiązaniu za pierwszym razem i wieku otwartych zgłoszeń. Szablon pobrany przed 26 grudnia 2026 r. w tych dwóch miarach liczył scalone zgłoszenia - pobierz go ponownie, aby otrzymać poprawione miary.',
         'pbi_driver' => 'Zanim zaczniesz',
         'pbi_driver_body' => 'Zainstaluj bezpłatny sterownik MySQL ODBC (Connector/ODBC, 64-bitowy) na komputerze, na którym działa Power BI Desktop, i utwórz konto bazy danych tylko do odczytu, które widzi widoki raportowe i nic więcej.',
         'pbi_open' => 'Otwieranie',

@@ -708,6 +708,8 @@ return [
         'pbi_download' => 'Laai af',
         'pbi_pages' => 'Wat daarin is',
         'pbi_pages_body' => 'Oorsig, Kaartjies, Veranderinge en probleme, en Bates: oop en gesluit kaartjies, tyd tot sluiting, eerste-keer-oplossing, die oop agterstand volgens ouderdom, status, prioriteit, span en eienaar, suksesvolle veranderinge, bekende foute, waarborge wat eindig en bate-uitgawes - elke bladsy word volgens tydperk en maatskappy gefiltreer.',
+        'pbi_rules' => 'Hoe dit tel',
+        'pbi_rules_body' => 'Elke versoek tel een keer: \'n kaartjie wat in \'n ander saamgevoeg is, word uit elke kaartjiesyfer gelaat, insluitend eerste-keer-oplossing en die ouderdom van oop kaartjies. \'n Sjabloon wat voor 26 Desember 2026 afgelaai is, het saamgevoegde kaartjies in daardie twee getel - laai dit weer af om die reggestelde maatstawwe te kry.',
         'pbi_driver' => 'Voordat jy begin',
         'pbi_driver_body' => 'Installeer die gratis MySQL ODBC-drywer (Connector/ODBC, 64-bis) op die rekenaar waarop Power BI Desktop loop, en skep \'n net-leesbare databasisrekening wat die verslagdoeningsaansigte kan sien en niks anders nie.',
         'pbi_open' => 'Om dit oop te maak',

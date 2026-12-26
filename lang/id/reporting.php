@@ -708,6 +708,8 @@ return [
         'pbi_download' => 'Unduh',
         'pbi_pages' => 'Isinya',
         'pbi_pages_body' => 'Ikhtisar, Tiket, Perubahan dan masalah, serta Aset: tiket terbuka dan tertutup, waktu penyelesaian, penyelesaian pertama kali, tumpukan terbuka menurut usia, status, prioritas, tim, dan pemilik, keberhasilan perubahan, kesalahan yang diketahui, garansi yang akan berakhir, dan pengeluaran aset - setiap halaman difilter menurut periode dan perusahaan.',
+        'pbi_rules' => 'Cara penghitungannya',
+        'pbi_rules_body' => 'Setiap permintaan dihitung sekali: tiket yang digabungkan ke tiket lain tidak disertakan dalam angka tiket mana pun, termasuk penyelesaian pertama kali dan usia tiket terbuka. Templat yang diunduh sebelum 26 Desember 2026 menghitung tiket gabungan pada kedua angka itu - unduh lagi untuk mendapatkan ukuran yang sudah diperbaiki.',
         'pbi_driver' => 'Sebelum memulai',
         'pbi_driver_body' => 'Pasang driver MySQL ODBC gratis (Connector/ODBC, 64-bit) di komputer yang menjalankan Power BI Desktop, dan buat akun database hanya-baca yang bisa melihat tampilan pelaporan dan tidak lebih.',
         'pbi_open' => 'Membukanya',

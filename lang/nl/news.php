@@ -42,10 +42,13 @@ return [
         'none' => 'Nog geen berichten. Klik op Nieuw om het eerste te schrijven.',
         'none_match' => 'Geen berichten gevonden.',
         'count' => '{n} berichten',
+        'count_one' => '1 bericht',
         'pinned' => 'Vastgezet',
         'everyone' => 'Iedereen',
         'companies_n' => '{n} bedrijven',
+        'companies_one' => '1 bedrijf',
         'groups_n' => '{n} groepen',
+        'groups_one' => '1 groep',
         'demo' => 'Demo',
     ],
     'new' => [

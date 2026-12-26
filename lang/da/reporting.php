@@ -708,6 +708,8 @@ return [
         'pbi_download' => 'Download',
         'pbi_pages' => 'Hvad den indeholder',
         'pbi_pages_body' => 'Overblik, Sager, Ændringer og problemer og Aktiver: åbne og lukkede sager, tid til lukning, løst første gang, den åbne bunke efter alder, status, prioritet, team og ejer, ændringernes succes, kendte fejl, garantier der udløber og forbrug på aktiver - hver side kan filtreres efter periode og virksomhed.',
+        'pbi_rules' => 'Sådan tælles der',
+        'pbi_rules_body' => 'Hver anmodning tæller én gang: en sag, der er flettet ind i en anden, udelades af alle sagstal, også løst første gang og alderen på åbne sager. En skabelon hentet før den 26. december 2026 talte flettede sager med i de to - hent den igen for at få de rettede målinger.',
         'pbi_driver' => 'Før du går i gang',
         'pbi_driver_body' => 'Installér den gratis MySQL ODBC-driver (Connector/ODBC, 64-bit) på den computer, der kører Power BI Desktop, og opret en skrivebeskyttet databasekonto, som kan se rapporteringsvisningerne og intet andet.',
         'pbi_open' => 'Sådan åbner du den',

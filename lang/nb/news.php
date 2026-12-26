@@ -42,10 +42,13 @@ return [
         'none' => 'Ingen oppslag ennå. Trykk Nytt for å skrive det første.',
         'none_match' => 'Ingen oppslag samsvarer.',
         'count' => '{n} oppslag',
+        'count_one' => '1 oppslag',
         'pinned' => 'Festet',
         'everyone' => 'Alle',
         'companies_n' => '{n} selskaper',
+        'companies_one' => '1 selskap',
         'groups_n' => '{n} grupper',
+        'groups_one' => '1 gruppe',
         'demo' => 'Demo',
     ],
     'new' => [

@@ -42,10 +42,13 @@ return [
         'none' => 'Ingen opslag endnu. Tryk på Nyt for at skrive det første.',
         'none_match' => 'Ingen opslag matcher.',
         'count' => '{n} opslag',
+        'count_one' => '1 opslag',
         'pinned' => 'Fastgjort',
         'everyone' => 'Alle',
         'companies_n' => '{n} virksomheder',
+        'companies_one' => '1 virksomhed',
         'groups_n' => '{n} grupper',
+        'groups_one' => '1 gruppe',
         'demo' => 'Demo',
     ],
     'new' => [

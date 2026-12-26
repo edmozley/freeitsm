@@ -42,10 +42,13 @@ return [
         'none' => 'Noch keine Meldungen. Klicken Sie auf Neu, um die erste zu schreiben.',
         'none_match' => 'Keine passenden Meldungen.',
         'count' => '{n} Meldungen',
+        'count_one' => '1 Meldung',
         'pinned' => 'Angeheftet',
         'everyone' => 'Alle',
         'companies_n' => '{n} Unternehmen',
+        'companies_one' => '1 Unternehmen',
         'groups_n' => '{n} Gruppen',
+        'groups_one' => '1 Gruppe',
         'demo' => 'Demo',
     ],
     'new' => [

@@ -708,6 +708,8 @@ return [
         'pbi_download' => 'Scarica',
         'pbi_pages' => 'Cosa contiene',
         'pbi_pages_body' => 'Panoramica, Ticket, Modifiche e problemi, e Asset: ticket aperti e chiusi, tempo di chiusura, risoluzione al primo contatto, arretrato aperto per anzianità, stato, priorità, team e responsabile, successo delle modifiche, errori noti, garanzie in scadenza e spesa per gli asset; ogni pagina è filtrata per periodo e azienda.',
+        'pbi_rules' => 'Come vengono contati',
+        'pbi_rules_body' => 'Ogni richiesta viene contata una sola volta: un ticket unito a un altro è escluso da tutti i conteggi dei ticket, compresi la risoluzione al primo contatto e l\'anzianità dei ticket aperti. Un modello scaricato prima del 26 dicembre 2026 contava i ticket uniti in questi due valori - scaricalo di nuovo per avere le misure corrette.',
         'pbi_driver' => 'Prima di iniziare',
         'pbi_driver_body' => 'Installa il driver gratuito MySQL ODBC (Connector/ODBC, 64 bit) sul computer che esegue Power BI Desktop e crea un account di database di sola lettura che possa vedere le viste di reporting e nient\'altro.',
         'pbi_open' => 'Come aprirlo',

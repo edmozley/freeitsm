@@ -42,10 +42,13 @@ return [
         'none' => 'Aucune actualité pour l\'instant. Cliquez sur Nouveau pour rédiger la première.',
         'none_match' => 'Aucune actualité ne correspond.',
         'count' => 'Actualités : {n}',
+        'count_one' => '1 actualité',
         'pinned' => 'Épinglée',
         'everyone' => 'Tout le monde',
         'companies_n' => 'Entreprises : {n}',
+        'companies_one' => '1 entreprise',
         'groups_n' => 'Groupes : {n}',
+        'groups_one' => '1 groupe',
         'demo' => 'Démo',
     ],
     'new' => [

@@ -708,6 +708,8 @@ return [
         'pbi_download' => 'Downloaden',
         'pbi_pages' => 'Wat erin zit',
         'pbi_pages_body' => 'Overzicht, Tickets, Wijzigingen en problemen, en Assets: open en gesloten tickets, tijd tot sluiting, direct opgelost, de open achterstand naar leeftijd, status, prioriteit, team en eigenaar, succes van wijzigingen, bekende fouten, aflopende garanties en assetuitgaven - elke pagina is te filteren op periode en bedrijf.',
+        'pbi_rules' => 'Hoe er wordt geteld',
+        'pbi_rules_body' => 'Elke aanvraag telt één keer: een ticket dat in een ander is samengevoegd, wordt bij geen enkel ticketaantal meegeteld, ook niet bij eerste-keer-opgelost en de leeftijd van open tickets. Een sjabloon dat vóór 26 december 2026 is gedownload, telde samengevoegde tickets bij die twee wel mee - download het opnieuw om de gecorrigeerde metingen te krijgen.',
         'pbi_driver' => 'Voordat je begint',
         'pbi_driver_body' => 'Installeer het gratis MySQL ODBC-stuurprogramma (Connector/ODBC, 64-bits) op de computer waarop Power BI Desktop draait, en maak een alleen-lezen databaseaccount aan dat de rapportageweergaven kan zien en niets anders.',
         'pbi_open' => 'Openen',
