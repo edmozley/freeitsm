@@ -753,6 +753,10 @@ return [
                 'delivered' => 'En forsendelse, du har oprettet, er leveret - bekræft at den er modtaget',
                 'exception' => 'En forsendelse, du har oprettet, har en leveringsfejl',
             ],
+            'news_story' => [
+                'published' => 'En nyhed, du har skrevet, er blevet udgivet',
+                'withdrawn' => 'En nyhed, du har skrevet, er blevet trukket tilbage',
+            ],
             'storage' => [
                 'changed' => 'Hvor gemte filer opbevares, er ændret',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'En forsendelse, jeg har oprettet, leveres af kureren (så jeg kan bekræfte, at den er modtaget)',
                 'exception' => 'En forsendelse, jeg har oprettet, får en leveringsfejl',
+            ],
+            'news_story' => [
+                'published' => 'En anden udgiver en nyhed, jeg har skrevet (eller planlægger, at den går live)',
+                'withdrawn' => 'En anden trækker en nyhed, jeg har skrevet, tilbage',
             ],
             'storage' => [
                 'changed' => 'Hvor gemte filer opbevares, ændres, eller en flytning mellem lagringssteder starter eller slutter (administratorer)',

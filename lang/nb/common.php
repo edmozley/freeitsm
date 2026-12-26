@@ -753,6 +753,10 @@ return [
                 'delivered' => 'En forsendelse du opprettet er levert - bekreft at den er mottatt',
                 'exception' => 'En forsendelse du opprettet har et leveringsavvik',
             ],
+            'news_story' => [
+                'published' => 'En nyhet du har skrevet, er publisert',
+                'withdrawn' => 'En nyhet du har skrevet, er trukket tilbake',
+            ],
             'storage' => [
                 'changed' => 'Hvor lagrede filer oppbevares, er endret',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'En forsendelse jeg opprettet er levert av transportøren (slik at jeg kan bekrefte mottak)',
                 'exception' => 'En forsendelse jeg opprettet får et leveringsavvik',
+            ],
+            'news_story' => [
+                'published' => 'Noen andre publiserer en nyhet jeg har skrevet (eller planlegger at den publiseres)',
+                'withdrawn' => 'Noen andre trekker tilbake en nyhet jeg har skrevet',
             ],
             'storage' => [
                 'changed' => 'Hvor lagrede filer oppbevares endres, eller en flytting mellom lagringssteder starter eller slutter (administratorer)',

@@ -753,6 +753,10 @@ return [
                 'delivered' => 'Utworzona przez Ciebie przesyłka została dostarczona - potwierdź jej odbiór',
                 'exception' => 'Utworzona przez Ciebie przesyłka ma problem z doręczeniem',
             ],
+            'news_story' => [
+                'published' => 'Napisana przez Ciebie wiadomość została opublikowana',
+                'withdrawn' => 'Napisana przez Ciebie wiadomość została wycofana',
+            ],
             'storage' => [
                 'changed' => 'Zmieniło się miejsce przechowywania zapisanych plików',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'Utworzona przeze mnie przesyłka zostaje dostarczona przez kuriera (abym mógł potwierdzić odbiór)',
                 'exception' => 'Utworzona przeze mnie przesyłka ma problem z doręczeniem',
+            ],
+            'news_story' => [
+                'published' => 'Ktoś inny publikuje napisaną przeze mnie wiadomość (lub planuje jej publikację)',
+                'withdrawn' => 'Ktoś inny wycofuje napisaną przeze mnie wiadomość',
             ],
             'storage' => [
                 'changed' => 'Zmienia się miejsce przechowywania zapisanych plików albo zaczyna się lub kończy przenoszenie między lokalizacjami (administratorzy)',

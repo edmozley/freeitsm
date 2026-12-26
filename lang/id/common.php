@@ -753,6 +753,10 @@ return [
                 'delivered' => 'Pengiriman yang Anda buat telah diantar - konfirmasikan bahwa sudah diterima',
                 'exception' => 'Pengiriman yang Anda buat mengalami masalah pengantaran',
             ],
+            'news_story' => [
+                'published' => 'Berita yang Anda tulis telah diterbitkan',
+                'withdrawn' => 'Berita yang Anda tulis telah ditarik',
+            ],
             'storage' => [
                 'changed' => 'Tempat penyimpanan berkas telah berubah',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'Pengiriman yang saya buat diantar oleh kurir (agar saya dapat mengonfirmasi penerimaannya)',
                 'exception' => 'Pengiriman yang saya buat mengalami masalah pengantaran',
+            ],
+            'news_story' => [
+                'published' => 'Orang lain menerbitkan berita yang saya tulis (atau menjadwalkan penayangannya)',
+                'withdrawn' => 'Orang lain menarik berita yang saya tulis',
             ],
             'storage' => [
                 'changed' => 'Tempat penyimpanan berkas berubah, atau pemindahan antar lokasi penyimpanan dimulai atau selesai (administrator)',

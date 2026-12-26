@@ -753,6 +753,10 @@ return [
                 'delivered' => 'Una spedizione da te creata è stata consegnata - conferma che è stata ricevuta',
                 'exception' => 'Una spedizione da te creata ha un\'eccezione di consegna',
             ],
+            'news_story' => [
+                'published' => 'Una notizia che hai scritto è stata pubblicata',
+                'withdrawn' => 'Una notizia che hai scritto è stata ritirata',
+            ],
             'storage' => [
                 'changed' => 'Il luogo in cui sono conservati i file archiviati è cambiato',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'Una spedizione che ho creato viene consegnata dal corriere (così posso confermare che è stata ricevuta)',
                 'exception' => 'Una spedizione che ho creato va in eccezione di consegna',
+            ],
+            'news_story' => [
+                'published' => 'Qualcun altro pubblica una notizia che ho scritto (o ne programma la pubblicazione)',
+                'withdrawn' => 'Qualcun altro ritira una notizia che ho scritto',
             ],
             'storage' => [
                 'changed' => 'Il luogo in cui sono conservati i file archiviati cambia, o uno spostamento tra posizioni di archiviazione inizia o finisce (amministratori)',

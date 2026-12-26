@@ -670,6 +670,21 @@ try {
                 <div class="wt-card-body"><div class="wt-card-loading"><div class="wt-spinner"></div></div></div>
             </div>
 
+            <!-- News (wiki News-Design): confirmations overdue and outstanding, live, scheduled, drafts.
+                 Data: NewsService::watchtowerSummary(). -->
+            <div class="wt-card" id="wtNews">
+                <div class="wt-card-header">
+                    <div class="wt-card-header-left">
+                        <div class="wt-card-icon" style="background:#6b21a8;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><line x1="18" y1="14" x2="10" y2="14"></line><line x1="15" y1="18" x2="10" y2="18"></line><rect x="10" y="6" width="8" height="4"></rect></svg>
+                        </div>
+                        <div class="wt-card-name"><a href="../news/dashboard.php"><?php echo htmlspecialchars(t('watchtower.cards.news')); ?></a></div>
+                    </div>
+                    <div class="wt-status-dot" id="wtNwDot"></div>
+                </div>
+                <div class="wt-card-body"><div class="wt-card-loading"><div class="wt-spinner"></div></div></div>
+            </div>
+
             <!-- Knowledge -->
             <div class="wt-card" id="wtKnowledge">
                 <div class="wt-card-header">
@@ -1230,6 +1245,26 @@ try {
         setBody('wtLogistics', html);
     }
 
+    /** News. TRAP: mirrored by wtExtNews() for the browser extension. */
+    function renderNews(d) {
+        const nw = d.news;
+        const card = document.getElementById('wtNews');
+        if (!nw || nw.allowed === false) { if (card) card.style.display = 'none'; return; }
+        const T = (k, p) => window.t('watchtower.news.' + k, p);
+        const over = nw.overdue || 0, out = nw.outstanding || 0, live = nw.live || 0, sch = nw.scheduled || 0, dr = nw.draft || 0;
+        setDot('wtNwDot', over ? 'red' : (out ? 'amber' : 'green'));
+        let html = '<div class="wt-metrics">'
+            + metric(over, T('metric_overdue'), over > 0 ? '#ef4444' : '#94a3b8', '../news/dashboard.php')
+            + metric(out, T('metric_outstanding'), out > 0 ? '#f59e0b' : '#94a3b8', '../news/dashboard.php')
+            + metric(live, T('metric_live'), '#94a3b8', '../news/?state=live')
+            + '</div><div class="wt-attention">';
+        if (sch > 0) html += attentionItem('blue', T('scheduled', { count: sch }));
+        if (dr > 0) html += attentionItem('blue', T('drafts', { count: dr }));
+        if (!over && !out) html += attentionItem('green', T('all_clear'));
+        html += '</div>';
+        setBody('wtNews', html);
+    }
+
     function renderDomains(d) {
         const dm = d.domains;
         const card = document.getElementById('wtDomains');
@@ -1579,6 +1614,7 @@ try {
                 renderAccess(d);
                 renderPurchaseOrders(d);
                 renderLogistics(d);   // #554
+                renderNews(d);
                 renderMajorIncidents(d);
                 renderKnowledge(d);
                 renderAssets(d);

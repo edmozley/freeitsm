@@ -753,6 +753,10 @@ return [
                 'delivered' => 'Ei forsending du oppretta vart levert - stadfest at ho er motteken',
                 'exception' => 'Ei forsending du oppretta har eit leveringsavvik',
             ],
+            'news_story' => [
+                'published' => 'Ei nyheit du har skrive, er publisert',
+                'withdrawn' => 'Ei nyheit du har skrive, er trekt tilbake',
+            ],
             'storage' => [
                 'changed' => 'Kvar lagra filer blir haldne, er endra',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'Ei forsending eg oppretta blir levert av transportøren (så eg kan stadfeste at ho er motteken)',
                 'exception' => 'Ei forsending eg oppretta får eit leveringsavvik',
+            ],
+            'news_story' => [
+                'published' => 'Nokon andre publiserer ei nyheit eg har skrive (eller planlegg at ho blir publisert)',
+                'withdrawn' => 'Nokon andre trekkjer tilbake ei nyheit eg har skrive',
             ],
             'storage' => [
                 'changed' => 'Kvar lagra filer blir haldne blir endra, eller ei flytting mellom lagringsstader startar eller sluttar (administratorar)',

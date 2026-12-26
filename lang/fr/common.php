@@ -753,6 +753,10 @@ return [
                 'delivered' => 'Une expédition que vous avez créée a été livrée - confirmez sa réception',
                 'exception' => 'Une expédition que vous avez créée a un incident de livraison',
             ],
+            'news_story' => [
+                'published' => 'Une actualité que vous avez rédigée a été publiée',
+                'withdrawn' => 'Une actualité que vous avez rédigée a été retirée',
+            ],
             'storage' => [
                 'changed' => 'L\'emplacement des fichiers stockés a changé',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'Une expédition que j\'ai créée est livrée par le transporteur (pour que je puisse confirmer sa réception)',
                 'exception' => 'Une expédition que j\'ai créée passe en incident de livraison',
+            ],
+            'news_story' => [
+                'published' => 'Quelqu\'un d\'autre publie une actualité que j\'ai rédigée (ou programme sa mise en ligne)',
+                'withdrawn' => 'Quelqu\'un d\'autre retire une actualité que j\'ai rédigée',
             ],
             'storage' => [
                 'changed' => 'L\'emplacement des fichiers stockés change, ou un déplacement entre emplacements de stockage commence ou se termine (administrateurs)',

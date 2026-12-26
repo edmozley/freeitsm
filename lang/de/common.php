@@ -753,6 +753,10 @@ return [
                 'delivered' => 'Eine von Ihnen erstellte Sendung wurde zugestellt - bestätigen Sie den Empfang',
                 'exception' => 'Eine von Ihnen erstellte Sendung hat ein Zustellproblem',
             ],
+            'news_story' => [
+                'published' => 'Eine von Ihnen geschriebene Meldung wurde veröffentlicht',
+                'withdrawn' => 'Eine von Ihnen geschriebene Meldung wurde zurückgezogen',
+            ],
             'storage' => [
                 'changed' => 'Der Speicherort gespeicherter Dateien hat sich geändert',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'Eine von mir erstellte Sendung wird vom Kurier zugestellt (damit ich den Empfang bestätigen kann)',
                 'exception' => 'Eine von mir erstellte Sendung bekommt ein Zustellproblem',
+            ],
+            'news_story' => [
+                'published' => 'Jemand anderes veröffentlicht eine von mir geschriebene Meldung (oder plant ihre Veröffentlichung)',
+                'withdrawn' => 'Jemand anderes zieht eine von mir geschriebene Meldung zurück',
             ],
             'storage' => [
                 'changed' => 'Der Speicherort gespeicherter Dateien ändert sich, oder ein Umzug zwischen Speicherorten beginnt oder endet (Administratoren)',

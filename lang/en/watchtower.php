@@ -124,6 +124,7 @@ return [
         'access'         => 'Access',
         'purchase_orders' => 'Purchase orders',   // 7.0.0
         'logistics'       => 'Logistics',         // #554
+        'news'            => 'News',
         'major_incidents' => 'Major incidents',
         'knowledge'      => 'Knowledge',
         'assets'         => 'Assets',
@@ -275,6 +276,14 @@ return [
         'awaiting_ack'     => '<span class="wt-attention-bold">{count}</span> shipment(s) waiting for the person to acknowledge receipt',
         'in_transit'       => '<span class="wt-attention-bold">{count}</span> shipment(s) on the road',
         'all_clear'        => 'Nothing to chase',
+    ],
+    'news' => [
+        'metric_overdue'     => 'Overdue',
+        'metric_outstanding' => 'To confirm',
+        'metric_live'        => 'Live',
+        'scheduled'          => '<span class="wt-attention-bold">{count}</span> stor(ies) scheduled to go live',
+        'drafts'             => '<span class="wt-attention-bold">{count}</span> draft(s) not yet published',
+        'all_clear'          => 'No confirmations outstanding',
     ],
     'domains' => [
         'metric_30d' => '30 days',

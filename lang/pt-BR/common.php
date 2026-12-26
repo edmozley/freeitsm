@@ -753,6 +753,10 @@ return [
                 'delivered' => 'Uma remessa que você criou foi entregue - confirme o recebimento',
                 'exception' => 'Uma remessa que você criou teve uma exceção de entrega',
             ],
+            'news_story' => [
+                'published' => 'Uma notícia que você escreveu foi publicada',
+                'withdrawn' => 'Uma notícia que você escreveu foi retirada',
+            ],
             'storage' => [
                 'changed' => 'O local onde os arquivos armazenados ficam mudou',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'Uma remessa que criei é entregue pela transportadora (para eu confirmar o recebimento)',
                 'exception' => 'Uma remessa que criei entra em exceção de entrega',
+            ],
+            'news_story' => [
+                'published' => 'Outra pessoa publica uma notícia que eu escrevi (ou agenda a publicação)',
+                'withdrawn' => 'Outra pessoa retira uma notícia que eu escrevi',
             ],
             'storage' => [
                 'changed' => 'O local onde os arquivos armazenados ficam muda, ou uma movimentação entre locais de armazenamento começa ou termina (administradores)',

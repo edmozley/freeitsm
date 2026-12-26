@@ -777,6 +777,10 @@ return [
                 'delivered' => 'A shipment you created was delivered - confirm it was received',
                 'exception' => 'A shipment you created has a delivery exception',
             ],
+            'news_story' => [   // News (wiki News-Design)
+                'published' => 'A news story you wrote was published',
+                'withdrawn' => 'A news story you wrote was withdrawn',
+            ],
             // Storage series N1 - administrators only.
             'storage' => [
                 'changed' => 'Where stored files are kept has changed',
@@ -887,6 +891,10 @@ return [
             'shipment' => [   // Logistics #554
                 'delivered' => 'A shipment I created is delivered by the courier (so I can confirm it was received)',
                 'exception' => 'A shipment I created goes into a delivery exception',
+            ],
+            'news_story' => [   // News (wiki News-Design)
+                'published' => 'Someone else publishes a news story I wrote (or schedules it to go live)',
+                'withdrawn' => 'Someone else withdraws a news story I wrote',
             ],
             'storage' => [
                 'changed' => 'Where stored files are kept changes, or a move between storage locations starts or ends (administrators)',

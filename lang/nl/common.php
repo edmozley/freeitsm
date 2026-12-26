@@ -753,6 +753,10 @@ return [
                 'delivered' => 'Een zending die je hebt aangemaakt is afgeleverd - bevestig de ontvangst',
                 'exception' => 'Een zending die je hebt aangemaakt heeft een bezorgprobleem',
             ],
+            'news_story' => [
+                'published' => 'Een nieuwsbericht dat u schreef, is gepubliceerd',
+                'withdrawn' => 'Een nieuwsbericht dat u schreef, is ingetrokken',
+            ],
             'storage' => [
                 'changed' => 'De opslaglocatie van bestanden is gewijzigd',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'Een zending die ik heb aangemaakt wordt door de koerier afgeleverd (zodat ik de ontvangst kan bevestigen)',
                 'exception' => 'Een zending die ik heb aangemaakt krijgt een bezorgprobleem',
+            ],
+            'news_story' => [
+                'published' => 'Iemand anders publiceert een nieuwsbericht dat ik schreef (of plant de publicatie)',
+                'withdrawn' => 'Iemand anders trekt een nieuwsbericht in dat ik schreef',
             ],
             'storage' => [
                 'changed' => 'De opslaglocatie van bestanden verandert, of een verplaatsing tussen opslaglocaties begint of eindigt (beheerders)',

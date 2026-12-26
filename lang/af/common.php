@@ -753,6 +753,10 @@ return [
                 'delivered' => '\'n Besending wat jy geskep het, is afgelewer - bevestig dat dit ontvang is',
                 'exception' => '\'n Besending wat jy geskep het, het \'n afleweringsuitsondering',
             ],
+            'news_story' => [
+                'published' => '\'n Nuusberig wat jy geskryf het, is gepubliseer',
+                'withdrawn' => '\'n Nuusberig wat jy geskryf het, is teruggetrek',
+            ],
             'storage' => [
                 'changed' => 'Waar gebergde lêers gehou word, het verander',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => '\'n Besending wat ek geskep het, word deur die koerier afgelewer (sodat ek kan bevestig dat dit ontvang is)',
                 'exception' => '\'n Besending wat ek geskep het, gaan in \'n afleweringsuitsondering',
+            ],
+            'news_story' => [
+                'published' => 'Iemand anders publiseer \'n nuusberig wat ek geskryf het (of skeduleer dit om lewendig te gaan)',
+                'withdrawn' => 'Iemand anders trek \'n nuusberig terug wat ek geskryf het',
             ],
             'storage' => [
                 'changed' => 'Waar gebergde lêers gehou word verander, of \'n skuif tussen bergingsplekke begin of eindig (administrateurs)',

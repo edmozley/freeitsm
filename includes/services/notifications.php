@@ -279,6 +279,11 @@ class NotificationsService
             // creator, never to whoever moved it. LogisticsService::tellCreator().
             'shipment.delivered'         => ['default' => true,  'entity' => 'shipment'],
             'shipment.exception'         => ['default' => true,  'entity' => 'shipment'],
+            // News (wiki News-Design): a story you wrote was published, or withdrawn, by someone
+            // else - Write and Publish are separate, so a department drafts and IT publishes; this
+            // is how the writer hears. Never to whoever did it. NewsService::tellWriter().
+            'news_story.published'       => ['default' => true,  'entity' => 'news_story'],
+            'news_story.withdrawn'       => ['default' => true,  'entity' => 'news_story'],
             // Major incidents: you were given a role on one (the manager when it is declared),
             // or one you hold a role on ended. Never to whoever did it. MajorIncidentsService::tell().
             'major_incident.role'        => ['default' => true,  'entity' => 'major_incident'],
@@ -579,6 +584,7 @@ class NotificationsService
         'catalogue_request' => 'forms',   // GH #160
         'purchase_order' => 'purchase-orders',   // 7.0.0 PO stage 2
         'shipment' => 'logistics',   // #554
+        'news_story' => 'news',   // News (wiki News-Design)
         'major_incident' => 'major-incidents', 'major_incident_suggestion' => 'major-incidents',
         'access_grant' => 'access',   // GH #572
         'access_service_owned' => 'access',   // GH #574

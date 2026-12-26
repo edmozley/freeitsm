@@ -196,6 +196,11 @@ class WorkflowEngine
             'major_incident.review_completed' => 'A major incident review is completed',
             // Stage 5: a playbook's stage steps - a workflow whose condition names the stage (major_incident.stage.id).
             'major_incident.stage_entered' => 'A major incident enters a stage of its playbook',
+            // News (wiki News-Design): fired by NewsService after the change is saved - from the screens
+            // and REST alike. A story belongs to no one company (it may reach several, or everyone), so
+            // its runs are filed under no company: shared workflows run for it (workflow_tenancy.php).
+            'news_story.published' => 'A news story is published (or scheduled to go live)',
+            'news_story.withdrawn' => 'A news story is withdrawn',
             // GH #348: the requester withdrew it while it waited for approval.
             'catalogue_request.cancelled' => 'A catalogue request is cancelled by the requester',
             // GH #160 Part C1: one approval step passed and the request moved on to the next.
@@ -340,6 +345,7 @@ class WorkflowEngine
         'purchase_order' => 'purchase-orders',   // 7.0.0 PO stage 2
         'shipment' => 'logistics',   // #554
         'major_incident' => 'major-incidents',   // its workflows stop while the module is off
+        'news_story' => 'news',   // News (wiki News-Design)
         'project' => 'projects',
         'jml' => 'starters',   // jml.* - Starters & leavers
         'calendar_event' => 'calendar', 'calendar_category' => 'calendar',
@@ -591,6 +597,12 @@ class WorkflowEngine
             'major_incident.update_sent' => array_merge($miFields, ['major_incident.update.message'], $fullTicket),
             'major_incident.review_completed' => array_merge($miFields, ['major_incident.review.due_date'], $fullTicket),
             'major_incident.stage_entered' => array_merge($miFields, ['major_incident.stage.id'], $fullTicket),
+            // News: the story as it is after the change - NewsService::fireWorkflow().
+            'news_story.published' => $newsFields = ['news_story.id', 'news_story.title', 'news_story.summary', 'news_story.state', 'news_story.topic',
+                'news_story.is_everyone', 'news_story.companies', 'news_story.groups', 'news_story.audience_size', 'news_story.is_pinned',
+                'news_story.confirm_required', 'news_story.confirm_by', 'news_story.publish_at', 'news_story.expire_at',
+                'news_story.by.id', 'news_story.by.name', 'news_story.url', 'news_story.portal_url'],
+            'news_story.withdrawn' => $newsFields,
             'access.change_approved' => [
                 'access_change.id', 'access_change.action', 'access_change.service.id', 'access_change.service.name',
                 'access_change.group.name', 'access_change.group.external_id', 'access_change.request_id', 'access_change.report_to',

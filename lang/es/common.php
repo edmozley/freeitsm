@@ -753,6 +753,10 @@ return [
                 'delivered' => 'Un envío que creó ha sido entregado: confirme que se ha recibido',
                 'exception' => 'Un envío que creó tiene una incidencia de entrega',
             ],
+            'news_story' => [
+                'published' => 'Se ha publicado una noticia que escribió',
+                'withdrawn' => 'Se ha retirado una noticia que escribió',
+            ],
             'storage' => [
                 'changed' => 'Ha cambiado dónde se guardan los archivos almacenados',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'Un envío que he creado es entregado por el transportista (para que pueda confirmar que se ha recibido)',
                 'exception' => 'Un envío que he creado entra en una incidencia de entrega',
+            ],
+            'news_story' => [
+                'published' => 'Otra persona publica una noticia que escribí (o programa su publicación)',
+                'withdrawn' => 'Otra persona retira una noticia que escribí',
             ],
             'storage' => [
                 'changed' => 'Cambia dónde se guardan los archivos almacenados, o empieza o termina un traslado entre ubicaciones de almacenamiento (administradores)',

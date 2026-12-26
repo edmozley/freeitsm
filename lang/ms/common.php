@@ -753,6 +753,10 @@ return [
                 'delivered' => 'Penghantaran yang anda cipta telah sampai - sahkan ia diterima',
                 'exception' => 'Penghantaran yang anda cipta mengalami pengecualian penghantaran',
             ],
+            'news_story' => [
+                'published' => 'Berita yang anda tulis telah diterbitkan',
+                'withdrawn' => 'Berita yang anda tulis telah ditarik balik',
+            ],
             'storage' => [
                 'changed' => 'Lokasi simpanan fail telah berubah',
             ],
@@ -856,6 +860,10 @@ return [
             'shipment' => [
                 'delivered' => 'Penghantaran yang saya cipta telah disampaikan oleh kurier (supaya saya boleh mengesahkan ia diterima)',
                 'exception' => 'Penghantaran yang saya cipta mengalami pengecualian penghantaran',
+            ],
+            'news_story' => [
+                'published' => 'Orang lain menerbitkan berita yang saya tulis (atau menjadualkan penyiarannya)',
+                'withdrawn' => 'Orang lain menarik balik berita yang saya tulis',
             ],
             'storage' => [
                 'changed' => 'Lokasi simpanan fail berubah, atau pemindahan antara lokasi storan bermula atau tamat (pentadbir)',

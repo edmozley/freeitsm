@@ -773,8 +773,8 @@ final class NewsService
         $conn->prepare("UPDATE news_stories SET status = 'published', expire_at = ?, published_by = ?, published_datetime = UTC_TIMESTAMP(),
                         updated_by = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$expire, $aid, $aid, $id]);
         $story = self::get($conn, $ctx, $id);
-        // Workflows: "A news story is published" (wf_emit never throws - it logs).
-        if (function_exists('wf_emit')) wf_emit('news_story', 'published', $id, $story['title']);
+        self::fireWorkflow($conn, $ctx, 'news_story.published', $story);
+        self::tellWriter($conn, $ctx, (int)$row['created_by'], 'news_story.published', $story);
         return $story;
     }
 
@@ -787,6 +787,60 @@ final class NewsService
         if (!self::canEdit($conn, $ctx, $row)) throw new ServiceError('forbidden', 'forbidden', 'You can only withdraw stories aimed at the companies you look after.');
         if ($row['status'] !== 'published') throw new ServiceError('conflict', 'conflict', 'Only a published story can be withdrawn.');
         $conn->prepare("UPDATE news_stories SET status = 'withdrawn', updated_by = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$aid, $id]);
+        $story = self::get($conn, $ctx, $id);
+        self::fireWorkflow($conn, $ctx, 'news_story.withdrawn', $story);
+        self::tellWriter($conn, $ctx, (int)$row['created_by'], 'news_story.withdrawn', $story);
+    }
+
+    /**
+     * Tell the story's writer it was published or withdrawn by someone else (the bell, and email
+     * if they chose it). Never to whoever did it, and never undoes the publish.
+     */
+    private static function tellWriter(PDO $conn, ActorContext $ctx, int $writer, string $type, array $s): void
+    {
+        if ($writer <= 0 || $writer === $ctx->actorId) return;
+        try {
+            require_once __DIR__ . '/notifications.php';
+            if (!NotificationsService::typeEnabled($conn, $writer, $type)) return;
+            NotificationsService::notify($conn, ['analyst_id' => $writer, 'event_type' => $type, 'entity_type' => 'news_story',
+                'entity_id' => (int)$s['id'], 'title' => $s['title'],
+                'actor_id' => $ctx->actorId ?: null, 'actor_name' => $ctx->actorName ?: null]);
+        } catch (Throwable $e) {
+            error_log('news notice: ' . $e->getMessage());   // a notice never undoes the publish
+        }
+    }
+
+    /**
+     * Workflows: "A news story is published" / "...withdrawn", with the story as it is after the
+     * change. Never throws - a workflow problem must not undo the publish (it is logged, and a
+     * failed run shows on Watchtower as every run does). The payload names companies and groups
+     * by name, so a workflow can say who it is for without a lookup.
+     */
+    private static function fireWorkflow(PDO $conn, ActorContext $ctx, string $event, array $s): void
+    {
+        try {
+            $names = function (string $sql, array $ids) use ($conn): array {
+                if (!$ids) return [];
+                $st = $conn->prepare(sprintf($sql, implode(',', array_fill(0, count($ids), '?'))));
+                $st->execute($ids);
+                return $st->fetchAll(PDO::FETCH_COLUMN);
+            };
+            $payload = ['news_story' => [
+                'id' => $s['id'], 'title' => $s['title'], 'summary' => $s['summary'], 'state' => $s['state'],
+                'topic' => $s['topic']['name'] ?? null, 'is_everyone' => $s['is_everyone'],
+                'companies' => $names("SELECT name FROM tenants WHERE id IN (%s) ORDER BY name", $s['audience']['companies']),
+                'groups' => $names("SELECT display_name FROM directory_groups WHERE id IN (%s) ORDER BY display_name", $s['audience']['groups']),
+                'audience_size' => $s['audience_size'], 'is_pinned' => $s['is_pinned'],
+                'confirm_required' => $s['confirm_required'], 'confirm_by' => $s['confirm_by'],
+                'publish_at' => $s['publish_at_utc'], 'expire_at' => $s['expire_at_utc'],
+                'by' => ['id' => $ctx->actorId, 'name' => $ctx->actorName !== '' ? $ctx->actorName : null],
+                'url' => 'news/edit.php?id=' . $s['id'], 'portal_url' => 'self-service/news.php?id=' . $s['id'],
+            ]];
+            require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
+            WorkflowEngine::dispatch($event, $payload);
+        } catch (Throwable $e) {
+            error_log('news workflow ' . $event . ' #' . (int)($s['id'] ?? 0) . ': ' . $e->getMessage());
+        }
     }
 
     /**
@@ -1030,6 +1084,18 @@ final class NewsService
         } catch (Throwable $e) { /* counts only */ }
         return ['counts' => $n + ['confirmations_outstanding' => $outstanding, 'confirmations_overdue' => $overdue, 'reads_7_days' => $reads7],
                 'confirm' => array_slice($confirm, 0, 20), 'recent' => array_slice($recent, 0, 10)];
+    }
+
+    /**
+     * Watchtower's News card: the live stories past their confirm-by date with people still to
+     * confirm, how many confirmations are outstanding, and what is live, scheduled and in draft -
+     * the Dashboard's own counts, so the two never disagree.
+     */
+    public static function watchtowerSummary(PDO $conn, int $analystId): array
+    {
+        $c = self::dashboard($conn, $analystId)['counts'];
+        return ['allowed' => true, 'overdue' => $c['confirmations_overdue'], 'outstanding' => $c['confirmations_outstanding'],
+                'live' => $c['live'], 'scheduled' => $c['scheduled'], 'draft' => $c['draft']];
     }
 
     // ---- pictures ---------------------------------------------------------------------
