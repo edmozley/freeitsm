@@ -119,6 +119,11 @@
                 empty: grows.length === 0
             };
         }
+        if (f.field_type === 'file') {
+            // #625: the files - their names on the PDF; the page links each one.
+            var files = window.FormFiles ? FormFiles.list(val) : [];
+            return { kind: 'files', files: files, text: files.map(function (x) { return x.name; }).join(', '), empty: files.length === 0 };
+        }
         if (f.field_type === 'calculated') {
             // GH #160 Part D: the frozen total, in its currency.
             var ct = (window.FormLogic ? FormLogic.calcText(f, val) : '') || String(val);

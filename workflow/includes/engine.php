@@ -4744,6 +4744,14 @@ class WorkflowEngine
             } catch (PDOException $e) {
                 if (!dbErrorIsUnknownColumn($e)) throw $e;
             }
+            // #625: the files attached on the form become the task's documents (the same
+            // documents, linked - questions that say "copy", the default). Best effort.
+            try {
+                require_once dirname(__DIR__, 2) . '/includes/form_files.php';
+                formFilesLinkTo($conn, $fromSubmission, 'task', $newId);
+            } catch (Throwable $e) {
+                error_log('Form files onto task ' . $newId . ': ' . $e->getMessage());
+            }
         }
         // Global Search: this INSERT bypasses TasksService, so it indexes the task itself.
         require_once __DIR__ . '/../../includes/search/records.php';

@@ -401,6 +401,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 let input = '';
 
                 switch (f.field_type) {
+                    case 'file':
+                        // #625: held in the browser, sent with Send (assets/js/form-files.js).
+                        input = FormFiles.html(f);
+                        break;
                     case 'textarea':
                         input = '<textarea id="f' + f.id + '" data-field-id="' + f.id + '"></textarea>';
                         break;
@@ -510,6 +514,8 @@ document.addEventListener('DOMContentLoaded', function () {
             // the endpoint works out that this is a portal user and scopes to
             // their company, refusing outright if the field is not portal-ticked.
             FormLogic.attachLookups(formEl, '../api/forms/lookup_search.php');
+            FormFiles.reset();
+            FormFiles.attach(formEl);   // #625
 
             applyLocked(form);
             applyVisibility();
@@ -754,11 +760,21 @@ document.addEventListener('DOMContentLoaded', function () {
             btn.textContent = window.t('self-service.catalogue.submitting');
 
             try {
-                const response = await fetch('../api/self-service/submit_catalogue_form.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ form_id: formId, data: collectAnswers(), item_id: (currentForm && currentForm.item_id) || 0 })
-                });
+                const body = { form_id: formId, data: collectAnswers(), item_id: (currentForm && currentForm.item_id) || 0 };
+                let response;
+                if (FormFiles.hasAny()) {
+                    // #625: with files, the same JSON goes as 'payload' in a multipart post.
+                    const fd = new FormData();
+                    fd.append('payload', JSON.stringify(body));
+                    FormFiles.appendTo(fd);
+                    response = await fetch('../api/self-service/submit_catalogue_form.php', { method: 'POST', body: fd });
+                } else {
+                    response = await fetch('../api/self-service/submit_catalogue_form.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+                }
                 const data = await response.json();
 
                 if (!data.success) {
@@ -771,6 +787,7 @@ document.addEventListener('DOMContentLoaded', function () {
                    not work must never make a customer think it was not. */
                 fetch('../api/self-service/draft.php?form_id=' + formId, { method: 'DELETE' })
                     .catch(function () {});
+                FormFiles.reset();
 
                 document.getElementById('catContent').innerHTML = backBtn()
                     + '<div class="cat-empty">'

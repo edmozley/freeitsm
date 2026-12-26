@@ -61,7 +61,8 @@ if (!empty($ssStyle) && ($ssStyle['footer'] ?? 'none') !== 'none' && strpos(' ' 
     <?php /* GH #160 Part D: money.js, so a calculated total reads in the viewer's format. */
           require_once __DIR__ . '/../../includes/money.php'; echo Money::scriptTag(); ?>
     <script src="../assets/js/money.js?v=1"></script>
-    <script src="../assets/js/form-logic.js?v=12"></script>
+    <script src="../assets/js/form-logic.js?v=13"></script>
+    <script src="../assets/js/form-files.js?v=1"></script>
     <script src="../assets/js/form-render.js?v=3"></script>
     <?php endif; ?>
     <?php if (!empty($needsAccessReview)): ?>

@@ -47,20 +47,21 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
          NOT go through Tz, which would shift them into the reader's timezone. -->
     <?php echo Money::scriptTag(); ?>
     <script src="../assets/js/money.js?v=1"></script>
-    <script src="../assets/js/form-logic.js?v=12"></script>
+    <script src="../assets/js/form-logic.js?v=13"></script>
+    <script src="../assets/js/form-files.js?v=1"></script>
     <!-- The shared PDF writer (PDFKit + bundled fonts, every language - GH #254). A
          table QUESTION is drawn as a real table in the PDF, by its autoTable(). -->
     <script src="../assets/js/pdf-writer.js?v=4"></script>
     <!-- The shared document builder, also used by forms/collection.php. One
          implementation of what a record looks like, so the two pages cannot
          disagree the first time a field type changes. -->
-    <script src="../assets/js/form-pdf.js?v=5"></script>
+    <script src="../assets/js/form-pdf.js?v=6"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <!-- The detail panel draws a table QUESTION as a real table, and .form-table
          lives in the shared sheet. Without this the markup is right and the
          table renders unstyled - borderless rows running into each other. -->
-    <link rel="stylesheet" href="../assets/css/form-shared.css?v=8">
+    <link rel="stylesheet" href="../assets/css/form-shared.css?v=9">
     <style>
         /* Module accent (teal). */
         body { --accent: var(--forms-accent, #00897b); --accent-hover: var(--forms-accent-hover, #00695c); }
@@ -672,6 +673,10 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
                     } else if (f.field_type === 'datetime') {
                         const shown = FormLogic.formatDateValue(val);
                         html += `<td title="${esc(shown)}">${esc(shown) || '<span style="color:var(--text-faint, #ccc)">—</span>'}</td>`;
+                    } else if (f.field_type === 'file') {
+                        // #625: the files, by name (the detail panel links each one).
+                        const shown = FormFiles.list(val).map(x => x.name).join(', ');
+                        html += `<td title="${esc(shown)}">${esc(shown) || '<span style="color:var(--text-faint, #ccc)">—</span>'}</td>`;
                     } else if (f.field_type === 'calculated') {
                         // GH #160 Part D: the frozen total, in its currency. The CSV keeps the plain number.
                         const shown = FormLogic.calcText(f, val);
@@ -755,6 +760,11 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
                                <tbody>${p.rows.map(r => `<tr>${p.columns.map(c =>
                                    `<td>${esc(FormPdf.gridCellText(c, r[c.id])) || '<span style="color:var(--text-faint, #ccc)">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody>
                            </table></div></div>`;
+                } else if (p.kind === 'files') {
+                    // #625: each file opens through the documents download, which checks Forms access.
+                    html += p.empty
+                        ? `<div class="detail-field-value empty">${esc(window.t('forms.subs.no_response'))}</div>`
+                        : `<div class="detail-field-value form-file-links">${p.files.map(x => `<a href="../api/documents/download.php?id=${Number(x.id)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join('')}</div>`;
                 } else if (p.kind === 'bool') {
                     html += `<div class="detail-field-value"><span class="cb-value ${p.checked ? 'cb-yes' : 'cb-no'}">${p.checked ? '&#10003;' : '&#10007;'}</span> ${esc(p.text)}</div>`;
                 } else if (p.kind === 'list') {

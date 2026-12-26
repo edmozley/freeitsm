@@ -43,7 +43,8 @@ class FormsService
 {
     // 'section' is a heading, not a question — see ANSWERABLE_TYPES.
     // 'calculated' (GH #160 Part D) is worked out by the server from other answers - see includes/form_calculated.php.
-    const FIELD_TYPES = ['text', 'textarea', 'email', 'number', 'checkbox', 'checkboxes', 'dropdown', 'radio', 'datetime', 'lookup', 'section', 'note', 'image', 'grid', 'calculated'];
+    // 'file' (#625) holds the files the person attaches - see includes/form_files.php.
+    const FIELD_TYPES = ['text', 'textarea', 'email', 'number', 'checkbox', 'checkboxes', 'dropdown', 'radio', 'datetime', 'lookup', 'section', 'note', 'image', 'grid', 'calculated', 'file'];
 
     /**
      * ⚠️ THIS LIST IS NARROWER THAN ITS NAME. It is what a conditional-visibility
@@ -55,7 +56,7 @@ class FormsService
     /** The connection validateFieldConfig() may check a bundle's items against (GH #160 Part D). */
     private static ?PDO $calcConn = null;
 
-    const ANSWERABLE_TYPES = ['text', 'textarea', 'email', 'number', 'checkbox', 'checkboxes', 'dropdown', 'radio', 'datetime', 'lookup'];
+    const ANSWERABLE_TYPES = ['text', 'textarea', 'email', 'number', 'checkbox', 'checkboxes', 'dropdown', 'radio', 'datetime', 'lookup', 'file'];
 
     /**
      * The types that are there to be READ, not answered.
@@ -2179,6 +2180,25 @@ class FormsService
             }
             if ($type === 'calculated') continue;   // worked out below, never typed
 
+            /* ---- #625: a File question ------------------------------------
+               TRAP: the answer is a list of document ids, trusted only when THIS
+               request stored them (the adapter passes $link['file_docs']); any other
+               id - a crafted post naming somebody else's document - is refused. */
+            if ($type === 'file') {
+                $ids = json_decode($val === '' ? '[]' : $val, true);
+                if (!is_array($ids)) throw new ServiceError('validation', 'invalid_field', "'{$field['label']}' is not a list of files.");
+                $ids = array_values(array_map('intval', $ids));
+                $mine = array_map('intval', $link['file_docs'][$fid] ?? []);
+                foreach ($ids as $docId) {
+                    if (!in_array($docId, $mine, true)) throw new ServiceError('validation', 'invalid_field', "'{$field['label']}' names a file that was not sent with this form.");
+                }
+                if (!$ids && !empty($field['is_required'])) {
+                    throw new ServiceError('validation', 'missing_field', "'{$field['label']}' is required.");
+                }
+                if ($ids) $normalised[$fid] = json_encode($ids); else unset($normalised[$fid]);
+                continue;
+            }
+
             /* ---- A grid's answer -----------------------------------------
                Validated against the column definitions as they are NOW, which
                is right: somebody is filling the form in now. A submission made
@@ -2458,6 +2478,13 @@ class FormsService
             foreach ($normalised as $fieldId => $value) {
                 $ins->execute([$submissionId, $fieldId, $value]);
             }
+            // #625: the files this request stored become the submission's documents, in the
+            // same transaction - before the form's "when submitted" list can raise a ticket
+            // and copy them (includes/form_files.php).
+            if (!empty($link['file_docs'])) {
+                require_once __DIR__ . '/../form_files.php';
+                formFilesLink($conn, $submissionId, $link['file_docs'], $portalUserId === null ? $ctx->actorId : null);
+            }
             // GH #190: the occurrence's link, in this same transaction - so a submission
             // can never exist half-linked, and a lost race undoes the submission too.
             if (isset($link['within']) && is_callable($link['within'])) {
@@ -2488,6 +2515,10 @@ class FormsService
                    readable text instead — one line per row, cells labelled. */
                 if ($fieldsById[$fieldId]['field_type'] === 'grid') {
                     $flat = self::gridToText($fieldsById[$fieldId], $value);
+                } elseif ($fieldsById[$fieldId]['field_type'] === 'file') {
+                    // #625: the files' names - the ids mean nothing to a rule or an email.
+                    require_once __DIR__ . '/../form_files.php';
+                    $flat = formFileNames($conn, $value, $submissionId);
                 } elseif ($fieldsById[$fieldId]['field_type'] === 'lookup') {
                     // GH #420: the label, not "2, User Test"; the record itself under lookups.
                     $flat = self::lookupAnswerText($value);
@@ -3892,6 +3923,30 @@ class FormsService
             $config = FormCalc::cleanConfig(self::$calcConn, $config, $i, $fields, $indexById);
         } else {
             FormCalc::stripConfig($config);
+        }
+
+        /* #625: a File question's settings - how many files (1-10), which kinds (narrowed
+           from what the install accepts, never widened), the largest in MB (0 = the
+           install's own limit) and whether they are copied to the ticket or task. Absent
+           = the default; dropped from every other type. */
+        if ($type === 'file') {
+            require_once __DIR__ . '/../form_files.php';
+            $max = (int)($config['file_max'] ?? 1);
+            if ($max < 1 || $max > FORM_FILE_MAX_COUNT) {
+                throw new ServiceError('validation', 'invalid_field', "fields[{$i}]: 'file_max' must be 1 to " . FORM_FILE_MAX_COUNT . '.');
+            }
+            if ($max === 1) unset($config['file_max']); else $config['file_max'] = $max;
+            $kinds = (string)($config['file_types'] ?? 'any');
+            if (!in_array($kinds, FORM_FILE_KINDS, true)) {
+                throw new ServiceError('validation', 'invalid_field', "fields[{$i}]: unknown 'file_types'. One of: " . implode(', ', FORM_FILE_KINDS) . '.');
+            }
+            if ($kinds === 'any') unset($config['file_types']); else $config['file_types'] = $kinds;
+            $mb = (int)($config['file_max_mb'] ?? 0);
+            if ($mb < 0 || $mb > 1024) throw new ServiceError('validation', 'invalid_field', "fields[{$i}]: 'file_max_mb' must be 0 to 1024.");
+            if ($mb === 0) unset($config['file_max_mb']); else $config['file_max_mb'] = $mb;
+            if (!array_key_exists('file_copy', $config) || !empty($config['file_copy'])) unset($config['file_copy']); else $config['file_copy'] = false;
+        } else {
+            unset($config['file_max'], $config['file_types'], $config['file_max_mb'], $config['file_copy']);
         }
 
         /* ---- Grid columns ------------------------------------------------

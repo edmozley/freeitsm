@@ -935,6 +935,12 @@ function catalogueCreateTicketFromSubmission(PDO $conn, array $sub, array $overr
              body_preview, body_content, body_type, has_attachments, importance, is_read, ticket_id, is_initial, direction, mailbox_id)
          VALUES (?, ?, ?, ?, UTC_TIMESTAMP(), ?, ?, 'html', 0, 'normal', 0, ?, 1, 'Portal', ?)"
     )->execute([$subject, $fromEmail, $fromName, $fromEmail, $bodyPreview, $bodyHtml, $ticketId, $mailboxId]);
+    // #625: the files attached on the form go on this first message, as an emailed
+    // attachment would - only questions that say "copy" (the default). Best effort.
+    if (!empty($sub['id'])) {
+        require_once __DIR__ . '/form_files.php';
+        formFilesCopyToMessage($conn, (int)$sub['id'], (int)$conn->lastInsertId());
+    }
 
     // Provenance. Without this a ticket raised from a form is indistinguishable
     // from one somebody typed, and the first question asked about a surprising
@@ -1070,6 +1076,13 @@ function catalogueAnswerText(?string $raw, ?string $fieldType, array $field = []
         require_once __DIR__ . '/form_calculated.php';
         return FormCalc::text($val, $field) ?: $val;
     }
+    // #625: a File answer is its files' names, never the document ids it stores. Only files
+    // linked to THIS submission count, so the row must say which one it is.
+    if ($fieldType === 'file') {
+        require_once __DIR__ . '/form_files.php';
+        $sid = (int)($field['submission_id'] ?? 0);
+        return $sid > 0 ? formFileNames(connectToDatabase(), $val, $sid) : '';
+    }
     if ($fieldType === 'lookup') {
         $d = json_decode($val, true);
         return (is_array($d) && array_key_exists('label', $d)) ? (string)$d['label'] : $val;
@@ -1151,7 +1164,7 @@ function catalogueFormActionLists(PDO $conn, int $formId): array {
  */
 function catalogueSubmissionAnswerMap(PDO $conn, int $submissionId): array {
     $stmt = $conn->prepare(
-        "SELECT ff.label, ff.field_type, ff.config, sd.field_value
+        "SELECT ff.label, ff.field_type, ff.config, sd.field_value, sd.submission_id
            FROM form_submission_data sd
            JOIN form_fields ff ON ff.id = sd.field_id
           WHERE sd.submission_id = ?
@@ -1187,7 +1200,7 @@ function catalogueSubmissionAnswerMap(PDO $conn, int $submissionId): array {
  */
 function catalogueSubmissionBodyHtml(PDO $conn, int $submissionId, string $formTitle): string {
     $stmt = $conn->prepare(
-        "SELECT ff.label, ff.field_type, ff.config, sd.field_value
+        "SELECT ff.label, ff.field_type, ff.config, sd.field_value, sd.submission_id
            FROM form_submission_data sd
            JOIN form_fields ff ON ff.id = sd.field_id
           WHERE sd.submission_id = ?
@@ -1521,7 +1534,7 @@ function catalogueApprovalEvents(PDO $conn, int $submissionId): array {
  */
 function catalogueSubmissionAnswers(PDO $conn, int $submissionId): array {
     $stmt = $conn->prepare(
-        "SELECT ff.label, ff.field_type, ff.config, sd.field_value
+        "SELECT ff.label, ff.field_type, ff.config, sd.field_value, sd.submission_id
            FROM form_submission_data sd
            JOIN form_fields ff ON ff.id = sd.field_id
           WHERE sd.submission_id = ?
@@ -1616,7 +1629,7 @@ function catalogueEditableFields(PDO $conn, int $submissionId, int $formId): arr
             'options'   => is_array($opts) ? array_values(array_map('strval', $opts)) : [],
             'date_mode' => $r['field_type'] === 'datetime' ? FormsService::dateModeOf($r) : null,
             'value'     => (string)($r['field_value'] ?? ''),
-            'text'      => catalogueAnswerText($r['field_value'], $r['field_type'], $r),
+            'text'      => catalogueAnswerText($r['field_value'], $r['field_type'], $r + ['submission_id' => $submissionId]),
             'editable'  => in_array($r['field_type'], CATALOGUE_EDITABLE_TYPES, true),
         ];
     }

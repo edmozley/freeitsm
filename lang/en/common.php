@@ -1249,4 +1249,19 @@ return [
         'none'   => 'No matches.',
         'more'   => 'Showing {n} of {total} - type to narrow.',
     ],
+    // #625: the File question on a form, on the analyst's filler and the portal.
+    'form_files' => [
+        'add'         => 'Add files',
+        'remove'      => 'Remove',
+        'hint_one'    => 'One file.',
+        'hint_many'   => 'Up to {n} files.',
+        'hint_mb'     => 'Up to {n} MB each.',
+        'kind_documents' => 'Documents only.',
+        'kind_pdf'    => 'PDF only.',
+        'kind_images' => 'Pictures only.',
+        'kind_spreadsheets' => 'Spreadsheets only.',
+        'sent_note'   => 'Files are sent with the form. A saved draft keeps your answers, not the files.',
+        'too_big'     => '{name} is larger than {n} MB.',
+        'not_on_task' => 'Files cannot be added to the form of a task - remove them, or send the request through Forms.',
+    ],
 ];

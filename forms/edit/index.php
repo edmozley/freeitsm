@@ -121,13 +121,14 @@ foreach ($formActionDefs as $def) {
     <!-- The builder did NOT load these, which is why it kept its own copy of the
          width list — a third hand-maintained list of the same six numbers. The
          preview now shares the walk with the filler and the portal. -->
-    <script src="<?php echo BASE_URL; ?>assets/js/form-logic.js?v=12"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/form-logic.js?v=13"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/form-files.js?v=1"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/form-render.js?v=3"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/forms.css?v=<?= time() ?>">
     <!-- Blocks (notes) - shared with the filler and the portal. -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/form-shared.css?v=8">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/form-shared.css?v=9">
     <style>
         /* Module accent (teal). */
         body { --accent: var(--forms-accent, #00897b); --accent-hover: var(--forms-accent-hover, #00695c); }
@@ -685,6 +686,8 @@ foreach ($formActionDefs as $def) {
                             <button onclick="addField('grid')"><span class="field-type-badge grid">&#9638;</span> <?php echo htmlspecialchars(t('forms.fieldtypes.grid')); ?></button>
                             <!-- GH #160 Part D: a total worked out from other answers. -->
                             <button onclick="addField('calculated')"><span class="field-type-badge calculated">&#931;</span> <?php echo htmlspecialchars(t('forms.fieldtypes.calculated')); ?></button>
+                            <!-- #625: files the person attaches - includes/form_files.php. -->
+                            <button onclick="addField('file')"><span class="field-type-badge file">&#128206;</span> <?php echo htmlspecialchars(t('forms.fieldtypes.file')); ?></button>
                         </div>
                     </div>
                 </div>
@@ -1965,6 +1968,40 @@ foreach ($formActionDefs as $def) {
             const m = f.config && f.config.date_mode;
             return DATE_MODES.includes(m) ? m : 'date';
         }
+        /* #625: a File question's settings. Defaults are not written down (the server drops
+           them too): one file, any kind the install accepts, the install's size limit, copied. */
+        const FILE_KINDS = ['any', 'documents', 'pdf', 'images', 'spreadsheets'];
+        function setFileSetting(i, key, value) {
+            if (!fields[i].config) fields[i].config = {};
+            const c = fields[i].config;
+            if (key === 'file_max') { const n = Math.max(1, Math.min(10, parseInt(value, 10) || 1)); if (n === 1) delete c.file_max; else c.file_max = n; }
+            if (key === 'file_types') { if (value === 'any' || !FILE_KINDS.includes(value)) delete c.file_types; else c.file_types = value; }
+            if (key === 'file_max_mb') { const n = Math.max(0, Math.min(1024, parseInt(value, 10) || 0)); if (n === 0) delete c.file_max_mb; else c.file_max_mb = n; }
+            if (key === 'file_copy') { if (value) delete c.file_copy; else c.file_copy = false; }
+            markDirty();
+            updatePreview();
+        }
+        function fileSettingsHtml(f, i) {
+            const c = f.config || {};
+            const max = parseInt(c.file_max, 10) || 1;
+            const kind = FILE_KINDS.includes(c.file_types) ? c.file_types : 'any';
+            const mb = parseInt(c.file_max_mb, 10) || 0;
+            return `
+                <div class="field-options">
+                    <div class="field-options-label">${esc(window.t('forms.files.settings'))}</div>
+                    <label class="file-set-row">${esc(window.t('forms.files.max'))}
+                        <input type="number" min="1" max="10" value="${max}" onchange="setFileSetting(${i}, 'file_max', this.value)"></label>
+                    <label class="file-set-row">${esc(window.t('forms.files.kinds'))}
+                        <select onchange="setFileSetting(${i}, 'file_types', this.value)">
+                            ${FILE_KINDS.map(k => `<option value="${k}" ${k === kind ? 'selected' : ''}>${esc(window.t('forms.files.kind_' + k))}</option>`).join('')}
+                        </select></label>
+                    <label class="file-set-row">${esc(window.t('forms.files.max_mb'))}
+                        <input type="number" min="0" max="1024" value="${mb}" onchange="setFileSetting(${i}, 'file_max_mb', this.value)"></label>
+                    <div class="file-set-hint">${esc(window.t('forms.files.max_mb_hint'))}</div>
+                    <label class="file-set-row"><input type="checkbox" ${c.file_copy === false ? '' : 'checked'} onchange="setFileSetting(${i}, 'file_copy', this.checked)">
+                        ${esc(window.t('forms.files.copy'))}</label>
+                </div>`;
+        }
         function setDateMode(i, mode) {
             if (!DATE_MODES.includes(mode)) return;
             if (!fields[i].config) fields[i].config = {};
@@ -2475,6 +2512,7 @@ foreach ($formActionDefs as $def) {
                         ${imageHtml}
                         ${gridHtml}
                         ${f.field_type === 'calculated' ? calcSettingsHtml(f, i) : ''}
+                        ${f.field_type === 'file' ? fileSettingsHtml(f, i) : ''}
                         ${dateModeHtml}${lookupHtml}
                         ${renderConditionEditor(f, i)}
                     </li>`;
@@ -2482,7 +2520,7 @@ foreach ($formActionDefs as $def) {
             fillCalcCurrencies();   // GH #160 Part D
         }
         function typeName(type) {
-            const known = ['text', 'textarea', 'checkbox', 'dropdown', 'email', 'number', 'checkboxes', 'radio', 'datetime', 'lookup', 'section', 'note', 'image', 'grid', 'calculated'];
+            const known = ['text', 'textarea', 'checkbox', 'dropdown', 'email', 'number', 'checkboxes', 'radio', 'datetime', 'lookup', 'section', 'note', 'image', 'grid', 'calculated', 'file'];
             return known.includes(type) ? window.t('forms.typename.' + type) : type;
         }
         /* ⭐ THIS WAS A THIRD COPY of the same six numbers, alongside
@@ -3219,6 +3257,10 @@ foreach ($formActionDefs as $def) {
                         ${noteBody ? `<p class="form-note-body">${esc(noteBody)}</p>` : ''}
                     </div>`;
                 }
+                case 'file':
+                    // #625: the control as the person will see it, switched off.
+                    return `<div class="preview-field"><label>${label}${reqStar}${condFlag}</label>`
+                         + FormFiles.html(f).replace('class="form-files-add"', 'class="form-files-add" disabled') + `</div>`;
                 case 'calculated':
                     // GH #160 Part D: worked out as the person answers; the preview has no answers yet.
                     return `<div class="preview-field"><label>${label}${condFlag}</label><output class="form-calc">-</output>`

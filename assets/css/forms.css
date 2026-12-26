@@ -1422,3 +1422,8 @@
 .fa-access .fa-note { flex-basis: 100%; margin: 0; }
 /* GH #572: "To" - its own row inside the box, laid out like "Give access to" above it. */
 .fa-access .fa-access-to { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px) var(--space-3, 12px); }
+/* #625: the File question in the designer */
+.field-type-badge.file { background: var(--forms-accent-soft, #e0f2f1); color: var(--forms-accent-hover, #00695c); }
+.file-set-row { display: flex; align-items: center; gap: var(--space-2, 8px); margin: var(--space-1, 4px) 0; font-size: var(--font-size-sm, 13px); }
+.file-set-row input[type="number"] { width: 6em; }
+.file-set-hint { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); margin: 0 0 var(--space-1, 4px); }

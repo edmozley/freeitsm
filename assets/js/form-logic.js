@@ -20,7 +20,8 @@
     // Every type the module knows. 'section' is presentational — a heading that owns
     // the fields below it until the next section, and never produces an answer.
     // 'calculated' (GH #160 Part D) is worked out from other answers - see calcTotal() below.
-    var TYPES = ['text', 'textarea', 'email', 'number', 'checkbox', 'checkboxes', 'dropdown', 'radio', 'datetime', 'lookup', 'section', 'note', 'image', 'grid', 'calculated'];
+    // 'file' (#625) holds the files the person attaches - assets/js/form-files.js.
+    var TYPES = ['text', 'textarea', 'email', 'number', 'checkbox', 'checkboxes', 'dropdown', 'radio', 'datetime', 'lookup', 'section', 'note', 'image', 'grid', 'calculated', 'file'];
 
     /* The types that are READ, not answered. Mirrors
        FormsService::PRESENTATIONAL_TYPES — see isAnswerable() for why this is a

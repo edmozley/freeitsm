@@ -42,14 +42,15 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
          visibility. Mirrors includes/form_logic.php, which decides on submit. -->
     <?php echo Money::scriptTag(); ?>
     <script src="../assets/js/money.js?v=1"></script>
-    <script src="../assets/js/form-logic.js?v=12"></script>
+    <script src="../assets/js/form-logic.js?v=13"></script>
+    <script src="../assets/js/form-files.js?v=1"></script>
     <script src="../assets/js/form-render.js?v=3"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <!-- Presentation shared with the portal and the builder preview: blocks
          (notes, images) and label position. A notice panel and a picture have no
          reason to look different in the three places; an INPUT does. -->
-    <link rel="stylesheet" href="../assets/css/form-shared.css?v=8">
+    <link rel="stylesheet" href="../assets/css/form-shared.css?v=9">
     <style>
         /* Module accent (teal). */
         body { --accent: var(--forms-accent, #00897b); --accent-hover: var(--forms-accent-hover, #00695c); }
@@ -789,6 +790,13 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
                 switch (f.field_type) {
                     case 'section':
                         return `<div class="form-section" ${wrap}><h2>${esc(f.label)}</h2></div>`;
+                    case 'file':
+                        // #625: the files are held in the browser and sent with Submit (form-files.js).
+                        return `<div class="form-field form-file-field" ${wrap} ${reqAttr}>
+                            <label>${esc(f.label)}${reqStar}</label>
+                            ${FormFiles.html(f)}
+                            <div class="field-error">${esc(window.t('forms.fill.err_required'))}</div>
+                        </div>`;
                     case 'calculated':
                         /* GH #160 Part D: worked out from the other answers, never typed.
                            Shown as it changes; the server works it out again on submit.
@@ -1001,6 +1009,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
             // Lookup boxes search the app's own records. Wired after the markup
             // exists, and shared with the portal so both behave identically.
             FormLogic.attachLookups(formEl, '../api/forms/lookup_search.php');
+            FormFiles.attach(formEl);   // #625
 
             applyVisibility();
         }
@@ -1013,6 +1022,12 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
          * lookup works for both shapes. Returns null when the field isn't on the page.
          */
         function readField(f) {
+            if (f.field_type === 'file') {
+                // #625: the answer is made by the server from the files sent with Submit.
+                const w = document.querySelector(`.form-file-field[data-wrap-id="${f.id}"]`);
+                if (!w) return null;
+                return { value: '', isEmpty: FormFiles.count(f.id) === 0, wrapper: w, el: null };
+            }
             const wrapper = document.querySelector(`.form-field[data-field-id="${f.id}"]`);
             const el = wrapper ? null : document.querySelector(`[data-field-id="${f.id}"]`);
 
@@ -1115,6 +1130,11 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
                 return;
             }
 
+            if (taskFill && FormFiles.hasAny()) {
+                // #625: a task's form keeps its answers only - files go with a request.
+                showMsg(window.t('common.form_files.not_on_task'), 'error');
+                return;
+            }
             if (taskFill) {
                 taskLastAction = () => submitForm(e);
                 try {
@@ -1135,11 +1155,20 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
                 return;
             }
             try {
-                const res = await fetch(API_BASE + 'submit_form.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ form_id: formData.id, data: data })
-                });
+                // #625: with files, the same JSON goes as 'payload' in a multipart post.
+                let res;
+                if (FormFiles.hasAny()) {
+                    const fd = new FormData();
+                    fd.append('payload', JSON.stringify({ form_id: formData.id, data: data }));
+                    FormFiles.appendTo(fd);
+                    res = await fetch(API_BASE + 'submit_form.php', { method: 'POST', body: fd });
+                } else {
+                    res = await fetch(API_BASE + 'submit_form.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ form_id: formData.id, data: data })
+                    });
+                }
                 const result = await res.json();
 
                 if (result.success) {
@@ -1151,6 +1180,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
                        because a tidy-up did not. */
                     fetch(API_BASE + 'draft.php?form_id=' + formData.id, { method: 'DELETE' })
                         .catch(() => {});
+                    FormFiles.reset();
 
                     document.getElementById('fillForm').style.display = 'none';
                     const msgEl = document.getElementById('submitMessage');

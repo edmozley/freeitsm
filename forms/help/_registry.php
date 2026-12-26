@@ -99,6 +99,18 @@ function formsHelpTopics(): array
                 'approval' => 'Using a total in approval',
             ],
         ],
+        // #625 (discussion #600)
+        'files' => [
+            'title' => 'Attaching files to a form',
+            'sub'   => 'The File upload question: a quote, a signed approval or a screenshot, sent with the form.',
+            'blurb' => 'Let people attach files to a request, and have them copied to its ticket or task.',
+            'sections' => [
+                'what'     => 'The File upload question',
+                'settings' => 'Its settings',
+                'after'    => 'Where the files go',
+                'limits'   => 'Good to know',
+            ],
+        ],
         'drafts' => [
             'title' => 'Saving a form as a draft',
             'sub'   => 'Starting a form now and finishing it when you have the rest of the information.',

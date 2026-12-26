@@ -372,4 +372,17 @@ return [
         'link'     => 'forms/',
         'check'    => ['rows', 'form_fields', "field_type = 'calculated' AND is_deleted = 0"],
     ],
+    // #625 (discussion #600).
+    [
+        'id'       => 'forms.file_upload',
+        'module'   => 'forms',
+        'tier'     => 'recommended',
+        'category' => 'customer',
+        'title'    => 'Files sent with a request',
+        'what'     => 'A File upload question on a form: the requester attaches the quote, the signed approval or a screenshot when they ask, and the files are copied to the ticket or task the request raises.',
+        'why'      => 'Without it, the request goes in, then somebody emails the quote separately and the analyst has to find it and attach it to the right ticket.',
+        'done'     => 'At least one form has a File upload question.',
+        'link'     => 'forms/',
+        'check'    => ['rows', 'form_fields', "field_type = 'file' AND is_deleted = 0"],
+    ],
 ];

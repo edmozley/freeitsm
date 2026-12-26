@@ -22,6 +22,7 @@ session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/services/forms.php';
+require_once '../../includes/form_files.php';   // #625: files on a File question
 
 header('Content-Type: application/json');
 
@@ -36,17 +37,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $userId = (int)$_SESSION['ss_user_id'];
-$input  = json_decode(file_get_contents('php://input'), true);
-$formId = (int)($input['form_id'] ?? 0);
-$data   = isset($input['data']) && is_array($input['data']) ? $input['data'] : [];
-
-if (!$formId) {
-    echo json_encode(['success' => false, 'error' => 'Form not found']);
-    exit;
-}
+$fileDocs = [];
 
 try {
     $conn = connectToDatabase();
+    // JSON, or a multipart post (#625) carrying the same JSON in 'payload' plus files[<field>][]:
+    // the files are checked and stored first, as the requester's company's documents.
+    $ut = $conn->prepare('SELECT tenant_id FROM users WHERE id = ?');
+    $ut->execute([$userId]);
+    $userTenant = $ut->fetchColumn();
+    [$input, $fileDocs] = formFilesRequest($conn, 0, null, $userTenant !== false && $userTenant !== null ? (int)$userTenant : null);
+    $formId = (int)($input['form_id'] ?? 0);
+    $data   = isset($input['data']) && is_array($input['data']) ? $input['data'] : [];
+    if (!$formId) {
+        if ($fileDocs) formFilesDiscard($conn, $fileDocs);
+        echo json_encode(['success' => false, 'error' => 'Form not found']);
+        exit;
+    }
     // GH #217: nothing from a module switched off for the install.
     requireModuleOnJson($conn, 'forms');
 
@@ -65,7 +72,9 @@ try {
 
     // #598: requested through a catalogue item - the service checks the item again itself.
     $itemId = (int)($input['item_id'] ?? 0);
-    $submissionId = FormsService::submitForm($conn, $ctx, $formId, $data, $userId, $itemId > 0 ? ['catalogue_item_id' => $itemId] : []);
+    $link = $itemId > 0 ? ['catalogue_item_id' => $itemId] : [];
+    if ($fileDocs) $link['file_docs'] = $fileDocs;
+    $submissionId = FormsService::submitForm($conn, $ctx, $formId, $data, $userId, $link);
 
     echo json_encode([
         'success'       => true,
@@ -73,9 +82,11 @@ try {
     ]);
 
 } catch (ServiceError $e) {
+    if ($fileDocs && isset($conn)) formFilesDiscard($conn, $fileDocs);
     // Validation messages are written for the person filling the form in, so
     // they are shown as-is; anything else stays generic.
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);
 } catch (Exception $e) {
+    if ($fileDocs && isset($conn)) formFilesDiscard($conn, $fileDocs);
     echo json_encode(['success' => false, 'error' => 'Your request could not be submitted. Please try again.']);
 }

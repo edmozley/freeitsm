@@ -116,8 +116,18 @@ try {
         $stmt->execute($submissionIds);
         $allData = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+        // #625: a File answer goes out as its files - [{id, name, size}], only those linked
+        // to that submission - so the page and the PDF show names and download links.
+        $fileFields = [];
+        foreach ($fields as $ff) if (($ff['field_type'] ?? '') === 'file') $fileFields[(int)$ff['id']] = true;
+        if ($fileFields) require_once '../../includes/form_files.php';
         foreach ($allData as $d) {
-            $dataMap[$d['submission_id']][$d['field_id']] = $d['field_value'];
+            $v = $d['field_value'];
+            if (isset($fileFields[(int)$d['field_id']])) {
+                $v = json_encode(array_map(fn($x) => ['id' => $x['id'], 'name' => $x['name'], 'size' => $x['size']],
+                                           formFileDocs($conn, $v, (int)$d['submission_id'])));
+            }
+            $dataMap[$d['submission_id']][$d['field_id']] = $v;
         }
     }
 

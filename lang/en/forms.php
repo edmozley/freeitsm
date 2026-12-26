@@ -493,6 +493,20 @@ return [
 
     // Field-type palette in the Add menu (forms/edit/index.php)
     // GH #160 Part D: a total worked out from other answers, and an amount on each option.
+    // #625: a File question's settings in the designer.
+    'files' => [
+        'settings'    => 'Files',
+        'max'         => 'How many files',
+        'kinds'       => 'Which kinds',
+        'kind_any'    => 'Any kind this install accepts',
+        'kind_documents' => 'Documents (PDF, Word, Excel, PowerPoint, text)',
+        'kind_pdf'    => 'PDF only',
+        'kind_images' => 'Pictures',
+        'kind_spreadsheets' => 'Spreadsheets (Excel, CSV)',
+        'max_mb'      => 'Largest file (MB)',
+        'max_mb_hint' => '0 = the limit in System -> Security -> Attachments. A question can only lower it.',
+        'copy'        => 'Copy the files to the ticket or task the form raises',
+    ],
     'calc' => [
         'adds_up'         => 'Adds up',
         'kind_fixed'      => 'A fixed amount',
@@ -537,6 +551,7 @@ return [
         'image'      => 'Image',
         'grid'       => 'Table',
         'calculated' => 'Calculated total',   // GH #160 Part D
+        'file'       => 'File upload',        // #625
     ],
 
     // Short type-name badges shown on each field row + proposal diff
@@ -561,6 +576,7 @@ return [
         'image'      => 'Image',
         'grid'       => 'Table',
         'calculated' => 'Calculated total',   // GH #160 Part D
+        'file'       => 'File upload',        // #625
         // The badge shows the MODE, so a glance down the field list tells you what
         // each date field actually asks for without opening it.
         'date_date'     => 'Date',

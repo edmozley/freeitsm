@@ -310,6 +310,19 @@ function documentEntityRegistry(): array {
             'can'    => null,
             'filter' => null,
         ],
+        // A file attached to a form when it was filled in (#625, includes/form_files.php).
+        // Seen by whoever can see submissions - Forms access, the same as the answers.
+        'form_submission' => [
+            'module'    => 'forms',
+            'table'     => 'form_submissions',
+            'label'     => 'Form submission',
+            'url'       => 'forms/submissions.php?sub=%d',
+            'title'     => 'id',
+            'title_sql' => "(SELECT CONCAT(f.title, ' #', form_submissions.id) FROM forms f WHERE f.id = form_submissions.form_id)",
+            'alive'     => null,
+            'can'       => null,
+            'filter'    => null,
+        ],
         'lease' => [
             // Assets -> Leases (3.5.0). Scoped data like assets: NULL = Default.
             'module' => 'assets',

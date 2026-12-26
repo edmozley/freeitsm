@@ -44,19 +44,20 @@ $translationNamespaces = ['common', 'forms'];
          NOT go through Tz, which would shift them into the reader's timezone. -->
     <?php echo Money::scriptTag(); ?>
     <script src="../assets/js/money.js?v=1"></script>
-    <script src="../assets/js/form-logic.js?v=12"></script>
+    <script src="../assets/js/form-logic.js?v=13"></script>
+    <script src="../assets/js/form-files.js?v=1"></script>
     <!-- The shared PDF writer (PDFKit + bundled fonts, every language - GH #254). A
          table QUESTION is drawn as a real table in the PDF, by its autoTable(). -->
     <script src="../assets/js/pdf-writer.js?v=4"></script>
     <!-- The shared document builder. Same code as the single-form page, so a
          record exported from here is identical to one exported from there. -->
-    <script src="../assets/js/form-pdf.js?v=5"></script>
+    <script src="../assets/js/form-pdf.js?v=6"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <!-- The detail panel draws a table QUESTION as a real table, and .form-table
          lives in the shared sheet. Without this the markup is right and the
          table renders unstyled - borderless rows running into each other. -->
-    <link rel="stylesheet" href="../assets/css/form-shared.css?v=8">
+    <link rel="stylesheet" href="../assets/css/form-shared.css?v=9">
     <style>
         body { --accent: var(--forms-accent, #00897b); --accent-hover: var(--forms-accent-hover, #00695c); }
 
