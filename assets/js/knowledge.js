@@ -5527,8 +5527,10 @@ function renderAuditDetail(e) {
     }
     if (typeof d.folder_id !== 'undefined') {
         const f = kbFolders.find(x => String(x.id) === String(d.folder_id));
+        // TRAP: a folder name is typed by any analyst who can rename the folder, and this
+        // line ends up in innerHTML - escaped, like every other value in this list.
         bits.push(window.t('knowledge.audit.detail_moved', {
-            folder: f ? f.name : window.t('knowledge.folders.root')
+            folder: escapeHtml(f ? f.name : window.t('knowledge.folders.root'))
         }));
     }
     if (d.name) bits.push(escapeHtml(d.name));
