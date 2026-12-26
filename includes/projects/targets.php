@@ -25,6 +25,7 @@
  */
 
 require_once __DIR__ . '/../service_context.php';   // ServiceError, thrown below (GH #288)
+require_once __DIR__ . '/../asset_locations.php';   // a location is named only where the record's company may use it
 require_once __DIR__ . '/../tenancy.php';
 require_once __DIR__ . '/../entity_links.php';
 
@@ -297,7 +298,7 @@ function projectTargetAssets(PDO $conn, array $project, array $t, bool $doneOnes
     $st = $conn->prepare("SELECT q.id, q.hostname, q.asset_tag, q.model, q.operating_system, q.feature_release, s.name AS status_name, l.name AS location_name
                             FROM (SELECT a.* FROM $from" . (str_contains($from, ' WHERE ') ? ' AND ' : ' WHERE ') . "$cond ORDER BY a.hostname LIMIT " . (int)$limit . ") q
                        LEFT JOIN asset_status_types s ON s.id = q.asset_status_id
-                       LEFT JOIN asset_locations l ON l.id = q.location_id
+                       LEFT JOIN asset_locations l ON l.id = q.location_id" . assetLocationUsableOn($conn, 'l', 'q.tenant_id') . "
                         ORDER BY q.hostname");
     $st->execute(array_merge($args, $dArgs));
     return array_map(fn($r) => $r + ['url' => entityLink('asset', (int)$r['id'])], $st->fetchAll(PDO::FETCH_ASSOC));

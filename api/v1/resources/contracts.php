@@ -145,7 +145,7 @@ function apiSerializeContract(array $r): array {
         'cost_centre_id'  => !empty($r['cost_centre_id']) ? (int)$r['cost_centre_id'] : null,
         'cost_centre_name' => !empty($r['cost_centre_id']) ? ($r['cost_centre_name'] ?? null) : null,
         // GH #311: the site it covers - {id, name, path} or null. Write it as location_id.
-        'location'        => recordLocationRefFor(!empty($r['location_id']) ? (int)$r['location_id'] : null),
+        'location'        => recordLocationRefFor(!empty($r['location_id']) ? (int)$r['location_id'] : null, isset($r['tenant_id']) && $r['tenant_id'] !== null ? (int)$r['tenant_id'] : null),
         'dms_link'        => $r['dms_link'],
         'governance'      => [
             'terms_status'              => $r['terms_status'],

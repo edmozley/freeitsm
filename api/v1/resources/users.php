@@ -152,7 +152,7 @@ function apiSerializeUser(array $u): array {
         // GH #279: the payroll / HR number an ERP or HR system knows them by, or null.
         'employee_id'    => $u['employee_id'] ?? null,
         // GH #311: where they sit - {id, name, path} or null. Write it as location_id.
-        'location'       => recordLocationRefFor(!empty($u['location_id']) ? (int)$u['location_id'] : null),
+        'location'       => recordLocationRefFor(!empty($u['location_id']) ? (int)$u['location_id'] : null, isset($u['tenant_id']) && $u['tenant_id'] !== null ? (int)$u['tenant_id'] : null),
         // GH #160: the cost centre they are charged to, or null.
         'cost_centre'    => !empty($u['cost_centre_id'])
             ? ['id' => (int)$u['cost_centre_id'], 'code' => $u['cost_centre_code'] ?? null, 'name' => $u['cost_centre_name'] ?? null]

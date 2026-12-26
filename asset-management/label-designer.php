@@ -16,6 +16,7 @@
  */
 session_start();
 require_once '../config.php';
+require_once __DIR__ . '/../includes/asset_locations.php';   // a location is named only where the record's company may use it
 require_once '../includes/functions.php';
 require_once '../includes/i18n.php';
 require_once '../includes/theme.php';
@@ -54,7 +55,7 @@ $defaultTenantId = getDefaultTenantId($conn);
 $st = $conn->prepare("SELECT a.id, a.asset_tag, a.hostname, a.service_tag, a.manufacturer, a.model, t.name AS company_name,
                              at.name AS asset_type_name, al.name AS location_name
                         FROM assets a LEFT JOIN tenants t ON t.id = COALESCE(a.tenant_id, $defaultTenantId) LEFT JOIN asset_types at ON at.id = a.asset_type_id
-                        LEFT JOIN asset_locations al ON al.id = a.location_id
+                        LEFT JOIN asset_locations al ON al.id = a.location_id" . assetLocationUsableOn($conn, 'al', 'a.tenant_id') . "
                        WHERE 1 = 1" . $tSql . " ORDER BY a.asset_tag IS NULL, a.asset_tag, a.hostname LIMIT 40");
 $st->execute($tArgs);
 foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $a) {

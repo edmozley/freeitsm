@@ -15,6 +15,7 @@
  */
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
+require_once __DIR__ . '/../../includes/asset_locations.php';   // a location is named only where the record's company may use it
 require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
 
@@ -53,7 +54,7 @@ try {
                 ty.name AS type_name, l.name AS location_name
            FROM assets a
       LEFT JOIN asset_types ty     ON ty.id = a.asset_type_id
-      LEFT JOIN asset_locations l  ON l.id = a.location_id";
+      LEFT JOIN asset_locations l  ON l.id = a.location_id" . assetLocationUsableOn($conn, 'l', 'a.tenant_id') . "";
 
     // Assets already on this ticket are excluded from both lists — offering
     // something that is already attached is just a way to produce a no-op.

@@ -35,6 +35,7 @@
  * @wiki Asset-CI-Link-Developer-Guide
  */
 require_once dirname(__DIR__) . '/service_context.php';
+require_once __DIR__ . '/../asset_locations.php';   // a location is named only where the record's company may use it
 require_once dirname(__DIR__) . '/tenancy.php';
 
 final class AssetCiLinkService
@@ -672,7 +673,7 @@ final class AssetCiLinkService
         $st = $conn->prepare('SELECT a.id, a.hostname, a.manufacturer, a.model, a.service_tag, a.asset_tag, a.last_seen,
                 t.name AS type_name, s.name AS status_name, l.name AS location_name
             FROM assets a LEFT JOIN asset_types t ON t.id = a.asset_type_id LEFT JOIN asset_status_types s ON s.id = a.asset_status_id
-            LEFT JOIN asset_locations l ON l.id = a.location_id WHERE a.id = ?');
+            LEFT JOIN asset_locations l ON l.id = a.location_id' . assetLocationUsableOn($conn, 'l', 'a.tenant_id') . ' WHERE a.id = ?');
         $st->execute([$assetId]);
         $a = $st->fetch(PDO::FETCH_ASSOC);
         if (!$a) { return ['id' => $assetId, 'name' => null, 'exists' => false]; }

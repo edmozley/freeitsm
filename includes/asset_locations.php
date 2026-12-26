@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/tenancy.php";   // isMultiTenant(), tenantIdsFilter(), getDefaultTenantId()
 /**
  * Asset locations: which ones a company can see, including SHARED ones (2.6.0).
  *
@@ -12,8 +13,9 @@
  *  - A shared location is stored with tenant_id NULL and is_shared = 1. NULL
  *    because it belongs to no one company: a company-owned shared location would
  *    vanish from every client the day its owner was deleted (the tenant FK
- *    cascades). The REST API and the importer already treat NULL-tenant
- *    locations as available to everyone, so this matches them.
+ *    cascades). A NULL-tenant location that is NOT shared belongs to the Default
+ *    company (it was there before there were companies) - see "WHICH LOCATIONS A
+ *    COMPANY MAY SEE" below: decided 26 Dec 2026, the one rule for every reader.
  *
  *  - A shared location's PARENT must be shared too (or it has none). Otherwise
  *    another company would see a child whose parent it cannot see, and the tree
@@ -101,4 +103,126 @@ function assetLocationIsShared(PDO $conn, int $locationId): bool {
     $s = $conn->prepare("SELECT is_shared FROM asset_locations WHERE id = ?");
     $s->execute([$locationId]);
     return (int)$s->fetchColumn() === 1;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────────
+   WHICH LOCATIONS A COMPANY MAY SEE - one rule, for every reader.
+
+   TRAP: a location with no company (tenant_id NULL) belongs to the DEFAULT company
+   only. Only a location marked Shared (is_shared = 1) is seen by every company.
+   Decided 26 Dec 2026 (Ed): the rule the Locations screens, the location service and
+   the REST "get one location" call already followed. An older generic config rule
+   (getTenantConfigRows / tenantConfigScope) treats every NULL row as global - it must
+   NOT be used for locations.
+
+   So a location's name or its place in the tree is only ever shown to a reader whose
+   companies may see it; a path stops at an ancestor they may not see, rather than
+   naming it; a location a record's company may not use is never accepted for it.
+   ─────────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * assetLocationScope() for SEVERAL companies: own (NULL rows for Default) plus shared.
+ * ['', []] for no restriction (null) or a single-company install; an empty list still
+ * sees the shared ones.
+ *
+ * @param ?int[] $tenantIds  the reader's companies; null = every company
+ * @param string $alias  the asset_locations alias ('' for none) - a code literal
+ */
+function assetLocationScopeFor(PDO $conn, ?array $tenantIds, string $alias = 'l'): array {
+    if ($tenantIds === null || !isMultiTenant($conn)) return ['', []];
+    $qualified = $alias === '' ? 'tenant_id' : "$alias.tenant_id";
+    [$sql, $args] = tenantIdsFilter($conn, $tenantIds, $qualified);
+    if (!assetLocationsSharedReady($conn)) return [$sql, $args];
+    $shared = $alias === '' ? 'is_shared' : "$alias.is_shared";
+    return [" AND ((" . substr($sql, 5) . ") OR $shared = 1)", $args];
+}
+
+/**
+ * The locations these companies may see, id => ['name', 'parent_id'] - the tree every path
+ * is built from. Cached per connection and set of companies.
+ *
+ * @param ?int[] $tenantIds  null = every location
+ */
+function assetLocationVisibleTree(PDO $conn, ?array $tenantIds): array {
+    static $cache = [];
+    $ids = $tenantIds === null ? null : array_values(array_unique(array_map('intval', $tenantIds)));
+    if ($ids !== null) sort($ids);
+    $key = spl_object_id($conn) . '|' . ($ids === null ? '*' : implode(',', $ids));
+    if (isset($cache[$key])) return $cache[$key]['tree'];
+    [$sql, $args] = assetLocationScopeFor($conn, $ids, 'l');
+    $tree = [];
+    $st = $conn->prepare("SELECT l.id, l.name, l.parent_id FROM asset_locations l WHERE 1=1" . $sql);
+    $st->execute($args);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $tree[(int)$r['id']] = ['name' => (string)$r['name'], 'parent_id' => $r['parent_id'] !== null ? (int)$r['parent_id'] : null];
+    }
+    // The connection is kept with its entry, so a later connection can never reuse its id.
+    $cache[$key] = ['conn' => $conn, 'tree' => $tree];
+    return $tree;
+}
+
+/**
+ * "UK › London › Office 1" from a visible tree: null when the location itself is not in
+ * it; stops at the first ancestor that is not, without naming it.
+ *
+ * @param array $tree  from assetLocationVisibleTree()
+ * @param ?int $locationId  the location; null gives null
+ */
+function assetLocationPathIn(array $tree, ?int $locationId, string $sep = ' › '): ?string {
+    if ($locationId === null || !isset($tree[$locationId])) return null;
+    $parts = [];
+    $id = $locationId;
+    $guard = 0;
+    while ($id !== null && isset($tree[$id]) && $guard++ < 50) {
+        array_unshift($parts, $tree[$id]['name']);
+        $id = $tree[$id]['parent_id'];
+    }
+    return implode($sep, $parts);
+}
+
+/**
+ * The companies whose locations a record in $tenantId may use: that company (NULL = the
+ * Default company), as a list for assetLocationScopeFor().
+ *
+ * @param ?int $tenantId  the record's company; null = the Default company
+ */
+function assetLocationRecordCompanies(PDO $conn, ?int $tenantId): array {
+    return [$tenantId ?? getDefaultTenantId($conn)];
+}
+
+/** May a record of company $tenantId use location $locationId (its own, or shared)? */
+function assetLocationUsableBy(PDO $conn, int $locationId, ?int $tenantId): bool {
+    return isset(assetLocationVisibleTree($conn, assetLocationRecordCompanies($conn, $tenantId))[$locationId]);
+}
+
+/**
+ * The rule as a correlated SQL condition: location $locAlias may be shown for the record
+ * whose company column is $recordTenantCol - the record's company's own (NULL = the Default
+ * company, on either side) or shared. ['', []] on a single-company install. For a JOIN's ON
+ * or a WHERE: " AND (...)".
+ *
+ * @param string $locAlias  the asset_locations alias - a code literal
+ * @param string $recordTenantCol  the record's qualified company column, e.g. 'a.tenant_id' - a code literal
+ */
+function assetLocationUsableSql(PDO $conn, string $locAlias, string $recordTenantCol): array {
+    if (!isMultiTenant($conn)) return ['', []];
+    $d = getDefaultTenantId($conn);
+    $own = "COALESCE($locAlias.tenant_id, ?) = COALESCE($recordTenantCol, ?)";
+    if (!assetLocationsSharedReady($conn)) return [" AND $own", [$d, $d]];
+    return [" AND ($locAlias.is_shared = 1 OR $own)", [$d, $d]];
+}
+
+/**
+ * assetLocationUsableSql() with no placeholders - for a JOIN's ON clause whose query's
+ * placeholders must not move. The Default company's id is written in as an integer.
+ * '' on a single-company install.
+ *
+ * @param string $locAlias  the asset_locations alias - a code literal
+ * @param string $recordTenantCol  the record's qualified company column - a code literal
+ */
+function assetLocationUsableOn(PDO $conn, string $locAlias, string $recordTenantCol): string {
+    if (!isMultiTenant($conn)) return '';
+    $d = (int)getDefaultTenantId($conn);
+    $own = "COALESCE($locAlias.tenant_id, $d) = COALESCE($recordTenantCol, $d)";
+    return assetLocationsSharedReady($conn) ? " AND ($locAlias.is_shared = 1 OR $own)" : " AND $own";
 }

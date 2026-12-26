@@ -29,6 +29,7 @@
  */
 
 require_once __DIR__ . '/tenancy.php';
+require_once __DIR__ . '/asset_locations.php';   // a location is named only where the record's company may use it
 require_once __DIR__ . '/contract_party.php';
 
 /**
@@ -59,7 +60,7 @@ function contractAssetReachSql(PDO $conn, int $analystId): array
 }
 
 /** The columns every asset row in this feature shows. One home, so the two directions match. */
-function contractAssetSelect(): string
+function contractAssetSelect(PDO $conn): string
 {
     return "SELECT ca.id AS link_id, ca.reference, ca.created_datetime,
                    a.id AS asset_id, a.hostname, a.manufacturer, a.model,
@@ -68,7 +69,7 @@ function contractAssetSelect(): string
               FROM contract_assets ca
               JOIN assets a               ON a.id = ca.asset_id
          LEFT JOIN asset_types ty         ON ty.id = a.asset_type_id
-         LEFT JOIN asset_locations l      ON l.id = a.location_id";
+         LEFT JOIN asset_locations l      ON l.id = a.location_id" . assetLocationUsableOn($conn, 'l', 'a.tenant_id') . "";
 }
 
 /**
@@ -81,7 +82,7 @@ function contractAssetsFor(PDO $conn, int $analystId, int $contractId): array
     if (!contractCanView($conn, $analystId, $contractId)) return [];
     [$where, $args] = contractAssetReachSql($conn, $analystId);
     $stmt = $conn->prepare(
-        contractAssetSelect() . " WHERE ca.contract_id = ?" . $where .
+        contractAssetSelect($conn) . " WHERE ca.contract_id = ?" . $where .
         " ORDER BY ty.name, a.hostname, a.asset_tag"
     );
     $stmt->execute(array_merge([$contractId], $args));
@@ -265,7 +266,7 @@ function contractAssetSearch(PDO $conn, int $analystId, int $contractId, string 
                 ty.name AS type_name, l.name AS location_name
            FROM assets a
       LEFT JOIN asset_types ty    ON ty.id = a.asset_type_id
-      LEFT JOIN asset_locations l ON l.id = a.location_id
+      LEFT JOIN asset_locations l ON l.id = a.location_id" . assetLocationUsableOn($conn, 'l', 'a.tenant_id') . "
           WHERE a.id NOT IN (SELECT asset_id FROM contract_assets WHERE contract_id = ?)";
     $params = [$contractId];
 

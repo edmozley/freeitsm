@@ -22,6 +22,7 @@
  */
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
+require_once __DIR__ . '/../../includes/asset_locations.php';   // a location is named only where the record's company may use it
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/tenancy.php';
@@ -62,7 +63,7 @@ try {
            FROM assets a
            LEFT JOIN asset_types        t ON t.id = a.asset_type_id
            LEFT JOIN asset_status_types s ON s.id = a.asset_status_id
-           LEFT JOIN asset_locations    l ON l.id = a.location_id
+           LEFT JOIN asset_locations    l ON l.id = a.location_id" . assetLocationUsableOn($conn, 'l', 'a.tenant_id') . "
           WHERE a.id = ?"
     );
     $stmt->execute([$assetId]);

@@ -31,6 +31,7 @@
  */
 
 require_once __DIR__ . '/../service_context.php';
+require_once __DIR__ . '/../asset_locations.php';   // a location is named only where the record's company may use it
 require_once __DIR__ . '/../tenancy.php';
 require_once __DIR__ . '/../users.php';            // userDirectoryOwnedFields()
 require_once __DIR__ . '/../asset_retirement.php';   // retired statuses and dates
@@ -179,7 +180,7 @@ class AssetsService
                 continue;
             }
             $columns[] = $field;
-            $values[]  = self::validateField($conn, $field, $in[$field], $def);
+            $values[]  = self::validateField($conn, $field, $in[$field], $def, $tenantId);
         }
         self::assertLeaseOrder($in, []);
         $columns[] = 'tenant_id';
@@ -284,7 +285,7 @@ class AssetsService
                 $newValue = costCentreCheck($conn, costCentreRecordTenant($conn, $current['tenant_id'] ?? null), $rawValue,
                                             $current['cost_centre_id'] !== null ? (int)$current['cost_centre_id'] : null);
             } else {
-                $newValue = self::validateField($conn, $field, $rawValue, $def);
+                $newValue = self::validateField($conn, $field, $rawValue, $def, isset($current['tenant_id']) && $current['tenant_id'] !== null ? (int)$current['tenant_id'] : null);
             }
 
             if ($field === 'hostname') {
@@ -315,8 +316,8 @@ class AssetsService
             $args[]    = $newValue;
             $audits[]  = [
                 $def['audit'],
-                self::auditDisplay($conn, $field, $oldValue, $def),
-                self::auditDisplay($conn, $field, $newValue, $def),
+                self::auditDisplay($conn, $field, $oldValue, $def, isset($current['tenant_id']) && $current['tenant_id'] !== null ? (int)$current['tenant_id'] : null),
+                self::auditDisplay($conn, $field, $newValue, $def, isset($current['tenant_id']) && $current['tenant_id'] !== null ? (int)$current['tenant_id'] : null),
             ];
             // Either date drives the same calendar pass, so either one changing
             // is a reason to run it.
@@ -875,7 +876,7 @@ class AssetsService
             self::auditWrite($conn, $assetId, $ctx->actorId, 'company', $oldName, $target['name']);
             foreach ($clear as $col => $key) {
                 self::auditWrite($conn, $assetId, $ctx->actorId, $key,
-                                 self::auditDisplay($conn, $col, $row[$col], $map[$col]), null);
+                                 self::auditDisplay($conn, $col, $row[$col], $map[$col], $row['tenant_id'] !== null ? (int)$row['tenant_id'] : null), null);
             }
             if ($ownTransaction) { $conn->commit(); }
         } catch (Throwable $t) {
@@ -976,7 +977,7 @@ class AssetsService
      * @param mixed $value  the value from the request; '' or null gives null
      * @param array $def  that column's fieldMap() entry (kind, table, label, max)
      */
-    private static function validateField(PDO $conn, string $field, $value, array $def)
+    private static function validateField(PDO $conn, string $field, $value, array $def, ?int $recordTenant = null)
     {
         // Checked before the empty case: even clearing it is a write to a column an
         // install that has not run Database Verification does not have yet.
@@ -992,6 +993,15 @@ class AssetsService
                 $stmt->execute([(int)$value]);
                 if (!$stmt->fetchColumn()) {
                     throw new ServiceError('validation', 'invalid_field', "Unknown {$def['label']} id: {$value}");
+                }
+                // TRAP: a location the asset's company may use - its own (no-company ones for
+                // the Default company) or a shared one (includes/asset_locations.php). Refused
+                // exactly like an unknown id, so another company's location is not confirmed.
+                if ($def['table'] === 'asset_locations') {
+                    require_once __DIR__ . '/../asset_locations.php';
+                    if (!assetLocationUsableBy($conn, (int)$value, $recordTenant)) {
+                        throw new ServiceError('validation', 'invalid_field', "Unknown {$def['label']} id: {$value}");
+                    }
                 }
                 return (int)$value;
             case 'supplier':
@@ -1072,10 +1082,16 @@ class AssetsService
      * @param mixed $value  the stored value - an id for lookup, supplier and cost centre columns
      * @param array $def  that column's fieldMap() entry
      */
-    private static function auditDisplay(PDO $conn, string $field, $value, array $def): ?string
+    private static function auditDisplay(PDO $conn, string $field, $value, array $def, ?int $recordTenant = null): ?string
     {
         if ($value === null) {
             return null;
+        }
+        // A location's name goes into the history only when the asset's company may see it;
+        // otherwise its id - the history is read by everyone who can open the asset.
+        if ($def['kind'] === 'lookup' && $def['table'] === 'asset_locations') {
+            require_once __DIR__ . '/../asset_locations.php';
+            if (!assetLocationUsableBy($conn, (int)$value, $recordTenant)) return (string)$value;
         }
         if ($def['kind'] === 'lookup') {
             $stmt = $conn->prepare("SELECT name FROM {$def['table']} WHERE id = ?");
@@ -1374,7 +1390,7 @@ class AssetsService
                   JOIN assets a          ON a.id  = ua.asset_id
                   LEFT JOIN asset_types  at  ON at.id  = a.asset_type_id
                   LEFT JOIN asset_status_types ast ON ast.id = a.asset_status_id
-                  LEFT JOIN asset_locations loc ON loc.id = a.location_id
+                  LEFT JOIN asset_locations loc ON loc.id = a.location_id" . assetLocationUsableOn($conn, 'loc', 'a.tenant_id') . "
                   LEFT JOIN analysts     an  ON an.id  = ua.assigned_by_analyst_id
                  WHERE ua.user_id = ? $tenantSql
                  ORDER BY at.name, a.hostname";
@@ -1750,7 +1766,7 @@ class AssetsService
                                 FROM assets a
                            LEFT JOIN asset_types at ON at.id = a.asset_type_id
                            LEFT JOIN asset_status_types ast ON ast.id = a.asset_status_id
-                           LEFT JOIN asset_locations al ON al.id = a.location_id
+                           LEFT JOIN asset_locations al ON al.id = a.location_id" . assetLocationUsableOn($conn, 'al', 'a.tenant_id') . "
                            LEFT JOIN tenants tn ON tn.id = a.tenant_id
                            LEFT JOIN suppliers s ON s.id = a.supplier_id
                                WHERE a.id = ?$cSql");

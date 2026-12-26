@@ -16,7 +16,7 @@ const RP_ASSET_DIMENSIONS = [
     'os'           => ["COALESCE(NULLIF(x.operating_system, ''), 'Not recorded')", ''],
     'manufacturer' => ["COALESCE(NULLIF(x.manufacturer, ''), 'Not recorded')", ''],
     'model'        => ["COALESCE(NULLIF(x.model, ''), 'Not recorded')", ''],
-    'location'     => ["COALESCE(loc.name, 'Not set')", 'LEFT JOIN asset_locations loc ON loc.id = x.location_id'],
+    'location'     => ["COALESCE(loc.name, 'Not set')", 'LEFT JOIN asset_locations loc ON loc.id = x.location_id AND (loc.is_shared = 1 OR COALESCE(loc.tenant_id, (SELECT d.id FROM tenants d WHERE d.is_default = 1 ORDER BY d.id LIMIT 1)) = COALESCE(x.tenant_id, (SELECT d.id FROM tenants d WHERE d.is_default = 1 ORDER BY d.id LIMIT 1)))'],
 ];
 
 const RP_INTUNE_DIMENSIONS = [

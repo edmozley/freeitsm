@@ -167,7 +167,7 @@ function cmdbRecordSearch(PDO $conn, string $type, string $q, int $ciTenant, ?ar
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $name = (string)$r['name'];
         if ($type === 'location') {
-            $name = cmdbLocationPath($conn, (int)$r['id']) ?? $name;
+            $name = cmdbLocationPath($conn, (int)$r['id'], [$ciTenant]) ?? $name;   // as the CI's company sees it
         }
         $out[] = ['id' => (int)$r['id'], 'name' => $name];
     }
@@ -196,23 +196,17 @@ function cmdbRecordAllowed(PDO $conn, string $type, int $id, int $ciTenant, ?arr
     return (bool)$stmt->fetchColumn();
 }
 
-/** "UK > London > Floor 2" for a location, or null when it does not exist. */
-function cmdbLocationPath(PDO $conn, int $id): ?string
+/**
+ * "UK > London > Floor 2" for a location as the viewer's companies may see it, or null.
+ * TRAP: the path stops at an ancestor they may not see, without naming it - never a tree
+ * of every location (includes/asset_locations.php, decided 26 Dec 2026).
+ *
+ * @param ?int[] $reach  the viewer's companies; null = every company
+ */
+function cmdbLocationPath(PDO $conn, int $id, ?array $reach): ?string
 {
-    static $all = null;
-    if ($all === null) {
-        $all = [];
-        foreach ($conn->query("SELECT id, name, parent_id FROM asset_locations")->fetchAll(PDO::FETCH_ASSOC) as $r) {
-            $all[(int)$r['id']] = $r;
-        }
-    }
-    $parts = []; $seen = []; $cur = $id;
-    while ($cur && isset($all[$cur]) && !isset($seen[$cur])) {
-        $seen[$cur] = true;
-        array_unshift($parts, (string)$all[$cur]['name']);
-        $cur = (int)$all[$cur]['parent_id'];
-    }
-    return $parts ? implode(' > ', $parts) : null;
+    require_once __DIR__ . '/asset_locations.php';
+    return assetLocationPathIn(assetLocationVisibleTree($conn, $reach), $id, ' > ');
 }
 
 /**
@@ -264,7 +258,7 @@ function cmdbRecordResolve(PDO $conn, string $type, array $ids, ?array $reach): 
         }
         $name = (string)$r['name'];
         if ($type === 'location') {
-            $name = cmdbLocationPath($conn, $id) ?? $name;
+            $name = cmdbLocationPath($conn, $id, $reach) ?? $name;
         }
         $out[$id] = [
             'name'  => $name,

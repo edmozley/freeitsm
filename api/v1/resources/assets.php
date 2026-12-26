@@ -70,6 +70,7 @@ function apiAssetInventoryProvenance(PDO $conn,array $apiKey,array $params,array
  */
 
 require_once dirname(__DIR__, 3) . '/includes/service_context.php';
+require_once __DIR__ . '/../../../includes/asset_locations.php';   // a location is named only where the record's company may use it
 require_once dirname(__DIR__, 3) . '/includes/services/assets.php';
 require_once dirname(__DIR__, 3) . '/includes/services/asset_ci_links.php';   // GH #201
 require_once dirname(__DIR__, 3) . '/includes/timezone.php';   // naive_today_sql() — warranty_expiry is a bare date (GH #126)
@@ -103,41 +104,22 @@ function apiAssetSelect(): string {
             FROM assets a
             LEFT JOIN asset_types        at  ON at.id  = a.asset_type_id
             LEFT JOIN asset_status_types ast ON ast.id = a.asset_status_id
-            LEFT JOIN asset_locations    al  ON al.id  = a.location_id
+            LEFT JOIN asset_locations    al  ON al.id  = a.location_id   -- the name is dropped by apiSerializeAsset() unless the asset's company may use it
             LEFT JOIN tenants            tn  ON tn.id  = a.tenant_id
             LEFT JOIN suppliers          s   ON s.id   = a.supplier_id{$cc[1]}";
 }
 
-/** All locations keyed by id — used to build full "UK › London › Office 1" paths. */
-function apiAssetLocations(PDO $conn): array {
-    static $cache = null;
-    if ($cache === null) {
-        $cache = [];
-        foreach ($conn->query("SELECT id, name, parent_id FROM asset_locations") as $row) {
-            $cache[(int)$row['id']] = ['name' => $row['name'], 'parent_id' => $row['parent_id'] !== null ? (int)$row['parent_id'] : null];
-        }
-    }
-    return $cache;
-}
-
 /**
- * The full path of a location, top level first, or null when there is no location.
+ * The full path of a location, top level first, as the given companies may see it: null when
+ * there is no location or they may not see it; it stops at an ancestor they may not see.
+ * TRAP: never a tree of EVERY location - see includes/asset_locations.php (the one rule).
  *
  * @param ?int $locationId  the asset_locations id; null gives null
+ * @param ?int[] $tenantIds  the companies whose view this is; null = every company
  */
-function apiAssetLocationPath(PDO $conn, ?int $locationId): ?string {
-    if ($locationId === null) {
-        return null;
-    }
-    $locations = apiAssetLocations($conn);
-    $parts = [];
-    $id = $locationId;
-    $guard = 0;
-    while ($id !== null && isset($locations[$id]) && $guard++ < 20) {
-        array_unshift($parts, $locations[$id]['name']);
-        $id = $locations[$id]['parent_id'];
-    }
-    return $parts ? implode(' › ', $parts) : null;
+function apiAssetLocationPath(PDO $conn, ?int $locationId, ?array $tenantIds): ?string {
+    require_once dirname(__DIR__, 3) . '/includes/asset_locations.php';
+    return assetLocationPathIn(assetLocationVisibleTree($conn, $tenantIds), $locationId);
 }
 
 /**
@@ -151,6 +133,12 @@ function apiSerializeAsset(PDO $conn, array $r): array {
         return $id === null ? null : ['id' => (int)$id, 'name' => $name];
     };
     $locationId = $r['location_id'] !== null ? (int)$r['location_id'] : null;
+    // A location the asset's company may use (its own, or shared) - an older row pointing
+    // elsewhere shows no location rather than another company's name and path.
+    require_once dirname(__DIR__, 3) . '/includes/asset_locations.php';
+    $locCompanies = assetLocationRecordCompanies($conn, isset($r['tenant_id']) && $r['tenant_id'] !== null ? (int)$r['tenant_id'] : null);
+    $locPath = apiAssetLocationPath($conn, $locationId, $locCompanies);
+    if ($locPath === null) $locationId = null;
     return [
         'id'       => (int)$r['id'],
         'hostname' => $r['hostname'],
@@ -164,7 +152,7 @@ function apiSerializeAsset(PDO $conn, array $r): array {
         'location' => $locationId === null ? null : [
             'id'   => $locationId,
             'name' => $r['location_name'],
-            'path' => apiAssetLocationPath($conn, $locationId),
+            'path' => $locPath,
         ],
         'hardware' => [
             'manufacturer'     => $r['manufacturer'],
@@ -785,8 +773,16 @@ function apiAssetStatusesList(PDO $conn, array $apiKey, array $params, array $bo
  * first, each with its full path.
  */
 function apiAssetLocationsList(PDO $conn, array $apiKey, array $params, array $body): void {
-    $rows = getTenantConfigRows($conn, 'asset_locations', 'asset_location', apiKeyDefaultTenantId($conn, $apiKey),
-        'id, name, parent_id, display_order', '', '(parent_id IS NULL) DESC, parent_id, display_order, name');
+    // TRAP: the locations rule, not getTenantConfigRows() - that one treats every location
+    // with no company as everyone's. These are the company's own (no-company ones for the
+    // Default company) plus the shared ones, as the Locations screens show them.
+    require_once dirname(__DIR__, 3) . '/includes/asset_locations.php';
+    $listCompany = apiKeyDefaultTenantId($conn, $apiKey);
+    [$lSql, $lArgs] = assetLocationScope($conn, $listCompany, 'l');
+    $st = $conn->prepare("SELECT l.id, l.name, l.parent_id, l.display_order FROM asset_locations l WHERE 1=1" . $lSql
+        . " ORDER BY (l.parent_id IS NULL) DESC, l.parent_id, l.display_order, l.name");
+    $st->execute($lArgs);
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
     // ?name= (ignoring case) and ?parent_id= (0 = top level): how a migration script finds
     // a location it made last time. Two sites can share a name under different parents.
     if (isset($_GET['name']) && trim((string)$_GET['name']) !== '') {
@@ -800,13 +796,13 @@ function apiAssetLocationsList(PDO $conn, array $apiKey, array $params, array $b
             return $pid === 0 ? $r['parent_id'] === null : (int)$r['parent_id'] === $pid;
         }));
     }
-    apiRespond(array_map(function ($r) use ($conn) {
+    apiRespond(array_map(function ($r) use ($conn, $listCompany) {
         $id = (int)$r['id'];
         return [
             'id'        => $id,
             'name'      => $r['name'],
             'parent_id' => $r['parent_id'] !== null ? (int)$r['parent_id'] : null,
-            'path'      => apiAssetLocationPath($conn, $id),
+            'path'      => apiAssetLocationPath($conn, $id, isMultiTenant($conn) ? [$listCompany] : null),
         ];
     }, $rows));
 }

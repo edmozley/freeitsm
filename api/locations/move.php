@@ -26,11 +26,11 @@ try {
     $data = json_decode(file_get_contents('php://input'), true) ?: [];
     $from = (int)($data['from'] ?? 0);
     $to = isset($data['to']) && $data['to'] !== '' && $data['to'] !== null ? (int)$data['to'] : null;
-    if ($from < 1 || recordLocationPath($conn, $from) === null) {
+    if ($from < 1 || recordLocationPathAny($conn, $from) === null) {   // existence only; who may manage it is checked below
         echo json_encode(['success' => false, 'error' => 'Location not found']);
         exit;
     }
-    if ($to !== null && ($to === $from || recordLocationPath($conn, $to) === null)) {
+    if ($to !== null && ($to === $from || recordLocationPathAny($conn, $to) === null)) {
         echo json_encode(['success' => false, 'error' => 'Choose another location to move them to.']);
         exit;
     }

@@ -81,7 +81,9 @@ try {
     ok("a company may not use another company's location", throws(fn() => recordLocationCheck($conn, $def, $locZ)));
     ok('an unknown location is refused', throws(fn() => recordLocationCheck($conn, $def, 99999999)));
     ok('blank means none', recordLocationCheck($conn, $def, '') === null);
-    ok('the path is the full path', recordLocationPath($conn, $locDef) === 'ZZ Loc Default');
+    ok('the path is the full path', recordLocationPath($conn, $locDef, $def) === 'ZZ Loc Default');
+    // The rule (includes/asset_locations.php): another company's record never names it.
+    ok("another company's record does not name the Default company's location", recordLocationPath($conn, $locDef, $tenantZ) === null);
 
     // A person with a location.
     $conn->prepare("INSERT INTO users (email, display_name, tenant_id, location_id, is_active, created_at) VALUES ('zz-recloc@example.invalid', 'ZZ Recloc', ?, ?, 1, UTC_TIMESTAMP())")->execute([$def, $locDef]);
@@ -156,7 +158,7 @@ try {
     $d = json_decode(trim($raw), true);
     if ($base !== '') ok('deleting it is refused', is_array($d) && empty($d['success']) && !empty($d['in_use']), substr($raw, 0, 200));
     if ($base !== '') ok('the refusal points at the tool', is_array($d) && str_contains((string)($d['tool'] ?? ''), 'locations-in-use'));
-    ok('the location is still there', recordLocationPath($conn, $locDef) !== null);
+    ok('the location is still there', recordLocationPathAny($conn, $locDef) !== null);
 
     echo "\nLocations in use: moving\n";
     // The ZZ-company ticket's location is none; give the ZZ company a record on locDef? It cannot hold one,

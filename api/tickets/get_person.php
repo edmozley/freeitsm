@@ -84,7 +84,7 @@ try {
     $u['custom_fields'] = RecordFieldsService::forRecord($conn, 'person', (int)$u['id'], $u['tenant_id'] !== null ? (int)$u['tenant_id'] : null);
     // GH #311: where they sit, with its full path for the editor.
     $u['location_id']   = !empty($u['location_id']) ? (int)$u['location_id'] : null;
-    $u['location_path'] = recordLocationPath($conn, $u['location_id']);
+    $u['location_path'] = recordLocationPath($conn, $u['location_id'], $u['tenant_id'] !== null ? (int)$u['tenant_id'] : null);
 
     // The manager's name, for the editor's type-ahead - ONLY when this analyst
     // may see that person. Otherwise null, and the editor keeps the manager

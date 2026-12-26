@@ -37,6 +37,7 @@
  */
 
 require_once __DIR__ . '/../capabilities.php';
+require_once __DIR__ . '/../asset_locations.php';   // a location is named only where the record's company may use it
 require_once __DIR__ . '/../rbac.php';
 require_once __DIR__ . '/../knowledge/visibility.php';
 
@@ -589,7 +590,7 @@ function warbotToolAssetLookup(PDO $conn, array $args, int $analystId): string
            FROM assets a
            LEFT JOIN asset_types        t ON t.id = a.asset_type_id
            LEFT JOIN asset_status_types s ON s.id = a.asset_status_id
-           LEFT JOIN asset_locations    l ON l.id = a.location_id
+           LEFT JOIN asset_locations    l ON l.id = a.location_id" . assetLocationUsableOn($conn, 'l', 'a.tenant_id') . "
           WHERE a.hostname LIKE :q1 ESCAPE '\\\\' OR a.asset_tag LIKE :q2 ESCAPE '\\\\' OR a.service_tag LIKE :q3 ESCAPE '\\\\'
           ORDER BY a.hostname LIMIT 8"
     );

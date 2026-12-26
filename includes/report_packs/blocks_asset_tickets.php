@@ -17,13 +17,14 @@
  */
 
 require_once __DIR__ . '/blocks_tickets.php';
+require_once __DIR__ . '/../asset_locations.php';   // a location is named only where the record's company may use it
 
 /** dimension => [label SQL, joins] for the chart; 'category' is the TICKET's top-level category. */
 const RP_ASSET_TICKET_DIMENSIONS = [
     'model'        => ["COALESCE(NULLIF(TRIM(CONCAT_WS(' ', a.manufacturer, a.model)), ''), 'Model not recorded')", ''],
     'type'         => ["COALESCE(aty.name, 'No type')", 'LEFT JOIN asset_types aty ON aty.id = a.asset_type_id'],
     'manufacturer' => ["COALESCE(NULLIF(a.manufacturer, ''), 'Not recorded')", ''],
-    'location'     => ["COALESCE(al.name, 'No location')", 'LEFT JOIN asset_locations al ON al.id = a.location_id'],
+    'location'     => ["COALESCE(al.name, 'No location')", 'LEFT JOIN asset_locations al ON al.id = a.location_id AND (al.is_shared = 1 OR COALESCE(al.tenant_id, (SELECT d.id FROM tenants d WHERE d.is_default = 1 ORDER BY d.id LIMIT 1)) = COALESCE(a.tenant_id, (SELECT d.id FROM tenants d WHERE d.is_default = 1 ORDER BY d.id LIMIT 1)))'],
     'category'     => [RP_TICKET_DIMENSIONS['category'][0], RP_TICKET_DIMENSIONS['category'][1]],
 ];
 
@@ -93,7 +94,7 @@ function rpAssetTicketsList(PDO $conn, int $analystId, array $o, array $range, $
            JOIN ticket_assets ta ON ta.ticket_id = t.id
            JOIN assets a ON a.id = ta.asset_id
       LEFT JOIN asset_types aty ON aty.id = a.asset_type_id
-      LEFT JOIN asset_locations al ON al.id = a.location_id
+      LEFT JOIN asset_locations al ON al.id = a.location_id" . assetLocationUsableOn($conn, 'al', 'a.tenant_id') . "
          $where
        GROUP BY a.id
        ORDER BY $order

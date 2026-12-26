@@ -458,7 +458,7 @@ function projectDetail(PDO $conn, array $row): array
     $row += $st->fetch(PDO::FETCH_ASSOC) ?: [];
     // GH #311: the site it is about, as its full path.
     require_once __DIR__ . '/../record_locations.php';
-    $row['location_path'] = recordLocationPath($conn, !empty($row['location_id']) ? (int)$row['location_id'] : null);
+    $row['location_path'] = recordLocationPath($conn, !empty($row['location_id']) ? (int)$row['location_id'] : null, isset($row['tenant_id']) && $row['tenant_id'] !== null ? (int)$row['tenant_id'] : null);
     $stats = projectTaskStats($conn, [$id]);
     $project = projectDecorate($row, $stats[$id] ?? [], projectHealthConfig($conn));
     // 6.4.0: its value from each numbering list, for the form's dropdowns.

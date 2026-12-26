@@ -217,7 +217,7 @@ function rpLgxList(PDO $conn, int $analystId, array $o, array $range, $tenant): 
     elseif ($which === 'exception') { $w = "$m = 'exception'"; $p = []; }
     elseif ($which === 'overdue')   { $w = "sh.expected_date IS NOT NULL AND sh.expected_date < UTC_DATE() AND $m IN ('draft', 'ready', 'in_transit')"; $p = []; }
     else                            { $w = 'sh.created_datetime >= ? AND sh.created_datetime < ?'; $p = [$range['from_utc'], $range['to_utc']]; }
-    $st = $conn->prepare("SELECT sh.id, sh.title, sh.direction, sh.created_datetime, sh.from_type, sh.to_type, sh.from_location_id, sh.to_location_id,
+    $st = $conn->prepare("SELECT sh.id, sh.tenant_id, sh.title, sh.direction, sh.created_datetime, sh.from_type, sh.to_type, sh.from_location_id, sh.to_location_id,
                                  sh.from_address, sh.to_address, ls.name AS state, $C AS courier,
                                  COALESCE(NULLIF(fu.preferred_name, ''), NULLIF(fu.display_name, ''), fu.email) AS from_person,
                                  COALESCE(NULLIF(tu.preferred_name, ''), NULLIF(tu.display_name, ''), tu.email) AS to_person,
@@ -233,7 +233,7 @@ function rpLgxList(PDO $conn, int $analystId, array $o, array $range, $tenant): 
     require_once __DIR__ . '/../record_locations.php';
     $end = function (array $r, string $side) use ($conn): string {
         switch ($r[$side . '_type']) {
-            case 'location': return (string)recordLocationPath($conn, $r[$side . '_location_id'] !== null ? (int)$r[$side . '_location_id'] : null);
+            case 'location': return (string)recordLocationPath($conn, $r[$side . '_location_id'] !== null ? (int)$r[$side . '_location_id'] : null, isset($r['tenant_id']) && $r['tenant_id'] !== null ? (int)$r['tenant_id'] : null);
             case 'person':   return (string)$r[$side . '_person'];
             case 'address':  return trim((string)strtok((string)$r[$side . '_address'], "\n"));
         }

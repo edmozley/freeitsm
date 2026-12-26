@@ -51,6 +51,9 @@ const REPORTING_VIEWS_REVISION = 1;
 function reportingViews(): array
 {
     // The Default company owns the rows whose tenant_id is NULL.
+    // TRAP: a location is named only when the record's company may use it - its own, or a
+    // shared one (includes/asset_locations.php, decided 26 Dec 2026) - so an export never
+    // carries another company's private site.
     $company = "COALESCE(%s.tenant_id, (SELECT d.id FROM tenants d WHERE d.is_default = 1 ORDER BY d.id LIMIT 1))";
 
     return [
@@ -134,7 +137,7 @@ LEFT JOIN ticket_origins tor ON tor.id = t.origin_id
 LEFT JOIN teams tm ON tm.id = t.assigned_team_id
 LEFT JOIN analysts ow ON ow.id = t.owner_id
 LEFT JOIN users u ON u.id = t.user_id
-LEFT JOIN asset_locations lo ON lo.id = t.location_id
+LEFT JOIN asset_locations lo ON lo.id = t.location_id AND (lo.is_shared = 1 OR " . sprintf($company, 'lo') . " = " . sprintf($company, 't') . ")
 WHERE t.deleted_datetime IS NULL",
         ],
 
@@ -314,7 +317,7 @@ FROM assets a
 LEFT JOIN tenants tn ON tn.id = " . sprintf($company, 'a') . "
 LEFT JOIN asset_types aty ON aty.id = a.asset_type_id
 LEFT JOIN asset_status_types ast ON ast.id = a.asset_status_id
-LEFT JOIN asset_locations lo ON lo.id = a.location_id
+LEFT JOIN asset_locations lo ON lo.id = a.location_id AND (lo.is_shared = 1 OR " . sprintf($company, 'lo') . " = " . sprintf($company, 'a') . ")
 LEFT JOIN suppliers sp ON sp.id = a.supplier_id
 LEFT JOIN cost_centres ccn ON ccn.id = a.cost_centre_id",
         ],

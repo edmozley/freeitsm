@@ -167,7 +167,7 @@ try {
     $dial = phoneDialTemplate($conn);
     // GH #311: shown as its full path - the reading pane loads the other choices when asked.
     $email['location_id']   = $email['location_id'] !== null ? (int)$email['location_id'] : null;
-    $email['location_path'] = recordLocationPath($conn, $email['location_id']);
+    $email['location_path'] = recordLocationPath($conn, $email['location_id'], $email['tenant_id'] !== null ? (int)$email['tenant_id'] : null);
     $email['requester_dial'] = [];
     foreach (['requester_phone', 'requester_mobile'] as $col) {
         $href = phoneDialHref($dial, $email[$col] ?? null);

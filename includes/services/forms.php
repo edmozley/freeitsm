@@ -628,14 +628,31 @@ class FormsService
      * Floor 2" rather than "Floor 2". Walks up from each id; a cycle or a missing
      * parent just ends the path there.
      *
+     * TRAP: the ancestors are read under the SAME company rule as the search (own, NULL
+     * for Default, plus shared - lookupTenantClause()), so a path stops at a parent the
+     * person may not see instead of naming it (includes/asset_locations.php, 26 Dec 2026).
+     *
      * @param int[] $ids  record ids already allowed for the person asking
+     * @param ?int[] $tenantIds  the person's companies; null = unrestricted
      * @return array<int,string>  id => path label
      */
-    private static function lookupPathLabels(PDO $conn, array $meta, array $ids): array
+    private static function lookupPathLabels(PDO $conn, array $meta, array $ids, ?array $tenantIds): array
     {
         if (!$ids || empty($meta['path_parent_col'])) return [];
-        // The whole table: a locations tree is small, and one query beats one per level.
-        $rows = $conn->query("SELECT `{$meta['id_col']}` AS id, `{$meta['label_col']}` AS label, `{$meta['path_parent_col']}` AS parent FROM `{$meta['table']}`")->fetchAll(PDO::FETCH_ASSOC);
+        // The whole visible table: a locations tree is small, and one query beats one per level.
+        $where = ''; $wArgs = [];
+        if ($tenantIds !== null && !empty($meta['tenant_col']) && isMultiTenant($conn)) {
+            if (!$tenantIds) {
+                [$where, $wArgs] = !empty($meta['shared_col']) && self::lookupColumnExists($conn, $meta['table'], $meta['shared_col'])
+                    ? [" WHERE `{$meta['shared_col']}` = 1", []] : [' WHERE 1 = 0', []];
+            } else {
+                [$c, $wArgs] = self::lookupTenantClause($conn, $meta, $tenantIds);
+                $where = ' WHERE ' . $c;
+            }
+        }
+        $st = $conn->prepare("SELECT `{$meta['id_col']}` AS id, `{$meta['label_col']}` AS label, `{$meta['path_parent_col']}` AS parent FROM `{$meta['table']}`" . $where);
+        $st->execute($wArgs);
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
         $by = [];
         foreach ($rows as $r) $by[(int)$r['id']] = $r;
         $out = [];
@@ -745,7 +762,7 @@ class FormsService
         $rows = array_map(fn($r) => ['id' => (int)$r['id'], 'label' => (string)$r['label']], $rows);
         if (!empty($s['path_parent_col'])) {
             try {
-                $paths = self::lookupPathLabels($conn, $s, array_column($rows, 'id'));
+                $paths = self::lookupPathLabels($conn, $s, array_column($rows, 'id'), $tenantIds);
                 foreach ($rows as &$r) $r['label'] = $paths[$r['id']] ?? $r['label'];
                 unset($r);
             } catch (Throwable $e) {
@@ -862,7 +879,7 @@ class FormsService
             $st->execute([$userId]);
             $id = (int)$st->fetchColumn();
             if ($id <= 0 || !self::lookupValueAllowed($conn, 'cost_centre', $id, self::lookupPortalScope($conn, $userId))) return null;
-            $label = self::lookupRecordLabel($conn, 'cost_centre', $id);
+            $label = self::lookupRecordLabel($conn, 'cost_centre', $id, self::lookupPortalScope($conn, $userId));
             return $label !== null ? ['id' => $id, 'label' => $label] : null;
         } catch (Throwable $e) {
             error_log('FormsService::lookupDefaultFor: ' . $e->getMessage());
@@ -878,7 +895,7 @@ class FormsService
      * @param string $source  a LOOKUP_SOURCES key
      * @param int $id  a record already checked with lookupValueAllowed()
      */
-    private static function lookupRecordLabel(PDO $conn, string $source, int $id): ?string
+    private static function lookupRecordLabel(PDO $conn, string $source, int $id, ?array $tenantIds): ?string
     {
         $s = self::LOOKUP_SOURCES[$source];
         $labelExpr = $s['label_sql'] ?? "`{$s['label_col']}`";
@@ -886,7 +903,7 @@ class FormsService
         $stmt->execute([$id]);
         $label = trim((string)$stmt->fetchColumn());
         if ($label !== '' && !empty($s['path_parent_col'])) {
-            try { $label = self::lookupPathLabels($conn, $s, [$id])[$id] ?? $label; } catch (Throwable $e) { /* the bare name will do */ }
+            try { $label = self::lookupPathLabels($conn, $s, [$id], $tenantIds)[$id] ?? $label; } catch (Throwable $e) { /* the bare name will do */ }
         }
         return $label !== '' ? $label : null;
     }
@@ -2275,7 +2292,7 @@ class FormsService
                     }
                     $scope = $portalUserId !== null ? self::lookupPortalScope($conn, $portalUserId) : $ctx->companyScope;
                     $recordLabel = self::lookupValueAllowed($conn, $source, $lid, $scope, self::lookupFiltersOf($field), $portalUserId !== null)
-                        ? self::lookupRecordLabel($conn, $source, $lid)
+                        ? self::lookupRecordLabel($conn, $source, $lid, $scope)
                         : null;
                     if ($recordLabel === null) {
                         throw new ServiceError('validation', 'invalid_field',

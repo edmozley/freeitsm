@@ -15,6 +15,7 @@
 session_start(['read_and_close' => true]);
 
 require_once '../config.php';
+require_once __DIR__ . '/../includes/asset_locations.php';   // a location is named only where the record's company may use it
 require_once '../includes/functions.php';
 require_once '../includes/i18n.php';
 I18n::initFromSession();
@@ -109,7 +110,7 @@ if ($ready && $ids) {
            FROM assets a
       LEFT JOIN tenants t ON t.id = COALESCE(a.tenant_id, $defaultTenantId)
       LEFT JOIN asset_types at ON at.id = a.asset_type_id
-      LEFT JOIN asset_locations al ON al.id = a.location_id
+      LEFT JOIN asset_locations al ON al.id = a.location_id" . assetLocationUsableOn($conn, 'al', 'a.tenant_id') . "
           WHERE a.id IN ($place)" . $tSql . "
           ORDER BY a.asset_tag IS NULL, a.asset_tag, a.hostname"
     );

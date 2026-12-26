@@ -80,7 +80,10 @@ try {
     $contract['party_label'] = contractPartyLabel($contract);
     // GH #311: the site it covers, as its full path.
     $contract['location_id']   = !empty($contract['location_id']) ? (int)$contract['location_id'] : null;
-    $contract['location_path'] = recordLocationPath($conn, $contract['location_id']);
+    $ctTen = $conn->prepare("SELECT tenant_id FROM contracts WHERE id = ?");
+    $ctTen->execute([(int)$contract['id']]);
+    $ctTenant = $ctTen->fetchColumn();
+    $contract['location_path'] = recordLocationPath($conn, $contract['location_id'], $ctTenant !== false && $ctTenant !== null ? (int)$ctTenant : null);
     $contract['multi_company'] = $multiCompany;   // the view shows the company only when there is a choice
     // GH #569: DPA / TOMs as they apply (the supplier's unless the contract has its own),
     // the transfers, what is still open, and the contract's own values for the edit form.

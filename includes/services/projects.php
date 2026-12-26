@@ -268,7 +268,7 @@ class ProjectsService
         }
 
         foreach ($changes as $f => [$o, $nv]) {
-            self::audit($conn, $id, $ctx->actorId, $f, self::auditDisplay($conn, $f, $o), self::auditDisplay($conn, $f, $nv), self::source($ctx));
+            self::audit($conn, $id, $ctx->actorId, $f, self::auditDisplay($conn, $f, $o, isset($cur['tenant_id']) && $cur['tenant_id'] !== null ? (int)$cur['tenant_id'] : null), self::auditDisplay($conn, $f, $nv, isset($cur['tenant_id']) && $cur['tenant_id'] !== null ? (int)$cur['tenant_id'] : null), self::source($ctx));
         }
         // Going active is when the plan is agreed: change control (3.3.0) baselines it, if the setting says so.
         if (isset($changes['status']) && $changes['status'][1] === 'active') {
@@ -510,7 +510,7 @@ class ProjectsService
         }
 
         self::audit($conn, $id, $ctx->actorId, 'company', $oldName, $target['name'], self::source($ctx));
-        if ($clearLocation) self::audit($conn, $id, $ctx->actorId, 'location_id', self::auditDisplay($conn, 'location_id', $cur['location_id']), null, self::source($ctx));
+        if ($clearLocation) self::audit($conn, $id, $ctx->actorId, 'location_id', self::auditDisplay($conn, 'location_id', $cur['location_id'], isset($cur['tenant_id']) && $cur['tenant_id'] !== null ? (int)$cur['tenant_id'] : null), null, self::source($ctx));
         // Every task that moved says why, as a task move does for its subtasks.
         $aud = $conn->prepare("INSERT INTO task_audit (task_id, analyst_id, field_name, old_value, new_value, source, created_datetime)
                                VALUES (?, ?, 'Company', ?, ?, ?, UTC_TIMESTAMP())");
@@ -1409,10 +1409,11 @@ class ProjectsService
      * @param string $field  the project column the value belongs to
      * @param mixed $v  the stored value
      */
-    private static function auditDisplay(PDO $conn, string $field, $v): ?string
+    private static function auditDisplay(PDO $conn, string $field, $v, ?int $projectTenant = null): ?string
     {
         if ($v === null || $v === '') return null;
-        if ($field === 'location_id') return recordLocationPath($conn, (int)$v) ?? '#' . $v;   // GH #311
+        // GH #311; as the project's company may see it (includes/asset_locations.php), else its id.
+        if ($field === 'location_id') return recordLocationPath($conn, (int)$v, $projectTenant) ?? '#' . $v;
         if ($field === 'owner_analyst_id') {
             $st = $conn->prepare("SELECT full_name FROM analysts WHERE id = ?");
             $st->execute([(int)$v]);

@@ -796,7 +796,7 @@ class TicketsService
             if ($newLoc !== $curLoc) {
                 $updates[] = 'location_id = ?';
                 $args[]    = $newLoc;
-                $audits[]  = ['Location', recordLocationPath($conn, $curLoc), recordLocationPath($conn, $newLoc)];
+                $audits[]  = ['Location', recordLocationPath($conn, $curLoc, $current['tenant_id'] !== null ? (int)$current['tenant_id'] : null), recordLocationPath($conn, $newLoc, $locTenant)];
             }
         }
 

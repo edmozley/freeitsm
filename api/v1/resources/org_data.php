@@ -268,7 +268,7 @@ function apiLocationVisible(PDO $conn, array $apiKey, int $id): ?array
     return apiKeyCanAccessTenant($conn, $apiKey, $owner) ? $row : null;
 }
 
-function apiLocationShape(PDO $conn, array $r): array
+function apiLocationShape(PDO $conn, array $r, array $apiKey): array
 {
     $isShared = (int)$r['is_shared'] === 1;
     return [
@@ -279,7 +279,8 @@ function apiLocationShape(PDO $conn, array $r): array
         'is_shared'     => $isShared,
         // null for a shared one (it is every company's); the Default company owns the NULL rows.
         'company_id'    => $isShared ? null : ($r['tenant_id'] === null ? getDefaultTenantId($conn) : (int)$r['tenant_id']),
-        'path'          => apiAssetLocationPath($conn, (int)$r['id']),
+        // The path as the key's companies see it: an ancestor they may not see is not named.
+        'path'          => apiAssetLocationPath($conn, (int)$r['id'], readerCompanyScope($conn, (int)($apiKey['analyst_id'] ?? 0), $apiKey['company_scope'] ?? null)),
     ];
 }
 
@@ -305,7 +306,7 @@ function apiLocationsCanShare(PDO $conn, array $apiKey, int $analystId): bool
 function apiAssetLocationsGet(PDO $conn, array $apiKey, array $params, array $body): void {
     $row = apiLocationVisible($conn, $apiKey, (int)$params[0]);
     if (!$row) apiError(404, 'not_found', 'Location not found.');
-    apiRespond(apiLocationShape($conn, $row));
+    apiRespond(apiLocationShape($conn, $row, $apiKey));
 }
 
 // POST /asset-locations - in company_id, else the key's default company; is_shared for everyone's.
@@ -320,7 +321,7 @@ function apiAssetLocationsCreate(PDO $conn, array $apiKey, array $params, array 
     }
     try {
         $id = AssetLocationsService::save($conn, $in, null, $company, apiLocationsCanShare($conn, $apiKey, $analystId));
-        apiRespond(apiLocationShape($conn, apiLocationVisible($conn, $apiKey, $id)), 201);
+        apiRespond(apiLocationShape($conn, apiLocationVisible($conn, $apiKey, $id), $apiKey), 201);
     } catch (ServiceError $e) { apiFailFromService($e); }
 }
 
@@ -340,6 +341,6 @@ function apiAssetLocationsUpdate(PDO $conn, array $apiKey, array $params, array 
     $company = ($row['tenant_id'] === null) ? getDefaultTenantId($conn) : (int)$row['tenant_id'];
     try {
         AssetLocationsService::save($conn, $in, $id, $company, apiLocationsCanShare($conn, $apiKey, $analystId));
-        apiRespond(apiLocationShape($conn, apiLocationVisible($conn, $apiKey, $id)));
+        apiRespond(apiLocationShape($conn, apiLocationVisible($conn, $apiKey, $id), $apiKey));
     } catch (ServiceError $e) { apiFailFromService($e); }
 }

@@ -308,7 +308,7 @@ final class LogisticsService
         $end = function (string $side) use ($conn, $r) {
             $type = $r[$side . '_type'];
             if ($type === 'location') return ['type' => 'location', 'id' => $r[$side . '_location_id'] !== null ? (int)$r[$side . '_location_id'] : null,
-                                              'label' => recordLocationPath($conn, $r[$side . '_location_id'] !== null ? (int)$r[$side . '_location_id'] : null)];
+                                              'label' => recordLocationPath($conn, $r[$side . '_location_id'] !== null ? (int)$r[$side . '_location_id'] : null, isset($r['tenant_id']) && $r['tenant_id'] !== null ? (int)$r['tenant_id'] : null)];
             if ($type === 'person') return ['type' => 'person', 'id' => $r[$side . '_user_id'] !== null ? (int)$r[$side . '_user_id'] : null, 'label' => $r[$side . '_person']];
             if ($type === 'address') return ['type' => 'address', 'id' => null, 'label' => $r[$side . '_address']];
             return ['type' => null, 'id' => null, 'label' => null];
@@ -687,7 +687,7 @@ final class LogisticsService
     {
         $s = self::shape($conn, self::load($conn, $ctx, $id));
         $a = $conn->prepare(
-            "SELECT a.id, a.hostname, a.asset_tag, a.service_tag, a.manufacturer, a.model, a.location_id, ast.name AS status_name
+            "SELECT a.id, a.tenant_id, a.hostname, a.asset_tag, a.service_tag, a.manufacturer, a.model, a.location_id, ast.name AS status_name
                FROM logistics_shipment_assets x JOIN assets a ON a.id = x.asset_id
                LEFT JOIN asset_status_types ast ON ast.id = a.asset_status_id
               WHERE x.shipment_id = ? ORDER BY a.hostname, a.id"
@@ -695,7 +695,7 @@ final class LogisticsService
         $a->execute([$id]);
         $s['assets'] = array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['hostname'] ?: ($r['asset_tag'] ?: ('#' . $r['id'])),
             'asset_tag' => $r['asset_tag'], 'service_tag' => $r['service_tag'], 'model' => trim(($r['manufacturer'] ?? '') . ' ' . ($r['model'] ?? '')),
-            'location' => recordLocationPath($conn, $r['location_id'] !== null ? (int)$r['location_id'] : null), 'status' => $r['status_name']],
+            'location' => recordLocationPath($conn, $r['location_id'] !== null ? (int)$r['location_id'] : null, isset($r['tenant_id']) && $r['tenant_id'] !== null ? (int)$r['tenant_id'] : null), 'status' => $r['status_name']],
             $a->fetchAll(PDO::FETCH_ASSOC));
         $h = $conn->prepare("SELECT l.field_name, l.old_value, l.new_value, l.created_datetime, an.full_name AS analyst_name
                                FROM logistics_audit l LEFT JOIN analysts an ON an.id = l.analyst_id WHERE l.shipment_id = ? ORDER BY l.id DESC LIMIT 300");
@@ -1035,7 +1035,7 @@ final class LogisticsService
             if ($applyReceipt) {
                 $conn->prepare("UPDATE logistics_shipments SET received_applied = 1 WHERE id = ?")->execute([$id]);
                 if ($ids) self::audit($conn, $ctx, $id, 'received_applied', null, count($ids) . ' asset(s) '
-                    . ($s['to_type'] === 'location' ? 'moved to ' . recordLocationPath($conn, (int)$s['to_location_id'])
+                    . ($s['to_type'] === 'location' ? 'moved to ' . recordLocationPath($conn, (int)$s['to_location_id'], isset($s['tenant_id']) && $s['tenant_id'] !== null ? (int)$s['tenant_id'] : null)
                        : ($s['to_type'] === 'person' ? 'assigned to ' . $s['to_person'] : 'received')));
             }
             if ($owns) $conn->commit();

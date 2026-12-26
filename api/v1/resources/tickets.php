@@ -78,7 +78,7 @@ function apiSerializeTicket(array $r): array {
         'origin'        => $rel($r['origin_id'], $r['origin_name']),
         'department'    => $rel($r['department_id'], $r['department_name']),
         // GH #311: {id, name, path} or null. Write it as location_id.
-        'location'      => recordLocationRefFor(!empty($r['location_id']) ? (int)$r['location_id'] : null),
+        'location'      => recordLocationRefFor(!empty($r['location_id']) ? (int)$r['location_id'] : null, isset($r['tenant_id']) && $r['tenant_id'] !== null ? (int)$r['tenant_id'] : null),
         'assigned_analyst' => $rel($r['assigned_analyst_id'], $r['analyst_name']),
         'requester'     => $r['user_id'] === null ? null : [
             'id'    => (int)$r['user_id'],

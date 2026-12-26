@@ -123,7 +123,7 @@ final class ConsumablesService
         return array_map(fn($r) => [
             'id' => (int)$r['id'], 'name' => $r['name'],
             'location_id' => $r['location_id'] !== null ? (int)$r['location_id'] : null,
-            'location' => recordLocationPath($conn, $r['location_id'] !== null ? (int)$r['location_id'] : null),
+            'location' => recordLocationPath($conn, $r['location_id'] !== null ? (int)$r['location_id'] : null, $tenantId),
             'is_active' => (int)$r['is_active'] === 1, 'units' => (int)$r['units'], 'first' => (int)$r['id'] === $first,
         ], $st->fetchAll(PDO::FETCH_ASSOC));
     }
@@ -214,14 +214,14 @@ final class ConsumablesService
         if ($cur) {
             $conn->prepare("UPDATE consumable_stores SET name = ?, location_id = ?, is_active = ? WHERE id = ?")->execute([$name, $loc, $active, $id]);
             self::audit($conn, $ctx, [], 'store.' . $id . '.name', $cur['name'], $name);
-            self::audit($conn, $ctx, [], 'store.' . $id . '.location', recordLocationPath($conn, $cur['location_id'] !== null ? (int)$cur['location_id'] : null), recordLocationPath($conn, $loc));
+            self::audit($conn, $ctx, [], 'store.' . $id . '.location', recordLocationPath($conn, $cur['location_id'] !== null ? (int)$cur['location_id'] : null, $tenant), recordLocationPath($conn, $loc, $tenant));
             self::audit($conn, $ctx, [], 'store.' . $id . '.active', (int)$cur['is_active'] ? 'on' : 'off', $active ? 'on' : 'off');
             return $id;
         }
         self::storeFor($conn, $tenant);   // the first store exists before a second is added, so "first" never moves
         $conn->prepare("INSERT INTO consumable_stores (tenant_id, name, location_id, is_active) VALUES (?, ?, ?, ?)")->execute([$tenant, $name, $loc, $active]);
         $newId = (int)$conn->lastInsertId();
-        self::audit($conn, $ctx, [], 'store.' . $newId . '.created', null, $name . ' (' . recordLocationPath($conn, $loc) . ')');
+        self::audit($conn, $ctx, [], 'store.' . $newId . '.created', null, $name . ' (' . recordLocationPath($conn, $loc, $tenant) . ')');
         return $newId;
     }
 

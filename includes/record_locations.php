@@ -96,35 +96,43 @@ function recordLocationStillValid(PDO $conn, ?int $tenantId, ?int $locationId): 
 }
 
 /**
- * "UK > London > Floor 2" for a location, or null when it does not exist.
- * One read of the whole tree per request.
+ * "UK > London > Floor 2" for a record's location, as the RECORD'S company may see it:
+ * null when there is none or that company may not use it; the path stops at an ancestor
+ * it may not see, without naming it.
+ *
+ * TRAP: $recordTenant is required on purpose - the record's own company (null = the
+ * Default company). A tree of every location named other companies' private sites
+ * (includes/asset_locations.php has the one rule, decided 26 Dec 2026).
+ *
+ * @param ?int $recordTenant  the record's company; null = the Default company
  */
-function recordLocationPath(PDO $conn, ?int $id): ?string
+function recordLocationPath(PDO $conn, ?int $id, ?int $recordTenant): ?string
 {
-    static $all = null;
     if (!$id) return null;
-    if ($all === null) {
-        $all = [];
-        foreach ($conn->query("SELECT id, name, parent_id FROM asset_locations")->fetchAll(PDO::FETCH_ASSOC) as $r) {
-            $all[(int)$r['id']] = $r;
-        }
-    }
-    $parts = []; $seen = []; $cur = $id;
-    while ($cur && isset($all[$cur]) && !isset($seen[$cur])) {
-        $seen[$cur] = true;
-        array_unshift($parts, (string)$all[$cur]['name']);
-        $cur = (int)$all[$cur]['parent_id'];
-    }
-    return $parts ? implode(' > ', $parts) : null;
+    return assetLocationPathIn(assetLocationVisibleTree($conn, assetLocationRecordCompanies($conn, $recordTenant)), $id, ' > ');
 }
 
 /**
- * The REST API's shape for a location: {id, name, path}, or null.
+ * The path with no company rule - ONLY for the Locations management screens, whose
+ * callers have already checked that the person may manage this location
+ * (recordLocationManageError(), System -> Locations).
  */
-function recordLocationRef(PDO $conn, ?int $id): ?array
+function recordLocationPathAny(PDO $conn, ?int $id): ?string
 {
     if (!$id) return null;
-    $path = recordLocationPath($conn, $id);
+    return assetLocationPathIn(assetLocationVisibleTree($conn, null), $id, ' > ');
+}
+
+/**
+ * The REST API's shape for a record's location: {id, name, path}, or null - as the
+ * record's company may see it (recordLocationPath()).
+ *
+ * @param ?int $recordTenant  the record's company; null = the Default company
+ */
+function recordLocationRef(PDO $conn, ?int $id, ?int $recordTenant): ?array
+{
+    if (!$id) return null;
+    $path = recordLocationPath($conn, $id, $recordTenant);
     if ($path === null) return null;
     $parts = explode(' > ', $path);
     return ['id' => $id, 'name' => end($parts), 'path' => $path];
@@ -134,13 +142,15 @@ function recordLocationRef(PDO $conn, ?int $id): ?array
  * recordLocationRef() for a REST serializer that is not handed a connection
  * (they are also called by name from array_map). Connects once, and only when
  * a record actually has a location.
+ *
+ * @param ?int $recordTenant  the record's company; null = the Default company
  */
-function recordLocationRefFor(?int $id): ?array
+function recordLocationRefFor(?int $id, ?int $recordTenant): ?array
 {
     static $conn = null;
     if (!$id) return null;
     $conn ??= connectToDatabase();
-    return recordLocationRef($conn, $id);
+    return recordLocationRef($conn, $id, $recordTenant);
 }
 
 /**
@@ -159,7 +169,7 @@ function recordLocationOptions(PDO $conn, ?int $tenantId): array
     $st->execute($args);
     $out = [];
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
-        $path = recordLocationPath($conn, (int)$r['id']);
+        $path = recordLocationPath($conn, (int)$r['id'], $tid);
         if ($path !== null) $out[] = ['id' => (int)$r['id'], 'path' => $path, 'shared' => (int)$r['is_shared'] === 1];
     }
     usort($out, fn($a, $b) => strnatcasecmp($a['path'], $b['path']));
@@ -315,8 +325,9 @@ function recordLocationRecords(PDO $conn, int $locationId, int $limit = 25): arr
 function recordLocationMove(PDO $conn, int $actorId, int $fromId, ?int $toId): array
 {
     $moved = []; $skipped = [];
-    $fromPath = recordLocationPath($conn, $fromId);
-    $toPath = $toId ? recordLocationPath($conn, $toId) : null;
+    // A management action, checked by the caller (recordLocationManageError()): the full paths.
+    $fromPath = recordLocationPathAny($conn, $fromId);
+    $toPath = $toId ? recordLocationPathAny($conn, $toId) : null;
     $conn->beginTransaction();
     try {
         foreach (RECORD_LOCATION_TABLES as $table => $kind) {
@@ -334,7 +345,7 @@ function recordLocationMove(PDO $conn, int $actorId, int $fromId, ?int $toId): a
                     // The asset's own history, as an edit on the asset records it (field 'location', names).
                     $conn->prepare("INSERT INTO asset_history (asset_id, analyst_id, field_name, old_value, new_value, created_datetime)
                                     VALUES (?, ?, 'location', ?, ?, UTC_TIMESTAMP())")
-                         ->execute([(int)$r['id'], $actorId > 0 ? $actorId : null, recordLocationRef($conn, $fromId)['name'] ?? null, $toId ? (recordLocationRef($conn, $toId)['name'] ?? null) : null]);
+                         ->execute([(int)$r['id'], $actorId > 0 ? $actorId : null, recordLocationRef($conn, $fromId, $tenant)['name'] ?? null, $toId ? (recordLocationRef($conn, $toId, $tenant)['name'] ?? null) : null]);   // as that asset's company sees them
                 } elseif ($table === 'tickets') {
                     $conn->prepare("INSERT INTO ticket_audit (ticket_id, analyst_id, field_name, old_value, new_value, created_datetime)
                                     VALUES (?, ?, 'Location', ?, ?, UTC_TIMESTAMP())")

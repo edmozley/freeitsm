@@ -20,13 +20,15 @@ locationsRequireAccessJson(true);
 try {
     $conn = connectToDatabase();
     $id = (int)($_GET['id'] ?? 0);
-    $path = $id > 0 ? recordLocationPath($conn, $id) : null;
+    $path = $id > 0 ? recordLocationPathAny($conn, $id) : null;
     if ($path === null) {
         echo json_encode(['success' => false, 'error' => 'Location not found']);
         exit;
     }
     $reason = recordLocationManageError($conn, (int)$_SESSION['analyst_id'], $id);
     if ($reason !== null) {
+        // Not theirs to manage: the path only as far as their own companies may see it.
+        $path = assetLocationPathIn(assetLocationVisibleTree($conn, getAccessibleTenantIds($conn, (int)$_SESSION['analyst_id'])), $id, ' > ');
         echo json_encode(['success' => true, 'path' => $path, 'can_manage' => false, 'reason' => $reason]);
         exit;
     }

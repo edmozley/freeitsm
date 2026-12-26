@@ -250,8 +250,13 @@ try {
             $args[]  = $like;
         }
         if ($locationTableExists) {
-            $terms[] = 'EXISTS (SELECT 1 FROM asset_locations l WHERE l.id = a.location_id AND l.name LIKE ?)';
+            // TRAP: only a location the asset's company may use (includes/asset_locations.php) -
+            // or a search for another company's private name would say which assets sit there.
+            require_once '../../includes/asset_locations.php';
+            [$luSql, $luArgs] = assetLocationUsableSql($conn, 'l', 'a.tenant_id');
+            $terms[] = 'EXISTS (SELECT 1 FROM asset_locations l WHERE l.id = a.location_id AND l.name LIKE ?' . $luSql . ')';
             $args[]  = $like;
+            foreach ($luArgs as $la) $args[] = $la;
         }
         if ($contractAssetsTableExists) {
             $terms[] = 'EXISTS (SELECT 1 FROM contract_assets ca
@@ -337,22 +342,15 @@ try {
     $locTableCheck = $conn->prepare("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = ? AND table_name = 'asset_locations'");
     $locTableCheck->execute([DB_NAME]);
     if ((int)$locTableCheck->fetchColumn() > 0) {
-        $locRows = $conn->query("SELECT id, name, parent_id FROM asset_locations")->fetchAll(PDO::FETCH_ASSOC);
-        $locById = [];
-        foreach ($locRows as $lr) { $locById[(int)$lr['id']] = $lr; }
-        $pathOf = function ($id) use ($locById) {
-            $parts = [];
-            $guard = 0;
-            while ($id !== null && isset($locById[$id]) && $guard++ < 1000) {
-                array_unshift($parts, $locById[$id]['name']);
-                $id = $locById[$id]['parent_id'] !== null ? (int)$locById[$id]['parent_id'] : null;
-            }
-            return implode(' › ', $parts);
-        };
+        // TRAP: each asset's location as ITS company may see it (own, or shared): an older
+        // row pointing at another company's location shows none, and a path stops at an
+        // ancestor that company may not see (includes/asset_locations.php).
+        require_once '../../includes/asset_locations.php';
         foreach ($assets as &$a) {
             $lid = isset($a['location_id']) && $a['location_id'] !== null ? (int)$a['location_id'] : null;
-            $a['location_name'] = $lid !== null && isset($locById[$lid]) ? $locById[$lid]['name'] : null;
-            $a['location_path'] = $lid !== null ? $pathOf($lid) : null;
+            $tree = assetLocationVisibleTree($conn, assetLocationRecordCompanies($conn, isset($a['tenant_id']) && $a['tenant_id'] !== null ? (int)$a['tenant_id'] : null));
+            $a['location_name'] = $lid !== null && isset($tree[$lid]) ? $tree[$lid]['name'] : null;
+            $a['location_path'] = assetLocationPathIn($tree, $lid);
         }
         unset($a);
     }

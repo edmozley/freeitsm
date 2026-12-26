@@ -114,7 +114,7 @@ function apiSerializeProject(PDO $conn, array $p, int $viewer = 0): array {
         'approval'        => $p['approval_status'] ?? null,
         'project_manager' => $rel($p['owner_analyst_id'], $p['owner_name'] ?? null),
         // GH #311: the site it is about - {id, name, path} or null. Write it as location_id.
-        'location'        => recordLocationRef($conn, !empty($p['location_id']) ? (int)$p['location_id'] : null),
+        'location'        => recordLocationRef($conn, !empty($p['location_id']) ? (int)$p['location_id'] : null, isset($p['tenant_id']) && $p['tenant_id'] !== null ? (int)$p['tenant_id'] : null),
         'start_date'      => $p['start_date'],
         'target_end_date' => $p['target_end_date'],
         'actual_end_date' => $p['actual_end_date'],

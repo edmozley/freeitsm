@@ -32,6 +32,7 @@
  */
 
 require_once __DIR__ . '/tenancy.php';
+require_once __DIR__ . '/asset_locations.php';   // a location is named only where the record's company may use it
 require_once __DIR__ . '/service_context.php';
 require_once __DIR__ . '/money.php';   // GH #189: currencies are checked against the registry
 
@@ -786,7 +787,7 @@ function leaseDueBack(PDO $conn, int $analystId, int $days = 90, int $leaseId = 
            JOIN assets a ON a.id = la.asset_id
       LEFT JOIN lease_outcomes lo ON lo.id = la.outcome_id
       LEFT JOIN suppliers su ON su.id = l.supplier_id
-      LEFT JOIN asset_locations al ON al.id = a.location_id
+      LEFT JOIN asset_locations al ON al.id = a.location_id" . assetLocationUsableOn($conn, 'al', 'a.tenant_id') . "
       LEFT JOIN tenants t ON t.id = COALESCE(l.tenant_id, ?)
           WHERE $where
        ORDER BY (COALESCE(la.end_date, s.end_date) IS NULL), COALESCE(la.end_date, s.end_date), l.name, a.hostname"

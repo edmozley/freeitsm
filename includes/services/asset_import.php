@@ -506,7 +506,16 @@ class AssetImportService
             // config lists are "global defaults + this company's own".
             $sql = "SELECT id FROM {$table} WHERE LOWER(name) = LOWER(?)";
             $params = [$raw];
-            if (self::hasTenantColumn($conn, $table)) {
+            if ($table === 'asset_locations') {
+                // TRAP: locations follow their own rule - this company's (no-company ones only
+                // for the Default company) plus the shared ones - never "every no-company row"
+                // (includes/asset_locations.php). A private name of another company resolves
+                // to nothing, as if it did not exist.
+                require_once __DIR__ . '/../asset_locations.php';
+                [$lSql, $lArgs] = assetLocationScopeFor($conn, assetLocationRecordCompanies($conn, $tenantId), '');
+                $sql .= $lSql;
+                $params = array_merge($params, $lArgs);
+            } elseif (self::hasTenantColumn($conn, $table)) {
                 $sql .= " AND (tenant_id IS NULL" . ($tenantId !== null ? " OR tenant_id = ?" : "") . ")";
                 if ($tenantId !== null) {
                     $params[] = $tenantId;
