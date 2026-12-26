@@ -66,6 +66,15 @@ function getSystemAreas() {
             'desc'     => 'system.landing.analysts_desc',
             'keywords' => 'system.landing.analysts_keywords',
         ],
+        // Discussion #545: show profile photos, and whether analysts may set their own.
+        [
+            'icon'     => 'profile_photos',
+            'url'      => 'profile-photos/',
+            'group'    => 'people',
+            'title'    => 'system.landing.profile_photos_title',
+            'desc'     => 'system.landing.profile_photos_desc',
+            'keywords' => 'system.landing.profile_photos_keywords',
+        ],
         [
             'icon'     => 'teams',
             'url'      => 'teams/',
@@ -625,6 +634,8 @@ function systemAreaIcon($key) {
         'companies'   => '<path d="M3 21h18"></path><path d="M9 8h1"></path><path d="M9 12h1"></path><path d="M9 16h1"></path><path d="M14 8h1"></path><path d="M14 12h1"></path><path d="M14 16h1"></path><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"></path>',
         // A coin over a branching line: money, split into a hierarchy.
         // A camera: the Photo Album.
+        // A portrait in a frame: profile photos (discussion #545).
+        'profile_photos' => '<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="12" cy="10" r="3"></circle><path d="M6.5 19a5.5 5.5 0 0 1 11 0"></path>',
         'photo_album' => '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle>',
         'locations' => '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle>',
         'custom_fields' => '<rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h6"></path><path d="M7 13h10"></path><path d="M7 17h4"></path>',
@@ -704,6 +715,11 @@ function systemAreaSettings(): array
             ['favourites', 'system.currencies.fav_heading'],
             ['format',     'system.currencies.format_heading'],
             ['exceptions', 'system.currencies.exc_heading'],
+        ],
+        'profile-photos/' => [
+            ['showing', 'system.photos.show_heading'],
+            ['sources', 'system.photos.sources_heading'],
+            ['stored',  'system.photos.stored_heading'],
         ],
         'date-formats/' => [
             ['date-format', 'system.dateformat.date_heading'],

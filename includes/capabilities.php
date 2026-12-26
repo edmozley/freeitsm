@@ -461,6 +461,9 @@ enum Cap: string
     // the holder wrote; ANY anyone's (and the System's) - sensitive, it rewrites the record.
     case TICKETS_ENTRIES_OWN     = 'tickets.entries_own';
     case TICKETS_ENTRIES_ANY     = 'tickets.entries_any';
+    // Discussion #545: upload and remove other people's and analysts' profile photos
+    // (an analyst's OWN photo is a System -> Profile photos setting instead).
+    case TICKETS_PEOPLE_PHOTOS   = 'tickets.people_photos';
 
     // ---------------------------------------------------------------------------
     // What a capability knows about itself. The details live in the module's settings

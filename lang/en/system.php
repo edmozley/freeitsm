@@ -165,6 +165,9 @@ return [
         'analysts_title'    => 'Analysts',
         'analysts_desc'     => 'Manage analyst accounts — create, edit and deactivate users, reset passwords, assign single sign-on and teams, and set per-company access.',
         'analysts_keywords' => 'analysts users accounts staff agents people login passwords reset sso team membership access user management',
+        'profile_photos_title'    => 'Profile photos',
+        'profile_photos_desc'     => 'Show photos of people and analysts, choose whether analysts may set their own, and see where the photos come from.',
+        'profile_photos_keywords' => 'profile photos pictures avatars headshots faces images people analysts entra microsoft 365 active directory ldap thumbnail',
         'teams_title'       => 'Teams',
         'teams_desc'        => 'Manage the teams analysts belong to. Teams are used across tickets, tasks, contracts and workflows for assignment and access.',
         'teams_keywords'    => 'teams groups squads assignment routing access members analysts departments',
@@ -2420,6 +2423,42 @@ return [
         'pos_preview'   => 'Notifications will appear here',
         'anim_preview'  => 'Preview: {anim} animation',
         'save_failed'   => 'Failed to save',
+    ],
+
+    // Profile photos page (system/profile-photos/index.php) - discussion #545
+    'photos' => [
+        'title'    => 'Profile photos',
+        'subtitle' => 'Photos of people and analysts, shown beside their names. Nothing shows until you switch it on here.',
+        'not_ready' => 'Run Database Verification (System -> Database) to create the table that holds the photos.',
+        'no_gd'     => 'This server\'s PHP has no GD extension, so photos cannot be resized and new ones cannot be uploaded or imported. Turn on the gd extension in php.ini.',
+
+        'show_heading' => 'Showing photos',
+        'show_desc'    => 'When this is off, no photo is shown anywhere and initials are used, as before. Photos already stored are kept.',
+        'show'         => 'Show profile photos',
+        'show_hint'    => 'On the person page, the analyst list, tickets and the account button in the header.',
+        'self'         => 'Analysts may set their own photo',
+        'self_hint'    => 'Adds Your photo to Preferences. Off: only analysts with the "Upload and remove other people\'s and analysts\' profile photos" permission can change a photo.',
+
+        'sources_heading' => 'Where photos come from',
+        'sources_desc'    => 'A photo set by hand always wins. A directory import only replaces a photo it brought in itself, or fills a gap.',
+        'source_hand'     => 'By hand: Upload on the person page or the analyst page, Your photo in Preferences, or the REST API.',
+        'source_dir'      => 'Imported: tick Import profile photos on a Microsoft 365 or Active Directory / LDAP provider (System -> Authentication). Photos come in with each directory sync.',
+        'source_who'      => 'Changing someone else\'s photo needs the permission above, in Tickets -> Settings -> Permissions.',
+        'importing'       => 'Importing from {n} provider(s).',
+        'importing_hint'  => 'Their photos arrive at the next directory sync.',
+
+        'stored_heading'  => 'Photos stored',
+        'stored_people'   => 'People',
+        'stored_analysts' => 'Analysts',
+        'from_manual'     => 'Uploaded by an analyst',
+        'from_self'       => 'Set by the analyst',
+        'from_api'        => 'Set through the REST API',
+        'from_entra'      => 'Microsoft 365',
+        'from_ldap'       => 'Active Directory / LDAP',
+        'privacy_note'    => 'A photo is personal data. It is deleted when the person or analyst is anonymised, and a directory photo goes when the directory no longer has one.',
+
+        'saved'       => 'Saved',
+        'save_failed' => 'Failed to save',
     ],
 
     // Date and time formats page (system/date-formats/index.php)

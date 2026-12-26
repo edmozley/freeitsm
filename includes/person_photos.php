@@ -1,0 +1,271 @@
+<?php
+/**
+ * Profile photos (discussion #545) - one photo per person (a `users` row) and per analyst.
+ *
+ *   personPhotosReady($conn)                       the table exists
+ *   personPhotosShown($conn)                       System -> Profile photos: Show profile photos (off)
+ *   personPhotoSelfAllowed($conn)                  ... Analysts can set their own photo (off)
+ *   personPhotoMake($bytes)                        the uploaded picture, re-drawn to 96 and 32 px squares
+ *   personPhotoSetByHand(...)                      Upload on a page, the analyst's own, or the REST API
+ *   personPhotoSetFromSync(...)                    a directory import (Entra, LDAP)
+ *   personPhotoRemove(...) / personPhotoGet(...)   remove one / read one to serve it
+ *   personPhotoCanChange(...) / personPhotoCanSee(...)
+ *
+ * THE RULE for more than one source (decided 26 Dec 2026, wiki Profile-Photos-Design):
+ *  - a person has ONE photo, and the row remembers where it came from;
+ *  - a photo set BY HAND (manual, self, api) wins - no sync replaces it until it is removed;
+ *  - a DIRECTORY (entra, ldap) replaces only a photo it set itself (same source and the same
+ *    provider), or fills an empty one; a photo the directory no longer has is removed only if
+ *    that directory set it. So two directories holding the same person never fight.
+ *
+ * TRAP: a photo is never stored or served as it was uploaded. It is decoded by GD and drawn
+ * again as a JPEG - nothing that can carry a script (SVG, HTML) survives, and EXIF (GPS,
+ * camera) is dropped with it.
+ *
+ * TRAP: serving checks the reader may see that person, exactly as the person's page does
+ * (analystCanAccessUser()); a photo id in an address grants nothing.
+ */
+
+require_once __DIR__ . '/tenancy.php';
+require_once __DIR__ . '/rbac.php';
+
+const PERSON_PHOTO_TYPES = ['user', 'analyst'];
+const PERSON_PHOTO_HAND_SOURCES = ['manual', 'self', 'api'];
+const PERSON_PHOTO_SYNC_SOURCES = ['entra', 'ldap'];
+const PERSON_PHOTO_MAX_BYTES = 5 * 1048576;   // what may be uploaded (it is stored far smaller)
+const PERSON_PHOTO_MIN_SIDE = 96;             // smaller cannot fill the 96 px square without blurring
+const PERSON_PHOTO_MAX_SIDE = 8000;           // a 64-megapixel picture is plenty; larger is refused before decoding
+
+/** Has Database Verification created person_photos? */
+function personPhotosReady(PDO $conn): bool
+{
+    static $ready = [];
+    $k = spl_object_id($conn);
+    if (!isset($ready[$k])) {
+        try { $conn->query("SELECT 1 FROM person_photos LIMIT 0"); $ready[$k] = true; }
+        catch (Throwable $e) { $ready[$k] = false; }
+    }
+    return $ready[$k];
+}
+
+/** A System -> Profile photos tick (system_settings, '1' = on; absent = off). */
+function personPhotoSetting(PDO $conn, string $key): bool
+{
+    static $cache = [];
+    $k = spl_object_id($conn) . $key;
+    if (!array_key_exists($k, $cache)) {
+        try {
+            $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
+            $st->execute([$key]);
+            $cache[$k] = (string)$st->fetchColumn() === '1';
+        } catch (Throwable $e) {
+            $cache[$k] = false;
+        }
+    }
+    return $cache[$k];
+}
+
+/** Show profile photos - off by default: initials everywhere, as before. */
+function personPhotosShown(PDO $conn): bool
+{
+    return personPhotosReady($conn) && personPhotoSetting($conn, 'people_photos_show');
+}
+
+/** Analysts can set their own photo (Preferences) - off by default. */
+function personPhotoSelfAllowed(PDO $conn): bool
+{
+    return personPhotosShown($conn) && personPhotoSetting($conn, 'people_photos_self');
+}
+
+/** Can this server re-draw pictures? GD with JPEG (Docker ships it, #424). */
+function personPhotoGd(): bool
+{
+    return function_exists('imagecreatefromstring') && function_exists('imagejpeg');
+}
+
+/**
+ * An uploaded picture as the two stored squares, cut from its middle.
+ *
+ * @return array{96: string, 32: string}  JPEG bytes
+ * @throws ServiceError validation - not a JPEG, PNG or WebP, too large, too small, unreadable
+ */
+function personPhotoMake(string $bytes): array
+{
+    require_once __DIR__ . '/service_context.php';
+    if (!personPhotoGd()) throw new ServiceError('conflict', 'no_gd', 'This server cannot store photos: the PHP GD extension is not installed.');
+    if ($bytes === '') throw new ServiceError('validation', 'missing_field', 'No photo was sent.');
+    if (strlen($bytes) > PERSON_PHOTO_MAX_BYTES) throw new ServiceError('validation', 'invalid_file', 'A photo can be at most 5 MB.');
+    $info = @getimagesizefromstring($bytes);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+        throw new ServiceError('validation', 'invalid_file', 'A photo must be a JPEG, PNG or WebP picture.');
+    }
+    [$w, $h] = [(int)$info[0], (int)$info[1]];
+    if (min($w, $h) < PERSON_PHOTO_MIN_SIDE) throw new ServiceError('validation', 'invalid_file', 'A photo must be at least ' . PERSON_PHOTO_MIN_SIDE . ' pixels on each side.');
+    if (max($w, $h) > PERSON_PHOTO_MAX_SIDE) throw new ServiceError('validation', 'invalid_file', 'A photo can be at most ' . PERSON_PHOTO_MAX_SIDE . ' pixels on a side.');
+    $img = @imagecreatefromstring($bytes);
+    if (!$img) throw new ServiceError('validation', 'invalid_file', 'That photo could not be read.');
+    // Phones store a photo sideways and say so in EXIF: turn it upright.
+    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+        $exif = @exif_read_data('data://image/jpeg;base64,' . base64_encode($bytes));
+        $rot = [3 => 180, 6 => -90, 8 => 90][(int)($exif['Orientation'] ?? 1)] ?? 0;
+        if ($rot) { $r = imagerotate($img, $rot, 0); if ($r) { $img = $r; [$w, $h] = [imagesx($img), imagesy($img)]; } }
+    }
+    $side = min($w, $h);
+    $sx = (int)(($w - $side) / 2);
+    $sy = (int)(($h - $side) / 2);
+    $out = [];
+    foreach ([96, 32] as $size) {
+        $sq = imagecreatetruecolor($size, $size);
+        imagefill($sq, 0, 0, imagecolorallocate($sq, 255, 255, 255));   // JPEG has no transparency
+        imagecopyresampled($sq, $img, 0, 0, $sx, $sy, $size, $size, $side, $side);
+        ob_start();
+        $ok = imagejpeg($sq, null, $size === 96 ? 85 : 80);
+        $data = (string)ob_get_clean();
+        if (!$ok || $data === '') throw new ServiceError('validation', 'invalid_file', 'That photo could not be stored.');
+        $out[$size] = $data;
+    }
+    return $out;
+}
+
+/** The stored row for a person or analyst (without the pictures), or null. */
+function personPhotoRow(PDO $conn, string $type, int $id): ?array
+{
+    if (!personPhotosReady($conn) || !in_array($type, PERSON_PHOTO_TYPES, true) || $id <= 0) return null;
+    $st = $conn->prepare("SELECT id, source, source_provider_id, source_etag, updated_datetime FROM person_photos WHERE owner_type = ? AND owner_id = ?");
+    $st->execute([$type, $id]);
+    return $st->fetch(PDO::FETCH_ASSOC) ?: null;
+}
+
+/** Store the squares, replacing any earlier photo of that person. */
+function personPhotoStore(PDO $conn, string $type, int $id, array $sq, string $source, ?int $providerId, ?string $etag, ?int $byAnalystId): void
+{
+    $st = $conn->prepare(
+        "INSERT INTO person_photos (owner_type, owner_id, photo_96, photo_32, mime_type, source, source_provider_id, source_etag, updated_by_analyst_id, updated_datetime)
+         VALUES (?, ?, ?, ?, 'image/jpeg', ?, ?, ?, ?, UTC_TIMESTAMP())
+         ON DUPLICATE KEY UPDATE photo_96 = VALUES(photo_96), photo_32 = VALUES(photo_32), mime_type = VALUES(mime_type), source = VALUES(source),
+             source_provider_id = VALUES(source_provider_id), source_etag = VALUES(source_etag),
+             updated_by_analyst_id = VALUES(updated_by_analyst_id), updated_datetime = VALUES(updated_datetime)"
+    );
+    $st->bindValue(1, $type);
+    $st->bindValue(2, $id, PDO::PARAM_INT);
+    $st->bindValue(3, $sq[96], PDO::PARAM_LOB);
+    $st->bindValue(4, $sq[32], PDO::PARAM_LOB);
+    $st->bindValue(5, $source);
+    $st->bindValue(6, $providerId, $providerId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+    $st->bindValue(7, $etag);
+    $st->bindValue(8, $byAnalystId, $byAnalystId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+    $st->execute();
+}
+
+/**
+ * A photo set by hand - Upload on the person's or analyst's page ('manual'), the analyst's own
+ * in Preferences ('self') or the REST API ('api'). It wins over every directory until removed.
+ * The caller checks personPhotoCanChange() first.
+ */
+function personPhotoSetByHand(PDO $conn, string $type, int $id, string $bytes, string $source, ?int $byAnalystId): void
+{
+    require_once __DIR__ . '/service_context.php';
+    if (!personPhotosReady($conn)) throw new ServiceError('conflict', 'not_ready', 'Run Database Verification (System -> Database) before adding photos.');
+    if (!in_array($source, PERSON_PHOTO_HAND_SOURCES, true)) throw new InvalidArgumentException("Not a hand source: $source");
+    personPhotoStore($conn, $type, $id, personPhotoMake($bytes), $source, null, null, $byAnalystId);
+}
+
+/**
+ * What a directory import brings for one person: its photo bytes, or null when the directory
+ * has none. Applies THE RULE above.
+ *
+ * @param string $source  'entra' | 'ldap'
+ * @param ?string $etag  the directory's own fingerprint (Graph's media ETag; a hash for LDAP) - unchanged = nothing to do
+ * @return string  'set' | 'unchanged' | 'removed' | 'kept' (another source owns it) | 'none' | 'refused' (the picture was not usable)
+ */
+function personPhotoSetFromSync(PDO $conn, string $type, int $id, ?string $bytes, string $source, int $providerId, ?string $etag): string
+{
+    if (!personPhotosReady($conn) || !in_array($source, PERSON_PHOTO_SYNC_SOURCES, true)) return 'none';
+    $row = personPhotoRow($conn, $type, $id);
+    $ours = $row && $row['source'] === $source && (int)$row['source_provider_id'] === $providerId;
+    if ($row && !$ours) return 'kept';                     // set by hand, or by another directory
+    if ($bytes === null || $bytes === '') {
+        if ($ours) { personPhotoRemove($conn, $type, $id); return 'removed'; }
+        return 'none';
+    }
+    if ($ours && $etag !== null && $etag !== '' && hash_equals((string)$row['source_etag'], $etag)) return 'unchanged';
+    try {
+        $sq = personPhotoMake($bytes);
+    } catch (Throwable $e) {
+        error_log("[personPhotoSetFromSync] $source photo for $type $id: " . $e->getMessage());
+        return 'refused';
+    }
+    personPhotoStore($conn, $type, $id, $sq, $source, $providerId, $etag, null);
+    return 'set';
+}
+
+/** Remove a person's photo (initials again). */
+function personPhotoRemove(PDO $conn, string $type, int $id): bool
+{
+    if (!personPhotosReady($conn)) return false;
+    $st = $conn->prepare("DELETE FROM person_photos WHERE owner_type = ? AND owner_id = ?");
+    $st->execute([$type, $id]);
+    return $st->rowCount() > 0;
+}
+
+/** One square to serve: ['data', 'mime', 'updated'] or null. */
+function personPhotoGet(PDO $conn, string $type, int $id, int $size): ?array
+{
+    if (!personPhotosReady($conn) || !in_array($type, PERSON_PHOTO_TYPES, true)) return null;
+    $col = $size <= 32 ? 'photo_32' : 'photo_96';
+    $st = $conn->prepare("SELECT $col AS data, mime_type, updated_datetime FROM person_photos WHERE owner_type = ? AND owner_id = ?");
+    $st->execute([$type, $id]);
+    $r = $st->fetch(PDO::FETCH_ASSOC);
+    return $r ? ['data' => (string)$r['data'], 'mime' => (string)$r['mime_type'], 'updated' => (string)$r['updated_datetime']] : null;
+}
+
+/**
+ * Who has a photo, of a list - id => updated datetime (the version in a photo's address,
+ * so a changed photo is fetched again). Empty when photos are not shown.
+ *
+ * @param int[] $ids
+ * @return array<int,string>
+ */
+function personPhotoVersions(PDO $conn, string $type, array $ids): array
+{
+    $ids = array_values(array_filter(array_unique(array_map('intval', $ids)), fn($i) => $i > 0));
+    if (!$ids || !personPhotosShown($conn)) return [];
+    $in = implode(',', array_fill(0, count($ids), '?'));
+    $st = $conn->prepare("SELECT owner_id, updated_datetime FROM person_photos WHERE owner_type = ? AND owner_id IN ($in)");
+    $st->execute(array_merge([$type], $ids));
+    $out = [];
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[(int)$r['owner_id']] = strtotime((string)$r['updated_datetime']) ?: 1;
+    return $out;
+}
+
+/** The address a page puts in an <img> - relative to the app root. */
+function personPhotoUrl(string $type, int $id, int $size, $version): string
+{
+    return 'api/people/photo.php?type=' . $type . '&id=' . $id . '&size=' . ($size <= 32 ? 32 : 96) . '&v=' . rawurlencode((string)$version);
+}
+
+/**
+ * May this analyst SEE that person's photo? The same rule as their page: a person the
+ * analyst can reach (analystCanAccessUser), or any analyst (analysts see one another today).
+ */
+function personPhotoCanSee(PDO $conn, int $analystId, string $type, int $id): bool
+{
+    if ($analystId <= 0 || $id <= 0) return false;
+    if ($type === 'analyst') return true;
+    if ($type === 'user') return analystCanAccessUser($conn, $analystId, $id);
+    return false;
+}
+
+/**
+ * May this analyst change (upload or remove) that photo?
+ *  - their OWN analyst photo: when Analysts can set their own photo is on;
+ *  - anyone else's: the Tickets permission "Change people's and analysts' profile photos"
+ *    (administrators always), and for a person, only one they can reach.
+ */
+function personPhotoCanChange(PDO $conn, int $analystId, string $type, int $id): bool
+{
+    if ($analystId <= 0 || $id <= 0 || !personPhotosShown($conn)) return false;
+    if ($type === 'analyst' && $id === $analystId && personPhotoSelfAllowed($conn)) return true;
+    if (!analystHasCapability($conn, $analystId, Cap::TICKETS_PEOPLE_PHOTOS)) return false;
+    return $type === 'analyst' ? true : ($type === 'user' && analystCanAccessUser($conn, $analystId, $id));
+}

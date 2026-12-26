@@ -136,6 +136,9 @@ CREATE TABLE IF NOT EXISTS `auth_providers` (
     -- records a conflict. ⚠️ Adopting sets auth_provider_id, which means their
     -- local portal password STOPS WORKING — that is why this is a choice.
     `sync_on_conflict`       VARCHAR(20) NOT NULL DEFAULT 'adopt',
+    -- Discussion #545: bring each person's photo across with the import (Entra: Graph's
+    -- photo; LDAP: thumbnailPhoto / jpegPhoto). Off until ticked. includes/person_photos.php.
+    `import_photos`          TINYINT(1) NOT NULL DEFAULT 0,
     -- Consecutive misses before somebody is marked as left. 0 disables
     -- deactivation entirely, for installs that would rather do it by hand.
     `sync_deactivate_after`  INT NOT NULL DEFAULT 3,
@@ -14019,6 +14022,29 @@ CREATE TABLE IF NOT EXISTS `files_thumbnails` (
     `created_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_files_thumbnails_sha` (`sha256`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Discussion #545: one profile photo per person (users) and per analyst, re-drawn by the
+-- server to small squares (never served as uploaded). `source` is where it came from, and
+-- decides what may replace it: a photo set by hand (manual, self, api) is replaced only by
+-- hand; a directory (entra, ldap) replaces only its own (`source_provider_id`), or fills an
+-- empty one. `source_etag` tells a sync whether the directory's photo changed.
+-- includes/person_photos.php has the rules.
+CREATE TABLE IF NOT EXISTS `person_photos` (
+    `id`                    INT NOT NULL AUTO_INCREMENT,
+    `owner_type`            VARCHAR(10) NOT NULL,                   -- user | analyst
+    `owner_id`              INT NOT NULL,
+    `photo_96`              MEDIUMBLOB NOT NULL,                    -- 96 x 96 JPEG
+    `photo_32`              BLOB NOT NULL,                          -- 32 x 32 JPEG
+    `mime_type`             VARCHAR(30) NOT NULL DEFAULT 'image/jpeg',
+    `source`                VARCHAR(10) NOT NULL,                   -- manual | self | api | entra | ldap
+    `source_provider_id`    INT NULL,                               -- the auth_providers row of a directory source
+    `source_etag`           VARCHAR(100) NULL,
+    `updated_by_analyst_id` INT NULL,
+    `updated_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`               TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_person_photos_owner` (`owner_type`, `owner_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Files kept on the server as well as in S3-compatible storage ("Make available offline").

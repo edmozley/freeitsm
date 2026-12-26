@@ -170,6 +170,9 @@ function settingKeyOwners(): array
         'date_format'              => ['module' => 'system', 'cap' => null, 'tab' => 'date-formats'],
         'time_format'              => ['module' => 'system', 'cap' => null, 'tab' => 'date-formats'],
         'week_start'               => ['module' => 'system', 'cap' => null, 'tab' => 'date-formats'],   // GH #355
+        // --- System: Profile photos (discussion #545) - '1' / '0', both off until chosen. ---
+        'people_photos_show'       => ['module' => 'system', 'cap' => null, 'tab' => 'profile-photos'],
+        'people_photos_self'       => ['module' => 'system', 'cap' => null, 'tab' => 'profile-photos'],
 
         // --- System: Currencies area (GH #189) ---
         // The default currency, the favourites shown first in every currency

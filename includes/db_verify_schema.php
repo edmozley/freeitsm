@@ -141,6 +141,8 @@ return [
         // adopt | flag — see the note in freeitsm.sql: adopting stops their
         // local portal password working, which is why it is a choice.
         'sync_on_conflict'       => 'VARCHAR(20) NOT NULL DEFAULT \'adopt\'',
+        // Discussion #545: bring photos across with the import. includes/person_photos.php.
+        'import_photos'          => 'TINYINT(1) NOT NULL DEFAULT 0',
         'sync_deactivate_after'  => 'INT NOT NULL DEFAULT 3',
         // The sanity brake. A run finding this many percent fewer people than
         // the last good one stops and changes nothing.
@@ -9317,6 +9319,21 @@ return [
         'made_by_id'          => 'INT NULL',
         'detail'              => 'VARCHAR(255) NULL',
         'created_datetime'    => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // Discussion #545: one profile photo per person and per analyst - see freeitsm.sql.
+    'person_photos' => [
+        'id'                    => 'INT NOT NULL AUTO_INCREMENT',
+        'owner_type'            => 'VARCHAR(10) NOT NULL',
+        'owner_id'              => 'INT NOT NULL',
+        'photo_96'              => 'MEDIUMBLOB NOT NULL',
+        'photo_32'              => 'BLOB NOT NULL',
+        'mime_type'             => 'VARCHAR(30) NOT NULL DEFAULT \'image/jpeg\'',
+        'source'                => 'VARCHAR(10) NOT NULL',
+        'source_provider_id'    => 'INT NULL',
+        'source_etag'           => 'VARCHAR(100) NULL',
+        'updated_by_analyst_id' => 'INT NULL',
+        'updated_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'               => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     // Files offline copies: what is kept on the server as well as in S3 - see freeitsm.sql.
     'files_offline' => [

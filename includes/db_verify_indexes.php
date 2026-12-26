@@ -934,6 +934,7 @@ return [
     ['storage_migration_items', 'ix_storage_migration_state', 'key', '(`store`,`state`)'],
     ['files_purge_pending', 'uq_files_purge_pending_path', 'unique', '(`storage_path`)'],
     ['files_thumbnails', 'uq_files_thumbnails_sha', 'unique', '(`sha256`)'],
+    ['person_photos', 'uq_person_photos_owner', 'unique', '(`owner_type`,`owner_id`)'],
     ['files_offline', 'uq_files_offline_target', 'unique', '(`target_type`,`target_id`)'],
     ['files_offline_copies', 'uq_files_offline_copies_path', 'unique', '(`storage_path`)'],
     ['files_offline_folders', 'uq_files_offline_folders_folder', 'unique', '(`folder_id`)'],

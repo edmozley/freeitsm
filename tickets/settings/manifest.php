@@ -349,6 +349,11 @@ return [
             'restrict' => null,
         ],
         [
+            'cap'       => capKey(Cap::TICKETS_PEOPLE_PHOTOS),
+            'grant'     => 'Upload and remove other people\'s and analysts\' profile photos',
+            'restrict'  => null,
+        ],
+        [
             'cap'       => capKey(Cap::TICKETS_ENTRIES_ANY),
             'grant'     => 'Edit and delete anyone\'s notes and replies, on tickets you can see',
             'restrict'  => null,
