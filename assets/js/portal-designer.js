@@ -412,6 +412,13 @@
             case 'status':
                 return `<div class="portal-section${cards ? ' dashboard-system-status' : ''}"><div class="section-header"><h2>${heading(w, 'system_status')}</h2></div>
                     <div class="all-operational">${esc(tp('all_operational'))}</div><div class="service-list">${[1, 2, 3].map(i => `<div class="service-item"><span class="svc-name">${esc(S('service_' + i))}</span><span class="impact-badge" style="background-color:#16a34a1f;color:#16a34a;border:1px solid #16a34a33">${esc(S('operational'))}</span></div>`).join('')}</div></div>`;
+            case 'featured':
+                return `<a class="nwh-featured"><div class="nwh-kicker">${esc(S('news_topic'))}</div><div class="nwh-title">${esc(w.title || S('news_1'))}</div><div class="nwh-sum">${esc(S('news_1_sum'))}</div></a>`;
+            case 'news': {
+                const n = Math.max(1, Math.min(8, +(o.limit || 4)));
+                return `<div class="portal-section nwh-latest"><div class="section-header"><h2>${heading(w, 'latest_news')}</h2><a class="section-link">${esc(tp('all_news'))}</a></div>
+                    <div class="nwh-list">${[1, 2, 3, 4].slice(0, n).map(i => `<a class="nwh-item"><span class="nwh-thumb"></span><span class="nwh-text"><span class="nwh-item-title">${esc(S('news_' + i))}</span><span class="nwh-date">${esc(S('news_topic'))}</span></span></a>`).join('')}</div></div>`;
+            }
             case 'articles':
                 return `<div class="portal-section${cards ? ' dashboard-popular' : ''}"><div class="section-header"><h2>${heading(w, 'popular_articles')}</h2><a class="section-link">${esc(tp('browse_knowledge'))}</a></div>
                     <div class="article-grid">${[1, 2, 3].map(i => `<a class="article-card"><div class="article-card-title">${esc(S('article_' + i))}</div><div class="article-card-preview">${esc(S('article_preview'))}</div></a>`).join('')}</div></div>`;
@@ -613,7 +620,7 @@
     // Your own name for each menu item (empty = the usual one, in each person's
     // language) and whether it shows. Names and visibility only: who may open a
     // page is still decided by the portal, so a hidden tab is not a permission.
-    const MENU_ONLY_SOME = ['team_tickets', 'approvals', 'training', 'equipment', 'my_access', 'services_i_own', 'org_chart', 'starters', 'ai'];
+    const MENU_ONLY_SOME = ['team_tickets', 'approvals', 'news', 'training', 'equipment', 'my_access', 'services_i_own', 'org_chart', 'starters', 'ai'];
     const navName = k => window.t('self-service.nav.' + k);
     function normMenu(m) {
         const out = {};

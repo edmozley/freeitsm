@@ -87,7 +87,7 @@ const PORTAL_DESIGN_STYLE = [
  * (a manager's tab, a switched-off module) stays hidden whatever the design says.
  * The home page cannot be hidden.
  */
-const PORTAL_DESIGN_MENU = ['dashboard', 'tickets', 'team_tickets', 'approvals', 'help_centre', 'training', 'equipment',
+const PORTAL_DESIGN_MENU = ['dashboard', 'tickets', 'team_tickets', 'approvals', 'help_centre', 'news', 'training', 'equipment',
                             'my_access', 'services_i_own', 'org_chart', 'starters', 'ai', 'help'];
 
 /** A menu with every item present: ['key' => ['label' => '', 'hidden' => false], ...]. */
@@ -184,6 +184,10 @@ function portalDesignWidgets(): array
         'requests'  => ['widths' => ['full', 'two_thirds'],                      'module' => 'forms',          'options' => ['limit' => 0, 'show_more' => false]],
         'status'    => ['widths' => ['full', 'two_thirds', 'half', 'one_third'], 'module' => 'service-status', 'options' => []],
         'articles'  => ['widths' => ['full', 'two_thirds', 'half', 'one_third'], 'module' => 'knowledge',      'options' => []],
+        // News (wiki News-Design): the featured story (the pinned one, else the newest) as a banner,
+        // and the latest stories - pictures at full width, headlines in a narrow column.
+        'featured'  => ['widths' => ['full', 'two_thirds'],                      'module' => 'news',           'options' => []],
+        'news'      => ['widths' => ['full', 'two_thirds', 'half', 'one_third'], 'module' => 'news',           'options' => ['limit' => 4]],
     ];
 }
 
@@ -197,7 +201,7 @@ function portalDesignWidgets(): array
 // 'fill' (Ed, 25 Dec 2026, on the guide's mock-ups: "I love the layouts just not the gaps"):
 // the block stretches so its column ends level with the tallest column in its section.
 const PORTAL_DESIGN_HEIGHTS = ['auto', 'small', 'medium', 'tall', 'xtall', 'fill'];
-const PORTAL_DESIGN_TALL = ['training', 'overview', 'tickets', 'requests', 'status', 'articles'];
+const PORTAL_DESIGN_TALL = ['training', 'overview', 'tickets', 'requests', 'status', 'articles', 'news'];
 
 /** One widget entry with its options filled from the defaults. */
 function portalDesignWidget(string $type, array $options = [], string $title = ''): array

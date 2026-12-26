@@ -984,6 +984,65 @@ require __DIR__ . "/includes/header.php";
             </div>
         <?php };
 
+        /* News (wiki News-Design): Featured story (the pinned one, else the newest) and Latest
+           news. Only this person's stories - NewsService::forUser() decides, on the server. When
+           both blocks are on the page, Latest leaves out the featured story. Not drawn with News
+           off, or with nothing for this person to read. */
+        $ssNews = null;
+        $ssNewsLoad = function () use (&$ssNews, $ss_user_id) {
+            if ($ssNews !== null) return $ssNews;
+            $ssNews = [];
+            if (!portalModuleOn('news')) return $ssNews;
+            try {
+                require_once __DIR__ . '/../includes/services/news.php';
+                $ssNews = NewsService::forUser(connectToDatabase(), (int)$ss_user_id, ['limit' => 9]);
+            } catch (Throwable $e) { error_log('portal news: ' . $e->getMessage()); }
+            return $ssNews;
+        };
+        $ssNewsCss = function () { static $done = false; if (!$done) { $done = true; echo '<link rel="stylesheet" href="../assets/css/news-portal.css?v=1">'; } };
+        $ssNewsHasFeatured = false;
+        foreach ($ssDesign['sections'] as $ssSec) foreach ($ssSec['columns'] as $ssCol) foreach ($ssCol as $ssWw) if (($ssWw['widget'] ?? '') === 'featured') $ssNewsHasFeatured = true;
+        $ssWidgets['featured'] = function (array $w) use ($ssNewsLoad, $ssNewsCss): void {
+            $list = $ssNewsLoad();
+            if (!$list) return;
+            $s = $list[0];
+            $ssNewsCss();
+            // The story's own colours (its headline block's Colour), else the portal's.
+            $style = array_filter([NewsService::paletteStyle($s['palette'], $s['topic'])]);
+            if ($s['image_id']) $style[] = "background-image: url('news-image.php?id=" . (int)$s['image_id'] . "')"; ?>
+            <a class="nwh-featured<?php echo $s['image_id'] ? ' has-image' : ''; ?>" href="news.php?id=<?php echo (int)$s['id']; ?>"<?php echo $style ? ' style="' . htmlspecialchars(implode('; ', $style)) . '"' : ''; ?>>
+                <div class="nwh-kicker"><?php echo htmlspecialchars($w['title'] !== '' ? $w['title'] : ($s['topic']['name'] ?? t('news.portal.featured'))); ?>
+                    <?php if ($s['confirm_required'] && !$s['is_confirmed']): ?><span class="nwh-flag"><?php echo htmlspecialchars(t('news.portal.confirm_needed')); ?></span><?php endif; ?></div>
+                <div class="nwh-title"><?php echo htmlspecialchars($s['title']); ?></div>
+                <?php if ($s['summary']): ?><div class="nwh-sum"><?php echo htmlspecialchars($s['summary']); ?></div><?php endif; ?>
+            </a>
+        <?php };
+        $ssWidgets['news'] = function (array $w) use ($ssHeading, $ssNewsLoad, $ssNewsCss, &$ssNewsHasFeatured): void {
+            $list = $ssNewsLoad();
+            if ($ssNewsHasFeatured) $list = array_slice($list, 1);
+            $limit = (int)($w['options']['limit'] ?? 4);
+            if ($limit > 0) $list = array_slice($list, 0, $limit);
+            if (!$list) return;
+            $ssNewsCss(); ?>
+            <div class="portal-section nwh-latest">
+                <div class="section-header">
+                    <h2><?php echo $ssHeading($w, 'self-service.dashboard.latest_news'); ?></h2>
+                    <a class="section-link" href="news.php"><?php echo htmlspecialchars(t('self-service.dashboard.all_news')); ?></a>
+                </div>
+                <div class="nwh-list">
+                    <?php foreach ($list as $s): ?>
+                    <a class="nwh-item" href="news.php?id=<?php echo (int)$s['id']; ?>">
+                        <span class="nwh-thumb" style="<?php echo htmlspecialchars(NewsService::paletteStyle($s['palette'], $s['topic']) . ($s['image_id'] ? "; background-image:url('news-image.php?id=" . (int)$s['image_id'] . "')" : '')); ?>"></span>
+                        <span class="nwh-text"><span class="nwh-item-title"><?php echo htmlspecialchars($s['title']); ?></span>
+                            <span class="nwh-date"><?php echo htmlspecialchars($s['topic']['name'] ?? ''); ?>
+                            <?php if ($s['confirm_required'] && !$s['is_confirmed']): ?><span class="nwh-new"><?php echo htmlspecialchars(t('news.portal.confirm_needed')); ?></span>
+                            <?php elseif (!$s['is_read']): ?><span class="nwh-new"><?php echo htmlspecialchars(t('news.portal.unread')); ?></span><?php endif; ?></span></span>
+                    </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php };
+
         // The ticket overview (#619): the resolved ring and the count per open status.
         $ssWidgets['overview'] = function (array $w) use ($ssHeading): void { ?>
             <div class="portal-section dashboard-ticket-overview">

@@ -40,6 +40,7 @@ requireModuleAccess('system');
     <link rel="stylesheet" href="../../assets/css/theme.css?v=34">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/portal-designer.css?v=5">
+    <link rel="stylesheet" href="../../assets/css/news-portal.css?v=1">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="system" data-mobile-page="portal-designer">

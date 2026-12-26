@@ -42,6 +42,30 @@ final class NewsService
     public const MAX_LIST_ITEMS = 12;
     public const MAX_TEXT = 20000;
 
+    /** A story's colours, chosen on its headline block: the portal's own (default), its topic's, or a palette. */
+    public const PALETTES = ['portal', 'topic', 'ocean', 'sunset', 'forest', 'berry', 'violet', 'slate', 'gold'];
+
+    /** Each palette's two banner colours - the same pairs as news-story.css (.ns-pal-*). */
+    private const PALETTE_COLOURS = ['ocean' => ['#0369a1', '#0c4a6e'], 'sunset' => ['#ea580c', '#be123c'], 'forest' => ['#15803d', '#14532d'],
+        'berry' => ['#be185d', '#701a75'], 'violet' => ['#6d28d9', '#312e81'], 'slate' => ['#334155', '#0f172a'], 'gold' => ['#b45309', '#78350f']];
+
+    /**
+     * The CSS variables that colour a story's card or banner on the portal (--nwh-a1, --nwh-a2),
+     * or '' for the portal's own colour. Each colour sits as a var() fallback, so a theme can
+     * still override it (tests/css-colour-guard.php).
+     */
+    public static function paletteStyle(string $palette, ?array $topic): string
+    {
+        if (isset(self::PALETTE_COLOURS[$palette])) {
+            [$a, $b] = self::PALETTE_COLOURS[$palette];
+            return "--nwh-a1: var(--ns-$palette-1, $a); --nwh-a2: var(--ns-$palette-2, $b)";
+        }
+        if ($palette === 'topic' && $topic && preg_match('/^#[0-9a-f]{6}$/i', (string)$topic['colour'])) {
+            return '--nwh-a1: ' . $topic['colour'] . '; --nwh-a2: color-mix(in srgb, ' . $topic['colour'] . ' 70%, #000000)';
+        }
+        return '';
+    }
+
     public static function ready(PDO $conn): bool
     {
         static $ready = null;
@@ -217,7 +241,8 @@ final class NewsService
         $list = fn($v) => array_slice(array_values(array_filter(is_array($v) ? $v : [], 'is_array')), 0, self::MAX_LIST_ITEMS);
         switch ($type) {
             case 'headline':
-                $out = ['image_id' => $img($c['image_id'] ?? null), 'style' => in_array($c['style'] ?? '', ['image', 'gradient'], true) ? $c['style'] : 'gradient'];
+                $out = ['image_id' => $img($c['image_id'] ?? null), 'style' => in_array($c['style'] ?? '', ['image', 'gradient'], true) ? $c['style'] : 'gradient',
+                        'palette' => in_array($c['palette'] ?? '', self::PALETTES, true) ? $c['palette'] : 'portal'];
                 break;
             case 'text':
                 $html = (string)($c['html'] ?? '');
@@ -826,25 +851,30 @@ final class NewsService
         $st->execute($p);
         $rows = $st->fetchAll(PDO::FETCH_ASSOC);
         $heroes = self::heroImages($conn, array_map(fn($r) => (int)$r['id'], $rows));
+        $palettes = $heroes['palettes'] ?? [];
+        unset($heroes['palettes']);
         return array_map(fn($r) => ['id' => (int)$r['id'], 'title' => $r['title'], 'summary' => $r['summary'],
             'is_pinned' => (bool)$r['is_pinned'], 'live_from_utc' => $r['live_from'],
             'topic' => $r['topic_id'] ? ['id' => (int)$r['topic_id'], 'name' => $r['topic_name'], 'colour' => $r['topic_colour']] : null,
-            'image_id' => $heroes[(int)$r['id']] ?? null,
+            'image_id' => $heroes[(int)$r['id']] ?? null, 'palette' => $palettes[(int)$r['id']] ?? 'portal',
             'is_read' => $r['read_datetime'] !== null, 'confirm_required' => (bool)$r['confirm_required'], 'confirm_by' => $r['confirm_by'],
             'is_confirmed' => $r['confirmed_datetime'] !== null], $rows);
     }
 
-    /** story id => the headline picture id, for the lists. */
+    /** story id => the headline picture id, for the lists (and 'palettes' => story id => palette). */
     private static function heroImages(PDO $conn, array $ids): array
     {
         if (!$ids) return [];
+        $pal = [];
         $st = $conn->prepare("SELECT story_id, content FROM news_blocks WHERE block_type = 'headline' AND story_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")");
         $st->execute($ids);
         $out = [];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $b) {
             $c = json_decode($b['content'], true) ?: [];
+            if (!isset($pal[(int)$b['story_id']])) $pal[(int)$b['story_id']] = in_array($c['palette'] ?? '', self::PALETTES, true) ? $c['palette'] : 'portal';
             if (!empty($c['image_id']) && ($c['style'] ?? '') === 'image' && !isset($out[(int)$b['story_id']])) $out[(int)$b['story_id']] = (int)$c['image_id'];
         }
+        $out['palettes'] = $pal;
         return $out;
     }
 

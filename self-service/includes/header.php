@@ -93,6 +93,9 @@ $portalNav = [
     'approvals'   => ['href' => 'approvals.php',   'label' => t('self-service.nav.approvals'), 'cap' => 'is_approver'],
     // Named after the module it surfaces, so customers and analysts use one word.
     'help_centre' => ['href' => 'help-centre.php', 'label' => t('self-service.nav.help_centre')],
+    // News (wiki News-Design): shown only to somebody with a story to read - a tab leading to
+    // "no news for you" is a worse answer than no tab. The page asks NewsService again.
+    'news'        => ['href' => 'news.php',        'label' => t('self-service.nav.news'), 'cap' => 'has_news'],
     // ⚠️ SHOWN ONLY TO SOMEBODY WHO ACTUALLY HAS TRAINING. On an install that
     // has never pushed a course to the portal — which is most of them — a
     // permanent Training tab leading to an empty page is a worse answer than no
@@ -135,6 +138,14 @@ $portalNav = [
  * has never opened is mid-migration.
  */
 $portalNavCap = function (string $cap) use ($ss_user_id) {
+    if ($cap === 'has_news') {
+        try {
+            require_once __DIR__ . '/../../includes/services/news.php';
+            return (bool)NewsService::forUser(connectToDatabase(), (int)$ss_user_id, ['limit' => 1]);   // [] before Database Verification
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
     if ($cap === 'org_chart') {
         try {
             require_once __DIR__ . '/../../includes/portal_org_chart.php';
@@ -243,6 +254,7 @@ $portalNavCap = function (string $cap) use ($ss_user_id) {
 $portalNavModules = [
     'help_centre' => 'knowledge',
     'training'    => 'lms',
+    'news'        => 'news',
     'equipment'   => 'assets',
     'catalogue'   => 'forms',
     'org_chart'   => 'people',

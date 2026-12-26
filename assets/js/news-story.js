@@ -32,10 +32,18 @@
         catch (e) { return d.toLocaleString(undefined, o); }
     };
     const dayDate = ymd => { const d = new Date(ymd + 'T12:00:00Z'); return isNaN(d) ? null : d; };
+    const PALETTES = ['portal', 'topic', 'ocean', 'sunset', 'forest', 'berry', 'violet', 'slate', 'gold'];
+    /** The story's colours: its first headline block's palette - a class, or the topic's colour as a variable. */
+    function paletteAttrs(story) {
+        const h = (story.blocks || []).find(b => b.type === 'headline');
+        const p = h && PALETTES.includes(h.content.palette) ? h.content.palette : 'portal';
+        if (p === 'topic') return story.topic && /^#[0-9a-f]{6}$/i.test(story.topic.colour || '') ? ' ns-pal-topic" style="--ns-topic:' + story.topic.colour : '';
+        return p === 'portal' ? '' : ' ns-pal-' + p;
+    }
 
     function blank(type) {
         switch (type) {
-            case 'headline': return { image_id: null, style: 'gradient' };
+            case 'headline': return { image_id: null, style: 'gradient', palette: 'portal' };
             case 'text': return { html: '' };
             case 'facts': return { items: [{ value: '', label: '' }, { value: '', label: '' }, { value: '', label: '' }] };
             case 'steps': return { items: ['', ''] };
@@ -63,6 +71,8 @@
               + (story.summary ? '<p class="ns-summary">' + esc(story.summary) + '</p>' : '');
         return '<div class="ns-hero' + (img ? ' ns-has-image' : '') + '"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : '') + '>'
             + (editing ? '<div class="ns-hero-tools">'
+                + '<select data-f="palette" title="' + esc(T('editor.colour')) + '" aria-label="' + esc(T('editor.colour')) + '">'
+                + PALETTES.map(p => '<option value="' + p + '"' + ((c.palette || 'portal') === p ? ' selected' : '') + '>' + esc(T('palette.' + p)) + '</option>').join('') + '</select>'
                 + '<button type="button" data-hero="style">' + esc(c.style === 'image' ? T('editor.style_gradient') : T('editor.style_image')) + '</button>'
                 + (c.style === 'image' ? '<button type="button" data-hero="upload">' + esc(c.image_id ? T('editor.change_picture') : T('editor.upload')) + '</button>' : '')
                 + '</div>' : '')
@@ -108,7 +118,7 @@
     function renderView(el, story, opts) {
         const blocks = story.blocks || [];
         const hi = blocks.findIndex(b => b.type === 'headline');
-        let html = '<article class="ns-story">';
+        let html = '<article class="ns-story' + paletteAttrs(story) + '">';
         html += hi >= 0 ? heroHtml(story, blocks[hi], opts, false)
             : '<div class="ns-plain-head">' + (story.topic ? '<div class="ns-kicker">' + esc(story.topic.name) + '</div>' : '') + '<h1 class="ns-title">' + esc(story.title) + '</h1>'
               + (story.summary ? '<p class="ns-summary">' + esc(story.summary) + '</p>' : '') + '</div>';
@@ -198,7 +208,7 @@
             + '<button type="button" data-move="-1" data-i="' + i + '" title="' + esc(T('editor.move_up')) + '"' + (i === 0 ? ' disabled' : '') + '>&uarr;</button>'
             + '<button type="button" data-move="1" data-i="' + i + '" title="' + esc(T('editor.move_down')) + '"' + (i === blocks.length - 1 ? ' disabled' : '') + '>&darr;</button>'
             + '<button type="button" data-remove="' + i + '">' + esc(T('editor.remove')) + '</button></span>';
-        let html = '<article class="ns-story ns-edit">';
+        let html = '<article class="ns-story ns-edit' + paletteAttrs(story) + '">';
         if (hi < 0) {
             html += '<div class="ns-plain-head"><textarea class="ns-in ns-title" data-f="title" rows="1" maxlength="200" placeholder="' + esc(T('editor.title_ph')) + '">' + esc(story.title) + '</textarea>'
                 + '<textarea class="ns-in ns-summary" data-f="summary" rows="2" maxlength="500" placeholder="' + esc(T('editor.summary_ph')) + '">' + esc(story.summary) + '</textarea></div>';
@@ -230,8 +240,10 @@
             if (e.target.tagName === 'TEXTAREA') grow(e.target);
             if (e.target.classList.contains('ns-person-search')) suggest(e.target, eb);
             changed();
+            if (f === 'palette' && e.type === 'change') renderEdit(el, story, opts);
         };
         el.onchange = el.oninput;
+        el.querySelectorAll('select[data-f=palette]').forEach(sel => sel.addEventListener('input', e => e.stopPropagation()));
         el.onclick = e => {
             const t = e.target.closest('button');
             if (!t || !el.contains(t)) return;

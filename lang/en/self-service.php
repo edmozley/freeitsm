@@ -249,6 +249,7 @@ return [
         'team_tickets' => 'Team tickets',   // shown only to managers (discussion #62)
         'approvals'    => 'Approvals',      // GH #160: shown only to managers and cost centre owners
         'help_centre' => 'Knowledge',
+        'news'        => 'News',          // News module: shown only to somebody with a story to read
         'equipment'   => 'My equipment',
         'org_chart'   => 'Organisation',   // GH #414
         'starters'    => 'Starters & leavers',   // 5.11.0, chosen People groups only
@@ -370,6 +371,8 @@ return [
     ],
 
     'dashboard' => [
+        'latest_news'       => 'Latest news',
+        'all_news'          => 'All news',
         // Requests waiting for this person's approval - a box on the home page, only when there are some.
         'approvals_waiting_one' => '{n} request is waiting for your approval',
         'approvals_waiting'     => '{n} requests are waiting for your approval',

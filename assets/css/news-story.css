@@ -9,6 +9,20 @@
             --ns-on: var(--ss-on-accent, var(--news-on-accent, #ffffff));
             max-width: 980px; margin: 0 auto; color: var(--text, #1f2937); }
 
+/* A story's own colours (the headline block's Colour). Light and dark both keep white text on the
+   banner; --story-soft is the tint behind key facts and the button row. */
+.ns-story.ns-pal-ocean  { --story-accent: var(--ns-ocean-1, #0369a1);  --story-accent-2: var(--ns-ocean-2, #0c4a6e);  --story-soft: var(--ns-ocean-s, #e0f2fe); }
+.ns-story.ns-pal-sunset { --story-accent: var(--ns-sunset-1, #ea580c); --story-accent-2: var(--ns-sunset-2, #be123c); --story-soft: var(--ns-sunset-s, #ffedd5); }
+.ns-story.ns-pal-forest { --story-accent: var(--ns-forest-1, #15803d); --story-accent-2: var(--ns-forest-2, #14532d); --story-soft: var(--ns-forest-s, #dcfce7); }
+.ns-story.ns-pal-berry  { --story-accent: var(--ns-berry-1, #be185d);  --story-accent-2: var(--ns-berry-2, #701a75);  --story-soft: var(--ns-berry-s, #fce7f3); }
+.ns-story.ns-pal-violet { --story-accent: var(--ns-violet-1, #6d28d9); --story-accent-2: var(--ns-violet-2, #312e81); --story-soft: var(--ns-violet-s, #ede9fe); }
+.ns-story.ns-pal-slate  { --story-accent: var(--ns-slate-1, #334155);  --story-accent-2: var(--ns-slate-2, #0f172a);  --story-soft: var(--ns-slate-s, #e2e8f0); }
+.ns-story.ns-pal-gold   { --story-accent: var(--ns-gold-1, #b45309);   --story-accent-2: var(--ns-gold-2, #78350f);   --story-soft: var(--ns-gold-s, #fef3c7); }
+.ns-story.ns-pal-topic  { --story-accent: var(--ns-topic); --story-accent-2: color-mix(in srgb, var(--ns-topic) 70%, var(--ns-black, #000000)); --story-soft: color-mix(in srgb, var(--ns-topic) 12%, var(--surface, #ffffff)); }
+[data-theme-mode=dark] .ns-story[class*=ns-pal-] { --story-soft: color-mix(in srgb, var(--story-accent) 22%, var(--surface, #1f2937)); }
+.ns-story[class*=ns-pal-] { --ns-on: var(--ns-white, #ffffff); }
+.ns-hero-tools select { background: var(--surface, #ffffff); color: var(--text, #1f2937); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-md, 6px); font-size: var(--font-size-sm, 12px); padding: var(--space-1, 4px); }
+
 /* ---- The headline block: the banner at the top */
 .ns-hero { position: relative; border-radius: var(--radius-xl, 10px); overflow: hidden; color: var(--ns-on);
            background: linear-gradient(135deg, var(--ns-accent), var(--ns-accent-2)); min-height: 220px;
