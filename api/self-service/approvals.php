@@ -15,6 +15,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/service_context.php';   // ServiceError - the only errors shown as they are
 require_once '../../includes/catalogue_approvals.php';
 
 header('Content-Type: application/json');
@@ -51,10 +52,10 @@ try {
         $id = (int)($in['submission_id'] ?? 0);
         try {
             $r = catalogueDecideAsPerson($conn, $userId, $id, (string)($in['decision'] ?? ''), is_string($in['comment'] ?? null) ? $in['comment'] : '');
-        } catch (PDOException $e) {
-            throw $e;
-        } catch (Exception $e) {
-            // Written for the person deciding ("not waiting for you", "say why") - shown as is.
+        } catch (ServiceError $e) {
+            // TRAP: ONLY ServiceError is written for the person deciding ("not waiting for you",
+            // "say why") and shown as is. Anything else - a failure deeper in the approval or
+            // the ticket it raises - goes to the catch below: logged, never shown.
             echo json_encode(['success' => false, 'error' => $e->getMessage()]);
             exit;
         }
@@ -62,9 +63,7 @@ try {
     } elseif ($action === 'away') {
         try {
             $until = catalogueSetAway($conn, $userId, is_string($in['until'] ?? null) ? $in['until'] : '');
-        } catch (PDOException $e) {
-            throw $e;
-        } catch (Exception $e) {
+        } catch (ServiceError $e) {
             echo json_encode(['success' => false, 'error' => $e->getMessage()]);
             exit;
         }

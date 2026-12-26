@@ -315,17 +315,20 @@ function cataloguePeopleRoutingLabel(PDO $conn, array $sub): string {
  * @return array catalogueAfterDecision()'s result: decision approved / rejected / step_passed
  */
 function catalogueDecideAsPerson(PDO $conn, int $userId, int $submissionId, string $decision, string $comment = ''): array {
+    // TRAP: ServiceError for what the person deciding is meant to read - the portal shows
+    // ONLY those (api/self-service/approvals.php); any other failure gets the generic message.
+    require_once __DIR__ . '/service_context.php';
     $decision = strtolower(trim($decision));
-    if (!in_array($decision, ['approved', 'rejected'], true)) throw new Exception('Decision must be approve or reject');
+    if (!in_array($decision, ['approved', 'rejected'], true)) throw new ServiceError('validation', 'invalid_field', 'Decision must be approve or reject');
     $comment = trim($comment);
-    if ($decision === 'rejected' && $comment === '') throw new Exception('Say why you are rejecting this request');
-    if (mb_strlen($comment) > 2000) throw new Exception('Keep the note under 2000 characters');
+    if ($decision === 'rejected' && $comment === '') throw new ServiceError('validation', 'missing_field', 'Say why you are rejecting this request');
+    if (mb_strlen($comment) > 2000) throw new ServiceError('validation', 'invalid_field', 'Keep the note under 2000 characters');
 
     $conn->beginTransaction();
     try {
         $sub = catalogueLockSubmission($conn, $submissionId);
         // A request id in a web address grants nothing: asked of THIS step, now.
-        if (!catalogueUserMayDecide($conn, $sub, $userId)) throw new Exception('That request is not waiting for you');
+        if (!catalogueUserMayDecide($conn, $sub, $userId)) throw new ServiceError('forbidden', 'forbidden', 'That request is not waiting for you');
         $done = catalogueFinishDecision($conn, $sub, $decision, 0, $comment, $userId);
         $conn->commit();
     } catch (Exception $e) {
@@ -452,11 +455,12 @@ function catalogueUserApprovalsList(PDO $conn, int $userId, string $filter = 'mi
  * @param ?string $until  Y-m-d, or null / '' for "I am here"
  */
 function catalogueSetAway(PDO $conn, int $userId, ?string $until): ?string {
+    require_once __DIR__ . '/service_context.php';   // ServiceError: the messages the portal shows
     $until = trim((string)$until);
     if ($until !== '') {
         $d = DateTime::createFromFormat('!Y-m-d', $until);
-        if (!$d || $d->format('Y-m-d') !== $until) throw new Exception('Choose a date');
-        if ($until < gmdate('Y-m-d')) throw new Exception('Choose a date that is not in the past');
+        if (!$d || $d->format('Y-m-d') !== $until) throw new ServiceError('validation', 'invalid_field', 'Choose a date');
+        if ($until < gmdate('Y-m-d')) throw new ServiceError('validation', 'invalid_field', 'Choose a date that is not in the past');
     }
     $conn->prepare('UPDATE users SET approvals_away_until = ? WHERE id = ?')->execute([$until !== '' ? $until : null, $userId]);
     return $until !== '' ? $until : null;

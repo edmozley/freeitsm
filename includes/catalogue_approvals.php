@@ -412,6 +412,7 @@ function catalogueApprovalMove(PDO $conn, int $actorId, int $submissionId, array
  * @param int $submissionId  form_submissions.id
  */
 function catalogueLockSubmission(PDO $conn, int $submissionId): array {
+    require_once __DIR__ . '/service_context.php';   // ServiceError: the two messages are meant for the person deciding
     $stmt = $conn->prepare(
         "SELECT s.*, f.title AS form_title
            FROM form_submissions s
@@ -420,8 +421,8 @@ function catalogueLockSubmission(PDO $conn, int $submissionId): array {
     );
     $stmt->execute([$submissionId]);
     $sub = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$sub)                                 throw new Exception('That request was not found');
-    if ($sub['approval_status'] !== 'pending') throw new Exception('That request is not awaiting approval');
+    if (!$sub)                                 throw new ServiceError('not_found', 'not_found', 'That request was not found');
+    if ($sub['approval_status'] !== 'pending') throw new ServiceError('conflict', 'conflict', 'That request is not awaiting approval');
     return $sub;
 }
 
