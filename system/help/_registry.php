@@ -688,6 +688,22 @@ function getHelpTopics() {
                      . ' favourite favourites default iso 4217 format exception preferences retired'
                      . ' contracts licences domains leases projects',
         ],
+        // Discussion #545.
+        'profile-photos' => [
+            'hero' => 'Profile photos',
+            'sub'  => 'Photos of people and analysts beside their names - where they come from, the one rule between a hand-set photo and a directory one, and who may change them.',
+            'sections' => [
+                ['id' => 'overview', 'label' => 'What this does'],
+                ['id' => 'settings', 'label' => 'The two ticks'],
+                ['id' => 'sources',  'label' => 'Where photos come from'],
+                ['id' => 'picture',  'label' => 'What picture works'],
+                ['id' => 'who',      'label' => 'Who may change a photo'],
+                ['id' => 'leavers',  'label' => 'When someone leaves'],
+            ],
+            'terms' => 'profile photo picture avatar headshot face image initials people analysts requester'
+                     . ' microsoft 365 entra graph active directory ldap thumbnailphoto jpegphoto import sync'
+                     . ' upload remove preferences rest api hr privacy gdpr leaver anonymise',
+        ],
         'date-formats' => [
             'hero' => 'Date and time formats',
             'sub'  => 'How dates and times are written across FreeITSM. This is the default for everyone; any analyst can choose a different one for themselves in Preferences.',

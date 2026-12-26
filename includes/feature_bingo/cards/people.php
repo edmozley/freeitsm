@@ -55,4 +55,17 @@ return [
         'link'     => 'people/',
         'check'    => ['rows', 'user_acts_for'],
     ],
+    // Discussion #545 (@Shadowtech87, @chris18890).
+    [
+        'id'       => 'people.profile_photos',
+        'module'   => 'people',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Faces beside the names',
+        'what'     => 'Profile photos shown on the person page, the ticket requester, the Analysts list and the header - uploaded, set by analysts themselves, sent by an HR system over the API, or brought in from Microsoft 365 or Active Directory.',
+        'why'      => 'On a large service desk a face is quicker to place than a name, and a new analyst learns who is who sooner.',
+        'done'     => 'Profile photos are switched on and at least five people or analysts have one.',
+        'link'     => 'system/profile-photos/',
+        'check'    => ['all', [['setting', 'people_photos_show', 'eq', '1'], ['rows', 'person_photos', 'is_demo = 0', 5]]],
+    ],
 ];
