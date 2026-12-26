@@ -21,6 +21,9 @@ return [
 
     ['GET',    '#^/tickets/(\d+)/notes$#',                 ['ticket_notes', 'read'],          'apiTicketNotesList'],
     ['POST',   '#^/tickets/(\d+)/notes$#',                 ['ticket_notes', 'create'],        'apiTicketNotesCreate'],
+    // GH #626: change or delete one note - the key's analyst also needs the Tickets permission.
+    ['PATCH',  '#^/tickets/(\d+)/notes/(\d+)$#',          ['ticket_notes', 'update'],        'apiTicketNotesUpdate'],
+    ['DELETE', '#^/tickets/(\d+)/notes/(\d+)$#',          ['ticket_notes', 'delete'],        'apiTicketNotesDelete'],
     // GH #277: watchers.
     ['GET',    '#^/tickets/(\d+)/watchers$#',              ['ticket_watchers', 'read'],       'apiTicketWatchersList'],
     ['POST',   '#^/tickets/(\d+)/watchers$#',              ['ticket_watchers', 'create'],     'apiTicketWatchersAdd'],

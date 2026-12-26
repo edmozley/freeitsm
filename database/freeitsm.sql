@@ -1985,6 +1985,12 @@ CREATE TABLE IF NOT EXISTS `ticket_notes` (
     `note_text`         LONGTEXT NOT NULL,
     `is_internal`       TINYINT(1) NULL DEFAULT 1,
     `created_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    -- GH #626: the last edit and the delete, who and when (UTC). A deleted note keeps its
+    -- row with the text blanked, so the ticket can say who removed it and when.
+    `edited_datetime`        DATETIME NULL,
+    `edited_by_analyst_id`   INT NULL,
+    `deleted_datetime`       DATETIME NULL,
+    `deleted_by_analyst_id`  INT NULL,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_notes_tickets` FOREIGN KEY (`ticket_id`) REFERENCES `tickets` (`id`),
@@ -2287,6 +2293,12 @@ CREATE TABLE IF NOT EXISTS `emails` (
     -- For channel messages: the messaging_channels row it belongs to (so an
     -- outbound reply knows which provider/number to send from). NULL for email.
     `channel_id`            INT NULL,
+    -- GH #626: a reply sent from the ticket, edited or deleted afterwards - who and when (UTC).
+    -- Only the ticket's record changes; the email or message already delivered cannot.
+    `edited_datetime`        DATETIME NULL,
+    `edited_by_analyst_id`   INT NULL,
+    `deleted_datetime`       DATETIME NULL,
+    `deleted_by_analyst_id`  INT NULL,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
     -- GH #280: every imported message is checked for a duplicate by its Message-ID, and every

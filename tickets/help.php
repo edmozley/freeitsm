@@ -567,6 +567,8 @@ try {
                     <p><?php echo t('tickets.help.comments.audit_body'); ?></p>
                     <?php /* GH #430 */ ?>
                     <p id="complete-history"><?php echo t('tickets.help.comments.audit_timeline_430'); ?></p>
+                    <?php /* GH #626 */ ?>
+                    <p id="edit-delete-entries"><?php echo t('tickets.help.comments.entries_626'); ?></p>
                     <p><?php echo t('tickets.help.comments.export_heading'); ?></p>
                     <p><?php echo t('tickets.help.comments.export_body'); ?></p>
 

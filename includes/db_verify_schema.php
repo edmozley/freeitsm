@@ -1175,6 +1175,11 @@ return [
         'note_text'         => 'LONGTEXT NOT NULL',
         'is_internal'       => 'TINYINT(1) NULL DEFAULT 1',
         'created_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
+        // GH #626: edited / deleted - who and when. includes/ticket_entries.php.
+        'edited_datetime'        => 'DATETIME NULL',
+        'edited_by_analyst_id'   => 'INT NULL',
+        'deleted_datetime'       => 'DATETIME NULL',
+        'deleted_by_analyst_id'  => 'INT NULL',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
 
@@ -1646,6 +1651,11 @@ return [
         // For channel messages: the messaging_channels row (which provider/number to
         // reply from). NULL for email.
         'channel_id'              => 'INT NULL',
+        // GH #626: a sent reply edited / deleted on the ticket - who and when. includes/ticket_entries.php.
+        'edited_datetime'         => 'DATETIME NULL',
+        'edited_by_analyst_id'    => 'INT NULL',
+        'deleted_datetime'        => 'DATETIME NULL',
+        'deleted_by_analyst_id'   => 'INT NULL',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
 

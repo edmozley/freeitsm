@@ -132,6 +132,11 @@ try {
     $requesterEmail = ($reqEmailRaw === false || $reqEmailRaw === null) ? null : (string)$reqEmailRaw;
     $policy = portalThirdPartyPolicy($conn);
 
+    // GH #626: a note or reply deleted on the ticket is not shown here at all - the
+    // requester never saw "deleted" placeholders, and the words are gone anyway.
+    require_once __DIR__ . '/../../includes/ticket_entries.php';
+    $entriesReady = TicketEntries::ready($conn);
+
     // Fetch email thread
     $threadStmt = $conn->prepare(
         // body_type: chat messages are stored verbatim as 'text' and must be
@@ -142,7 +147,7 @@ try {
         "SELECT id, from_name, received_datetime, body_content, body_type, direction,
                 channel, from_address, to_recipients, cc_recipients
          FROM emails
-         WHERE ticket_id = ?
+         WHERE ticket_id = ?" . ($entriesReady ? " AND deleted_datetime IS NULL" : "") . "
          ORDER BY received_datetime ASC"
     );
     $threadStmt->execute([$ticketId]);
@@ -202,7 +207,7 @@ try {
         "SELECT n.id, n.note_text, n.created_datetime, a.full_name as analyst_name
          FROM ticket_notes n
          LEFT JOIN analysts a ON n.analyst_id = a.id
-         WHERE n.ticket_id = ? AND n.is_internal = 0
+         WHERE n.ticket_id = ? AND n.is_internal = 0" . ($entriesReady ? " AND n.deleted_datetime IS NULL" : "") . "
          ORDER BY n.created_datetime ASC"
     );
     $notesStmt->execute([$ticketId]);

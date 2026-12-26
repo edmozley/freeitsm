@@ -32,6 +32,9 @@ function apiV1PermissionCatalog(): array {
             'actions' => [
                 'read'   => 'Read the notes on a ticket',
                 'create' => 'Add a note to a ticket (internal or public)',
+                // GH #626: the key's analyst must ALSO hold the Tickets permission to edit and delete entries.
+                'update' => 'Change the text of a note - the key\'s analyst must be allowed to edit it (Tickets permissions)',
+                'delete' => 'Delete a note and its files - the key\'s analyst must be allowed to delete it (Tickets permissions)',
             ],
         ],
         // GH #277. Watchers are told about a ticket as if it were theirs, through their own settings.

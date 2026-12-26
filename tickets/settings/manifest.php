@@ -341,5 +341,18 @@ return [
             'grant'    => 'Read the form answers on tickets you can see, without access to the Forms module',
             'restrict' => null,
         ],
+        // GH #626: correcting or removing an entry once saved. Off until granted (restrict
+        // null: module access alone is never enough); administrators always hold both.
+        [
+            'cap'      => capKey(Cap::TICKETS_ENTRIES_OWN),
+            'grant'    => 'Edit and delete the notes and replies you wrote, on tickets you can see',
+            'restrict' => null,
+        ],
+        [
+            'cap'       => capKey(Cap::TICKETS_ENTRIES_ANY),
+            'grant'     => 'Edit and delete anyone\'s notes and replies, on tickets you can see',
+            'restrict'  => null,
+            'sensitive' => true,
+        ],
     ],
 ];

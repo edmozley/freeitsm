@@ -809,6 +809,88 @@
                     }
                 },
                 {
+                    "m": "PATCH",
+                    "p": "\/tickets\/{id}\/notes\/{note_id}",
+                    "perm": "ticket_notes.update",
+                    "s": "Edit a note",
+                    "d": "Changes a note's text (GH #626). The key's analyst also needs the Tickets permission \"Edit and delete the notes and replies you wrote\" for a note they wrote, or \"Edit and delete anyone's notes and replies\" for anyone else's - otherwise 403. A deleted note answers 409. The note is marked edited with who and when; the ticket history records the edit, never the earlier wording.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Ticket id",
+                            "req": true
+                        },
+                        {
+                            "name": "note_id",
+                            "in": "path",
+                            "desc": "Note id",
+                            "req": true
+                        },
+                        {
+                            "name": "text",
+                            "in": "body",
+                            "desc": "The new text",
+                            "req": true
+                        }
+                    ],
+                    "body": {
+                        "text": "Chased the supplier - replacement part due Monday."
+                    },
+                    "section": "Ticket notes, conversation & history",
+                    "slug": "patch-tickets-id-notes-note_id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Correct a note",
+                                "note": "Replaces the text; the note shows as edited.",
+                                "path": {
+                                    "id": "42",
+                                    "note_id": "7"
+                                },
+                                "body": {
+                                    "text": "Chased the supplier - replacement part due Monday."
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/tickets\/{id}\/notes\/{note_id}",
+                    "perm": "ticket_notes.delete",
+                    "s": "Delete a note",
+                    "d": "Deletes a note (GH #626): its text is removed, its files are deleted and it leaves search. It stays in the list with deleted_at and deleted_by, and empty text. The same Tickets permissions as Edit a note apply; an already deleted note answers 404.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Ticket id",
+                            "req": true
+                        },
+                        {
+                            "name": "note_id",
+                            "in": "path",
+                            "desc": "Note id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Ticket notes, conversation & history",
+                    "slug": "delete-tickets-id-notes-note_id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Delete a note",
+                                "note": "Removes the text and the note's files.",
+                                "path": {
+                                    "id": "42",
+                                    "note_id": "7"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
                     "m": "GET",
                     "p": "\/tickets\/{id}\/watchers",
                     "perm": "ticket_watchers.read",

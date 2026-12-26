@@ -13243,6 +13243,56 @@ return array (
           'format' => 'date-time',
           'nullable' => true,
         ),
+        'edited_at' => 
+        array (
+          'type' => 'string',
+          'format' => 'date-time',
+          'nullable' => true,
+          'description' => 'GH #626: when the text was last changed, or null.',
+        ),
+        'edited_by' => 
+        array (
+          'type' => 'string',
+          'nullable' => true,
+        ),
+        'deleted_at' => 
+        array (
+          'type' => 'string',
+          'format' => 'date-time',
+          'nullable' => true,
+          'description' => 'GH #626: when the note was deleted (its text is then empty), or null.',
+        ),
+        'deleted_by' => 
+        array (
+          'type' => 'string',
+          'nullable' => true,
+        ),
+      ),
+    ),
+    'TicketNoteChanged' => 
+    array (
+      'description' => 'PATCH / DELETE /tickets/{id}/notes/{note_id} response (GH #626).',
+      'type' => 'object',
+      'properties' => 
+      array (
+        'id' => 
+        array (
+          'type' => 'integer',
+        ),
+        'ticket_id' => 
+        array (
+          'type' => 'integer',
+        ),
+        'edited_at' => 
+        array (
+          'type' => 'string',
+          'format' => 'date-time',
+          'nullable' => true,
+        ),
+        'deleted' => 
+        array (
+          'type' => 'boolean',
+        ),
       ),
     ),
     'TicketNoteAuthorRef' => 
@@ -18907,6 +18957,14 @@ return array (
     'POST /tickets/{id}/notes' => 
     array (
       '$ref' => '#/components/schemas/TicketNoteCreated',
+    ),
+    'PATCH /tickets/{id}/notes/{note_id}' => 
+    array (
+      '$ref' => '#/components/schemas/TicketNoteChanged',
+    ),
+    'DELETE /tickets/{id}/notes/{note_id}' => 
+    array (
+      '$ref' => '#/components/schemas/TicketNoteChanged',
     ),
     'POST /tickets/{id}/restore' => 
     array (

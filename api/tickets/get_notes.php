@@ -6,6 +6,7 @@ session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
+require_once '../../includes/ticket_entries.php';   // GH #626
 
 header('Content-Type: application/json');
 
@@ -41,7 +42,7 @@ try {
                 n.note_text,
                 n.is_internal,
                 n.created_datetime,
-                a.full_name as analyst_name
+                a.full_name as analyst_name" . TicketEntries::marksSql($conn, 'n') . "
             FROM ticket_notes n
             LEFT JOIN analysts a ON n.analyst_id = a.id
             WHERE n.ticket_id = ?
@@ -131,7 +132,12 @@ try {
         }
     }
 
+    // GH #626: what this analyst may edit or delete. A deleted note stays in the list
+    // (blank) so the ticket says who removed it and when.
+    $entryRights = TicketEntries::rights($conn, (int)$_SESSION['analyst_id']);
     foreach ($notes as &$note) {
+        $note = TicketEntries::shape($note, $entryRights, (int)$_SESSION['analyst_id'],
+                                     $note['analyst_id'] === null ? null : (int)$note['analyst_id']);
         $note['is_internal'] = (bool)$note['is_internal'];
         $note['documents']   = $noteDocs[(int)$note['id']] ?? [];
         if ($note['created_datetime']) {

@@ -74,7 +74,7 @@ if ($miTicket['on']) {
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.inbox'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=113">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=114">
     <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
@@ -326,6 +326,25 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeNoteModal()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
                 <button class="btn btn-primary" onclick="saveNote()"><?php echo htmlspecialchars(t('tickets.note_modal.save_btn')); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <?php /* GH #626: edit a note or a sent reply. A note (and a chat message) is plain text in
+             the textarea; an email reply is HTML, edited in TinyMCE on #entryEditHtml. */ ?>
+    <div class="modal" id="entryEditModal">
+        <div class="modal-content">
+            <div class="modal-header" id="entryEditTitle"></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <textarea class="form-textarea entry-edit-text" id="entryEditText" rows="10" autocomplete="off"></textarea>
+                    <div class="entry-edit-html-wrap" id="entryEditHtmlWrap" hidden><textarea id="entryEditHtml"></textarea></div>
+                    <div class="form-hint" id="entryEditHint"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEntryEdit()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button class="btn btn-primary" id="entryEditSave" onclick="saveEntryEdit()"><?php echo htmlspecialchars(t('common.save')); ?></button>
             </div>
         </div>
     </div>
@@ -1354,7 +1373,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
     <script src="../assets/js/task-side-panel.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=250"></script>
+    <script src="../assets/js/inbox.js?v=251"></script>
     <?php if ($miTicket['on']): ?><script src="../assets/js/major-incident-ticket.js?v=2"></script><?php endif; ?>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>

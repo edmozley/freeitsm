@@ -1192,5 +1192,17 @@ return [
         'link'     => 'tickets/',
         'check'    => ['rows', 'ticket_reply_drafts'],
     ],
+    [
+        'id'       => 'tickets.edit_entries',
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'communication',
+        'title'    => 'Correct or remove a note or reply',
+        'what'     => 'Edit and Delete on a ticket\'s notes and on the replies sent from it, for the people a role allows - their own, or anyone\'s (GH #626). An edited entry says who edited it; a deleted one leaves only who removed it and when.',
+        'why'      => 'Without it, a password pasted into a note, or a note on the wrong ticket, stays on the record for good - visible to everyone who opens the ticket, and to the requester if it was shared.',
+        'done'     => 'A role lets someone edit and delete notes and replies (System → Roles).',
+        'link'     => 'system/roles/',
+        'check'    => ['sql', "SELECT COUNT(*) FROM rbac_role_capabilities WHERE capability_key IN ('tickets.entries_own', 'tickets.entries_any')"],
+    ],
 
 ];

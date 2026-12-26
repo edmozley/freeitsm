@@ -11,6 +11,7 @@ require_once '../../includes/tenancy.php';
 require_once '../../includes/messaging/messaging.php';
 require_once '../../includes/email_auto_reply.php';
 require_once '../../includes/reply_sender.php';   // GH #452
+require_once '../../includes/ticket_entries.php';  // GH #626
 
 header('Content-Type: application/json');
 
@@ -43,7 +44,9 @@ try {
                    body_content, body_type, direction, channel, "
                    . (emailAutoReplyReady($conn) ? "is_auto_reply" : "0 AS is_auto_reply")
                    // GH #452: who sent an outbound message from the ticket (NULL = FreeITSM itself, or before this was kept).
-                   . (replySenderReady($conn) ? ", (SELECT a.full_name FROM analysts a WHERE a.id = emails.sent_by_analyst_id) AS sent_by_name" : ", NULL AS sent_by_name") . "
+                   . (replySenderReady($conn) ? ", (SELECT a.full_name FROM analysts a WHERE a.id = emails.sent_by_analyst_id) AS sent_by_name, emails.sent_by_analyst_id" : ", NULL AS sent_by_name, NULL AS sent_by_analyst_id")
+                   // GH #626: edited / deleted marks.
+                   . TicketEntries::marksSql($conn, 'emails') . "
             FROM emails
             WHERE ticket_id = ?
             ORDER BY received_datetime ASC";
@@ -55,7 +58,12 @@ try {
     // Determine the ticket's channel (any non-email message → a channel ticket like
     // WhatsApp) so the UI can render/compose appropriately rather than over email.
     $ticketChannel = 'email';
+    // GH #626: only a message sent FROM the ticket can be edited or deleted here.
+    $entryRights = TicketEntries::rights($conn, (int)$_SESSION['analyst_id']);
     foreach ($emails as &$email) {
+        $email = TicketEntries::shape($email, $email['direction'] === 'Outbound' ? $entryRights : ['own' => false, 'any' => false],
+                                      (int)$_SESSION['analyst_id'], $email['sent_by_analyst_id'] === null ? null : (int)$email['sent_by_analyst_id']);
+        unset($email['sent_by_analyst_id']);
         if (($email['channel'] ?? 'email') !== 'email') {
             $ticketChannel = $email['channel'];
         }

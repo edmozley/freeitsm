@@ -457,6 +457,10 @@ enum Cap: string
     case TICKETS_REPLY_CLEANUP   = 'tickets.reply_cleanup';    // AI provider + API key
     case TICKETS_CSAT            = 'tickets.csat';
     case TICKETS_INDEXING        = 'tickets.indexing';         // how attachment text gets read
+    // GH #626: everyday work, not settings tabs. OWN edits and deletes the notes and replies
+    // the holder wrote; ANY anyone's (and the System's) - sensitive, it rewrites the record.
+    case TICKETS_ENTRIES_OWN     = 'tickets.entries_own';
+    case TICKETS_ENTRIES_ANY     = 'tickets.entries_any';
 
     // ---------------------------------------------------------------------------
     // What a capability knows about itself. The details live in the module's settings

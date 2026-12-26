@@ -142,9 +142,9 @@ try {
         if (in_array($f, ['owner', 'team', 'workspace'], true)) return 'assignment';
         if (in_array($f, ['priority', 'sensitivity'], true)) return 'priority';
         if (str_starts_with($f, 'time ')) return 'time';
-        if ($f === 'note added') return 'notes';
+        if (in_array($f, ['note added', 'note edited', 'note deleted'], true)) return 'notes';   // GH #626
         if ($f === 'viewed') return 'views';
-        if (in_array($f, ['reply sent', 'email sent'], true)) return 'replies';
+        if (in_array($f, ['reply sent', 'email sent', 'reply edited', 'reply deleted'], true)) return 'replies';
         if (in_array($f, ['subject', 'requester'], true)) return 'details';
         return 'classification';
     };

@@ -452,8 +452,9 @@ function apiTicketsRestore(PDO $conn, array $apiKey, array $params, array $body)
 // ---------------------------------------------------------------------------
 function apiTicketNotesList(PDO $conn, array $apiKey, array $params, array $body): void {
     apiLoadTicket($conn, $apiKey, $params[0]);
+    require_once __DIR__ . '/../../../includes/ticket_entries.php';   // GH #626
     $stmt = $conn->prepare(
-        "SELECT n.id, n.note_text, n.is_internal, n.created_datetime, n.analyst_id, a.full_name AS analyst_name
+        "SELECT n.id, n.note_text, n.is_internal, n.created_datetime, n.analyst_id, a.full_name AS analyst_name" . TicketEntries::marksSql($conn, 'n') . "
          FROM ticket_notes n LEFT JOIN analysts a ON a.id = n.analyst_id
          WHERE n.ticket_id = ? ORDER BY n.created_datetime ASC, n.id ASC"
     );
@@ -465,6 +466,11 @@ function apiTicketNotesList(PDO $conn, array $apiKey, array $params, array $body
             'is_internal' => (bool)$n['is_internal'],
             'analyst'     => $n['analyst_id'] === null ? null : ['id' => (int)$n['analyst_id'], 'name' => $n['analyst_name']],
             'created_at'  => apiIsoDate($n['created_datetime']),
+            // GH #626: changed or removed since - who and when (a deleted note's text is empty).
+            'edited_at'   => apiIsoDate($n['edited_datetime']),
+            'edited_by'   => $n['edited_by_name'],
+            'deleted_at'  => apiIsoDate($n['deleted_datetime']),
+            'deleted_by'  => $n['deleted_by_name'],
         ];
     }, $stmt->fetchAll(PDO::FETCH_ASSOC));
     apiRespond($notes);
@@ -484,6 +490,30 @@ function apiTicketNotesCreate(PDO $conn, array $apiKey, array $params, array $bo
         'text'        => trim((string)($body['text'] ?? '')),
         'is_internal' => array_key_exists('is_internal', $body) ? (bool)$body['is_internal'] : true,
     ], 201);
+}
+
+/**
+ * PATCH /tickets/{id}/notes/{note_id} - changes a note's text (GH #626). The key's analyst
+ * needs "Edit and delete the notes and replies you wrote" for their own notes, or "...anyone's".
+ */
+function apiTicketNotesUpdate(PDO $conn, array $apiKey, array $params, array $body): void {
+    require_once __DIR__ . '/../../../includes/ticket_entries.php';
+    try {
+        $out = TicketEntries::edit($conn, ActorContext::fromApiKey($apiKey), (int)$params[0], 'note', (int)$params[1], (string)($body['text'] ?? ''));
+    } catch (ServiceError $e) { apiFailFromService($e); }
+    apiRespond(['id' => (int)$params[1], 'ticket_id' => (int)$params[0], 'edited_at' => apiIsoDate($out['edited_at'])]);
+}
+
+/**
+ * DELETE /tickets/{id}/notes/{note_id} - deletes a note (GH #626): its text is removed and
+ * its files deleted; the note stays listed as deleted, with who and when.
+ */
+function apiTicketNotesDelete(PDO $conn, array $apiKey, array $params, array $body): void {
+    require_once __DIR__ . '/../../../includes/ticket_entries.php';
+    try {
+        TicketEntries::delete($conn, ActorContext::fromApiKey($apiKey), (int)$params[0], 'note', (int)$params[1]);
+    } catch (ServiceError $e) { apiFailFromService($e); }
+    apiRespond(['id' => (int)$params[1], 'ticket_id' => (int)$params[0], 'deleted' => true]);
 }
 
 // ---------------------------------------------------------------------------
