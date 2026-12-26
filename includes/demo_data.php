@@ -129,6 +129,43 @@ function demoAfterNews(PDO $conn): void {
         $c['date'] = gmdate('Y-m-d', time() + (int)$m[1] * 86400);
         $up->execute([json_encode($c, JSON_UNESCAPED_UNICODE), (int)$r['id']]);
     }
+    // The photos: a headline's "_photo" and a gallery's "_photos" name files in
+    // database/demo-data/news/ (Unsplash photos - CREDITS.md there; each story ends with its
+    // credit line). Stored as the story's own pictures the way an upload is (uploadStoreLocalFile,
+    // the news-images store, stamped is_demo), and the block then points at them by id.
+    // demoBeforeNews() removes them again, files and all.
+    require_once __DIR__ . '/uploads.php';
+    require_once __DIR__ . '/file_stores.php';
+    $dir = __DIR__ . '/../database/demo-data/news';
+    $pics = $conn->prepare("INSERT INTO news_images (story_id, stored_name, original_name, mime, size_bytes, created_datetime, is_demo) VALUES (?, ?, ?, 'image/jpeg', ?, UTC_TIMESTAMP(), 1)");
+    $store = function (int $storyId, string $name) use ($conn, $dir, $pics): ?int {
+        $src = $dir . '/' . basename($name) . '.jpg';
+        if (!is_file($src)) return null;
+        try {
+            $s = uploadStoreLocalFile($src, basename($name) . '.jpg', fileStorePath('news-images', (string)$storyId), ['jpg' => ['image/jpeg']], 5 * 1024 * 1024);
+        } catch (Throwable $e) {
+            error_log('demo news: could not store photo ' . $name . ': ' . $e->getMessage());
+            return null;
+        }
+        $pics->execute([$storyId, $s['stored_name'], $s['original_name'], (int)$s['size']]);
+        return (int)$conn->lastInsertId();
+    };
+    foreach ($conn->query("SELECT id, story_id, content FROM news_blocks WHERE is_demo = 1 AND block_type IN ('headline', 'gallery')")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $c = json_decode((string)$r['content'], true);
+        if (!is_array($c)) continue;
+        if (isset($c['_photo'])) {
+            $c['image_id'] = $store((int)$r['story_id'], (string)$c['_photo']);
+            if (!$c['image_id']) $c['style'] = 'gradient';   // no file: the story's colours instead
+            unset($c['_photo']);
+        } elseif (isset($c['_photos'])) {
+            $c['images'] = [];
+            foreach ((array)$c['_photos'] as $p) if ($id = $store((int)$r['story_id'], (string)$p)) $c['images'][] = ['image_id' => $id, 'caption' => ''];
+            unset($c['_photos']);
+        } else {
+            continue;
+        }
+        $up->execute([json_encode($c, JSON_UNESCAPED_UNICODE), (int)$r['id']]);
+    }
     // A demo topic whose name the install already has (its own Security, say): the demo stories
     // use that one and the demo copy goes - never two topics of one name in the filter.
     $same = $conn->query("SELECT d.id AS demo_id, MIN(r.id) AS real_id FROM news_topics d

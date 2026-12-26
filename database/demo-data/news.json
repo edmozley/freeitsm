@@ -1,5 +1,5 @@
 {
-    "_note": "News demo: eight stories in the shapes a team uses most - a pinned security change, an office move for the Default company only, new starters, planned maintenance scheduled to go up in three days and come down after, a policy everyone must confirm (eight have, four have not), the monthly newsletter, a phishing alert and a draft volunteering day - each in its own colours, with reads and confirmations by the Core demo people. Import Core first. IT and Announcements are the topics Database Verification sets up, found by name; the other five topics are demo rows. No photos: the headlines show their palette colours.",
+    "_note": "News demo: eight stories in the shapes a team uses most - a pinned security change, an office move for the Default company only, new starters, planned maintenance scheduled to go up in three days and come down after, a policy everyone must confirm (eight have, four have not), the monthly newsletter, a phishing alert and a draft volunteering day - each in its own colours, with reads and confirmations by the Core demo people. Import Core first. IT and Announcements are the topics Database Verification sets up, found by name; the other five topics are demo rows. The photos are Unsplash photos (database/demo-data/news/CREDITS.md), each story crediting its photographers; demoAfterNews() stores them as pictures of their stories.",
     "tier1": {
         "tenants": [
             {
@@ -297,7 +297,7 @@
                 "story_id": "@news_stories.s1",
                 "block_type": "headline",
                 "display_order": 1,
-                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"ocean\"}"
+                "content": "{\"image_id\":null,\"style\":\"image\",\"palette\":\"ocean\",\"_photo\":\"security\"}"
             },
             {
                 "story_id": "@news_stories.s1",
@@ -342,10 +342,16 @@
                 "content": "{\"text\":\"Ready to set it up? It takes five minutes.\",\"label\":\"Set up now\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
             },
             {
+                "story_id": "@news_stories.s1",
+                "block_type": "text",
+                "display_order": 9,
+                "content": "{\"html\":\"<p><em>Photo by <a href=\\\"https://unsplash.com/photos/Dl6jeyfihLk\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Alejandro Escamilla</a> on <a href=\\\"https://unsplash.com\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Unsplash</a></em></p>\"}"
+            },
+            {
                 "story_id": "@news_stories.s2",
                 "block_type": "headline",
                 "display_order": 1,
-                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"sunset\"}"
+                "content": "{\"image_id\":null,\"style\":\"image\",\"palette\":\"sunset\",\"_photo\":\"office\"}"
             },
             {
                 "story_id": "@news_stories.s2",
@@ -361,39 +367,51 @@
             },
             {
                 "story_id": "@news_stories.s2",
-                "block_type": "text",
+                "block_type": "gallery",
                 "display_order": 4,
+                "content": "{\"images\":[],\"_photos\":[\"office2\",\"office3\",\"office4\"]}"
+            },
+            {
+                "story_id": "@news_stories.s2",
+                "block_type": "text",
+                "display_order": 5,
                 "content": "{\"html\":\"<h2>What happens to your things</h2><p>Crates arrive at your desk the week before your move. Pack anything you want to keep, label it with the sticker we give you, and leave it by your desk on your last afternoon. It will be waiting at your new desk the next morning.</p>\"}"
             },
             {
                 "story_id": "@news_stories.s2",
                 "block_type": "steps",
-                "display_order": 5,
+                "display_order": 6,
                 "content": "{\"items\":[\"Clear your desk of anything you do not need - the recycling bins will be emptied daily\",\"Pack your crate and stick the label on the end, not the lid\",\"Take your laptop and charger home with you on your last day\",\"On your first morning, collect your new pass from reception\"]}"
             },
             {
                 "story_id": "@news_stories.s2",
                 "block_type": "quote",
-                "display_order": 6,
+                "display_order": 7,
                 "content": "{\"text\":\"We asked what people wanted from the new office, and the answers were the same everywhere: light, quiet and fewer queues for meeting rooms. That is what we have built.\",\"by\":\"Facilities Manager\"}"
             },
             {
                 "story_id": "@news_stories.s2",
                 "block_type": "event",
-                "display_order": 7,
+                "display_order": 8,
                 "content": "{\"title\":\"Open day for families\",\"date\":\"__IN_DAYS:13\",\"start\":\"10:00\",\"end\":\"14:00\",\"place\":\"Riverside House, ground floor café\"}"
             },
             {
                 "story_id": "@news_stories.s2",
                 "block_type": "cta",
-                "display_order": 8,
+                "display_order": 9,
                 "content": "{\"text\":\"Questions about the move?\",\"label\":\"Ask Facilities\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
+            },
+            {
+                "story_id": "@news_stories.s2",
+                "block_type": "text",
+                "display_order": 10,
+                "content": "{\"html\":\"<p><em>Photos by <a href=\\\"https://unsplash.com/photos/KR2mdHJ5qMg\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Luke Chesser</a>, <a href=\\\"https://unsplash.com/photos/umchkHwkdyM\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Adam Przewoski</a> and <a href=\\\"https://unsplash.com/photos/xpkmxDGPz0Y\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Charlie Foster</a> on <a href=\\\"https://unsplash.com\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Unsplash</a></em></p>\"}"
             },
             {
                 "story_id": "@news_stories.s3",
                 "block_type": "headline",
                 "display_order": 1,
-                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"berry\"}"
+                "content": "{\"image_id\":null,\"style\":\"image\",\"palette\":\"berry\",\"_photo\":\"team\"}"
             },
             {
                 "story_id": "@news_stories.s3",
@@ -426,10 +444,16 @@
                 "content": "{\"text\":\"Someone joining your team?\",\"label\":\"New starter form\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
             },
             {
+                "story_id": "@news_stories.s3",
+                "block_type": "text",
+                "display_order": 7,
+                "content": "{\"html\":\"<p><em>Photo by <a href=\\\"https://unsplash.com/photos/A88emaZe7d8\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Charlie Foster</a> on <a href=\\\"https://unsplash.com\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Unsplash</a></em></p>\"}"
+            },
+            {
                 "story_id": "@news_stories.s4",
                 "block_type": "headline",
                 "display_order": 1,
-                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"slate\"}"
+                "content": "{\"image_id\":null,\"style\":\"image\",\"palette\":\"slate\",\"_photo\":\"servers\"}"
             },
             {
                 "story_id": "@news_stories.s4",
@@ -468,10 +492,16 @@
                 "content": "{\"text\":\"Something not working after the upgrade?\",\"label\":\"Report a problem\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
             },
             {
+                "story_id": "@news_stories.s4",
+                "block_type": "text",
+                "display_order": 8,
+                "content": "{\"html\":\"<p><em>Photo by <a href=\\\"https://unsplash.com/photos/Hi9GSwWkCJk\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Vadim Sherbakov</a> on <a href=\\\"https://unsplash.com\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Unsplash</a></em></p>\"}"
+            },
+            {
                 "story_id": "@news_stories.s5",
                 "block_type": "headline",
                 "display_order": 1,
-                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"violet\"}"
+                "content": "{\"image_id\":null,\"style\":\"image\",\"palette\":\"violet\",\"_photo\":\"desk\"}"
             },
             {
                 "story_id": "@news_stories.s5",
@@ -504,10 +534,16 @@
                 "content": "{\"text\":\"Want the full wording?\",\"label\":\"Read the full policy\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
             },
             {
+                "story_id": "@news_stories.s5",
+                "block_type": "text",
+                "display_order": 7,
+                "content": "{\"html\":\"<p><em>Photo by <a href=\\\"https://unsplash.com/photos/YoadQb46v6k\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Craig Garner</a> on <a href=\\\"https://unsplash.com\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Unsplash</a></em></p>\"}"
+            },
+            {
                 "story_id": "@news_stories.s6",
                 "block_type": "headline",
                 "display_order": 1,
-                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"forest\"}"
+                "content": "{\"image_id\":null,\"style\":\"image\",\"palette\":\"forest\",\"_photo\":\"coffee\"}"
             },
             {
                 "story_id": "@news_stories.s6",
@@ -540,10 +576,16 @@
                 "content": "{\"title\":\"Q1 town hall\",\"date\":\"__IN_DAYS:18\",\"start\":\"15:00\",\"end\":\"16:00\",\"place\":\"Main hall, and online in Teams\"}"
             },
             {
+                "story_id": "@news_stories.s6",
+                "block_type": "text",
+                "display_order": 7,
+                "content": "{\"html\":\"<p><em>Photo by <a href=\\\"https://unsplash.com/photos/aeVA-j1y2BY\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Shyamanta Baruah</a> on <a href=\\\"https://unsplash.com\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Unsplash</a></em></p>\"}"
+            },
+            {
                 "story_id": "@news_stories.s7",
                 "block_type": "headline",
                 "display_order": 1,
-                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"gold\"}"
+                "content": "{\"image_id\":null,\"style\":\"image\",\"palette\":\"gold\",\"_photo\":\"phone\"}"
             },
             {
                 "story_id": "@news_stories.s7",
@@ -582,10 +624,16 @@
                 "content": "{\"text\":\"Seen something suspicious?\",\"label\":\"Report it now\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
             },
             {
+                "story_id": "@news_stories.s7",
+                "block_type": "text",
+                "display_order": 8,
+                "content": "{\"html\":\"<p><em>Photo by <a href=\\\"https://unsplash.com/photos/Zdcq3iKly6g\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Thom</a> on <a href=\\\"https://unsplash.com\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Unsplash</a></em></p>\"}"
+            },
+            {
                 "story_id": "@news_stories.s8",
                 "block_type": "headline",
                 "display_order": 1,
-                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"topic\"}"
+                "content": "{\"image_id\":null,\"style\":\"image\",\"palette\":\"topic\",\"_photo\":\"river\"}"
             },
             {
                 "story_id": "@news_stories.s8",
@@ -607,21 +655,33 @@
             },
             {
                 "story_id": "@news_stories.s8",
-                "block_type": "quote",
+                "block_type": "gallery",
                 "display_order": 5,
+                "content": "{\"images\":[],\"_photos\":[\"forest\",\"path\",\"leaves\"]}"
+            },
+            {
+                "story_id": "@news_stories.s8",
+                "block_type": "quote",
+                "display_order": 6,
                 "content": "{\"text\":\"Last year a group of twenty cleared in one day what would have taken our volunteers a month. It makes a real difference to the wildlife here.\",\"by\":\"Volunteer coordinator, the county wildlife trust\"}"
             },
             {
                 "story_id": "@news_stories.s8",
                 "block_type": "text",
-                "display_order": 6,
+                "display_order": 7,
                 "content": "{\"html\":\"<h3>What to bring</h3><p>Waterproofs, sturdy boots and a water bottle. Lunch, hot drinks and cake are provided. If you have any access needs, let us know when you sign up and we will make sure there is a job that suits you.</p>\"}"
             },
             {
                 "story_id": "@news_stories.s8",
                 "block_type": "cta",
-                "display_order": 7,
+                "display_order": 8,
                 "content": "{\"text\":\"Thirty places - first come, first served.\",\"label\":\"Sign up\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
+            },
+            {
+                "story_id": "@news_stories.s8",
+                "block_type": "text",
+                "display_order": 9,
+                "content": "{\"html\":\"<p><em>Photos by <a href=\\\"https://unsplash.com/photos/NYDo21ssGao\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Paul Jarvis</a>, <a href=\\\"https://unsplash.com/photos/_WiFMBRT7Aw\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Jerry Adney</a> and <a href=\\\"https://unsplash.com/photos/WqK_xV_hbug\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">petradr</a> on <a href=\\\"https://unsplash.com\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Unsplash</a></em></p>\"}"
             }
         ],
         "news_audiences": [

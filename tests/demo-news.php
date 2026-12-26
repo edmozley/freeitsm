@@ -65,8 +65,25 @@ try {
     $dates = array_map(fn($b) => json_decode($b['content'], true)['date'] ?? '', $ev);
     ok('an event block is dated from the day of the import, never a token', $ev && !array_filter($dates, fn($d) => !preg_match('/^\d{4}-\d{2}-\d{2}$/', $d))
         && min($dates) >= gmdate('Y-m-d'), json_encode($dates));
-    ok('no photos (headlines in their colours), and no fixed calendar dates in the words', !(int)$q("SELECT COUNT(*) FROM news_images i JOIN news_stories s ON s.id = i.story_id WHERE s.is_demo = 1")
-        && !preg_match('/\b(January|February|March)\b/', implode(' ', array_column($blocks, 'content')) . implode(' ', array_column($st, 'title'))));
+    ok('no fixed calendar dates in the words', !preg_match('/\b(January|February|March)\b/', implode(' ', array_column($blocks, 'content')) . implode(' ', array_column($st, 'title'))));
+    // The photos: stored as pictures of their own stories, the files on disk, every block pointing
+    // at a picture of ITS story, and each story that shows one crediting it.
+    $imgs = $conn->query("SELECT i.id, i.story_id, i.stored_name, i.is_demo FROM news_images i JOIN news_stories s ON s.id = i.story_id WHERE s.is_demo = 1")->fetchAll(PDO::FETCH_ASSOC);
+    $files = array_filter($imgs, fn($i) => is_file(fileStorePath('news-images', $i['story_id'] . '/' . $i['stored_name'])));
+    ok('the 14 photos are stored as pictures of their stories, files and all, stamped demo', count($imgs) === 14 && count($files) === 14 && !array_filter($imgs, fn($i) => !(int)$i['is_demo']), count($imgs) . '/' . count($files));
+    $wrong = 0; $credited = true;
+    foreach ($conn->query("SELECT id FROM news_stories WHERE is_demo = 1")->fetchAll(PDO::FETCH_COLUMN) as $sid) {
+        $bl = NewsService::blocks($conn, (int)$sid);
+        $ids = NewsService::imageIds($bl);
+        foreach ($ids as $iid) if ((int)$q("SELECT story_id FROM news_images WHERE id = " . (int)$iid) !== (int)$sid) $wrong++;
+        $text = implode(' ', array_map(fn($b) => $b['content']['html'] ?? '', $bl));
+        if ($ids && (strpos($text, 'on <a href="https://unsplash.com"') === false || !preg_match('/Photos? by <a href="https:\/\/unsplash\.com\/photos\//', $text))) $credited = false;
+    }
+    ok('every picture in a block belongs to that story (as the editor insists)', $wrong === 0, (string)$wrong);
+    ok('...and every story with a photo credits it: "Photo by <name> on Unsplash", linked', $credited);
+    ok('the photos ship with their credits and the licence', is_file('database/demo-data/news/CREDITS.md')
+        && substr_count((string)file_get_contents('database/demo-data/news/CREDITS.md'), 'https://unsplash.com/photos/') === 14
+        && strpos((string)file_get_contents('database/demo-data/news/CREDITS.md'), 'https://unsplash.com/license') !== false);
     $pol = (int)$q("SELECT id FROM news_stories WHERE is_demo = 1 AND confirm_required = 1");
     ok('the policy: eight confirmed, more still to confirm', (int)$q("SELECT COUNT(*) FROM news_reads WHERE story_id = $pol AND confirmed_datetime IS NOT NULL") === 8
         && NewsService::audienceSize($conn, $pol) > 8);
@@ -85,6 +102,8 @@ try {
     ok('every story, block, audience, read and demo topic it made is gone', !(int)$q("SELECT COUNT(*) FROM news_stories WHERE is_demo = 1")
         && !(int)$q("SELECT COUNT(*) FROM news_blocks WHERE is_demo = 1") && !(int)$q("SELECT COUNT(*) FROM news_reads WHERE is_demo = 1")
         && !(int)$q("SELECT COUNT(*) FROM news_audiences WHERE is_demo = 1") && !(int)$q("SELECT COUNT(*) FROM news_topics WHERE is_demo = 1"));
+    $left = array_filter($files, fn($i) => is_file(fileStorePath('news-images', $i['story_id'] . '/' . $i['stored_name'])));
+    ok('...the 14 demo photos are gone from the disk too', count($files) === 14 && !$left, count($left) . ' left');
     ok('...and the picture someone added to a demo story, row and file', !(int)$q("SELECT COUNT(*) FROM news_images WHERE stored_name = " . $conn->quote("$tag.png")) && !is_file("$dir/$tag.png"));
     ok('a real story and its topic are untouched', (int)$q("SELECT COUNT(*) FROM news_stories WHERE id = $real") === 1
         && (int)$q("SELECT COUNT(*) FROM news_blocks WHERE story_id = $real") === 1 && (int)$q("SELECT COUNT(*) FROM news_topics WHERE id = $realTopic") === 1);

@@ -489,7 +489,7 @@ if (!isset($_SESSION['analyst_id'])) {
 
             <div class="module-card" data-module="news">
                 <h4>News</h4>
-                <p class="module-desc">8 stories for the portal, each in its own colours: a pinned security change, an office move for one company, new starters, maintenance scheduled to go up in three days, a policy everyone must confirm (eight have, four have not), the newsletter, a phishing alert and a draft - with reads and confirmations by the demo people, and five topics. Import <strong>Core</strong> first.</p>
+                <p class="module-desc">8 stories for the portal, each with its own photo and colours: a pinned security change, an office move for one company, new starters, maintenance scheduled to go up in three days, a policy everyone must confirm (eight have, four have not), the newsletter, a phishing alert and a draft - with reads and confirmations by the demo people, and five topics. The photos are from Unsplash, free to use; each story credits its photographers. Import <strong>Core</strong> first.</p>
                 <div class="module-footer">
                     <span class="record-count">~100 records</span>
                     <button class="import-btn" id="btn-news" onclick="importModule('news', this)" disabled><?php echo htmlspecialchars(t('system.demo.import')); ?></button>
