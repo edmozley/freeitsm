@@ -11,8 +11,9 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *
  * Proves, each refusal beside a positive control:
  *  - departments: create (201), a taken name in any case is 409 with existing_id, no name
- *    422, PATCH changes only what is sent, PUT .../teams sets the whole list and refuses an
- *    unknown team without changing it, ?name= finds one; a key for some companies, or whose
+ *    422, PATCH changes only what is sent, refused sensitivity writes leave no partial
+ *    change behind, PUT .../teams sets the whole list and refuses an unknown team without
+ *    changing it, ?name= finds one; a key for some companies, or whose
  *    analyst may not manage departments, cannot write (403);
  *  - teams: create, 409 on a taken name, PATCH, ?name= / ?active=, department_ids; only an
  *    administrator key for all companies writes;
@@ -119,8 +120,22 @@ try {
     ok('PATCH with nothing to change is 422', $c === 422, $j($c, $r));
     [$c, $r] = $call($full, 'PATCH', '/departments/987654321', ['name' => 'x']);
     ok('an unknown department is 404', $c === 404, $j($c, $r));
-    [$c, $r] = $call($full, 'PATCH', "/departments/$dId", ['default_sensitivity' => 'secret']);
-    ok('a sensitivity that is not normal or confidential is 422', $c === 422, $j($c, $r));
+    $stored = $conn->prepare('SELECT * FROM departments WHERE id = ?');
+    $stored->execute([$dId]);
+    $beforeRefusedPatch = $stored->fetch(PDO::FETCH_ASSOC);
+    [$c, $r] = $call($full, 'PATCH', "/departments/$dId", ['description' => 'must not be saved', 'default_sensitivity' => 'secret']);
+    ok('a sensitivity that is not normal or confidential is 422', $c === 422 && ($r['error']['code'] ?? '') === 'invalid_field', $j($c, $r));
+    $stored->execute([$dId]);
+    $afterRefusedPatch = $stored->fetch(PDO::FETCH_ASSOC);
+    ok('a refused PATCH leaves the stored department unchanged', $afterRefusedPatch === $beforeRefusedPatch, json_encode($afterRefusedPatch));
+
+    $refusedCreateName = "ZZ $tag Refused create";
+    [$c, $r] = $call($full, 'POST', '/departments', ['name' => $refusedCreateName, 'description' => 'must not be saved', 'default_sensitivity' => 'secret']);
+    ok('a refused create returns the same 422', $c === 422 && ($r['error']['code'] ?? '') === 'invalid_field', $j($c, $r));
+    $refusedCreate = $conn->prepare('SELECT COUNT(*) FROM departments WHERE name = ?');
+    $refusedCreate->execute([$refusedCreateName]);
+    ok('a refused POST leaves no department behind', (int)$refusedCreate->fetchColumn() === 0);
+
     [$c, $r] = $call($full, 'GET', '/departments?name=' . rawurlencode(strtolower("ZZ $tag Facilities")));
     ok('GET /departments?name= finds it, ignoring case', $c === 200 && count($r['data'] ?? []) === 1 && (int)$r['data'][0]['id'] === $dId, $j($c, $r));
     [$c, $r] = $call($keyB, 'GET', "/departments/$dId");

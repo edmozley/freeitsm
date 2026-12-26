@@ -94,6 +94,17 @@ class DepartmentsService
             }
         }
 
+        // Validate before the first write: a refused REST save must not leave a
+        // partial UPDATE or INSERT behind. Before Database Verification the
+        // sensitivity columns are absent, so the value remains ignored as before.
+        $sentSensitivity = null;
+        if (array_key_exists('default_sensitivity', $in) && ticketSensitivityReady($conn)) {
+            $sentSensitivity = strtolower(trim((string)$in['default_sensitivity']));
+            if (!in_array($sentSensitivity, ['normal', 'confidential'], true)) {
+                throw new ServiceError('validation', 'invalid_field', "Sensitivity must be 'normal' or 'confidential'.");
+            }
+        }
+
         if ($id !== null) {
             $conn->prepare("UPDATE departments SET name = ?, description = ?, display_order = ?, is_active = ? WHERE id = ?")
                  ->execute([$name, $description, $order, $active, $id]);
@@ -106,17 +117,13 @@ class DepartmentsService
 
         $raised = 0;
         // Confidential department (discussion #62) - only when sent, and once the column exists.
-        if (array_key_exists('default_sensitivity', $in) && ticketSensitivityReady($conn)) {
-            $sent = strtolower(trim((string)$in['default_sensitivity']));
-            if (!in_array($sent, ['normal', 'confidential'], true)) {
-                throw new ServiceError('validation', 'invalid_field', "Sensitivity must be 'normal' or 'confidential'.");
-            }
+        if ($sentSensitivity !== null) {
             $was = $conn->prepare("SELECT default_sensitivity FROM departments WHERE id = ?");
             $was->execute([$id]);
             $oldSens = ticketSensitivityNormalise($was->fetchColumn());
-            $conn->prepare("UPDATE departments SET default_sensitivity = ? WHERE id = ?")->execute([$sent, $id]);
+            $conn->prepare("UPDATE departments SET default_sensitivity = ? WHERE id = ?")->execute([$sentSensitivity, $id]);
             // Turned ON: the tickets already here are the ones it is for. Turned OFF: none change.
-            if ($sent === 'confidential' && $oldSens !== 'confidential') {
+            if ($sentSensitivity === 'confidential' && $oldSens !== 'confidential') {
                 $ids = $conn->prepare("SELECT id FROM tickets WHERE department_id = ? AND sensitivity <> 'confidential'");
                 $ids->execute([$id]);
                 foreach ($ids->fetchAll(PDO::FETCH_COLUMN) as $tid) {
