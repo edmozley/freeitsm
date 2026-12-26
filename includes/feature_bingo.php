@@ -93,6 +93,7 @@ function featureBingoModules(): array
         'contracts'      => 'Contracts',
         'purchase-orders' => 'Purchase orders',
         'logistics'       => 'Logistics',
+        'news'            => 'News',
         'domains'        => 'Domains',
         'files'          => 'Files',
         'software'       => 'Software',

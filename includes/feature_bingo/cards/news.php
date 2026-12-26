@@ -1,0 +1,81 @@
+<?php
+/**
+ * Feature Bingo cards - News (wiki News-Design, stage 1). See includes/feature_bingo.php for the format.
+ * Each check counts real rows only (is_demo = 0): the demo pack must never light a star.
+ */
+
+return [
+    [
+        'id'       => 'news.first_story',
+        'module'   => 'news',
+        'tier'     => 'essential',
+        'category' => 'getting-started',
+        'title'    => 'A news story on the portal',
+        'what'     => 'A story published to the self-service portal - built from blocks in News, started from a template or from scratch, for everyone or for chosen companies and People groups.',
+        'why'      => 'The portal is where people already go for help. A story there reaches them where they look, instead of an all-staff email that is read once and lost.',
+        'done'     => 'At least one story has been published.',
+        'link'     => 'news/',
+        'check'    => ['rows', 'news_stories', "status = 'published' AND is_demo = 0"],
+    ],
+    [
+        'id'       => 'news.portal_home',
+        'module'   => 'news',
+        'tier'     => 'recommended',
+        'category' => 'customer',
+        'title'    => 'News on the portal home page',
+        'what'     => 'The Featured story or Latest news block on the portal home page, placed with System -> Portal designer.',
+        'why'      => 'A story nobody sees is not news. On the home page it is the first thing people meet - the News page alone waits for them to go looking.',
+        'done'     => 'A portal design has the Featured story or the Latest news block.',
+        'link'     => 'system/portal-designer/',
+        'check'    => ['rows', 'portal_design_widgets', "widget IN ('featured', 'news')"],
+    ],
+    [
+        'id'       => 'news.confirmation',
+        'module'   => 'news',
+        'tier'     => 'recommended',
+        'category' => 'governance',
+        'title'    => 'Stories people confirm they have read',
+        'what'     => 'A story that asks each person to press "I\'ve read this" by a date - a policy change, a security rule - with who has and who has not on the story\'s Readers.',
+        'why'      => 'When it matters that everyone has read something, "we sent an email" is not proof. A confirmation is, with a date against each name, and the Dashboard shows who to chase.',
+        'done'     => 'At least one published story asks people to confirm.',
+        'link'     => 'news/',
+        'check'    => ['rows', 'news_stories', "confirm_required = 1 AND status <> 'draft' AND is_demo = 0"],
+    ],
+    [
+        'id'       => 'news.write_publish',
+        'module'   => 'news',
+        'tier'     => 'extra',
+        'category' => 'security',
+        'title'    => 'Writers and publishers',
+        'what'     => 'A role that may write news stories but not publish them, so a department can draft its own and IT (or Communications) puts them live.',
+        'why'      => 'Everyone who knows the news can write it, and nothing reaches the whole organisation without a second pair of eyes. The writer is told when their story goes out.',
+        'done'     => 'At least one role has Write news stories without Publish news.',
+        'link'     => 'system/roles/',
+        'check'    => ['sql', "SELECT COUNT(*) FROM rbac_role_capabilities w WHERE w.capability_key = 'news.write' AND w.is_demo = 0
+                               AND NOT EXISTS (SELECT 1 FROM rbac_role_capabilities p WHERE p.role_id = w.role_id AND p.capability_key = 'news.publish')"],
+    ],
+    [
+        'id'       => 'news.topics',
+        'module'   => 'news',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Your own news topics',
+        'what'     => 'Topics of your own in News -> Settings -> Topics - Facilities, HR, Security - each with its colour, beyond the two that ship.',
+        'why'      => 'People filter the News page by topic, and a story can take its topic\'s colour, so a security alert looks like one at a glance.',
+        'done'     => 'At least three topics are in use (two ship).',
+        'link'     => 'news/settings/?tab=topics',
+        'check'    => ['rows', 'news_topics', 'is_active = 1 AND is_demo = 0', 3],
+    ],
+    [
+        'id'       => 'news.rss',
+        'module'   => 'news',
+        'tier'     => 'extra',
+        'category' => 'integrations',
+        'title'    => 'The news as an RSS feed',
+        'what'     => 'The RSS feed of the stories for everyone, switched on in News -> Settings -> General - its address carries a secret key you can change.',
+        'why'      => 'For people who follow news in a feed reader, or a screen in reception that shows the latest headlines. Stories for chosen companies or groups are never in it.',
+        'done'     => 'The RSS feed is switched on.',
+        'link'     => 'news/settings/?tab=general',
+        'check'    => ['setting', 'news_rss_enabled', 'eq', '1'],
+    ],
+];
