@@ -5826,6 +5826,7 @@ CREATE TABLE IF NOT EXISTS `news_audiences` (
     `story_id`       INT NOT NULL,
     `audience_type`  VARCHAR(10) NOT NULL,
     `audience_id`    INT NOT NULL,
+    `is_demo`        TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_news_audiences` (`story_id`, `audience_type`, `audience_id`),
     CONSTRAINT `fk_news_audiences_story` FOREIGN KEY (`story_id`) REFERENCES `news_stories` (`id`) ON DELETE CASCADE

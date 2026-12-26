@@ -3911,6 +3911,7 @@ return [
         'story_id'      => 'INT NOT NULL',
         'audience_type' => 'VARCHAR(10) NOT NULL',
         'audience_id'   => 'INT NOT NULL',
+        'is_demo'       => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     'news_reads' => [
         'id'                 => 'INT NOT NULL AUTO_INCREMENT',

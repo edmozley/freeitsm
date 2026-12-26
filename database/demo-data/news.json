@@ -1,0 +1,807 @@
+{
+    "_note": "News demo: eight stories in the shapes a team uses most - a pinned security change, an office move for the Default company only, new starters, planned maintenance scheduled to go up in three days and come down after, a policy everyone must confirm (eight have, four have not), the monthly newsletter, a phishing alert and a draft volunteering day - each in its own colours, with reads and confirmations by the Core demo people. Import Core first. IT and Announcements are the topics Database Verification sets up, found by name; the other five topics are demo rows. No photos: the headlines show their palette colours.",
+    "tier1": {
+        "tenants": [
+            {
+                "_ref": "default",
+                "_skip_insert": true,
+                "_match_by": "is_default",
+                "_match_value": 1
+            }
+        ],
+        "analysts": [
+            {
+                "_ref": "jsmith",
+                "_skip_insert": true,
+                "_match_by": "username",
+                "_match_value": "jsmith"
+            },
+            {
+                "_ref": "swilliams",
+                "_skip_insert": true,
+                "_match_by": "username",
+                "_match_value": "swilliams"
+            },
+            {
+                "_ref": "mjones",
+                "_skip_insert": true,
+                "_match_by": "username",
+                "_match_value": "mjones"
+            },
+            {
+                "_ref": "lbrown",
+                "_skip_insert": true,
+                "_match_by": "username",
+                "_match_value": "lbrown"
+            }
+        ],
+        "users": [
+            {
+                "_ref": "alice_johnson",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "alice.johnson@example.com"
+            },
+            {
+                "_ref": "bob_taylor",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "bob.taylor@example.com"
+            },
+            {
+                "_ref": "claire_davies",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "claire.davies@example.com"
+            },
+            {
+                "_ref": "david_wilson",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "david.wilson@example.com"
+            },
+            {
+                "_ref": "emma_thomas",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "emma.thomas@example.com"
+            },
+            {
+                "_ref": "frank_roberts",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "frank.roberts@example.com"
+            },
+            {
+                "_ref": "grace_walker",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "grace.walker@example.com"
+            },
+            {
+                "_ref": "harry_evans",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "harry.evans@example.com"
+            },
+            {
+                "_ref": "isla_martin",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "isla.martin@example.com"
+            },
+            {
+                "_ref": "jack_white",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "jack.white@example.com"
+            },
+            {
+                "_ref": "karen_hall",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "karen.hall@example.com"
+            },
+            {
+                "_ref": "leo_clark",
+                "_skip_insert": true,
+                "_match_by": "email",
+                "_match_value": "leo.clark@example.com"
+            }
+        ],
+        "news_topics": [
+            {
+                "_ref": "it",
+                "_skip_insert": true,
+                "_optional": true,
+                "_match_by": "name",
+                "_match_value": "IT"
+            },
+            {
+                "_ref": "announcements",
+                "_skip_insert": true,
+                "_optional": true,
+                "_match_by": "name",
+                "_match_value": "Announcements"
+            },
+            {
+                "_ref": "security",
+                "name": "Security",
+                "colour": "#0369a1",
+                "display_order": 11,
+                "is_active": 1
+            },
+            {
+                "_ref": "facilities",
+                "name": "Facilities",
+                "colour": "#ea580c",
+                "display_order": 12,
+                "is_active": 1
+            },
+            {
+                "_ref": "people",
+                "name": "People",
+                "colour": "#be185d",
+                "display_order": 13,
+                "is_active": 1
+            },
+            {
+                "_ref": "policy",
+                "name": "Policy",
+                "colour": "#6d28d9",
+                "display_order": 14,
+                "is_active": 1
+            },
+            {
+                "_ref": "community",
+                "name": "Community",
+                "colour": "#15803d",
+                "display_order": 15,
+                "is_active": 1
+            }
+        ]
+    },
+    "tier2": {
+        "news_stories": [
+            {
+                "_ref": "s1",
+                "title": "Two-step sign-in for everyone from next month",
+                "summary": "Five minutes now saves a lot of trouble later. Here is why we are doing it, how to set it up, and what to do if you do not have a work phone.",
+                "topic_id": "@news_topics.security",
+                "status": "published",
+                "is_everyone": 1,
+                "is_pinned": 1,
+                "confirm_required": 0,
+                "confirm_by": null,
+                "created_by": "@analysts.mjones",
+                "created_datetime": "__RELATIVE_DATE:-4d__",
+                "published_by": "@analysts.jsmith",
+                "published_datetime": "__RELATIVE_DATE:-2d__"
+            },
+            {
+                "_ref": "s2",
+                "title": "Our new office opens in six weeks",
+                "summary": "Brighter, quieter and five minutes from the station. A first look inside, what moves when, and what you need to do before the big day.",
+                "topic_id": "@news_topics.facilities",
+                "status": "published",
+                "is_everyone": 0,
+                "is_pinned": 0,
+                "confirm_required": 0,
+                "confirm_by": null,
+                "created_by": "@analysts.lbrown",
+                "created_datetime": "__RELATIVE_DATE:-7d__",
+                "published_by": "@analysts.jsmith",
+                "published_datetime": "__RELATIVE_DATE:-5d__"
+            },
+            {
+                "_ref": "s3",
+                "title": "Welcome to our new starters",
+                "summary": "Nine new colleagues joined us this month, across five teams. Say hello when you see them - and here is a little about each.",
+                "topic_id": "@news_topics.people",
+                "status": "published",
+                "is_everyone": 1,
+                "is_pinned": 0,
+                "confirm_required": 0,
+                "confirm_by": null,
+                "created_by": "@analysts.swilliams",
+                "created_datetime": "__RELATIVE_DATE:-11d__",
+                "published_by": "@analysts.swilliams",
+                "published_datetime": "__RELATIVE_DATE:-9d__"
+            },
+            {
+                "_ref": "s4",
+                "title": "Planned maintenance: payroll and expenses",
+                "summary": "Payroll and expenses will be unavailable on Saturday morning while they move to new servers. Here is what to do before Friday evening.",
+                "topic_id": "@news_topics.it",
+                "status": "published",
+                "is_everyone": 1,
+                "is_pinned": 0,
+                "confirm_required": 0,
+                "confirm_by": null,
+                "created_by": "@analysts.mjones",
+                "created_datetime": "__RELATIVE_DATE:-1d__",
+                "_optional_fields": [
+                    "topic_id"
+                ],
+                "published_by": "@analysts.jsmith",
+                "published_datetime": "__RELATIVE_DATE:-0d-2h__",
+                "publish_at": "__RELATIVE_DATE:3d+6h__",
+                "expire_at": "__RELATIVE_DATE:8d__"
+            },
+            {
+                "_ref": "s5",
+                "title": "Updated acceptable use policy: please read and confirm",
+                "summary": "The policy has been rewritten in plain English. The main changes are about personal devices and AI tools - please read it and confirm by the end of the month.",
+                "topic_id": "@news_topics.policy",
+                "status": "published",
+                "is_everyone": 1,
+                "is_pinned": 0,
+                "confirm_required": 1,
+                "confirm_by": "__RELATIVE_DATEONLY:17d__",
+                "created_by": "@analysts.swilliams",
+                "created_datetime": "__RELATIVE_DATE:-6d__",
+                "published_by": "@analysts.jsmith",
+                "published_datetime": "__RELATIVE_DATE:-4d__"
+            },
+            {
+                "_ref": "s6",
+                "title": "The monthly newsletter",
+                "summary": "Five things worth knowing this month: a new way to book rooms, the winter wellbeing week, our charity total, a quiet change to printing and the Q1 town hall.",
+                "topic_id": "@news_topics.announcements",
+                "status": "published",
+                "is_everyone": 1,
+                "is_pinned": 0,
+                "confirm_required": 0,
+                "confirm_by": null,
+                "created_by": "@analysts.lbrown",
+                "created_datetime": "__RELATIVE_DATE:-14d__",
+                "_optional_fields": [
+                    "topic_id"
+                ],
+                "published_by": "@analysts.lbrown",
+                "published_datetime": "__RELATIVE_DATE:-12d__"
+            },
+            {
+                "_ref": "s7",
+                "title": "Phishing alert: fake parcel delivery messages",
+                "summary": "Text messages and emails claiming a parcel could not be delivered are going round. Do not click the link - here is how to spot them and what to do if you already did.",
+                "topic_id": "@news_topics.security",
+                "status": "published",
+                "is_everyone": 1,
+                "is_pinned": 0,
+                "confirm_required": 0,
+                "confirm_by": null,
+                "created_by": "@analysts.mjones",
+                "created_datetime": "__RELATIVE_DATE:-3d__",
+                "published_by": "@analysts.mjones",
+                "published_datetime": "__RELATIVE_DATE:-1d__"
+            },
+            {
+                "_ref": "s8",
+                "title": "Volunteering day: help us restore the riverside path",
+                "summary": "Join colleagues for a day outdoors clearing and replanting a stretch of the river path with the local wildlife trust. Lunch is on us.",
+                "topic_id": "@news_topics.community",
+                "status": "draft",
+                "is_everyone": 1,
+                "is_pinned": 0,
+                "confirm_required": 0,
+                "confirm_by": null,
+                "created_by": "@analysts.lbrown",
+                "created_datetime": "__RELATIVE_DATE:-2d__"
+            }
+        ]
+    },
+    "tier3": {
+        "news_blocks": [
+            {
+                "story_id": "@news_stories.s1",
+                "block_type": "headline",
+                "display_order": 1,
+                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"ocean\"}"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "block_type": "text",
+                "display_order": 2,
+                "content": "{\"html\":\"<p>From <strong>the first of next month</strong>, signing in to email, Teams, the shared drives and the HR system will need a second step: a tap in the Authenticator app on your phone, or a number from a key fob. It takes five minutes to set up, and after that you will barely notice it - you will be asked again only on a new device or every 30 days.</p><p>This is the single most effective thing we can do against stolen passwords. Almost every account break-in we have dealt with in the last two years started with a password that had been reused somewhere else and leaked. A second step means a stolen password on its own is no longer enough.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "block_type": "facts",
+                "display_order": 3,
+                "content": "{\"items\":[{\"value\":\"5 min\",\"label\":\"to set up, once\"},{\"value\":\"99%\",\"label\":\"of account attacks stopped\"},{\"value\":\"Next month\",\"label\":\"when it becomes required\"}]}"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "block_type": "text",
+                "display_order": 4,
+                "content": "{\"html\":\"<h2>How to set it up</h2><p>You can do this now - there is no need to wait until next month. If you set it up early you will not see the reminder banners at all.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "block_type": "steps",
+                "display_order": 5,
+                "content": "{\"items\":[\"Install Microsoft Authenticator from your phone's app store - it is free\",\"Open the set-up page from the button below, on your computer, and sign in as normal\",\"Choose Mobile app, then scan the square code with the Authenticator app\",\"Approve the test notification on your phone - that is it\"]}"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "block_type": "quote",
+                "display_order": 6,
+                "content": "{\"text\":\"Most break-ins we see start with a reused password. Two-step sign-in closes that door, and it is the best five minutes anyone in the organisation will spend this year.\",\"by\":\"Head of IT Security\"}"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "block_type": "text",
+                "display_order": 7,
+                "content": "{\"html\":\"<h2>No work phone?</h2><p>That is fine. Ask for a security key through the request catalogue and we will send you one within two working days - a small fob that shows a six-digit number. If you would rather use your own phone, the app collects no personal information and cannot see anything else on it.</p><h3>Travelling or changing phone?</h3><p>Set up a second method before you go - a key fob works anywhere without a signal. If you change phone, move the app first, or ask the service desk to reset it; we will check who you are before we do.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "block_type": "cta",
+                "display_order": 8,
+                "content": "{\"text\":\"Ready to set it up? It takes five minutes.\",\"label\":\"Set up now\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
+            },
+            {
+                "story_id": "@news_stories.s2",
+                "block_type": "headline",
+                "display_order": 1,
+                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"sunset\"}"
+            },
+            {
+                "story_id": "@news_stories.s2",
+                "block_type": "text",
+                "display_order": 2,
+                "content": "{\"html\":\"<p>After eighteen months of planning and building, our new home at <strong>Riverside House</strong> opens on a Monday six weeks from now. It has room for everyone on four floors, a café on the ground floor, quiet rooms on every level and, at last, enough meeting rooms that you will not have to book one three weeks ahead.</p><p>Teams move in three waves over the two weeks before it opens, so that nobody loses more than half a day. Your manager will tell you which wave you are in; the plan is also on the facilities page.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s2",
+                "block_type": "facts",
+                "display_order": 3,
+                "content": "{\"items\":[{\"value\":\"4\",\"label\":\"floors, with a quiet zone on each\"},{\"value\":\"38\",\"label\":\"meeting rooms, up from 12\"},{\"value\":\"5 min\",\"label\":\"walk from the station\"}]}"
+            },
+            {
+                "story_id": "@news_stories.s2",
+                "block_type": "text",
+                "display_order": 4,
+                "content": "{\"html\":\"<h2>What happens to your things</h2><p>Crates arrive at your desk the week before your move. Pack anything you want to keep, label it with the sticker we give you, and leave it by your desk on your last afternoon. It will be waiting at your new desk the next morning.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s2",
+                "block_type": "steps",
+                "display_order": 5,
+                "content": "{\"items\":[\"Clear your desk of anything you do not need - the recycling bins will be emptied daily\",\"Pack your crate and stick the label on the end, not the lid\",\"Take your laptop and charger home with you on your last day\",\"On your first morning, collect your new pass from reception\"]}"
+            },
+            {
+                "story_id": "@news_stories.s2",
+                "block_type": "quote",
+                "display_order": 6,
+                "content": "{\"text\":\"We asked what people wanted from the new office, and the answers were the same everywhere: light, quiet and fewer queues for meeting rooms. That is what we have built.\",\"by\":\"Facilities Manager\"}"
+            },
+            {
+                "story_id": "@news_stories.s2",
+                "block_type": "event",
+                "display_order": 7,
+                "content": "{\"title\":\"Open day for families\",\"date\":\"__IN_DAYS:13\",\"start\":\"10:00\",\"end\":\"14:00\",\"place\":\"Riverside House, ground floor café\"}"
+            },
+            {
+                "story_id": "@news_stories.s2",
+                "block_type": "cta",
+                "display_order": 8,
+                "content": "{\"text\":\"Questions about the move?\",\"label\":\"Ask Facilities\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
+            },
+            {
+                "story_id": "@news_stories.s3",
+                "block_type": "headline",
+                "display_order": 1,
+                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"berry\"}"
+            },
+            {
+                "story_id": "@news_stories.s3",
+                "block_type": "text",
+                "display_order": 2,
+                "content": "{\"html\":\"<p>The new year is always our busiest time for new faces, and this one is no exception. Nine people have joined across Finance, the service desk, Engineering, Marketing and the warehouse. Each of them has a buddy for their first month, but nothing beats a friendly hello in the kitchen.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s3",
+                "block_type": "people",
+                "display_order": 3,
+                "content": "{\"people\":[{\"user_id\":null,\"name\":\"Priya Shah\",\"line\":\"Finance - joins as a management accountant, from a career in retail\"},{\"user_id\":null,\"name\":\"Tom Baker\",\"line\":\"Service desk - our new first-line analyst, and a keen fell runner\"},{\"user_id\":null,\"name\":\"Amara Okafor\",\"line\":\"Engineering - a graduate engineer in the platform team\"},{\"user_id\":null,\"name\":\"Lucas Moreau\",\"line\":\"Marketing - leads our new website project\"},{\"user_id\":null,\"name\":\"Hannah Klein\",\"line\":\"Warehouse - shift lead on the early team\"},{\"user_id\":null,\"name\":\"Daniel Reyes\",\"line\":\"Engineering - senior developer, joining from Lisbon\"}]}"
+            },
+            {
+                "story_id": "@news_stories.s3",
+                "block_type": "quote",
+                "display_order": 4,
+                "content": "{\"text\":\"The first week was brilliant. Everyone made time to explain how things work, and my laptop was on my desk and ready on day one.\",\"by\":\"Amara Okafor, Engineering\"}"
+            },
+            {
+                "story_id": "@news_stories.s3",
+                "block_type": "text",
+                "display_order": 5,
+                "content": "{\"html\":\"<h2>Joining soon?</h2><p>If someone is joining your team, let us know through the new starter form at least five working days before their first day. That is what gets their laptop, their accounts and their pass ready on the morning they arrive.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s3",
+                "block_type": "cta",
+                "display_order": 6,
+                "content": "{\"text\":\"Someone joining your team?\",\"label\":\"New starter form\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
+            },
+            {
+                "story_id": "@news_stories.s4",
+                "block_type": "headline",
+                "display_order": 1,
+                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"slate\"}"
+            },
+            {
+                "story_id": "@news_stories.s4",
+                "block_type": "event",
+                "display_order": 2,
+                "content": "{\"title\":\"Payroll and expenses upgrade\",\"date\":\"__IN_DAYS:4\",\"start\":\"07:00\",\"end\":\"12:00\",\"place\":\"Payroll, expenses and the HR self-service pages\"}"
+            },
+            {
+                "story_id": "@news_stories.s4",
+                "block_type": "facts",
+                "display_order": 3,
+                "content": "{\"items\":[{\"value\":\"5 hours\",\"label\":\"planned downtime\"},{\"value\":\"Saturday\",\"label\":\"when most people are not working\"},{\"value\":\"0\",\"label\":\"changes to how you use it\"}]}"
+            },
+            {
+                "story_id": "@news_stories.s4",
+                "block_type": "text",
+                "display_order": 4,
+                "content": "{\"html\":\"<p>We are moving payroll and expenses onto new servers that are faster and easier to recover. You will not see any difference when it comes back - the same address, the same sign-in, the same screens. Payslips and payments are not affected: this month's pay run has already been processed.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s4",
+                "block_type": "steps",
+                "display_order": 5,
+                "content": "{\"items\":[\"Submit any expense claims you want paid this month by 5pm on Friday\",\"Save any form you are part-way through - unsaved changes will be lost\",\"After midday on Saturday, sign in again as normal\"]}"
+            },
+            {
+                "story_id": "@news_stories.s4",
+                "block_type": "text",
+                "display_order": 6,
+                "content": "{\"html\":\"<h3>If something does not look right afterwards</h3><p>Raise a ticket through the portal and choose <em>Payroll</em>. The team will be checking everything on Saturday afternoon and first thing on Monday.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s4",
+                "block_type": "cta",
+                "display_order": 7,
+                "content": "{\"text\":\"Something not working after the upgrade?\",\"label\":\"Report a problem\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "block_type": "headline",
+                "display_order": 1,
+                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"violet\"}"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "block_type": "text",
+                "display_order": 2,
+                "content": "{\"html\":\"<p>Our acceptable use policy was last rewritten in 2019, and a lot has changed since then. The new version is half the length, written in plain English, and catches up with two things that most of us now use every day: our own phones, and AI tools.</p><p>Everyone is asked to read the summary below and confirm, using the button at the end of this story. It takes about four minutes.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "block_type": "facts",
+                "display_order": 3,
+                "content": "{\"items\":[{\"value\":\"4 min\",\"label\":\"to read\"},{\"value\":\"3 weeks\",\"label\":\"to confirm\"},{\"value\":\"2\",\"label\":\"real changes\"}]}"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "block_type": "text",
+                "display_order": 4,
+                "content": "{\"html\":\"<h2>What changes</h2><ul><li><strong>Personal phones</strong> may read work email and Teams - but only through the company apps, which keep work data separate and can be wiped without touching your photos.</li><li><strong>AI tools</strong>: company documents, customer details and anything marked confidential must not be pasted into public AI chat tools. Use the approved assistant inside FreeITSM and Office instead.</li></ul><h2>What does not change</h2><p>Passwords stay yours alone, shared accounts are still not allowed, and anything you suspect is a scam should still be reported straight away - even if you clicked it. Especially if you clicked it.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "block_type": "quote",
+                "display_order": 5,
+                "content": "{\"text\":\"We wanted a policy people would actually read. If any part of it is unclear, tell us and we will fix the wording.\",\"by\":\"Chief Information Officer\"}"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "block_type": "cta",
+                "display_order": 6,
+                "content": "{\"text\":\"Want the full wording?\",\"label\":\"Read the full policy\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
+            },
+            {
+                "story_id": "@news_stories.s6",
+                "block_type": "headline",
+                "display_order": 1,
+                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"forest\"}"
+            },
+            {
+                "story_id": "@news_stories.s6",
+                "block_type": "text",
+                "display_order": 2,
+                "content": "{\"html\":\"<p>Happy new year. Here is a round-up of the smaller things that are easy to miss - each with a link if you want to know more.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s6",
+                "block_type": "items",
+                "display_order": 3,
+                "content": "{\"items\":[{\"heading\":\"Book a room from your phone\",\"text\":\"Meeting rooms now show up in the Outlook app, with the screen and the number of seats. Booking from the room panel works too.\",\"url\":\"https://example.com/rooms\"},{\"heading\":\"Winter wellbeing week, later this month\",\"text\":\"Lunchtime walks, a talk on sleep, free flu jabs on Wednesday and a very competitive bake-off on Friday.\",\"url\":\"https://example.com/wellbeing\"},{\"heading\":\"We raised £18,420 for the children's hospice\",\"text\":\"Thank you to everyone who ran, baked, cycled or simply gave. The hospice will use it to fund a family room for a year.\",\"url\":\"\"},{\"heading\":\"Printing goes greener\",\"text\":\"Printers now print double-sided and in black and white unless you choose otherwise. Your print jobs wait until you tap your pass, so nothing sits uncollected.\",\"url\":\"\"},{\"heading\":\"Q1 town hall\",\"text\":\"The leadership team takes questions live next month. Send yours in advance, anonymously if you like.\",\"url\":\"https://example.com/townhall\"}]}"
+            },
+            {
+                "story_id": "@news_stories.s6",
+                "block_type": "facts",
+                "display_order": 4,
+                "content": "{\"items\":[{\"value\":\"£18,420\",\"label\":\"raised for the hospice\"},{\"value\":\"212\",\"label\":\"people took part\"},{\"value\":\"31%\",\"label\":\"less paper printed in December\"}]}"
+            },
+            {
+                "story_id": "@news_stories.s6",
+                "block_type": "quote",
+                "display_order": 5,
+                "content": "{\"text\":\"Every pound raised goes straight to the families we support. Thank you, all of you.\",\"by\":\"Fundraising team at the hospice\"}"
+            },
+            {
+                "story_id": "@news_stories.s6",
+                "block_type": "event",
+                "display_order": 6,
+                "content": "{\"title\":\"Q1 town hall\",\"date\":\"__IN_DAYS:18\",\"start\":\"15:00\",\"end\":\"16:00\",\"place\":\"Main hall, and online in Teams\"}"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "block_type": "headline",
+                "display_order": 1,
+                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"gold\"}"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "block_type": "text",
+                "display_order": 2,
+                "content": "{\"html\":\"<p>Over the last week a number of colleagues have had text messages and emails saying a parcel could not be delivered, with a link to \\\"rearrange delivery\\\" for a small fee. They are fake. The link leads to a page that looks like a courier's and asks for your card details - and sometimes your work password.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "block_type": "facts",
+                "display_order": 3,
+                "content": "{\"items\":[{\"value\":\"46\",\"label\":\"reports in the last 7 days\"},{\"value\":\"3\",\"label\":\"people who clicked - all now safe\"},{\"value\":\"10 min\",\"label\":\"is all it takes to report one\"}]}"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "block_type": "text",
+                "display_order": 4,
+                "content": "{\"html\":\"<h2>How to spot them</h2><ul><li>A courier will never ask you to pay a fee by text.</li><li>The link does not go to the courier's own website - hover over it, or press and hold on a phone, to see where it really goes.</li><li>The message creates urgency: \\\"within 24 hours\\\", \\\"final attempt\\\".</li></ul>\"}"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "block_type": "steps",
+                "display_order": 5,
+                "content": "{\"items\":[\"Do not click the link, and do not reply\",\"Forward the email to the phishing mailbox, or screenshot the text\",\"Delete it\"]}"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "block_type": "text",
+                "display_order": 6,
+                "content": "{\"html\":\"<h3>Already clicked?</h3><p>Do not worry, and do not wait. Tell the service desk straight away - phone if you can. If you entered your work password, we will reset it with you; if you entered card details, call your bank too. Nobody will be in trouble: the sooner we know, the less harm it can do.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "block_type": "cta",
+                "display_order": 7,
+                "content": "{\"text\":\"Seen something suspicious?\",\"label\":\"Report it now\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
+            },
+            {
+                "story_id": "@news_stories.s8",
+                "block_type": "headline",
+                "display_order": 1,
+                "content": "{\"image_id\":null,\"style\":\"gradient\",\"palette\":\"topic\"}"
+            },
+            {
+                "story_id": "@news_stories.s8",
+                "block_type": "text",
+                "display_order": 2,
+                "content": "{\"html\":\"<p>Every year each of us has two paid volunteering days, and most of us never use them. So we have organised one for you: a day with the county wildlife trust restoring the path along the river behind the new office - clearing brambles, rebuilding steps and planting 400 native shrubs.</p><p>No experience needed. The trust brings the tools, the gloves and the know-how; you bring old clothes and boots you do not mind getting muddy.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s8",
+                "block_type": "event",
+                "display_order": 3,
+                "content": "{\"title\":\"Riverside volunteering day\",\"date\":\"__IN_DAYS:24\",\"start\":\"09:30\",\"end\":\"15:30\",\"place\":\"Meet at the Riverside House car park\"}"
+            },
+            {
+                "story_id": "@news_stories.s8",
+                "block_type": "facts",
+                "display_order": 4,
+                "content": "{\"items\":[{\"value\":\"400\",\"label\":\"native shrubs to plant\"},{\"value\":\"1.2 km\",\"label\":\"of path to restore\"},{\"value\":\"30\",\"label\":\"places available\"}]}"
+            },
+            {
+                "story_id": "@news_stories.s8",
+                "block_type": "quote",
+                "display_order": 5,
+                "content": "{\"text\":\"Last year a group of twenty cleared in one day what would have taken our volunteers a month. It makes a real difference to the wildlife here.\",\"by\":\"Volunteer coordinator, the county wildlife trust\"}"
+            },
+            {
+                "story_id": "@news_stories.s8",
+                "block_type": "text",
+                "display_order": 6,
+                "content": "{\"html\":\"<h3>What to bring</h3><p>Waterproofs, sturdy boots and a water bottle. Lunch, hot drinks and cake are provided. If you have any access needs, let us know when you sign up and we will make sure there is a job that suits you.</p>\"}"
+            },
+            {
+                "story_id": "@news_stories.s8",
+                "block_type": "cta",
+                "display_order": 7,
+                "content": "{\"text\":\"Thirty places - first come, first served.\",\"label\":\"Sign up\",\"kind\":\"url\",\"url\":\"https://example.com/\",\"target_id\":null}"
+            }
+        ],
+        "news_audiences": [
+            {
+                "story_id": "@news_stories.s2",
+                "audience_type": "company",
+                "audience_id": "@tenants.default"
+            }
+        ],
+        "news_reads": [
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.alice_johnson",
+                "read_datetime": "__RELATIVE_DATE:-2d+1h__"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "user_id": "@users.alice_johnson",
+                "read_datetime": "__RELATIVE_DATE:-3d+0h__",
+                "confirmed_datetime": "__RELATIVE_DATE:-3d+1h__"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "user_id": "@users.alice_johnson",
+                "read_datetime": "__RELATIVE_DATE:-0d-1h__"
+            },
+            {
+                "story_id": "@news_stories.s6",
+                "user_id": "@users.alice_johnson",
+                "read_datetime": "__RELATIVE_DATE:-10d__"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.bob_taylor",
+                "read_datetime": "__RELATIVE_DATE:-2d+2h__"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "user_id": "@users.bob_taylor",
+                "read_datetime": "__RELATIVE_DATE:-3d+1h__",
+                "confirmed_datetime": "__RELATIVE_DATE:-3d+2h__"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.claire_davies",
+                "read_datetime": "__RELATIVE_DATE:-2d+3h__"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "user_id": "@users.claire_davies",
+                "read_datetime": "__RELATIVE_DATE:-3d+2h__",
+                "confirmed_datetime": "__RELATIVE_DATE:-3d+3h__"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "user_id": "@users.claire_davies",
+                "read_datetime": "__RELATIVE_DATE:-0d-3h__"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.david_wilson",
+                "read_datetime": "__RELATIVE_DATE:-2d+4h__"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "user_id": "@users.david_wilson",
+                "read_datetime": "__RELATIVE_DATE:-3d+3h__",
+                "confirmed_datetime": "__RELATIVE_DATE:-3d+4h__"
+            },
+            {
+                "story_id": "@news_stories.s6",
+                "user_id": "@users.david_wilson",
+                "read_datetime": "__RELATIVE_DATE:-10d__"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.emma_thomas",
+                "read_datetime": "__RELATIVE_DATE:-2d+5h__"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "user_id": "@users.emma_thomas",
+                "read_datetime": "__RELATIVE_DATE:-3d+4h__",
+                "confirmed_datetime": "__RELATIVE_DATE:-3d+5h__"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "user_id": "@users.emma_thomas",
+                "read_datetime": "__RELATIVE_DATE:-0d-5h__"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.frank_roberts",
+                "read_datetime": "__RELATIVE_DATE:-2d+6h__"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "user_id": "@users.frank_roberts",
+                "read_datetime": "__RELATIVE_DATE:-3d+5h__",
+                "confirmed_datetime": "__RELATIVE_DATE:-3d+6h__"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.grace_walker",
+                "read_datetime": "__RELATIVE_DATE:-1d+7h__"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "user_id": "@users.grace_walker",
+                "read_datetime": "__RELATIVE_DATE:-3d+6h__",
+                "confirmed_datetime": "__RELATIVE_DATE:-3d+7h__"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "user_id": "@users.grace_walker",
+                "read_datetime": "__RELATIVE_DATE:-0d-7h__"
+            },
+            {
+                "story_id": "@news_stories.s6",
+                "user_id": "@users.grace_walker",
+                "read_datetime": "__RELATIVE_DATE:-10d__"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.harry_evans",
+                "read_datetime": "__RELATIVE_DATE:-1d+8h__"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "user_id": "@users.harry_evans",
+                "read_datetime": "__RELATIVE_DATE:-3d+7h__",
+                "confirmed_datetime": "__RELATIVE_DATE:-3d+8h__"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.isla_martin",
+                "read_datetime": "__RELATIVE_DATE:-1d+9h__"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "user_id": "@users.isla_martin",
+                "read_datetime": "__RELATIVE_DATE:-3d+8h__",
+                "confirmed_datetime": null
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "user_id": "@users.isla_martin",
+                "read_datetime": "__RELATIVE_DATE:-0d-9h__"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.jack_white",
+                "read_datetime": "__RELATIVE_DATE:-1d+10h__"
+            },
+            {
+                "story_id": "@news_stories.s5",
+                "user_id": "@users.jack_white",
+                "read_datetime": "__RELATIVE_DATE:-3d+9h__",
+                "confirmed_datetime": null
+            },
+            {
+                "story_id": "@news_stories.s6",
+                "user_id": "@users.jack_white",
+                "read_datetime": "__RELATIVE_DATE:-10d__"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.karen_hall",
+                "read_datetime": "__RELATIVE_DATE:-1d+11h__"
+            },
+            {
+                "story_id": "@news_stories.s7",
+                "user_id": "@users.karen_hall",
+                "read_datetime": "__RELATIVE_DATE:-0d-11h__"
+            },
+            {
+                "story_id": "@news_stories.s1",
+                "user_id": "@users.leo_clark",
+                "read_datetime": "__RELATIVE_DATE:-1d+12h__"
+            }
+        ]
+    }
+}

@@ -18,7 +18,7 @@
 const DEMO_MODULES = [
     'core', 'tickets', 'problems', 'major-incidents', 'assets', 'consumables', 'knowledge', 'changes', 'calendar', 'checks',
     'checklists',
-    'contracts', 'purchase-orders', 'logistics', 'domains', 'cost-centres', 'services', 'software', 'forms', 'software-assets',
+    'contracts', 'purchase-orders', 'logistics', 'news', 'domains', 'cost-centres', 'services', 'software', 'forms', 'software-assets',
     'dashboards', 'tasks', 'starters', 'process-mapper', 'cmdb', 'lms', 'workflow',
     'network-mapper', 'war-room', 'files',
     // Access (Access-Module-Design). TRAP: every demo group is 'manual' (By hand) - never
@@ -71,6 +71,7 @@ function demoAfterImport(PDO $conn, string $module): void {
     if ($module === 'files') { demoAfterFiles($conn); return; }
     if ($module === 'starters') { demoAfterStarters($conn); return; }
     if ($module === 'consumables') { demoAfterConsumables($conn); return; }
+    if ($module === 'news') { demoAfterNews($conn); return; }
     if ($module !== 'tasks') return;
     try { $rows = $conn->query("SELECT id, project_id, snapshot FROM project_baselines WHERE is_demo = 1")->fetchAll(PDO::FETCH_ASSOC); }
     catch (Throwable) { return; }   // before Database Verification
@@ -91,6 +92,51 @@ function demoAfterImport(PDO $conn, string $module): void {
         if ($s['budget_planned'] !== null) $s['budget_planned'] = round($s['budget_planned'] + (float)($recipe['budget_delta'] ?? 0), 2);
         if (isset($recipe['task_delta'])) $s['task_count'] = max(0, (int)$s['task_count'] + (int)$recipe['task_delta']);
         $up->execute([json_encode($s), $s['start_date'], $s['target_end_date'], $s['budget_planned'], $s['task_count'] ?? null, $s['estimate_hours'] ?? null, isset($s['must']) ? count($s['must']) : null, (int)$b['id']]);
+    }
+}
+
+/**
+ * news: before the demo stories go, so do the pictures on them (a picture someone added to a
+ * demo story, and its file) and the bell notifications about them. TRAP: news_images has no
+ * foreign key to its story (a picture can be uploaded before the story is saved), so nothing
+ * cascades - without this, removing the demo would leave the rows and files behind.
+ */
+function demoBeforeNews(PDO $conn): void {
+    try { $conn->query("SELECT is_demo FROM news_stories LIMIT 0"); }
+    catch (Throwable) { return; }   // before Database Verification
+    require_once __DIR__ . '/file_stores.php';
+    $imgs = $conn->query("SELECT i.id, i.story_id, i.stored_name FROM news_images i JOIN news_stories s ON s.id = i.story_id WHERE s.is_demo = 1")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($imgs as $i) {
+        $path = fileStorePath('news-images', (int)$i['story_id'] . '/' . basename((string)$i['stored_name']));
+        if (is_file($path) && !@unlink($path)) error_log('demo news: could not remove picture ' . $path);
+    }
+    $conn->exec("DELETE i FROM news_images i JOIN news_stories s ON s.id = i.story_id WHERE s.is_demo = 1");
+    $conn->exec("DELETE n FROM notifications n JOIN news_stories s ON s.id = n.entity_id WHERE n.entity_type = 'news_story' AND s.is_demo = 1");
+}
+
+/**
+ * news (wiki News-Design): an event block's date lives INSIDE the block's JSON, where the
+ * importer's __RELATIVE_DATE__ tokens do not reach (they replace whole values only), so the
+ * JSON says "__IN_DAYS:13" and this turns it into the date 13 days from the import.
+ */
+function demoAfterNews(PDO $conn): void {
+    try { $rows = $conn->query("SELECT id, content FROM news_blocks WHERE is_demo = 1 AND block_type = 'event'")->fetchAll(PDO::FETCH_ASSOC); }
+    catch (Throwable) { return; }   // before Database Verification
+    $up = $conn->prepare("UPDATE news_blocks SET content = ? WHERE id = ?");
+    foreach ($rows as $r) {
+        $c = json_decode((string)$r['content'], true);
+        if (!is_array($c) || !preg_match('/^__IN_DAYS:(-?\d+)$/', (string)($c['date'] ?? ''), $m)) continue;
+        $c['date'] = gmdate('Y-m-d', time() + (int)$m[1] * 86400);
+        $up->execute([json_encode($c, JSON_UNESCAPED_UNICODE), (int)$r['id']]);
+    }
+    // A demo topic whose name the install already has (its own Security, say): the demo stories
+    // use that one and the demo copy goes - never two topics of one name in the filter.
+    $same = $conn->query("SELECT d.id AS demo_id, MIN(r.id) AS real_id FROM news_topics d
+                            JOIN news_topics r ON r.name = d.name AND r.is_demo = 0
+                           WHERE d.is_demo = 1 GROUP BY d.id")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($same as $t) {
+        $conn->prepare("UPDATE news_stories SET topic_id = ? WHERE topic_id = ?")->execute([(int)$t['real_id'], (int)$t['demo_id']]);
+        $conn->prepare("DELETE FROM news_topics WHERE id = ? AND is_demo = 1")->execute([(int)$t['demo_id']]);
     }
 }
 
@@ -241,6 +287,7 @@ function demoAfterStarters(PDO $conn): void {
  */
 function demoBeforeImport(PDO $conn, string $module): void {
     if ($module === 'files') { demoBeforeFiles($conn); return; }
+    if ($module === 'news') { demoBeforeNews($conn); return; }
     // tickets: a demo ticket's HISTORY goes with it, as when any ticket is deleted for good
     // (api/tickets/permanently_delete_ticket.php, empty_trash.php). Someone changing a demo
     // ticket's status writes an audit row that is not demo data, and that one row stopped the
