@@ -37,9 +37,10 @@ ORDER BY month",
                 'sql'      => "SELECT status, COUNT(*) AS tickets
 FROM reporting_tickets
 WHERE status_is_closed = 0 AND is_demo = 0
+  AND merged_into_ticket_id IS NULL
 GROUP BY status
 ORDER BY tickets DESC",
-                'note'     => 'Open means status_is_closed = 0, not a status name: a "Resolved" status is often not a closed one, so it belongs here.',
+                'note'     => 'Open means status_is_closed = 0, not a status name: a "Resolved" status is often not a closed one, so it belongs here. Merged-away tickets are left out so each request counts once.',
             ],
             [
                 'title'    => 'Average time to close, by priority',
@@ -64,9 +65,10 @@ ORDER BY avg_hours_to_close",
        COUNT(*) AS tickets
 FROM reporting_tickets
 WHERE status_is_closed = 0 AND is_demo = 0
+  AND merged_into_ticket_id IS NULL
 GROUP BY age
 ORDER BY age",
-                'note'     => 'The numbers in front keep the bands in order when a tool sorts them as text.',
+                'note'     => 'The numbers in front keep the bands in order when a tool sorts them as text. Merged-away tickets are left out so each request counts once.',
             ],
             [
                 'title'    => 'Busiest categories',
@@ -100,9 +102,10 @@ ORDER BY company_name, month",
        ROUND(100 * SUM(first_time_fix = 1) / NULLIF(SUM(first_time_fix IS NOT NULL), 0)) AS percent
 FROM reporting_tickets
 WHERE closed_utc >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND is_demo = 0
+  AND merged_into_ticket_id IS NULL
 GROUP BY team
 ORDER BY percent DESC",
-                'note'     => 'Only tickets where someone answered the first-time-fix question count towards the percentage; blank answers are not counted as failures.',
+                'note'     => 'Only tickets where someone answered the first-time-fix question count towards the percentage; blank answers are not counted as failures. Merged-away tickets are left out so each request counts once.',
             ],
             [
                 'title'    => 'Workload by owner',
@@ -110,9 +113,10 @@ ORDER BY percent DESC",
                 'sql'      => "SELECT COALESCE(owner_name, '(nobody)') AS owner, COUNT(*) AS open_tickets
 FROM reporting_tickets
 WHERE status_is_closed = 0 AND is_demo = 0
+  AND merged_into_ticket_id IS NULL
 GROUP BY owner
 ORDER BY open_tickets DESC",
-                'note'     => 'owner_id is the person shown as Owner on the ticket. The tickets table also has an older assigned-analyst column that can be out of date - the view does not use it.',
+                'note'     => 'owner_id is the person shown as Owner on the ticket. The tickets table also has an older assigned-analyst column that can be out of date - the view does not use it. Merged-away tickets are left out so each request counts once.',
             ],
         ],
         'Changes' => [

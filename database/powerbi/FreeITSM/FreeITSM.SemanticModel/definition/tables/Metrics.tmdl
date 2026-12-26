@@ -62,8 +62,8 @@ table Metrics
 		displayFolder: Cards
 		lineageTag: 9b679054-a616-aa9b-cc5e-1797c1096c98
 
-	/// Of the tickets closed in the period where the question was answered, the share fixed first time.
-	measure 'First-time fix %' = DIVIDE(CALCULATE(COUNTROWS(reporting_tickets), USERELATIONSHIP('Date'[Date], reporting_tickets[closed_date]), reporting_tickets[first_time_fix] = 1), CALCULATE(COUNTROWS(reporting_tickets), USERELATIONSHIP('Date'[Date], reporting_tickets[closed_date]), NOT ISBLANK(reporting_tickets[first_time_fix])))
+	/// Of the tickets closed in the period where the question was answered, the share fixed first time. Merged-away tickets are left out of both sides.
+	measure 'First-time fix %' = DIVIDE(CALCULATE(COUNTROWS(reporting_tickets), USERELATIONSHIP('Date'[Date], reporting_tickets[closed_date]), reporting_tickets[first_time_fix] = 1, ISBLANK(reporting_tickets[merged_into_ticket_id])), CALCULATE(COUNTROWS(reporting_tickets), USERELATIONSHIP('Date'[Date], reporting_tickets[closed_date]), NOT ISBLANK(reporting_tickets[first_time_fix]), ISBLANK(reporting_tickets[merged_into_ticket_id])))
 		formatString: 0%
 		displayFolder: Tickets
 		lineageTag: 6de785a7-e14e-63c1-7fa5-89858fd98e23
@@ -98,8 +98,8 @@ table Metrics
 		displayFolder: Cards
 		lineageTag: a00e2317-14a0-97d0-d48c-12df90ceb2cf
 
-	/// For one open ticket: days since it was opened (blank for a closed one).
-	measure 'Age (days)' = IF(CALCULATE(COUNTROWS(reporting_tickets), reporting_tickets[status_is_closed] = 0) > 0, INT(NOW() - MAX(reporting_tickets[created_utc])))
+	/// For one open ticket: days since it was opened (blank for a closed one). Merged-away tickets are left out of the count and date.
+	measure 'Age (days)' = IF(CALCULATE(COUNTROWS(reporting_tickets), reporting_tickets[status_is_closed] = 0, ISBLANK(reporting_tickets[merged_into_ticket_id])) > 0, INT(NOW() - CALCULATE(MAX(reporting_tickets[created_utc]), ISBLANK(reporting_tickets[merged_into_ticket_id]))))
 		formatString: 0
 		displayFolder: Tickets
 		lineageTag: 830726fc-1632-c36a-2311-01d20208bb7a

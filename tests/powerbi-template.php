@@ -50,6 +50,17 @@ function tmdlMeasures(string $file): array
     preg_match_all("/^\\tmeasure ('(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_]*)/m", (string)@file_get_contents($file), $m);
     return array_map(function ($n) { return str_replace("''", "'", trim($n, "'")); }, $m[1]);
 }
+/** One generated measure's single-line DAX expression, or null when it is absent. */
+function tmdlMeasureExpression(string $source, string $name): ?string
+{
+    $quoted = preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) ? $name : "'" . str_replace("'", "''", $name) . "'";
+    $prefix = "\tmeasure $quoted = ";
+    $start = strpos($source, $prefix);
+    if ($start === false) return null;
+    $start += strlen($prefix);
+    $end = strpos($source, "\n", $start);
+    return $end === false ? substr($source, $start) : substr($source, $start, $end - $start);
+}
 
 $tableCols = [];
 foreach (reportingViews() as $view => $v) {
@@ -76,6 +87,27 @@ foreach ($measures as $m) {
     if (!in_array("$m (card)", $measures, true)) { ok("measure '$m' has a card twin", false); }
 }
 ok('every measure has a card twin', count(array_filter($measures, function ($m) { return substr($m, -7) === ' (card)'; })) * 2 === count($measures));
+
+// Every ticket measure counts each request once. First-time fix needs the filter in
+// both sides of its division, and Age (days) in both its count and its MAX; the other
+// measures need it in their calculation.
+$ticketMeasureFilters = [
+    'Tickets' => 1,
+    'Open tickets' => 1,
+    'Closed tickets' => 1,
+    'Avg hours to close' => 1,
+    'Median hours to close' => 1,
+    'First-time fix %' => 2,
+    'Open over 30 days' => 1,
+    'Avg age of open (days)' => 1,
+    'Age (days)' => 2,
+];
+$metricsSource = (string)file_get_contents("$model/tables/Metrics.tmdl");
+foreach ($ticketMeasureFilters as $name => $needed) {
+    $dax = tmdlMeasureExpression($metricsSource, $name);
+    $filters = $dax === null ? 0 : substr_count($dax, 'ISBLANK(reporting_tickets[merged_into_ticket_id])');
+    ok("ticket measure '$name' leaves merged-away rows out of every calculation", $dax !== null && $filters >= $needed, $dax ?? 'missing');
+}
 
 echo "The report\n";
 $visuals = glob("$proj/FreeITSM.Report/definition/pages/*/visuals/*/visual.json") ?: [];
@@ -124,6 +156,16 @@ if (is_file($pbit) && class_exists('ZipArchive')) {
         $metrics = array_values(array_filter($schema['model']['tables'], function ($t) { return $t['name'] === 'Metrics'; }))[0] ?? [];
         $inPbit = array_column($metrics['measures'] ?? [], 'name');
         ok('its measures are the generated ones (saved from this project)', !array_diff($measures, $inPbit) && !array_diff($inPbit, $measures), 'missing: ' . implode(',', array_diff($measures, $inPbit)));
+        $inPbitExpressions = [];
+        foreach ($metrics['measures'] ?? [] as $measure) {
+            $expression = $measure['expression'] ?? null;
+            $inPbitExpressions[$measure['name']] = is_array($expression) ? implode(' ', $expression) : $expression;
+        }
+        foreach ($ticketMeasureFilters as $name => $needed) {
+            $dax = $inPbitExpressions[$name] ?? null;
+            $filters = is_string($dax) ? substr_count($dax, 'ISBLANK(reporting_tickets[merged_into_ticket_id])') : 0;
+            ok("downloadable ticket measure '$name' leaves merged-away rows out of every calculation", is_string($dax) && $filters >= $needed, is_string($dax) ? $dax : 'missing');
+        }
         $params = [];
         foreach ($schema['model']['expressions'] ?? [] as $e) $params[$e['name']] = is_array($e['expression']) ? implode(' ', $e['expression']) : $e['expression'];
         ok('the five parameters are there, with no saved values', array_keys($params) === ['Server', 'Port', 'Database', 'OdbcDriver', 'IncludeDemoData']
