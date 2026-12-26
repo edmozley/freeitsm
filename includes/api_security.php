@@ -391,7 +391,7 @@ function apiDownloadUsage(PDO $conn, int $keyId): array
  * @param int $bytes    the size of the file about to be sent
  * @param int $documentId  for the log
  */
-function apiDownloadGuard(PDO $conn, array $key, int $bytes, int $documentId): void
+function apiDownloadGuard(PDO $conn, array $key, int $bytes, ?int $documentId, ?int $emailAttachmentId = null): void
 {
     if (!apiSecurityReady($conn)) return;
     $keyId = (int)$key['id'];
@@ -404,8 +404,7 @@ function apiDownloadGuard(PDO $conn, array $key, int $bytes, int $documentId): v
 
     if ($files > $lim['limit_files'] || $total > $lim['limit_bytes']) {
         $what = $files > $lim['limit_files'] ? $lim['limit_files'] . ' files' : $mb($lim['limit_bytes']);
-        $conn->prepare("INSERT INTO document_access_log (document_id, analyst_id, action, ip_address, api_key_id, bytes) VALUES (?,?,?,?,?,0)")
-             ->execute([$documentId, (int)$key['analyst_id'], 'refused', $ip, $keyId]);
+        apiDownloadLogRow($conn, $documentId, $emailAttachmentId, (int)$key['analyst_id'], 'refused', $ip, $keyId, 0);
         if ($lim['action'] === 'suspend') {
             $reason = 'Switched off by the download guard on ' . gmdate('Y-m-d H:i') . ' UTC: more than ' . $what . ' in an hour.';
             $conn->prepare("UPDATE api_keys SET active = 0, suspended_reason = ? WHERE id = ?")->execute([$reason, $keyId]);
@@ -429,16 +428,31 @@ function apiDownloadGuard(PDO $conn, array $key, int $bytes, int $documentId): v
  *
  * @param string $action  'download' or 'follow'
  */
-function apiDownloadRecord(PDO $conn, array $key, int $documentId, string $action, int $bytes): void
+function apiDownloadRecord(PDO $conn, array $key, ?int $documentId, string $action, int $bytes, ?int $emailAttachmentId = null): void
 {
     $ip = substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
     if (apiSecurityReady($conn)) {
-        $conn->prepare("INSERT INTO document_access_log (document_id, analyst_id, action, ip_address, api_key_id, bytes) VALUES (?,?,?,?,?,?)")
-             ->execute([$documentId, (int)$key['analyst_id'], $action, $ip, (int)$key['id'], $bytes]);
+        apiDownloadLogRow($conn, $documentId, $emailAttachmentId, (int)$key['analyst_id'], $action, $ip, (int)$key['id'], $bytes);
     } else {
         $conn->prepare("INSERT INTO document_access_log (document_id, analyst_id, action, ip_address) VALUES (?,?,?,?)")
              ->execute([$documentId, (int)$key['analyst_id'], $action, $ip]);
     }
+}
+
+/**
+ * One row of document_access_log - a document's, or (#627) a ticket message file's. TRAP: a
+ * message file has no document, so document_id is NULL and email_attachment_id says which;
+ * the download guard counts both alike (apiDownloadUsage() counts by key, not by document).
+ */
+function apiDownloadLogRow(PDO $conn, ?int $documentId, ?int $emailAttachmentId, int $analystId, string $action, string $ip, int $keyId, int $bytes): void
+{
+    if ($emailAttachmentId !== null) {
+        $conn->prepare("INSERT INTO document_access_log (document_id, email_attachment_id, analyst_id, action, ip_address, api_key_id, bytes) VALUES (NULL,?,?,?,?,?,?)")
+             ->execute([$emailAttachmentId, $analystId, $action, $ip, $keyId, $bytes]);
+        return;
+    }
+    $conn->prepare("INSERT INTO document_access_log (document_id, analyst_id, action, ip_address, api_key_id, bytes) VALUES (?,?,?,?,?,?)")
+         ->execute([$documentId, $analystId, $action, $ip, $keyId, $bytes]);
 }
 
 // ── The log and the alerts ───────────────────────────────────────────────────

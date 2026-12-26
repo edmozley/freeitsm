@@ -407,6 +407,27 @@ try {
     }
 
     // `task_comments.analyst_id` was NOT NULL, so a comment no person wrote - the
+    // #627: `document_access_log.document_id` was NOT NULL, so a ticket message's file - an
+    // email attachment, not a document - could not be logged, and the REST download of one
+    // would have had to skip the download guard (a way round a key's download limits).
+    // Same probe-then-MODIFY shape as below: relaxing it invalidates no existing row, and a
+    // NULL never violates `fk_document_access_document`. Safe to re-run.
+    try {
+        $dalCol = $conn->prepare(
+            "SELECT IS_NULLABLE FROM information_schema.columns
+             WHERE table_schema = ? AND table_name = 'document_access_log' AND column_name = 'document_id'"
+        );
+        $dalCol->execute([$dbName]);
+        $dalRow = $dalCol->fetch(PDO::FETCH_ASSOC);
+        if ($dalRow && strtoupper($dalRow['IS_NULLABLE']) === 'NO') {
+            $conn->exec("ALTER TABLE `document_access_log` MODIFY `document_id` INT NULL");
+            $results[] = ['table' => 'document_access_log', 'status' => 'updated',
+                          'details' => ["document_id: NOT NULL → NULL (a ticket message's file is logged by email_attachment_id)"]];
+        }
+    } catch (Exception $e) {
+        // Non-fatal: documents keep downloading; only ticket message files through the API are refused.
+    }
+
     // workflow action "Add a comment to the task" (GitHub #274) - had no honest value,
     // and 0 is refused by `fk_task_comments_analyst`. NULL means System, as it does on
     // ticket notes (#281). Relaxing it invalidates no existing row; safe to re-run.

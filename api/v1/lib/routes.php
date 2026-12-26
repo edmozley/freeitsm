@@ -37,6 +37,8 @@ return [
     ['PATCH',  '#^/tickets/(\d+)/checklists/steps/(\d+)$#', ['ticket_checklists', 'update'], 'apiTicketChecklistStepUpdate'],
     ['GET',    '#^/tickets/(\d+)/thread$#',                ['ticket_thread', 'read'],         'apiTicketThreadList'],
     ['GET',    '#^/tickets/(\d+)/attachments$#',           ['ticket_attachments', 'read'],    'apiTicketAttachmentsList'],   // GH #328
+    // #627: the file itself (?source=message|note). ALSO needs documents.download (checked in the handler).
+    ['GET',    '#^/tickets/(\d+)/attachments/(\d+)/content$#', ['ticket_attachments', 'read'], 'apiTicketAttachmentContent'],
     ['GET',    '#^/tickets/(\d+)/audit$#',                 ['ticket_audit', 'read'],          'apiTicketAuditList'],
     ['GET',    '#^/tickets/(\d+)/sla$#',                   ['ticket_sla', 'read'],            'apiTicketSlaGet'],
     ['GET',    '#^/tickets/(\d+)/time-entries$#',          ['ticket_time_entries', 'read'],   'apiTicketTimeEntriesList'],

@@ -213,3 +213,69 @@ function apiTicketAttachmentsList(PDO $conn, array $apiKey, array $params, array
     apiLoadTicket($conn, $apiKey, (int)$params[0]);   // 404 outside the key's companies and departments
     apiRespond(apiTicketAttachments($conn, (int)$params[0]));
 }
+
+/**
+ * GET /tickets/{id}/attachments/{attachment_id}/content?source=message|note (#627) - the file
+ * itself, for one row of GET /tickets/{id}/attachments.
+ *
+ * A message's file (source=message, an email_attachments id) and a note's document
+ * (source=note, a documents id) are numbered separately, so `source` is REQUIRED - exactly as
+ * the list gives it - and never guessed.
+ *
+ * Needs ticket_attachments.read AND documents.download, as every route that hands out a file's
+ * bytes does (GH #287). TRAP: both kinds go through the download guard BEFORE a byte is read and
+ * are recorded (apiDownloadGuard / apiDownloadRecord - a message file by email_attachment_id),
+ * so this is no way round a key's download limits.
+ *
+ * A message file is served only if it is on THIS ticket, from inside tickets/attachments (a
+ * stored path that leaves the folder is refused), and never under the sender's content type -
+ * always as a download, octet-stream. A note's document goes through apiStreamDocument(), the
+ * one copy shared with projects and contracts.
+ */
+function apiTicketAttachmentContent(PDO $conn, array $apiKey, array $params, array $body): void
+{
+    [$tid, $aid] = [(int)$params[0], (int)$params[1]];
+    apiLoadTicket($conn, $apiKey, $tid);   // 404 outside the key's companies and departments
+    apiRequirePermission($apiKey, 'documents', 'download');
+    $source = (string)($_GET['source'] ?? '');
+    if ($source !== 'message' && $source !== 'note') {
+        apiError(400, 'invalid_parameter', "'source' is required: message or note, as GET /tickets/{id}/attachments gives it.");
+    }
+
+    if ($source === 'note') {
+        $st = $conn->prepare("SELECT d.* FROM document_links dl JOIN documents d ON d.id = dl.document_id
+                               JOIN ticket_notes n ON n.id = dl.parent_id
+                              WHERE dl.parent_type = 'ticket_note' AND n.ticket_id = ? AND d.id = ? AND d.deleted_datetime IS NULL LIMIT 1");
+        $st->execute([$tid, $aid]);
+        $doc = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$doc || !documentCanView($conn, (int)$apiKey['analyst_id'], apiDocAllowedModules($conn, $apiKey), $aid)) {
+            apiError(404, 'not_found', 'No such document on this ticket\'s notes.');
+        }
+        apiStreamDocument($conn, $apiKey, $doc, $aid);   // exits
+    }
+
+    $st = $conn->prepare("SELECT ea.id, ea.filename, ea.file_path FROM email_attachments ea JOIN emails e ON e.id = ea.email_id
+                           WHERE ea.id = ? AND e.ticket_id = ? AND ea.is_inline = 0");
+    $st->execute([$aid, $tid]);
+    $a = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$a) apiError(404, 'not_found', 'No such file on this ticket\'s messages.');
+    $base = realpath(dirname(__DIR__, 3) . '/tickets/attachments');
+    $path = $base ? realpath($base . '/' . $a['file_path']) : false;
+    if (!$path || strncmp($path, $base . DIRECTORY_SEPARATOR, strlen($base) + 1) !== 0 || !is_file($path)) {
+        if ($path && $base && strncmp($path, $base . DIRECTORY_SEPARATOR, strlen($base) + 1) !== 0) {
+            error_log('api ticket attachment: refused a path outside the attachments directory - attachment id ' . (int)$a['id']);
+        }
+        apiError(410, 'gone', 'That file is recorded but missing from storage.');
+    }
+    $size = (int)filesize($path);
+    apiDownloadGuard($conn, $apiKey, $size, null, (int)$a['id']);   // refuses (429), or switches the key off, at the limit
+    apiDownloadRecord($conn, $apiKey, null, 'download', $size, (int)$a['id']);
+    $name = str_replace(['"', "\r", "\n"], '', (string)$a['filename']) ?: 'attachment';
+    header('Content-Type: application/octet-stream');
+    header('X-Content-Type-Options: nosniff');
+    header('Content-Disposition: attachment; filename="' . $name . '"; filename*=UTF-8\'\'' . rawurlencode($name));
+    header('Content-Length: ' . $size);
+    header('Cache-Control: private, no-store');
+    readfile($path);
+    exit;
+}

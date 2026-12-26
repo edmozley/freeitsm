@@ -1363,6 +1363,65 @@
                 },
                 {
                     "m": "GET",
+                    "p": "\/tickets\/{id}\/attachments\/{attachment_id}\/content",
+                    "perm": "ticket_attachments.read",
+                    "s": "Download a ticket's attachment",
+                    "d": "The file itself, for one row of GET \/tickets\/{id}\/attachments: give the row's id and its source (message or note) - the two are numbered separately. Needs documents.download as well. A message's file always downloads as application\/octet-stream with its filename (never under the sender's content type); a note's document as it does from a project. Every download is logged and counted against the key's download limits. A note's link document answers JSON with its external_url.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Ticket id",
+                            "req": true
+                        },
+                        {
+                            "name": "attachment_id",
+                            "in": "path",
+                            "desc": "The id from GET \/tickets\/{id}\/attachments",
+                            "req": true
+                        },
+                        {
+                            "name": "source",
+                            "in": "query",
+                            "desc": "message or note - the source from GET \/tickets\/{id}\/attachments",
+                            "req": true
+                        }
+                    ],
+                    "section": "Ticket notes, conversation & history",
+                    "slug": "get-tickets-id-attachments-attachment-id-content",
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 400,
+                                "slug": "invalid_parameter",
+                                "when": "'source' is missing or not message \/ note."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key does not have documents.download."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such ticket in the key's scope, or no such file on its messages \/ document on its notes."
+                            },
+                            {
+                                "code": 410,
+                                "slug": "gone",
+                                "when": "The file is recorded but missing from storage."
+                            },
+                            {
+                                "code": 429,
+                                "slug": "download_limit",
+                                "when": "The key has reached its download limits for the hour."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
                     "p": "\/tickets\/{id}\/audit",
                     "perm": "ticket_audit.read",
                     "s": "Get the change history",

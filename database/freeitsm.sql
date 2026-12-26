@@ -3495,7 +3495,9 @@ CREATE TABLE IF NOT EXISTS `document_text` (
 -- honestly claim to have seen every access.
 CREATE TABLE IF NOT EXISTS `document_access_log` (
     `id`                INT NOT NULL AUTO_INCREMENT,
-    `document_id`       INT NOT NULL,
+    -- #627: NULL for a ticket message's file (email_attachment_id), which is not a document.
+    `document_id`       INT NULL,
+    `email_attachment_id` INT NULL,
     `analyst_id`        INT NULL,
     `action`            VARCHAR(12) NOT NULL DEFAULT 'download',
     `ip_address`        VARCHAR(45) NULL,

@@ -19286,6 +19286,12 @@ return array (
   ),
   'requestContentTypes' => ['POST /changes/{id}/attachments'=>'multipart/form-data', 'POST /news/stories/{id}/images' => 'multipart/form-data'],
   'responseContents' => [
+    // #627: a ticket's attachment - the file, or for a note's link document where it lives.
+    'GET /tickets/{id}/attachments/{attachment_id}/content' => [
+      'application/octet-stream' => ['schema' => ['type' => 'string', 'format' => 'binary']],
+      'application/json' => ['schema' => ['type' => 'object', 'properties' => ['data' => ['type' => 'object', 'properties' => [
+        'kind' => ['type' => 'string', 'enum' => ['link']], 'external_url' => ['type' => 'string']]]]]],
+    ],
     'GET /news/stories/{id}/images/{image_id}/content' => ['image/*' => ['schema' => ['type' => 'string', 'format' => 'binary']]],
     'GET /knowledge/images/{id}/content' => ['image/*' => ['schema' => ['type' => 'string', 'format' => 'binary']]],
     // GH #416: the file - or, for a link, where it lives.

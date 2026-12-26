@@ -428,7 +428,7 @@ function apiV1PermissionCatalog(): array {
         'documents' => [
             'label'   => 'Document contents',
             'actions' => [
-                'download' => 'Download the contents of documents on records the key can read (project and Knowledge article documents) - every download is logged and counted against the key\'s download limits',
+                'download' => 'Download the contents of documents on records the key can read (project, contract and Knowledge article documents, and ticket attachments) - every download is logged and counted against the key\'s download limits',
             ],
         ],
         'contract_terms' => [
