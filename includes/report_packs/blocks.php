@@ -37,6 +37,7 @@ require_once __DIR__ . '/blocks_software.php';
 require_once __DIR__ . '/blocks_purchase_orders.php';   // 7.0.0 PO stage 2
 require_once __DIR__ . '/blocks_logistics.php';   // #554, 22 Dec 2026
 require_once __DIR__ . '/blocks_major_incidents.php';
+require_once __DIR__ . '/blocks_news.php';   // News (wiki News-Design)
 require_once __DIR__ . '/blocks_assets.php';
 require_once __DIR__ . '/blocks_projects.php';
 require_once __DIR__ . '/blocks_changes.php';   // Change Management
@@ -339,6 +340,25 @@ function rpHandlers(): array
         'mi.list' => [
             'module' => 'major-incidents', 'kind' => 'table', 'fn' => 'rpMiList',
             'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 1000, 200)],
+        ],
+
+        // ── News (wiki News-Design) ─────────────────────────────────────
+        'news.kpis' => [
+            'module' => 'news', 'kind' => 'kpi', 'fn' => 'rpNewsKpis', 'opts' => [],
+        ],
+        'news.trend' => [
+            'module' => 'news', 'kind' => 'chart', 'fn' => 'rpNewsTrend',
+            'opts' => [
+                'grouping' => rpOptSelect(t('reporting.packs.opt.grouping'), $grouping, 'auto'),
+                'chart'    => rpOptSelect(t('reporting.packs.opt.chart'), ['bar' => t('reporting.packs.chart.bar'), 'line' => t('reporting.packs.chart.line')], 'bar'),
+            ],
+        ],
+        'news.stories' => [
+            'module' => 'news', 'kind' => 'table', 'fn' => 'rpNewsStories',
+            'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 1000, 200)],
+        ],
+        'news.confirmations' => [
+            'module' => 'news', 'kind' => 'table', 'fn' => 'rpNewsConfirmations', 'opts' => [],
         ],
 
         // ── Assets and Intune ───────────────────────────────────────────
@@ -727,6 +747,12 @@ function rpToolboxItems(): array
         'mi_trend' => ['handler' => 'mi.trend', 'area' => 'major_incidents', 'span' => 12, 'opts' => [], 'kw' => 'major incidents per month trend over time outages'],
         'mi_list'  => ['handler' => 'mi.list',  'area' => 'major_incidents', 'span' => 12, 'opts' => [], 'kw' => 'major incidents list table manager how long outage'],
         'mi_reviews' => ['handler' => 'mi.reviews', 'area' => 'major_incidents', 'span' => 12, 'opts' => [], 'kw' => 'major incidents post-incident review root cause actions on time lessons'],
+
+        // News (wiki News-Design)
+        'news_kpis'          => ['handler' => 'news.kpis',          'area' => 'news', 'span' => 12, 'opts' => [], 'kw' => 'news stories summary published reads confirmed portal announcements'],
+        'news_trend'         => ['handler' => 'news.trend',         'area' => 'news', 'span' => 12, 'opts' => [], 'kw' => 'news reads over time trend engagement'],
+        'news_stories'       => ['handler' => 'news.stories',       'area' => 'news', 'span' => 12, 'opts' => [], 'kw' => 'news stories list published readership reads confirmed'],
+        'news_confirmations' => ['handler' => 'news.confirmations', 'area' => 'news', 'span' => 12, 'opts' => [], 'kw' => 'news confirm read policy outstanding overdue acknowledged'],
 
         // Software
         'software_kpis'         => ['handler' => 'software.kpis',         'area' => 'software', 'span' => 12, 'opts' => [], 'kw' => 'summary applications machines installs'],

@@ -595,6 +595,8 @@ return [
         'packs_area_status_body'   => 'Each service\'s uptime with a bar for every day and the incidents that affected it, an uptime table, the incident log with every update, an incident summary, and headline figures.',
         'packs_area_purchase_orders' => 'Purchase orders',
         'packs_area_purchase_orders_body' => 'A summary of the period\'s purchase orders and their spend, spend by supplier, cost centre or month (one currency per chart; rejected POs left out), how long each approval took in working days, and a list of the period\'s POs. Each of these blocks can be limited to chosen cost centres (a ticked cost centre brings the ones beneath it) or to the orders with no cost centre, so a team can be sent a pack of only its own orders.',
+        'packs_area_news'          => 'News',
+        'packs_area_news_body'     => 'A summary of the period\'s news (stories that went live, reads, confirmations, and as the pack is built the stories live and the confirmations still outstanding), reads and confirmations over time, each story that went live in the period - its topic, who it was for, how many people it reached, read it and confirmed it - and the live stories still waiting for people to confirm, overdue first. A story is in a company\'s pack when it is for everyone or aimed at that company, and only if the person the pack is built for may see it.',
         'packs_area_logistics'     => 'Logistics',
         'packs_area_logistics_body' => 'A summary of the period\'s shipments (created, dispatched, arrived, closed, how many arrived late, the average days to arrive and how many are in a delivery exception now), courier performance - each courier service\'s shipments, how many were late or are in exception and how long they took - shipments by purpose or direction, shipments over time, delivery times shipment by shipment, and a list of shipments: those created in the period, or what stands now (open, in exception, past the expected date). Arrived means delivered by the courier, or received when it was handed over in person; late means after its Expected date.',
         'packs_area_major_incidents'      => 'Major incidents',
@@ -983,6 +985,7 @@ return [
                 'purchase_orders' => 'Purchase orders',   // 7.0.0
                 'logistics' => 'Logistics',               // #554
                 'major_incidents' => 'Major incidents',
+                'news'     => 'News',                 // wiki News-Design
                 'checks'   => 'Morning Checks',
             ],
             'scheme' => [
@@ -1461,6 +1464,38 @@ return [
             'empty_approvals' => 'No purchase order approvals ended in this period.',
             'empty_list'     => 'No purchase orders in this period.',
         ],
+        // News - includes/report_packs/blocks_news.php says how each figure is counted
+        'news' => [
+            'not_ready'         => 'News is not set up yet - run System -> Database Verification.',
+            'kpi_published'     => 'Stories published',
+            'kpi_published_hint' => 'Went live in the period (a scheduled story counts when it went up)',
+            'kpi_reads'         => 'Reads',
+            'kpi_confirmed'     => 'Confirmations',
+            'kpi_live'          => 'Live now',
+            'kpi_now_hint'      => 'As the pack is built',
+            'kpi_waiting'       => 'Still to confirm',
+            'kpi_waiting_hint'  => 'People who have not yet confirmed a live story that asks them to, as the pack is built',
+            'series_reads'      => 'Reads',
+            'series_confirmed'  => 'Confirmations',
+            'everyone'          => 'Everyone',
+            'companies'         => '{n} companies',
+            'groups'            => '{n} groups',
+            'empty'             => 'No stories went live in this period.',
+            'confirm_empty'     => 'No live story is asking people to confirm.',
+            'overdue'           => 'Overdue',
+            'open'              => 'Waiting',
+            'all_done'          => 'Everyone has confirmed',
+            'col_story'         => 'Story',
+            'col_topic'         => 'Topic',
+            'col_for'           => 'For',
+            'col_live'          => 'Went live',
+            'col_people'        => 'People',
+            'col_reads'         => 'Read',
+            'col_confirmed'     => 'Confirmed',
+            'col_due'           => 'Confirm by',
+            'col_waiting'       => 'Still to confirm',
+            'col_state'         => 'State',
+        ],
         // Logistics (#554) - includes/report_packs/blocks_logistics.php says how each figure is counted
         'mi' => [
             'not_ready'           => 'Major incidents is not set up yet - run System -> Database Verification.',
@@ -1782,6 +1817,10 @@ return [
             'mi_trend'           => ['title' => 'Major incidents over time',   'desc' => 'How many major incidents were declared each day, week or month of the period.'],
             'mi_reviews'         => ['title' => 'Post-incident reviews',       'desc' => 'Reviews completed in the period, how many on time, how often the root cause was known, the actions they raised and how many are still open, and the reviews outstanding.'],
             'mi_list'            => ['title' => 'Major incidents',             'desc' => 'Each major incident declared in the period - its ticket, its manager, how it ended and how long it ran.'],
+            'news_kpis'          => ['title' => 'News summary',                'desc' => 'Stories that went live in the period, reads and confirmations, and - as the pack is built - the stories live and the confirmations still outstanding.'],
+            'news_trend'         => ['title' => 'News reads over time',        'desc' => 'Reads and confirmations each day, week or month of the period.'],
+            'news_stories'       => ['title' => 'News stories',                'desc' => 'Each story that went live in the period: its topic, who it was for, how many people it reached, and how many read it and confirmed it.'],
+            'news_confirmations' => ['title' => 'Confirmations outstanding',   'desc' => 'The live stories that ask people to confirm they have read them, with how many still have not - overdue first.'],
 
             'software_kpis'         => ['title' => 'Software summary',         'desc' => 'Applications, machines reporting, installations and licence renewals.'],
             'software_by_publisher' => ['title' => 'Software by publisher',    'desc' => 'Machines with each publisher\'s software installed.'],

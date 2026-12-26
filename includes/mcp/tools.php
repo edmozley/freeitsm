@@ -628,6 +628,34 @@ function mcpTools(): array
             'module' => 'logistics', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolLogisticsAttention',
         ],
 
+        // News (wiki News-Design). Read only, through NewsService with a non-ui ActorContext - so
+        // the key's companies narrow what the reader sees (NewsService::aimScope), exactly as the
+        // REST API. Story text is written by analysts, not outsiders, so it is not fenced.
+        'search_news' => [
+            'description' => 'Find News stories (the announcements published to the self-service portal): title, summary, state (draft, scheduled, live, expired, withdrawn), topic, who it is for, when it went live, how many have read it and confirmed. '
+                           . 'Use it for "what news is live on the portal", "did we announce the office move", "any drafts waiting", "stories about the VPN".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'q'     => ['type' => 'string', 'description' => 'Words in the title or summary.'],
+                'state' => ['type' => 'string', 'enum' => ['live', 'scheduled', 'draft', 'expired', 'withdrawn', 'all'], 'description' => 'live (on the portal now - the default), scheduled, draft, expired, withdrawn, or all.'],
+                'limit' => ['type' => 'integer', 'description' => 'How many (default 15, max 50).'],
+            ], 'required' => []],
+            'module' => 'news', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolSearchNews',
+        ],
+        'get_news_story' => [
+            'description' => 'One News story in full: its text block by block, who it is for, when it goes up and comes down, and how many people have read and confirmed it (and how many still have to). '
+                           . 'Use it for "what does the security alert say", "how many have confirmed the new policy".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'story' => ['type' => 'string', 'description' => 'Its number, or words from its title.'],
+            ], 'required' => ['story']],
+            'module' => 'news', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolGetNewsStory',
+        ],
+        'news_attention' => [
+            'description' => 'What needs attention in News: the Dashboard counts, the live stories still waiting for people to confirm (overdue first), and what is scheduled to go live. '
+                           . 'Use it for "who still has to confirm the policy", "what news goes out this week".',
+            'schema' => ['type' => 'object', 'properties' => [], 'required' => []],
+            'module' => 'news', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolNewsAttention',
+        ],
+
         // Major incidents. Read only, straight from the tables through mcpTicketScopeSql() - a major
         // incident is exactly as visible as its ticket (the key's companies, the analyst's departments) -
         // and the ticket AI rules: on a confidential ticket (block policy) the subject, summary and
@@ -2718,6 +2746,147 @@ function mcpToolLogisticsAttention(PDO $conn, array $args, int $analystId, array
         if (count($rows) > 10) $out[] = '- ... and ' . (count($rows) - 10) . ' more';
     }
     if (count($out) === 1) $out[] = 'Nothing needs chasing.';
+    return implode("\n", $out);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   NEWS (wiki News-Design) - read only, through NewsService. The reader is a
+   non-ui ActorContext carrying the key's company scope, so a key limited to some
+   companies never sees a story aimed only at others (NewsService::aimScope).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+function mcpNewsReader(int $analystId, array $apiKey): ActorContext
+{
+    require_once __DIR__ . '/../services/news.php';
+    return new ActorContext($analystId, $apiKey['company_scope'] ?? null, 'api', 'en', (string)($apiKey['analyst_name'] ?? ''));
+}
+
+/** Who a story is for, in words. */
+function mcpNewsAudience(array $s): string
+{
+    if ($s['is_everyone']) return 'everyone';
+    $bits = [];
+    if ($s['company_count']) $bits[] = $s['company_count'] . ' compan' . ($s['company_count'] === 1 ? 'y' : 'ies');
+    if ($s['group_count']) $bits[] = $s['group_count'] . ' group' . ($s['group_count'] === 1 ? '' : 's');
+    return $bits ? implode(' and ', $bits) : 'nobody yet';
+}
+
+/** One story as a line of text. Times are UTC. */
+function mcpNewsLine(array $s): string
+{
+    $bits = ['#' . $s['id'] . ' "' . $s['title'] . '"', $s['state'] . ($s['is_pinned'] ? ', pinned' : '')];
+    if ($s['topic']) $bits[] = 'topic ' . $s['topic']['name'];
+    $bits[] = 'for ' . mcpNewsAudience($s);
+    if ($s['state'] === 'scheduled' && $s['publish_at_utc']) $bits[] = 'goes live ' . $s['publish_at_utc'] . ' UTC';
+    elseif ($s['published_utc']) $bits[] = 'published ' . substr($s['published_utc'], 0, 10);
+    if ($s['expire_at_utc'] && in_array($s['state'], ['live', 'scheduled'], true)) $bits[] = 'comes down ' . $s['expire_at_utc'] . ' UTC';
+    $bits[] = $s['reads'] . ' read' . ($s['confirm_required'] ? ', ' . $s['confirmed'] . ' confirmed' . ($s['confirm_by'] ? ' (due ' . $s['confirm_by'] . ')' : '') : '');
+    return '- ' . implode(', ', $bits) . ($s['summary'] ? "\n  " . mb_substr($s['summary'], 0, 300) : '');
+}
+
+/** A block's words as plain text (rich text stripped, links kept as text). */
+function mcpNewsBlockText(array $b): string
+{
+    $c = $b['content'] ?? [];
+    $plain = fn($h) => trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>', '</li>'], ["\n", "\n", "\n", "\n"], (string)$h)), ENT_QUOTES, 'UTF-8')));
+    $list = fn($a) => is_array($a) ? $a : [];
+    switch ($b['type']) {
+        case 'headline': return '';
+        case 'text':  return $plain($c['html'] ?? '');
+        case 'quote': return 'Quote: "' . $plain($c['text'] ?? '') . '"' . (!empty($c['by']) ? ' - ' . $c['by'] : '');
+        case 'facts': return 'Facts: ' . implode('; ', array_map(fn($i) => trim(($i['label'] ?? '') . ': ' . ($i['value'] ?? ''), ': '), $list($c['items'] ?? [])));
+        case 'steps': return 'Steps: ' . implode('; ', array_map(fn($i, $n) => ($n + 1) . '. ' . $plain(is_array($i) ? ($i['text'] ?? '') : $i), $list($c['items'] ?? []), array_keys($list($c['items'] ?? []))));
+        case 'cta':   return 'Button: ' . trim(($c['text'] ?? '') . ' [' . ($c['label'] ?? '') . ']') . (!empty($c['url']) ? ' ' . $c['url'] : '');
+        case 'event': return 'Event: ' . trim(($c['title'] ?? '') . ' on ' . ($c['date'] ?? '?') . (!empty($c['start']) ? ' ' . $c['start'] . (!empty($c['end']) ? '-' . $c['end'] : '') : '') . (!empty($c['place']) ? ' at ' . $c['place'] : ''));
+        case 'people': return 'People: ' . implode('; ', array_map(fn($p) => trim(($p['name'] ?? '') . (!empty($p['line']) ? ' - ' . $p['line'] : '')), $list($c['people'] ?? [])));
+        case 'gallery': return count($list($c['images'] ?? [])) . ' picture(s)';
+        case 'items': return implode("\n", array_map(fn($i) => '* ' . trim(($i['heading'] ?? '') . ': ' . ($i['text'] ?? ''), ': ') . (!empty($i['url']) ? ' ' . $i['url'] : ''), $list($c['items'] ?? [])));
+    }
+    return '';
+}
+
+/**
+ * MCP tool: find stories.
+ *
+ * @param array $args  q, state, limit - untrusted, each checked here
+ */
+function mcpToolSearchNews(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $ctx = mcpNewsReader($analystId, $apiKey);
+    if (!NewsService::ready($conn)) return 'News is not set up on this install yet.';
+    $f = [];
+    if (isset($args['q']) && is_string($args['q']) && trim($args['q']) !== '') $f['q'] = mb_substr(trim($args['q']), 0, 200);
+    $state = in_array($args['state'] ?? '', ['live', 'scheduled', 'draft', 'expired', 'withdrawn', 'all'], true) ? $args['state'] : 'live';
+    if ($state !== 'all') $f['state'] = $state;
+    $rows = NewsService::listFor($conn, $ctx, $f, 500);
+    $limit = max(1, min(50, (int)($args['limit'] ?? 15)));
+    $label = $state === 'all' ? '' : " $state";
+    if (!$rows) return 'No' . $label . ' stories' . (isset($f['q']) ? ' match "' . $f['q'] . '"' : '') . ' that you can see.';
+    $out = [count($rows) . $label . ' stor' . (count($rows) === 1 ? 'y' : 'ies') . (count($rows) > $limit ? ", the first $limit (pinned, then newest):" : ':')];
+    foreach (array_slice($rows, 0, $limit) as $s) $out[] = mcpNewsLine($s);
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: one story in full - by number, or by words from its title.
+ *
+ * @param array $args  story - untrusted
+ */
+function mcpToolGetNewsStory(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $ctx = mcpNewsReader($analystId, $apiKey);
+    if (!NewsService::ready($conn)) return 'News is not set up on this install yet.';
+    $ref = mb_substr(trim((string)($args['story'] ?? '')), 0, 200);
+    if ($ref === '') return 'Say which story - its number or words from its title.';
+    $id = preg_match('/^#?(\d+)$/', $ref, $m) ? (int)$m[1] : 0;
+    if (!$id) {
+        $hits = NewsService::listFor($conn, $ctx, ['q' => $ref], 20);
+        if (count($hits) > 1) return count($hits) . " stories match \"$ref\" - which one?\n" . implode("\n", array_map('mcpNewsLine', $hits));
+        $id = $hits ? $hits[0]['id'] : 0;
+    }
+    try {
+        if (!$id) throw new ServiceError('not_found', 'not_found', '');
+        $s = NewsService::get($conn, $ctx, $id);
+    } catch (ServiceError $e) {
+        return "No story \"$ref\" that you can see.";
+    }
+    $lines = ['Story #' . $s['id'] . ': ' . $s['title'], mcpNewsLine($s), 'It reaches ' . $s['audience_size'] . ' people on the portal.'];
+    if ($s['confirm_required'] && in_array($s['state'], ['live', 'expired'], true)) {
+        $lines[] = max(0, $s['audience_size'] - $s['confirmed']) . ' still have to confirm they have read it.';
+    }
+    $lines[] = 'The story:';
+    foreach ($s['blocks'] as $b) {
+        $t = mcpNewsBlockText($b);
+        if ($t !== '') $lines[] = mb_substr($t, 0, 2000);
+    }
+    return implode("\n", $lines);
+}
+
+/** MCP tool: what needs attention - the Dashboard counts, confirmations waiting, what is scheduled. */
+function mcpToolNewsAttention(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $ctx = mcpNewsReader($analystId, $apiKey);
+    if (!NewsService::ready($conn)) return 'News is not set up on this install yet.';
+    $d = NewsService::dashboard($conn, $ctx);
+    $c = $d['counts'];
+    $out = ["News: {$c['live']} live, {$c['scheduled']} scheduled, {$c['draft']} draft(s), {$c['confirmations_outstanding']} confirmation(s) outstanding"
+            . ($c['confirmations_overdue'] ? " on {$c['confirmations_overdue']} story(ies) past their confirm-by date" : '') . ", {$c['reads_7_days']} read(s) in the last 7 days."];
+    $waiting = array_values(array_filter($d['confirm'], fn($s) => $s['waiting'] > 0));
+    usort($waiting, fn($a, $b) => strcmp((string)($a['confirm_by'] ?? '9999'), (string)($b['confirm_by'] ?? '9999')));
+    if ($waiting) {
+        $out[] = 'Waiting for confirmation:';
+        foreach ($waiting as $s) {
+            $late = $s['confirm_by'] && $s['confirm_by'] < gmdate('Y-m-d');
+            $out[] = '- #' . $s['id'] . ' "' . $s['title'] . '": ' . $s['waiting'] . ' of ' . $s['audience'] . ' still to confirm'
+                   . ($s['confirm_by'] ? ($late ? ', OVERDUE since ' : ', due ') . $s['confirm_by'] : '');
+        }
+    }
+    $sched = array_values(array_filter($d['recent'], fn($s) => $s['state'] === 'scheduled'));
+    if ($sched) {
+        $out[] = 'Scheduled:';
+        foreach ($sched as $s) $out[] = mcpNewsLine($s);
+    }
+    if (!$waiting && !$sched && !$c['draft']) $out[] = 'Nothing needs attention.';
     return implode("\n", $out);
 }
 

@@ -511,6 +511,16 @@ final class NewsService
               . " OR EXISTS (SELECT 1 FROM news_audiences xa WHERE xa.story_id = $a.id AND xa.audience_type = 'company' AND xa.audience_id IN ($in)))", $scope];
     }
 
+    /**
+     * [" AND ...", params] limiting news_stories $a to the ones this reader may see - the same
+     * rule as the screens, for code that writes its own query (Report Packs, Global Search).
+     */
+    public static function readerSql(PDO $conn, int|ActorContext $analystId, string $a = 's'): array
+    {
+        [$w, $p] = self::analystScopeSql($conn, $analystId, $a);
+        return $w === '1=1' ? ['', []] : [' AND ' . $w, $p];
+    }
+
     public static function canSee(PDO $conn, int|ActorContext $analystId, int $id): bool
     {
         [$w, $p] = self::analystScopeSql($conn, $analystId);
