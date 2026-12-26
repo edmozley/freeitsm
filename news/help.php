@@ -121,7 +121,7 @@ function helpBody(string $id, array $keys): string
     <link rel="stylesheet" href="../assets/css/theme.css?v=35">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/help.css?v=6">
-    <link rel="stylesheet" href="../assets/css/news.css?v=2">
+    <link rel="stylesheet" href="../assets/css/news.css?v=3">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body class="nw-help" data-mobile-module="news" data-mobile-page="news-help">

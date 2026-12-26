@@ -50,7 +50,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('news', t('news.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=35">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/news.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/news.css?v=3">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -71,35 +71,36 @@ $panel = function (string $id) use ($activeTabId) {
             <div class="section-header">
                 <div><h2><?php echo $S('tab_general'); ?></h2><p class="nw-set-intro"><?php echo $S('general_intro'); ?></p></div>
             </div>
-            <div class="nw-set-form">
-                <div class="form-group">
-                    <label for="nsExpire"><?php echo $S('expire_default'); ?></label>
-                    <select id="nsExpire">
-                        <?php foreach ([0, 7, 14, 30, 60, 90, 180, 365] as $d): ?><option value="<?php echo $d; ?>"><?php echo $d ? $S('expire_days', ['n' => $d]) : $S('expire_never'); ?></option><?php endforeach; ?>
-                    </select>
-                    <p class="nw-set-hint"><?php echo $S('expire_hint'); ?></p>
-                </div>
-                <div class="form-group">
-                    <label class="nw-set-check"><input type="checkbox" id="nsConfirmDefault"> <?php echo $S('confirm_default'); ?></label>
-                    <p class="nw-set-hint"><?php echo $S('confirm_default_hint'); ?></p>
-                </div>
-                <div class="form-group">
-                    <label for="nsConfirmDays"><?php echo $S('confirm_days'); ?></label>
-                    <select id="nsConfirmDays">
-                        <?php foreach ([3, 7, 14, 21, 30] as $d): ?><option value="<?php echo $d; ?>"><?php echo $S('expire_days', ['n' => $d]); ?></option><?php endforeach; ?>
-                    </select>
-                    <p class="nw-set-hint"><?php echo $S('confirm_days_hint'); ?></p>
-                </div>
-                <div class="form-group">
-                    <label class="nw-set-check"><input type="checkbox" id="nsRss"> <?php echo $S('rss_label'); ?></label>
-                    <p class="nw-set-hint"><?php echo $S('rss_hint'); ?></p>
+            <?php /* The house settings rows (purchase-orders/settings): label and help on the left, the control on the right, full width. */ ?>
+            <div class="set-row">
+                <div><label class="lbl" for="nsExpire"><?php echo $S('expire_default'); ?></label><div class="desc"><?php echo $S('expire_hint'); ?></div></div>
+                <div><select id="nsExpire">
+                    <?php foreach ([0, 7, 14, 30, 60, 90, 180, 365] as $d): ?><option value="<?php echo $d; ?>"><?php echo $d ? $S('expire_days', ['n' => $d]) : $S('expire_never'); ?></option><?php endforeach; ?>
+                </select></div>
+            </div>
+            <div class="set-row">
+                <div><label class="lbl" for="nsConfirmDefault"><?php echo $S('confirm_default'); ?></label><div class="desc"><?php echo $S('confirm_default_hint'); ?></div></div>
+                <div><label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="nsConfirmDefault"><span class="toggle-slider"></span></span></label></div>
+            </div>
+            <div class="set-row">
+                <div><label class="lbl" for="nsConfirmDays"><?php echo $S('confirm_days'); ?></label><div class="desc"><?php echo $S('confirm_days_hint'); ?></div></div>
+                <div><select id="nsConfirmDays">
+                    <?php foreach ([3, 7, 14, 21, 30] as $d): ?><option value="<?php echo $d; ?>"><?php echo $S('expire_days', ['n' => $d]); ?></option><?php endforeach; ?>
+                </select></div>
+            </div>
+            <div class="set-row">
+                <div><label class="lbl" for="nsRss"><?php echo $S('rss_label'); ?></label><div class="desc"><?php echo $S('rss_hint'); ?></div></div>
+                <div>
+                    <label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="nsRss"><span class="toggle-slider"></span></span></label>
                     <div class="nw-set-feed" id="nsRssRow" hidden>
                         <input type="text" id="nsRssUrl" readonly aria-label="<?php echo $S('rss_address'); ?>">
                         <button type="button" class="btn btn-secondary" id="nsRssCopy"><?php echo $S('rss_copy'); ?></button>
                         <button type="button" class="btn btn-secondary" id="nsRssNew"><?php echo $S('rss_change'); ?></button>
                     </div>
-                    <p class="nw-set-hint" id="nsRssSaveFirst" hidden><?php echo $S('rss_save_first'); ?></p>
+                    <div class="dflt" id="nsRssSaveFirst" hidden><?php echo $S('rss_save_first'); ?></div>
                 </div>
+            </div>
+            <div class="set-actions">
                 <button type="button" class="btn btn-primary" id="nsSaveGeneral"><?php echo $C('save'); ?></button>
                 <span class="nw-set-saved" id="nsGeneralSaved" hidden><?php echo $S('saved'); ?></span>
             </div>
