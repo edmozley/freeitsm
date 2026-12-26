@@ -4,7 +4,7 @@
  * under the SAME capability as its tab (news/settings/manifest.php) - the only way these are
  * written; the manifest declares no setting_keys.
  *
- *   GET  ?action=all     general, topics, templates (in use and not)
+ *   GET  ?action=all     general, topics, templates (in use and not); rss_key only with General
  *   POST {action: save_general | save_topic | save_template, item: {...}}
  *        {action: move, kind: topic|template, id, dir: -1|1}
  */
@@ -33,7 +33,10 @@ try {
     $ctx = ActorContext::fromSession($conn);
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        echo json_encode(['success' => true, 'general' => NewsService::settings($conn), 'topics' => NewsService::topics($conn), 'templates' => NewsService::templates($conn)]);
+        $general = NewsService::settings($conn);
+        // The RSS feed's key is a secret: only for someone who may change General.
+        if (analystHasCapability($conn, (int)$_SESSION['analyst_id'], Cap::NEWS_GENERAL)) $general['rss_key'] = NewsService::rssKey($conn);
+        echo json_encode(['success' => true, 'general' => $general, 'topics' => NewsService::topics($conn), 'templates' => NewsService::templates($conn)]);
         exit;
     }
 
@@ -44,7 +47,7 @@ try {
     switch ($in['action'] ?? '') {
         case 'save_general':
             requireCapabilityJson(Cap::NEWS_GENERAL, $conn);
-            $out = ['general' => NewsService::saveSettings($conn, $ctx, $item)];
+            $out = ['general' => NewsService::saveSettings($conn, $ctx, $item) + ['rss_key' => NewsService::rssKey($conn)]];
             break;
         case 'save_topic':
             requireCapabilityJson(Cap::NEWS_TOPICS, $conn);

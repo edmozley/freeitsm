@@ -71,6 +71,7 @@ const API_V1_RESOURCE_MODULES = [
     'purchase_orders' => ['purchase-orders'],   // 7.0.0
     'logistics' => ['logistics'],   // #554
     'major_incidents' => ['major-incidents'],
+    'news' => ['news'],   // News (wiki News-Design)
 ];
 
 /**

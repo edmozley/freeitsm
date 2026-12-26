@@ -82,31 +82,40 @@ final class NewsService
 
     // ---- permissions --------------------------------------------------------------
 
-    public static function canWrite(PDO $conn, int $analystId): bool
+    public static function canWrite(PDO $conn, int|ActorContext $analystId): bool
     {
-        return analystHasCapability($conn, $analystId, Cap::NEWS_WRITE)
-            || analystHasCapability($conn, $analystId, Cap::NEWS_PUBLISH);
+        return analystHasCapability($conn, self::aid($analystId), Cap::NEWS_WRITE)
+            || analystHasCapability($conn, self::aid($analystId), Cap::NEWS_PUBLISH);
     }
 
-    public static function canPublish(PDO $conn, int $analystId): bool
+    public static function canPublish(PDO $conn, int|ActorContext $analystId): bool
     {
-        return analystHasCapability($conn, $analystId, Cap::NEWS_PUBLISH);
+        return analystHasCapability($conn, self::aid($analystId), Cap::NEWS_PUBLISH);
     }
 
     /**
      * The companies this analyst may aim a story at: null = every company (a single-company
-     * install, or an analyst who reaches them all).
+     * install, or an analyst who reaches them all). Given an ActorContext from the REST API or
+     * MCP, the key's own company list narrows it (readerCompanyScope never widens) - so a key
+     * limited to one company reads and aims only there, as the Logistics API does.
      */
-    public static function aimScope(PDO $conn, int $analystId): ?array
+    public static function aimScope(PDO $conn, int|ActorContext $analystId): ?array
     {
-        return readerCompanyScope($conn, $analystId, null);
+        $narrow = $analystId instanceof ActorContext && $analystId->source !== 'ui' ? $analystId->companyScope : null;
+        return readerCompanyScope($conn, self::aid($analystId), $narrow);
+    }
+
+    /** The analyst's id, from an id or an ActorContext. */
+    private static function aid(int|ActorContext $who): int
+    {
+        return $who instanceof ActorContext ? $who->actorId : $who;
     }
 
     /**
      * May this analyst aim a story at this audience? TRAP: a limited analyst must name at
      * least one company and only their own - see the class comment.
      */
-    public static function canAim(PDO $conn, int $analystId, bool $everyone, array $companyIds): bool
+    public static function canAim(PDO $conn, int|ActorContext $analystId, bool $everyone, array $companyIds): bool
     {
         $scope = self::aimScope($conn, $analystId);
         if ($scope === null) return true;
@@ -192,13 +201,14 @@ final class NewsService
     /** News -> Settings -> General, with its defaults (design "Settings"). */
     public static function settings(PDO $conn): array
     {
-        $out = ['default_expire_days' => 0, 'confirm_default' => false, 'confirm_days' => 14];
+        $out = ['default_expire_days' => 0, 'confirm_default' => false, 'confirm_days' => 14, 'rss_enabled' => false];
         try {
             $st = $conn->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key LIKE 'news\\_%'");
             foreach ($st->fetchAll(PDO::FETCH_KEY_PAIR) as $k => $v) {
                 if ($k === 'news_default_expire_days') $out['default_expire_days'] = max(0, (int)$v);
                 if ($k === 'news_confirm_default') $out['confirm_default'] = $v === '1';
                 if ($k === 'news_confirm_days') $out['confirm_days'] = max(1, (int)$v);
+                if ($k === 'news_rss_enabled') $out['rss_enabled'] = $v === '1';
             }
         } catch (Throwable $e) { /* system_settings missing on a broken install: the defaults */ }
         return $out;
@@ -211,9 +221,55 @@ final class NewsService
         $cdays = (int)($in['confirm_days'] ?? 14);
         if (!in_array($cdays, [3, 7, 14, 21, 30], true)) throw new ServiceError('validation', 'invalid_field', 'Choose how long people have to confirm.');
         $vals = ['news_default_expire_days' => (string)$days, 'news_confirm_default' => !empty($in['confirm_default']) ? '1' : '0', 'news_confirm_days' => (string)$cdays];
+        // The RSS feed (off unless switched on). Its address carries a secret key, made when the
+        // feed is first switched on and changed on request - changing it stops every old address.
+        $cur = self::settings($conn);
+        $rss = array_key_exists('rss_enabled', $in) ? !empty($in['rss_enabled']) : $cur['rss_enabled'];
+        $vals['news_rss_enabled'] = $rss ? '1' : '0';
+        if (($rss && self::rssKey($conn) === '') || !empty($in['rss_new_key'])) $vals['news_rss_key'] = bin2hex(random_bytes(20));
         $st = $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
         foreach ($vals as $k => $v) $st->execute([$k, $v]);
         return self::settings($conn);
+    }
+
+    // ---- the RSS feed ---------------------------------------------------------------
+
+    /**
+     * Is this the feed's key? TRAP: the feed is read by feed readers that cannot sign in, so it
+     * is open to anyone with its address - off unless an administrator switches it on, only
+     * stories for EVERYONE, never their blocks (the title, summary and a link to the portal,
+     * which asks the reader to sign in), and the key compared in constant time.
+     */
+    public static function rssKeyOk(PDO $conn, string $key): bool
+    {
+        $real = self::rssKey($conn);
+        return self::settings($conn)['rss_enabled'] && $real !== '' && $key !== '' && hash_equals($real, $key);
+    }
+
+    /**
+     * The feed's key. TRAP: never part of settings() - that goes to every writer (the editor's
+     * options) - only to someone who may change News -> Settings -> General (Cap::NEWS_GENERAL).
+     */
+    public static function rssKey(PDO $conn): string
+    {
+        try {
+            $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'news_rss_key'");
+            $st->execute();
+            return (string)$st->fetchColumn();
+        } catch (Throwable $e) {
+            return '';
+        }
+    }
+
+    /** The live stories for everyone, pinned first and then newest - what the feed lists. */
+    public static function rssStories(PDO $conn, int $limit = 30): array
+    {
+        $st = $conn->query("SELECT s.id, s.title, s.summary, COALESCE(s.publish_at, s.published_datetime) AS went_live, t.name AS topic_name
+                            FROM news_stories s LEFT JOIN news_topics t ON t.id = s.topic_id
+                            WHERE s.is_everyone = 1 AND " . self::liveSql('s') . "
+                            ORDER BY s.is_pinned DESC, went_live DESC, s.id DESC LIMIT " . max(1, min(100, $limit)));
+        return array_map(fn($r) => ['id' => (int)$r['id'], 'title' => $r['title'], 'summary' => $r['summary'], 'went_live_utc' => $r['went_live'], 'topic' => $r['topic_name']],
+            $st->fetchAll(PDO::FETCH_ASSOC));
     }
 
     // ---- blocks ---------------------------------------------------------------------
@@ -445,7 +501,7 @@ final class NewsService
      * All-company analysts: everything. Limited analysts: stories for everyone, for groups
      * only, or aimed at one of their companies.
      */
-    private static function analystScopeSql(PDO $conn, int $analystId, string $a = 's'): array
+    private static function analystScopeSql(PDO $conn, int|ActorContext $analystId, string $a = 's'): array
     {
         $scope = self::aimScope($conn, $analystId);
         if ($scope === null) return ['1=1', []];
@@ -455,7 +511,7 @@ final class NewsService
               . " OR EXISTS (SELECT 1 FROM news_audiences xa WHERE xa.story_id = $a.id AND xa.audience_type = 'company' AND xa.audience_id IN ($in)))", $scope];
     }
 
-    public static function canSee(PDO $conn, int $analystId, int $id): bool
+    public static function canSee(PDO $conn, int|ActorContext $analystId, int $id): bool
     {
         [$w, $p] = self::analystScopeSql($conn, $analystId);
         $st = $conn->prepare("SELECT 1 FROM news_stories s WHERE s.id = ? AND $w");
@@ -463,7 +519,7 @@ final class NewsService
         return (bool)$st->fetchColumn();
     }
 
-    private static function row(PDO $conn, int $analystId, int $id): array
+    private static function row(PDO $conn, int|ActorContext $analystId, int $id): array
     {
         [$w, $p] = self::analystScopeSql($conn, $analystId);
         $st = $conn->prepare("SELECT s.* FROM news_stories s WHERE s.id = ? AND $w");
@@ -474,7 +530,7 @@ final class NewsService
     }
 
     /** May this analyst change this story? Drafts need Write; a published one needs Publish. */
-    public static function canEdit(PDO $conn, int $analystId, array $row): bool
+    public static function canEdit(PDO $conn, int|ActorContext $analystId, array $row): bool
     {
         if (!self::canWrite($conn, $analystId)) return false;
         if ($row['status'] !== 'draft' && !self::canPublish($conn, $analystId)) return false;
@@ -506,7 +562,7 @@ final class NewsService
     }
 
     /** The companies this analyst may aim a story at (all of them for an all-company analyst). */
-    public static function companyChoices(PDO $conn, int $analystId): array
+    public static function companyChoices(PDO $conn, int|ActorContext $analystId): array
     {
         if (!isMultiTenant($conn)) return [];
         $scope = self::aimScope($conn, $analystId);
@@ -518,7 +574,7 @@ final class NewsService
      * The list for the News screen. Filters: state (draft|scheduled|live|expired|withdrawn),
      * topic_id, q (title / summary). Each row carries its state, read and confirm counts.
      */
-    public static function listFor(PDO $conn, int $analystId, array $f = [], int $limit = 500): array
+    public static function listFor(PDO $conn, int|ActorContext $analystId, array $f = [], int $limit = 500): array
     {
         [$w, $p] = self::analystScopeSql($conn, $analystId);
         $where = [$w];
@@ -560,7 +616,7 @@ final class NewsService
     }
 
     /** One story with its blocks, audience, counts and what this analyst may do with it. */
-    public static function get(PDO $conn, int $analystId, int $id): array
+    public static function get(PDO $conn, int|ActorContext $analystId, int $id): array
     {
         $r = self::row($conn, $analystId, $id);
         $topic = null;
@@ -574,9 +630,11 @@ final class NewsService
         $c->execute([$id]);
         $counts = $c->fetch(PDO::FETCH_ASSOC);
         $r['read_count'] = (int)$counts['read_count']; $r['confirmed'] = (int)$counts['confirmed'];
+        $aud = self::audiences($conn, $id);
+        $r['company_count'] = count($aud['companies']); $r['group_count'] = count($aud['groups']);   // as listFor() counts them
         $out = self::summaryOut($r, self::state($r));
         $out['blocks'] = self::blocks($conn, $id);
-        $out['audience'] = self::audiences($conn, $id);
+        $out['audience'] = $aud;
         $out['audience_size'] = self::audienceSize($conn, $id);
         $out['template_id'] = $r['template_id'] ? (int)$r['template_id'] : null;
         $out['can_edit'] = self::canEdit($conn, $analystId, $r);
@@ -602,9 +660,9 @@ final class NewsService
     {
         $id = (int)($in['id'] ?? 0);
         $aid = $ctx->actorId;
-        if (!self::canWrite($conn, $aid)) throw new ServiceError('forbidden', 'forbidden', 'You do not have permission to write news stories.');
-        $row = $id > 0 ? self::row($conn, $aid, $id) : null;
-        if ($row && !self::canEdit($conn, $aid, $row)) throw new ServiceError('forbidden', 'forbidden', 'Only someone allowed to publish news can change a published story.');
+        if (!self::canWrite($conn, $ctx)) throw new ServiceError('forbidden', 'forbidden', 'You do not have permission to write news stories.');
+        $row = $id > 0 ? self::row($conn, $ctx, $id) : null;
+        if ($row && !self::canEdit($conn, $ctx, $row)) throw new ServiceError('forbidden', 'forbidden', 'Only someone allowed to publish news can change a published story.');
 
         $title = trim((string)($in['title'] ?? ($row['title'] ?? '')));
         if ($title === '') throw new ServiceError('validation', 'missing_field', 'Give the story a title.');
@@ -614,13 +672,13 @@ final class NewsService
         if ($topic && !$conn->query("SELECT 1 FROM news_topics WHERE id = " . (int)$topic)->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'That topic does not exist.');
 
         $aud = $row ? self::audiences($conn, $id) : ['companies' => [], 'groups' => []];
-        $everyone = array_key_exists('is_everyone', $in) ? (bool)$in['is_everyone'] : ($row ? (bool)$row['is_everyone'] : self::aimScope($conn, $aid) === null);
+        $everyone = array_key_exists('is_everyone', $in) ? (bool)$in['is_everyone'] : ($row ? (bool)$row['is_everyone'] : self::aimScope($conn, $ctx) === null);
         $companies = array_key_exists('companies', $in) ? array_values(array_unique(array_map('intval', (array)$in['companies']))) : $aud['companies'];
         $groups = array_key_exists('groups', $in) ? array_values(array_unique(array_map('intval', (array)$in['groups']))) : $aud['groups'];
         if ($everyone) { $companies = []; $groups = []; }
         if (!isMultiTenant($conn)) $companies = [];
         if (!$everyone && !$companies && !$groups) throw new ServiceError('validation', 'missing_field', 'Choose who the story is for: everyone, or at least one company or group.');
-        if (!self::canAim($conn, $aid, $everyone, $companies)) {
+        if (!self::canAim($conn, $ctx, $everyone, $companies)) {
             throw new ServiceError('forbidden', 'forbidden', 'You can only aim a story at the companies you look after - choose at least one of them.');
         }
         foreach ($companies as $cid) if (!getTenantById($conn, $cid)) throw new ServiceError('validation', 'invalid_field', 'One of the companies does not exist.');
@@ -686,9 +744,9 @@ final class NewsService
     public static function publish(PDO $conn, ActorContext $ctx, int $id): array
     {
         $aid = $ctx->actorId;
-        if (!self::canPublish($conn, $aid)) throw new ServiceError('forbidden', 'forbidden', 'You do not have permission to publish news.');
-        $row = self::row($conn, $aid, $id);
-        if (!self::canEdit($conn, $aid, $row)) throw new ServiceError('forbidden', 'forbidden', 'You can only publish stories aimed at the companies you look after.');
+        if (!self::canPublish($conn, $ctx)) throw new ServiceError('forbidden', 'forbidden', 'You do not have permission to publish news.');
+        $row = self::row($conn, $ctx, $id);
+        if (!self::canEdit($conn, $ctx, $row)) throw new ServiceError('forbidden', 'forbidden', 'You can only publish stories aimed at the companies you look after.');
         $blocks = self::blocks($conn, $id);
         if (!$blocks) throw new ServiceError('validation', 'missing_field', 'Add at least one block before publishing.');
         $expire = $row['expire_at'];
@@ -704,7 +762,7 @@ final class NewsService
         }
         $conn->prepare("UPDATE news_stories SET status = 'published', expire_at = ?, published_by = ?, published_datetime = UTC_TIMESTAMP(),
                         updated_by = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$expire, $aid, $aid, $id]);
-        $story = self::get($conn, $aid, $id);
+        $story = self::get($conn, $ctx, $id);
         // Workflows: "A news story is published" (wf_emit never throws - it logs).
         if (function_exists('wf_emit')) wf_emit('news_story', 'published', $id, $story['title']);
         return $story;
@@ -714,9 +772,9 @@ final class NewsService
     public static function withdraw(PDO $conn, ActorContext $ctx, int $id): void
     {
         $aid = $ctx->actorId;
-        if (!self::canPublish($conn, $aid)) throw new ServiceError('forbidden', 'forbidden', 'You do not have permission to withdraw news.');
-        $row = self::row($conn, $aid, $id);
-        if (!self::canEdit($conn, $aid, $row)) throw new ServiceError('forbidden', 'forbidden', 'You can only withdraw stories aimed at the companies you look after.');
+        if (!self::canPublish($conn, $ctx)) throw new ServiceError('forbidden', 'forbidden', 'You do not have permission to withdraw news.');
+        $row = self::row($conn, $ctx, $id);
+        if (!self::canEdit($conn, $ctx, $row)) throw new ServiceError('forbidden', 'forbidden', 'You can only withdraw stories aimed at the companies you look after.');
         if ($row['status'] !== 'published') throw new ServiceError('conflict', 'conflict', 'Only a published story can be withdrawn.');
         $conn->prepare("UPDATE news_stories SET status = 'withdrawn', updated_by = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$aid, $id]);
     }
@@ -728,8 +786,8 @@ final class NewsService
     public static function delete(PDO $conn, ActorContext $ctx, int $id): void
     {
         $aid = $ctx->actorId;
-        $row = self::row($conn, $aid, $id);
-        if (!self::canEdit($conn, $aid, $row)) throw new ServiceError('forbidden', 'forbidden', 'You do not have permission to delete this story.');
+        $row = self::row($conn, $ctx, $id);
+        if (!self::canEdit($conn, $ctx, $row)) throw new ServiceError('forbidden', 'forbidden', 'You do not have permission to delete this story.');
         if ($row['status'] === 'published') throw new ServiceError('conflict', 'conflict', 'Withdraw the story before deleting it.');
         $imgs = $conn->prepare("SELECT stored_name FROM news_images WHERE story_id = ?");
         $imgs->execute([$id]);
@@ -797,7 +855,7 @@ final class NewsService
      * Who has read it, who has confirmed, and (for a story that asks) who has not yet - at
      * most $limit names each, with the full counts.
      */
-    public static function readers(PDO $conn, int $analystId, int $id, int $limit = 200): array
+    public static function readers(PDO $conn, int|ActorContext $analystId, int $id, int $limit = 200): array
     {
         $row = self::row($conn, $analystId, $id);
         $lim = max(1, min(1000, $limit));
@@ -936,7 +994,7 @@ final class NewsService
 
     // ---- the dashboard ---------------------------------------------------------------
 
-    public static function dashboard(PDO $conn, int $analystId): array
+    public static function dashboard(PDO $conn, int|ActorContext $analystId): array
     {
         $rows = self::listFor($conn, $analystId, [], 1000);
         $n = ['live' => 0, 'scheduled' => 0, 'draft' => 0, 'expired' => 0, 'withdrawn' => 0];
@@ -974,8 +1032,8 @@ final class NewsService
     {
         require_once __DIR__ . '/../uploads.php';
         require_once __DIR__ . '/../file_stores.php';
-        $row = self::row($conn, $ctx->actorId, $storyId);
-        if (!self::canEdit($conn, $ctx->actorId, $row)) throw new ServiceError('forbidden', 'forbidden', 'You cannot change this story.');
+        $row = self::row($conn, $ctx, $storyId);
+        if (!self::canEdit($conn, $ctx, $row)) throw new ServiceError('forbidden', 'forbidden', 'You cannot change this story.');
         $n = $conn->prepare("SELECT COUNT(*) FROM news_images WHERE story_id = ?");
         $n->execute([$storyId]);
         if ((int)$n->fetchColumn() >= 60) throw new ServiceError('validation', 'invalid_field', 'This story has as many pictures as it can hold.');
@@ -1007,7 +1065,7 @@ final class NewsService
     // ---- search, preview -------------------------------------------------------------
 
     /** Global Search / the command palette: stories whose title or summary match. */
-    public static function search(PDO $conn, int $analystId, string $q, int $limit = 10): array
+    public static function search(PDO $conn, int|ActorContext $analystId, string $q, int $limit = 10): array
     {
         if (!self::ready($conn) || trim($q) === '') return [];
         return array_slice(self::listFor($conn, $analystId, ['q' => $q], $limit), 0, $limit);

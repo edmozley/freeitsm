@@ -43,6 +43,80 @@ return array (
       'type' => 'object',
       'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'description' => ['type' => 'string', 'nullable' => true], 'is_active' => ['type' => 'boolean']],
     ],
+    // News (wiki News-Design) - apiSerializeNewsStory() / apiSerializeNewsTemplate() in resources/news.php.
+    'NewsStory' => [
+      'type' => 'object',
+      'description' => 'A news story: a title, a summary, a topic and a list of blocks. audience, blocks, template_id, can_edit and can_publish come on GET /news/stories/{id} and on every write.',
+      'properties' => [
+        'id' => ['type' => 'integer'],
+        'title' => ['type' => 'string'],
+        'summary' => ['type' => 'string', 'nullable' => true],
+        'state' => ['type' => 'string', 'enum' => ['draft', 'scheduled', 'live', 'expired', 'withdrawn'], 'description' => 'Worked out from status, publish_at and expire_at against UTC now'],
+        'topic' => ['type' => 'object', 'nullable' => true, 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true], 'colour' => ['type' => 'string', 'nullable' => true]]],
+        'is_pinned' => ['type' => 'boolean'],
+        'is_everyone' => ['type' => 'boolean'],
+        'company_count' => ['type' => 'integer'],
+        'group_count' => ['type' => 'integer'],
+        'confirm_required' => ['type' => 'boolean', 'description' => 'Readers are asked to confirm they have read it'],
+        'confirm_by' => ['type' => 'string', 'format' => 'date', 'nullable' => true],
+        'publish_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true, 'description' => 'UTC. In the future = scheduled'],
+        'expire_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true, 'description' => 'UTC. When it comes down'],
+        'published_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
+        'reads' => ['type' => 'integer'],
+        'confirmed' => ['type' => 'integer'],
+        'author' => ['type' => 'string', 'nullable' => true],
+        'created_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
+        'updated_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
+        'audience' => ['type' => 'object', 'properties' => [
+          'companies' => ['type' => 'array', 'items' => ['type' => 'integer']],
+          'groups' => ['type' => 'array', 'items' => ['type' => 'integer'], 'description' => 'People groups (directory groups)'],
+          'people' => ['type' => 'integer', 'description' => 'How many active portal people it is for']]],
+        'blocks' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/NewsBlock']],
+        'template_id' => ['type' => 'integer', 'nullable' => true],
+        'can_edit' => ['type' => 'boolean'],
+        'can_publish' => ['type' => 'boolean'],
+      ],
+    ],
+    'NewsBlock' => [
+      'type' => 'object',
+      'description' => 'One block of a story. content depends on type; pictures are image ids from POST /news/stories/{id}/images.',
+      'properties' => [
+        'type' => ['type' => 'string', 'enum' => ['headline', 'text', 'facts', 'steps', 'quote', 'cta', 'event', 'people', 'gallery', 'items']],
+        'content' => ['type' => 'object', 'additionalProperties' => true],
+      ],
+    ],
+    'NewsReads' => [
+      'type' => 'object',
+      'properties' => [
+        'audience' => ['type' => 'integer'], 'reads' => ['type' => 'integer'], 'confirmed' => ['type' => 'integer'],
+        'confirm_required' => ['type' => 'boolean'], 'waiting_count' => ['type' => 'integer'],
+        'read' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'user_id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true], 'email' => ['type' => 'string', 'nullable' => true],
+          'read_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true], 'confirmed_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true]]]],
+        'waiting' => ['type' => 'array', 'description' => 'People it is for who have not confirmed yet (only when confirm_required)', 'items' => ['type' => 'object', 'properties' => [
+          'user_id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true], 'email' => ['type' => 'string', 'nullable' => true]]]],
+      ],
+    ],
+    'NewsImage' => [
+      'type' => 'object',
+      'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'story_id' => ['type' => 'integer']],
+    ],
+    'NewsTopic' => [
+      'type' => 'object',
+      'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'colour' => ['type' => 'string'], 'display_order' => ['type' => 'integer'], 'is_active' => ['type' => 'boolean']],
+    ],
+    'NewsTemplate' => [
+      'type' => 'object',
+      'description' => 'A shape to start a story from. blocks come on GET /news/templates/{id}.',
+      'properties' => [
+        'id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'description' => ['type' => 'string', 'nullable' => true],
+        'builtin_key' => ['type' => 'string', 'nullable' => true, 'description' => 'Set on the templates that ship'],
+        'block_types' => ['type' => 'array', 'items' => ['type' => 'string']],
+        'options' => ['type' => 'object', 'properties' => ['pinned' => ['type' => 'boolean'], 'confirm' => ['type' => 'boolean'], 'expire' => ['type' => 'string', 'description' => "'' or event (comes down the day after its event)"]]],
+        'is_active' => ['type' => 'boolean'], 'display_order' => ['type' => 'integer'],
+        'blocks' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/NewsBlock']],
+      ],
+    ],
     // #554: /shipments - apiSerializeShipment() in resources/logistics.php.
     'Shipment' => [
       'type' => 'object',
@@ -16759,6 +16833,19 @@ return array (
     'POST /major-incidents/{id}/stand-down' => ['$ref' => '#/components/schemas/MajorIncident'],
     'GET /major-incident-roles' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/MajorIncidentRole']],
     'GET /major-incident-criteria' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/MajorIncidentCriterion']],
+    // News (wiki News-Design)
+    'GET /news/stories' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/NewsStory']],
+    'POST /news/stories' => ['$ref' => '#/components/schemas/NewsStory'],
+    'GET /news/stories/{id}' => ['$ref' => '#/components/schemas/NewsStory'],
+    'PATCH /news/stories/{id}' => ['$ref' => '#/components/schemas/NewsStory'],
+    'DELETE /news/stories/{id}' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'deleted' => ['type' => 'boolean']]],
+    'POST /news/stories/{id}/publish' => ['$ref' => '#/components/schemas/NewsStory'],
+    'POST /news/stories/{id}/withdraw' => ['$ref' => '#/components/schemas/NewsStory'],
+    'GET /news/stories/{id}/reads' => ['$ref' => '#/components/schemas/NewsReads'],
+    'POST /news/stories/{id}/images' => ['$ref' => '#/components/schemas/NewsImage'],
+    'GET /news/topics' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/NewsTopic']],
+    'GET /news/templates' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/NewsTemplate']],
+    'GET /news/templates/{id}' => ['$ref' => '#/components/schemas/NewsTemplate'],
     // #554: /shipments
     'GET /shipments' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/Shipment']],
     'POST /shipments' => ['$ref' => '#/components/schemas/Shipment'],
@@ -19191,9 +19278,15 @@ return array (
       ],
     ],
     'POST /assets/{id}/inventory'=>['$ref'=>'#/components/schemas/AssetInventorySnapshot'],
+    // News: one picture, then use its id in a headline or gallery block.
+    'POST /news/stories/{id}/images' => [
+      'type' => 'object', 'required' => ['image'],
+      'properties' => ['image' => ['type' => 'string', 'format' => 'binary', 'description' => 'PNG, JPEG, GIF or WebP, at most 5 MB (never SVG)']],
+    ],
   ),
-  'requestContentTypes' => ['POST /changes/{id}/attachments'=>'multipart/form-data'],
+  'requestContentTypes' => ['POST /changes/{id}/attachments'=>'multipart/form-data', 'POST /news/stories/{id}/images' => 'multipart/form-data'],
   'responseContents' => [
+    'GET /news/stories/{id}/images/{image_id}/content' => ['image/*' => ['schema' => ['type' => 'string', 'format' => 'binary']]],
     'GET /knowledge/images/{id}/content' => ['image/*' => ['schema' => ['type' => 'string', 'format' => 'binary']]],
     // GH #416: the file - or, for a link, where it lives.
     'GET /knowledge/articles/{id}/documents/{document_id}/content' => [

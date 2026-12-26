@@ -35,7 +35,7 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('news.' . $
     <title><?php echo htmlspecialchars(pageTitle('news', t('news.nav.dashboard'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=35">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/news.css?v=1">
+    <link rel="stylesheet" href="../assets/css/news.css?v=2">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>

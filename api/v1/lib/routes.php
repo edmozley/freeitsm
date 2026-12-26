@@ -354,6 +354,20 @@ return [
 
     // Major incidents - as visible as the ticket (the key's companies, the analyst's departments);
     // every write through MajorIncidentsService (the Declare permission, the manager, required roles).
+    // News (wiki News-Design) - resources/news.php; every rule in NewsService. Publish / withdraw need news.publish.
+    ['GET',    '#^/news/stories$#',                        ['news', 'read'],                  'apiNewsStoriesList'],
+    ['POST',   '#^/news/stories$#',                        ['news', 'create'],                'apiNewsStoriesCreate'],
+    ['GET',    '#^/news/stories/(\d+)$#',                  ['news', 'read'],                  'apiNewsStoriesGet'],
+    ['PATCH',  '#^/news/stories/(\d+)$#',                  ['news', 'update'],                'apiNewsStoriesUpdate'],
+    ['DELETE', '#^/news/stories/(\d+)$#',                  ['news', 'delete'],                'apiNewsStoriesDelete'],
+    ['POST',   '#^/news/stories/(\d+)/publish$#',          ['news', 'publish'],               'apiNewsStoriesPublish'],
+    ['POST',   '#^/news/stories/(\d+)/withdraw$#',         ['news', 'publish'],               'apiNewsStoriesWithdraw'],
+    ['GET',    '#^/news/stories/(\d+)/reads$#',            ['news', 'read'],                  'apiNewsStoriesReads'],
+    ['POST',   '#^/news/stories/(\d+)/images$#',           ['news', 'update'],                'apiNewsImagesCreate'],
+    ['GET',    '#^/news/stories/(\d+)/images/(\d+)/content$#', ['news', 'read'],             'apiNewsImagesContent'],
+    ['GET',    '#^/news/topics$#',                         ['news', 'read'],                  'apiNewsTopicsList'],
+    ['GET',    '#^/news/templates$#',                      ['news', 'read'],                  'apiNewsTemplatesList'],
+    ['GET',    '#^/news/templates/(\d+)$#',                ['news', 'read'],                  'apiNewsTemplatesGet'],
     ['GET',    '#^/major-incidents$#',                     ['major_incidents', 'read'],       'apiMajorIncidentsList'],
     ['POST',   '#^/major-incidents$#',                     ['major_incidents', 'create'],     'apiMajorIncidentsDeclare'],
     ['GET',    '#^/major-incidents/(\d+)$#',               ['major_incidents', 'read'],       'apiMajorIncidentsGet'],

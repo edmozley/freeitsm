@@ -50,14 +50,14 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('news', t('news.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=35">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/news.css?v=1">
+    <link rel="stylesheet" href="../../assets/css/news.css?v=2">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
-    <script>window.NW_SETTINGS_API = '../../api/news/settings.php';</script>
+    <script>window.NW_SETTINGS_API = '../../api/news/settings.php'; window.NW_RSS_PATH = '../../self-service/news-rss.php';</script>
 </head>
 <body class="page-shell" data-mobile-page="settings">
     <?php include '../includes/header.php'; ?>
@@ -89,6 +89,16 @@ $panel = function (string $id) use ($activeTabId) {
                         <?php foreach ([3, 7, 14, 21, 30] as $d): ?><option value="<?php echo $d; ?>"><?php echo $S('expire_days', ['n' => $d]); ?></option><?php endforeach; ?>
                     </select>
                     <p class="nw-set-hint"><?php echo $S('confirm_days_hint'); ?></p>
+                </div>
+                <div class="form-group">
+                    <label class="nw-set-check"><input type="checkbox" id="nsRss"> <?php echo $S('rss_label'); ?></label>
+                    <p class="nw-set-hint"><?php echo $S('rss_hint'); ?></p>
+                    <div class="nw-set-feed" id="nsRssRow" hidden>
+                        <input type="text" id="nsRssUrl" readonly aria-label="<?php echo $S('rss_address'); ?>">
+                        <button type="button" class="btn btn-secondary" id="nsRssCopy"><?php echo $S('rss_copy'); ?></button>
+                        <button type="button" class="btn btn-secondary" id="nsRssNew"><?php echo $S('rss_change'); ?></button>
+                    </div>
+                    <p class="nw-set-hint" id="nsRssSaveFirst" hidden><?php echo $S('rss_save_first'); ?></p>
                 </div>
                 <button type="button" class="btn btn-primary" id="nsSaveGeneral"><?php echo $C('save'); ?></button>
                 <span class="nw-set-saved" id="nsGeneralSaved" hidden><?php echo $S('saved'); ?></span>
@@ -158,7 +168,7 @@ $panel = function (string $id) use ($activeTabId) {
             </div>
         </div>
     </div>
-    <script src="../../assets/js/news-settings.js?v=1"></script>
+    <script src="../../assets/js/news-settings.js?v=2"></script>
 <?php else: ?>
     <script>
     /** The switcher renderSettingsTabBar()'s buttons call - here only so the tabs work before Database Verification. */

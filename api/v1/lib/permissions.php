@@ -395,6 +395,17 @@ function apiV1PermissionCatalog(): array {
                 'update' => 'Change the summary and meeting link, add updates, give out roles, resolve and stand down - the key\'s analyst must have Declare major incidents, or be the major incident\'s manager',
             ],
         ],
+        // News (wiki News-Design). Publish is its own action, so a key made to draft stories can never put one live.
+        'news' => [
+            'label'   => 'News',
+            'actions' => [
+                'read'    => 'List and view news stories (narrowed by company) with their blocks and audience, who has read and confirmed them, their pictures, and the topics and templates',
+                'create'  => 'Write new stories as drafts, from scratch or from a template - the key\'s analyst must also have Write news stories',
+                'update'  => 'Change stories and add pictures - a published story only where the key\'s analyst has Publish news',
+                'delete'  => 'Delete a draft or withdrawn story with its pictures - the key\'s analyst must be allowed to change it',
+                'publish' => 'Publish and withdraw stories - the key\'s analyst must also have Publish news',
+            ],
+        ],
         'logistics' => [
             'label'   => 'Logistics',
             'actions' => [

@@ -49,11 +49,24 @@
         + '<button type="button" class="table-action-btn" data-move="' + kind + '" data-id="' + id + '" data-dir="1" title="' + esc(S('move_down')) + '" aria-label="' + esc(S('move_down')) + '"' + (i === n - 1 ? ' disabled' : '') + '>' + ICON_DOWN + '</button>';
     const empty = cols => '<tr><td colspan="' + cols + '" class="nw-dim">' + esc(S('none')) + '</td></tr>';
 
+    // The RSS feed: its address is shown once it is on AND saved (the key is made on save).
+    function drawRss() {
+        const on = $('nsRss').checked, key = data.general.rss_key || '';
+        const saved = on && data.general.rss_enabled && key !== '';
+        $('nsRssRow').hidden = !saved;
+        $('nsRssSaveFirst').hidden = !on || saved;
+        $('nsRssUrl').value = saved ? new URL(window.NW_RSS_PATH + '?key=' + encodeURIComponent(key), location.href).href : '';
+    }
+    const general = extra => Object.assign({ default_expire_days: +$('nsExpire').value, confirm_default: $('nsConfirmDefault').checked,
+        confirm_days: +$('nsConfirmDays').value, rss_enabled: $('nsRss').checked }, extra || {});
+
     function draw() {
         if ($('nsExpire')) {
             $('nsExpire').value = String(data.general.default_expire_days);
             $('nsConfirmDefault').checked = !!data.general.confirm_default;
             $('nsConfirmDays').value = String(data.general.confirm_days);
+            $('nsRss').checked = !!data.general.rss_enabled;
+            drawRss();
         }
         if ($('nsTopics')) {
             const t = data.topics;
@@ -110,8 +123,23 @@
     if ($('nspSave')) $('nspSave').addEventListener('click', () => post({ action: 'save_template', item: { id: +$('nspId').value || 0, name: $('nspName').value, description: $('nspDesc').value, is_active: $('nspActive').checked,
             options: { pinned: $('nspPinned').checked, confirm: $('nspConfirm').checked, expire: $('nspExpire').checked ? 'event' : '' } } })
         .then(r => { if (!r.success) return toast(r.error, 'error'); closeModal('nsTemplateModal'); toast(S('saved')); load(); }));
-    if ($('nsSaveGeneral')) $('nsSaveGeneral').addEventListener('click', () => post({ action: 'save_general', item: { default_expire_days: +$('nsExpire').value, confirm_default: $('nsConfirmDefault').checked, confirm_days: +$('nsConfirmDays').value } })
-        .then(r => { if (!r.success) return toast(r.error, 'error'); $('nsGeneralSaved').hidden = false; setTimeout(() => { $('nsGeneralSaved').hidden = true; }, 2500); toast(S('saved')); }));
+    if ($('nsSaveGeneral')) $('nsSaveGeneral').addEventListener('click', () => post({ action: 'save_general', item: general() })
+        .then(r => { if (!r.success) return toast(r.error, 'error'); data.general = r.general; drawRss(); $('nsGeneralSaved').hidden = false; setTimeout(() => { $('nsGeneralSaved').hidden = true; }, 2500); toast(S('saved')); }));
+    if ($('nsRss')) {
+        $('nsRss').addEventListener('change', drawRss);
+        $('nsRssCopy').addEventListener('click', () => {
+            const done = () => toast(S('rss_copied'));
+            if (navigator.clipboard) navigator.clipboard.writeText($('nsRssUrl').value).then(done, () => { $('nsRssUrl').select(); });
+            else { $('nsRssUrl').select(); document.execCommand('copy'); done(); }
+        });
+        $('nsRssNew').addEventListener('click', () => {
+            if (!confirm(S('rss_change_confirm'))) return;
+            post({ action: 'save_general', item: general({ rss_new_key: true }) }).then(r => {
+                if (!r.success) return toast(r.error, 'error');
+                data.general = r.general; drawRss(); toast(S('rss_changed'));
+            });
+        });
+    }
 
     load();
 })();

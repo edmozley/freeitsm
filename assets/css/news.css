@@ -97,6 +97,8 @@ body.nw-help { --accent: var(--news-accent); --accent-hover: var(--news-accent-h
 .nw-set-table td { padding: var(--space-2, 8px); border-bottom: 1px solid var(--border); vertical-align: middle; }
 .nw-set-state { color: var(--text-muted); }
 .nw-set-state.on { color: var(--success-text); font-weight: 600; }
+.nw-set-feed { display: flex; gap: var(--space-2, 8px); align-items: center; margin-top: var(--space-2, 8px); max-width: 640px; }
+.nw-set-feed input { flex: 1; min-width: 0; font-family: var(--font-mono, monospace); font-size: var(--font-size-sm, 12px); }
 .nw-set-check { display: flex; gap: var(--space-2, 8px); align-items: center; margin: var(--space-2, 8px) 0; cursor: pointer; }
 .nw-swatch { display: inline-block; width: 18px; height: 18px; border-radius: var(--radius-sm, 4px); background: var(--nw-dot, var(--news-accent)); vertical-align: middle; border: 1px solid var(--border); }
 .nw-set-modal { max-width: 560px; }

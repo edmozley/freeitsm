@@ -13515,6 +13515,649 @@
             ]
         },
         {
+            "section": "News",
+            "items": [
+                {
+                    "m": "GET",
+                    "p": "\/news\/stories",
+                    "perm": "news.read",
+                    "s": "List \/ search stories",
+                    "d": "Stories the key can see, pinned first and then newest, with their state, topic, audience counts and how many have read and confirmed them. A story aimed at companies is seen only by keys that reach one of them. state is worked out from the publish and expiry times against UTC now: draft, scheduled, live, expired or withdrawn.",
+                    "params": [
+                        {
+                            "name": "q",
+                            "in": "query",
+                            "desc": "Words in the title or summary",
+                            "req": false
+                        },
+                        {
+                            "name": "state",
+                            "in": "query",
+                            "desc": "draft, scheduled, live, expired or withdrawn",
+                            "req": false
+                        },
+                        {
+                            "name": "topic_id",
+                            "in": "query",
+                            "desc": "One topic",
+                            "req": false
+                        },
+                        {
+                            "name": "page",
+                            "in": "query",
+                            "desc": "Page number (default 1)",
+                            "req": false
+                        },
+                        {
+                            "name": "per_page",
+                            "in": "query",
+                            "desc": "Rows per page (default 25, max 200)",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            },
+                            {
+                                "code": 400,
+                                "slug": "invalid_parameter",
+                                "when": "'state' is not one of the listed values."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "get-news-stories"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/news\/stories",
+                    "perm": "news.create",
+                    "s": "Write a story (a draft)",
+                    "d": "Creates a draft through the same rules as the News editor. template_id starts it from a template (GET \/news\/templates): its blocks, and whether it is pinned or asks for confirmation, unless the body gives its own. Publish it with POST \/news\/stories\/{id}\/publish. The key's analyst must have Write news stories.",
+                    "params": [
+                        {
+                            "name": "title",
+                            "in": "body",
+                            "desc": "Up to 200 characters",
+                            "req": true
+                        },
+                        {
+                            "name": "template_id",
+                            "in": "body",
+                            "desc": "A template to start from",
+                            "req": false
+                        },
+                        {
+                            "name": "summary",
+                            "in": "body",
+                            "desc": "A line or two, up to 500 characters - shown on the list and the cards",
+                            "req": false
+                        },
+                        {
+                            "name": "topic_id",
+                            "in": "body",
+                            "desc": "A topic (GET \/news\/topics), or null",
+                            "req": false
+                        },
+                        {
+                            "name": "blocks",
+                            "in": "body",
+                            "desc": "The story, as a list of {type, content}: headline, text, facts, steps, quote, cta, event, people, gallery, items - each cleaned as the editor does (text is sanitised HTML; pictures are image ids from POST \/news\/stories\/{id}\/images). At most 40",
+                            "req": false
+                        },
+                        {
+                            "name": "is_everyone",
+                            "in": "body",
+                            "desc": "true = everyone on the portal. A key or analyst limited to some companies cannot use it",
+                            "req": false
+                        },
+                        {
+                            "name": "companies",
+                            "in": "body",
+                            "desc": "Company ids it is for (with groups, a person must match both)",
+                            "req": false
+                        },
+                        {
+                            "name": "groups",
+                            "in": "body",
+                            "desc": "People group ids it is for",
+                            "req": false
+                        },
+                        {
+                            "name": "is_pinned",
+                            "in": "body",
+                            "desc": "Keep it at the top",
+                            "req": false
+                        },
+                        {
+                            "name": "confirm_required",
+                            "in": "body",
+                            "desc": "Ask readers to confirm they have read it",
+                            "req": false
+                        },
+                        {
+                            "name": "confirm_by",
+                            "in": "body",
+                            "desc": "YYYY-MM-DD - when confirmations are due",
+                            "req": false
+                        },
+                        {
+                            "name": "publish_at",
+                            "in": "body",
+                            "desc": "UTC, YYYY-MM-DDTHH:MM:SSZ - when it goes live (in the future = scheduled); null = when published",
+                            "req": false
+                        },
+                        {
+                            "name": "expire_at",
+                            "in": "body",
+                            "desc": "UTC - when it comes down; null = the default from News Settings",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Write news stories, the story is published and they do not have Publish news, or the audience reaches companies outside the key's scope."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A field is missing or not valid - the message says which (a picture that does not belong to the story, a block over its limits, expire_at before publish_at...)."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "post-news-stories"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/news\/stories\/{id}",
+                    "perm": "news.read",
+                    "s": "Get a story",
+                    "d": "One story with its blocks, its audience (companies, groups and how many people it reaches), the template it came from, and whether the key may change and publish it.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The story id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such story, or it is aimed only at companies outside the key's scope."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "get-news-stories-id"
+                },
+                {
+                    "m": "PATCH",
+                    "p": "\/news\/stories\/{id}",
+                    "perm": "news.update",
+                    "s": "Change a story",
+                    "d": "Changes only the fields the body names. A draft stays a draft and a published story stays published, so changing a published story needs the key's analyst to have Publish news. Sending blocks replaces them all.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The story id",
+                            "req": true
+                        },
+                        {
+                            "name": "title",
+                            "in": "body",
+                            "desc": "Up to 200 characters",
+                            "req": false
+                        },
+                        {
+                            "name": "summary",
+                            "in": "body",
+                            "desc": "A line or two, up to 500 characters - shown on the list and the cards",
+                            "req": false
+                        },
+                        {
+                            "name": "topic_id",
+                            "in": "body",
+                            "desc": "A topic (GET \/news\/topics), or null",
+                            "req": false
+                        },
+                        {
+                            "name": "blocks",
+                            "in": "body",
+                            "desc": "The story, as a list of {type, content}: headline, text, facts, steps, quote, cta, event, people, gallery, items - each cleaned as the editor does (text is sanitised HTML; pictures are image ids from POST \/news\/stories\/{id}\/images). At most 40",
+                            "req": false
+                        },
+                        {
+                            "name": "is_everyone",
+                            "in": "body",
+                            "desc": "true = everyone on the portal. A key or analyst limited to some companies cannot use it",
+                            "req": false
+                        },
+                        {
+                            "name": "companies",
+                            "in": "body",
+                            "desc": "Company ids it is for (with groups, a person must match both)",
+                            "req": false
+                        },
+                        {
+                            "name": "groups",
+                            "in": "body",
+                            "desc": "People group ids it is for",
+                            "req": false
+                        },
+                        {
+                            "name": "is_pinned",
+                            "in": "body",
+                            "desc": "Keep it at the top",
+                            "req": false
+                        },
+                        {
+                            "name": "confirm_required",
+                            "in": "body",
+                            "desc": "Ask readers to confirm they have read it",
+                            "req": false
+                        },
+                        {
+                            "name": "confirm_by",
+                            "in": "body",
+                            "desc": "YYYY-MM-DD - when confirmations are due",
+                            "req": false
+                        },
+                        {
+                            "name": "publish_at",
+                            "in": "body",
+                            "desc": "UTC, YYYY-MM-DDTHH:MM:SSZ - when it goes live (in the future = scheduled); null = when published",
+                            "req": false
+                        },
+                        {
+                            "name": "expire_at",
+                            "in": "body",
+                            "desc": "UTC - when it comes down; null = the default from News Settings",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such story, or it is aimed only at companies outside the key's scope."
+                            },
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Write news stories, the story is published and they do not have Publish news, or the audience reaches companies outside the key's scope."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A field is missing or not valid - the message says which (a picture that does not belong to the story, a block over its limits, expire_at before publish_at...)."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "patch-news-stories-id"
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/news\/stories\/{id}",
+                    "perm": "news.delete",
+                    "s": "Delete a story",
+                    "d": "Deletes a draft or withdrawn story with its pictures, reads and confirmations. A published story must be withdrawn first, so a live story never vanishes by accident.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The story id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such story, or it is aimed only at companies outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst may not change this story."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "The story is published - withdraw it first."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "delete-news-stories-id"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/news\/stories\/{id}\/publish",
+                    "perm": "news.publish",
+                    "s": "Publish a story",
+                    "d": "Publishes it now, or at publish_at if that is in the future (then its state is scheduled). It needs at least one block. With no expire_at, the default from News Settings applies - or, for a story from a template that comes down after its event, the day after the event. Runs the workflow trigger 'A news story is published'. The key's analyst must have Publish news.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The story id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such story, or it is aimed only at companies outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Publish news, or the story reaches companies outside the key's scope."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "missing_field",
+                                "when": "The story has no blocks."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "post-news-stories-id-publish"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/news\/stories\/{id}\/withdraw",
+                    "perm": "news.publish",
+                    "s": "Withdraw a story",
+                    "d": "Takes a published story down at once. It keeps its reads and can be published again. The key's analyst must have Publish news.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The story id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such story, or it is aimed only at companies outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Publish news."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "Only a published story can be withdrawn."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "post-news-stories-id-withdraw"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/news\/stories\/{id}\/reads",
+                    "perm": "news.read",
+                    "s": "Who has read a story",
+                    "d": "How many people it is for, who has read it and when, who has confirmed - and, for a story that asks for confirmation, who has not confirmed yet (waiting). At most limit names in each list; the counts are always complete.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The story id",
+                            "req": true
+                        },
+                        {
+                            "name": "limit",
+                            "in": "query",
+                            "desc": "Names per list (default 200, max 1000)",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such story, or it is aimed only at companies outside the key's scope."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "get-news-stories-id-reads"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/news\/stories\/{id}\/images",
+                    "perm": "news.update",
+                    "s": "Add a picture to a story",
+                    "d": "Stores a picture on the story (multipart\/form-data, a file part named image: PNG, JPEG, GIF or WebP, at most 5 MB, never SVG). Put the returned id in a headline block (image_id) or a gallery block (images: [{image_id, caption}]). A picture belongs to its story: a block that names another story's picture is refused.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The story id",
+                            "req": true
+                        },
+                        {
+                            "name": "image",
+                            "in": "body",
+                            "desc": "The picture (multipart file part)",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such story, or it is aimed only at companies outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst may not change this story."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "missing_file",
+                                "when": "No file part named image."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_file",
+                                "when": "Not a picture of an allowed type, or too big."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "post-news-stories-id-images"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/news\/stories\/{id}\/images\/{image_id}\/content",
+                    "perm": "news.read",
+                    "s": "Download a story's picture",
+                    "d": "The picture itself, with its own content type - only a picture of this story, and only if the key can see the story.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The story id",
+                            "req": true
+                        },
+                        {
+                            "name": "image_id",
+                            "in": "path",
+                            "desc": "The picture id (from the story's blocks)",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such story or picture, or the picture belongs to another story."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "get-news-stories-id-images-image-id-content"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/news\/topics",
+                    "perm": "news.read",
+                    "s": "List the topics",
+                    "d": "The topics stories can be filed under (News Settings > Topics), with their colours, in order.",
+                    "params": [],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "get-news-topics"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/news\/templates",
+                    "perm": "news.read",
+                    "s": "List the templates",
+                    "d": "The templates a story can start from (News Settings > Templates): the seven that ship and any your team saved, with the block types each has and its options (pinned, asks for confirmation, comes down after its event).",
+                    "params": [],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "get-news-templates"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/news\/templates\/{id}",
+                    "perm": "news.read",
+                    "s": "Get a template",
+                    "d": "One template with its blocks - the shape POST \/news\/stories copies when given its template_id.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The template id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the News tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such template."
+                            }
+                        ]
+                    },
+                    "section": "News",
+                    "slug": "get-news-templates-id"
+                }
+            ]
+        },
+        {
             "section": "Projects",
             "items": [
                 {
