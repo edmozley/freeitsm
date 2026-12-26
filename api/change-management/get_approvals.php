@@ -6,6 +6,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/tenancy.php';
 
 header('Content-Type: application/json');
 
@@ -15,11 +16,15 @@ if (!isset($_SESSION['analyst_id'])) {
 }
 requireModuleAccessJson('changes');
 
-$analystId = $_SESSION['analyst_id'];
+$analystId = (int)$_SESSION['analyst_id'];
 $filter = $_GET['filter'] ?? 'all';
 
 try {
     $conn = connectToDatabase();
+    // TRAP: every query here reads changes, so every one carries the company filter -
+    // the same activeTenantReadFilter() as list.php. A query added without it shows
+    // another company's changes (or their counts) to an analyst who cannot open them.
+    [$tenantSql, $tenantParams] = activeTenantReadFilter($conn, $analystId, 'c');
 
     // Changes awaiting approval: by the status's STAGE, never its name, so renaming
     // Pending Approval does not empty this page (includes/changes/approvals.php).
@@ -49,9 +54,9 @@ try {
                 LEFT JOIN analysts assigned ON c.assigned_to_id = assigned.id
                 LEFT JOIN analysts requester ON c.requester_id = requester.id
                 LEFT JOIN analysts approver ON c.approver_id = approver.id
-                WHERE cs.stage = 'awaiting'
+                WHERE cs.stage = 'awaiting'" . $tenantSql . "
                 ORDER BY c.created_datetime DESC";
-        $params = [$analystId];
+        $params = array_merge([$analystId], $tenantParams);
     } else {
         $sql = "SELECT
                     c.id,
@@ -71,9 +76,9 @@ try {
                 LEFT JOIN analysts assigned ON c.assigned_to_id = assigned.id
                 LEFT JOIN analysts requester ON c.requester_id = requester.id
                 LEFT JOIN analysts approver ON c.approver_id = approver.id
-                WHERE cs.stage = 'awaiting'";
+                WHERE cs.stage = 'awaiting'" . $tenantSql;
 
-        $params = [];
+        $params = $tenantParams;
 
         if ($filter === 'requested') {
             $sql .= " AND c.requester_id = ?";
@@ -111,18 +116,18 @@ try {
                     SUM(CASE WHEN c.approver_id = ? THEN 1 ELSE 0 END) as cnt_assigned
                  FROM changes c
                  LEFT JOIN change_statuses cs ON cs.id = c.status_id
-                 WHERE cs.stage = 'awaiting'";
+                 WHERE cs.stage = 'awaiting'" . $tenantSql;
     $countStmt = $conn->prepare($countSql);
-    $countStmt->execute([$analystId, $analystId]);
+    $countStmt->execute(array_merge([$analystId, $analystId], $tenantParams));
     $countRow = $countStmt->fetch(PDO::FETCH_ASSOC);
 
     // CAB count: changes where current user is a CAB member with pending vote
     $cabCountSql = "SELECT COUNT(*) FROM change_cab_members m
                     INNER JOIN changes c ON c.id = m.change_id
                     LEFT JOIN change_statuses cs ON cs.id = c.status_id
-                    WHERE m.analyst_id = ? AND m.vote IS NULL AND cs.stage = 'awaiting'";
+                    WHERE m.analyst_id = ? AND m.vote IS NULL AND cs.stage = 'awaiting'" . $tenantSql;
     $cabCountStmt = $conn->prepare($cabCountSql);
-    $cabCountStmt->execute([$analystId]);
+    $cabCountStmt->execute(array_merge([$analystId], $tenantParams));
     $cabCount = (int)$cabCountStmt->fetchColumn();
 
     echo json_encode([
