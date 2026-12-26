@@ -114,6 +114,7 @@ RUN mkdir -p /var/www/html/tickets/attachments \
     /var/www/html/system/uploads/label-fonts \
     /var/www/html/war-room/attachments \
     /var/www/html/forms/images \
+    /var/www/html/news/images \
     /var/www/html/logs \
     /var/www/html/local \
     /var/www/html/engineering-wiki/code \
@@ -131,6 +132,7 @@ RUN mkdir -p /var/www/html/tickets/attachments \
        /var/www/html/system/uploads/label-fonts \
        /var/www/html/war-room/attachments \
        /var/www/html/forms/images \
+       /var/www/html/news/images \
        /var/www/html/logs \
        /var/www/html/local \
        /var/www/html/engineering-wiki/code \

@@ -502,6 +502,8 @@ final class NewsService
         $st = $conn->prepare("SELECT s.*, t.name AS topic_name, t.colour AS topic_colour,
                     (SELECT COUNT(*) FROM news_reads r WHERE r.story_id = s.id) AS read_count,   -- TRAP: never the alias reads - READS is a reserved word in MySQL
                     (SELECT COUNT(*) FROM news_reads r WHERE r.story_id = s.id AND r.confirmed_datetime IS NOT NULL) AS confirmed,
+                    (SELECT COUNT(*) FROM news_audiences x WHERE x.story_id = s.id AND x.audience_type = 'company') AS company_count,
+                    (SELECT COUNT(*) FROM news_audiences x WHERE x.story_id = s.id AND x.audience_type = 'group') AS group_count,
                     COALESCE(a.full_name, '') AS author
              FROM news_stories s
              LEFT JOIN news_topics t ON t.id = s.topic_id
@@ -528,7 +530,8 @@ final class NewsService
                 'confirm_required' => (bool)$r['confirm_required'], 'confirm_by' => $r['confirm_by'],
                 'publish_at_utc' => $r['publish_at'], 'expire_at_utc' => $r['expire_at'], 'published_utc' => $r['published_datetime'],
                 'created_utc' => $r['created_datetime'], 'updated_utc' => $r['updated_datetime'], 'author' => $r['author'] ?? '',
-                'reads' => (int)($r['read_count'] ?? 0), 'confirmed' => (int)($r['confirmed'] ?? 0), 'is_demo' => (bool)($r['is_demo'] ?? false)];
+                'reads' => (int)($r['read_count'] ?? 0), 'confirmed' => (int)($r['confirmed'] ?? 0), 'is_demo' => (bool)($r['is_demo'] ?? false),
+                'company_count' => (int)($r['company_count'] ?? 0), 'group_count' => (int)($r['group_count'] ?? 0)];
     }
 
     /** One story with its blocks, audience, counts and what this analyst may do with it. */

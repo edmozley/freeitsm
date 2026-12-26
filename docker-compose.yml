@@ -90,6 +90,7 @@ services:
       - system-uploads-label-fonts:/var/www/html/system/uploads/label-fonts
       - war-room-attachments:/var/www/html/war-room/attachments
       - forms-images:/var/www/html/forms/images
+      - news-images:/var/www/html/news/images
 
   db:
     image: mysql:8.0
@@ -131,3 +132,4 @@ volumes:
   system-uploads-label-fonts:
   war-room-attachments:
   forms-images:
+  news-images:

@@ -198,6 +198,9 @@ war-room/attachments/*
 forms/images/*
 !forms/images/.htaccess
 !forms/images/web.config
+news/images/*
+!news/images/.htaccess
+!news/images/web.config
 
 # ============================================
 # NODE MODULES (if you use npm/Node.js)

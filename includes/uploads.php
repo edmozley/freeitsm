@@ -528,6 +528,7 @@ const UPLOAD_HTACCESS_ROOTS = [
     'uploads',
     'forms/images',
     'lms/content',
+    'news/images',
     'recordings',
     'contracts/rfp-builder/uploads',
     'system/uploads',

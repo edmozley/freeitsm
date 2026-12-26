@@ -54,15 +54,15 @@ try {
         if ($caps) {
             $conn->prepare("INSERT INTO rbac_roles (name, is_active) VALUES (?, 1)")->execute(["$tag role $user"]);
             $rid = $made['roles'][] = (int)$conn->lastInsertId();
-            foreach ($caps as $c) $conn->prepare("INSERT INTO rbac_role_capabilities (role_id, capability_key) VALUES (?, ?)")->execute([$rid, capKey($c)]);
+            foreach ($caps as $c) $conn->prepare("INSERT INTO rbac_role_capabilities (role_id, capability_key) VALUES (?, ?)")->execute([$rid, $c]);
             $conn->prepare("INSERT INTO rbac_analyst_roles (analyst_id, role_id) VALUES (?, ?)")->execute([$id, $rid]);
         }
         return $id;
     };
-    $writer = $mkAnalyst('writer', [Cap::NEWS_WRITE]);
-    $pub = $mkAnalyst('pub', [Cap::NEWS_PUBLISH]);
+    $writer = $mkAnalyst('writer', [capKey(Cap::NEWS_WRITE)]);
+    $pub = $mkAnalyst('pub', [capKey(Cap::NEWS_PUBLISH)]);
     $plain = $mkAnalyst('plain', []);
-    $lim = $mkAnalyst('lim', [Cap::NEWS_PUBLISH], false);
+    $lim = $mkAnalyst('lim', [capKey(Cap::NEWS_PUBLISH)], false);
     $conn->prepare("INSERT INTO analyst_tenant_access (analyst_id, tenant_id) VALUES (?, ?)")->execute([$lim, $coB]);
     $ctx = fn(int $id) => new ActorContext($id, null, 'ui', 'en', 'ZZ');
     [$wc, $pc, $nc, $lc] = [$ctx($writer), $ctx($pub), $ctx($plain), $ctx($lim)];

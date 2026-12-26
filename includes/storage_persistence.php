@@ -167,6 +167,7 @@ function storagePersistenceDirectories(): array
         // through includes/uploads.php like the rest). tests/docker-storage-volumes.php
         // keeps this list, docker-compose.yml and the Dockerfile in step.
         ['rel' => 'forms/images',                     'label' => 'Pictures placed on forms, and the pictures of catalogue items'],
+        ['rel' => 'news/images',                      'label' => 'Pictures in news stories'],
         ['rel' => 'system/uploads/label-fonts',       'label' => 'Fonts uploaded for asset label designs'],
     ];
 

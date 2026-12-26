@@ -42,6 +42,7 @@ const STORAGE_TOP_KNOWN = [
     'system/uploads/branding'       => 'branding',
     'war-room/attachments'          => 'warroom',
     'forms/images'                  => 'forms_images',
+    'news/images'                   => 'news_images',
     'system/uploads/label-fonts'    => 'label_fonts',
 ];
 
