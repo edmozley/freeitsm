@@ -3669,7 +3669,7 @@ function displayEmail(email, recordings) {
                 <div class="email-meta-row">
                     <div class="email-meta-label">${escapeHtml(t('tickets.change_requester.requester'))}</div>
                     <div class="email-meta-value">${email.requester_email || email.requester_name
-                        ? linkPerson(senderLabel(email.requester_name, email.requester_email, true), email.requester_email, email.user_id) + requesterDialHtml(email)
+                        ? requesterPhotoHtml(email) + linkPerson(senderLabel(email.requester_name, email.requester_email, true), email.requester_email, email.user_id) + requesterDialHtml(email)
                         : '<span class="participant-none">' + escapeHtml(t('tickets.reading_pane.requester_none')) + '</span>'}
                         <a href="#" class="req-change-link" onclick="event.preventDefault();openChangeRequester();">${escapeHtml(t('tickets.change_requester.link'))}</a></div>
                 </div>
@@ -6735,6 +6735,15 @@ function inboxRowName(email) {
  * @param {string|null} address
  * @param {number|null} userId
  */
+/**
+ * Discussion #545: the requester's photo before their name - get_email_detail.php sends
+ * requester_photo (app-root relative) only when photos are shown and this analyst may see it.
+ */
+function requesterPhotoHtml(email) {
+    if (!email.requester_photo) return '';
+    return `<img class="req-photo" src="../${escapeHtml(email.requester_photo)}" alt="">`;
+}
+
 function linkPerson(labelHtml, address, userId) {
     const a = (address || '').trim();
     if (!userId && !a) return labelHtml;

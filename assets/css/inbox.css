@@ -5225,6 +5225,8 @@ body .tox-tinymce-aux {
 /* GH #308 */
 .req-change-link { margin-left: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); color: var(--accent); text-decoration: none; }
 .req-change-link:hover { text-decoration: underline; }
+/* Discussion #545: the requester's photo before their name (requesterPhotoHtml in inbox.js). */
+.req-photo { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: var(--space-2, 8px); }
 /* GH #432: the Participants row in the ticket header (assets/js/ticket-participants.js). */
 .participant-chip { display: inline-flex; align-items: center; gap: 2px; margin-right: var(--space-2, 8px); white-space: nowrap; }
 .participant-chip.is-left { opacity: .6; }

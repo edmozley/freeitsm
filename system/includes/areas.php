@@ -771,6 +771,7 @@ function systemAreaSettings(): array
             ['left-panels',    'system.preferences.panels_heading'],
             ['multi-select',   'system.preferences.multiselect_heading'],
             ['morning-checks', 'system.preferences.mc_heading'],
+            ['photo',          'system.preferences.photo_heading'],   // discussion #545 - only when allowed
             ['my-details',     'system.preferences.details_heading'],
             ['signature',      'system.preferences.sig_heading'],
         ],

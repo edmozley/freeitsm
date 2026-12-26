@@ -1,0 +1,44 @@
+/*
+ * Profile photos (discussion #545) - a photo inside any avatar circle, and the Upload
+ * and Remove buttons that sit on it (includes/person_photos.php writes both).
+ *
+ * The avatar keeps its own size, colour and initials styling; .pp-img only fills it.
+ * A page that wants the buttons wraps its avatar in .pp-wrap (position: relative).
+ */
+.pp-img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+    display: block;
+}
+
+/* An avatar holding a photo needs no padding or letter-spacing of its own. */
+.pp-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+
+.pp-btn {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid var(--surface, #fff);
+    background: var(--text, #333);
+    color: var(--surface, #fff);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .15s ease;
+}
+.pp-upload { right: calc(-1 * var(--space-1, 4px)); bottom: calc(-1 * var(--space-1, 4px)); }
+.pp-remove { right: calc(-1 * var(--space-1, 4px)); top: calc(-1 * var(--space-1, 4px)); background: var(--danger-accent, #d13438); }
+
+/* Shown on hover and on keyboard focus; always shown on touch screens, which have no hover. */
+.pp-wrap:hover .pp-btn,
+.pp-wrap:focus-within .pp-btn { opacity: 1; }
+@media (hover: none) { .pp-btn { opacity: 1; } }
+
+.pp-btn:disabled { cursor: progress; opacity: .5; }
+.pp-btn:focus-visible { outline: 2px solid var(--accent, #0078d4); outline-offset: 2px; }

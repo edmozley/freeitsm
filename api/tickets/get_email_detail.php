@@ -174,6 +174,19 @@ try {
         if ($href !== '') $email['requester_dial'][] = ['number' => (string)$email[$col], 'href' => $href];
     }
     unset($email['requester_phone'], $email['requester_mobile']);
+    // Discussion #545: the requester's photo (app-root relative, small) when photos are shown,
+    // they have one and this analyst may see them - null otherwise, and the pane draws none.
+    $email['requester_photo'] = null;
+    try {
+        require_once '../../includes/person_photos.php';
+        $reqId = (int)($email['user_id'] ?? 0);
+        if ($reqId > 0 && personPhotosReady($conn)) {
+            $pv = personPhotoVersions($conn, 'user', [$reqId]);
+            if (isset($pv[$reqId]) && personPhotoCanSee($conn, (int)$_SESSION['analyst_id'], 'user', $reqId)) {
+                $email['requester_photo'] = personPhotoUrl('user', $reqId, 32, $pv[$reqId]);
+            }
+        }
+    } catch (Throwable $e) { $email['requester_photo'] = null; }
     $email['is_read'] = (bool)$email['is_read'];
     $email['has_attachments'] = (bool)$email['has_attachments'];
     $email['first_time_fix'] = $email['first_time_fix'] === null ? null : (bool)$email['first_time_fix'];

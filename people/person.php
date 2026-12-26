@@ -16,6 +16,7 @@ require_once '../includes/people.php';
 require_once '../includes/recent_trail.php';
 require_once '../includes/phone_dial.php';   // the Call button beside a number
 require_once '../includes/person_editor.php';   // GH #397: Edit without leaving People
+require_once '../includes/person_photos.php';   // discussion #545: the photo in the avatar
 require_once 'includes/render.php';
 I18n::initFromSession();
 Tz::init();
@@ -50,7 +51,9 @@ $multi = isMultiTenant($conn);
         <div class="ppl-card"><div class="ppl-empty"><?php echo pplE(t('people.person.not_found')); ?></div></div>
     <?php else: ?>
         <div class="ppl-hero">
-            <div class="ppl-avatar<?php echo $p['is_active'] ? '' : ' leaver'; ?>"><?php echo pplE(pplInitials($p['name'])); ?></div>
+            <?php /* Discussion #545: the photo when there is one and photos are shown (else the
+                     initials, as before), and Upload / Remove for an analyst allowed to change it. */ ?>
+            <div class="pp-wrap"><div class="ppl-avatar<?php echo $p['is_active'] ? '' : ' leaver'; ?>"><?php echo personPhotoAvatarInner($conn, 'user', (int)$p['id'], pplInitials($p['name'])); ?></div><?php echo personPhotoControlsHtml($conn, $analystId, 'user', (int)$p['id']); ?></div>
             <div class="ppl-hero-main">
                 <h1><?php echo pplE($p['name']); ?>
                     <?php if (!$p['is_active']): ?><?php echo pplPill(t('people.person.leaver'), null, 'bad'); ?><?php endif; ?>
@@ -147,6 +150,7 @@ $multi = isMultiTenant($conn);
     <script src="<?php echo BASE_URL; ?>assets/js/toast.js"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/confirm.js?v=7"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/people-emails.js?v=1"></script>   <!-- GH #308 -->
+    <script src="<?php echo BASE_URL; ?>assets/js/person-photo.js?v=1"></script>   <!-- discussion #545 -->
     <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=87"></script>
 </body>
 </html>

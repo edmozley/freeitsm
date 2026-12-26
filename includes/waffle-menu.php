@@ -1710,6 +1710,21 @@ function renderHeaderRight($analyst_name, $path_prefix) {
     }
     $analyst_username = $_SESSION['analyst_username'] ?? '';
 
+    // Discussion #545: the analyst's own photo in the avatar when photos are shown and they
+    // have one - the initials otherwise, exactly as before. Every page draws this header,
+    // so a missing table or a database hiccup falls back to the initials, never an error.
+    $__avatarInner = htmlspecialchars($initials);
+    try {
+        if (!empty($_SESSION['analyst_id'])) {
+            if (!function_exists('connectToDatabase')) require_once __DIR__ . '/functions.php';
+            require_once __DIR__ . '/person_photos.php';
+            $__pc = connectToDatabase();
+            if (personPhotosReady($__pc)) $__avatarInner = personPhotoAvatarInner($__pc, 'analyst', (int)$_SESSION['analyst_id'], $initials, 96);
+        }
+    } catch (Throwable) {
+        $__avatarInner = htmlspecialchars($initials);
+    }
+
     /**
      * Does this analyst also have a self-service portal account they could
      * actually sign in to? (discussion #81)
@@ -1875,6 +1890,8 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         .user-avatar:hover {
             border-color: rgba(255,255,255,0.6);
         }
+        /* Discussion #545: the analyst's photo fills the circle (person-photo.css is not on every page). */
+        .user-avatar .pp-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
 
         .user-menu-overlay {
             position: fixed;
@@ -2218,7 +2235,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         </button>
         <div class="user-menu-overlay" id="userMenuOverlay" onclick="closeUserMenu()"></div>
         <div class="user-avatar" onclick="toggleUserMenu()" title="<?php echo htmlspecialchars($analyst_name); ?>">
-            <?php echo htmlspecialchars($initials); ?>
+            <?php echo $__avatarInner; /* escaped initials or an <img> - personPhotoAvatarInner() */ ?>
         </div>
         <div class="user-menu" id="userMenu">
             <div class="user-menu-header">

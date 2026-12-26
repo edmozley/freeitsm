@@ -269,3 +269,39 @@ function personPhotoCanChange(PDO $conn, int $analystId, string $type, int $id):
     if (!analystHasCapability($conn, $analystId, Cap::TICKETS_PEOPLE_PHOTOS)) return false;
     return $type === 'analyst' ? true : ($type === 'user' && analystCanAccessUser($conn, $analystId, $id));
 }
+
+/**
+ * What goes INSIDE an avatar circle: the photo when there is one and photos are shown,
+ * otherwise the initials, escaped - so a page swaps its initials for this one call and
+ * looks exactly as before while photos are off. The <img> fills the circle (person-photo.css).
+ *
+ * TRAP: never print a person's photo URL without this (or personPhotoVersions) checking
+ * that photos are shown - the endpoint would answer 404 and the page would show a broken
+ * image where the initials used to be.
+ */
+function personPhotoAvatarInner(PDO $conn, string $type, int $id, string $initials, int $size = 96): string
+{
+    $v = $id > 0 ? (personPhotoVersions($conn, $type, [$id])[$id] ?? null) : null;
+    if ($v === null) return htmlspecialchars($initials, ENT_QUOTES, 'UTF-8');
+    return '<img class="pp-img" src="' . htmlspecialchars(BASE_URL . personPhotoUrl($type, $id, $size, $v), ENT_QUOTES, 'UTF-8') . '" alt="">';
+}
+
+/**
+ * The Upload and Remove buttons that sit on an avatar, for an analyst allowed to change
+ * that photo - '' otherwise, so a page can always print it. assets/js/person-photo.js
+ * does the work and reloads the page; $hasPhoto decides whether Remove shows.
+ */
+function personPhotoControlsHtml(PDO $conn, int $analystId, string $type, int $id): string
+{
+    if (!personPhotosReady($conn) || !personPhotoGd() || !personPhotoCanChange($conn, $analystId, $type, $id)) return '';
+    $has = personPhotoRow($conn, $type, $id) !== null;
+    $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+    $data = ' data-pp-type="' . $h($type) . '" data-pp-id="' . (int)$id . '" data-pp-url="' . $h(BASE_URL . 'api/people/photo.php') . '"';
+    $cam = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>';
+    $x = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>';
+    $out = '<button type="button" class="pp-btn pp-upload" data-pp-upload' . $data . ' title="' . $h(t('common.person_photo.upload_title')) . '" aria-label="' . $h(t('common.person_photo.upload_title')) . '">' . $cam . '</button>';
+    if ($has) {
+        $out .= '<button type="button" class="pp-btn pp-remove" data-pp-remove' . $data . ' title="' . $h(t('common.person_photo.remove_title')) . '" aria-label="' . $h(t('common.person_photo.remove_title')) . '">' . $x . '</button>';
+    }
+    return $out;
+}

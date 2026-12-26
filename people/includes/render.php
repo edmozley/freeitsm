@@ -541,6 +541,7 @@ function pplHead(string $title, array $namespaces = ['common', 'people'], array 
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=33">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/people.css?v=36">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/person-photo.css?v=1">
     <?php foreach ($extraCss as $css): ?><link rel="stylesheet" href="<?php echo BASE_URL . pplE($css); ?>">
     <?php endforeach; ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=196">

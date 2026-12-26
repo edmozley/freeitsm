@@ -26,6 +26,16 @@ try {
     $stmt->execute();
     $analysts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // Discussion #545: photo_v - the version of each analyst's photo, when photos are shown
+    // and they have one (null otherwise), so a list can draw it without asking per person.
+    $photoV = [];
+    try {
+        require_once '../../includes/person_photos.php';
+        if (personPhotosReady($conn)) $photoV = personPhotoVersions($conn, 'analyst', array_column($analysts, 'id'));
+    } catch (Throwable $e) { $photoV = []; }
+    foreach ($analysts as &$analyst) $analyst['photo_v'] = $photoV[(int)$analyst['id']] ?? null;
+    unset($analyst);
+
     // Multi-tenancy: which companies each analyst is granted DIRECTLY (only
     // consulted when they're NOT all-access). Degrades to empty if not migrated.
     $grantsByAnalyst = [];

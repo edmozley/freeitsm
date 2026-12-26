@@ -29,6 +29,20 @@ $current_page = 'analysts';
 require_once __DIR__ . '/../includes/page_gate.php';
 $path_prefix = '../../';
 $translationNamespaces = ['common', 'tickets'];
+
+// Discussion #545: may this analyst change photos here? Others' photos need the Tickets
+// permission (personPhotoCanChange is the rule, and api/people/photo.php checks it again);
+// their own needs System -> Profile photos to let analysts set their own.
+$ppPage = ['base' => BASE_URL, 'others' => false, 'self' => false, 'me' => (int)($_SESSION['analyst_id'] ?? 0)];
+try {
+    require_once '../../includes/person_photos.php';
+    require_once '../../includes/rbac.php';
+    $ppConn = connectToDatabase();
+    if (personPhotosReady($ppConn) && personPhotoGd() && personPhotosShown($ppConn)) {
+        $ppPage['others'] = analystHasCapability($ppConn, $ppPage['me'], Cap::TICKETS_PEOPLE_PHOTOS);
+        $ppPage['self'] = $ppPage['others'] || personPhotoSelfAllowed($ppConn);
+    }
+} catch (Throwable $e) { /* no photo controls */ }
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active()); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode()); ?>">
@@ -40,6 +54,7 @@ $translationNamespaces = ['common', 'tickets'];
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/grouped-list.css?v=1">
+    <link rel="stylesheet" href="../../assets/css/person-photo.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -230,6 +245,13 @@ $translationNamespaces = ['common', 'tickets'];
         .lv-option .lv-muted { display: block; }
         .lv-failed { font-size: var(--font-size-md, 13px); color: var(--danger-text, #991b1b); background: var(--danger-bg, #fee2e2);
                      border: 1px solid var(--danger-border, #f0c2c2); border-radius: var(--radius-md, 6px); padding: 9px var(--space-3, 12px); margin-top: 10px; }
+        /* Discussion #545: a small photo before the name in the list, and the photo row in the dialog. */
+        .av-photo { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: var(--space-2, 8px); }
+        .av-photo-row { display: flex; align-items: center; gap: var(--space-4, 16px); }
+        .av-photo-row[hidden] { display: none; }   /* TRAP: display:flex beats the hidden attribute */
+        .av-photo-big { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            background: var(--accent, #546e7a); color: var(--on-accent, #fff); font-weight: 700; font-size: var(--font-size-xl, 16px); }
+        .av-photo-hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
@@ -323,6 +345,12 @@ $translationNamespaces = ['common', 'tickets'];
             <form id="analystForm" class="sys-modal-form">
                 <div class="sys-modal-body">
                 <input type="hidden" id="analystId">
+
+                <?php /* Discussion #545: the analyst's photo, filled by ppAnalystPhotoRow(). */ ?>
+                <div class="form-group av-photo-row" id="analystPhotoRow" hidden>
+                    <div class="pp-wrap" id="analystPhotoWrap"></div>
+                    <span class="av-photo-hint"><?php echo htmlspecialchars(t('common.person_photo.dialog_hint')); ?></span>
+                </div>
 
                 <div class="form-group">
                     <label for="analystUsername"><?php echo htmlspecialchars(t('tickets.settings.modals.analyst.username')); ?> *</label>
@@ -551,6 +579,8 @@ $translationNamespaces = ['common', 'tickets'];
     </div>
 
     <script src="../../assets/js/grouped-list.js?v=2"></script>
+    <script src="../../assets/js/person-photo.js?v=1"></script>
+    <script>window.PP_PAGE = <?php echo json_encode($ppPage, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES); ?>;</script>
     <script>
         const API_BASE = '../../api/tickets/';
         const t = (window.t) || ((k) => k);
@@ -923,7 +953,7 @@ $translationNamespaces = ['common', 'tickets'];
             return `
                 <tr>
                     <td><strong>${escapeHtml(a.username)}</strong></td>
-                    <td>${escapeHtml(a.full_name)}${accessChip}${signinConflictChip(a)}${viaTeamChip(a, ctx)}</td>
+                    <td>${a.photo_v ? `<img class="av-photo" src="${escapeHtml(ppPhotoSrc(a.id, 32, a.photo_v))}" alt="">` : ''}${escapeHtml(a.full_name)}${accessChip}${signinConflictChip(a)}${viaTeamChip(a, ctx)}</td>
                     <td>${escapeHtml(a.email || '')}</td>
                     <td>${teamsText}</td>
                     <td>${statusBadge}</td>
@@ -1113,7 +1143,54 @@ $translationNamespaces = ['common', 'tickets'];
             if (signin.conflict > 0) showToast(t('tickets.settings.team_signin.summary_conflict', { count: signin.conflict }), 'warning', 9000);
         }
 
+        // Discussion #545: the photo row at the top of the edit dialog - the photo (or the
+        // initials) with Upload and Remove, for an analyst who may change it. The buttons are
+        // the same ones personPhotoControlsHtml() prints; person-photo.js handles them.
+        function ppAnalystPhotoRow(analyst) {
+            const row = document.getElementById('analystPhotoRow');
+            const pp = window.PP_PAGE || {};
+            const may = analyst && (pp.others || (pp.self && Number(analyst.id) === Number(pp.me)));
+            row.hidden = !may;
+            if (!may) return;
+            const initials = ppInitials(analyst);
+            const inner = analyst.photo_v
+                ? `<img class="pp-img" src="${escapeHtml(ppPhotoSrc(analyst.id, 96, analyst.photo_v))}" alt="">`
+                : escapeHtml(initials);
+            const data = `data-pp-type="analyst" data-pp-id="${Number(analyst.id)}" data-pp-url="${escapeHtml(pp.base + 'api/people/photo.php')}"`;
+            const up = escapeHtml(t('common.person_photo.upload_title'));
+            const rm = escapeHtml(t('common.person_photo.remove_title'));
+            document.getElementById('analystPhotoWrap').innerHTML =
+                `<div class="av-photo-big">${inner}</div>`
+                + `<button type="button" class="pp-btn pp-upload" data-pp-upload ${data} title="${up}" aria-label="${up}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>`
+                + (analyst.photo_v ? `<button type="button" class="pp-btn pp-remove" data-pp-remove ${data} title="${rm}" aria-label="${rm}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>` : '');
+        }
+        // A photo changed in the dialog: keep the dialog open (its unsaved fields with it) and
+        // redraw the row and the list, instead of person-photo.js reloading the page.
+        document.addEventListener('pp:changed', function (ev) {
+            if (ev.detail.type !== 'analyst') return;
+            const a = (analysts || []).find(x => Number(x.id) === ev.detail.id);
+            if (!a) return;
+            ev.preventDefault();
+            a.photo_v = ev.detail.version;
+            ppAnalystPhotoRow(a);
+            renderAnalysts();
+            // Their own photo: the header avatar too.
+            if (ev.detail.id === Number((window.PP_PAGE || {}).me)) {
+                const h = document.querySelector('.user-avatar');
+                if (h && a.photo_v) h.innerHTML = `<img class="pp-img" src="${escapeHtml(ppPhotoSrc(a.id, 96, a.photo_v))}" alt="">`;
+                else if (h) h.textContent = ppInitials(a);
+            }
+        });
+        function ppInitials(a) {
+            const parts = String(a.full_name || a.username || '').trim().split(/\s+/);
+            return ((parts[0] || '').charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase();
+        }
+        function ppPhotoSrc(id, size, v) {
+            return (window.PP_PAGE || {}).base + 'api/people/photo.php?type=analyst&id=' + Number(id) + '&size=' + size + '&v=' + encodeURIComponent(v);
+        }
+
         function openAnalystModal(analyst = null) {
+            ppAnalystPhotoRow(analyst);
             document.getElementById('analystModalTitle').textContent = analyst ? t('tickets.settings.modals.analyst.edit_title') : t('tickets.settings.modals.analyst.add_title');
             document.getElementById('analystId').value = analyst ? analyst.id : '';
             if (!analyst) document.getElementById('analystDevices').hidden = true;   // a new analyst has no devices
