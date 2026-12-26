@@ -60,7 +60,7 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('news.' . $
 <?php endif; ?>
     </div>
 <?php if ($ready): include __DIR__ . '/includes/new_dialog.php'; ?>
-    <script src="../assets/js/news.js?v=1"></script>
+    <script src="../assets/js/news.js?v=2"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

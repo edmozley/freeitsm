@@ -54,11 +54,14 @@
     /** Everyone, or how many companies and groups it is aimed at. */
     function audienceText(s) {
         if (s.is_everyone) return T('list.everyone');
-        if (s.company_count && s.group_count) return T('list.audience_n', { companies: s.company_count, groups: s.group_count });
-        return s.company_count ? T('list.companies_n', { n: s.company_count }) : T('list.groups_n', { n: s.group_count });
+        // One company / group says so ("1 companies" read wrong on the list).
+        const parts = [];
+        if (s.company_count) parts.push(s.company_count === 1 ? T('list.companies_one') : T('list.companies_n', { n: s.company_count }));
+        if (s.group_count) parts.push(s.group_count === 1 ? T('list.groups_one') : T('list.groups_n', { n: s.group_count }));
+        return parts.join(', ');
     }
     function drawList(rows) {
-        $('nwCount').textContent = T('list.count', { n: rows.length });
+        $('nwCount').textContent = rows.length === 1 ? T('list.count_one') : T('list.count', { n: rows.length });
         if (!rows.length) {
             $('nwList').innerHTML = '<div class="nw-empty">' + esc(($('nwSearch').value || $('nwState').value || $('nwTopic').value) ? T('list.none_match') : T('list.none')) + '</div>';
             return;

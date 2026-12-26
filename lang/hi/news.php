@@ -44,7 +44,6 @@ return [
         'count' => '{n} स्टोरी',
         'pinned' => 'पिन की गई',
         'everyone' => 'सभी',
-        'audience_n' => '{companies} कंपनियाँ, {groups} समूह',
         'companies_n' => '{n} कंपनियाँ',
         'groups_n' => '{n} समूह',
         'demo' => 'डेमो',

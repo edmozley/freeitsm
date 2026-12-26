@@ -44,7 +44,6 @@ return [
         'count' => '{n} berigte',
         'pinned' => 'Vasgespeld',
         'everyone' => 'Almal',
-        'audience_n' => '{companies} maatskappye, {groups} groepe',
         'companies_n' => '{n} maatskappye',
         'groups_n' => '{n} groepe',
         'demo' => 'Demo',

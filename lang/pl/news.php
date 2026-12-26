@@ -44,7 +44,6 @@ return [
         'count' => 'Liczba wiadomości: {n}',
         'pinned' => 'Przypięta',
         'everyone' => 'Wszyscy',
-        'audience_n' => 'Firmy: {companies}, grupy: {groups}',
         'companies_n' => 'Firmy: {n}',
         'groups_n' => 'Grupy: {n}',
         'demo' => 'Demo',

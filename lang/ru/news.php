@@ -44,7 +44,6 @@ return [
         'count' => 'Новостей: {n}',
         'pinned' => 'Закреплена',
         'everyone' => 'Все',
-        'audience_n' => 'Компаний: {companies}, групп: {groups}',
         'companies_n' => 'Компаний: {n}',
         'groups_n' => 'Групп: {n}',
         'demo' => 'Демо',

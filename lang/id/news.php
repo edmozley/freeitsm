@@ -44,7 +44,6 @@ return [
         'count' => '{n} berita',
         'pinned' => 'Disematkan',
         'everyone' => 'Semua orang',
-        'audience_n' => '{companies} perusahaan, {groups} grup',
         'companies_n' => '{n} perusahaan',
         'groups_n' => '{n} grup',
         'demo' => 'Demo',

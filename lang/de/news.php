@@ -44,7 +44,6 @@ return [
         'count' => '{n} Meldungen',
         'pinned' => 'Angeheftet',
         'everyone' => 'Alle',
-        'audience_n' => '{companies} Unternehmen, {groups} Gruppen',
         'companies_n' => '{n} Unternehmen',
         'groups_n' => '{n} Gruppen',
         'demo' => 'Demo',

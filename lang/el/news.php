@@ -44,7 +44,6 @@ return [
         'count' => '{n} ειδήσεις',
         'pinned' => 'Καρφιτσωμένη',
         'everyone' => 'Όλοι',
-        'audience_n' => '{companies} εταιρείες, {groups} ομάδες',
         'companies_n' => '{n} εταιρείες',
         'groups_n' => '{n} ομάδες',
         'demo' => 'Επίδειξη',

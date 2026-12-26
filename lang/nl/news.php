@@ -44,7 +44,6 @@ return [
         'count' => '{n} berichten',
         'pinned' => 'Vastgezet',
         'everyone' => 'Iedereen',
-        'audience_n' => '{companies} bedrijven, {groups} groepen',
         'companies_n' => '{n} bedrijven',
         'groups_n' => '{n} groepen',
         'demo' => 'Demo',

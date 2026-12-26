@@ -44,7 +44,6 @@ return [
         'count' => '{n} സ്റ്റോറികൾ',
         'pinned' => 'പിൻ ചെയ്തു',
         'everyone' => 'എല്ലാവരും',
-        'audience_n' => '{companies} കമ്പനികൾ, {groups} ഗ്രൂപ്പുകൾ',
         'companies_n' => '{n} കമ്പനികൾ',
         'groups_n' => '{n} ഗ്രൂപ്പുകൾ',
         'demo' => 'ഡെമോ',

@@ -44,7 +44,6 @@ return [
         'count' => '{n} સ્ટોરી',
         'pinned' => 'પિન કરેલ',
         'everyone' => 'બધા',
-        'audience_n' => '{companies} કંપનીઓ, {groups} ગ્રુપ',
         'companies_n' => '{n} કંપનીઓ',
         'groups_n' => '{n} ગ્રુપ',
         'demo' => 'ડેમો',

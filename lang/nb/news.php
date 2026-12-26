@@ -44,7 +44,6 @@ return [
         'count' => '{n} oppslag',
         'pinned' => 'Festet',
         'everyone' => 'Alle',
-        'audience_n' => '{companies} selskaper, {groups} grupper',
         'companies_n' => '{n} selskaper',
         'groups_n' => '{n} grupper',
         'demo' => 'Demo',

@@ -44,7 +44,6 @@ return [
         'count' => '{n} notícias',
         'pinned' => 'Fixada',
         'everyone' => 'Todos',
-        'audience_n' => '{companies} empresas, {groups} grupos',
         'companies_n' => '{n} empresas',
         'groups_n' => '{n} grupos',
         'demo' => 'Demo',

@@ -44,7 +44,6 @@ return [
         'count' => 'Actualités : {n}',
         'pinned' => 'Épinglée',
         'everyone' => 'Tout le monde',
-        'audience_n' => 'Entreprises : {companies}, groupes : {groups}',
         'companies_n' => 'Entreprises : {n}',
         'groups_n' => 'Groupes : {n}',
         'demo' => 'Démo',

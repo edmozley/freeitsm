@@ -44,7 +44,6 @@ return [
         'count' => '{n} ஸ்டோரிகள்',
         'pinned' => 'பின் செய்யப்பட்டது',
         'everyone' => 'அனைவரும்',
-        'audience_n' => '{companies} நிறுவனங்கள், {groups} குழுக்கள்',
         'companies_n' => '{n} நிறுவனங்கள்',
         'groups_n' => '{n} குழுக்கள்',
         'demo' => 'டெமோ',
