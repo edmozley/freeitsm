@@ -17,7 +17,9 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  * rules - a ticket in the trash is left out, a confidential ticket's subject is NULL and
  * flagged, a ticket with no company gets the Default company, the owner comes from
  * owner_id (not the stale assigned_analyst_id), a closed status counts as closed whatever
- * it is called, and minutes_to_close is clock time. ZZ rows are removed in finally.
+ * it is called, and minutes_to_close is clock time. Worked ticket queries also run against
+ * an isolated fixture proving merged-away rows do not distort open, age, workload or
+ * first-time-fix metrics. ZZ rows are removed in finally.
  */
 
 require_once __DIR__ . '/../includes/reporting_views.php';
@@ -70,6 +72,10 @@ foreach ($queries as [$module, $q]) {
     $notViews = array_filter($m[1], function ($t) use ($views) { return !isset($views[$t]); });
     ok("$module / {$q['title']}: reads only the reporting views", $m[1] && !$notViews, implode(',', $notViews));
     ok("$module / {$q['title']}: has a question", trim($q['question']) !== '');
+    if ($module === 'Tickets') {
+        ok("{$q['title']}: counts each request once, without merged-away rows",
+            preg_match('/\bmerged_into_ticket_id\s+IS\s+NULL\b/i', $q['sql']) === 1);
+    }
 }
 
 $db = getenv('FREEITSM_TEST_DATABASE');
@@ -151,6 +157,67 @@ try {
 } finally {
     if ($made) $conn->exec("DELETE FROM tickets WHERE id IN (" . implode(',', $made) . ")");
     ok('cleaned up', (int)$conn->query("SELECT COUNT(*) FROM tickets WHERE ticket_number LIKE '$tag-%'")->fetchColumn() === 0);
+}
+
+// Execute the worked SQL unchanged except for the table name, against an isolated
+// fixture. Each live row has a merged-away twin that must not change the answer.
+$fixtureTable = 'zz_reporting_merged_' . bin2hex(random_bytes(4));
+$conn->exec("CREATE TEMPORARY TABLE `$fixtureTable` (
+    team VARCHAR(255) NULL,
+    first_time_fix TINYINT NULL,
+    closed_utc DATETIME NULL,
+    status VARCHAR(255) NULL,
+    status_is_closed TINYINT NOT NULL,
+    is_demo TINYINT NOT NULL DEFAULT 0,
+    merged_into_ticket_id INT NULL,
+    created_utc DATETIME NULL,
+    owner_name VARCHAR(255) NULL
+)");
+try {
+    $now = time();
+    $created = gmdate('Y-m-d H:i:s', $now - 10 * 86400);
+    $closed = gmdate('Y-m-d H:i:s', $now);
+    $team = 'ZZ merged team';
+    $owner = 'ZZ merged owner';
+    $ins = $conn->prepare("INSERT INTO `$fixtureTable`
+        (team, first_time_fix, closed_utc, status, status_is_closed, merged_into_ticket_id, created_utc, owner_name)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    foreach ([
+        [$team, 1, $closed, 'ZZ closed', 1, null, $created, $owner],
+        [$team, 0, $closed, 'ZZ closed', 1, 987654321, $created, $owner],
+        [$team, null, null, 'ZZ open', 0, null, $created, $owner],
+        [$team, null, null, 'ZZ open', 0, 987654321, $created, $owner],
+    ] as $fixtureRow) $ins->execute($fixtureRow);
+
+    $controls = $conn->query("SELECT SUM(merged_into_ticket_id IS NULL), SUM(merged_into_ticket_id IS NOT NULL) FROM `$fixtureTable`")->fetch(PDO::FETCH_NUM);
+    ok('the merged-query fixture has two live rows and two merged-away controls',
+        array_map('intval', $controls) === [2, 2], json_encode($controls));
+
+    $byTitle = [];
+    foreach (reportingQueries()['Tickets'] as $q) $byTitle[$q['title']] = $q['sql'];
+    $runFixtureQuery = function (string $title) use ($conn, $byTitle, $fixtureTable): array {
+        $sql = str_replace('reporting_tickets', $fixtureTable, $byTitle[$title]);
+        return $conn->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    };
+
+    $ftf = $runFixtureQuery('First-time fix rate by team');
+    ok('first-time fix ignores the merged-away answer',
+        count($ftf) === 1 && (int)$ftf[0]['fixed_first_time'] === 1 && (int)$ftf[0]['answered'] === 1 && (int)$ftf[0]['percent'] === 100,
+        json_encode($ftf));
+    $open = $runFixtureQuery('Open tickets by status');
+    ok('open tickets by status ignores the merged-away open row',
+        count($open) === 1 && $open[0]['status'] === 'ZZ open' && (int)$open[0]['tickets'] === 1,
+        json_encode($open));
+    $age = $runFixtureQuery('Age of the open backlog');
+    ok('the open-backlog age ignores the merged-away open row',
+        count($age) === 1 && $age[0]['age'] === '3. 8 to 30 days' && (int)$age[0]['tickets'] === 1,
+        json_encode($age));
+    $workload = $runFixtureQuery('Workload by owner');
+    ok('workload by owner ignores the merged-away open row',
+        count($workload) === 1 && $workload[0]['owner'] === $owner && (int)$workload[0]['open_tickets'] === 1,
+        json_encode($workload));
+} finally {
+    $conn->exec("DROP TEMPORARY TABLE IF EXISTS `$fixtureTable`");
 }
 
 echo "\n$pass passed, $fail failed\n";
