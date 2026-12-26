@@ -369,7 +369,7 @@ $translationNamespaces = ['common', 'reporting'];
                     <p><?php echo htmlspecialchars(t('reporting.help.pbi_intro')); ?></p>
                     <p><a class="btn btn-primary" href="../api/reporting/powerbi_template.php" download><?php echo htmlspecialchars(t('reporting.help.pbi_download')); ?></a></p>
                     <div class="help-defs">
-                        <?php foreach (['pages', 'driver', 'open', 'signin', 'refresh'] as $k): ?>
+                        <?php foreach (['pages', 'rules', 'driver', 'open', 'signin', 'refresh'] as $k): ?>
                         <div class="help-def">
                             <span class="help-def-term"><?php echo htmlspecialchars(t('reporting.help.pbi_' . $k)); ?></span>
                             <div class="help-def-desc"><?php echo htmlspecialchars(t('reporting.help.pbi_' . $k . '_body')); ?></div>

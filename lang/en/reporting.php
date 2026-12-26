@@ -774,6 +774,9 @@ return [
         'pbi_download'     => 'Download',
         'pbi_pages'        => 'What is in it',
         'pbi_pages_body'   => 'Overview, Tickets, Changes and problems, and Assets: open and closed tickets, time to close, first-time fix, the open backlog by age, status, priority, team and owner, change success, known errors, warranties ending and asset spend - each page filtered by period and company.',
+        // PR #630: every ticket number counts a request once.
+        'pbi_rules'        => 'How it counts',
+        'pbi_rules_body'   => 'Each request counts once: a ticket merged into another is left out of every ticket number, including first-time fix and the age of open tickets. A template downloaded before 26 December 2026 counted merged tickets in those two - download it again to get the corrected measures.',
         'pbi_driver'       => 'Before you start',
         'pbi_driver_body'  => 'Install the free MySQL ODBC driver (Connector/ODBC, 64-bit) on the computer running Power BI Desktop, and create a read-only database account that can see the reporting views and nothing else.',
         'pbi_open'         => 'Opening it',
