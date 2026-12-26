@@ -2096,6 +2096,12 @@ class WorkflowEngine
                     'subject'             => ['type' => 'text', 'label' => 'Subject', 'required' => true, 'supports_vars' => true],
                     'body'                => ['type' => 'textarea', 'label' => 'Body', 'supports_vars' => true],
                     'priority_id'         => ['type' => 'lookup', 'label' => 'Priority', 'lookup' => 'ticket_priority'],
+                    // #624: a form's "what happens next" only - the priority comes from the answer to one
+                    // of its own choice questions, each answer mapped to a priority. An answer that is
+                    // blank or not mapped keeps Priority above (or the default). The Workflows canvas has
+                    // no form to read, so it hides both (forms_only), as for requester_question.
+                    'priority_question'   => ['type' => 'lookup', 'label' => 'Priority from the answer to', 'lookup' => 'form_choice_question', 'forms_only' => true],
+                    'priority_map'        => ['type' => 'answer_map', 'label' => 'The priority each answer gives', 'lookup' => 'ticket_priority', 'question_arg' => 'priority_question', 'forms_only' => true],
                     'department_id'       => ['type' => 'lookup', 'label' => 'Department', 'lookup' => 'department'],
                     'type_id'             => ['type' => 'lookup', 'label' => 'Ticket type', 'lookup' => 'ticket_type'],
                     // #1566. Sits above 'Assign to' because it is the coarser
@@ -5058,6 +5064,38 @@ class WorkflowEngine
         return $result + ['child_of' => $parentId];
     }
 
+    /**
+     * #624: the priority a form's answer gives - "Priority from the answer to <question>", with
+     * each of that question's answers mapped to a priority (args priority_question, priority_map).
+     * Null when nothing is set up, the answer is blank, or the answer is not mapped: the caller
+     * then keeps the step's fixed Priority, or the default. The answer is read from
+     * submission.fields, the map keyed by question label the payload already carries. The
+     * priority is still checked for the ticket's company when the ticket is raised
+     * (ticketPriorityForNewTicket()), so a mapping to a priority that company does not use falls
+     * back to its default rather than failing the request.
+     *
+     * @param array $args  the step's args
+     * @param array $payload  the run's payload (a form submission's)
+     */
+    private static function priorityFromAnswer(array $args, array $payload): ?int
+    {
+        $question = trim((string)($args['priority_question'] ?? ''));
+        $map = $args['priority_map'] ?? null;
+        if ($question === '' || !is_array($map)) return null;
+        $fields = self::dotGet($payload, 'submission.fields');
+        $answer = is_array($fields) ? trim((string)($fields[$question] ?? '')) : '';
+        if ($answer === '' || empty($map[$answer])) return null;
+        $id = (int)$map[$answer];
+        if ($id <= 0) return null;
+        // TRAP: a mapping outlives the priority it names - one deleted or no longer in use since the
+        // form was set up. Unchecked it reached the ticket INSERT and failed the request on an install
+        // without per-company priorities (ticketPriorityForNewTicket() only checks per company), so a
+        // stale mapping would stop every ticket from that form. Now it falls back like an unmapped answer.
+        $ok = connectToDatabase()->prepare("SELECT 1 FROM ticket_priorities WHERE id = ? AND is_active = 1");
+        $ok->execute([$id]);
+        return $ok->fetchColumn() ? $id : null;
+    }
+
     /** "Create a ticket" itself - the ticket, before any child link (action_create_ticket()). */
     private static function createTicketForRun(array $args, array $payload): array
     {
@@ -5098,6 +5136,7 @@ class WorkflowEngine
         if ($submissionId > 0) {
             require_once __DIR__ . '/../../includes/catalogue_approvals.php';
             $conn = connectToDatabase();
+            $priorityId = self::priorityFromAnswer($args, $payload) ?? $priorityId;   // #624
             self::assertRecordInRunCompany($conn, 'form_submissions', $submissionId, 'form submission');
             if ($assignedAnalystId) self::assertAnalystReachesRunCompany($conn, $assignedAnalystId);
             $mailboxId = self::mailboxForNewTicket($conn, $mailboxId, $payload);

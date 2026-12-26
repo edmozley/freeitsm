@@ -478,6 +478,11 @@ return [
         'move_up'              => 'Move up',
         'move_down'            => 'Move down',
         'arg_unset'            => 'Not set',
+        // #624: "Priority from the answer to" - each answer of the chosen question mapped to a priority
+        'map_answer'           => 'Answer',
+        'map_priority'         => 'Priority',
+        'map_keep'             => 'Use the priority above',
+        'map_hint'             => 'An answer left on "Use the priority above", or left blank by the person, gives the Priority set above - or the default when none is set.',
         'vars_hint'            => 'Answers can be used here, e.g. {{submission.fields.Device type}}',
         'gate_warning'         => 'This form needs approval, and these actions run before the approver has seen it — so raising a ticket here goes ahead without their sign-off.',
         'needs_gate'           => 'These only run if the form requires approval. Turn that on in Properties to use them; anything set here is kept either way.',
@@ -1361,6 +1366,9 @@ return [
         'actions_step4'  => '<strong>Save the form</strong> &mdash; nothing takes effect until you do.',
         'actions_answers_title' => 'Using the answers',
         'actions_answers_body'  => 'Anywhere you can type, you can drop in what somebody answered by writing the field label in double braces. If your form asks <em>Device type</em>, then <code>{{submission.fields.Device type}}</code> becomes their answer &mdash; so a ticket can be titled after what was actually asked for, rather than being called the same thing every time.',
+        // #624
+        'actions_priority_title' => 'The priority from an answer',
+        'actions_priority_body'  => 'Let the person asking say how urgent it is. Add a dropdown or a radio question - <em>How urgent is your request?</em> - then, on <strong>Raise a ticket</strong>, choose it under <strong>Priority from the answer to</strong> and give each answer its priority: <em>Routine request</em> Low, <em>Urgent business impact</em> High. Your own wording on the form, your own priorities on the ticket. An answer you leave on <em>Use the priority above</em>, or one the person leaves blank, gives the <strong>Priority</strong> set on the step, or the default when none is set - and so does an answer whose priority has since been deleted or taken out of use. It is not offered on a workflow, which has no form to read.',
         'actions_chain_title'   => 'One action using another',
         'actions_chain_body'    => 'A later action can use what an earlier one produced. Raise a ticket first, then send an email whose text includes <code>{{last.ticket_id}}</code>, and the person gets their ticket number in the confirmation. To reach a particular step rather than the one immediately before, use its number &mdash; <code>{{steps.1.ticket_number}}</code> is the first action on the list.',
         'actions_gate_title'    => 'Forms that need approval',

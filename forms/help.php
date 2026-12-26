@@ -311,6 +311,9 @@ $translationNamespaces = ['common', 'forms'];
                     <h4><?php echo htmlspecialchars(t('forms.help.actions_answers_title')); ?></h4>
                     <p><?php echo t('forms.help.actions_answers_body'); ?></p>
 
+                    <h4><?php echo htmlspecialchars(t('forms.help.actions_priority_title')); ?></h4><?php /* #624 */ ?>
+                    <p><?php echo t('forms.help.actions_priority_body'); ?></p>
+
                     <h4><?php echo htmlspecialchars(t('forms.help.actions_chain_title')); ?></h4>
                     <p><?php echo t('forms.help.actions_chain_body'); ?></p>
 

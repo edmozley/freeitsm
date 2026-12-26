@@ -1595,6 +1595,13 @@ foreach ($formActionDefs as $def) {
 
         function faSetArg(when, index, argName, value) {
             faActions[when][index].args[argName] = value;
+            // #624: picking another question means another set of answers to map.
+            if (argName === 'priority_question') {
+                faActions[when][index].args.priority_map = {};
+                faRenderSection(when);
+                markDirty();
+                return;
+            }
             // Typing an email must not re-render the list (focus would be lost), so
             // the "who is this ticket for?" warning is toggled in place instead.
             if (argName === 'requester_question' || argName === 'from_email') {
@@ -1620,6 +1627,22 @@ foreach ($formActionDefs as $def) {
             return email === '' || email === '{{ticket.requester_email}}';
         }
 
+        /* #624: one answer's priority in an answer_map arg (e.g. priority_map). Blank = not mapped,
+           so that answer keeps the step's fixed Priority (or the default). */
+        function faSetMap(when, index, argName, answer, value) {
+            const args = faActions[when][index].args;
+            const map = (args[argName] && typeof args[argName] === 'object' && !Array.isArray(args[argName])) ? args[argName] : {};
+            if (value === '') delete map[answer]; else map[answer] = value;
+            args[argName] = map;
+            markDirty();
+        }
+
+        /* #624: the dropdown and radio questions of THIS form, read live - their answers are what a
+           mapping maps. The value saved is the question's label, the key of submission.fields. */
+        function faChoiceQuestions() {
+            return fields.filter(f => (f.field_type === 'dropdown' || f.field_type === 'radio') && (f.label || '').trim() !== '');
+        }
+
         function faEsc(s) {
             return String(s === null || s === undefined ? '' : s)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1643,11 +1666,29 @@ foreach ($formActionDefs as $def) {
                 const list = spec.lookup === 'form_person_question'
                     ? fields.filter(f => f.field_type === 'lookup' && lookupSourceOf(f) === 'user' && (f.label || '').trim() !== '')
                             .map(f => ({ id: f.label.trim(), label: f.label.trim() }))
+                    : spec.lookup === 'form_choice_question'   // #624
+                    ? faChoiceQuestions().map(f => ({ id: f.label.trim(), label: f.label.trim() }))
                     : (window.FA_ACTION_LOOKUPS[spec.lookup] || []);
                 const opts = list
                     .map(o => `<option value="${faEsc(o.id)}"${String(o.id) === String(value) ? ' selected' : ''}>${faEsc(o.label)}</option>`)
                     .join('');
                 control = `<select id="${id}" onchange="${onInput}"><option value="">${faEsc(window.t('forms.actions.arg_unset'))}</option>${opts}</select>`;
+            } else if (spec.type === 'answer_map') {
+                // #624: each answer of the question chosen in spec.question_arg, with a choice from
+                // spec.lookup (the ticket priorities). Nothing until a question is chosen.
+                const action = faActions[when][index];
+                const qLabel = String((action.args || {})[spec.question_arg] || '').trim();
+                const q = faChoiceQuestions().find(f => f.label.trim() === qLabel);
+                if (!q) return '';
+                const map = (value && typeof value === 'object' && !Array.isArray(value)) ? value : {};
+                const choices = window.FA_ACTION_LOOKUPS[spec.lookup] || [];
+                const rows = (q.options || []).filter(o => String(o || '').trim() !== '').map((o, k) => {
+                    const ans = String(o).trim();
+                    const opts = choices.map(c => `<option value="${faEsc(c.id)}"${String(c.id) === String(map[ans] ?? '') ? ' selected' : ''}>${faEsc(c.label)}</option>`).join('');
+                    return `<tr><td>${faEsc(ans)}</td><td><select id="${id}-${k}" aria-label="${faEsc(ans)}" onchange="faSetMap(${jsArg(when)},${index},${jsArg(argName)},${jsArg(ans)},this.value)"><option value="">${faEsc(window.t('forms.actions.map_keep'))}</option>${opts}</select></td></tr>`;
+                }).join('');
+                control = `<table class="fa-map"><thead><tr><th>${faEsc(window.t('forms.actions.map_answer'))}</th><th>${faEsc(window.t('forms.actions.map_priority'))}</th></tr></thead><tbody>${rows}</tbody></table>`
+                        + `<span class="fa-arg-hint">${faEsc(window.t('forms.actions.map_hint'))}</span>`;
             } else if (spec.type === 'select') {
                 // Fixed choices ({value, label}) - the same shape the workflow editor reads (3.3.0).
                 const opts = (spec.options || [])
