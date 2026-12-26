@@ -5693,6 +5693,16 @@ return [
        🔴 Carried forward by createVersion(), or pressing Save would republish a
        restricted form to every customer. */
     // #598: catalogue items sharing a form (includes/services/catalogue_items.php).
+    // #628: how the portal's request catalogue is grouped (includes/services/catalogue_categories.php).
+    'catalogue_categories' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'name'             => 'VARCHAR(100) NOT NULL',
+        'sort_order'       => 'INT NOT NULL DEFAULT 0',
+        'is_active'        => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'created_by'       => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
     'catalogue_items' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',
         'name'             => 'VARCHAR(150) NOT NULL',
@@ -5705,6 +5715,7 @@ return [
         'fill_field_label' => 'VARCHAR(255) NULL',
         'is_active'        => 'TINYINT(1) NOT NULL DEFAULT 1',
         'sort_order'       => 'INT NOT NULL DEFAULT 0',
+        'category_id'      => 'INT NULL',   // #628
         'created_by'       => 'INT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime' => 'DATETIME NULL',
@@ -5973,6 +5984,9 @@ return [
         'catalogue_image_path'   => 'VARCHAR(100) NULL',   // "<formId>/<32 hex>.<ext>", as upload_image.php writes it
         // #598: once catalogue items use this form, show the form itself too. Carried by createVersion().
         'catalogue_show_with_items' => 'TINYINT(1) NOT NULL DEFAULT 0',
+        // #628: the portal catalogue's section and the card's place in it. Carried by createVersion().
+        'catalogue_category_id'  => 'INT NULL',
+        'catalogue_sort_order'   => 'INT NOT NULL DEFAULT 0',
         // GH #348 slice 3: who the ticket an APPROVED request raises goes to, and its type.
         // NULL = as before (the type rules, nobody assigned). includes/catalogue_card.php.
         'catalogue_ticket_team_id'    => 'INT NULL',

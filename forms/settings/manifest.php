@@ -46,6 +46,15 @@ return [
             'setting_keys' => ['forms_approval_fallback'],
         ],
         [
+            // #628: how the portal catalogue is grouped. Its own capability: it changes what every
+            // portal user sees on the catalogue page, though never who may see a form.
+            'id'           => 'catalogue',
+            'cap'          => capKey(Cap::FORMS_CATALOGUE),
+            'label_key'    => 'forms.settings.tab_catalogue',
+            'grant'        => 'Arrange the portal catalogue in categories',
+            'setting_keys' => [],
+        ],
+        [
             'id'           => 'ai',
             'cap'          => capKey(Cap::FORMS_AI),
             'label_key'    => 'forms.settings.tab_ai',

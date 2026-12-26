@@ -130,6 +130,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
                 </div>
                 <div class="form-group"><label><?php echo $h('who'); ?></label><div class="cit-hint" style="margin: 0 0 var(--space-1, 4px);"><?php echo $h('who_hint'); ?></div><div class="cit-groups" id="citGroups"></div></div>
                 <div class="form-group"><label class="cit-toggle"><input type="checkbox" id="citActive" checked> <?php echo $h('active'); ?></label></div>
+                <div class="form-group" id="citCatGroup" hidden><label for="citCat"><?php echo htmlspecialchars(t('forms.catcat.category')); ?></label><select id="citCat"></select><div class="cit-hint"><?php echo htmlspecialchars(t('forms.catcat.category_hint')); ?></div></div><?php /* #628 */ ?>
                 <div class="form-group"><label for="citOrder"><?php echo $h('order'); ?></label><input type="number" id="citOrder" min="0" step="1" value="0" style="max-width: 120px;"></div>
                 <div class="cit-error" id="citError" hidden></div>
             </div>
@@ -147,12 +148,13 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
         const $ = id => document.getElementById(id);
         const T = (k, p) => t('forms.items.' + k, p);
         const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        let items = [], forms = [], groups = [], dirGroups = [], canDesign = false, editing = null, picPath = null;
+        let items = [], forms = [], groups = [], dirGroups = [], canDesign = false, editing = null, picPath = null, categories = null;   // #628: categories
 
         async function load() {
             const d = await (await fetch(API + '?action=list')).json();
             if (!d.success) { $('citRows').innerHTML = '<tr><td colspan="6" class="cit-empty">' + esc(d.error || T('failed')) + '</td></tr>'; return; }
             items = d.items; forms = d.forms; canDesign = d.can_design;
+            categories = d.categories;   // #628: null before Database Verification
             $('citNotReady').hidden = d.ready; $('citAdd').hidden = !(d.ready && canDesign);
             const groupName = id => (groups.find(g => g.id === id) || {}).name || ('#' + id);
             const dirName = id => (dirGroups.find(g => g.id === id) || {}).name || ('#' + id);
@@ -216,6 +218,13 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
             $('citGroups').innerHTML = all.length ? all.join('') : '<span class="cit-muted">' + esc(T('no_groups')) + '</span>';
             $('citActive').checked = item ? item.is_active : true;
             $('citOrder').value = item ? item.sort_order : 0;
+            // #628: its section of the portal catalogue (a category no longer in use stays offered if it has it).
+            $('citCatGroup').hidden = !categories;
+            if (categories) {
+                const cur = item && item.category_id ? item.category_id : 0;
+                $('citCat').innerHTML = '<option value="">' + esc(window.t('forms.catcat.category_none')) + '</option>'
+                    + categories.filter(c => c.is_active || c.id === cur).map(c => '<option value="' + c.id + '"' + (c.id === cur ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+            }
             $('citDelete').hidden = !item || !canDesign;
             $('citSave').hidden = !canDesign;
             $('citError').hidden = true;
@@ -246,6 +255,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
             const body = { action: 'save', id: editing ? editing.id : 0, name: $('citName').value, form_id: Number($('citForm').value),
                 fill_field_label: $('citFill').value, summary: $('citSummary').value, price: $('citPrice').value, currency: $('citCurrency').value,
                 price_period: $('citPeriod').value, image_path: picPath || '', is_active: $('citActive').checked, sort_order: Number($('citOrder').value || 0),
+                ...(categories ? { category_id: $('citCat').value } : {}),   // #628
                 groups: Array.from(document.querySelectorAll('#citGroups [data-group]:checked')).map(c => Number(c.dataset.group)),
                 dir_groups: Array.from(document.querySelectorAll('#citGroups [data-dir-group]:checked')).map(c => Number(c.dataset.dirGroup)) };
             $('citSave').disabled = true;

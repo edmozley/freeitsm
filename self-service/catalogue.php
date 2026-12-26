@@ -60,6 +60,9 @@ $pageStyles = <<<'CSS'
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 14px;
         }
+        /* #628: a catalogue category's section */
+        .cat-section + .cat-section { margin-top: var(--space-6, 24px); }
+        .cat-section-title { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #1f2937); margin: 0 0 var(--space-3, 12px); }
         .cat-card {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
@@ -234,7 +237,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 // GH #348: the one line when there is one (the server falls back to
                 // the description), a picture and a price when the item has them.
-                container.innerHTML = '<div class="cat-grid">' + forms.map(f => {
+                const card = f => {
                     const text = f.summary || f.description || '';
                     // #598: a catalogue item opens its form under its own name and price.
                     const open = f.item_id ? 'openItem(' + Number(f.item_id) + ')' : 'openForm(' + Number(f.id) + ')';
@@ -246,7 +249,17 @@ document.addEventListener('DOMContentLoaded', function () {
                         +   (f.price_label ? '<div class="cat-card-price">' + esc(f.price_label) + '</div>' : '')
                         + '</div>'
                         + '</button>';
-                }).join('') + '</div>';
+                };
+                // #628: sections in the order set in Forms -> Settings -> Catalogue categories, once
+                // any are in use - the uncategorised last, as Other. Otherwise the one list, as before.
+                if (Array.isArray(data.groups) && data.groups.length) {
+                    container.innerHTML = data.groups.map(g =>
+                        '<section class="cat-section">'
+                        + '<h2 class="cat-section-title">' + esc(g.name || window.t('forms.catcat.other')) + '</h2>'
+                        + '<div class="cat-grid">' + g.cards.map(card).join('') + '</div></section>').join('');
+                } else {
+                    container.innerHTML = '<div class="cat-grid">' + forms.map(card).join('') + '</div>';
+                }
             } catch (e) { catError(); }
         }
 

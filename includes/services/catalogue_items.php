@@ -226,6 +226,7 @@ class CatalogueItemsService
                 'fill_field_label' => $r['fill_field_label'],
                 'fill_field_found' => $r['fill_field_label'] === null || ($leaf !== null && self::fillFieldId($conn, $leaf, $r['fill_field_label']) !== null),
                 'is_active' => (bool)$r['is_active'], 'sort_order' => (int)$r['sort_order'],
+                'category_id' => isset($r['category_id']) && $r['category_id'] !== null ? (int)$r['category_id'] : null,   // #628
                 'groups' => $aud[$id]['user_group'] ?? [], 'dir_groups' => $aud[$id]['dir_group'] ?? [],
             ];
         }
@@ -297,6 +298,11 @@ class CatalogueItemsService
             'is_active' => !array_key_exists('is_active', $in) || !empty($in['is_active']) ? 1 : 0,
             'sort_order' => max(0, min(100000, (int)($in['sort_order'] ?? 0))),
         ];
+        // #628: its section of the portal catalogue - only when sent, so a caller that predates it keeps the item's.
+        require_once __DIR__ . '/catalogue_categories.php';
+        if (array_key_exists('category_id', $in) && CatalogueCategoriesService::ready($conn)) {
+            $vals['category_id'] = CatalogueCategoriesService::cleanId($conn, $in['category_id']);
+        }
         $conn->beginTransaction();
         try {
             if ($id > 0) {

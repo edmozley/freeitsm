@@ -158,6 +158,23 @@ function catalogueCardFromInput(PDO $conn, int $formId, array $in): array
 }
 
 /**
+ * #628: the card's portal catalogue category and its place in it, from a save - only the keys
+ * sent, and nothing before Database Verification has added the columns. A category must exist
+ * (In use or not - ticking it again brings its forms back); the place is a whole number.
+ *
+ * @param array $in  catalogue_category_id ('' or null = none), catalogue_sort_order
+ */
+function catalogueCategoryFromInput(PDO $conn, array $in): array
+{
+    require_once __DIR__ . '/services/catalogue_categories.php';
+    if (!CatalogueCategoriesService::ready($conn)) return [];
+    $set = [];
+    if (array_key_exists('catalogue_category_id', $in)) $set['catalogue_category_id'] = CatalogueCategoriesService::cleanId($conn, $in['catalogue_category_id']);
+    if (array_key_exists('catalogue_sort_order', $in)) $set['catalogue_sort_order'] = max(-9999, min(9999, (int)$in['catalogue_sort_order']));
+    return $set;
+}
+
+/**
  * Store the card's columns sent in a save (FormsService::saveForm()). Nothing before
  * Database Verification has added them.
  *
@@ -166,7 +183,7 @@ function catalogueCardFromInput(PDO $conn, int $formId, array $in): array
 function catalogueCardSave(PDO $conn, int $formId, array $in): void
 {
     if (!catalogueCardAvailable($conn)) return;
-    $set = catalogueCardFromInput($conn, $formId, $in);
+    $set = catalogueCardFromInput($conn, $formId, $in) + catalogueCategoryFromInput($conn, $in);
     if (!$set) return;
     $cols = implode(', ', array_map(fn($c) => "$c = ?", array_keys($set)));
     $conn->prepare("UPDATE forms SET $cols WHERE id = ?")->execute([...array_values($set), $formId]);
@@ -181,6 +198,11 @@ function catalogueCardSave(PDO $conn, int $formId, array $in): void
  */
 function catalogueCardCopy(PDO $conn, array $src, int $newId): void
 {
+    // #628: the card's section and place on the portal - its own check, as its columns came later.
+    if (array_key_exists('catalogue_category_id', $src)) {
+        $conn->prepare('UPDATE forms SET catalogue_category_id = ?, catalogue_sort_order = ? WHERE id = ?')
+             ->execute([$src['catalogue_category_id'], (int)($src['catalogue_sort_order'] ?? 0), $newId]);
+    }
     if (!catalogueCardAvailable($conn) || !array_key_exists('catalogue_image_path', $src)) return;
     $conn->prepare(
         'UPDATE forms SET catalogue_summary = ?, catalogue_price = ?, catalogue_currency = ?,

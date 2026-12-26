@@ -7598,6 +7598,20 @@ CREATE TABLE IF NOT EXISTS `form_audiences` (
 
 -- #598: catalogue items - several items ("27-inch monitor", "Notebook") sharing one form.
 -- includes/services/catalogue_items.php. form_id may name any version: the current one is used.
+-- #628: how the portal's request catalogue is grouped - includes/services/catalogue_categories.php.
+-- Nothing is deleted (untick In use). Until one in use holds something offered, the catalogue is alphabetical as before.
+CREATE TABLE IF NOT EXISTS `catalogue_categories` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `name`             VARCHAR(100) NOT NULL,
+    `sort_order`       INT NOT NULL DEFAULT 0,
+    `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
+    `created_by`       INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_catalogue_categories_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `catalogue_items` (
     `id`               INT NOT NULL AUTO_INCREMENT,
     `name`             VARCHAR(150) NOT NULL,
@@ -7610,6 +7624,7 @@ CREATE TABLE IF NOT EXISTS `catalogue_items` (
     `fill_field_label` VARCHAR(255) NULL,   -- the form field filled with the item's name, read-only (matched by label: ids change per version)
     `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
     `sort_order`       INT NOT NULL DEFAULT 0,
+    `category_id`      INT NULL,             -- #628: its section of the portal catalogue (catalogue_categories)
     `created_by`       INT NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime` DATETIME NULL,
@@ -7922,6 +7937,10 @@ CREATE TABLE IF NOT EXISTS `forms` (
     `catalogue_image_path`   VARCHAR(100) NULL,
     -- #598: once catalogue items use this form, show the form itself as a card too (0 = the items are the cards).
     `catalogue_show_with_items` TINYINT(1) NOT NULL DEFAULT 0,
+    -- #628: the portal catalogue's section this form's card is in, and its place there (NULL / 0 = as before).
+    -- Carried forward by createVersion() (catalogueCardCopy()).
+    `catalogue_category_id`  INT NULL,
+    `catalogue_sort_order`   INT NOT NULL DEFAULT 0,
     -- GH #348 slice 3: where the ticket an approved request raises goes, and its type.
     -- NULL = as before. Checked when the ticket is raised (includes/catalogue_card.php).
     `catalogue_ticket_team_id`    INT NULL,

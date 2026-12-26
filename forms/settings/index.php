@@ -509,6 +509,33 @@ $translationNamespaces = ['common', 'forms'];
             </div>
         </div>
         <?php endif; ?>
+        <!-- Catalogue categories (#628): how the portal's request catalogue is grouped and in what
+             order. Assigning a form or item to one is on the form's Catalogue tab and in the item's
+             dialog. Until one in use holds something offered, the portal is alphabetical as before. -->
+        <?php if (settingsTabVisible($visibleTabs, 'catalogue')): ?>
+        <div class="tab-content<?php echo $activeTabId === 'catalogue' ? ' active' : ''; ?>" id="catalogue-tab" data-capability="<?php echo capKey(Cap::FORMS_CATALOGUE); ?>">
+            <div class="section-header">
+                <h2><?php echo htmlspecialchars(t('forms.catcat.heading')); ?></h2>
+                <button class="btn btn-primary" id="ccAddBtn" onclick="ccOpenModal(0)"><?php echo htmlspecialchars(t('forms.catcat.add')); ?></button>
+            </div>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px); max-width: 760px;"><?php echo htmlspecialchars(t('forms.catcat.intro')); ?></p>
+            <div class="coll-unavailable" id="ccUnavailable" style="display:none"><strong><?php echo htmlspecialchars(t('forms.catcat.unavailable')); ?></strong></div>
+            <table class="settings-table" id="ccTable">
+                <thead>
+                    <tr>
+                        <th><?php echo htmlspecialchars(t('forms.catcat.name')); ?></th>
+                        <th class="coll-num"><?php echo htmlspecialchars(t('forms.catcat.col_forms')); ?></th>
+                        <th class="coll-num"><?php echo htmlspecialchars(t('forms.catcat.col_items')); ?></th>
+                        <th><?php echo htmlspecialchars(t('forms.catcat.col_order')); ?></th>
+                        <th><?php echo htmlspecialchars(t('forms.catcat.col_in_use')); ?></th>
+                        <th class="coll-actions"></th>
+                    </tr>
+                </thead>
+                <tbody id="ccRows"></tbody>
+            </table>
+            <div class="coll-empty" id="ccEmpty" style="display:none"><?php echo htmlspecialchars(t('forms.catcat.none')); ?></div>
+        </div>
+        <?php endif; ?>
     <!-- Create / rename a collection. Uses the shared `.modal` + `.active`
          convention from inbox.css, as every other settings screen does. -->
     <!-- Which forms belong to this collection. The same field the forms list
@@ -527,6 +554,27 @@ $translationNamespaces = ['common', 'forms'];
                 <button type="button" class="btn btn-secondary" onclick="collCloseFormsModal()"><?php echo htmlspecialchars(t('forms.collections.cancel')); ?></button>
                 <button type="button" class="btn btn-primary" id="collFormsSaveBtn" onclick="collSaveForms()"><?php echo htmlspecialchars(t('forms.collections.save')); ?></button>
             </div>
+        </div>
+    </div>
+    <div class="modal" id="ccModal">
+        <div class="modal-content" style="max-width: 460px;">
+            <div class="modal-header" id="ccModalTitle"><?php echo htmlspecialchars(t('forms.catcat.add_title')); ?></div>
+            <form id="ccForm" onsubmit="event.preventDefault(); ccSave();">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="ccName"><?php echo htmlspecialchars(t('forms.catcat.name')); ?></label>
+                        <input type="text" id="ccName" maxlength="100" required autocomplete="off" placeholder="<?php echo htmlspecialchars(t('forms.catcat.name_ph')); ?>">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label><input type="checkbox" id="ccActive" checked> <?php echo htmlspecialchars(t('forms.catcat.in_use')); ?></label>
+                        <p style="margin: var(--space-1, 4px) 0 0; color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('forms.catcat.in_use_hint')); ?></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="ccCloseModal()"><?php echo htmlspecialchars(t('forms.collections.cancel')); ?></button>
+                    <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('forms.collections.save')); ?></button>
+                </div>
+            </form>
         </div>
     </div>
     <div class="modal" id="collModal">
@@ -736,6 +784,7 @@ $translationNamespaces = ['common', 'forms'];
                stopped firing and the tab rendered empty - a guard that silently
                turns a feature off is worse than no guard. */
             if (document.getElementById('collRows')) loadCollections();
+            if (document.getElementById('ccRows')) ccLoad();   // #628
             if (document.getElementById('chainRows')) loadChains();   // GH #160
         });
 
@@ -933,6 +982,66 @@ $translationNamespaces = ['common', 'forms'];
             return String(v == null ? '' : v).replace(/[&<>"']/g, c =>
                 ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
+
+        // ---------------------------------------------------------------- //
+        //  Catalogue categories (#628) - the portal catalogue's sections.   //
+        // ---------------------------------------------------------------- //
+        let ccList = [];
+        let ccEditingId = 0;
+        const ccApi = API_BASE + 'catalogue_categories.php';
+
+        async function ccLoad() {
+            try {
+                const data = await (await fetch(ccApi, { credentials: 'same-origin' })).json();
+                const off = !data.success && data.code === 'schema_not_ready';
+                document.getElementById('ccUnavailable').style.display = off ? '' : 'none';
+                document.getElementById('ccTable').style.display = off ? 'none' : '';
+                document.getElementById('ccAddBtn').style.display = off ? 'none' : '';
+                if (!data.success) { if (!off) showToast(data.error, 'error'); return; }
+                ccList = data.categories || [];
+                ccRender();
+            } catch (e) { console.error(e); }
+        }
+
+        function ccRender() {
+            const n = ccList.length;
+            document.getElementById('ccEmpty').style.display = n ? 'none' : '';
+            document.getElementById('ccRows').innerHTML = ccList.map((c, i) => `<tr${c.is_active ? '' : ' class="coll-row-closed"'}>
+                    <td><div class="coll-name">${collEsc(c.name)}</div></td>
+                    <td class="coll-num">${c.form_count}</td>
+                    <td class="coll-num">${c.item_count}</td>
+                    <td>
+                        <button class="action-btn" onclick="ccMove(${c.id}, -1)" title="${collEsc(window.t('forms.catcat.move_up'))}" aria-label="${collEsc(window.t('forms.catcat.move_up'))}"${i === 0 ? ' disabled' : ''}>&uarr;</button>
+                        <button class="action-btn" onclick="ccMove(${c.id}, 1)" title="${collEsc(window.t('forms.catcat.move_down'))}" aria-label="${collEsc(window.t('forms.catcat.move_down'))}"${i === n - 1 ? ' disabled' : ''}>&darr;</button>
+                    </td>
+                    <td><span class="coll-state ${c.is_active ? 'open' : 'closed'}">${collEsc(window.t(c.is_active ? 'forms.catcat.yes' : 'forms.catcat.no'))}</span></td>
+                    <td class="coll-actions"><button class="action-btn" onclick="ccOpenModal(${c.id})" title="${collEsc(window.t('forms.collections.edit'))}">${COLL_ICON_EDIT}</button></td>
+                </tr>`).join('');
+        }
+
+        function ccOpenModal(id) {
+            ccEditingId = Number(id) || 0;
+            const c = ccEditingId ? ccList.find(x => Number(x.id) === ccEditingId) : null;
+            document.getElementById('ccModalTitle').textContent = window.t(ccEditingId ? 'forms.catcat.edit_title' : 'forms.catcat.add_title');
+            document.getElementById('ccName').value = c ? c.name : '';
+            document.getElementById('ccActive').checked = c ? !!c.is_active : true;
+            document.getElementById('ccModal').classList.add('active');
+            document.getElementById('ccName').focus();
+        }
+        function ccCloseModal() { document.getElementById('ccModal').classList.remove('active'); ccEditingId = 0; }
+
+        async function ccPost(body) {
+            const data = await (await fetch(ccApi, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+            if (!data.success) { showToast(data.error, 'error'); return false; }
+            ccList = data.categories || ccList;
+            ccRender();
+            return true;
+        }
+        async function ccSave() {
+            const ok = await ccPost({ action: 'save', item: { id: ccEditingId, name: document.getElementById('ccName').value.trim(), is_active: document.getElementById('ccActive').checked } });
+            if (ok) { ccCloseModal(); showToast(window.t('forms.catcat.saved')); }
+        }
+        function ccMove(id, dir) { ccPost({ action: 'move', id: id, dir: dir }); }
 
         async function loadCollections() {
             try {

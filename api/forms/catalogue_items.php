@@ -54,7 +54,9 @@ try {
             unset($f['catalogue_show_with_items']);
         }
         unset($f);
-        echo json_encode(['success' => true, 'ready' => $ready, 'items' => CatalogueItemsService::listForScreen($conn), 'forms' => $forms,
+        require_once __DIR__ . '/../../includes/services/catalogue_categories.php';   // #628
+        $cats = CatalogueCategoriesService::ready($conn) ? array_map(fn($c) => ['id' => $c['id'], 'name' => $c['name'], 'is_active' => $c['is_active']], CatalogueCategoriesService::all($conn)) : null;
+        echo json_encode(['success' => true, 'ready' => $ready, 'items' => CatalogueItemsService::listForScreen($conn), 'forms' => $forms, 'categories' => $cats,
                           'can_design' => analystMayAct($conn, (int)$_SESSION['analyst_id'], Cap::FORMS_DESIGN)
                                           && analystModuleLevel($conn, (int)$_SESSION['analyst_id'], 'forms') !== 'read']);
         exit;

@@ -97,6 +97,18 @@ try {
             // GH #572: who gets it ('' = the requester).
             $form['catalogue']['access_recipient_ready'] = AccessServicesService::recipientReady($conn);
             $form['catalogue']['access_recipient_question'] = AccessServicesService::recipientQuestionForForm($conn, $formId) ?? '';
+            // #628: its section of the portal catalogue, its place there, and the sections to pick from.
+            require_once __DIR__ . '/../../includes/services/catalogue_categories.php';
+            $form['catalogue']['categories_ready'] = CatalogueCategoriesService::ready($conn);
+            if ($form['catalogue']['categories_ready']) {
+                $cq = $conn->prepare('SELECT catalogue_category_id, catalogue_sort_order FROM forms WHERE id = ?');
+                $cq->execute([$formId]);
+                $cr = $cq->fetch(PDO::FETCH_ASSOC) ?: [];
+                $form['catalogue']['category_id'] = isset($cr['catalogue_category_id']) ? (int)$cr['catalogue_category_id'] : null;
+                $form['catalogue']['sort_order'] = (int)($cr['catalogue_sort_order'] ?? 0);
+                $form['catalogue']['categories'] = array_map(fn($c) => ['id' => $c['id'], 'name' => $c['name'], 'is_active' => $c['is_active']],
+                    CatalogueCategoriesService::all($conn));
+            }
             // GH #348 slice 3: where an approved request's ticket goes.
             if (catalogueRoutingAvailable($conn)) {
                 $rs = $conn->prepare('SELECT catalogue_ticket_team_id, catalogue_ticket_analyst_id, catalogue_ticket_type_id FROM forms WHERE id = ?');

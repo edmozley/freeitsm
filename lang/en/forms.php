@@ -1275,6 +1275,7 @@ return [
         'page_title'        => 'Service Desk - Forms Settings',
         'tab_layout'        => 'Layout',
         'tab_collections'   => 'Collections',
+        'tab_catalogue'     => 'Catalogue categories',   // #628
         'tab_approvals'     => 'Approvals',   // GH #160
         'tab_access_services' => 'Access services',   // GH #505
         'tab_ai'            => 'AI',
@@ -1502,5 +1503,35 @@ return [
         'tip3_body'  => 'Always switch to the Preview tab before saving a form. This is the exact view your users will see, so check that field order and labels make sense.',
         'tip4_title' => 'Export regularly',
         'tip4_body'  => 'Download submissions periodically for backup or analysis. The CSV format is compatible with pivot tables, mail merge, and most reporting tools.',
+    ],
+
+    // #628: Forms -> Settings -> Catalogue categories, and the category on a form's card and an item
+    'catcat' => [
+        'heading'      => 'Catalogue categories',
+        'intro'        => 'Group the portal catalogue into sections - Access & Permissions, Hardware, Software, Onboarding - in the order you choose. Put a form in one on its Catalogue tab, and a catalogue item in its dialog. Until a category in use holds something on the portal, the catalogue stays one alphabetical list.',
+        'add'          => 'Add',
+        'add_title'    => 'Add a category',
+        'edit_title'   => 'Edit the category',
+        'name'         => 'Name',
+        'name_ph'      => 'Access & Permissions',
+        'in_use'       => 'In use',
+        'in_use_hint'  => 'Not in use: its forms and items move to Other on the portal, and come back when you tick it again.',
+        'col_forms'    => 'Forms',
+        'col_items'    => 'Items',
+        'col_order'    => 'Order',
+        'col_in_use'   => 'In use',
+        'move_up'      => 'Move up',
+        'move_down'    => 'Move down',
+        'yes'          => 'Yes',
+        'no'           => 'No',
+        'none'         => 'No categories yet. The portal catalogue is one alphabetical list.',
+        'saved'        => 'Saved',
+        'unavailable'  => 'Run System -> Database Verification to set up catalogue categories.',
+        'category'     => 'Category on the portal',
+        'category_none' => 'None (Other)',
+        'category_hint' => 'Its section of the portal catalogue. Forms -> Settings -> Catalogue categories lists them.',
+        'order'        => 'Place in its section',
+        'order_hint'   => 'Lower first; the same number is in name order.',
+        'other'        => 'Other',
     ],
 ];

@@ -51,6 +51,14 @@ require __DIR__ . '/_top.php';
     <p>A form normally needs at least one question before it can be saved. A catalogue item - one with a price, a picture or a short description - may have none: requesting it is the whole request. The portal shows no <em>Save draft</em> button for it, and its ticket has no empty table of answers.</p>
 <?php helpSectionEnd(); ?>
 
+<?php helpSection('sections', 'Sections and order in the catalogue',
+    'Group the portal catalogue - Access & Permissions, Hardware, Software - in your order.'); ?>
+    <p>As the catalogue grows, put related requests together. <strong>Forms &rarr; Settings &rarr; Catalogue categories</strong> holds the sections: <strong>Add</strong> one, and use the arrows to set their order. Then put each request in one - a form on its <strong>Catalogue</strong> tab (<em>Category on the portal</em>, and its <em>Place in its section</em>), a catalogue item in its dialog (its <em>Category on the portal</em>, with the <em>Order</em> it already had).</p>
+    <p>The portal then shows a heading per category, in your order, and inside each the requests by their place and then by name. Anything not in a category comes last, under <em>Other</em>.</p>
+    <p><strong>Nothing changes until you use it.</strong> With no category in use holding something on the portal, the catalogue is the one alphabetical list it always was. A category is never deleted: untick <em>In use</em> and its requests move to <em>Other</em> - they keep it, so ticking it again puts everything back. A section only ever arranges what a person may already see - who can request a form is still decided by the form.</p>
+    <p>Needs the <strong>Arrange the portal catalogue in categories</strong> permission to change the categories (System &rarr; Roles); choosing a form's or item's category is part of designing it.</p>
+<?php helpSectionEnd(); ?>
+
 <?php helpSection('requests', 'Your requests, and cancelling',
     'What the requester sees on their portal dashboard.'); ?>
     <p><strong>Your requests</strong> lists every catalogue request the person has made, not only those waiting for approval: <em>Awaiting approval</em>, <em>Approved</em> (with a link to its ticket), <em>Declined</em>, <em>Sent</em> (no approval needed) and <em>Cancelled</em>. Forms filled in on a ticket or in a task are not listed.</p>

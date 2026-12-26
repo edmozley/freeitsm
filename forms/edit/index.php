@@ -720,6 +720,17 @@ foreach ($formActionDefs as $def) {
                             <input type="file" id="cardPictureInput" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none;">
                             <small class="cc-hint"><?php echo htmlspecialchars(t('forms.card.picture_hint')); ?></small>
                         </div>
+                        <?php /* #628: the card's section of the portal catalogue, and its place there - shown once the categories load. */ ?>
+                        <div class="field-group" id="cardCategoryGroup" style="display:none;">
+                            <label for="cardCategory"><?php echo htmlspecialchars(t('forms.catcat.category')); ?></label>
+                            <select id="cardCategory" onchange="markDirty()"></select>
+                            <small class="cc-hint"><?php echo htmlspecialchars(t('forms.catcat.category_hint')); ?></small>
+                        </div>
+                        <div class="field-group" id="cardOrderGroup" style="display:none;">
+                            <label for="cardOrder"><?php echo htmlspecialchars(t('forms.catcat.order')); ?></label>
+                            <input type="number" id="cardOrder" min="-9999" max="9999" step="1" value="0" oninput="markDirty()" style="max-width: 120px;">
+                            <small class="cc-hint"><?php echo htmlspecialchars(t('forms.catcat.order_hint')); ?></small>
+                        </div>
                         <div class="field-group">
                             <label for="cardSummary"><?php echo htmlspecialchars(t('forms.card.summary_label')); ?> <span class="cc-count" id="cardSummaryCount"></span></label>
                             <input type="text" id="cardSummary" maxlength="255" placeholder="<?php echo htmlspecialchars(t('forms.card.summary_ph')); ?>">
@@ -1306,9 +1317,25 @@ foreach ($formActionDefs as $def) {
         let cardImagePath = null;     // the stored picture, or null for none
         let cardImageSrc = '';        // what the tab and the preview draw
 
+        // #628: the portal catalogue category - sent with Save only once it loaded (null = untouched).
+        let cardCategoriesReady = false;
+        function cardCategoryLoad(c) {
+            cardCategoriesReady = !!c.categories_ready;
+            document.getElementById('cardCategoryGroup').style.display = cardCategoriesReady ? '' : 'none';
+            document.getElementById('cardOrderGroup').style.display = cardCategoriesReady ? '' : 'none';
+            if (!cardCategoriesReady) return;
+            const sel = document.getElementById('cardCategory');
+            const cur = c.category_id ? String(c.category_id) : '';
+            sel.innerHTML = '<option value="">' + faEsc(window.t('forms.catcat.category_none')) + '</option>'
+                + (c.categories || []).filter(x => x.is_active || String(x.id) === cur)
+                    .map(x => '<option value="' + faEsc(x.id) + '"' + (String(x.id) === cur ? ' selected' : '') + '>' + faEsc(x.name) + '</option>').join('');
+            document.getElementById('cardOrder').value = String(c.sort_order || 0);
+        }
+
         function cardLoad(c) {
             if (!CARD_READY) return;
             c = c || {};
+            cardCategoryLoad(c);   // #628
             document.getElementById('cardSummary').value = c.summary || '';
             document.getElementById('cardPrice').value = (c.price !== null && c.price !== undefined) ? c.price : '';
             document.getElementById('cardPeriod').value = c.period === 'month' ? 'month' : 'once';
@@ -1403,6 +1430,10 @@ foreach ($formActionDefs as $def) {
                 catalogue_image_path: cardImagePath || '',
                 ...(accessReady ? { access_service_id: document.getElementById('faAccessService').value || null } : {}),   // GH #505
                 ...(accessToReady ? { access_recipient_question: document.getElementById('faAccessTo').value } : {}),   // GH #572
+                ...(cardCategoriesReady ? {   // #628
+                    catalogue_category_id: document.getElementById('cardCategory').value,
+                    catalogue_sort_order: parseInt(document.getElementById('cardOrder').value || '0', 10) || 0,
+                } : {}),
                 ...(ROUTING_READY ? {
                     catalogue_ticket_team_id: document.getElementById('cardRouteTeam').value,
                     catalogue_ticket_analyst_id: document.getElementById('cardRouteAnalyst').value,

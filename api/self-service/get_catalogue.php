@@ -58,6 +58,10 @@ try {
     $cardCols = catalogueCardAvailable($conn)
         ? ', f.catalogue_summary, f.catalogue_price, f.catalogue_currency, f.catalogue_price_period, f.catalogue_image_path'
         : '';
+    // #628: each card's section and place - only once Database Verification has added the columns.
+    require_once '../../includes/services/catalogue_categories.php';
+    $catReady = CatalogueCategoriesService::ready($conn);
+    if ($catReady) $cardCols .= ', f.catalogue_category_id, f.catalogue_sort_order';
     $stmt = $conn->prepare(
         "SELECT f.id, f.title, f.description" . $cardCols . "
          FROM forms f
@@ -86,17 +90,26 @@ try {
             'id'          => (int)$f['id'],
             'title'       => $f['title'],
             'description' => trim(preg_replace('/\s+/', ' ', strip_tags((string)$f['description']))),
+            'category_id' => $catReady && $f['catalogue_category_id'] !== null ? (int)$f['catalogue_category_id'] : null,   // #628
+            'sort_order'  => $catReady ? (int)$f['catalogue_sort_order'] : 0,
         ] + catalogueCardForPortal($f);
     }
 
     foreach (CatalogueItemsService::portalItems($conn, (int)$_SESSION['ss_user_id']) as $it) {
-        $out[] = ['id' => (int)$it['leaf_form_id'], 'item_id' => (int)$it['id'], 'title' => $it['name'], 'description' => '']
+        $out[] = ['id' => (int)$it['leaf_form_id'], 'item_id' => (int)$it['id'], 'title' => $it['name'], 'description' => '',
+                  'category_id' => $catReady && ($it['category_id'] ?? null) !== null ? (int)$it['category_id'] : null,   // #628
+                  'sort_order' => (int)($it['sort_order'] ?? 0)]
                + CatalogueItemsService::cardForPortal($it);
     }
     // One list, alphabetical, items and forms together - the person sees things to ask for, not how they are stored.
     usort($out, fn($a, $b) => strcasecmp((string)$a['title'], (string)$b['title']));
 
-    echo json_encode(['success' => true, 'forms' => $out]);
+    // #628: grouped by catalogue category once one in use holds something here - else null, and
+    // the page shows the one alphabetical list above, exactly as before. Grouping runs AFTER
+    // every gate: it only arranges what this person may already see.
+    $groups = $catReady ? CatalogueCategoriesService::groupCatalogue($conn, $out) : null;
+
+    echo json_encode(['success' => true, 'forms' => $out, 'groups' => $groups]);
 
 } catch (Exception $e) {
     // Never the exception's own text: it can carry SQL and column names.

@@ -474,6 +474,7 @@ return [
     ['task_tags', 'uq_task_tags_name', 'unique', '(`name`)'],
     ['form_audiences', 'idx_form_audiences_form', 'key', '(`form_id`)'],
     ['form_audiences', 'uq_form_audiences', 'unique', '(`form_id`,`principal_type`,`principal_id`)'],
+    ['catalogue_categories', 'uq_catalogue_categories_name', 'unique', '(`name`)'],
     ['catalogue_items', 'idx_catalogue_items_form', 'key', '(`form_id`)'],
     ['form_drafts', 'uq_form_drafts_owner', 'unique', '(`form_id`,`owner_kind`,`owner_id`)'],
     ['access_services', 'idx_access_services_tenant', 'key', '(`tenant_id`,`is_active`)'],

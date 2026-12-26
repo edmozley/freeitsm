@@ -245,6 +245,7 @@ enum Cap: string
     case FORMS_DESIGN      = 'forms.design';
     case FORMS_COLLECTIONS = 'forms.collections';   // create / close collections — closing can stop forms accepting submissions
     case FORMS_APPROVALS   = 'forms.approvals';     // GH #160: approval chains and the default fallback approver
+    case FORMS_CATALOGUE   = 'forms.catalogue';     // #628: the portal catalogue's categories and their order
 
     // ---- Access (Access-Module-Design) -------------------------------------
     case ACCESS_MANAGE   = 'access.manage';     // umbrella
