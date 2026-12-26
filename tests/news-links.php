@@ -80,6 +80,30 @@ try {
     $l = recentTrailLabels($conn, $lim, $rows);
     ok('...and drops one the analyst may no longer see', !isset($l["news_story:$homeOnly"]) && isset($l["news_story:$everyone"]), json_encode($l));
 
+    echo "\nThe person page\n";
+    require_once 'includes/people.php';
+    require_once 'people/includes/render.php';
+    $conn->prepare("INSERT INTO users (email, display_name, tenant_id, is_active) VALUES (?, ?, ?, 1)")->execute([strtolower("$tag-p@example.invalid"), "$tag Person", $home]);
+    $person = (int)$conn->lastInsertId();
+    // (Other stories on the install may ask this person too - each check looks at the test story's own row.)
+    $row = fn($n) => $n ? (array_values(array_filter($n['rows'], fn($r) => $r['id'] === $homeOnly))[0] ?? null) : null;
+    $d = personDetail($conn, $admin, $person);
+    $n = $d['sections']['news'] ?? null;
+    $r = $row($n);
+    ok('a person in the company gets a News to confirm card: the story asking them, waiting', $r && $r['state'] === 'waiting'
+        && $r['url'] === "news/edit.php?id=$homeOnly" && $n['open'] >= 1, json_encode($n));
+    $html = pplSections($d['sections'], true) . pplStats($d['sections'], true);
+    ok('...drawn on the page, with its count', strpos($html, 'id="sec-news"') !== false && strpos($html, "$tag Home office closure") !== false
+        && strpos($html, $n['open'] . ' waiting of ' . $n['total']) !== false);
+    NewsService::confirm($conn, $person, $homeOnly);
+    $n2 = personDetail($conn, $admin, $person)['sections']['news'] ?? null;
+    ok('...once they confirm, it says so and one fewer is waiting', ($row($n2)['state'] ?? '') === 'confirmed' && $n2['open'] === $n['open'] - 1, json_encode($n2));
+    // (Opening a person needs their company, and a story reaches a person only through their company,
+    // so readerSql() there is a second lock; an analyst outside the company gets no person at all.)
+    ok('an analyst outside the company of the person gets no person page, so no stories', personDetail($conn, $lim, $person) === null);
+    $conn->exec("DELETE FROM news_reads WHERE user_id = $person");
+    $conn->exec("DELETE FROM users WHERE id = $person");
+
     echo "\nGlobal Search and the command palette\n";
     $search = function (int $who, string $q) use ($base, $sessDir, &$sessions): array {
         $sid = 'zznl' . bin2hex(random_bytes(10));

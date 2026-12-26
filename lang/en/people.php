@@ -438,6 +438,15 @@ return [
         'po_spend_year'  => '{year} spend: {amount}',
         // Shipments on a person's page and a courier's (Logistics, #554)
         'shipments'      => 'Shipments',
+        // News stories asking the person to confirm they have read them (wiki News-Design)
+        'news'            => 'News to confirm',
+        'news_open'       => '{open} waiting of {total}',
+        'col_story'       => 'Story',
+        'col_confirm_by'  => 'Confirm by',
+        'col_confirmed'   => 'Confirmed',
+        'news_confirmed_on' => 'Confirmed {date}',
+        'news_waiting'    => 'Waiting',
+        'news_overdue'    => 'Overdue',
         // Major incidents on tickets the person raised
         'major_incidents' => 'Major incidents',
         'col_mi'          => 'Major incident',

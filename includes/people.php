@@ -550,6 +550,18 @@ function personDetail(PDO $conn, int $analystId, int $userId): ?array
     if ($can('logistics')) $sections['shipments'] = peopleShipments($conn, $analystId, 'person', $userId);
     // Major incidents on tickets they raised - only ones whose ticket the analyst may open.
     if ($can('major-incidents')) $sections['major_incidents'] = peopleMajorIncidents($conn, $analystId, $userId);
+    // News (wiki News-Design): the live stories asking them to confirm they have read them.
+    if ($can('news')) {
+        require_once __DIR__ . '/services/news.php';
+        if (NewsService::ready($conn)) {
+            $n = NewsService::confirmationsForPerson($conn, $analystId, $userId, PEOPLE_SECTION_LIMIT);
+            if ($n['total'] > 0) {   // a card only when a story asks them something
+                foreach ($n['rows'] as &$r) $r['url'] = entityLink('news_story', $r['id']);
+                unset($r);
+                $sections['news'] = $n;
+            }
+        }
+    }
     return ['person' => $person, 'sections' => $sections];
 }
 

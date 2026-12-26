@@ -1056,6 +1056,29 @@ final class NewsService
             'overdue' => $r['confirm_by'] !== null && $r['confirm_by'] < gmdate('Y-m-d')], $st->fetchAll(PDO::FETCH_ASSOC));
     }
 
+    /**
+     * The person page: the live stories that ask THIS person to confirm they have read them -
+     * only stories the analyst may see - with when each is due and whether they have. Waiting
+     * first (overdue first among them), then the confirmed ones. Returns rows, total, open.
+     */
+    public static function confirmationsForPerson(PDO $conn, int $analystId, int $userId, int $limit = 25): array
+    {
+        [$w, $p] = self::readerSql($conn, $analystId, 's');
+        $st = $conn->prepare("SELECT s.id, s.title, s.confirm_by, r.read_datetime, r.confirmed_datetime
+                                FROM news_stories s JOIN users u ON u.id = ?
+                           LEFT JOIN news_reads r ON r.story_id = s.id AND r.user_id = u.id
+                               WHERE s.confirm_required = 1 AND " . self::liveSql('s') . " AND " . self::audienceSql('s', 'u', getDefaultTenantId($conn)) . "$w
+                            ORDER BY r.confirmed_datetime IS NOT NULL, s.confirm_by IS NULL, s.confirm_by, s.id DESC");
+        $st->execute(array_merge([$userId], $p));
+        $today = gmdate('Y-m-d');
+        $rows = array_map(fn($r) => ['id' => (int)$r['id'], 'title' => $r['title'], 'confirm_by' => $r['confirm_by'],
+            'read_utc' => $r['read_datetime'], 'confirmed_utc' => $r['confirmed_datetime'],
+            'state' => $r['confirmed_datetime'] ? 'confirmed' : ($r['confirm_by'] && $r['confirm_by'] < $today ? 'overdue' : 'waiting')],
+            $st->fetchAll(PDO::FETCH_ASSOC));
+        return ['rows' => array_slice($rows, 0, max(1, $limit)), 'total' => count($rows),
+                'open' => count(array_filter($rows, fn($r) => $r['state'] !== 'confirmed'))];
+    }
+
     // ---- the dashboard ---------------------------------------------------------------
 
     public static function dashboard(PDO $conn, int|ActorContext $analystId): array

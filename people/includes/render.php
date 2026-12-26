@@ -55,6 +55,7 @@ function pplStats(array $sections, bool $person, array $labels = []): string
     if (isset($sections['purchase_orders'])) $add('purchase_orders', t('people.section.purchase_orders'), (string)$sections['purchase_orders']['total']);
     if (isset($sections['shipments'])) $add('shipments', t('people.section.shipments'), (string)$sections['shipments']['total']);
     if (isset($sections['major_incidents'])) $add('major_incidents', t('people.section.major_incidents'), (string)$sections['major_incidents']['total']);
+    if (isset($sections['news'])) $add('news', t('people.section.news'), t('people.section.news_open', ['open' => $sections['news']['open'], 'total' => $sections['news']['total']]), $sections['news']['open'] > 0 ? 'accent' : '');
     return $out === '' ? '' : '<div class="ppl-stats">' . $out . '</div>';
 }
 
@@ -396,6 +397,7 @@ function pplSections(array $sections, bool $person): string
     if (isset($sections['access']))    $h .= pplSectionAccess($sections['access']);
     if (isset($sections['shipments'])) $h .= pplSectionShipments($sections['shipments']);
     if (isset($sections['major_incidents'])) $h .= pplSectionMajorIncidents($sections['major_incidents']);
+    if (isset($sections['news'])) $h .= pplSectionNews($sections['news']);
     return $h;
 }
 
@@ -416,6 +418,25 @@ function pplSectionMajorIncidents(array $s): string
         pplE(peopleBareDate(substr((string)$r['declared'], 0, 10))),
     ], $s['rows']);
     return pplCard('major_incidents', t('people.section.major_incidents'), $s['total'], $head, $rows, $s['total'] > count($s['rows']));
+}
+
+/**
+ * News (wiki News-Design): the live stories asking this person to confirm they have read them -
+ * the story, when it is due, and whether they have (with when), are waiting, or are overdue.
+ *
+ * @param array $s  the news section from includes/people.php: rows, total, open
+ */
+function pplSectionNews(array $s): string
+{
+    $head = [t('people.section.col_story'), t('people.section.col_confirm_by'), t('people.section.col_confirmed')];
+    $rows = array_map(fn($r) => [
+        pplLink($r['url'], (string)$r['title']),
+        pplE($r['confirm_by'] ? peopleBareDate($r['confirm_by']) : '-'),
+        $r['state'] === 'confirmed'
+            ? pplPill(t('people.section.news_confirmed_on', ['date' => peopleBareDate(substr((string)$r['confirmed_utc'], 0, 10))]), null, 'muted')
+            : pplPill(t('people.section.news_' . $r['state'])),
+    ], $s['rows']);
+    return pplCard('news', t('people.section.news'), $s['total'], $head, $rows, $s['total'] > count($s['rows']));
 }
 
 function pplSectionShipments(array $s, ?string $title = null): string
