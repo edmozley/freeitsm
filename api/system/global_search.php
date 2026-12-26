@@ -33,6 +33,10 @@ require_once '../../includes/tenancy.php';
 require_once '../../includes/knowledge/visibility.php';
 require_once '../../includes/documents.php';
 require_once '../../includes/entity_links.php';   // entityLink() — the one record→URL map
+// TRAP: t() for the subtitles (a news story's state, a major incident's status). Without this
+// t() is undefined, and each source's own try/catch swallowed the Error - so News and Major
+// incidents silently returned nothing at all (found 26 Dec 2026).
+require_once '../../includes/i18n.php';
 
 header('Content-Type: application/json');
 
@@ -457,6 +461,26 @@ try {
                 }
             }
         } catch (Throwable $e) { /* tables not ready - no shipment results */ }
+    }
+
+    // --- News (wiki News-Design): by words in a story's title or summary --------------------
+    // Through the service's own list, so search finds exactly what the Stories list would.
+    if ($can('news')) {
+        try {
+            require_once __DIR__ . '/../../includes/services/news.php';
+            if (NewsService::ready($conn)) {
+                foreach (NewsService::search($conn, (int)$_SESSION['analyst_id'], $q, $perType) as $s) {
+                    $results[] = [
+                        'type'     => 'news_story',
+                        'module'   => 'news',
+                        'id'       => $s['id'],
+                        'title'    => $s['title'],
+                        'subtitle' => implode(' · ', array_filter([t('news.state.' . $s['state']), $s['topic']['name'] ?? '', $s['summary'] ? mb_substr($s['summary'], 0, 80) : ''])),
+                        'url'      => entityLink('news_story', $s['id']),
+                    ];
+                }
+            }
+        } catch (Throwable $e) { /* tables not ready - no news results */ }
     }
 
     // --- Major incidents: by reference (MI-0007), its summary, its ticket's number or subject --

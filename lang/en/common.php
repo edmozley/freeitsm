@@ -286,6 +286,7 @@ return [
         'type_supplier'  => 'Supplier',
         'type_purchase_order' => 'Purchase order',
         'type_shipment'  => 'Shipment',   // Logistics (#554)
+        'type_news_story' => 'News story',
         'type_major_incident' => 'Major incident',
         'type_supplier_contact' => 'Supplier contact',
         'type_ci'        => 'Config item',
@@ -306,6 +307,7 @@ return [
         'group_supplier_contact' => 'Supplier contacts',
         'group_purchase_order' => 'Purchase orders',
         'group_shipment'  => 'Shipments',
+        'group_news_story' => 'News',
         'group_major_incident' => 'Major incidents',
         'group_asset'     => 'Assets',
         'group_ci'        => 'Configuration items',
@@ -1160,6 +1162,12 @@ return [
         'ship_tracking'      => 'Tracking',
         'ship_expected'      => 'Expected',
         'ship_assets'        => 'Assets',
+        // News
+        'news_topic'         => 'Topic',
+        'news_for'           => 'For',
+        'news_live'          => 'Went live',
+        'news_reads'         => 'Read',
+        'news_confirmed'     => '{n} confirmed',
         // Major incidents
         'mi_ticket'          => 'Ticket',
         'mi_manager'         => 'Manager',

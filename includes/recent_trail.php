@@ -106,6 +106,7 @@ const RECENT_TRAIL_MODULES = [
     'domain'            => 'domains',
     'purchase_order'    => 'purchase-orders',
     'shipment'          => 'logistics',   // #554
+    'news_story'        => 'news',        // wiki News-Design
     'major_incident'    => 'major-incidents',
     'project'           => 'projects',
     'person'            => 'people',
@@ -503,6 +504,16 @@ function recentTrailLabelsForType(PDO $conn, int $analystId, string $type, array
             $gate = function ($id) use ($conn, $analystId) {
                 require_once __DIR__ . '/services/logistics.php';
                 return LogisticsService::canSee($conn, $analystId, (int)$id);
+            };
+            break;
+
+        case 'news_story':
+            // News: the story's title, gated by the service's own rule (a story aimed only at
+            // companies the analyst cannot see is dropped, like one that does not exist).
+            $sql  = "SELECT id, title AS label FROM news_stories WHERE id IN ($in)";
+            $gate = function ($id) use ($conn, $analystId) {
+                require_once __DIR__ . '/services/news.php';
+                return NewsService::canSee($conn, $analystId, (int)$id);
             };
             break;
 

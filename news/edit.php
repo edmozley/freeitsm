@@ -29,6 +29,11 @@ $ready = NewsService::ready($conn);
 $id = (int)($_GET['id'] ?? 0);
 $template = isset($_GET['template']) ? (int)$_GET['template'] : null;
 if ($ready && !$id && !NewsService::canWrite($conn, (int)$_SESSION['analyst_id'])) { header('Location: ./'); exit; }
+// Recently viewed (entityVisit never throws): only a story this analyst may actually see.
+if ($ready && $id > 0 && NewsService::canSee($conn, (int)$_SESSION['analyst_id'], $id)) {
+    require_once '../includes/recent_trail.php';
+    entityVisit('news_story', $id, $conn);
+}
 
 $current_page = 'list';
 $path_prefix = '../';

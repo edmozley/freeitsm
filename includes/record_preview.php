@@ -52,6 +52,7 @@ const RECORD_PREVIEW_MODULES = [
     'domain'            => 'domains',
     'purchase_order'    => 'purchase-orders',
     'shipment'          => 'logistics',   // #554
+    'news_story'        => 'news',        // wiki News-Design
     'major_incident'    => 'major-incidents',
     'project'           => 'projects',
     // A document belongs to no one module: it is seen through the records it is
@@ -520,6 +521,36 @@ function recordPreviewShipment(PDO $conn, int $analystId, int $id): ?array
             rpField(t('common.preview.ship_expected'), $s['expected_date']),
             rpField(t('common.preview.ship_assets'),   (string)count($s['assets'])),
         ]),
+    ];
+}
+
+// ── News story (wiki News-Design) ───────────────────────────────────────────
+// @param int $id  the news_stories id
+function recordPreviewNewsStory(PDO $conn, int $analystId, int $id): ?array
+{
+    // The service's own gate: a story aimed only at companies this analyst cannot see is null,
+    // the same answer as one that does not exist.
+    require_once __DIR__ . '/services/news.php';
+    if (!NewsService::ready($conn) || !NewsService::canSee($conn, $analystId, $id)) return null;
+    try {
+        $s = NewsService::get($conn, $analystId, $id);
+    } catch (ServiceError $e) {
+        return null;
+    }
+    if ($s['is_everyone']) $for = t('news.list.everyone');
+    else $for = implode(', ', array_filter([
+        $s['company_count'] ? t('news.list.companies_n', ['n' => $s['company_count']]) : '',
+        $s['group_count'] ? t('news.list.groups_n', ['n' => $s['group_count']]) : '']));
+    return [
+        'heading' => $s['title'],
+        'fields'  => rpFields([
+            rpField(t('common.preview.status'),      t('news.state.' . $s['state'])),
+            rpField(t('common.preview.news_topic'),  $s['topic']['name'] ?? null, $s['topic']['colour'] ?? null),
+            rpField(t('common.preview.news_for'),    $for),
+            rpField(t('common.preview.news_live'),   $s['published_utc'] ? substr($s['publish_at_utc'] ?: $s['published_utc'], 0, 10) : null),
+            rpField(t('common.preview.news_reads'),  (string)$s['reads'] . ($s['confirm_required'] ? ' / ' . t('common.preview.news_confirmed', ['n' => $s['confirmed']]) : '')),
+        ]),
+        'lead'    => $s['summary'] !== null && $s['summary'] !== '' ? mb_substr($s['summary'], 0, 240) : null,
     ];
 }
 

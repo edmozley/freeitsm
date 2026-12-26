@@ -114,6 +114,10 @@ function entityLink(string $type, int $id): ?string {
         case 'shipment':
             return 'logistics/view.php?id=' . $id;
 
+        // News (wiki News-Design) - the story's page is its editor, news/edit.php reads `id`.
+        case 'news_story':
+            return 'news/edit.php?id=' . $id;
+
         // Major incidents - major-incidents/view.php reads `id`.
         case 'major_incident':
             return 'major-incidents/view.php?id=' . $id;
@@ -187,7 +191,7 @@ function entityLink(string $type, int $id): ?string {
 function entityLinkTypes(): array {
     return [
         'ticket', 'task', 'problem', 'change',
-        'asset', 'cmdb_object', 'knowledge_article', 'contract', 'domain', 'project', 'purchase_order', 'shipment', 'major_incident', 'major_incident_suggestion',
+        'asset', 'cmdb_object', 'knowledge_article', 'contract', 'domain', 'project', 'purchase_order', 'shipment', 'news_story', 'major_incident', 'major_incident_suggestion',
         'person', 'company', 'supplier', 'supplier_contact', 'jml_case', 'help_unanswered', 'virt_connection', 'consumable',
         'catalogue_request', 'portal_registration', 'access_service',
         'files_storage', 'reply_template_suggestion', 'reply_template',
