@@ -73,6 +73,7 @@ $tabs = [
     ['id' => 'history',    'cap' => null, 'label' => t('system.sso.tab_history')],
 ];
 require_once '../../includes/access_ldap.php';
+require_once '../../includes/person_photos.php';   // discussion #545: the Import profile photos tick
 $accessReady = accessLdapColumnsReady($conn);
 $activeTab = in_array($_GET['tab'] ?? '', ['connection','signin','import','mapping','access','history'], true)
     ? $_GET['tab'] : 'connection';
@@ -465,6 +466,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
                         <option value="flag"<?php echo ($p['sync_on_conflict'] ?? '') === 'flag' ? ' selected' : ''; ?>><?php echo htmlspecialchars(t('system.sso.sync_conflict_flag')); ?></option>
                     </select>
                 </div>
+                <?php echo personPhotoProviderTickHtml($p, 'ldap'); /* discussion #545 - saves on change */ ?>
                 <div class="fld">
                     <label><?php echo htmlspecialchars(t('system.sso.sync_safety')); ?></label>
                     <div class="hint"><?php echo htmlspecialchars(t('system.sso.sync_deactivate_hint')); ?></div>

@@ -595,6 +595,16 @@ function apiV1PermissionCatalog(): array {
                 'update' => 'Update a requester\'s details',
             ],
         ],
+        // Discussion #545. A write ALSO needs the key's analyst to hold the Tickets permission
+        // "Upload and remove other people's and analysts' profile photos" (resources/profile_photos.php).
+        'profile_photos' => [
+            'label'   => 'Profile photos',
+            'actions' => [
+                'read'   => 'See whether a requester or analyst has a photo, and download it',
+                'update' => 'Upload or replace a requester\'s or analyst\'s photo - the key\'s analyst needs the Tickets photo permission',
+                'delete' => 'Remove a requester\'s or analyst\'s photo - the key\'s analyst needs the Tickets photo permission',
+            ],
+        ],
         'analysts' => [
             'label'   => 'Analysts',
             'actions' => [

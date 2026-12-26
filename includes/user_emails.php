@@ -323,6 +323,16 @@ function userMergeInto(PDO $conn, int $analystId, int $fromId, int $toId): array
         if (userEmailsReady($conn)) {
             $conn->prepare("UPDATE user_email_addresses SET user_id = ? WHERE user_id = ?")->execute([$toId, $fromId]);
         }
+        // Discussion #545: the duplicate's photo comes along when the person kept has none;
+        // otherwise the kept one's stays and the duplicate's goes (it is personal data).
+        require_once __DIR__ . '/person_photos.php';
+        if (personPhotosReady($conn)) {
+            if (personPhotoRow($conn, 'user', $toId) === null) {
+                $conn->prepare("UPDATE person_photos SET owner_id = ? WHERE owner_type = 'user' AND owner_id = ?")->execute([$toId, $fromId]);
+            } else {
+                personPhotoRemove($conn, 'user', $fromId);
+            }
+        }
         if ($p['delete']) {
             $conn->prepare("DELETE FROM users WHERE id = ?")->execute([$fromId]);
             $outcome = 'deleted';

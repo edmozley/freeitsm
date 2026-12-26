@@ -97,6 +97,19 @@ return array (
           'user_id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true], 'email' => ['type' => 'string', 'nullable' => true]]]],
       ],
     ],
+    // Discussion #545: a requester's or analyst's profile photo (resources/profile_photos.php).
+    'ProfilePhoto' => [
+      'type' => 'object',
+      'properties' => [
+        'owner_type' => ['type' => 'string', 'enum' => ['user', 'analyst']],
+        'owner_id'   => ['type' => 'integer'],
+        'has_photo'  => ['type' => 'boolean'],
+        'source'     => ['type' => 'string', 'nullable' => true, 'enum' => ['manual', 'self', 'api', 'entra', 'ldap', null], 'description' => 'Who set it: an analyst by hand, the analyst themself, the REST API, Microsoft 365 or Active Directory / LDAP'],
+        'updated_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
+        'content'    => ['type' => 'object', 'nullable' => true, 'description' => 'The paths of the two sizes, when there is a photo',
+                         'properties' => ['96' => ['type' => 'string'], '32' => ['type' => 'string']]],
+      ],
+    ],
     'NewsImage' => [
       'type' => 'object',
       'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'story_id' => ['type' => 'integer']],
@@ -16893,6 +16906,12 @@ return array (
     'POST /news/stories/{id}/withdraw' => ['$ref' => '#/components/schemas/NewsStory'],
     'GET /news/stories/{id}/reads' => ['$ref' => '#/components/schemas/NewsReads'],
     'POST /news/stories/{id}/images' => ['$ref' => '#/components/schemas/NewsImage'],
+    'GET /users/{id}/photo' => ['$ref' => '#/components/schemas/ProfilePhoto'],
+    'PUT /users/{id}/photo' => ['$ref' => '#/components/schemas/ProfilePhoto'],
+    'DELETE /users/{id}/photo' => ['$ref' => '#/components/schemas/ProfilePhoto'],
+    'GET /analysts/{id}/photo' => ['$ref' => '#/components/schemas/ProfilePhoto'],
+    'PUT /analysts/{id}/photo' => ['$ref' => '#/components/schemas/ProfilePhoto'],
+    'DELETE /analysts/{id}/photo' => ['$ref' => '#/components/schemas/ProfilePhoto'],
     'GET /news/topics' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/NewsTopic']],
     'GET /news/templates' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/NewsTemplate']],
     'GET /news/templates/{id}' => ['$ref' => '#/components/schemas/NewsTemplate'],
@@ -19342,7 +19361,9 @@ return array (
       'properties' => ['image' => ['type' => 'string', 'format' => 'binary', 'description' => 'PNG, JPEG, GIF or WebP, at most 5 MB (never SVG)']],
     ],
   ),
-  'requestContentTypes' => ['POST /changes/{id}/attachments'=>'multipart/form-data', 'POST /news/stories/{id}/images' => 'multipart/form-data'],
+  'requestContentTypes' => ['POST /changes/{id}/attachments'=>'multipart/form-data', 'POST /news/stories/{id}/images' => 'multipart/form-data',
+    // Discussion #545: the picture is the body.
+    'PUT /users/{id}/photo' => 'image/*', 'PUT /analysts/{id}/photo' => 'image/*'],
   'responseContents' => [
     // #627: a ticket's attachment - the file, or for a note's link document where it lives.
     'GET /tickets/{id}/attachments/{attachment_id}/content' => [
@@ -19352,6 +19373,8 @@ return array (
     ],
     'GET /news/stories/{id}/images/{image_id}/content' => ['image/*' => ['schema' => ['type' => 'string', 'format' => 'binary']]],
     'GET /knowledge/images/{id}/content' => ['image/*' => ['schema' => ['type' => 'string', 'format' => 'binary']]],
+    'GET /users/{id}/photo/content' => ['image/jpeg' => ['schema' => ['type' => 'string', 'format' => 'binary']]],      // discussion #545
+    'GET /analysts/{id}/photo/content' => ['image/jpeg' => ['schema' => ['type' => 'string', 'format' => 'binary']]],
     // GH #416: the file - or, for a link, where it lives.
     'GET /knowledge/articles/{id}/documents/{document_id}/content' => [
       'application/octet-stream' => ['schema' => ['type' => 'string', 'format' => 'binary']],

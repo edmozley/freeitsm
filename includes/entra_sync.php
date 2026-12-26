@@ -1019,6 +1019,97 @@ function entraImportPerson(PDO $conn, array $provider, array $p, bool $preview, 
  * @param array $provider  the auth_providers row as stored (protocol 'oidc', secrets still encrypted)
  * @param string $mode  'live' | 'preview'
  */
+/**
+ * GET one Graph URL that answers with bytes (a photo), not JSON: [HTTP status, body].
+ * Retries on 429/5xx like entraGet(). A 404 is an answer ("no photo"), not an error.
+ */
+function entraGetBytes(array $cfg, string $path, int $maxRetries = 4): array
+{
+    $url = $cfg['graph'] . $path;
+    for ($attempt = 1; $attempt <= $maxRetries; $attempt++) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . entraToken($cfg)],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HEADER         => true,
+            CURLOPT_TIMEOUT        => 60,
+        ]);
+        sslApplyCurl($ch);
+        $raw    = curl_exec($ch);
+        $code   = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $hdrLen = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+        if ($raw === false) {
+            if ($attempt === $maxRetries) throw new EntraGraphError('Could not reach Microsoft Graph: ' . curl_error($ch), 0);
+            sleep(min(30, 2 ** $attempt));
+            continue;
+        }
+        if (($code === 429 || $code >= 500) && $attempt < $maxRetries) {
+            $wait = preg_match('/^Retry-After:\s*(\d+)/im', substr($raw, 0, $hdrLen), $m) ? (int)$m[1] : 2 ** $attempt;
+            sleep(max(1, min(60, $wait)));
+            continue;
+        }
+        return [$code, substr($raw, $hdrLen)];
+    }
+    throw new EntraGraphError('Microsoft Graph could not be reached.', 0);
+}
+
+/**
+ * Discussion #545: everybody's Microsoft 365 profile photo, after the people pass, when the
+ * provider's "Import profile photos" is ticked. includes/person_photos.php applies the rule:
+ * a photo set by hand is never touched; this source replaces only the photos it brought.
+ *
+ * Cheap on a repeat run: the photo's metadata carries Graph's media ETag, and the picture is
+ * downloaded only when that changed. One person's failure is counted and skipped - never the run.
+ *
+ * @param array $oidToUserId  object id => users.id for everybody matched or created this run
+ * @param ?callable $get  fn(string $path): [status, body] - entraGetBytes() unless a test hands
+ *                        in fake Graph answers (tests/person-photos.php)
+ * @return array{set:int, removed:int, failed:int}
+ */
+function entraSyncPhotos(PDO $conn, array $cfg, array $provider, array $oidToUserId, ?callable $get = null): array
+{
+    require_once __DIR__ . '/person_photos.php';
+    $get = $get ?? fn(string $path) => entraGetBytes($cfg, $path);
+    $out = ['set' => 0, 'removed' => 0, 'failed' => 0];
+    $pid = (int)$provider['id'];
+    $mine = [];   // users.id => the etag this provider stored last time
+    $st = $conn->prepare("SELECT owner_id, source_etag FROM person_photos WHERE owner_type = 'user' AND source = 'entra' AND source_provider_id = ?");
+    $st->execute([$pid]);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $mine[(int)$r['owner_id']] = (string)$r['source_etag'];
+
+    foreach ($oidToUserId as $oid => $uid) {
+        $uid = (int)$uid;
+        if ($uid <= 0) continue;
+        try {
+            [$code, $body] = $get('/users/' . rawurlencode((string)$oid) . '/photo');
+            if ($code === 404) {
+                if (personPhotoSetFromSync($conn, 'user', $uid, null, 'entra', $pid, null) === 'removed') $out['removed']++;
+                continue;
+            }
+            if ($code !== 200) throw new EntraGraphError('HTTP ' . $code, $code);
+            $etag = (string)(json_decode($body, true)['@odata.mediaEtag'] ?? '');
+            if ($etag !== '' && isset($mine[$uid]) && hash_equals($mine[$uid], $etag)) continue;   // unchanged
+            [$code, $bytes] = $get('/users/' . rawurlencode((string)$oid) . '/photos/96x96/$value');
+            if ($code === 404) [$code, $bytes] = $get('/users/' . rawurlencode((string)$oid) . '/photo/$value');
+            if ($code === 404) {
+                if (personPhotoSetFromSync($conn, 'user', $uid, null, 'entra', $pid, null) === 'removed') $out['removed']++;
+                continue;
+            }
+            if ($code !== 200) throw new EntraGraphError('HTTP ' . $code, $code);
+            $r = personPhotoSetFromSync($conn, 'user', $uid, $bytes, 'entra', $pid, $etag !== '' ? $etag : sha1($bytes));
+            if ($r === 'set') $out['set']++;
+            elseif ($r === 'refused') $out['failed']++;
+        } catch (Throwable $e) {
+            $out['failed']++;
+            error_log('[esync] photo for ' . $oid . ': ' . $e->getMessage());
+            // TRAP: a 403 means the app may not read photos at all - every next person would
+            // fail the same way, so stop here instead of making thousands of refused calls.
+            if ($e instanceof EntraGraphError && $e->status === 403) break;
+        }
+    }
+    return $out;
+}
+
 function entraSyncRun(PDO $conn, array $provider, string $mode = 'live', ?int $analystId = null): array
 {
     $preview = ($mode === 'preview');
@@ -1115,6 +1206,22 @@ function entraSyncRun(PDO $conn, array $provider, string $mode = 'live', ?int $a
         );
         if ($counts['error'] > 0)    $message .= sprintf(' Could not be imported: %d.', $counts['error']);
         if ($counts['conflict'] > 0) $message .= sprintf(' Left alone as a conflict: %d.', $counts['conflict']);
+
+        // --- profile photos (discussion #545) ----------------------------------
+        // Live runs only (a preview changes nothing), after people so everybody has a users.id.
+        if (!$preview && (int)($provider['import_photos'] ?? 0) === 1) {
+            require_once __DIR__ . '/person_photos.php';
+            if (!personPhotosReady($conn) || !personPhotoGd()) {
+                $message .= ' Profile photos were not imported: run Database Verification, and check the PHP GD extension is on.';
+            } else {
+                $ph = entraSyncPhotos($conn, $cfg, $provider, $oidToUserId);
+                $message .= sprintf(' Profile photos: %d new or changed, %d removed.', $ph['set'], $ph['removed']);
+                if ($ph['failed'] > 0) {
+                    $counts['error']++;
+                    $message .= sprintf(' Photos that could not be read: %d (the app registration needs User.Read.All; ProfilePhoto.Read.All also works).', $ph['failed']);
+                }
+            }
+        }
 
         // --- groups ------------------------------------------------------------
         // After people, because membership can only point at people who exist.

@@ -34,6 +34,7 @@ const PERSON_PHOTO_HAND_SOURCES = ['manual', 'self', 'api'];
 const PERSON_PHOTO_SYNC_SOURCES = ['entra', 'ldap'];
 const PERSON_PHOTO_MAX_BYTES = 5 * 1048576;   // what may be uploaded (it is stored far smaller)
 const PERSON_PHOTO_MIN_SIDE = 96;             // smaller cannot fill the 96 px square without blurring
+const PERSON_PHOTO_MIN_SYNC_SIDE = 48;        // what a directory may bring (see personPhotoMake)
 const PERSON_PHOTO_MAX_SIDE = 8000;           // a 64-megapixel picture is plenty; larger is refused before decoding
 
 /** Has Database Verification created person_photos? */
@@ -86,10 +87,13 @@ function personPhotoGd(): bool
 /**
  * An uploaded picture as the two stored squares, cut from its middle.
  *
+ * @param int $minSide  the smallest side accepted - 96 for an upload; a directory import passes
+ *                      PERSON_PHOTO_MIN_SYNC_SIDE, because Active Directory thumbnails are often
+ *                      smaller and a slightly soft photo beats none for a picture nobody chose.
  * @return array{96: string, 32: string}  JPEG bytes
  * @throws ServiceError validation - not a JPEG, PNG or WebP, too large, too small, unreadable
  */
-function personPhotoMake(string $bytes): array
+function personPhotoMake(string $bytes, int $minSide = PERSON_PHOTO_MIN_SIDE): array
 {
     require_once __DIR__ . '/service_context.php';
     if (!personPhotoGd()) throw new ServiceError('conflict', 'no_gd', 'This server cannot store photos: the PHP GD extension is not installed.');
@@ -100,7 +104,7 @@ function personPhotoMake(string $bytes): array
         throw new ServiceError('validation', 'invalid_file', 'A photo must be a JPEG, PNG or WebP picture.');
     }
     [$w, $h] = [(int)$info[0], (int)$info[1]];
-    if (min($w, $h) < PERSON_PHOTO_MIN_SIDE) throw new ServiceError('validation', 'invalid_file', 'A photo must be at least ' . PERSON_PHOTO_MIN_SIDE . ' pixels on each side.');
+    if (min($w, $h) < $minSide) throw new ServiceError('validation', 'invalid_file', 'A photo must be at least ' . $minSide . ' pixels on each side.');
     if (max($w, $h) > PERSON_PHOTO_MAX_SIDE) throw new ServiceError('validation', 'invalid_file', 'A photo can be at most ' . PERSON_PHOTO_MAX_SIDE . ' pixels on a side.');
     $img = @imagecreatefromstring($bytes);
     if (!$img) throw new ServiceError('validation', 'invalid_file', 'That photo could not be read.');
@@ -190,7 +194,7 @@ function personPhotoSetFromSync(PDO $conn, string $type, int $id, ?string $bytes
     }
     if ($ours && $etag !== null && $etag !== '' && hash_equals((string)$row['source_etag'], $etag)) return 'unchanged';
     try {
-        $sq = personPhotoMake($bytes);
+        $sq = personPhotoMake($bytes, PERSON_PHOTO_MIN_SYNC_SIDE);
     } catch (Throwable $e) {
         error_log("[personPhotoSetFromSync] $source photo for $type $id: " . $e->getMessage());
         return 'refused';
@@ -304,4 +308,38 @@ function personPhotoControlsHtml(PDO $conn, int $analystId, string $type, int $i
         $out .= '<button type="button" class="pp-btn pp-remove" data-pp-remove' . $data . ' title="' . $h(t('common.person_photo.remove_title')) . '" aria-label="' . $h(t('common.person_photo.remove_title')) . '">' . $x . '</button>';
     }
     return $out;
+}
+
+/**
+ * The "Import profile photos" tick for a directory connection's page (system/sso/entra.php,
+ * system/sso/provider.php for LDAP). It saves the moment it changes, through its own endpoint
+ * (api/system/save_provider_photos.php), so neither page's big Save has to know about it.
+ * '' before Database Verification has added auth_providers.import_photos.
+ *
+ * @param array $p  the auth_providers row
+ * @param string $kind  'entra' | 'ldap' - which wording to use
+ */
+function personPhotoProviderTickHtml(array $p, string $kind): string
+{
+    if (!array_key_exists('import_photos', $p)) return '';
+    $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+    $url = BASE_URL . 'api/system/save_provider_photos.php';
+    // The same shape as the fields beside it: a heading, the hint, then the tick.
+    return '<div class="fld">'
+        . '<label for="fImportPhotos">' . $h(t('system.sso.photos_heading')) . '</label>'
+        . '<div class="hint">' . $h(t('system.sso.photos_import_hint_' . ($kind === 'entra' ? 'entra' : 'ldap'))) . '</div>'
+        . '<label class="chk"><input type="checkbox" id="fImportPhotos" data-provider="' . (int)$p['id'] . '" data-url="' . $h($url) . '"'
+        . ((int)$p['import_photos'] === 1 ? ' checked' : '') . '> ' . $h(t('system.sso.photos_import')) . '</label>'
+        . '</div>'
+        . '<script>(function () {'
+        . 'var c = document.getElementById("fImportPhotos"); if (!c) return;'
+        . 'c.addEventListener("change", function () {'
+        . 'fetch(c.dataset.url, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin",'
+        . ' body: JSON.stringify({provider_id: Number(c.dataset.provider), import_photos: c.checked ? 1 : 0})})'
+        . '.then(function (r) { return r.json(); }).then(function (d) {'
+        . 'if (!d.success) { c.checked = !c.checked; window.showToast(d.error || "Save failed", "error"); return; }'
+        . 'window.showToast(' . json_encode(t('common.saved'), JSON_HEX_TAG | JSON_HEX_QUOT) . ', "success");'
+        . '}).catch(function () { c.checked = !c.checked; window.showToast("Save failed", "error"); });'
+        . '});'
+        . '})();</script>';
 }

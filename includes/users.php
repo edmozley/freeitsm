@@ -388,6 +388,9 @@ function userDeletePerson(PDO $conn, int $userId): void
     try {
         foreach (USER_DELETE_CASCADE as $t => $c) $run("DELETE FROM `$t` WHERE `$c` = ?");
         foreach (USER_DELETE_SET_NULL as [$t, $c]) $run("UPDATE `$t` SET `$c` = NULL WHERE `$c` = ?");
+        // Discussion #545: their profile photo is personal data and goes with them.
+        // Not in USER_DELETE_CASCADE: owner_id is shared with analysts, so it needs owner_type.
+        $run("DELETE FROM person_photos WHERE owner_type = 'user' AND owner_id = ?");
         $conn->prepare("DELETE FROM users WHERE id = ?")->execute([$userId]);
         if ($own) $conn->commit();
     } catch (Throwable $e) {

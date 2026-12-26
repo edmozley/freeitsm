@@ -474,6 +474,11 @@ return [
     ['POST',   '#^/users$#',                               ['users', 'create'],               'apiUsersCreate'],
     ['GET',    '#^/users/(\d+)$#',                         ['users', 'read'],                 'apiUsersGet'],
     ['PATCH',  '#^/users/(\d+)$#',                         ['users', 'update'],               'apiUsersUpdate'],
+    // Discussion #545: profile photos - resources/profile_photos.php. PUT takes the raw picture.
+    ['GET',    '#^/users/(\d+)/photo$#',                   ['profile_photos', 'read'],        'apiUsersPhotoGet'],
+    ['GET',    '#^/users/(\d+)/photo/content$#',           ['profile_photos', 'read'],        'apiUsersPhotoContent'],
+    ['PUT',    '#^/users/(\d+)/photo$#',                   ['profile_photos', 'update'],      'apiUsersPhotoPut'],
+    ['DELETE', '#^/users/(\d+)/photo$#',                   ['profile_photos', 'delete'],      'apiUsersPhotoDelete'],
 
     ['GET',    '#^/analysts$#',                            ['analysts', 'read'],              'apiAnalystsList'],
     // Analyst provisioning (3.5.0, PR #174) - resources/analysts.php
@@ -482,6 +487,10 @@ return [
     ['PATCH',  '#^/analysts/(\d+)$#',                      ['analysts', 'update'],            'apiAnalystsUpdate'],
     ['GET',    '#^/analysts/(\d+)/access$#',               ['analyst_access', 'read'],        'apiAnalystsAccessGet'],
     ['PATCH',  '#^/analysts/(\d+)/access$#',               ['analyst_access', 'manage'],      'apiAnalystsAccessUpdate'],
+    ['GET',    '#^/analysts/(\d+)/photo$#',                ['profile_photos', 'read'],        'apiAnalystsPhotoGet'],
+    ['GET',    '#^/analysts/(\d+)/photo/content$#',        ['profile_photos', 'read'],        'apiAnalystsPhotoContent'],
+    ['PUT',    '#^/analysts/(\d+)/photo$#',                ['profile_photos', 'update'],      'apiAnalystsPhotoPut'],
+    ['DELETE', '#^/analysts/(\d+)/photo$#',                ['profile_photos', 'delete'],      'apiAnalystsPhotoDelete'],
     // Companies (GH #279) - resources/companies.php. /upsert before /(\d+).
     ['GET',    '#^/companies$#',                           ['companies', 'read'],             'apiCompaniesList'],
     ['POST',   '#^/companies$#',                           ['companies', 'create'],           'apiCompaniesCreate'],

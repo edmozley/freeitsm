@@ -18,6 +18,7 @@ require_once __DIR__ . '/resources/tickets.php';
 require_once __DIR__ . '/resources/users.php';
 require_once __DIR__ . '/resources/reference.php';
 require_once __DIR__ . '/resources/analysts.php';
+require_once __DIR__ . '/resources/profile_photos.php';   // discussion #545
 require_once __DIR__ . '/resources/companies.php';   // GH #279
 require_once __DIR__ . '/resources/org_data.php';    // departments, teams, locations (migration)
 require_once __DIR__ . '/resources/assets.php';
@@ -77,7 +78,7 @@ $routes = require __DIR__ . '/lib/routes.php';
 // GH #416 / #417: handlers whose body is raw bytes they stream themselves (an upload's
 // piece). TRAP: the router must not read it - apiJsonBody() would load a 4 MB piece into
 // memory and then refuse it as "not JSON".
-const API_V1_RAW_BODY_HANDLERS = ['apiUploadsPut'];
+const API_V1_RAW_BODY_HANDLERS = ['apiUploadsPut', 'apiUsersPhotoPut', 'apiAnalystsPhotoPut'];   // + discussion #545: a photo is its own body
 
 // GH #287: one row in the API activity log for this call, however it ends.
 require_once __DIR__ . '/../../includes/api_security.php';

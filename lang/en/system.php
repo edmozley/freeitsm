@@ -3215,6 +3215,11 @@ return [
         'entra_user_scope_all'   => 'Everybody in the directory',
         'entra_user_scope_groups'=> 'Only members of these groups',
         'entra_guests'           => 'Also import guests (external users)',
+        // Discussion #545: on the Entra and the Active Directory / LDAP connection pages.
+        'photos_heading'             => 'Profile photos',
+        'photos_import'              => 'Import profile photos',
+        'photos_import_hint_entra'   => 'Each person\'s Microsoft 365 photo comes in with the import, and goes again when they no longer have one. A photo uploaded by hand in FreeITSM is never replaced. Uses the User.Read.All permission the import already has. Saved as soon as you tick it; photos show once System -> Profile photos is on.',
+        'photos_import_hint_ldap'    => 'Each person\'s thumbnailPhoto (or jpegPhoto) comes in with the import, and goes again when the directory no longer has one. A photo uploaded by hand in FreeITSM is never replaced. Saved as soon as you tick it; photos show once System -> Profile photos is on.',
         'entra_group_scope'      => 'Which groups',
         'entra_group_scope_hint' => 'Imported groups and their members appear on the Groups tab, and their names replace the object ids in the sign-in group mappings. In People, the Group filter lists the members of any imported group. Only people who are imported are linked as members.',
         'entra_group_scope_none' => 'Do not import groups',

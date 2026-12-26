@@ -94,6 +94,10 @@ function analystReferenceRegistry(): array {
         ['feature_bingo_dismissed', 'dismissed_by_analyst_id', 'personal'],
         ['watchtower_items', 'analyst_id', 'personal'],
         ['watchtower_item_members', 'analyst_id', 'personal'],
+        // Discussion #545: their own profile photo goes when they are anonymised or deleted;
+        // who uploaded someone's photo is kept, like an audit line.
+        ['person_photos', 'owner_id', 'personal', "owner_type = 'analyst'"],
+        ['person_photos', 'updated_by_analyst_id', 'history'],
         ['table_views', 'owner_id', 'personal'],
         ['photo_album', 'analyst_id', 'personal'],
         ['warroom_channel_members', 'analyst_id', 'personal'],
@@ -210,6 +214,14 @@ function analystReferenceRegistry(): array {
         ['user_audit', 'analyst_id', 'history'],                       // GH #308: a person's history
         ['company_audit', 'analyst_id', 'history'],                    // GH #279: a company's history (custom fields, changes)
         ['ticket_notes', 'analyst_id', 'history'],
+        // GH #626: who edited or deleted a note or a reply - kept, like an audit line.
+        ['ticket_notes', 'edited_by_analyst_id', 'history'],
+        ['ticket_notes', 'deleted_by_analyst_id', 'history'],
+        ['emails', 'edited_by_analyst_id', 'history'],
+        ['emails', 'deleted_by_analyst_id', 'history'],
+        // The Purchase orders assistant: a conversation about a PO, kept with the PO.
+        ['purchase_order_ai_threads', 'analyst_id', 'history'],
+        ['purchase_order_ai_messages', 'analyst_id', 'history'],
         ['ticket_time_entries', 'analyst_id', 'history'],
         ['tickets', 'deleted_by', 'history'],
         ['emails', 'assigned_analyst_id', 'history'],

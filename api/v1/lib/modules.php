@@ -31,6 +31,7 @@ const API_V1_RESOURCE_MODULES = [
     'users' => ['tickets'],
     // System (always on)
     'analysts' => ['system'], 'analyst_access' => ['system'], 'companies' => ['system'],
+    'profile_photos' => ['system'],   // discussion #545 - requesters' and analysts' photos
     'cost_centres' => ['system'], 'accounts' => ['system'], 'job_health' => ['system'], 'mcp' => ['system'],
     // Organisational data (resources/org_data.php). Locations are System since #311.
     'departments' => ['tickets'], 'teams' => ['system'], 'asset_locations' => ['system'],

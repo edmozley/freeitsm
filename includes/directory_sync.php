@@ -293,6 +293,10 @@ function dsyncFetchPeople($ds, array $provider): array
         dsyncAttr($provider, 'mobile'),   dsyncAttr($provider, 'employee_id'),
         dsyncAttr($provider, 'manager'),
         'userAccountControl',   // AD's disabled flag
+        // Discussion #545: the photo, only when the provider imports them - it is the
+        // heaviest attribute by far, so a provider that does not want photos never reads it.
+        (int)($provider['import_photos'] ?? 0) === 1 ? 'thumbnailPhoto' : null,
+        (int)($provider['import_photos'] ?? 0) === 1 ? 'jpegPhoto' : null,
     ])));
 
     // Keyed by DN so the same person found under two ticked branches is one
@@ -377,6 +381,21 @@ function dsyncValue(array $entry, string $attr): string
  * @param array $entry  one raw entry from ldap_get_entries()
  * @param array $provider  the auth_providers row being synced (its ldap_attr_* and sync_* columns)
  */
+/**
+ * Discussion #545: the photo an LDAP entry carries - Active Directory's thumbnailPhoto, else
+ * jpegPhoto (inetOrgPerson) - as raw bytes, or null. Kept OUT of dsyncMapPerson()'s array on
+ * purpose: that array is logged and shown as JSON (test_directory_mapping.php), and raw
+ * picture bytes are not valid UTF-8, so json_encode would fail on them.
+ */
+function dsyncPhotoBytes(array $entry): ?string
+{
+    foreach (['thumbnailphoto', 'jpegphoto'] as $a) {   // ldap_get_entries() lowercases names
+        $v = $entry[$a][0] ?? null;
+        if (is_string($v) && $v !== '') return $v;
+    }
+    return null;
+}
+
 function dsyncMapPerson(array $entry, array $provider): ?array
 {
     $username = dsyncValue($entry, dsyncAttr($provider, 'username'));
@@ -652,6 +671,7 @@ function directorySyncRun(PDO $conn, array $provider, string $mode = 'live', ?in
         // Map first, so a person with no usable identity is counted as skipped
         // rather than silently dropped between the directory and the database.
         $people = [];
+        $photoByDn = [];   // discussion #545: dn => picture bytes, beside $people (see dsyncPhotoBytes)
         foreach ($raw as $entry) {
             $p = dsyncMapPerson($entry, $provider);
             if ($p === null) {
@@ -661,6 +681,7 @@ function directorySyncRun(PDO $conn, array $provider, string $mode = 'live', ?in
                 continue;
             }
             $people[] = $p;
+            if ($p['dn'] !== '') $photoByDn[$p['dn']] = dsyncPhotoBytes($entry);
         }
         $counts['seen'] = count($people);
 
@@ -747,6 +768,31 @@ function directorySyncRun(PDO $conn, array $provider, string $mode = 'live', ?in
 
         // ---- people who were NOT seen this run -----------------------------
         $counts['deactivated'] = dsyncHandleMissing($conn, $provider, $seenUserIds, $runId, $preview);
+
+        // ---- discussion #545: profile photos ------------------------------------
+        // Live runs only. includes/person_photos.php applies the rule: a photo set by hand is
+        // never touched, and this directory replaces or removes only the photos it brought.
+        // The fingerprint is a hash of the bytes, so an unchanged picture is not redrawn.
+        if (!$preview && (int)($provider['import_photos'] ?? 0) === 1) {
+            require_once __DIR__ . '/person_photos.php';
+            if (!personPhotosReady($conn) || !personPhotoGd()) {
+                $message = trim($message . ' Profile photos were not imported: run Database Verification, and check the PHP GD extension is on.');
+            } else {
+                $ph = ['set' => 0, 'removed' => 0, 'refused' => 0];
+                foreach ($dnToUserId as $dn => $uid) {
+                    $bytes = $photoByDn[$dn] ?? null;
+                    try {
+                        $r = personPhotoSetFromSync($conn, 'user', (int)$uid, $bytes, 'ldap', $pid, $bytes !== null ? sha1($bytes) : null);
+                    } catch (Throwable $e) {
+                        $r = 'refused';
+                        error_log('[dsync] photo for ' . $dn . ': ' . $e->getMessage());
+                    }
+                    if (isset($ph[$r])) $ph[$r]++;
+                }
+                $message = trim($message . sprintf(' Profile photos: %d new or changed, %d removed.', $ph['set'], $ph['removed']));
+                if ($ph['refused'] > 0) $message .= sprintf(' Photos that could not be used (not a JPEG, PNG or WebP, or under %d pixels): %d.', PERSON_PHOTO_MIN_SYNC_SIDE, $ph['refused']);
+            }
+        }
 
         // ---- GH #505 stage 2: groups, for access services -------------------
         // After the people, so every member just created or moved is matched by DN.

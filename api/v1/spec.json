@@ -21014,6 +21014,293 @@
             ]
         },
         {
+            "section": "Profile photos",
+            "items": [
+                {
+                    "m": "GET",
+                    "p": "\/users\/{id}\/photo",
+                    "perm": "profile_photos.read",
+                    "s": "Get a requester's photo details",
+                    "d": "Whether the requester has a profile photo (discussion #545), where it came from - source manual (uploaded by an analyst), self (the analyst's own), api, entra (Microsoft 365) or ldap (Active Directory) - when it last changed, and the two content paths. Works while System -> Profile photos is off. A requester outside the key's companies answers 404.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Requester id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Profile photos",
+                    "slug": "get-users-id-photo",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Has a photo?",
+                                "path": {
+                                    "id": "12"
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such requester, or one outside the key's companies."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not created the profile photo table yet."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/users\/{id}\/photo\/content",
+                    "perm": "profile_photos.read",
+                    "s": "Download a requester's photo",
+                    "d": "The picture itself: a square JPEG, 96 or 32 pixels. 404 when there is none.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Requester id",
+                            "req": true
+                        },
+                        {
+                            "name": "size",
+                            "in": "query",
+                            "desc": "96 (the default) or 32",
+                            "req": false
+                        }
+                    ],
+                    "section": "Profile photos",
+                    "slug": "get-users-id-photo-content",
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such requester, or no photo."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "PUT",
+                    "p": "\/users\/{id}\/photo",
+                    "perm": "profile_photos.update",
+                    "s": "Set a requester's photo",
+                    "d": "The picture is the raw request body (Content-Type image\/jpeg, image\/png or image\/webp) - not JSON, not multipart, not base64. At least 96 pixels on each side, 5 MB at most; it is cut to a square from the middle and stored at 96 and 32 pixels. Counts as set by hand (source api), so a Microsoft 365 or Active Directory import never replaces it. The key's analyst ALSO needs the Tickets permission \"Upload and remove other people's and analysts' profile photos\" (administrators always) - otherwise 403. Answers with the photo details. For clients that can only send GET and POST, POST with X-HTTP-Method-Override: PUT works too.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Requester id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Profile photos",
+                    "slug": "put-users-id-photo",
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst lacks the Tickets photo permission."
+                            },
+                            {
+                                "code": 413,
+                                "slug": "too_large",
+                                "when": "The picture is larger than 5 MB."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_file",
+                                "when": "Not a JPEG, PNG or WebP picture, under 96 pixels on a side, or unreadable."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "missing_body",
+                                "when": "No picture in the body."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/users\/{id}\/photo",
+                    "perm": "profile_photos.delete",
+                    "s": "Remove a requester's photo",
+                    "d": "Initials show again. Same permission rule as PUT. A photo that came from a directory comes back at its next import unless one is set by hand. Answers with the photo details (has_photo false).",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Requester id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Profile photos",
+                    "slug": "delete-users-id-photo",
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst lacks the Tickets photo permission."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/analysts\/{id}\/photo",
+                    "perm": "profile_photos.read",
+                    "s": "Get a analyst's photo details",
+                    "d": "Whether the analyst has a profile photo (discussion #545), where it came from - source manual (uploaded by an analyst), self (the analyst's own), api, entra (Microsoft 365) or ldap (Active Directory) - when it last changed, and the two content paths. Works while System -> Profile photos is off.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Analyst id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Profile photos",
+                    "slug": "get-analysts-id-photo",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Has a photo?",
+                                "path": {
+                                    "id": "12"
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such analyst."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not created the profile photo table yet."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/analysts\/{id}\/photo\/content",
+                    "perm": "profile_photos.read",
+                    "s": "Download a analyst's photo",
+                    "d": "The picture itself: a square JPEG, 96 or 32 pixels. 404 when there is none.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Analyst id",
+                            "req": true
+                        },
+                        {
+                            "name": "size",
+                            "in": "query",
+                            "desc": "96 (the default) or 32",
+                            "req": false
+                        }
+                    ],
+                    "section": "Profile photos",
+                    "slug": "get-analysts-id-photo-content",
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "No such analyst, or no photo."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "PUT",
+                    "p": "\/analysts\/{id}\/photo",
+                    "perm": "profile_photos.update",
+                    "s": "Set a analyst's photo",
+                    "d": "The picture is the raw request body (Content-Type image\/jpeg, image\/png or image\/webp) - not JSON, not multipart, not base64. At least 96 pixels on each side, 5 MB at most; it is cut to a square from the middle and stored at 96 and 32 pixels. Counts as set by hand (source api), so a Microsoft 365 or Active Directory import never replaces it. The key's analyst ALSO needs the Tickets permission \"Upload and remove other people's and analysts' profile photos\" (administrators always), unless it is their own photo and System -> Profile photos lets analysts set their own - otherwise 403. Answers with the photo details. For clients that can only send GET and POST, POST with X-HTTP-Method-Override: PUT works too.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Analyst id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Profile photos",
+                    "slug": "put-analysts-id-photo",
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst lacks the Tickets photo permission."
+                            },
+                            {
+                                "code": 413,
+                                "slug": "too_large",
+                                "when": "The picture is larger than 5 MB."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_file",
+                                "when": "Not a JPEG, PNG or WebP picture, under 96 pixels on a side, or unreadable."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "missing_body",
+                                "when": "No picture in the body."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/analysts\/{id}\/photo",
+                    "perm": "profile_photos.delete",
+                    "s": "Remove a analyst's photo",
+                    "d": "Initials show again. Same permission rule as PUT. A photo that came from a directory comes back at its next import unless one is set by hand. Answers with the photo details (has_photo false).",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Analyst id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Profile photos",
+                    "slug": "delete-analysts-id-photo",
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst lacks the Tickets photo permission."
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
             "section": "Companies",
             "items": [
                 {
