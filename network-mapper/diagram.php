@@ -1841,6 +1841,19 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
                                   min-width: 32px; height: 28px; padding: 0 10px; font-size: var(--font-size-sm, 12px); font-weight: 600; }
         .nm-present-zoom button:hover, .nm-present-zoom button:focus-visible { background: rgba(255, 255, 255, 0.18); outline: none; }
         .nm-editor.is-presenting .nm-present-zoom { display: flex; }
+        /* Discussion #503: the Layers list while presenting, above the zoom pill. */
+        .nm-present-zoom .nm-present-layers-btn { padding-left: var(--space-3, 12px); padding-right: var(--space-3, 12px); }
+        .nm-present-layers { position: fixed; bottom: 62px; right: 14px; z-index: 2001; min-width: 220px; max-width: 320px; max-height: 60vh; overflow: auto;
+            background: var(--surface, #fff); color: var(--text, #0f172a); border: 1px solid var(--border, #e2e8f0);
+            border-radius: var(--radius-lg, 10px); box-shadow: var(--shadow, 0 10px 30px rgba(15, 23, 42, 0.2)); padding: var(--space-2, 8px); }
+        .nm-present-layers[hidden] { display: none; }
+        .nm-editor:not(.is-presenting) .nm-present-layers { display: none; }
+        .nm-present-layers-head { font-weight: 600; font-size: var(--font-size-sm, 13px); padding: var(--space-1, 4px) var(--space-2, 8px); }
+        .nm-present-layers label { display: flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-1, 4px) var(--space-2, 8px);
+            border-radius: var(--radius-sm, 6px); cursor: pointer; font-size: var(--font-size-sm, 13px); }
+        .nm-present-layers label:hover { background: var(--surface-hover, #f1f5f9); }
+        .nm-present-layers .nm-pl-count { margin-left: auto; color: var(--text-dim, #64748b); font-size: var(--font-size-xs, 12px); }
+        .nm-present-layers-hint { color: var(--text-dim, #64748b); font-size: var(--font-size-xs, 12px); padding: var(--space-1, 4px) var(--space-2, 8px) 0; }
         /* Zoomed in while presenting: the diagram is bigger than the screen, so it scrolls. */
         .nm-editor.is-presenting.is-present-zoomed .nm-canvas { overflow: auto !important; }
         /* Discussion #503: zoomed in, drag anywhere to move around (onPresentMouseDown). */
@@ -2028,10 +2041,13 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             <button class="nm-present-exit" id="presentExitBtn" onclick="NM.exitPresent()" title="<?php echo htmlspecialchars(t('network-mapper.editor.present_exit_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.editor.present_exit')); ?></button>
             <!-- Discussion #503: zoom while presenting (also the + - 0 keys) -->
             <div class="nm-present-zoom" role="group" aria-label="<?php echo htmlspecialchars(t('network-mapper.editor.present_zoom')); ?>">
+                <!-- Discussion #503: show or hide layers while presenting - nothing is saved -->
+                <button type="button" id="presentLayersBtn" class="nm-present-layers-btn" onclick="NM.togglePresentLayers()" aria-haspopup="true" aria-expanded="false" title="<?php echo htmlspecialchars(t('network-mapper.editor.present_layers_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.editor.present_layers')); ?></button>
                 <button type="button" onclick="NM.presentZoom(-1)" title="<?php echo htmlspecialchars(t('network-mapper.editor.present_zoom_out')); ?>" aria-label="<?php echo htmlspecialchars(t('network-mapper.editor.present_zoom_out')); ?>">&minus;</button>
                 <button type="button" onclick="NM.presentZoom(0)" title="<?php echo htmlspecialchars(t('network-mapper.editor.present_fit_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.editor.present_fit')); ?></button>
                 <button type="button" onclick="NM.presentZoom(1)" title="<?php echo htmlspecialchars(t('network-mapper.editor.present_zoom_in')); ?>" aria-label="<?php echo htmlspecialchars(t('network-mapper.editor.present_zoom_in')); ?>">+</button>
             </div>
+            <div class="nm-present-layers" id="presentLayers" role="dialog" aria-label="<?php echo htmlspecialchars(t('network-mapper.editor.present_layers')); ?>" hidden></div>
             <!-- Detail panel (slides in when a node is selected). Sits beside
                  the canvas inside the same wrap so it shrinks the canvas
                  rather than overlaying it — a chunk-D-only addition. -->
@@ -2352,7 +2368,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
     <script>window.NM_CMDB = <?php echo $nmCmdb ? 'true' : 'false'; ?>; window.NM_CMDB_OFF = <?php echo json_encode(moduleIsEnabled(connectToDatabase(), 'cmdb') ? '' : moduleDisabledMessage('cmdb')); ?>;   // GH #217</script>
     <script src="../assets/js/network-mapper-shapes.js?v=2"></script>   <!-- GH #433: shape library -->
     <script src="../assets/js/network-mapper-background.js?v=2"></script>   <!-- discussion #434: PDF page + big pictures, in the browser -->
-    <script src="../assets/js/network-mapper.js?v=27"></script>
+    <script src="../assets/js/network-mapper.js?v=28"></script>
     <script>
         NM.init(<?php echo $diagramId; ?>);
 

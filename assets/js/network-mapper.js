@@ -3607,6 +3607,7 @@
         renderShapes();
         renderPageTabs();
         renderLayersPanel();
+        renderPresentLayers();   // discussion #503: PageUp / PageDown while presenting
     }
 
     // ---- the tab bar ----
@@ -5657,6 +5658,7 @@
     let presentRestore = null;
     let presentFit = null;   // discussion #503: { zoom, w, h } from the last fit
     let presentPan = null;   // discussion #503: the press being dragged in Present
+    let presentLayerSnap = null;   // discussion #503: every layer's visibility when Present opened
 
     /**
      * Enters Present mode - hides the editor chrome and fits the diagram to the screen, remembering the
@@ -5670,6 +5672,7 @@
             scrollLeft: elCanvas ? elCanvas.scrollLeft : 0,
             scrollTop:  elCanvas ? elCanvas.scrollTop  : 0,
         };
+        presentLayerSnap = layers.map(l => ({ l, visible: l.visible }));   // discussion #503
         elEditor.classList.add('is-presenting');
         // Also mark <body> so CSS can reach elements that live outside
         // .nm-editor — specifically the module .header bar.
@@ -5794,6 +5797,42 @@
         presentItemClick(p.item);
     }
 
+    /**
+     * Discussion #503: the Layers list while presenting - show or hide layers to look at one thing
+     * (phones, printers, network) on the same plan. Only for this presentation: nothing is marked
+     * changed or saved, and leaving Present puts every layer back as it was (presentLayerSnap).
+     * TRAP: never markDirty() here - layer visibility is part of the saved diagram (Shapes and
+     * Layers developer guide), so a toggle that marked it changed would save a viewer's choice.
+     */
+    function togglePresentLayers(force) {
+        const box = document.getElementById('presentLayers');
+        const btn = document.getElementById('presentLayersBtn');
+        if (!box) return;
+        const open = typeof force === 'boolean' ? force : box.hidden;
+        box.hidden = !open;
+        if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) renderPresentLayers();
+    }
+    function renderPresentLayers() {
+        const box = document.getElementById('presentLayers');
+        if (!box || box.hidden) return;
+        const list = pageLayers(currentPage).slice().reverse();   // top layer first, as in the editor
+        const count = l => nodes.filter(n => itemPage(n) === currentPage && itemLayer(n) === l.layer_key).length
+                         + shapes.filter(s => itemPage(s) === currentPage && itemLayer(s) === l.layer_key).length;
+        box.innerHTML = '<div class="nm-present-layers-head">' + escapeHtml(t('network-mapper.editor.present_layers')) + '</div>'
+            + list.map(l => '<label><input type="checkbox" data-layer="' + l.layer_key + '"' + (l.visible === false ? '' : ' checked') + '>'
+                + '<span>' + escapeHtml(l.name) + '</span><span class="nm-pl-count">' + count(l) + '</span></label>').join('')
+            + '<div class="nm-present-layers-hint">' + escapeHtml(t('network-mapper.editor.present_layers_hint')) + '</div>';
+        box.querySelectorAll('input[data-layer]').forEach(cb => cb.addEventListener('change', () => {
+            const l = findLayer(currentPage, +cb.dataset.layer);
+            if (!l) return;
+            l.visible = cb.checked;
+            renderNodes();
+            renderShapes();
+            renderConnectors();
+        }));
+    }
+
     /** A click on an item in Present mode: opens its Knowledge article, if it has one. */
     function presentItemClick(el) {
         const key = el.dataset.key;
@@ -5804,6 +5843,14 @@
     /** Leaves Present mode and restores the zoom and scroll position from before. */
     function exitPresent() {
         if (!elEditor) return;
+        // Discussion #503: layers shown or hidden while presenting go back as they were.
+        togglePresentLayers(false);
+        if (presentLayerSnap) {
+            const changed = presentLayerSnap.some(s => s.l.visible !== s.visible);
+            presentLayerSnap.forEach(s => { s.l.visible = s.visible; });
+            presentLayerSnap = null;
+            if (changed) { renderNodes(); renderShapes(); renderConnectors(); renderLayersPanel(); }
+        }
         elEditor.classList.remove('is-present-zoomed');
         elEditor.classList.remove('is-presenting');
         document.body.classList.remove('nm-presenting');
@@ -6175,6 +6222,7 @@
         enterPresent,
         exitPresent,
         presentZoom,   // discussion #503
+        togglePresentLayers,   // discussion #503
         // export
         exportPng,
         exportPdf,

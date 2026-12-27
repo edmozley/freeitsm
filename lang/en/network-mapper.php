@@ -134,6 +134,9 @@ return [
         'present_zoom_out'   => 'Zoom out (-)',
         'present_fit'        => 'Fit',
         'present_fit_title'  => 'Fit the page to the screen (0)',
+        'present_layers'       => 'Layers',
+        'present_layers_title' => 'Show or hide layers while presenting',
+        'present_layers_hint'  => 'Only for this presentation - nothing is saved.',
 
         // Read-only titles applied to gated buttons
         'readonly_save_title'    => 'This is a historical version — read-only',
