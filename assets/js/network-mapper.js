@@ -36,7 +36,8 @@
     const MIN_SAVING_VISIBLE_MS = 400;
     const GRID = 20;                // snap-to-grid pitch, matches the canvas dot grid
     const NODE_SIZES = {            // pixel icon size per node.size enum value
-        small: 40, medium: 56, large: 80
+        small: 40, medium: 56, large: 80,
+        marker: 16                  // discussion #503: a coloured dot in place of the icon, for a floor plan
     };
     const NODE_PADDING = 6;         // matches .nm-node padding in diagram.php
     const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -308,7 +309,9 @@
         ['click', 'dblclick', 'contextmenu'].forEach(type => elCanvas.addEventListener(type, e => {
             if (isPresenting()) { e.preventDefault(); e.stopPropagation(); }
         }, true));
-        elCanvas.addEventListener('wheel', onPresentWheel, { passive: false });
+        elCanvas.addEventListener('wheel', e => { hideHoverCard(); onPresentWheel(e); }, { passive: false });
+        elCanvas.addEventListener('mouseover', onPresentHover);           // discussion #503: details on hover
+        elCanvas.addEventListener('mouseleave', hideHoverCard);
 
         // Click on empty canvas / SVG-layer empty space clears selection
         elCanvas.addEventListener('mousedown', e => {
@@ -604,7 +607,19 @@
      */
     function nodeExtent(n) {
         const sz = NODE_SIZES[n.size] || NODE_SIZES.medium;
-        return { w: n.w || (sz + NODE_PADDING * 2), h: n.h || (sz + NODE_PADDING * 2 + 40) };
+        // Discussion #503: no room kept for a name that has been moved away or hidden.
+        const labelH = labelMode(n) === 'below' ? 40 : 0;
+        return { w: n.w || (sz + NODE_PADDING * 2), h: n.h || (sz + NODE_PADDING * 2 + labelH) };
+    }
+
+    /**
+     * Discussion #503: where a node's name goes - 'below' the icon (the default and every node
+     * before this), 'moved' to a spot of its own joined to the node by a thin line, or 'hidden'.
+     * Kept in the node's style (label, labelDx, labelDy), so no new column.
+     */
+    function labelMode(n) {
+        const m = n && n.style && n.style.label;
+        return m === 'moved' || m === 'hidden' ? m : 'below';
     }
 
     /** '#rrggbb' as 'rgba(r, g, b, a)' - the soft tint behind a coloured node. */
@@ -849,10 +864,18 @@
     function buildNodeEl(n) {
         const iconKey = n.icon_override || n.class_icon || 'box';
         const sizePx = NODE_SIZES[n.size] || NODE_SIZES.medium;
-        const iconSvg = window.nmRenderIcon ? window.nmRenderIcon(iconKey, sizePx - 12) : '';
+        const isMarker = n.size === 'marker';   // discussion #503: a coloured dot, not the icon
+        const iconSvg = isMarker ? '<span class="nm-node-dot"></span>'
+            : (window.nmRenderIcon ? window.nmRenderIcon(iconKey, sizePx - 12) : '');
+        const lm = labelMode(n);
 
         const el = document.createElement('div');
         el.className = 'nm-node';
+        if (isMarker) el.classList.add('is-marker');
+        if (lm !== 'below') {
+            el.classList.add('label-' + lm);
+            el.title = n.name + ' (' + (n.class_name || '') + ')';   // the name is not under it, so say it on hover
+        }
         if (n.is_planned) el.classList.add('is-planned');
         if (nodeKey(n) === selectedNodeKey) el.classList.add('selected');
         el.style.left = n.x + 'px';
@@ -901,11 +924,12 @@
         el.innerHTML =
             handleHtml +
             '<div class="nm-node-icon" style="height:' + sizePx + 'px;">' + iconSvg + '</div>' +
-            (n.is_planned ? '<span class="nm-node-planned-pill">' + escapeHtml(t('network-mapper.detail.planned_pill')) + '</span>' : '') +
+            (n.is_planned && !isMarker ? '<span class="nm-node-planned-pill">' + escapeHtml(t('network-mapper.detail.planned_pill')) + '</span>' : '') +
+            (lm !== 'below' ? '' :   // discussion #503: a moved name is its own element (buildNodeTag)
             '<div class="nm-node-label" title="' + escapeAttr(n.name + ' (' + (n.class_name || '') + ')') + '"'
                 + (n.style && window.nmTextCss ? ' style="' + escapeAttr(window.nmTextCss(n.style)) + '"' : '') + '>' +
                 escapeHtml(n.name) +
-            '</div>';
+            '</div>');
 
         addKbMark(el, n);   // GH #433
         el.addEventListener('mousedown', onNodeMouseDown);
@@ -1058,7 +1082,7 @@
             renderConnectors();
         }
         // Cheap DOM swap rather than full re-render
-        Array.from(elCanvasInner.querySelectorAll('.nm-node')).forEach(el => {
+        Array.from(elCanvasInner.querySelectorAll('.nm-node, .nm-node-tag')).forEach(el => {   // discussion #503: and moved names
             el.classList.toggle('selected', el.dataset.key === key);
         });
         // Drive the detail panel off the selection: open it when a node is
@@ -1276,6 +1300,121 @@
 
             elSvgLayer.appendChild(g);
         });
+        renderNodeTags();   // discussion #503: moved names follow their node, with their line
+    }
+
+    // =========================================================
+    //  Discussion #503: a node's name moved away from it
+    //  (Shadowtech87: "I could have a green dot or something in a room and the Name connected by a
+    //  line ... outside the room"). The name is its own element in elCanvasInner at the node's
+    //  position plus style.labelDx / labelDy, so it travels with the node; the line goes from the
+    //  centre of the icon or marker to the nearest point of the name. Dragging the name (current
+    //  version, unlocked layer) changes only labelDx / labelDy.
+    // =========================================================
+
+    /** Builds the moved-name element for one node. */
+    function buildNodeTag(n) {
+        const el = document.createElement('div');
+        el.className = 'nm-node-tag';
+        el.dataset.key = nodeKey(n);
+        if (nodeKey(n) === selectedNodeKey) el.classList.add('selected');
+        if (n.article_id) el.classList.add('has-article');
+        if (n.style && window.nmTextCss) el.style.cssText = window.nmTextCss(n.style);
+        el.textContent = n.name;
+        el.title = n.name + ' (' + (n.class_name || '') + ')';
+        el.addEventListener('mousedown', onTagMouseDown);
+        return el;
+    }
+
+    /** Where a moved name sits by default: just to the right of the node, level with its icon. */
+    function defaultTagOffset(n) {
+        const ib = nodeIconBBox(n);
+        return { dx: snap(ib.x - n.x + ib.w + GRID), dy: Math.round(ib.y - n.y + ib.h / 2 - 9) };
+    }
+
+    /** Puts every moved name in place and draws its line (called at the end of renderConnectors). */
+    function renderNodeTags() {
+        if (!elCanvasInner || !elSvgLayer) return;
+        Array.from(elSvgLayer.querySelectorAll('.nm-leader')).forEach(l => l.remove());
+        const tags = new Map();
+        elCanvasInner.querySelectorAll('.nm-node-tag').forEach(el => tags.set(el.dataset.key, el));
+        nodes.forEach(n => {
+            const key = String(nodeKey(n));
+            const el = tags.get(key);
+            tags.delete(key);
+            if (labelMode(n) !== 'moved' || !itemVisible(n)) { if (el) el.remove(); return; }
+            const tag = el || elCanvasInner.appendChild(buildNodeTag(n));
+            const off = (n.style && n.style.labelDx != null) ? { dx: +n.style.labelDx, dy: +n.style.labelDy || 0 } : defaultTagOffset(n);
+            const tx = n.x + off.dx, ty = n.y + off.dy;
+            tag.style.left = tx + 'px';
+            tag.style.top = ty + 'px';
+            // The line: centre of the icon to the nearest point on the name's box.
+            const ib = nodeIconBBox(n);
+            const cx = ib.x + ib.w / 2, cy = ib.y + ib.h / 2;
+            const w = tag.offsetWidth, h = tag.offsetHeight;
+            const px = Math.max(tx, Math.min(cx, tx + w)), py = Math.max(ty, Math.min(cy, ty + h));
+            if (Math.hypot(px - cx, py - cy) < ib.w / 2 + 2) return;   // the name sits on the icon: no line
+            const line = document.createElementNS(SVG_NS, 'line');
+            line.setAttribute('class', 'nm-leader');
+            line.setAttribute('x1', cx); line.setAttribute('y1', cy);
+            line.setAttribute('x2', px); line.setAttribute('y2', py);
+            line.setAttribute('stroke', n.colour_override || '#64748b');
+            elSvgLayer.appendChild(line);
+        });
+        tags.forEach(el => el.remove());   // nodes that have gone
+    }
+
+    let tagDrag = null;
+    /** A press on a moved name: selects its node and, where it can be edited, starts moving the name. */
+    function onTagMouseDown(e) {
+        if (e.button !== 0 || isPresenting()) return;
+        e.stopPropagation();
+        e.preventDefault();
+        const n = findNodeByKey(e.currentTarget.dataset.key);
+        if (!n) return;
+        selectNode(nodeKey(n));
+        if (!diagram || !diagram.is_current || itemLocked(n)) return;
+        const off = (n.style && n.style.labelDx != null) ? { dx: +n.style.labelDx, dy: +n.style.labelDy || 0 } : defaultTagOffset(n);
+        const c = canvasModelCoords(e);
+        tagDrag = { n, startX: c.x, startY: c.y, dx: off.dx, dy: off.dy, moved: false };
+        document.addEventListener('mousemove', onTagMouseMove);
+        document.addEventListener('mouseup', onTagMouseUp);
+    }
+    function onTagMouseMove(e) {
+        if (!tagDrag) return;
+        const c = canvasModelCoords(e);
+        const dx = Math.round(tagDrag.dx + c.x - tagDrag.startX), dy = Math.round(tagDrag.dy + c.y - tagDrag.startY);
+        const n = tagDrag.n;
+        if (n.style && n.style.labelDx === dx && n.style.labelDy === dy) return;
+        n.style = Object.assign({}, n.style || {}, { labelDx: dx, labelDy: dy });
+        tagDrag.moved = true;
+        renderNodeTags();
+    }
+    function onTagMouseUp() {
+        document.removeEventListener('mousemove', onTagMouseMove);
+        document.removeEventListener('mouseup', onTagMouseUp);
+        const d = tagDrag;
+        tagDrag = null;
+        if (d && d.moved) markDirty();
+    }
+
+    /** Sets where a node's name goes: 'below', 'moved' or 'hidden' (the Name buttons in the panel). */
+    function setNodeLabel(n, mode) {
+        if (!diagram || !diagram.is_current || labelMode(n) === mode) return;
+        const st = Object.assign({}, n.style || {});
+        if (mode === 'below') { delete st.label; delete st.labelDx; delete st.labelDy; }
+        else {
+            st.label = mode;
+            if (mode === 'moved' && st.labelDx == null) {
+                const off = defaultTagOffset(Object.assign({}, n, { style: st }));
+                st.labelDx = off.dx; st.labelDy = off.dy;
+            }
+        }
+        n.style = Object.keys(st).length ? st : null;
+        rerenderNode(n);
+        renderConnectors();
+        markDirty();
+        renderNodeStyleControls(n);
     }
 
     // ---- GH #433: connector ends, look and routing ----
@@ -1655,10 +1794,20 @@
         const sizes = document.getElementById('ndIconSize');
         if (sizes) {
             const curSize = n.size || 'medium';
-            sizes.innerHTML = ['small', 'medium', 'large'].map(s =>
+            sizes.innerHTML = ['marker', 'small', 'medium', 'large'].map(s =>   // discussion #503: marker
                 '<button type="button" data-size="' + s + '" class="' + (s === curSize ? 'active' : '') + '"' + (editable ? '' : ' disabled') + '>'
                 + escapeHtml(t('network-mapper.detail.size_' + s)) + '</button>').join('');
             sizes.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setNodeIconSize(n, b.dataset.size)));
+        }
+        const labels = document.getElementById('ndLabelPos');   // discussion #503
+        if (labels) {
+            const cur = labelMode(n);
+            labels.innerHTML = ['below', 'moved', 'hidden'].map(m =>
+                '<button type="button" data-label="' + m + '" class="' + (m === cur ? 'active' : '') + '"' + (editable ? '' : ' disabled') + '>'
+                + escapeHtml(t('network-mapper.detail.label_' + m)) + '</button>').join('');
+            labels.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setNodeLabel(n, b.dataset.label)));
+            const hint = document.getElementById('ndLabelHint');
+            if (hint) hint.style.display = (editable && cur === 'moved') ? '' : 'none';
         }
         const box = document.getElementById('ndBoxSize');
         if (box) {
@@ -1736,16 +1885,9 @@
         }
     }
 
-    /** Renders the property rows in the detail panel, skipping properties with no value (per-type rules). */
-    function renderNodeProperties(props) {
-        // Filter out empty values — Ed's explicit ask is "don't show empty
-        // properties". Per-type emptiness rules:
-        //   text/dropdown: null or empty string
-        //   number:        null (zero IS a value, show it)
-        //   date:          null or empty string
-        //   boolean:       null (explicit yes/no should both show)
-        //   object_ref:    value (the int id) is null/0
-        const withValues = props.filter(p => {
+    /** The properties that have a value (per-type rules) - the detail panel and, discussion #503, the hover card. */
+    function shownProps(props) {
+        return props.filter(p => {
             switch (p.property_type) {
                 case 'text':
                 case 'dropdown': return p.value !== null && p.value !== undefined && String(p.value).trim() !== '';
@@ -1756,6 +1898,18 @@
                 default: return p.value !== null && p.value !== undefined && String(p.value).trim() !== '';
             }
         });
+    }
+
+    /** Renders the property rows in the detail panel, skipping properties with no value (per-type rules). */
+    function renderNodeProperties(props) {
+        // Filter out empty values — Ed's explicit ask is "don't show empty
+        // properties". Per-type emptiness rules:
+        //   text/dropdown: null or empty string
+        //   number:        null (zero IS a value, show it)
+        //   date:          null or empty string
+        //   boolean:       null (explicit yes/no should both show)
+        //   object_ref:    value (the int id) is null/0
+        const withValues = shownProps(props);
 
         if (!withValues.length) {
             elNdProperties.innerHTML = '<div class="nm-prop-empty">' + escapeHtml(t('network-mapper.detail.properties_empty')) + '</div>';
@@ -5769,11 +5923,12 @@
         if (!isPresenting() || e.button !== 0) return;
         e.preventDefault();
         e.stopPropagation();
+        hideHoverCard();
         presentPan = {
             x: e.clientX, y: e.clientY,
             left: elCanvas.scrollLeft, top: elCanvas.scrollTop,
             moved: false,
-            item: e.target.closest ? e.target.closest('.nm-node, .nm-shape') : null,
+            item: e.target.closest ? e.target.closest('.nm-node, .nm-shape, .nm-node-tag') : null,
         };
         document.addEventListener('mousemove', onPresentPanMove);
         document.addEventListener('mouseup', onPresentPanUp);
@@ -5833,10 +5988,78 @@
         }));
     }
 
+    // ---- Discussion #503: an object's details on hover while presenting ----
+    // ("hover over specific CMDB objects and at a quick glance get details on what is where").
+    // The same properties the detail panel shows (shownProps), read from the CMDB once per object.
+    // Only while presenting: in the editor a click already opens the detail panel.
+    let hoverTimer = null, hoverKey = null;
+    const hoverCache = new Map();
+
+    function onPresentHover(e) {
+        if (!isPresenting() || presentPan) return;
+        const el = e.target.closest ? e.target.closest('.nm-node, .nm-node-tag') : null;
+        const key = el ? el.dataset.key : null;
+        if (key === hoverKey) return;
+        hideHoverCard();
+        hoverKey = key;
+        if (!key) return;
+        hoverTimer = setTimeout(() => { const n = findNodeByKey(key); if (n && hoverKey === key) showHoverCard(n, el); }, 250);
+    }
+
+    function hideHoverCard() {
+        clearTimeout(hoverTimer);
+        hoverKey = null;
+        const c = document.getElementById('nmHoverCard');
+        if (c) c.hidden = true;
+    }
+
+    async function showHoverCard(n, el) {
+        let card = document.getElementById('nmHoverCard');
+        if (!card) {
+            card = document.createElement('div');
+            card.id = 'nmHoverCard';
+            card.className = 'nm-hover-card';
+            card.setAttribute('role', 'tooltip');
+            document.body.appendChild(card);
+        }
+        const key = nodeKey(n);
+        const draw = props => {
+            if (hoverKey !== key) return;
+            const rows = props ? shownProps(props) : null;
+            card.innerHTML = '<div class="nm-hover-name">' + escapeHtml(n.name) + '</div>'
+                + '<div class="nm-hover-class">' + escapeHtml(n.class_name || '') + '</div>'
+                + (rows === null ? '<div class="nm-hover-note">' + escapeHtml(t('network-mapper.detail.properties_loading')) + '</div>'
+                    : rows.slice(0, 8).map(p => '<div class="nm-prop-row"><span class="nm-prop-label">' + escapeHtml(p.label || p.property_key || '')
+                        + '</span>' + renderPropertyValue(p) + '</div>').join('')
+                      + (rows.length > 8 ? '<div class="nm-hover-note">' + escapeHtml(t('network-mapper.editor.present_hover_more', { count: rows.length - 8 })) + '</div>' : ''))
+                + (n.article_id ? '<div class="nm-hover-note">' + escapeHtml(t('network-mapper.editor.present_hover_article')) + '</div>' : '');
+            card.hidden = false;
+            // Beside the item, kept on the screen.
+            const r = el.getBoundingClientRect(), cw = card.offsetWidth, ch = card.offsetHeight;
+            let x = r.right + 10, y = r.top;
+            if (x + cw > window.innerWidth - 8) x = Math.max(8, r.left - cw - 10);
+            if (y + ch > window.innerHeight - 8) y = Math.max(8, window.innerHeight - ch - 8);
+            card.style.left = x + 'px';
+            card.style.top = y + 'px';
+        };
+        const id = n.cmdb_object_id;
+        if (hoverCache.has(id)) { draw(hoverCache.get(id)); return; }
+        draw(null);
+        let props = [];
+        try {
+            const resp = await fetch(CMDB_API + 'get_object.php?id=' + encodeURIComponent(id), { credentials: 'same-origin' });
+            const data = await resp.json();
+            if (data.success && data.object) props = data.object.properties || [];
+        } catch (_) { /* the name and class are still worth showing */ }
+        hoverCache.set(id, props);
+        draw(props);
+    }
+
     /** A click on an item in Present mode: opens its Knowledge article, if it has one. */
     function presentItemClick(el) {
         const key = el.dataset.key;
-        const item = el.classList.contains('nm-node') ? findNodeByKey(key) : findShapeByKey(key);
+        const isNode = el.classList.contains('nm-node') || el.classList.contains('nm-node-tag');   // a moved name is its node
+        const item = isNode ? findNodeByKey(key) : findShapeByKey(key);
         if (item && item.article_id) openArticle(item.article_id);   // GH #433
     }
 
@@ -5845,6 +6068,7 @@
         if (!elEditor) return;
         // Discussion #503: layers shown or hidden while presenting go back as they were.
         togglePresentLayers(false);
+        hideHoverCard();
         if (presentLayerSnap) {
             const changed = presentLayerSnap.some(s => s.l.visible !== s.visible);
             presentLayerSnap.forEach(s => { s.l.visible = s.visible; });

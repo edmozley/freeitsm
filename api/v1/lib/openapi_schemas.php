@@ -8824,6 +8824,10 @@ return array (
                 array (
                   'type' => 'integer',
                 ),
+                'marker' => 
+                array (
+                  'type' => 'integer',
+                ),
               ),
             ),
           ),
@@ -8942,12 +8946,13 @@ return array (
             0 => 'small',
             1 => 'medium',
             2 => 'large',
+            3 => 'marker',
           ),
         ),
         'size_px' => 
         array (
           'type' => 'integer',
-          'description' => 'Pixel footprint for this size class (small=40, medium=56, large=80).',
+          'description' => 'Pixel footprint for this size class (small=40, medium=56, large=80, marker=16 - a coloured dot in place of the icon).',
         ),
         'icon' => 
         array (
@@ -9105,6 +9110,11 @@ return array (
         array (
           'type' => 'integer',
           'example' => 80,
+        ),
+        'marker' => 
+        array (
+          'type' => 'integer',
+          'example' => 16,
         ),
       ),
     ),

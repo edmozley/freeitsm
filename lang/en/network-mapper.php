@@ -137,6 +137,8 @@ return [
         'present_layers'       => 'Layers',
         'present_layers_title' => 'Show or hide layers while presenting',
         'present_layers_hint'  => 'Only for this presentation - nothing is saved.',
+        'present_hover_more'    => 'and {count} more in the CMDB',
+        'present_hover_article' => 'Click to open its Knowledge article',
 
         // Read-only titles applied to gated buttons
         'readonly_save_title'    => 'This is a historical version — read-only',
@@ -167,6 +169,13 @@ return [
         'size_small'       => 'Small',
         'size_medium'      => 'Medium',
         'size_large'       => 'Large',
+        // Discussion #503: a dot in place of the icon, and where the name goes
+        'size_marker'      => 'Marker',
+        'label_pos'        => 'Name',
+        'label_below'      => 'Below',
+        'label_moved'      => 'Moved',
+        'label_hidden'     => 'Hidden',
+        'label_moved_hint' => 'Drag the name anywhere - a line joins it to the object.',
         'box'              => 'Box size',
         'box_auto'         => 'Automatic',
         'box_value'        => '{w} × {h}',

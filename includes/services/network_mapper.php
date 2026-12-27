@@ -33,7 +33,8 @@ require_once __DIR__ . '/network_articles.php';   // GH #433: links to Knowledge
 
 class NetworkMapperService
 {
-    const NODE_SIZES  = ['small' => 40, 'medium' => 56, 'large' => 80];
+    // Discussion #503: 'marker' is a small coloured dot instead of the icon, for a floor plan.
+    const NODE_SIZES  = ['small' => 40, 'medium' => 56, 'large' => 80, 'marker' => 16];
     const LINE_STYLES = ['solid', 'dashed', 'dotted'];
 
     // ======================================================================
@@ -688,9 +689,13 @@ class NetworkMapperService
             'font'        => ['sans', 'serif', 'mono', 'arial', 'verdana', 'tahoma', 'trebuchet', 'georgia', 'times', 'courier', 'comic'],
             'align'       => ['left', 'center', 'right'],
             'valign'      => ['top', 'middle', 'bottom'],
+            // Discussion #503: where a node's name goes - under the icon (the default), moved
+            // somewhere of its own (labelDx / labelDy from the node, joined by a line) or hidden.
+            'label'       => ['below', 'moved', 'hidden'],
         ];
         $colours = ['fillColour', 'fillColour2', 'strokeColour', 'fontColour'];
-        $numbers = ['strokeWidth' => [0, 20], 'opacity' => [0, 100], 'rounded' => [0, 500], 'fontSize' => [6, 96]];
+        $numbers = ['strokeWidth' => [0, 20], 'opacity' => [0, 100], 'rounded' => [0, 500], 'fontSize' => [6, 96],
+                    'labelDx' => [-5000, 5000], 'labelDy' => [-5000, 5000]];
         $bools = ['shadow', 'bold', 'italic', 'underline'];
         $out = [];
         foreach ($enums as $k => $allowed) {
@@ -858,7 +863,7 @@ class NetworkMapperService
     /**
      * Validates a node size against NODE_SIZES.
      *
-     * @param string $size  a NODE_SIZES key: 'small', 'medium' or 'large'
+     * @param string $size  a NODE_SIZES key: 'small', 'medium', 'large' or 'marker'
      */
     private static function validateSize(string $size): string
     {

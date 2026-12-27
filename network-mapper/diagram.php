@@ -931,6 +931,29 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             box-shadow: 0 0 0 3px rgba(6,182,212,0.18), 0 4px 12px rgba(6,182,212,0.18);
         }
 
+        /* Discussion #503: Marker - a coloured dot in place of the icon, small enough for one room of a
+           floor plan, with no white box over the plan behind it. Its colour is the node colour. */
+        .nm-node.is-marker, .nm-node.is-marker:hover, .nm-node.is-marker.selected { background: transparent; }
+        .nm-node-dot { display: block; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box;
+            background: var(--nmc, var(--nm-accent, #0e7490)); border: 2px solid var(--surface, #fff); box-shadow: 0 0 0 1px var(--text-dim, #64748b); }
+        /* A name moved away from its node (labelDx / labelDy), joined to it by .nm-leader. */
+        .nm-node-tag { position: absolute; z-index: 2; white-space: nowrap; cursor: grab; user-select: none;
+            font-size: var(--font-size-xs, 11px); font-weight: 600; color: var(--text, #1f2937); line-height: 1.3;
+            background: var(--surface, #fff); border: 1px solid transparent; border-radius: var(--radius-sm, 4px); padding: 0 var(--space-1, 4px); }
+        .nm-node-tag:hover { border-color: var(--nm-accent, #06b6d4); }
+        .nm-node-tag.selected { border-color: var(--nm-accent, #06b6d4); outline: 2px solid var(--nm-accent-soft, #cffafe); }
+        .nm-editor.is-presenting .nm-node-tag.selected { border-color: transparent; outline: none; }
+        .nm-leader { stroke-width: 1.25; pointer-events: none; }
+        #ndLabelHint { display: block; }
+        /* Details on hover while presenting (showHoverCard). */
+        .nm-hover-card { position: fixed; z-index: 2003; pointer-events: none; min-width: 200px; max-width: 320px;
+            background: var(--surface, #fff); color: var(--text, #0f172a); border: 1px solid var(--border, #e2e8f0);
+            border-radius: var(--radius-md, 8px); box-shadow: var(--shadow, 0 10px 30px rgba(15, 23, 42, 0.2)); padding: var(--space-2, 8px) var(--space-3, 12px); }
+        .nm-hover-card[hidden] { display: none; }
+        .nm-hover-name { font-weight: 700; font-size: var(--font-size-sm, 13px); }
+        .nm-hover-class { color: var(--text-dim, #64748b); font-size: var(--font-size-xs, 12px); margin-bottom: var(--space-1, 4px); }
+        .nm-hover-note { color: var(--text-dim, #64748b); font-size: var(--font-size-xs, 12px); margin-top: var(--space-1, 4px); }
+
         .nm-fmt-section { border-top: 1px solid var(--border-soft, #f3f4f6); padding: 10px 0 6px; }
         .nm-fmt-section:first-child { border-top: 0; padding-top: 0; }
         .nm-fmt-title {
@@ -2086,6 +2109,12 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
                             <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.icon_size')); ?></span>
                             <span class="nm-detail-value"><span class="nm-seg" id="ndIconSize"></span></span>
                         </div>
+                        <!-- Discussion #503: where the name goes - under the icon, moved (with a line), or hidden -->
+                        <div class="nm-detail-field">
+                            <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.label_pos')); ?></span>
+                            <span class="nm-detail-value"><span class="nm-seg" id="ndLabelPos"></span>
+                                <span class="nm-detail-hint" id="ndLabelHint"><?php echo htmlspecialchars(t('network-mapper.detail.label_moved_hint')); ?></span></span>
+                        </div>
                         <div class="nm-detail-field">
                             <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.box')); ?></span>
                             <span class="nm-detail-value nm-detail-icon-row">
@@ -2368,7 +2397,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
     <script>window.NM_CMDB = <?php echo $nmCmdb ? 'true' : 'false'; ?>; window.NM_CMDB_OFF = <?php echo json_encode(moduleIsEnabled(connectToDatabase(), 'cmdb') ? '' : moduleDisabledMessage('cmdb')); ?>;   // GH #217</script>
     <script src="../assets/js/network-mapper-shapes.js?v=2"></script>   <!-- GH #433: shape library -->
     <script src="../assets/js/network-mapper-background.js?v=2"></script>   <!-- discussion #434: PDF page + big pictures, in the browser -->
-    <script src="../assets/js/network-mapper.js?v=28"></script>
+    <script src="../assets/js/network-mapper.js?v=29"></script>
     <script>
         NM.init(<?php echo $diagramId; ?>);
 

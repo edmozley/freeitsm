@@ -54,7 +54,7 @@
  * Depends on cmdb.php (apiCmdbClassDefs) — index.php requires it earlier.
  */
 
-const API_NM_NODE_SIZES_PX = ['small' => 40, 'medium' => 56, 'large' => 80];
+const API_NM_NODE_SIZES_PX = ['small' => 40, 'medium' => 56, 'large' => 80, 'marker' => 16];   // discussion #503: marker
 const API_NM_LINE_STYLES   = ['solid', 'dashed', 'dotted'];
 
 // Diagram-level WRITES (create/save/delete/version) are delegated to
@@ -405,7 +405,7 @@ function apiNmValidateObjectExists(PDO $conn, int $objectId, ?array $apiKey = nu
  * Returns the node size when it is a known size class, otherwise answers 422 listing the
  * valid ones.
  *
- * @param string $size  the requested node size class - small, medium or large
+ * @param string $size  the requested node size class - small, medium, large or marker
  */
 function apiNmValidateSize(string $size): string {
     if (!isset(API_NM_NODE_SIZES_PX[$size])) {
