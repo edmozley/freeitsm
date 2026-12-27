@@ -933,7 +933,11 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
 
         /* Discussion #503: Marker - a coloured dot in place of the icon, small enough for one room of a
            floor plan, with no white box over the plan behind it. Its colour is the node colour. */
-        .nm-node.is-marker, .nm-node.is-marker:hover, .nm-node.is-marker.selected { background: transparent; }
+        /* TRAP: also beat .nm-node.has-colour, which tints the box and its border in the node colour -
+           on a marker that drew a pale pill round every coloured dot (found making the #503 guide). */
+        .nm-node.is-marker, .nm-node.is-marker:hover, .nm-node.is-marker.selected,
+        .nm-node.is-marker.has-colour, .nm-node.is-marker.has-colour:hover { background: transparent; border-color: transparent; box-shadow: none; }
+        .nm-node.is-marker.selected, .nm-node.is-marker.has-colour.selected { border-color: var(--nm-accent, #06b6d4); }
         .nm-node-dot { display: block; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box;
             background: var(--nmc, var(--nm-accent, #0e7490)); border: 2px solid var(--surface, #fff); box-shadow: 0 0 0 1px var(--text-dim, #64748b); }
         /* A name moved away from its node (labelDx / labelDy), joined to it by .nm-leader. */
