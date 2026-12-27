@@ -71,7 +71,7 @@
     "lms/my-courses.php": 2,
     "lms/test.php": 1,
     "morning-checks/index.php": 2,
-    "network-mapper/diagram.php": 156,
+    "network-mapper/includes/editor_styles.php": 156,
     "network-mapper/index.php": 12,
     "problem-management/index.php": 4,
     "process-mapper/settings/index.php": 2,

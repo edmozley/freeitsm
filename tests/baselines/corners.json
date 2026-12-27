@@ -115,7 +115,7 @@
     "morning-checks/help.php": 2,
     "morning-checks/settings/index.php": 2,
     "morning-checks/style.css": 10,
-    "network-mapper/diagram.php": 6,
+    "network-mapper/includes/editor_styles.php": 6,
     "problem-management/index.php": 1,
     "problem-management/settings/index.php": 1,
     "reporting/index.php": 1,
