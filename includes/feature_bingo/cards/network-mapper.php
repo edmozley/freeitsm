@@ -250,4 +250,20 @@ return [
         'link'     => 'network-mapper/',
         'check'    => ['any', [['rows', 'network_diagram_nodes', "style LIKE '%\"mapLink\"%'"], ['rows', 'network_diagram_shapes', "style LIKE '%\"mapLink\"%'"]]],
     ],
+    [
+        // Discussion #503, stage 1 of Network-Mapper-Viewing-Design.
+        'id'       => 'network-mapper.read_only',
+        'module'   => 'network-mapper',
+        'tier'     => 'extra',
+        'category' => 'security',
+        'title'    => 'Read only access to Network Mapper',
+        'what'     => 'Granting Network Mapper at the Read only level - open, present and export every diagram, change nothing.',
+        'why'      => 'People who need to see the maps - another support tier, an auditor - can use them without any risk of moving or deleting something.',
+        'done'     => 'An analyst or a team has Read only access to Network Mapper.',
+        'link'     => 'system/modules/',
+        'check'    => ['any', [
+            ['rows', 'analyst_modules', "module_key = 'network-mapper' AND access_level = 'read'"],
+            ['rows', 'team_modules', "module_key = 'network-mapper' AND access_level = 'read'"],
+        ]],
+    ],
 ];

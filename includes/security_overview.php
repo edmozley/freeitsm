@@ -147,6 +147,7 @@ function securityOverviewSessionOnly(): array
         'api/tickets/list_timezones.php'     => 'a list of time zones - signed in',
         'api/table-views/'    => 'saved table views - signed in',
         'api/talk/'           => 'Talk - signed-in analysts',
+        'api/people/photo.php' => 'profile photos - signed-in analysts who may see that person (discussion #545)',
     ];
 }
 
