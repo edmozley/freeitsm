@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3788 | Docs              | Fix         | README said 24 integrated modules; the app has 32 (the module menu, not counting System) - corrected. |
 | 3787 | Docs              | Improvement | Community: a FreeITSM Discord server (permanent invite discord.gg/EjNddVM2Dd, landing in #start-here with the welcome and house rules; bugs, ideas and security reports still go to GitHub) - linked from the README links row, the end of CONTRIBUTING.md and the website support page. |
 
 
