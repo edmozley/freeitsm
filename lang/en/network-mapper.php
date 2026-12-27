@@ -475,6 +475,17 @@ return [
         'link_article' => 'Link to article',
     ],
 
+    // Discussion #503: a node or shape that opens another map when clicked while presenting
+    'maplink' => [
+        'field'      => 'Opens map',
+        'none'       => 'No map',
+        'map_number' => 'Map #{id}',
+        'gone'       => 'That map has been deleted, or it cannot be opened.',
+        'hover'      => 'Click to open the map: {title}',
+        'back'       => 'Back',
+        'back_to'    => 'Back to {title}',
+    ],
+
     'kb' => [
         'state_draft'          => 'Draft',      // after a linked article's title - it is not published yet
         'state_archived'       => 'Archived',   // after a linked article's title - it has been archived

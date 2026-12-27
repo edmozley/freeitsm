@@ -1882,7 +1882,11 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         /* Discussion #503: zoomed in, drag anywhere to move around (onPresentMouseDown). */
         .nm-editor.is-presenting.is-present-zoomed .nm-canvas,
         .nm-editor.is-presenting.is-present-zoomed .nm-canvas * { cursor: grab; }
-        .nm-editor.is-presenting.is-present-zoomed .nm-canvas .has-article { cursor: pointer; }
+        .nm-editor.is-presenting.is-present-zoomed .nm-canvas .has-article,
+        .nm-editor.is-presenting .nm-canvas .has-map-link { cursor: pointer; }
+        /* Discussion #503: back to the map a link came from - the Exit pill's look, top left. */
+        .nm-present-exit.nm-present-back { right: auto; left: 14px; }
+        .nm-editor.is-presenting .nm-present-back:not(.is-shown) { display: none; }
         .nm-editor.is-present-panning .nm-canvas,
         .nm-editor.is-present-panning .nm-canvas * { cursor: grabbing !important; }
         /* Canvas-wrap fills the editor; the dot-grid background that normally
@@ -2062,6 +2066,8 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             </div>
             <!-- Floating Exit pill in Present mode (hidden until .nm-editor.is-presenting) -->
             <button class="nm-present-exit" id="presentExitBtn" onclick="NM.exitPresent()" title="<?php echo htmlspecialchars(t('network-mapper.editor.present_exit_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.editor.present_exit')); ?></button>
+            <!-- Discussion #503: back to the map whose link opened this one (?from=) -->
+            <button type="button" class="nm-present-exit nm-present-back" id="presentBackBtn" onclick="NM.presentBack()"><?php echo htmlspecialchars(t('network-mapper.maplink.back')); ?></button>
             <!-- Discussion #503: zoom while presenting (also the + - 0 keys) -->
             <div class="nm-present-zoom" role="group" aria-label="<?php echo htmlspecialchars(t('network-mapper.editor.present_zoom')); ?>">
                 <!-- Discussion #503: show or hide layers while presenting - nothing is saved -->
@@ -2130,6 +2136,11 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
                         <div class="nm-detail-field">   <?php /* GH #433: a linked Knowledge article */ ?>
                             <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.kb.field')); ?></span>
                             <span class="nm-detail-value nm-kb-field" id="ndArticle"></span>
+                        </div>
+                        <!-- Discussion #503: clicking it while presenting opens another map -->
+                        <div class="nm-detail-field">
+                            <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.maplink.field')); ?></span>
+                            <span class="nm-detail-value nm-kb-field" id="ndMapLink"></span>
                         </div>
                     </div>
                     <div class="nm-detail-section" id="ndStyle"></div>   <?php /* GH #433: filled by renderNodeStyleEditor() */ ?>
@@ -2397,7 +2408,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
     <script>window.NM_CMDB = <?php echo $nmCmdb ? 'true' : 'false'; ?>; window.NM_CMDB_OFF = <?php echo json_encode(moduleIsEnabled(connectToDatabase(), 'cmdb') ? '' : moduleDisabledMessage('cmdb')); ?>;   // GH #217</script>
     <script src="../assets/js/network-mapper-shapes.js?v=2"></script>   <!-- GH #433: shape library -->
     <script src="../assets/js/network-mapper-background.js?v=2"></script>   <!-- discussion #434: PDF page + big pictures, in the browser -->
-    <script src="../assets/js/network-mapper.js?v=29"></script>
+    <script src="../assets/js/network-mapper.js?v=31"></script>
     <script>
         NM.init(<?php echo $diagramId; ?>);
 

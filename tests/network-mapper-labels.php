@@ -81,7 +81,21 @@ try {
     $st = $styleOf($nodesOf($d)[0]);
     check('the name keys sit beside the existing text style keys', $st === ['label' => 'moved', 'fontColour' => '#dc2626', 'labelDx' => 40, 'labelDy' => 0, 'bold' => true], json_encode($st));
 
+    echo "Opens another map\n";
+    $save(['style' => ['mapLink' => $d, 'label' => 'moved', 'labelDx' => 40, 'labelDy' => 0]]);
+    check('a map link is kept', ($styleOf($nodesOf($d)[0])['mapLink'] ?? null) === $d, (string)$nodesOf($d)[0]['style']);
+    $save(['style' => ['mapLink' => 0]]);
+    check('a map link of 0 is dropped', $nodesOf($d)[0]['style'] === null);
+    $save(['style' => ['mapLink' => 'abc']]);
+    check('...and one that is not a number', $nodesOf($d)[0]['style'] === null);
+    $saved = NetworkMapperService::saveDiagram($conn, $ctx, $d, ['nodes' => [['cmdb_object_id' => $objs[0], 'x' => 1, 'y' => 1, 'ref' => 'a']], 'connectors' => [],
+        'shapes' => [['shape_type' => 'rect', 'x' => 10, 'y' => 10, 'w' => 80, 'h' => 60, 'style' => ['mapLink' => $d], 'uid' => 'zz503a']]]);
+    $sh = $conn->prepare("SELECT style FROM network_diagram_shapes WHERE diagram_id = ?");
+    $sh->execute([$d]);
+    check('a shape keeps its map link too', (json_decode((string)$sh->fetchColumn(), true)['mapLink'] ?? null) === $d);
+
     echo "New version\n";
+    $save(['size' => 'marker', 'style' => ['label' => 'moved', 'labelDx' => 40, 'labelDy' => 0, 'mapLink' => $d]]);
     $v2 = NetworkMapperService::createVersion($conn, $ctx, $d, ['version_label' => 'v2']);
     $made[] = $v2;
     $row = $nodesOf($v2)[0];

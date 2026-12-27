@@ -695,7 +695,12 @@ class NetworkMapperService
         ];
         $colours = ['fillColour', 'fillColour2', 'strokeColour', 'fontColour'];
         $numbers = ['strokeWidth' => [0, 20], 'opacity' => [0, 100], 'rounded' => [0, 500], 'fontSize' => [6, 96],
-                    'labelDx' => [-5000, 5000], 'labelDy' => [-5000, 5000]];
+                    'labelDx' => [-5000, 5000], 'labelDy' => [-5000, 5000],
+                    // Discussion #503: the diagram this node or shape opens when clicked while presenting
+                    // (any version of it - the click opens that map's current version). Kept in the
+                    // style so a new version and the REST API carry it with no new column; a map that
+                    // has since been deleted just says so when clicked.
+                    'mapLink' => [1, 2147483647]];
         $bools = ['shadow', 'bold', 'italic', 'underline'];
         $out = [];
         foreach ($enums as $k => $allowed) {

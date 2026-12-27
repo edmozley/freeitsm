@@ -474,10 +474,42 @@
             renderPageOutline();
             renderBrandHeaderFooter();
             setStatus(autosaveOn ? 'saved' : 'off');
+            startFromLink();   // discussion #503
         } catch (e) {
             elTitle.textContent = t('network-mapper.editor.load_failed');
             elStatus.textContent = e.message;
         }
+    }
+
+    /**
+     * Discussion #503: a map opened from another map's link (?present=1&from=<id>) starts in Present,
+     * with Back to the map it came from. Once only - not when the diagram reloads after a save.
+     */
+    let startedFromLink = false;
+    function startFromLink() {
+        if (startedFromLink) return;
+        startedFromLink = true;
+        const q = new URLSearchParams(location.search);
+        const from = parseInt(q.get('from') || '', 10);
+        const back = document.getElementById('presentBackBtn');
+        if (back && from > 0) {
+            back.classList.add('is-shown');
+            back.dataset.from = String(from);
+            loadMapList().then(() => { back.textContent = t('network-mapper.maplink.back_to', { title: mapTitle(from) }); });
+        }
+        if (q.get('present') === '1') enterPresent();
+    }
+    /** Back to the map whose link opened this one, presenting it again. */
+    function presentBack() {
+        const b = document.getElementById('presentBackBtn');
+        const from = b ? parseInt(b.dataset.from || '', 10) : 0;
+        if (!(from > 0)) return;
+        // TRAP: go BACK in history when we came from that map - its own URL still holds its
+        // ?present=1&from=, so a chain (floor -> data centre -> rack) unwinds one map at a time.
+        // Opening it fresh with from=<this map> would point its Back here, round in a circle.
+        if (document.referrer && /diagram\.php\?/.test(document.referrer)
+            && new URLSearchParams(document.referrer.split('?')[1]).get('id') === String(from)) { history.back(); return; }
+        openLinkedMap(from, true);
     }
 
     /**
@@ -1823,6 +1855,7 @@
         const lay = document.getElementById('ndLayer');   // GH #433
         if (lay) { lay.innerHTML = layerSelectHtml(n, 'ndLayerSel'); bindLayerSelect('ndLayerSel', n); }
         renderKbField(document.getElementById('ndArticle'), n);   // GH #433
+        renderMapLinkField(document.getElementById('ndMapLink'), n);   // discussion #503
     }
 
     /** Sets (or with null clears) the selected node's colour. */
@@ -2956,6 +2989,7 @@
 
     /** The small book on a node or shape that links to an article; clicking it opens the article. */
     function addKbMark(el, it) {
+        if (mapLinkOf(it)) el.classList.add('has-map-link');   // discussion #503: opens another map
         if (!it.article_id) return;
         el.classList.add('has-article');
         const b = document.createElement('button');
@@ -2967,6 +3001,81 @@
         b.addEventListener('mousedown', e => { e.stopPropagation(); e.preventDefault(); });
         b.addEventListener('click', e => { e.stopPropagation(); openArticle(it.article_id); });
         el.appendChild(b);
+    }
+
+    // =========================================================
+    //  Discussion #503: a node or shape that opens another map
+    //  ("room 15 on this map is a Data Center ... click on something in there that would take me
+    //  to presentation mode of that sub map"). Kept in style.mapLink - any version of the target
+    //  chain; a click while presenting opens that chain's CURRENT version in Present, with a Back
+    //  button to the map it came from (?present=1&from=<id>).
+    // =========================================================
+    let mapList = null;   // [{id, title}] - the current version of every diagram, loaded once
+    async function loadMapList() {
+        if (mapList) return mapList;
+        try {
+            const resp = await fetch(API + 'list_diagrams.php', { credentials: 'same-origin' });
+            const data = await resp.json();
+            mapList = data.success ? (data.diagrams || []).map(d => ({ id: +d.id, title: d.title || ('#' + d.id) })) : [];
+        } catch (_) { mapList = []; }
+        return mapList;
+    }
+    function mapLinkOf(it) { return it && it.style && +it.style.mapLink > 0 ? +it.style.mapLink : null; }
+    function mapTitle(id) {
+        const m = (mapList || []).find(x => x.id === id);
+        return m ? m.title : t('network-mapper.maplink.map_number', { id });
+    }
+
+    /** The "Opens map" line in the node and shape panels: a list of the other maps, or the linked one. */
+    async function renderMapLinkField(host, it) {
+        if (!host) return;
+        host._mapItem = it;
+        const cur = mapLinkOf(it);
+        await loadMapList();
+        if (host._mapItem !== it) return;   // another item was selected meanwhile
+        if (!canEdit()) {
+            host.innerHTML = cur ? '<span class="nm-kb-name">' + escapeHtml(mapTitle(cur)) + '</span>'
+                : '<span class="nm-kb-none">' + escapeHtml(t('network-mapper.maplink.none')) + '</span>';
+            return;
+        }
+        const others = mapList.filter(m => m.id !== (diagram && +diagram.id));
+        const known = cur === null || others.some(m => m.id === cur);
+        host.innerHTML = '<select class="nm-maplink-select" aria-label="' + escapeAttr(t('network-mapper.maplink.field')) + '">'
+            + '<option value="">' + escapeHtml(t('network-mapper.maplink.none')) + '</option>'
+            + (known ? '' : '<option value="' + cur + '" selected>' + escapeHtml(mapTitle(cur)) + '</option>')
+            + others.map(m => '<option value="' + m.id + '"' + (m.id === cur ? ' selected' : '') + '>' + escapeHtml(m.title) + '</option>').join('')
+            + '</select>';
+        host.querySelector('select').addEventListener('change', e => setItemMapLink(it, e.target.value ? +e.target.value : null));
+    }
+
+    /** Links (or with null unlinks) another map on a node or shape. Saved with the diagram. */
+    function setItemMapLink(it, id) {
+        if (!canEdit()) return;
+        const st = Object.assign({}, it.style || {});
+        if (id) st.mapLink = id; else delete st.mapLink;
+        it.style = Object.keys(st).length ? st : null;
+        if (nodes.includes(it)) { rerenderNode(it); renderConnectors(); } else { rerenderShape(it); }
+        markDirty();
+    }
+
+    /** Opens the current version of a linked map, in Present, with a way back to this one. */
+    async function openLinkedMap(id, noReturn) {
+        try {
+            const resp = await fetch(API + 'list_versions.php?id=' + encodeURIComponent(id), { credentials: 'same-origin' });
+            const data = await resp.json();
+            const current = data.success ? (data.versions || []).find(v => v.is_current) : null;
+            if (!current) throw new Error('not found');
+            // Remember in THIS page's address that it was presenting, so the browser's Back (and our
+            // Back button, which uses it) returns to Present rather than to the editor.
+            if (isPresenting()) {
+                const q = new URLSearchParams(location.search);
+                q.set('present', '1');
+                history.replaceState(history.state, '', location.pathname + '?' + q.toString());
+            }
+            location.href = 'diagram.php?id=' + current.id + '&present=1' + (noReturn ? '' : '&from=' + encodeURIComponent(diagram.id));
+        } catch (_) {
+            if (window.showToast) showToast(t('network-mapper.maplink.gone'), 'error');
+        }
     }
 
     /** Links (or with null unlinks) an article on a node or shape. Saved with the diagram. */
@@ -3466,6 +3575,7 @@
             + '</div>'
             + '<div class="nm-fmt-row"><span>' + escapeHtml(t('network-mapper.layers.field')) + '</span>' + layerSelectHtml(s, 'spLayer') + '</div>'
             + '<div class="nm-fmt-row"><span>' + escapeHtml(t('network-mapper.kb.field')) + '</span><span class="nm-kb-field" id="spArticle"></span></div>'
+            + '<div class="nm-fmt-row"><span>' + escapeHtml(t('network-mapper.maplink.field')) + '</span><span class="nm-kb-field" id="spMapLink"></span></div>'   // discussion #503
             + '<div class="nm-fmt-row"><span>' + escapeHtml(t('network-mapper.layers.placement')) + '</span>'
             + seg([['layer_back', t('network-mapper.shapes.layer_back')], ['layer_front', t('network-mapper.shapes.layer_front')]], s.layer === 'front' ? 'layer_front' : 'layer_back', 'arrange', !ed) + '</div>'
             + '<div class="nm-fmt-btns">'
@@ -3493,6 +3603,7 @@
         const dup = document.getElementById('spDup'); if (dup) dup.addEventListener('click', duplicateSelectedShape);
         bindLayerSelect('spLayer', s);
         renderKbField(document.getElementById('spArticle'), s);   // GH #433
+        renderMapLinkField(document.getElementById('spMapLink'), s);   // discussion #503
         const del = document.getElementById('spDel'); if (del) del.addEventListener('click', deleteSelectedShape);
         renderStyleEditor(document.getElementById('spStyle'), window.nmShapeStyle(s.shape_type, s.style), {
             rounded: !!def.rounded, valign: true, editable: ed,
@@ -5827,6 +5938,7 @@
             scrollTop:  elCanvas ? elCanvas.scrollTop  : 0,
         };
         presentLayerSnap = layers.map(l => ({ l, visible: l.visible }));   // discussion #503
+        loadMapList();   // discussion #503: so the hover card can name a linked map
         elEditor.classList.add('is-presenting');
         // Also mark <body> so CSS can reach elements that live outside
         // .nm-editor — specifically the module .header bar.
@@ -6032,7 +6144,8 @@
                     : rows.slice(0, 8).map(p => '<div class="nm-prop-row"><span class="nm-prop-label">' + escapeHtml(p.label || p.property_key || '')
                         + '</span>' + renderPropertyValue(p) + '</div>').join('')
                       + (rows.length > 8 ? '<div class="nm-hover-note">' + escapeHtml(t('network-mapper.editor.present_hover_more', { count: rows.length - 8 })) + '</div>' : ''))
-                + (n.article_id ? '<div class="nm-hover-note">' + escapeHtml(t('network-mapper.editor.present_hover_article')) + '</div>' : '');
+                + (mapLinkOf(n) ? '<div class="nm-hover-note">' + escapeHtml(t('network-mapper.maplink.hover', { title: mapTitle(mapLinkOf(n)) })) + '</div>'
+                    : n.article_id ? '<div class="nm-hover-note">' + escapeHtml(t('network-mapper.editor.present_hover_article')) + '</div>' : '');
             card.hidden = false;
             // Beside the item, kept on the screen.
             const r = el.getBoundingClientRect(), cw = card.offsetWidth, ch = card.offsetHeight;
@@ -6060,7 +6173,9 @@
         const key = el.dataset.key;
         const isNode = el.classList.contains('nm-node') || el.classList.contains('nm-node-tag');   // a moved name is its node
         const item = isNode ? findNodeByKey(key) : findShapeByKey(key);
-        if (item && item.article_id) openArticle(item.article_id);   // GH #433
+        if (!item) return;
+        if (mapLinkOf(item)) { openLinkedMap(mapLinkOf(item)); return; }   // discussion #503: another map first
+        if (item.article_id) openArticle(item.article_id);   // GH #433
     }
 
     /** Leaves Present mode and restores the zoom and scroll position from before. */
@@ -6447,6 +6562,7 @@
         exitPresent,
         presentZoom,   // discussion #503
         togglePresentLayers,   // discussion #503
+        presentBack,           // discussion #503
         // export
         exportPng,
         exportPdf,
