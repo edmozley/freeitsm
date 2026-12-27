@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3789 | Network Mapper    | Improvement | Present mode (discussion #503): the mouse wheel zooms toward the pointer (smoothly, stopping at Fit), dragging anywhere pans once zoomed in (open/closed-hand cursor), a click without moving opens a linked Knowledge article, zoom goes to 500% (ZOOM_LEVELS + 4, 5); and a fix - a drag in Present moved the object or shape and marked the diagram changed, now every press is taken in the capture phase (TRAP comments). Control: on the old code a Present drag moved a node to 440,300, selected it and showed Unsaved changes. |
 | 3788 | Docs              | Fix         | README said 24 integrated modules; the app has 32 (the module menu, not counting System) - corrected. |
 | 3787 | Docs              | Improvement | Community: a FreeITSM Discord server (permanent invite discord.gg/EjNddVM2Dd, landing in #start-here with the welcome and house rules; bugs, ideas and security reports still go to GitHub) - linked from the README links row, the end of CONTRIBUTING.md and the website support page. |
 

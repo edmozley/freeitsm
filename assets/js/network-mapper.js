@@ -127,7 +127,9 @@
     // 1× model space; the transform on elCanvasInner does the visual work,
     // and hit-area math in event handlers divides client deltas by `zoom`
     // to translate back into model space.
-    const ZOOM_LEVELS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3];
+    // Discussion #503: 4 and 5 added so a floor plan can be zoomed into one room. An SVG background
+    // is drawn 4000 px on its longer side, so it stays sharp at these levels.
+    const ZOOM_LEVELS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5];
     // Base footprint for the canvas-spacer — gives the scroll viewport a
     // sensible default extent so zooming in still has scrollable area
     // beyond the visible canvas. Real content beyond this (absolutely-
@@ -294,6 +296,19 @@
         elCanvas.addEventListener('mouseleave', () => { lastCanvasPoint = null; });
         document.addEventListener('mousedown', e => { if (!(e.target.closest && e.target.closest('.nm-ctx-menu'))) closeCtxMenu(); }, true);
         window.addEventListener('blur', closeCtxMenu);
+
+        // Discussion #503: in Present mode the canvas is look-only - a press anywhere (an object, a
+        // shape, a line or the background) pans the view, a click without moving opens what the
+        // item links to, and the wheel zooms toward the pointer. These listen in the CAPTURE phase
+        // so the editor's own node / shape / connector handlers never see the press.
+        // TRAP: keep these in the capture phase - the node and shape mousedown handlers select AND
+        // start a move, so letting a press reach them in Present moves the item and marks the
+        // diagram changed (autosave could then save a move nobody meant to make).
+        elCanvas.addEventListener('mousedown', onPresentMouseDown, true);
+        ['click', 'dblclick', 'contextmenu'].forEach(type => elCanvas.addEventListener(type, e => {
+            if (isPresenting()) { e.preventDefault(); e.stopPropagation(); }
+        }, true));
+        elCanvas.addEventListener('wheel', onPresentWheel, { passive: false });
 
         // Click on empty canvas / SVG-layer empty space clears selection
         elCanvas.addEventListener('mousedown', e => {
@@ -1060,7 +1075,7 @@
         const key = e.currentTarget.dataset.key;
         const n = findNodeByKey(key);
         if (!n) return;
-        if (isPresenting() && n.article_id) { e.preventDefault(); openArticle(n.article_id); return; }   // GH #433
+        if (isPresenting()) return;   // discussion #503: Present is look-only - onPresentMouseDown handles it
         if (multiMouseDown(e, 'n', n)) return;   // GH #433: Shift-click, the selection, a group
         selectNode(key);
         if (!diagram || !diagram.is_current) return; // read-only: select but no drag
@@ -2237,7 +2252,7 @@
         e.stopPropagation();
         const s = findShapeByKey(key);
         if (!s) return;
-        if (isPresenting() && s.article_id) { e.preventDefault(); openArticle(s.article_id); return; }   // GH #433
+        if (isPresenting()) return;   // discussion #503: Present is look-only - onPresentMouseDown handles it
         if (multiMouseDown(e, 's', s)) return;   // GH #433
         if (selectedShapeKey !== key) selectShape(key);
         if (!canEdit()) return;
@@ -5629,6 +5644,9 @@
             zoom = Math.max(min, Math.min(max, target));
             applyZoom();
         }
+        // Discussion #503: the fitted zoom and the content size, so Present can stop zooming out
+        // past "the whole thing" and keep a pan inside the drawing.
+        presentFit = { zoom, w: contentW, h: contentH };
         // Scroll back to the origin so the fitted content shows from top-left
         elCanvas.scrollLeft = 0;
         elCanvas.scrollTop  = 0;
@@ -5637,6 +5655,8 @@
     // Pre-Present zoom + scroll, restored on exit so the user lands back
     // on what they were looking at before the presentation.
     let presentRestore = null;
+    let presentFit = null;   // discussion #503: { zoom, w, h } from the last fit
+    let presentPan = null;   // discussion #503: the press being dragged in Present
 
     /**
      * Enters Present mode - hides the editor chrome and fits the diagram to the screen, remembering the
@@ -5684,13 +5704,101 @@
             requestAnimationFrame(() => zoomFit({ pad: 0, snap: false }));
             return;
         }
-        // The model point in the middle of the screen, kept there across the zoom.
-        const cx = (elCanvas.scrollLeft + elCanvas.clientWidth / 2) / zoom;
-        const cy = (elCanvas.scrollTop + elCanvas.clientHeight / 2) / zoom;
+        // Zooming out past the fitted size is just Fit again.
+        if (dir < 0 && presentFit && zoomNext(-1) <= presentFit.zoom) { presentZoom(0); return; }
+        presentZoomAt(zoomNext(dir), elCanvas.clientWidth / 2, elCanvas.clientHeight / 2);
+    }
+
+    /**
+     * Discussion #503: sets the Present zoom to z, keeping the drawing under the screen point
+     * (px, py) - measured from the canvas's top left - where it was. Used by the buttons (the middle
+     * of the screen) and the mouse wheel (the pointer).
+     */
+    function presentZoomAt(z, px, py) {
+        const mx = (elCanvas.scrollLeft + px) / zoom;
+        const my = (elCanvas.scrollTop + py) / zoom;
         elEditor.classList.add('is-present-zoomed');
-        setZoom(zoomNext(dir));
-        elCanvas.scrollLeft = Math.max(0, cx * zoom - elCanvas.clientWidth / 2);
-        elCanvas.scrollTop = Math.max(0, cy * zoom - elCanvas.clientHeight / 2);
+        zoom = Math.max(ZOOM_LEVELS[0], Math.min(ZOOM_LEVELS[ZOOM_LEVELS.length - 1], z));
+        applyZoom();
+        presentScrollTo(mx * zoom - px, my * zoom - py);
+    }
+
+    /**
+     * Scrolls the Present view, kept near the drawing so a pan never wanders off into empty canvas:
+     * the far edge of the drawing can come as far as the middle of the screen, no further.
+     * TRAP: not "the far edge to the screen's edge" - while the drawing is narrower than the screen
+     * (a portrait plan on a landscape monitor) that range is 0, and the wheel could not keep the
+     * spot under the pointer still sideways (found testing discussion #503).
+     */
+    function presentScrollTo(x, y) {
+        const w = presentFit ? presentFit.w * zoom : Infinity;
+        const h = presentFit ? presentFit.h * zoom : Infinity;
+        elCanvas.scrollLeft = Math.max(0, Math.min(x, w - elCanvas.clientWidth / 2));
+        elCanvas.scrollTop  = Math.max(0, Math.min(y, h - elCanvas.clientHeight / 2));
+    }
+
+    /**
+     * Discussion #503: the mouse wheel zooms toward the pointer while presenting. Smooth rather
+     * than in steps, so a trackpad's small movements zoom gently; zooming out stops at Fit.
+     */
+    function onPresentWheel(e) {
+        if (!isPresenting()) return;
+        e.preventDefault();
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) dy *= 16;                       // lines
+        else if (e.deltaMode === 2) dy *= elCanvas.clientHeight; // pages
+        const z = zoom * Math.exp(-dy * 0.0015);
+        const fitZ = presentFit ? presentFit.zoom : ZOOM_LEVELS[0];
+        if (z <= fitZ) {
+            if (elEditor.classList.contains('is-present-zoomed')) presentZoom(0);
+            return;
+        }
+        const rect = elCanvas.getBoundingClientRect();
+        presentZoomAt(z, e.clientX - rect.left, e.clientY - rect.top);
+    }
+
+    /**
+     * Discussion #503: a press on the canvas while presenting. Dragging pans the view (when zoomed
+     * in); a press and release without moving is a click, which opens what the item links to.
+     * Nothing in the diagram is selected, moved or changed. Registered in the capture phase.
+     */
+    function onPresentMouseDown(e) {
+        if (!isPresenting() || e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        presentPan = {
+            x: e.clientX, y: e.clientY,
+            left: elCanvas.scrollLeft, top: elCanvas.scrollTop,
+            moved: false,
+            item: e.target.closest ? e.target.closest('.nm-node, .nm-shape') : null,
+        };
+        document.addEventListener('mousemove', onPresentPanMove);
+        document.addEventListener('mouseup', onPresentPanUp);
+    }
+    function onPresentPanMove(e) {
+        if (!presentPan) return;
+        const dx = e.clientX - presentPan.x, dy = e.clientY - presentPan.y;
+        if (!presentPan.moved && Math.abs(dx) + Math.abs(dy) < 5) return;   // a click, not a drag yet
+        presentPan.moved = true;
+        if (!elEditor.classList.contains('is-present-zoomed')) return;      // fitted: nothing to pan
+        elEditor.classList.add('is-present-panning');
+        presentScrollTo(presentPan.left - dx, presentPan.top - dy);
+    }
+    function onPresentPanUp() {
+        document.removeEventListener('mousemove', onPresentPanMove);
+        document.removeEventListener('mouseup', onPresentPanUp);
+        elEditor.classList.remove('is-present-panning');
+        const p = presentPan;
+        presentPan = null;
+        if (!p || p.moved || !p.item) return;
+        presentItemClick(p.item);
+    }
+
+    /** A click on an item in Present mode: opens its Knowledge article, if it has one. */
+    function presentItemClick(el) {
+        const key = el.dataset.key;
+        const item = el.classList.contains('nm-node') ? findNodeByKey(key) : findShapeByKey(key);
+        if (item && item.article_id) openArticle(item.article_id);   // GH #433
     }
 
     /** Leaves Present mode and restores the zoom and scroll position from before. */

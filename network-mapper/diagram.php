@@ -1843,6 +1843,12 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-editor.is-presenting .nm-present-zoom { display: flex; }
         /* Zoomed in while presenting: the diagram is bigger than the screen, so it scrolls. */
         .nm-editor.is-presenting.is-present-zoomed .nm-canvas { overflow: auto !important; }
+        /* Discussion #503: zoomed in, drag anywhere to move around (onPresentMouseDown). */
+        .nm-editor.is-presenting.is-present-zoomed .nm-canvas,
+        .nm-editor.is-presenting.is-present-zoomed .nm-canvas * { cursor: grab; }
+        .nm-editor.is-presenting.is-present-zoomed .nm-canvas .has-article { cursor: pointer; }
+        .nm-editor.is-present-panning .nm-canvas,
+        .nm-editor.is-present-panning .nm-canvas * { cursor: grabbing !important; }
         /* Canvas-wrap fills the editor; the dot-grid background that normally
            sits behind the diagram is replaced with plain white so the
            presented view looks like a finished document, not a workspace. */
@@ -2346,7 +2352,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
     <script>window.NM_CMDB = <?php echo $nmCmdb ? 'true' : 'false'; ?>; window.NM_CMDB_OFF = <?php echo json_encode(moduleIsEnabled(connectToDatabase(), 'cmdb') ? '' : moduleDisabledMessage('cmdb')); ?>;   // GH #217</script>
     <script src="../assets/js/network-mapper-shapes.js?v=2"></script>   <!-- GH #433: shape library -->
     <script src="../assets/js/network-mapper-background.js?v=2"></script>   <!-- discussion #434: PDF page + big pictures, in the browser -->
-    <script src="../assets/js/network-mapper.js?v=26"></script>
+    <script src="../assets/js/network-mapper.js?v=27"></script>
     <script>
         NM.init(<?php echo $diagramId; ?>);
 
