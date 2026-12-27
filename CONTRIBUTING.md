@@ -14,3 +14,5 @@ The short version:
 8. **New strings go in `lang/en` only**, and existing English wording stays as it is.
 
 Every pull request gets a verdict - **merge**, **merge with fixes** (your commit under your name, then mine), or **rewrite** (credited) - and a written review. Past reviews are linked from the wiki page.
+
+Questions before you start? Ask in [Discord](https://discord.gg/EjNddVM2Dd) or [Discussions](https://github.com/edmozley/freeitsm/discussions).

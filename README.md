@@ -14,7 +14,8 @@
 🌍 <a href="https://freeitsm.co.uk">freeitsm.co.uk</a> &nbsp;·&nbsp;
 📖 <a href="https://github.com/edmozley/freeitsm/wiki">Documentation Wiki</a> &nbsp;·&nbsp;
 💬 <a href="https://github.com/edmozley/freeitsm/discussions">Discussions</a> &nbsp;·&nbsp;
-🐛 <a href="https://github.com/edmozley/freeitsm/issues">Issues</a>
+🐛 <a href="https://github.com/edmozley/freeitsm/issues">Issues</a> &nbsp;·&nbsp;
+🗨️ <a href="https://discord.gg/EjNddVM2Dd">Discord</a>
 </p>
 
 <p align="center">
