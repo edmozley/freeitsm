@@ -224,4 +224,30 @@ return [
         'link'     => 'network-mapper/',
         'check'    => ['rows', 'network_diagram_layers', 'is_background = 1'],
     ],
+    [
+        // Discussion #503: a dot in the room and the name outside, joined by a line.
+        'id'       => 'network-mapper.markers',
+        'module'   => 'network-mapper',
+        'tier'     => 'extra',
+        'category' => 'look',
+        'title'    => 'Markers and moved names on a floor plan',
+        'what'     => 'Objects drawn as small coloured dots, with their names moved into the space around them and joined by a line.',
+        'why'      => 'An object fits in the room it belongs in without stretching the plan, so the whole floor stays readable when it is presented.',
+        'done'     => 'At least one object on a diagram is a marker, or has its name moved.',
+        'link'     => 'network-mapper/',
+        'check'    => ['rows', 'network_diagram_nodes', "size = 'marker' OR style LIKE '%\"label\":\"moved\"%'"],
+    ],
+    [
+        // Discussion #503: a room that opens a plan of its own (a data centre, then a rack).
+        'id'       => 'network-mapper.map-links',
+        'module'   => 'network-mapper',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Maps that open maps',
+        'what'     => 'An object or shape on one diagram that opens another while presenting - a floor, then its data centre, then a rack - with Back to step out again.',
+        'why'      => 'One plan per level keeps each one readable, and presenting walks from the building down to the rack in a couple of clicks.',
+        'done'     => 'At least one object or shape opens another diagram.',
+        'link'     => 'network-mapper/',
+        'check'    => ['any', [['rows', 'network_diagram_nodes', "style LIKE '%\"mapLink\"%'"], ['rows', 'network_diagram_shapes', "style LIKE '%\"mapLink\"%'"]]],
+    ],
 ];
