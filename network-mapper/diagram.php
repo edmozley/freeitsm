@@ -22,6 +22,8 @@ if (!isset($_SESSION['analyst_id'])) {
 }
 
 requireModuleAccess('network-mapper');
+// Discussion #503: Network Mapper at Read only (System -> Modules) - open, present, export, change nothing.
+$nmReadOnly = analystModuleLevel(connectToDatabase(), (int)$_SESSION['analyst_id'], 'network-mapper') === 'read';
 
 $diagramId = (int)($_GET['id'] ?? 0);
 if ($diagramId <= 0) {
@@ -1860,6 +1862,8 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-editor.is-presenting .nm-readonly-banner,
         .nm-editor.is-presenting .nm-palette,
         .nm-editor.is-presenting .nm-detail-panel { display: none !important; }
+        /* Discussion #503: Read only places nothing, so no palette of things to place. */
+        body.module-read-only .nm-palette { display: none !important; }
         .nm-editor.is-presenting .nm-present-exit { display: block; }
         /* Discussion #503: zoom while presenting - bottom right, out of the diagram's way. */
         .nm-present-zoom { position: fixed; bottom: 14px; right: 14px; z-index: 2000; display: none; gap: var(--space-1, 4px);
@@ -1949,7 +1953,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
          order (Techniques §9). -->
     <link rel="stylesheet" href="../assets/css/mobile.css?v=202">
 </head>
-<body data-mobile-module="network-mapper" data-mobile-page="nm-diagram">
+<body data-mobile-module="network-mapper" data-mobile-page="nm-diagram"<?php echo $nmReadOnly ? ' class="module-read-only"' : ''; ?>>
     <?php include 'includes/header.php'; ?>
 
     <div class="nm-editor">
@@ -2412,7 +2416,8 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
     <script>window.NM_CMDB = <?php echo $nmCmdb ? 'true' : 'false'; ?>; window.NM_CMDB_OFF = <?php echo json_encode(moduleIsEnabled(connectToDatabase(), 'cmdb') ? '' : moduleDisabledMessage('cmdb')); ?>;   // GH #217</script>
     <script src="../assets/js/network-mapper-shapes.js?v=2"></script>   <!-- GH #433: shape library -->
     <script src="../assets/js/network-mapper-background.js?v=2"></script>   <!-- discussion #434: PDF page + big pictures, in the browser -->
-    <script src="../assets/js/network-mapper.js?v=31"></script>
+    <script>window.NM_READ_ONLY = <?php echo $nmReadOnly ? 'true' : 'false'; ?>;</script>   <?php /* discussion #503: canEdit() reads it; the server refuses writes anyway */ ?>
+    <script src="../assets/js/network-mapper.js?v=32"></script>
     <script>
         NM.init(<?php echo $diagramId; ?>);
 

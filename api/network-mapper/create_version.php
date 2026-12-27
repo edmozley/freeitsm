@@ -16,6 +16,7 @@ if (!isset($_SESSION['analyst_id'])) {
 }
 
 requireModuleAccessJson('network-mapper');
+requireModuleWriteJson('network-mapper');   // discussion #503: a Read only analyst views, presents and exports - never changes
 
 try {
     $conn = connectToDatabase();

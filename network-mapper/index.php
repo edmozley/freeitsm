@@ -21,6 +21,8 @@ if (!isset($_SESSION['analyst_id'])) {
 }
 
 requireModuleAccess('network-mapper');
+// Discussion #503: Network Mapper at Read only - the list opens diagrams; no New, no Delete.
+$nmReadOnly = analystModuleLevel(connectToDatabase(), (int)$_SESSION['analyst_id'], 'network-mapper') === 'read';
 
 $current_page = 'diagrams';
 $path_prefix = '../';
@@ -240,12 +242,12 @@ $translationNamespaces = ['common', 'network-mapper'];
          above rather than losing on document order (Techniques §9). -->
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
-<body data-mobile-module="network-mapper" data-mobile-page="nm-list">
+<body data-mobile-module="network-mapper" data-mobile-page="nm-list"<?php echo $nmReadOnly ? ' class="module-read-only"' : ''; ?>>
     <?php include 'includes/header.php'; ?>
     <?php /* The action row (#185) is what was the list's toolbar: title, filter,
              New. */
           require_once __DIR__ . '/../includes/action_row.php';
-          renderActionRow(t('network-mapper.index.heading'), [actionRowNew('openNewModal()', t('network-mapper.index.new'))], [
+          renderActionRow(t('network-mapper.index.heading'), $nmReadOnly ? [] : [actionRowNew('openNewModal()', t('network-mapper.index.new'))], [
               'accent' => 'nm',
               'extra' => '<input type="text" id="searchInput" class="action-row-search" placeholder="'
                        . htmlspecialchars(t('network-mapper.index.filter_placeholder')) . '" oninput="filterDiagrams(this.value)">',
@@ -307,6 +309,8 @@ $translationNamespaces = ['common', 'network-mapper'];
             }
         }
 
+        const NM_READ_ONLY = <?php echo $nmReadOnly ? 'true' : 'false'; ?>;   // discussion #503 - the server refuses writes anyway
+
         function renderDiagrams(list) {
             const container = document.getElementById('diagramListContainer');
             if (!list.length) {
@@ -314,7 +318,7 @@ $translationNamespaces = ['common', 'network-mapper'];
                     <div class="nm-empty">
                         <h2>${escapeHtml(t('network-mapper.index.empty_heading'))}</h2>
                         <p>${escapeHtml(t('network-mapper.index.empty_body'))}</p>
-                        <button class="nm-btn" onclick="openNewModal()">${escapeHtml(t('network-mapper.index.empty_create'))}</button>
+                        ${NM_READ_ONLY ? '' : `<button class="nm-btn" onclick="openNewModal()">${escapeHtml(t('network-mapper.index.empty_create'))}</button>`}
                     </div>`;
                 return;
             }
@@ -341,7 +345,7 @@ $translationNamespaces = ['common', 'network-mapper'];
                             <span><strong>${d.connector_count}</strong> ${escapeHtml(t('network-mapper.index.connectors'))}</span>
                         </div>
                         <div class="nm-card-actions">
-                            <button class="nm-card-action-btn danger" onclick="event.stopPropagation(); deleteDiagram(${d.id}, ${jsArg(d.title)})">${escapeHtml(t('common.delete'))}</button>
+                            ${NM_READ_ONLY ? '' : `<button class="nm-card-action-btn danger" onclick="event.stopPropagation(); deleteDiagram(${d.id}, ${jsArg(d.title)})">${escapeHtml(t('common.delete'))}</button>`}
                         </div>
                     </div>
                     <div style="font-size:var(--font-size-xs, 11px);color:var(--text-faint, #9ca3af);">${escapeHtml(t('network-mapper.index.meta_by', { author: author, date: updated }))}</div>

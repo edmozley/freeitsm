@@ -42,12 +42,30 @@ class NetworkMapperService
     // ======================================================================
 
     /**
+     * Discussion #503: an analyst with Network Mapper at Read only (System -> Modules) may open,
+     * present and export a diagram but never change one. The endpoints refuse them first
+     * (requireModuleWriteJson); this is the backstop, so the REST API, the CMDB impact diagram
+     * and anything added later refuse alike. Actor 0 (a system caller) is never read only.
+     *
+     * TRAP: every public write in this service calls this first - a new write that does not is a
+     * hole in Read only, and tests/network-mapper-read-only.php checks each one.
+     */
+    public static function assertCanWrite(PDO $conn, ActorContext $ctx): void
+    {
+        if ($ctx->actorId > 0 && function_exists('analystModuleLevel') && analystModuleLevel($conn, $ctx->actorId, 'network-mapper') === 'read') {
+            throw new ServiceError('forbidden', 'read_only',
+                function_exists('t') ? t('common.module_read_only') : 'You have read-only access to this module.');
+        }
+    }
+
+    /**
      * Create a new diagram (v1 of a chain), optionally with contents. Returns the id.
      *
      * @param array $in  title (required), description, version_label, paper_size, paper_orientation, branding, nodes, connectors
      */
     public static function createDiagram(PDO $conn, ActorContext $ctx, array $in): int
     {
+        self::assertCanWrite($conn, $ctx);
         $title = trim((string)($in['title'] ?? ''));
         if ($title === '') {
             throw new ServiceError('validation', 'missing_field', "'title' is required.");
@@ -109,6 +127,7 @@ class NetworkMapperService
      */
     public static function saveDiagram(PDO $conn, ActorContext $ctx, int $diagramId, array $in): int
     {
+        self::assertCanWrite($conn, $ctx);
         $current = self::loadDiagram($conn, $diagramId);        // 404 if gone
         self::requireLeaf($current);                            // 409 on frozen versions
         if (!array_diff_key($in, ['id' => true])) {
@@ -182,6 +201,7 @@ class NetworkMapperService
      */
     public static function deleteDiagram(PDO $conn, ActorContext $ctx, int $diagramId, bool $chain = false): array
     {
+        self::assertCanWrite($conn, $ctx);
         $diagram = self::loadDiagram($conn, $diagramId);
         if (!$chain && (int)$diagram['child_count'] > 0) {
             throw new ServiceError('conflict', 'conflict', 'This version has newer versions after it — deleting it would corrupt the chain. Delete the current (leaf) version, or pass ?chain=true to delete the whole chain.');
@@ -217,6 +237,7 @@ class NetworkMapperService
      */
     public static function createVersion(PDO $conn, ActorContext $ctx, int $parentId, array $in): int
     {
+        self::assertCanWrite($conn, $ctx);
         $parent = self::loadDiagram($conn, $parentId);          // 404 if gone (incl. a 0/absent parent)
         self::requireLeaf($parent);
 

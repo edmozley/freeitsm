@@ -81,6 +81,20 @@ function apiNmDiagramSelect(): string {
 }
 
 /**
+ * Discussion #503: refuse a write from a key whose analyst has Network Mapper at Read only.
+ * The node and connector routes below write with their own SQL, not through
+ * NetworkMapperService (whose assertCanWrite() covers the diagram routes), so they ask here.
+ *
+ * TRAP: every write route in this file must reach either this or the service - a new one that
+ * does neither lets a Read only analyst's API key change diagrams.
+ */
+function apiNmRequireWrite(PDO $conn, array $apiKey): void {
+    if (function_exists('analystModuleLevel') && analystModuleLevel($conn, (int)($apiKey['analyst_id'] ?? 0), 'network-mapper') === 'read') {
+        apiError(403, 'read_only', 'This key\'s analyst has read-only access to Network Mapper.');
+    }
+}
+
+/**
  * Loads one diagram row (apiNmDiagramSelect), or answers 404 and stops.
  *
  * @param int $diagramId  the network_diagrams id (any version)
@@ -907,6 +921,7 @@ function apiNmSuggestionsList(PDO $conn, array $apiKey, array $params, array $bo
 
 // POST /network-diagrams/{id}/nodes — add one node (object) or a batch ({"nodes": [...]}).
 function apiNmNodesCreate(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiNmRequireWrite($conn, $apiKey);
     $diagram = apiNmLoadDiagram($conn, $params[0]);
     apiNmRequireLeaf($diagram);
 
@@ -969,6 +984,7 @@ function apiNmNodesCreate(PDO $conn, array $apiKey, array $params, array $body):
 
 // PATCH /network-diagrams/{id}/nodes/{node_id} — move / resize / re-icon.
 function apiNmNodesUpdate(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiNmRequireWrite($conn, $apiKey);
     $diagram = apiNmLoadDiagram($conn, $params[0]);
     apiNmRequireLeaf($diagram);
     $node = apiNmLoadNode($conn, $params[0], $params[1]);
@@ -1026,6 +1042,7 @@ function apiNmNodesUpdate(PDO $conn, array $apiKey, array $params, array $body):
 
 // DELETE /network-diagrams/{id}/nodes/{node_id} — the node and its connectors.
 function apiNmNodesDelete(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiNmRequireWrite($conn, $apiKey);
     $diagram = apiNmLoadDiagram($conn, $params[0]);
     apiNmRequireLeaf($diagram);
     apiNmLoadNode($conn, $params[0], $params[1]);
@@ -1053,6 +1070,7 @@ function apiNmNodesDelete(PDO $conn, array $apiKey, array $params, array $body):
 
 // POST /network-diagrams/{id}/connectors — endpoints by node id or object id.
 function apiNmConnectorsCreate(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiNmRequireWrite($conn, $apiKey);
     $diagram = apiNmLoadDiagram($conn, $params[0]);
     apiNmRequireLeaf($diagram);
 
@@ -1095,6 +1113,7 @@ function apiNmConnectorsCreate(PDO $conn, array $apiKey, array $params, array $b
 
 // PATCH /network-diagrams/{id}/connectors/{connector_id} — label / style / provenance.
 function apiNmConnectorsUpdate(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiNmRequireWrite($conn, $apiKey);
     $diagram = apiNmLoadDiagram($conn, $params[0]);
     apiNmRequireLeaf($diagram);
     $connector = apiNmLoadConnector($conn, $params[0], $params[1]);
@@ -1133,6 +1152,7 @@ function apiNmConnectorsUpdate(PDO $conn, array $apiKey, array $params, array $b
 
 // DELETE /network-diagrams/{id}/connectors/{connector_id}
 function apiNmConnectorsDelete(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiNmRequireWrite($conn, $apiKey);
     $diagram = apiNmLoadDiagram($conn, $params[0]);
     apiNmRequireLeaf($diagram);
     apiNmLoadConnector($conn, $params[0], $params[1]);

@@ -59,6 +59,8 @@ try {
         echo json_encode(['success' => false, 'error' => 'Unknown action']);
         exit;
     }
+    // Every POST below is a write. Discussion #503: a Read only analyst is refused here.
+    requireModuleWriteJson('network-mapper');
     @set_time_limit(180);
     $ctx = ActorContext::fromSession($conn);
     if ($isUpload && $action === 'upload') {

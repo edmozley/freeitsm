@@ -286,7 +286,7 @@
     function bindCanvasEvents() {
         // Drop-target wiring: must preventDefault on dragover to permit drop
         elCanvas.addEventListener('dragover', e => {
-            if (!diagram || !diagram.is_current) return;
+            if (!canEdit()) return;
             e.preventDefault();
             e.dataTransfer.dropEffect = 'copy';
         });
@@ -554,7 +554,7 @@
         }
         elVersionPill.style.display = '';
         // GH #433: only the current version can be renamed - older ones are read-only records.
-        if (elTitleEditBtn) elTitleEditBtn.style.display = diagram.is_current ? '' : 'none';
+        if (elTitleEditBtn) elTitleEditBtn.style.display = canEdit() ? '' : 'none';
 
         elMetaRow.style.display = '';
         elMetaAuthor.textContent  = diagram.author_name || t('network-mapper.editor.author_unknown');
@@ -600,11 +600,26 @@
     //  Read-only mode (historical version)
     // =========================================================
     function applyReadOnlyState() {
-        if (diagram.is_current) {
+        const moduleReadOnly = !!window.NM_READ_ONLY;   // discussion #503
+        if (diagram.is_current && !moduleReadOnly) {
             elReadonlyBanner.style.display = 'none';
             return;
         }
         elReadonlyBanner.style.display = '';
+        if (moduleReadOnly) {
+            // Not an old version - this person may look, present and export, never change.
+            const strong = elReadonlyBanner.querySelector('strong');
+            const span = strong ? strong.parentNode : null;
+            if (span) {
+                span.textContent = '';
+                const b = document.createElement('strong');
+                b.textContent = t('network-mapper.editor.module_readonly_banner');
+                span.appendChild(b);
+                span.appendChild(document.createTextNode(t('network-mapper.editor.module_readonly_banner_rest')));
+            }
+            [elSaveBtn, elSaveVersionBtn, elCentreBtn, elAutosaveWrap].forEach(el => { if (el) el.style.display = 'none'; });
+            return;
+        }
         elSaveBtn.disabled = true;
         elSaveBtn.title = t('network-mapper.editor.readonly_save_title');
         elAutosaveWrap.style.display = 'none';
@@ -686,7 +701,7 @@
      * cursor and opens the object picker for that class.
      */
     function onCanvasDrop(e) {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         e.preventDefault();
         let payload = null;
         try { payload = JSON.parse(e.dataTransfer.getData('text/plain') || '{}'); } catch (_) { /* ignore */ }
@@ -945,7 +960,7 @@
         const cy  = pad + sizePx / 2;
         const x1  = ix + sizePx;
         const y1  = pad + sizePx;
-        const handleHtml = (diagram && diagram.is_current) ? (
+        const handleHtml = canEdit() ? (
             '<div class="nm-edge-handle" data-side="top"    style="left:' + cx + 'px; top:'  + pad + 'px;"></div>' +
             '<div class="nm-edge-handle" data-side="right"  style="left:' + x1 + 'px; top:'  + cy  + 'px;"></div>' +
             '<div class="nm-edge-handle" data-side="bottom" style="left:' + cx + 'px; top:'  + y1  + 'px;"></div>' +
@@ -1008,7 +1023,7 @@
 
     /** Starts dragging the selected node's corner handle. */
     function startNodeResize(e, n) {
-        if (e.button !== 0 || !diagram || !diagram.is_current) return;
+        if (e.button !== 0 || !canEdit()) return;
         e.stopPropagation();
         e.preventDefault();
         const el = e.currentTarget.closest('.nm-node');
@@ -1134,7 +1149,7 @@
         if (isPresenting()) return;   // discussion #503: Present is look-only - onPresentMouseDown handles it
         if (multiMouseDown(e, 'n', n)) return;   // GH #433: Shift-click, the selection, a group
         selectNode(key);
-        if (!diagram || !diagram.is_current) return; // read-only: select but no drag
+        if (!canEdit()) return; // read-only: select but no drag
 
         const cursor = canvasModelCoords(e);
         nodeDrag = {
@@ -1187,7 +1202,7 @@
      * diagram dirty.
      */
     function deleteSelectedNode() {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         if (selectedNodeKey == null) return;
         const n = findNodeByKey(selectedNodeKey);
         if (!n) return;
@@ -1405,7 +1420,7 @@
         const n = findNodeByKey(e.currentTarget.dataset.key);
         if (!n) return;
         selectNode(nodeKey(n));
-        if (!diagram || !diagram.is_current || itemLocked(n)) return;
+        if (!canEdit() || itemLocked(n)) return;
         const off = (n.style && n.style.labelDx != null) ? { dx: +n.style.labelDx, dy: +n.style.labelDy || 0 } : defaultTagOffset(n);
         const c = canvasModelCoords(e);
         tagDrag = { n, startX: c.x, startY: c.y, dx: off.dx, dy: off.dy, moved: false };
@@ -1432,7 +1447,7 @@
 
     /** Sets where a node's name goes: 'below', 'moved' or 'hidden' (the Name buttons in the panel). */
     function setNodeLabel(n, mode) {
-        if (!diagram || !diagram.is_current || labelMode(n) === mode) return;
+        if (!canEdit() || labelMode(n) === mode) return;
         const st = Object.assign({}, n.style || {});
         if (mode === 'below') { delete st.label; delete st.labelDx; delete st.labelDy; }
         else {
@@ -1595,7 +1610,7 @@
 
     /** Removes the selected connector and marks the diagram dirty. */
     function deleteSelectedConnector() {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         if (selectedConnectorKey == null) return;
         const c = findConnectorByKey(selectedConnectorKey);
         if (!c) return;
@@ -1607,7 +1622,7 @@
 
     /** Shows an inline text box at the connector midpoint to edit its label - Enter or blur saves, Escape cancels. */
     function promptConnectorLabel(c) {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         const from = endOf(c, 'from');
         const to   = endOf(c, 'to');
         if (!from || !to) return;
@@ -1667,7 +1682,7 @@
 
     /** GH #433: starts drawing a connector from one of a node's or a shape's four connection dots. */
     function startConnectFrom(e, end, side) {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         e.stopPropagation();
         e.preventDefault();
         const box = end.kind === 'n' ? nodeIconBBox(end.it) : shapeBox(end.it);
@@ -1768,7 +1783,7 @@
         if (elNdIconPreview) {
             elNdIconPreview.innerHTML = window.nmRenderIcon ? window.nmRenderIcon(iconKey, 20) : '';
         }
-        const editable = diagram && diagram.is_current;
+        const editable = canEdit();
         if (elNdIconChangeBtn) {
             elNdIconChangeBtn.disabled = !editable;
             elNdIconChangeBtn.title = editable
@@ -1802,7 +1817,7 @@
      * read-only version.
      */
     function renderNodeStyleControls(n) {
-        const editable = !!(diagram && diagram.is_current);
+        const editable = canEdit();
         const colours = document.getElementById('ndColours');
         if (colours) {
             const cur = (n.colour_override || '').toLowerCase();
@@ -1860,7 +1875,7 @@
 
     /** Sets (or with null clears) the selected node's colour. */
     function setNodeColour(n, hex) {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         const v = hex ? String(hex).toLowerCase() : null;
         if ((n.colour_override || null) === v) return;
         n.colour_override = v;
@@ -1871,7 +1886,7 @@
 
     /** Changes the selected node's icon size (small / medium / large). */
     function setNodeIconSize(n, size) {
-        if (!diagram || !diagram.is_current || !NODE_SIZES[size] || (n.size || 'medium') === size) return;
+        if (!canEdit() || !NODE_SIZES[size] || (n.size || 'medium') === size) return;
         n.size = size;
         // An own box must still fit the bigger icon.
         const ext = NODE_SIZES[size] + NODE_PADDING * 2;
@@ -1886,7 +1901,7 @@
     /** Puts the selected node's box back to the automatic size. */
     function resetBoxSize() {
         const n = selectedNodeKey ? findNodeByKey(selectedNodeKey) : null;
-        if (!n || !diagram || !diagram.is_current || !hasBoxSize(n)) return;
+        if (!n || !canEdit() || !hasBoxSize(n)) return;
         n.w = null;
         n.h = null;
         rerenderNode(n);
@@ -2063,7 +2078,7 @@
     //  Add-related-objects modal
     // =========================================================
     function openRelatedModal() {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         if (selectedNodeKey == null) return;
         const src = findNodeByKey(selectedNodeKey);
         if (!src) return;
@@ -2323,7 +2338,10 @@
     /** Stable key for a shape - its real id, or its temp id while unsaved. */
     function shapeKey(s) { return s.id ? 's' + s.id : 't' + s.tempId; }
     function findShapeByKey(key) { return key == null ? null : (shapes.find(s => shapeKey(s) === key) || null); }
-    function canEdit() { return !!(diagram && diagram.is_current); }
+    // Discussion #503: Read only Network Mapper (System -> Modules) edits nothing, on any version.
+    // TRAP: every edit gate goes through canEdit() - a bare diagram.is_current check lets a Read only
+    // analyst start an edit the server then refuses. is_current alone is only for the version pill and list.
+    function canEdit() { return !!(diagram && diagram.is_current && !window.NM_READ_ONLY); }
     function shapeName(type) {
         const v = t('network-mapper.shapes.name_' + type);
         return (v && v !== 'network-mapper.shapes.name_' + type) ? v : type.replace(/_/g, ' ');
@@ -3169,7 +3187,7 @@
         if (lab) lab.textContent = String(kbRelated.length);
         const dd = document.getElementById('articlesDropdown');
         if (!dd || dd.style.display === 'none') return;
-        const ed = !!(diagram && diagram.is_current);
+        const ed = canEdit();
         dd.innerHTML = '<div class="nm-layers-head">' + escapeHtml(t('network-mapper.kb.related_title')) + '</div>'
             + (kbRelated.length ? kbRelated.map(id => '<div class="nm-kb-row">'
                     + (kbTitle(id) !== null
@@ -4848,7 +4866,7 @@
     // any of it. No-op on read-only versions so even programmatic edits can't
     // dirty a historical diagram.
     function markDirty() {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         dirty = true;
         editSeq++;
         setStatus('unsaved');
@@ -4915,7 +4933,7 @@
         if (elAutosaveToggle) elAutosaveToggle.checked = autosaveOn;
         if (!diagram) {
             setStatus('idle');
-        } else if (!diagram.is_current) {
+        } else if (!canEdit()) {
             // Read-only versions don't show a save status — banner does the work
             setStatus('idle');
         } else if (dirty) {
@@ -4938,7 +4956,7 @@
     function toggleAutosave(on) {
         clearTimeout(autosaveTimer);
         applyAutosaveState(on, true);
-        if (autosaveOn && dirty && diagram && diagram.is_current) scheduleAutosave();
+        if (autosaveOn && dirty && canEdit()) scheduleAutosave();
     }
 
     // =========================================================
@@ -4949,7 +4967,7 @@
     //  NM_ICONS works (not constrained to the cmdb_icons table).
     // =========================================================
     function openIconPicker() {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         if (selectedNodeKey == null) return;
         const n = findNodeByKey(selectedNodeKey);
         if (!n) return;
@@ -5044,7 +5062,7 @@
 
     /** Clears the selected node's icon override so it uses the class icon again. */
     function resetIconOverride() {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         if (selectedNodeKey == null) return;
         const n = findNodeByKey(selectedNodeKey);
         if (!n || !n.icon_override) return;
@@ -5154,7 +5172,7 @@
         const cur = diagram || {};
         const curSize = cur.paper_size || null;
         const curOrient = cur.paper_orientation || 'landscape';
-        const editable = !!(diagram && diagram.is_current);
+        const editable = canEdit();
 
         const offRow =
             '<a class="nm-vd-row' + (!curSize ? ' active' : '') + '" href="#" data-size="" data-orient="">' +
@@ -5443,7 +5461,7 @@
      */
     function openBrandingModal() {
         if (!diagram) return;
-        if (!diagram.is_current) {
+        if (!canEdit()) {
             if (window.showToast) showToast(t('network-mapper.branding.readonly'), 'info');
             return;
         }
@@ -5475,7 +5493,7 @@
     // placeholder already previews that default, so a blank field naturally
     // reads as "use that". Non-empty input is an explicit override.
     function commitBrandingOverrides() {
-        if (!diagram || !diagram.is_current) { closeBrandingModal(); return; }
+        if (!canEdit()) { closeBrandingModal(); return; }
         let changed = false;
         BRAND_SLOT_MAP.forEach(pair => {
             const inputId = pair[0]; const key = pair[1];
@@ -5498,7 +5516,7 @@
     // so the slots inherit the org-wide defaults again. Marks the diagram
     // dirty so the change persists on next save.
     function resetBrandingOverrides() {
-        if (!diagram || !diagram.is_current) { closeBrandingModal(); return; }
+        if (!canEdit()) { closeBrandingModal(); return; }
         let changed = false;
         ['header_left','header_center','header_right','footer_left','footer_center','footer_right'].forEach(key => {
             if (diagram[key] != null) { changed = true; }
@@ -5515,7 +5533,7 @@
     //  Save
     // =========================================================
     async function save(isAutoSave) {
-        if (!diagram || !diagram.is_current || saveInFlight) return;
+        if (!canEdit() || saveInFlight) return;
         saveInFlight = true;
         setStatus('saving');
         lastSavingShownAt = Date.now();
@@ -5668,7 +5686,7 @@
     // =========================================================
     /** GH #433: opens the details modal to change the current version's title and description. */
     function openDetailsModal() {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         document.getElementById('dtTitle').value = diagram.title || '';
         document.getElementById('dtDescription').value = diagram.description || '';
         document.getElementById('detailsModal').classList.add('active');
@@ -5686,7 +5704,7 @@
      * are sent, so unsaved canvas edits are left alone for the next Save.
      */
     async function saveDetails() {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         const title = document.getElementById('dtTitle').value.trim();
         const description = document.getElementById('dtDescription').value.trim();
         if (!title) {
@@ -5717,7 +5735,7 @@
     }
 
     async function openNewVersionModal() {
-        if (!diagram || !diagram.is_current) {
+        if (!canEdit()) {
             if (window.showToast) showToast(t('network-mapper.newversion.only_current'), 'error');
             return;
         }
@@ -6224,7 +6242,7 @@
     //  selected page in either dimension.
     // =========================================================
     function centreOnPage() {
-        if (!diagram || !diagram.is_current) return;
+        if (!canEdit()) return;
         if (!visibleNodes().length && !visibleShapes().length) {
             if (window.showToast) showToast(t('network-mapper.toast.centre_no_nodes'), 'info');
             return;

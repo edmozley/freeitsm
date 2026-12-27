@@ -110,6 +110,9 @@ return [
         'readonly_banner'  => 'Read-only version.',
         'readonly_banner_rest' => ' This is a historical version of the diagram. To make changes, fork it into a new version from the current (leaf) version.',
         'readonly_back'    => '← Back to diagrams',
+        // Discussion #503: Network Mapper at Read only in System -> Modules
+        'module_readonly_banner'      => 'Read only.',
+        'module_readonly_banner_rest' => ' You can open, present and export diagrams, but not change them.',
 
         // Palette
         'palette_title'    => 'CMDB classes',
@@ -949,6 +952,7 @@ return [
         'versioning_step3' => 'Historical versions open read-only — click any node or connector to inspect, but you can\'t modify them.',
         'versioning_rename' => '<strong>Rename:</strong> click <strong>Edit</strong> beside the title to change the title and description of the current version.',
         'versioning_warn'  => '<strong>No branching:</strong> a parent can have at most one child in the chain — the history is strictly linear. If you need to explore an alternative architecture, create a separate diagram rather than forking the chain.',
+        'module_read_only' => '<strong>Read only access:</strong> an administrator can give someone Network Mapper at <strong>Read only</strong> in System &rarr; Modules. They can open every diagram, present it, show and hide layers, see details on hover, follow maps that open maps and export to PNG or PDF, but they cannot change anything - not even the current version. The default is Full, as before.',
 
         // 10. Saving
         'saving_title'     => 'Saving',

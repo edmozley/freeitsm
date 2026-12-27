@@ -52,6 +52,7 @@ if (!isset($_SESSION['analyst_id'])) {
 // create diagrams through the side door.
 requireModuleAccessJson('cmdb');
 requireModuleAccessJson('network-mapper');
+requireModuleWriteJson('network-mapper');   // it makes a new diagram - a write (discussion #503)
 
 /** Where the failed object sits on the canvas. */
 const IMPACT_DIAGRAM_ORIGIN_X = 700;

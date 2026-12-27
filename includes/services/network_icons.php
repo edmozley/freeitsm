@@ -152,6 +152,10 @@ class NetworkIconService
      */
     public static function importStart(PDO $conn, ActorContext $ctx, string $slug): array
     {
+        // Discussion #503: Read only Network Mapper never changes anything (backstop; the endpoint refuses first).
+        if ($ctx->actorId > 0 && function_exists('analystModuleLevel') && analystModuleLevel($conn, $ctx->actorId, 'network-mapper') === 'read') {
+            throw new ServiceError('forbidden', 'read_only', function_exists('t') ? t('common.module_read_only') : 'You have read-only access to this module.');
+        }
         $lib = self::library($slug);
         if (!$lib['icons']) {
             throw new ServiceError('validation', 'invalid_field', 'This set has no icons that can be imported.');
@@ -325,6 +329,10 @@ class NetworkIconService
      */
     public static function addUpload(PDO $conn, ActorContext $ctx, string $data, string $name): array
     {
+        // Discussion #503: Read only Network Mapper never changes anything (backstop; the endpoint refuses first).
+        if ($ctx->actorId > 0 && function_exists('analystModuleLevel') && analystModuleLevel($conn, $ctx->actorId, 'network-mapper') === 'read') {
+            throw new ServiceError('forbidden', 'read_only', function_exists('t') ? t('common.module_read_only') : 'You have read-only access to this module.');
+        }
         if ($data === '' || strlen($data) > self::MAX_UPLOAD_BYTES) {
             throw new ServiceError('validation', 'too_big', 'That picture is over 4 MB.');
         }

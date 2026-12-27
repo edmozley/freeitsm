@@ -151,6 +151,10 @@ class NetworkArticleService
      */
     public static function addRelated(PDO $conn, ActorContext $ctx, int $diagramId, int $articleId): void
     {
+        // Discussion #503: Read only Network Mapper never changes anything (backstop; the endpoint refuses first).
+        if ($ctx->actorId > 0 && function_exists('analystModuleLevel') && analystModuleLevel($conn, $ctx->actorId, 'network-mapper') === 'read') {
+            throw new ServiceError('forbidden', 'read_only', function_exists('t') ? t('common.module_read_only') : 'You have read-only access to this module.');
+        }
         self::requireCurrent($conn, $diagramId);
         if (!self::readable($conn, (int)$ctx->actorId, [$articleId])) {
             throw new ServiceError('not_found', 'not_found', 'Article not found.');

@@ -46,6 +46,8 @@ try {
         echo json_encode(['success' => false, 'error' => 'Unknown action']);
         exit;
     }
+    // Every POST below is a write. Discussion #503: a Read only analyst is refused here.
+    requireModuleWriteJson('network-mapper');
     $data = json_decode(file_get_contents('php://input'), true) ?: [];
     $action = (string)($data['action'] ?? '');
     $diagramId = (int)($data['diagram_id'] ?? 0);
