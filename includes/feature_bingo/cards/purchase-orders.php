@@ -337,7 +337,7 @@ return [
         'tier'     => 'extra',
         'category' => 'insight',
         'title'    => 'Purchase orders by site or department',
-        'what'     => 'POs charged to cost centres, so the Dashboard can show one site or department at a time - tiles, totals and charts - and By cost centre compares them all: how many, open, approved, completed and their value.',
+        'what'     => 'POs charged to cost centres, so the Dashboard can show one site or department at a time - tiles, totals and charts - and By cost centre compares them all: how many, open, approved, completed, their value for all years and this financial year (your own year, starting on any day), with a total.',   // #637
         'why'      => 'Where the money goes, site by site, without a spreadsheet - and the POs nobody has charged yet stand out under No cost centre.',
         'done'     => 'At least one purchase order has a cost centre (demo data not counted).',
         'link'     => 'purchase-orders/dashboard.php',
