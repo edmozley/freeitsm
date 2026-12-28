@@ -88,7 +88,7 @@ const PORTAL_DESIGN_STYLE = [
  * The home page cannot be hidden.
  */
 const PORTAL_DESIGN_MENU = ['dashboard', 'tickets', 'team_tickets', 'approvals', 'help_centre', 'news', 'training', 'equipment',
-                            'my_access', 'services_i_own', 'org_chart', 'starters', 'ai', 'help'];
+                            'my_access', 'services_i_own', 'org_chart', 'starters', 'ai', 'maps', 'help'];   // maps: discussion #503
 
 /** A menu with every item present: ['key' => ['label' => '', 'hidden' => false], ...]. */
 function portalDesignMenu($menu): array

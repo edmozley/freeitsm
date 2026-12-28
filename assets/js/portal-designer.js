@@ -620,7 +620,7 @@
     // Your own name for each menu item (empty = the usual one, in each person's
     // language) and whether it shows. Names and visibility only: who may open a
     // page is still decided by the portal, so a hidden tab is not a permission.
-    const MENU_ONLY_SOME = ['team_tickets', 'approvals', 'news', 'training', 'equipment', 'my_access', 'services_i_own', 'org_chart', 'starters', 'ai'];
+    const MENU_ONLY_SOME = ['team_tickets', 'approvals', 'news', 'training', 'equipment', 'my_access', 'services_i_own', 'org_chart', 'starters', 'ai', 'maps'];   // maps: discussion #503
     const navName = k => window.t('self-service.nav.' + k);
     function normMenu(m) {
         const out = {};

@@ -6216,6 +6216,9 @@
                             + '</span>' + renderPropertyValue(p) + '</div>').join('') + '</div>').join('')
                     + (h.more ? '<div class="nm-hover-note">' + escapeHtml(t('network-mapper.portal.linked_more')) + '</div>' : '')
                     + '</div>');
+                // Taller now: keep it on the screen (draw() placed it before the linked items were added).
+                const ch2 = card.offsetHeight, top = parseFloat(card.style.top) || 0;
+                if (top + ch2 > window.innerHeight - 8) card.style.top = Math.max(8, window.innerHeight - ch2 - 8) + 'px';
             }
             return;
         }

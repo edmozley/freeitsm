@@ -1764,6 +1764,7 @@
         .nm-hover-linked-item { padding: var(--space-1, 4px) 0; }
         .nm-hover-linked-name { font-weight: 600; font-size: var(--font-size-md, 13px); }
         .nm-hover-linked-name .nm-hover-class { display: inline; font-weight: normal; }
+        body.nm-portal .nm-hover-card { max-height: calc(100vh - 16px); overflow-y: auto; }
         .nm-modal {
             background: var(--surface, #fff);
             border-radius: var(--radius-lg, 8px);
