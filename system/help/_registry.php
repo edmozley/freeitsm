@@ -155,9 +155,11 @@ function getHelpTopics() {
                 ['id' => 'groups',   'label' => 'Groups'],
                 ['id' => 'who',      'label' => 'Who sees a link'],
                 ['id' => 'portal',   'label' => 'On the portal'],
+                ['id' => 'mine',     'label' => 'Links of your own'],
+                ['id' => 'editors',  'label' => 'Group editors and history'],
                 ['id' => 'notes',    'label' => 'Good to know'],
             ],
-            'terms' => 'links bookmarks shortcuts launcher waffle tools password manager portal remote access monitoring icon ctrl+k command palette group self-service location department payroll hr',
+            'terms' => 'links bookmarks shortcuts launcher waffle tools password manager portal remote access monitoring icon ctrl+k command palette group self-service location department payroll hr my links personal own editor editors history audit preferences',
         ],
         'colours' => [
             'hero' => 'Module colours',
@@ -342,6 +344,7 @@ function getHelpTopics() {
                 ['id' => 'display',  'label' => 'Display options'],
                 ['id' => 'tasks',    'label' => 'Tasks'],
                 ['id' => 'workcal',  'label' => 'My work calendar'],
+                ['id' => 'links',    'label' => 'Links'],   // discussion #599
             ],
             'terms' => 'my settings personal language locale translate toast popup dark mode timezone'
                      . ' my work calendar outlook caldav nextcloud icloud subscribe link which calendar sign in to my calendar'

@@ -1,7 +1,8 @@
 <?php
 /**
  * System Help - Links (GH #591): the app launcher's Links tab.
- * Discussion #599: Ctrl+K, descriptions, groups, and links on the self-service portal.
+ * Discussion #599: Ctrl+K, descriptions, groups, and links on the self-service portal; stage 2:
+ * links of your own, group editors and the history.
  */
 require __DIR__ . '/_init.php';
 $helpSlug = 'links';
@@ -78,7 +79,35 @@ require __DIR__ . '/_top.php';
     <div class="help-note">A person with no company on their record sees the Default company's links. Location and department come from the person's record, so a link for "Sales" reaches nobody until people have Sales as their department.</div>
 </div>
 
-<!-- 6. Good to know -->
+<!-- 6. Links of your own -->
+<div class="help-section" id="mine">
+    <div class="help-section-header"><?php echo helpSectionNum('mine'); ?>
+        <div>
+            <h3>Links of your own</h3>
+            <p>Everyone can keep a few links that are only theirs - a supplier portal one person uses, a status page, the train times. Nobody else sees them, administrators included.</p>
+        </div>
+    </div>
+    <ul>
+        <li><strong>Analysts</strong> add them under <strong>Preferences &rarr; Links &rarr; My links</strong>. They come first on the app launcher's Links tab, under <strong>My links</strong> (with an <strong>Edit</strong> link straight back to Preferences), and first in Ctrl+K.</li>
+        <li><strong>People on the self-service portal</strong> add them at the top of the portal's <strong>Links</strong> page. That page is there once your company shares at least one link on the portal, so nothing changes on the portal until you put the first link there.</li>
+    </ul>
+    <p>A link of your own has a name, a web address and a colour; its tile shows the first letter. Each person can keep up to 50.</p>
+    <div class="help-note"><strong>Let people keep links of their own</strong> at the top of System &rarr; Links is on by default. Untick it and everyone's own links disappear from the launcher, Ctrl+K and the portal - they are not deleted, so ticking it again brings them back.</div>
+</div>
+
+<!-- 7. Group editors and history -->
+<div class="help-section" id="editors">
+    <div class="help-section-header"><?php echo helpSectionNum('editors'); ?>
+        <div>
+            <h3>Group editors and the history</h3>
+            <p>A group can be looked after by people who are not administrators - the HR lead keeping <em>HR systems</em> up to date, say. Choose <strong>Edit</strong> on the group's heading and tick them under <strong>Editors</strong>; the heading then says who looks after it.</p>
+        </div>
+    </div>
+    <p>An editor finds their groups under <strong>Preferences &rarr; Links &rarr; Groups you look after</strong>. There they can add links to the group, change a link's name, address, description, icon, colour and who it is for (app launcher, portal or both), put the links in order and remove them. They cannot touch other groups, move a link out of the group, or change who sees a link by role, location or department - that stays with administrators, and the dialog says so when a link has such a limit.</p>
+    <p><strong>History</strong> at the top of System &rarr; Links lists the latest changes to your shared links and groups - who added, changed, ordered or removed what, and when - whether an administrator or an editor made them.</p>
+</div>
+
+<!-- 8. Good to know -->
 <div class="help-section" id="notes">
     <div class="help-section-header"><?php echo helpSectionNum('notes'); ?>
         <div>

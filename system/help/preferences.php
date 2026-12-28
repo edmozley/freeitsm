@@ -282,4 +282,19 @@ require __DIR__ . '/_top.php';
     <p>The full guide, with each route compared, is <a href="../../tickets/help-calendar-sync.php">Tickets → Calendar sync</a>.</p>
 </div>
 
+<!-- Links (discussion #599) -->
+<div class="help-section" id="links">
+    <div class="help-section-header"><?php echo helpSectionNum('links'); ?>
+        <div>
+            <h3>Links</h3>
+            <p>The <strong>Links</strong> tab is here when your administrator lets people keep links of their own, or has made you an editor of a link group.</p>
+        </div>
+    </div>
+    <ul>
+        <li><strong>My links</strong> - your own links, first on the app launcher's Links tab and in Ctrl+K. Only you see them.</li>
+        <li><strong>Groups you look after</strong> - the shared link groups you are an editor of: add, change, order and remove their links. Who sees a link by role, location or department stays with administrators.</li>
+    </ul>
+    <p>More in <a href="links.php">Links</a>.</p>
+</div>
+
 <?php require __DIR__ . '/_bottom.php'; ?>

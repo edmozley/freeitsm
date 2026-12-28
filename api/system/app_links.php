@@ -6,6 +6,8 @@
  * POST  {action: save, id?, name, url, icon, colour, roles[], group_id?, description?, audience?, locations[]?, departments[]?}
  *       | {action: delete, id} | {action: order, ids[]}
  *       | {action: group_save, id?, name} | {action: group_delete, id} | {action: group_order, ids[]}   (discussion #599)
+ *       | {action: group_editors, id, editors[]} | {action: personal, on}                                (stage 2)
+ * GET ?history=1  the latest changes to this company's links and groups, and who made them
  *
  * For the company the administrator is working in (the company switcher), like other per-company
  * settings. Every rule lives in includes/app_links.php. Gated on System administrators like every
@@ -23,6 +25,10 @@ try {
     $analystId = (int)$_SESSION['analyst_id'];
     $tenantId = getActiveTenantId($conn, $analystId);
 
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['history'])) {
+        echo json_encode(['success' => true, 'history' => appLinkHistory($conn, $tenantId)]);
+        exit;
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $colours = [];
         foreach (array_keys(APP_LINK_COLOURS) as $k) $colours[] = ['key' => $k, 'gradient' => appLinkGradient($k)];
@@ -39,6 +45,10 @@ try {
                           'grouped' => $grouped, 'groups' => appLinkGroupsForCompany($conn, $tenantId),
                           'locations' => $locations, 'departments' => $grouped ? appLinkDepartmentsInUse($conn, $tenantId) : [],
                           'icons' => APP_LINK_ICONS, 'colours' => $colours, 'roles' => $roles,
+                          // Stage 2: My links on or off, each group's editors, and who can be one.
+                          'stage2' => appLinksPersonalReady($conn), 'personal_on' => appLinksPersonalOn($conn),
+                          'editors' => (object)appLinkGroupEditors($conn, $tenantId),
+                          'analysts' => appLinksPersonalReady($conn) ? $conn->query("SELECT id, full_name AS name FROM analysts WHERE is_active = 1 ORDER BY full_name")->fetchAll(PDO::FETCH_ASSOC) : [],
                           'company' => isMultiTenant($conn) ? (getTenantById($conn, $tenantId)['name'] ?? null) : null]);
         exit;
     }
@@ -50,11 +60,11 @@ try {
             echo json_encode(['success' => true, 'id' => $id, 'links' => appLinksForCompany($conn, $tenantId)]);
             break;
         case 'delete':
-            appLinkDelete($conn, $tenantId, (int)($in['id'] ?? 0));
+            appLinkDelete($conn, $tenantId, (int)($in['id'] ?? 0), $analystId);
             echo json_encode(['success' => true, 'links' => appLinksForCompany($conn, $tenantId)]);
             break;
         case 'order':
-            appLinkOrder($conn, $tenantId, is_array($in['ids'] ?? null) ? $in['ids'] : []);
+            appLinkOrder($conn, $tenantId, is_array($in['ids'] ?? null) ? $in['ids'] : [], $analystId);
             echo json_encode(['success' => true, 'links' => appLinksForCompany($conn, $tenantId)]);
             break;
         case 'group_save':
@@ -62,12 +72,21 @@ try {
             echo json_encode(['success' => true, 'id' => $gid, 'groups' => appLinkGroupsForCompany($conn, $tenantId), 'links' => appLinksForCompany($conn, $tenantId)]);
             break;
         case 'group_delete':
-            appLinkGroupDelete($conn, $tenantId, (int)($in['id'] ?? 0));
+            appLinkGroupDelete($conn, $tenantId, (int)($in['id'] ?? 0), $analystId);
             echo json_encode(['success' => true, 'groups' => appLinkGroupsForCompany($conn, $tenantId), 'links' => appLinksForCompany($conn, $tenantId)]);
             break;
         case 'group_order':
-            appLinkGroupOrder($conn, $tenantId, is_array($in['ids'] ?? null) ? $in['ids'] : []);
+            appLinkGroupOrder($conn, $tenantId, is_array($in['ids'] ?? null) ? $in['ids'] : [], $analystId);
             echo json_encode(['success' => true, 'groups' => appLinkGroupsForCompany($conn, $tenantId), 'links' => appLinksForCompany($conn, $tenantId)]);
+            break;
+        case 'group_editors':
+            appLinkGroupEditorsSet($conn, $analystId, $tenantId, (int)($in['id'] ?? 0), is_array($in['editors'] ?? null) ? $in['editors'] : []);
+            echo json_encode(['success' => true, 'editors' => (object)appLinkGroupEditors($conn, $tenantId)]);
+            break;
+        case 'personal':
+            if (!appLinksPersonalReady($conn)) throw new ServiceError('validation', 'invalid_field', 'Run Database Verification first.');
+            appLinksPersonalSet($conn, !empty($in['on']));
+            echo json_encode(['success' => true, 'personal_on' => appLinksPersonalOn($conn)]);
             break;
         default:
             echo json_encode(['success' => false, 'error' => 'Unknown action']);

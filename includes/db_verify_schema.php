@@ -8697,6 +8697,32 @@ return [
         'target_type'  => 'VARCHAR(12) NOT NULL',
         'target_value' => 'VARCHAR(150) NOT NULL',
     ],
+    // Discussion #599 stage 2: My links, group editors, and the history of shared links.
+    'app_link_personal' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'analyst_id'       => 'INT NULL',
+        'user_id'          => 'INT NULL',
+        'name'             => 'VARCHAR(100) NOT NULL',
+        'url'              => 'VARCHAR(500) NOT NULL',
+        'colour'           => "VARCHAR(20) NOT NULL DEFAULT 'slate'",
+        'position'         => 'INT NOT NULL DEFAULT 0',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    'app_link_group_editors' => [
+        'id'         => 'INT NOT NULL AUTO_INCREMENT',
+        'group_id'   => 'INT NOT NULL',
+        'analyst_id' => 'INT NOT NULL',
+    ],
+    'app_link_audit' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'tenant_id'        => 'INT NULL',
+        'analyst_id'       => 'INT NULL',
+        'action'           => 'VARCHAR(20) NOT NULL',
+        'link_id'          => 'INT NULL',
+        'group_id'         => 'INT NULL',
+        'name'             => "VARCHAR(100) NOT NULL DEFAULT ''",
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
     'app_link_roles' => [
         'id'      => 'INT NOT NULL AUTO_INCREMENT',
         'link_id' => 'INT NOT NULL',

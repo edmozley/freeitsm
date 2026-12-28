@@ -125,8 +125,8 @@ $portalNav = [
     // maps" is on AND this person has at least one view. The page and its endpoint ask
     // NetworkPortalService again - a hidden tab is not a permission.
     'maps'        => ['href' => 'maps.php',        'label' => t('self-service.nav.maps'), 'cap' => 'has_maps'],
-    // Discussion #599: the links IT shares (System -> Links, Self-service portal or Both) - shown
-    // only to someone with at least one; self-service/links.php asks appLinksForPortalUser() again.
+    // Discussion #599: the links IT shares (System -> Links, Self-service portal or Both) and, stage 2,
+    // the person's own - shown only when appLinksPortalPage() opens the page; links.php asks again.
     'links'       => ['href' => 'links.php',       'label' => t('self-service.nav.links'), 'cap' => 'has_links'],
     'help'        => ['href' => 'help.php',        'label' => t('self-service.nav.help')],
 ];
@@ -164,7 +164,7 @@ $portalNavCap = function (string $cap) use ($ss_user_id) {
     if ($cap === 'has_links') {
         try {
             require_once __DIR__ . '/../../includes/app_links.php';
-            return (bool)appLinksForPortalUser(connectToDatabase(), (int)$ss_user_id)['links'];   // never throws; [] before Database Verification
+            return appLinksPortalPage(connectToDatabase(), (int)$ss_user_id)['open'];   // never throws; closed before Database Verification
         } catch (Throwable $e) {
             return false;
         }

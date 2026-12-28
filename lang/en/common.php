@@ -342,6 +342,9 @@ return [
         // GH #591: the other tools a team uses, set under System -> Links
         'tab_links'    => 'Links',
         'links_search'   => 'Search links',   // discussion #599
+        'my_links'       => 'My links',       // discussion #599 stage 2: a person's own links, first in the Links tab
+        'my_links_edit'  => 'Edit',
+        'shared_links'   => 'Shared links',   // the ungrouped shared links, once My links are above them
         'link_opens'   => '{name} - opens in a new tab',
         'trail_search' => 'Search your trail',
         'trail_loading' => 'Loading…',

@@ -221,6 +221,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/subscribe.css?v=1">
     <link rel="stylesheet" href="../../assets/css/person-photo.css?v=1">
+    <link rel="stylesheet" href="../../assets/css/app-links.css?v=1">
     <style>
         body {
             /* System is the FIRST module whose DARK accent is a LIGHT colour (#90a4ae).
@@ -561,6 +562,17 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                 } catch (Throwable $e) { $showConnected = false; }
             }
             if ($showConnected) $prefTabs['connected-apps'] = t('system.mcp_signin.pref_tab');
+            // Discussion #599 stage 2: Links - My links (System -> Links can switch them off) and the
+            // link groups this analyst looks after as a group editor. No tab when neither applies.
+            $showLinks = false;
+            if (isset($_SESSION['analyst_id'])) {
+                try {
+                    require_once __DIR__ . '/../../includes/app_links.php';
+                    $lkConn = connectToDatabase();
+                    $showLinks = appLinksPersonalOn($lkConn) || (bool)appLinkGroupsEditedBy($lkConn, (int)$_SESSION['analyst_id']);
+                } catch (Throwable $e) { $showLinks = false; }
+            }
+            if ($showLinks) $prefTabs['links'] = t('system.preferences.tab_links');
             if ($wrPrefs !== null) {
                 $prefTabs = array_slice($prefTabs, 0, 3, true)
                           + ['war-room' => t('war-room.title')]
@@ -1462,6 +1474,54 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
             </div>
         </div>
         <script src="../../assets/js/connected-apps.js?v=1" defer></script>
+        <?php endif; ?>
+
+        <?php if ($showLinks): ?>
+        <!-- Discussion #599 stage 2: My links and the link groups this analyst looks after. Drawn by assets/js/my-links.js. -->
+        <div class="tab-content" id="links-tab">
+            <div class="pref-section" id="mlMineSection" hidden>
+                <div class="lnk-section-head">
+                    <div>
+                        <h3><?php echo htmlspecialchars(t('system.preferences.links_mine')); ?></h3>
+                        <p><?php echo htmlspecialchars(t('system.preferences.links_mine_intro')); ?></p>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="mlAdd"><?php echo htmlspecialchars(t('common.add')); ?></button>
+                </div>
+                <div class="lnk-list" id="mlMine"></div>
+            </div>
+            <div class="pref-section" id="mlGroupsSection" hidden>
+                <h3><?php echo htmlspecialchars(t('system.preferences.links_groups')); ?></h3>
+                <p><?php echo htmlspecialchars(t('system.preferences.links_groups_intro')); ?></p>
+                <div id="mlGroups"></div>
+            </div>
+        </div>
+        <div class="modal" id="mlModal" role="dialog" aria-modal="true" aria-labelledby="mlModalTitle">
+            <div class="modal-content" style="max-width: 560px;">
+                <div class="modal-header" id="mlModalTitle"></div>
+                <div class="modal-body">
+                    <div class="form-group"><label for="mlName"><?php echo htmlspecialchars(t('system.links.name')); ?></label><input type="text" id="mlName" maxlength="100" autocomplete="off"></div>
+                    <div class="form-group"><label for="mlUrl"><?php echo htmlspecialchars(t('system.links.url')); ?></label><input type="url" id="mlUrl" maxlength="500" placeholder="https://" autocomplete="off"></div>
+                    <div class="form-group" id="mlDescGroup"><label for="mlDesc"><?php echo htmlspecialchars(t('system.links.description')); ?></label><input type="text" id="mlDesc" maxlength="255" autocomplete="off"><div class="lnk-hint"><?php echo htmlspecialchars(t('system.links.description_hint')); ?></div></div>
+                    <div class="form-group" id="mlIconGroup"><label><?php echo htmlspecialchars(t('system.links.icon')); ?></label><div class="lnk-icons" id="mlIcons"></div></div>
+                    <div class="form-group"><label><?php echo htmlspecialchars(t('system.links.colour')); ?></label><div class="lnk-colours" id="mlColours"></div></div>
+                    <div class="form-group" id="mlAudGroup"><label><?php echo htmlspecialchars(t('system.links.audience')); ?></label>
+                        <div class="lnk-radios">
+                            <label><input type="radio" name="mlAud" value="analysts"> <?php echo htmlspecialchars(t('system.links.aud_analysts')); ?></label>
+                            <label><input type="radio" name="mlAud" value="portal"> <?php echo htmlspecialchars(t('system.links.aud_portal')); ?></label>
+                            <label><input type="radio" name="mlAud" value="both"> <?php echo htmlspecialchars(t('system.links.aud_both')); ?></label>
+                        </div>
+                        <div class="lnk-hint" id="mlLimited" hidden><?php echo htmlspecialchars(t('system.preferences.links_limited')); ?></div>
+                    </div>
+                    <div class="lnk-error" id="mlError" hidden></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="mlDelete" style="margin-right:auto" hidden><?php echo htmlspecialchars(t('common.delete')); ?></button>
+                    <button type="button" class="btn btn-secondary" id="mlCancel"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                    <button type="button" class="btn btn-primary" id="mlSave"><?php echo htmlspecialchars(t('common.save')); ?></button>
+                </div>
+            </div>
+        </div>
+        <script src="../../assets/js/my-links.js?v=1" defer></script>
         <?php endif; ?>
 
         <?php if ($wrPrefs !== null): ?>

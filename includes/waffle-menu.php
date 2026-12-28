@@ -534,6 +534,9 @@ $modules = [
     .waffle-ext-letter { color: var(--on-accent); font-weight: 700; font-size: var(--font-size-2xl, 20px); line-height: 1; }
     /* Discussion #599: the Links tab's group headings and search. */
     .waffle-links-head { padding: var(--space-3, 12px) var(--space-2, 8px) 0; font-size: var(--font-size-xs, 11px); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+    .waffle-links-head-mine { display: flex; justify-content: space-between; align-items: baseline; }
+    .waffle-links-head-mine a { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--accent); text-decoration: none; }
+    .waffle-links-head-mine a:hover { text-decoration: underline; }
     .waffle-links-section[hidden] { display: none; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -749,6 +752,12 @@ function renderWaffleMenuPanel($modules, $current_module, $path_prefix) {
     // GH #591: the Links tab - only when there is a link for this analyst (System -> Links).
     require_once __DIR__ . '/app_links.php';
     $__links = isset($_SESSION['analyst_id']) ? appLinksForAnalyst(connectToDatabase(), (int)$_SESSION['analyst_id']) : [];
+    // Discussion #599 stage 2: My links first - shaped like shared links (no icon: the first letter)
+    // in a section of their own, so the tab, its search and Ctrl+K treat them the same way.
+    $__mine = isset($_SESSION['analyst_id']) ? appLinkPersonalList(connectToDatabase(), 'analyst', (int)$_SESSION['analyst_id']) : [];
+    if ($__mine) {
+        $__links = array_merge(array_map(fn($l) => $l + ['icon' => null, 'description' => '', 'group_id' => 'mine'], $__mine), $__links);
+    }
     $__accent = isset($__colours[$current_module])
         ? moduleAccentCss((string)$current_module, $__colours[$current_module], $defaultModuleColors[$current_module] ?? [])
         : '';
@@ -808,7 +817,9 @@ function renderWaffleMenuPanel($modules, $current_module, $path_prefix) {
             // Discussion #599: ungrouped first, then each group under its heading; a search box once
             // there are more than a screenful (by name, description and group).
             $__groups = appLinkGroupsForCompany(connectToDatabase(), getActiveTenantId(connectToDatabase(), (int)$_SESSION['analyst_id']));
-            $__sections = [['id' => null, 'name' => '']];
+            // The ungrouped shared links need a heading of their own once My links sit above them,
+            // or they read as part of My links.
+            $__sections = [['id' => 'mine', 'name' => t('common.waffle.my_links')], ['id' => null, 'name' => $__mine ? t('common.waffle.shared_links') : '']];
             foreach ($__groups as $__gr) $__sections[] = $__gr;
         ?>
         <div class="waffle-tabpanel" id="waffleTabLinks" role="tabpanel">
@@ -824,7 +835,9 @@ function renderWaffleMenuPanel($modules, $current_module, $path_prefix) {
                 $__in = array_values(array_filter($__links, fn($l) => ($l['group_id'] ?? null) === $__sec['id']));
                 if (!$__in) continue; ?>
             <div class="waffle-links-section">
-            <?php if ($__sec['name'] !== ''): ?><div class="waffle-links-head"><?php echo htmlspecialchars($__sec['name']); ?></div><?php endif; ?>
+            <?php if ($__sec['id'] === 'mine'): ?><div class="waffle-links-head waffle-links-head-mine"><?php echo htmlspecialchars($__sec['name']); ?>
+                <a href="<?php echo BASE_URL; ?>system/preferences/#links"><?php echo htmlspecialchars(t('common.waffle.my_links_edit')); ?></a></div>
+            <?php elseif ($__sec['name'] !== ''): ?><div class="waffle-links-head"><?php echo htmlspecialchars($__sec['name']); ?></div><?php endif; ?>
         <div class="waffle-modules">
             <?php foreach ($__in as $__l): $__g = appLinkGradient($__l['colour']); ?>
             <a href="<?php echo htmlspecialchars($__l['url']); ?>" class="waffle-module-link waffle-ext-link" target="_blank" rel="noopener noreferrer"
@@ -1044,6 +1057,10 @@ function renderCommandPalette(): void {
         if (!empty($_SESSION['analyst_id'])) {
             require_once __DIR__ . '/app_links.php';
             $cpGroups = array_column(appLinkGroupsForCompany(connectToDatabase(), getActiveTenantId(connectToDatabase(), (int)$_SESSION['analyst_id'])), 'name', 'id');
+            // Stage 2: My links first, tagged as such.
+            foreach (appLinkPersonalList(connectToDatabase(), 'analyst', (int)$_SESSION['analyst_id']) as $l) {
+                $cpLinks[] = ['name' => $l['name'], 'url' => $l['url'], 'icon' => APP_LINK_ICONS['link'], 'desc' => '', 'group' => t('common.waffle.my_links')];
+            }
             foreach (appLinksForAnalyst(connectToDatabase(), (int)$_SESSION['analyst_id']) as $l) {
                 $cpLinks[] = ['name' => $l['name'], 'url' => $l['url'], 'icon' => APP_LINK_ICONS[$l['icon'] ?? 'link'] ?? APP_LINK_ICONS['link'],
                               'desc' => $l['description'] ?? '', 'group' => $cpGroups[$l['group_id'] ?? 0] ?? ''];

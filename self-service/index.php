@@ -1047,7 +1047,9 @@ require __DIR__ . "/includes/header.php";
         // links. appLinksForPortalUser() decides who sees which; nothing is drawn for someone with none.
         $ssWidgets['links'] = function (array $w) use ($ssHeading): void {
             require_once __DIR__ . '/../includes/app_links.php';
-            $mine = appLinksForPortalUser(connectToDatabase(), (int)($_SESSION['ss_user_id'] ?? 0))['links'];
+            // Stage 2: the person's own links first (no icon: their first letter), then the shared ones.
+            $lkPage = appLinksPortalPage(connectToDatabase(), (int)($_SESSION['ss_user_id'] ?? 0));
+            $mine = array_merge(array_map(fn($l) => $l + ['icon' => null, 'description' => ''], $lkPage['mine']), $lkPage['shared']);
             $limit = (int)($w['options']['limit'] ?? 8);
             if ($limit > 0) $mine = array_slice($mine, 0, $limit);
             if (!$mine) return; ?>

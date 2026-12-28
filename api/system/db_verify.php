@@ -3834,6 +3834,10 @@ try {
         ['app_link_roles', 'fk_alr_link', "ALTER TABLE app_link_roles ADD CONSTRAINT fk_alr_link FOREIGN KEY (link_id) REFERENCES app_links (id) ON DELETE CASCADE"],   // GH #591
         ['app_link_roles', 'fk_alr_role', "ALTER TABLE app_link_roles ADD CONSTRAINT fk_alr_role FOREIGN KEY (role_id) REFERENCES rbac_roles (id) ON DELETE CASCADE"],
         ['app_link_targets', 'fk_alt_link', "ALTER TABLE app_link_targets ADD CONSTRAINT fk_alt_link FOREIGN KEY (link_id) REFERENCES app_links (id) ON DELETE CASCADE"],   // discussion #599
+        ['app_link_personal', 'fk_alp_analyst', "ALTER TABLE app_link_personal ADD CONSTRAINT fk_alp_analyst FOREIGN KEY (analyst_id) REFERENCES analysts (id) ON DELETE CASCADE"],   // discussion #599 stage 2
+        ['app_link_personal', 'fk_alp_user', "ALTER TABLE app_link_personal ADD CONSTRAINT fk_alp_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE"],
+        ['app_link_group_editors', 'fk_alge_group', "ALTER TABLE app_link_group_editors ADD CONSTRAINT fk_alge_group FOREIGN KEY (group_id) REFERENCES app_link_groups (id) ON DELETE CASCADE"],
+        ['app_link_group_editors', 'fk_alge_analyst', "ALTER TABLE app_link_group_editors ADD CONSTRAINT fk_alge_analyst FOREIGN KEY (analyst_id) REFERENCES analysts (id) ON DELETE CASCADE"],
         ['project_item_contributions', 'fk_pic_item', "ALTER TABLE project_item_contributions ADD CONSTRAINT fk_pic_item FOREIGN KEY (item_id) REFERENCES project_items (id) ON DELETE CASCADE"],   // GH #592
         ['project_item_contributions', 'fk_pic_objective', "ALTER TABLE project_item_contributions ADD CONSTRAINT fk_pic_objective FOREIGN KEY (objective_item_id) REFERENCES project_items (id) ON DELETE CASCADE"],
         ['project_raid_tasks', 'fk_prt_raid', "ALTER TABLE project_raid_tasks ADD CONSTRAINT fk_prt_raid FOREIGN KEY (raid_id) REFERENCES project_raid (id) ON DELETE CASCADE"],

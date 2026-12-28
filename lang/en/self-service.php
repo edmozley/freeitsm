@@ -125,6 +125,13 @@ return [
         'intro'    => 'The systems and tools your organisation uses, in one place. Each opens in a new tab.',
         'search'   => 'Search links',
         'no_match' => 'No link matches your search.',
+        // Stage 2: a person's own links, first on the page
+        'mine'                 => 'My links',
+        'shared'               => 'Shared links',
+        'mine_none'            => 'Add the sites you use most and they will be here, only for you.',
+        'mine_add'             => 'Add a link of your own',
+        'mine_edit'            => 'Edit your link',
+        'mine_delete_confirm'  => 'Delete {name}? Only you had it.',
     ],
     'maps' => [
         'title' => 'Maps',

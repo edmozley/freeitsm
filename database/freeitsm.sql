@@ -13228,6 +13228,54 @@ CREATE TABLE IF NOT EXISTS `app_link_targets` (
     CONSTRAINT `fk_alt_link` FOREIGN KEY (`link_id`) REFERENCES `app_links` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Discussion #599 stage 2: My links - a person's own links, seen only by them and shown first.
+-- Exactly one owner: an analyst (the app launcher and Ctrl+K) or a portal person (the portal
+-- Links page). They follow the person, not a company. System -> Links can switch them off
+-- (system_settings app_links_personal = '0'; on by default).
+CREATE TABLE IF NOT EXISTS `app_link_personal` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `analyst_id`       INT NULL,
+    `user_id`          INT NULL,
+    `name`             VARCHAR(100) NOT NULL,
+    `url`              VARCHAR(500) NOT NULL,
+    `colour`           VARCHAR(20) NOT NULL DEFAULT 'slate',
+    `position`         INT NOT NULL DEFAULT 0,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `ix_alp_analyst` (`analyst_id`, `position`),
+    KEY `ix_alp_user` (`user_id`, `position`),
+    CONSTRAINT `fk_alp_analyst` FOREIGN KEY (`analyst_id`) REFERENCES `analysts` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_alp_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Discussion #599 stage 2: a group's editors - analysts who may add, change, order and remove
+-- that group's links (Preferences -> Links) without being administrators.
+CREATE TABLE IF NOT EXISTS `app_link_group_editors` (
+    `id`         INT NOT NULL AUTO_INCREMENT,
+    `group_id`   INT NOT NULL,
+    `analyst_id` INT NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_alge_pair` (`group_id`, `analyst_id`),
+    KEY `ix_alge_analyst` (`analyst_id`),
+    CONSTRAINT `fk_alge_group` FOREIGN KEY (`group_id`) REFERENCES `app_link_groups` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_alge_analyst` FOREIGN KEY (`analyst_id`) REFERENCES `analysts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Discussion #599 stage 2: every change to a company's shared links and groups, and who made it
+-- (an administrator or a group editor). No foreign keys: the history outlives what it describes.
+CREATE TABLE IF NOT EXISTS `app_link_audit` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `tenant_id`        INT NULL,
+    `analyst_id`       INT NULL,
+    `action`           VARCHAR(20) NOT NULL,    -- link_added | link_changed | link_removed | links_ordered | group_added | group_renamed | group_removed | groups_ordered | editors_set
+    `link_id`          INT NULL,
+    `group_id`         INT NULL,
+    `name`             VARCHAR(100) NOT NULL DEFAULT '',   -- the link's or group's name at the time
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `ix_ala_tenant` (`tenant_id`, `created_datetime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #591: a link limited to certain roles (none listed = everyone with access to FreeITSM).
 CREATE TABLE IF NOT EXISTS `app_link_roles` (
     `id`       INT NOT NULL AUTO_INCREMENT,
