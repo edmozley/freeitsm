@@ -126,7 +126,10 @@ try {
     $conn->prepare("INSERT INTO directory_group_members (group_id, user_id) VALUES (?, ?)")->execute([$gTheirs, $uTheirs]);
     $conn->prepare("INSERT INTO directory_group_members (group_id, user_id) VALUES (?, ?)")->execute([$gInactive, $uMine]);
 
-    $diagramId = NetworkMapperService::createDiagram($conn, $ctxAdmin, ['title' => $prefix . ' map']);
+    // One content layer (0:0): since PR #633 a view must choose at least one current content layer.
+    $diagramId = NetworkMapperService::createDiagram($conn, $ctxAdmin, ['title' => $prefix . ' map',
+        'pages' => [['page_key' => 0, 'name' => 'ZZ page', 'sort' => 0]],
+        'layers' => [['page_key' => 0, 'layer_key' => 0, 'name' => 'ZZ content', 'sort' => 0]]]);
     $ids['diagrams'][] = $diagramId;
     ok('POSITIVE CONTROL: the disposable map was created', $diagramId > 0);
 
@@ -213,7 +216,7 @@ try {
     $save = function (ActorContext $ctx, string $label, bool $everyone, array $companies, array $groups = []) use ($conn, $diagramId, $prefix): int {
         return NetworkPortalService::saveView($conn, $ctx, $diagramId, [
             'name' => $prefix . ' ' . $label, 'is_everyone' => $everyone ? 1 : 0,
-            'companies' => $companies, 'groups' => $groups, 'layers' => [],
+            'companies' => $companies, 'groups' => $groups, 'layers' => ['0:0'],
         ]);
     };
 
@@ -234,7 +237,7 @@ try {
             [$status, $body] = $http('POST', 'api/network-mapper/portal_views.php', $session, [
                 'action' => 'save', 'diagram_id' => $diagramId,
                 'view' => ['name' => $prefix . ' ' . $label, 'is_everyone' => $everyone ? 1 : 0,
-                           'companies' => $companies, 'groups' => $groups, 'layers' => []],
+                           'companies' => $companies, 'groups' => $groups, 'layers' => ['0:0']],
             ]);
             return [$status, json_decode($body, true)];
         };
@@ -277,7 +280,7 @@ try {
     $error = $code(function () use ($conn, $ctxRestricted, $diagramId, $prefix, $ownViewId, $mine, $gTheirs): int {
         return NetworkPortalService::saveView($conn, $ctxRestricted, $diagramId, [
             'id' => $ownViewId, 'name' => $prefix . ' service own update', 'is_everyone' => 0,
-            'companies' => [$mine], 'groups' => [$gTheirs], 'layers' => [],
+            'companies' => [$mine], 'groups' => [$gTheirs], 'layers' => ['0:0'],
         ]);
     });
     ok('restricted update refuses a newly out-of-scope group', $error === 'forbidden', "code={$error}");
@@ -285,6 +288,28 @@ try {
     $st->execute([$ownViewId]);
     $stored = array_map(fn($r) => [$r['audience_type'], (int)$r['audience_id']], $st->fetchAll(PDO::FETCH_ASSOC));
     ok('refused update leaves the stored audience unchanged', $stored === [['company', $mine]], json_encode($stored));
+
+    // Follow-ups on top of PR #634: the dialog is told whether "everyone" may be chosen, and a
+    // limited analyst may not change or delete a view already aimed beyond their companies.
+    ok('restricted options say everyone cannot be chosen', ($options['can_everyone'] ?? null) === false, json_encode($options['can_everyone'] ?? null));
+    ok('POSITIVE CONTROL: all-company options say everyone can be chosen', ($adminOptions['can_everyone'] ?? null) === true);
+    $st = $conn->prepare("SELECT id FROM network_diagram_portal_views WHERE name = ?");
+    $st->execute([$prefix . ' service admin everyone']);
+    $adminViewId = (int)$st->fetchColumn();
+    $error = $code(function () use ($conn, $ctxRestricted, $diagramId, $prefix, $adminViewId, $mine): int {
+        return NetworkPortalService::saveView($conn, $ctxRestricted, $diagramId, [
+            'id' => $adminViewId, 'name' => $prefix . ' service admin everyone', 'is_everyone' => 0,
+            'companies' => [$mine], 'groups' => [], 'layers' => ['0:0'],
+        ]);
+    });
+    ok('restricted update refuses to re-aim an everyone view', $adminViewId > 0 && $error === 'forbidden', "id={$adminViewId} code={$error}");
+    $error = $code(function () use ($conn, $ctxRestricted, $adminViewId): int { NetworkPortalService::deleteView($conn, $ctxRestricted, $adminViewId); return 0; });
+    ok('restricted delete refuses an everyone view', $error === 'forbidden', "code={$error}");
+    $st = $conn->prepare("SELECT is_everyone FROM network_diagram_portal_views WHERE id = ?");
+    $st->execute([$adminViewId]);
+    ok('the everyone view is still there and still for everyone', (int)$st->fetchColumn() === 1);
+    $error = $code(function () use ($conn, $ctxRestricted, $ownViewId): int { NetworkPortalService::deleteView($conn, $ctxRestricted, $ownViewId); return 0; });
+    ok('POSITIVE CONTROL: restricted delete allows its own-company view', $error === '' && $viewCount('service own update') === 0, "code={$error}");
 
     if ($http !== null) {
         [$status, $json] = $postSave([$restrictedSess, $restrictedToken], 'http client group', false, [$mine], [$gTheirs]);

@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3797 | Network Mapper    | Fix         | Portal views keep to the analyst's companies (PR #634 by @cyber-nexus-75, merged + fixed): the Portal dialog offers only the companies and active, visible People groups the analyst can see, and saveView() refuses everyone, groups alone or another company from a company-limited analyst (the News aimScope/canAim rule); on top: options() says can_everyone so the dialog shows that choice switched off with a hint, and assertMayChange() stops a limited analyst changing or deleting a view already shared beyond their companies (TRAP). tests/network-mapper-portal-scope.php (67 checks with HTTP; a control proves the follow-up). The PR's commit carried the maintainer's name as author and was re-authored to the contributor. |
+| 3796 | Network Mapper    | Fix         | Portal maps: hover cards and map links now answer a real pointer (PR #633 by @cyber-nexus-75, merged): payload() locked every portal layer, and a locked item has pointer-events none, so the mouse fell through to the canvas - only background layers stay locked now, and a moved name on the portal takes its node's lock; saveView() keeps only current content layers of the newest version and refuses a view with none (empty, unknown or background only). network-mapper.js ?v=35. tests/network-mapper-portal-interaction.php (16 checks). My own tests had missed it by sending events straight to the node element. |
 
 
 

@@ -953,7 +953,7 @@ return [
         'versioning_rename' => '<strong>Rename:</strong> click <strong>Edit</strong> beside the title to change the title and description of the current version.',
         'versioning_warn'  => '<strong>No branching:</strong> a parent can have at most one child in the chain — the history is strictly linear. If you need to explore an alternative architecture, create a separate diagram rather than forking the chain.',
         'module_read_only' => '<strong>Read only access:</strong> an administrator can give someone Network Mapper at <strong>Read only</strong> in System &rarr; Modules. They can open every diagram, present it, show and hide layers, see details on hover, follow maps that open maps and export to PNG or PDF, but they cannot change anything - not even the current version. The default is Full, as before.',
-        'portal_views' => '<strong>Maps on the self-service portal:</strong> click <strong>Portal</strong> in the toolbar to add a view of this map for the portal - who it is for (everyone signed in to the portal, or chosen companies and People groups), which layers it shows (a background layer always is) and which CMDB details show on hover, including linked items one step out. The portal always shows the newest version, presenting, and nothing there can change the map. An administrator first ticks <strong>Show network maps</strong> in System &rarr; Self-service portal; it is off until then.',
+        'portal_views' => '<strong>Maps on the self-service portal:</strong> click <strong>Portal</strong> in the toolbar to add a view of this map for the portal - who it is for (everyone signed in to the portal, or chosen companies and People groups), which layers it shows (a background layer always is) and which CMDB details show on hover, including linked items one step out. A view needs at least one layer ticked. An analyst who works with only some companies shares views with those companies only, and cannot change a view shared beyond them. The portal always shows the newest version, presenting, and nothing there can change the map. An administrator first ticks <strong>Show network maps</strong> in System &rarr; Self-service portal; it is off until then.',
 
         // 10. Saving
         'saving_title'     => 'Saving',
@@ -988,6 +988,7 @@ return [
         'for'              => 'Who it is for',
         'for_everyone'     => 'Everyone signed in to the portal',
         'for_chosen'       => 'Chosen people',
+        'limited_hint'     => 'You can share a view only with the companies you work with - choose at least one.',
         'for_companies'    => '{count} company(s)',
         'for_groups'       => '{count} People group(s)',
         'companies'        => 'Companies',

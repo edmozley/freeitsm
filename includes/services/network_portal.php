@@ -216,6 +216,9 @@ class NetworkPortalService
             'pages' => $pages, 'layers' => $layers, 'classes' => array_values($classes),
             'companies' => $companies, 'groups' => $groups,
             'multi_company' => function_exists('isMultiTenant') ? isMultiTenant($conn) : count($companies) > 1,
+            // PR #634: a company-limited analyst may not aim a view at everyone (saveView()
+            // refuses it), so the dialog hides that choice instead of letting the save fail.
+            'can_everyone' => self::audienceCompanyScope($conn, $ctx) === null,
         ];
     }
 
@@ -343,6 +346,7 @@ class NetworkPortalService
                 $st = $conn->prepare("SELECT map_id FROM network_diagram_portal_views WHERE id = ?");
                 $st->execute([$id]);
                 if ((int)$st->fetchColumn() !== $mapId) throw new ServiceError('not_found', 'not_found', 'That view is not on this map.');
+                self::assertMayChange($conn, $ctx, $id);
                 $conn->prepare("UPDATE network_diagram_portal_views SET name = ?, is_everyone = ?, layers = ?, hover = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?")
                      ->execute([$name, $everyone ? 1 : 0, json_encode($layers), $hover, $id]);
             } else {
@@ -372,8 +376,33 @@ class NetworkPortalService
     {
         NetworkMapperService::assertCanWrite($conn, $ctx);
         if (!self::ready($conn)) return;
+        self::assertMayChange($conn, $ctx, $viewId);
         $conn->prepare("DELETE FROM network_diagram_portal_audiences WHERE view_id = ?")->execute([$viewId]);
         $conn->prepare("DELETE FROM network_diagram_portal_views WHERE id = ?")->execute([$viewId]);
+    }
+
+    /**
+     * May this analyst change or delete a view that is already saved? An all-company analyst
+     * may change any. A company-limited analyst may change only a view aimed wholly inside
+     * their own companies - the same test saveView() puts to the new audience, put to the
+     * stored one (News does the same through canAim() on the story's row).
+     * TRAP: without this, a limited analyst could re-aim or delete a view another analyst
+     * made for everyone or for other companies (found reviewing PR #634).
+     */
+    private static function assertMayChange(PDO $conn, ActorContext $ctx, int $viewId): void
+    {
+        $scope = self::audienceCompanyScope($conn, $ctx);
+        if ($scope === null) return;
+        $st = $conn->prepare("SELECT is_everyone FROM network_diagram_portal_views WHERE id = ?");
+        $st->execute([$viewId]);
+        $everyone = $st->fetchColumn();
+        if ($everyone === false) return;   // nothing there - the caller's own check answers it
+        $st = $conn->prepare("SELECT audience_id FROM network_diagram_portal_audiences WHERE view_id = ? AND audience_type = 'company'");
+        $st->execute([$viewId]);
+        $companies = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+        if ((int)$everyone === 1 || !$companies || array_diff($companies, $scope)) {
+            throw new ServiceError('forbidden', 'forbidden', 'You cannot change a view shared beyond the companies you work with.');
+        }
     }
 
     /**

@@ -72,7 +72,8 @@
     }
 
     function blankView() {
-        return { id: 0, name: '', is_everyone: true, companies: [], groups: [], layers: [], hover: { props: {}, linked: [] } };
+        // PR #634: a company-limited analyst cannot aim at everyone, so their new view starts on "Chosen people".
+        return { id: 0, name: '', is_everyone: opts.can_everyone !== false, companies: [], groups: [], layers: [], hover: { props: {}, linked: [] } };
     }
 
     function renderForm() {
@@ -80,11 +81,15 @@
         const tick = (name, value, on, label, extra) => '<label class="nm-pv-check"><input type="checkbox" name="' + name + '" value="' + esc(value) + '"'
             + (on ? ' checked' : '') + (extra || '') + '> <span>' + esc(label) + '</span></label>';
 
-        // Who it is for.
+        // Who it is for. PR #634: the server refuses "everyone" from a company-limited analyst
+        // (saveView()), so for them that choice is shown switched off and their companies are listed.
+        const canAll = opts.can_everyone !== false;
+        const all = canAll && v.is_everyone;
         let who = '<div class="nm-pv-radios">'
-            + '<label class="nm-pv-check"><input type="radio" name="pvFor" value="all"' + (v.is_everyone ? ' checked' : '') + '> <span>' + esc(T('for_everyone')) + '</span></label>'
-            + '<label class="nm-pv-check"><input type="radio" name="pvFor" value="some"' + (v.is_everyone ? '' : ' checked') + '> <span>' + esc(T('for_chosen')) + '</span></label></div>'
-            + '<div class="nm-pv-chosen" id="pvChosen"' + (v.is_everyone ? ' hidden' : '') + '>';
+            + '<label class="nm-pv-check"><input type="radio" name="pvFor" value="all"' + (all ? ' checked' : '') + (canAll ? '' : ' disabled') + '> <span>' + esc(T('for_everyone')) + '</span></label>'
+            + '<label class="nm-pv-check"><input type="radio" name="pvFor" value="some"' + (all ? '' : ' checked') + '> <span>' + esc(T('for_chosen')) + '</span></label></div>'
+            + (canAll ? '' : '<div class="nm-pv-hint">' + esc(T('limited_hint')) + '</div>')
+            + '<div class="nm-pv-chosen" id="pvChosen"' + (all ? ' hidden' : '') + '>';
         if (opts.multi_company && opts.companies.length) {
             who += '<div class="nm-pv-sub">' + esc(T('companies')) + '</div><div class="nm-pv-list">'
                 + opts.companies.map(c => tick('pvCompany', c.id, v.companies.includes(c.id), c.name)).join('') + '</div>';

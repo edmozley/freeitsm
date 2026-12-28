@@ -73,7 +73,7 @@ define('NM_EDITOR_SHELL', true);
     <script src="../assets/js/network-mapper-background.js?v=2"></script>   <!-- discussion #434: PDF page + big pictures, in the browser -->
     <script>window.NM_READ_ONLY = <?php echo $nmReadOnly ? 'true' : 'false'; ?>;</script>   <?php /* discussion #503: canEdit() reads it; the server refuses writes anyway */ ?>
     <script src="../assets/js/network-mapper.js?v=35"></script>
-    <script src="../assets/js/network-mapper-portal.js?v=1"></script>   <?php /* discussion #503: Portal views */ ?>
+    <script src="../assets/js/network-mapper-portal.js?v=2"></script>   <?php /* discussion #503: Portal views */ ?>
     <script>
         NM.init(<?php echo $diagramId; ?>);
 
