@@ -1411,6 +1411,9 @@
             tags.delete(key);
             if (labelMode(n) !== 'moved' || !itemVisible(n)) { if (el) el.remove(); return; }
             const tag = el || elCanvasInner.appendChild(buildNodeTag(n));
+            // On the portal a moved name is a sibling of its node and needs the same lock.
+            // Keep the analyst editor's existing moved-name behavior unchanged.
+            tag.classList.toggle('is-locked', !!PORTAL && itemLocked(n));
             const off = (n.style && n.style.labelDx != null) ? { dx: +n.style.labelDx, dy: +n.style.labelDy || 0 } : defaultTagOffset(n);
             const tx = n.x + off.dx, ty = n.y + off.dy;
             tag.style.left = tx + 'px';

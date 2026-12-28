@@ -247,6 +247,16 @@ class NetworkPortalService
         }
 
         $layers = self::layerList(json_encode($in['layers'] ?? []));
+        // Keep only real content layers on the newest version. Background layers are
+        // always included by payload() and cannot be the view's only chosen layer.
+        $st = $conn->prepare("SELECT * FROM network_diagram_layers WHERE diagram_id = ?");
+        $st->execute([self::leafId($conn, $mapId)]);
+        $contentLayers = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $l) {
+            if (empty($l['is_background'])) $contentLayers[(int)$l['page_key'] . ':' . (int)$l['layer_key']] = true;
+        }
+        $layers = array_values(array_filter($layers, fn($key) => isset($contentLayers[$key])));
+        if (!$layers) throw new ServiceError('validation', 'missing_field', 'Choose at least one current content layer for this view.');
 
         // Details on hover: property keys must belong to their class; linked classes must exist.
         $props = [];
@@ -409,7 +419,8 @@ class NetworkPortalService
             $bg = !empty($l['is_background']);
             if (!$bg && !isset($allowed[$key])) continue;
             $layers[$key] = ['page_key' => (int)$l['page_key'], 'layer_key' => (int)$l['layer_key'], 'name' => $l['name'], 'sort' => (int)$l['sort'],
-                             'visible' => true, 'locked' => true, 'is_background' => $bg];
+                             // Portal is read-only: content stays interactive for hover/map links; backgrounds stay locked.
+                             'visible' => true, 'locked' => $bg, 'is_background' => $bg];
         }
         $pageHas = [];
         foreach ($layers as $l) if (!$l['is_background']) $pageHas[$l['page_key']] = true;
