@@ -505,6 +505,20 @@ let expandedFolders = {};
 // Guards against out-of-order list responses - see loadEmails().
 let loadEmailsToken = 0;
 let currentNotes = [];
+// Photos in the ticket conversation (28 Dec 2026): set from get_notes / get_ticket_thread's
+// `photos` - true only when photos are shown and this analyst has not turned them off.
+let convPhotosNotes = false;
+let convPhotosThread = false;
+
+/**
+ * The small round photo before a note's author or a message's sender - the photo when the
+ * server sent its address (only ever one this analyst may see), otherwise the initials in a
+ * grey circle so names still line up.
+ */
+function convAvatarHtml(url, name) {
+    if (url) return `<img class="conv-avatar" src="${escapeHtml(url)}" alt="" loading="lazy">`;
+    return `<span class="conv-avatar conv-avatar-initials" aria-hidden="true">${escapeHtml(inboxInitials(name) || '?')}</span>`;
+}
 let emailEditor = null;
 let emailAttachments = [];
 let ticketAttachments = []; // Attachments linked to current ticket
@@ -5047,6 +5061,7 @@ async function loadCorrespondenceThread(ticketId, isAuto = false) {
         currentTicketChannel = data.channel || 'email';
         currentChannelWindowOpen = !!data.window_open;
         currentChannelProvider = data.channel_provider || '';
+        convPhotosThread = !!data.photos;
 
         // Render the composer on a fresh open, or when the 24h-window state flips —
         // but NOT on every auto-refresh, so an in-progress draft/template isn't wiped.
@@ -5071,7 +5086,7 @@ async function loadCorrespondenceThread(ticketId, isAuto = false) {
                           to save one click would be a bad trade. */''}
                     <div class="thread-meta" oncontextmenu="event.preventDefault(); openSplitModal(${ticketId}, ${e.id}); return false;">
                         <span class="thread-direction-badge ${isOutbound ? 'outbound' : 'inbound'}">${escapeHtml(isOutbound ? t('tickets.reading_pane.badge_sent') : t('tickets.reading_pane.badge_received'))}</span>
-                        <strong>${senderLabel(e.from_name, e.from_address, false)}</strong>
+                        ${convPhotosThread ? convAvatarHtml(e.sender_photo, (isOutbound && e.sent_by_name) || e.from_name || e.from_address) : ''}<strong>${senderLabel(e.from_name, e.from_address, false)}</strong>
                         ${e.from_address && (addressWorthShowing(e.from_address) || !e.from_name) ? '&lt;' + escapeHtml(e.from_address) + '&gt; ' : ''}&mdash; ${formatFullDateTime(e.received_datetime)}
                         ${/* GH #452: who sent it - the mailbox or the bot is only how it went. */''}
                         ${isOutbound && e.sent_by_name ? `<span class="thread-sent-by">${escapeHtml(t('tickets.reading_pane.sent_by', { name: e.sent_by_name }))}</span>` : ''}
@@ -7819,6 +7834,7 @@ async function loadNotes(ticketId) {
         window.TicketWorkspace?.setSectionState(ticketId, 'conversation', 'ready', null, 'notes');
         if (data.success) {
             currentNotes = data.notes;
+            convPhotosNotes = !!data.photos;
             renderNotes();
         }
     } catch (error) {
@@ -8142,7 +8158,7 @@ function renderNotes() {
             html += `
             <div class="note-item note-item-deleted">
                 <div class="note-header">
-                    <span class="note-author">${escapeHtml(author)}</span>
+                    <span class="note-author">${convPhotosNotes ? convAvatarHtml(note.author_photo, author) : ''}${escapeHtml(author)}</span>
                     <span>${formatDateTime(note.created_datetime)}</span>
                 </div>
                 ${entryDeletedHtml(note)}
@@ -8218,7 +8234,7 @@ function renderNotes() {
         html += `
             <div class="note-item${external}${visClass}">
                 <div class="note-header">
-                    <span class="note-author">${escapeHtml(author)}${visBadge}</span>
+                    <span class="note-author">${convPhotosNotes ? convAvatarHtml(note.author_photo, author) : ''}${escapeHtml(author)}${visBadge}</span>
                     <span>${entryEditedHtml(note)}${formatDateTime(note.created_datetime)}</span>
                 </div>
                 <div class="note-text">${body.html}</div>

@@ -2195,6 +2195,18 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.general.drafts_help')); ?></small>
                 </div>
 
+                <?php /* 28 Dec 2026: photos beside notes and messages in a ticket's conversation.
+                         On when never saved; only ever shows while System -> Profile photos does,
+                         and each analyst may turn it off for themselves (Preferences -> Display).
+                         Read by personPhotoConversationOn() in includes/person_photos.php. */ ?>
+                <div class="form-group">
+                    <label><?php echo htmlspecialchars(t('tickets.settings.general.conv_photos_label')); ?></label>
+                    <label style="display:block;margin-top:var(--space-1, 4px);font-weight:400;">
+                        <input type="checkbox" id="ticketConversationPhotos"> <?php echo htmlspecialchars(t('tickets.settings.general.conv_photos_toggle')); ?>
+                    </label>
+                    <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.general.conv_photos_help')); ?></small>
+                </div>
+
                 <?php /* GH #311: a new ticket takes its requester's location. On when never
                          saved (Ed, 15 Nov 2026) - see ticketLocationFromRequesterOn(). */ ?>
                 <div class="form-group">
@@ -8102,6 +8114,10 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     const drafts = data.settings.ticket_reply_drafts;
                     document.getElementById('ticketReplyDrafts').checked =
                         (drafts === null || drafts === undefined || drafts === '') ? true : (drafts === '1');
+                    // Photos in the conversation: absent (never saved) means ON, as personPhotoConversationOn() reads it.
+                    const convPh = data.settings.ticket_conversation_photos;
+                    document.getElementById('ticketConversationPhotos').checked =
+                        (convPh === null || convPh === undefined || convPh === '') ? true : (convPh === '1');
                     // GH #311: absent (never saved) means ON, as the server reads it.
                     const locFrom = data.settings.ticket_location_from_requester;
                     document.getElementById('locationFromRequester').checked =
@@ -8509,6 +8525,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ticket_thread_replies: document.getElementById('ticketThreadReplies').value,
                 reopen_on_customer_reply: document.getElementById('reopenOnCustomerReply').checked ? '1' : '0',
                 ticket_reply_drafts: document.getElementById('ticketReplyDrafts').checked ? '1' : '0',   // GH #563
+                ticket_conversation_photos: document.getElementById('ticketConversationPhotos').checked ? '1' : '0',
                 tickets_reply_takes_ownership: document.getElementById('replyTakesOwnership').checked ? '1' : '0',   // GH #560
                 tickets_send_and_wait_status_id: document.getElementById('sendAndWaitStatus').value,                 // GH #560
                 tickets_close_button_status_id: document.getElementById('closeButtonStatus').value,                  // GH #596

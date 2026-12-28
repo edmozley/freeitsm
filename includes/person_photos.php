@@ -328,6 +328,78 @@ function personPhotoCanChange(PDO $conn, int $analystId, string $type, int $id):
     return $type === 'analyst' ? true : ($type === 'user' && analystCanAccessUser($conn, $analystId, $id));
 }
 
+/** The team's choice, Tickets -> Settings -> General: on unless saved as '0'. */
+function personPhotoConversationTeamOn(PDO $conn): bool
+{
+    try {
+        $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'ticket_conversation_photos'");
+        $st->execute();
+        return (string)$st->fetchColumn() !== '0';
+    } catch (Throwable $e) {
+        return true;
+    }
+}
+
+/**
+ * Photos in the ticket conversation (28 Dec 2026): a small photo beside each note's author and
+ * each message's sender. Three switches, all of which must agree:
+ *  - System -> Profile photos shows photos at all (off by default);
+ *  - Tickets -> Settings -> General, for the whole team ('ticket_conversation_photos', on unless '0');
+ *  - Preferences -> Display, each analyst's own opt-out ('tickets_conversation_photos' = 'off').
+ */
+function personPhotoConversationOn(PDO $conn, int $analystId): bool
+{
+    if ($analystId <= 0 || !personPhotosShown($conn) || !personPhotoConversationTeamOn($conn)) return false;
+    try {
+        $st = $conn->prepare("SELECT preference_value FROM user_preferences WHERE analyst_id = ? AND preference_key = 'tickets_conversation_photos'");
+        $st->execute([$analystId]);
+        return (string)$st->fetchColumn() !== 'off';
+    } catch (Throwable $e) {
+        return true;
+    }
+}
+
+/**
+ * The photo addresses (BASE_URL-prefixed, 32 px) a page may print for a list - id => url,
+ * only for those who HAVE a photo (an analyst's own or their person's) AND whom this viewer
+ * may see. Anyone missing gets initials in the browser; nothing printed here answers 404.
+ *
+ * @param int[] $ids
+ * @return array<int,string>
+ */
+function personPhotoUrlsFor(PDO $conn, int $viewerId, string $type, array $ids): array
+{
+    $out = [];
+    foreach (personPhotoVersions($conn, $type, $ids) as $id => $v) {
+        if (personPhotoCanSee($conn, $viewerId, $type, $id)) $out[$id] = BASE_URL . personPhotoUrl($type, $id, 32, $v);
+    }
+    return $out;
+}
+
+/**
+ * The people (users.id) behind a list of email addresses, for a sender in the conversation -
+ * lower-cased address => users.id, preferring someone with a photo, then the lowest id.
+ *
+ * @param string[] $emails
+ * @return array<string,int>
+ */
+function personPhotoUsersByEmail(PDO $conn, array $emails): array
+{
+    $emails = array_values(array_unique(array_filter(array_map(fn($e) => strtolower(trim((string)$e)), $emails), fn($e) => $e !== '')));
+    if (!$emails || !personPhotosReady($conn)) return [];
+    $in = implode(',', array_fill(0, count($emails), '?'));
+    $st = $conn->prepare(
+        "SELECT LOWER(TRIM(u.email)) AS e, u.id, (p.id IS NOT NULL) AS has_photo
+           FROM users u LEFT JOIN person_photos p ON p.owner_type = 'user' AND p.owner_id = u.id
+          WHERE LOWER(TRIM(u.email)) IN ($in)
+          ORDER BY has_photo DESC, u.id"
+    );
+    $st->execute($emails);
+    $out = [];
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) if (!isset($out[$r['e']])) $out[$r['e']] = (int)$r['id'];
+    return $out;
+}
+
 /**
  * "Use my Microsoft 365 photo" in Preferences (28 Dec 2026): offered when this browser session
  * signed in through a Microsoft Entra provider. Returns that provider's row (as stored) and the

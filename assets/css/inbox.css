@@ -1085,6 +1085,28 @@ body.ticket-popout .ticket-toolbar {
 
 .thread-meta strong { color: var(--text, #333); }
 
+/* Photos in the ticket conversation (28 Dec 2026): a small round photo, or the initials,
+   before a note's author and a message's sender (convAvatarHtml in inbox.js). */
+.conv-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    margin-right: var(--space-2, 8px);
+    vertical-align: middle;
+    flex-shrink: 0;
+    object-fit: cover;
+}
+.conv-avatar-initials {
+    background: var(--border, #ddd);
+    color: var(--text-muted, #666);
+    font-size: var(--font-size-xs, 11px);
+    font-weight: 600;
+    line-height: 1;
+}
+
 .thread-direction-badge {
     display: inline-block;
     padding: 1px 6px;
@@ -1726,6 +1748,8 @@ body.ticket-popout .ticket-toolbar {
 .note-author {
     font-weight: 600;
     color: var(--text, #333);
+    display: inline-flex;   /* the conversation photo sits beside the name */
+    align-items: center;
 }
 
 .note-text {

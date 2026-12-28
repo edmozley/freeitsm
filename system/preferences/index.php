@@ -78,6 +78,10 @@ $prefDefaults = [
     // Discussion #459: 'on' also opens a record preview (the ⓘ badge) when the mouse
     // rests on it. '' (off) keeps #91's behaviour: click, Enter or Space only.
     'record_preview_hover'       => '',
+    // Photos beside notes and messages in a ticket's conversation (28 Dec 2026). '' (on) shows
+    // them whenever System -> Profile photos does; 'off' is the plainer look. Read by
+    // personPhotoConversationOn() in includes/person_photos.php.
+    'tickets_conversation_photos' => '',
     // Start each sign-in in the company last picked in the switcher. '' (off) keeps
     // today's behaviour: the Default company. See includes/tenancy.php.
     'remember_company'           => '',
@@ -769,6 +773,30 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                 </div>
                 <span class="pref-saving-hint" id="previewHoverSavingHint"><?php echo htmlspecialchars(t('system.preferences.saving')); ?></span>
             </div>
+
+            <!-- Photos in the ticket conversation (28 Dec 2026): each analyst's opt-out, shown only
+                 while System -> Profile photos and Tickets -> Settings both show them. -->
+            <?php
+            $convPhotosOffered = false;
+            try {
+                require_once __DIR__ . '/../../includes/person_photos.php';
+                $cpConn = connectToDatabase();
+                $convPhotosOffered = personPhotosShown($cpConn) && personPhotoConversationTeamOn($cpConn);
+            } catch (Throwable $e) { $convPhotosOffered = false; }
+            if ($convPhotosOffered): ?>
+            <div class="pref-section">
+                <h3 id="conversation-photos"><?php echo htmlspecialchars(t('system.preferences.conv_photos_heading')); ?></h3>
+                <p><?php echo htmlspecialchars(t('system.preferences.conv_photos_desc')); ?></p>
+                <div class="toggle-group">
+                    <label class="toggle-switch">
+                        <input type="checkbox" aria-labelledby="convPhotosToggleLabel" id="convPhotosToggle" <?php echo $prefs['tickets_conversation_photos'] !== 'off' ? 'checked' : ''; ?>>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label" id="convPhotosToggleLabel"><?php echo htmlspecialchars(t('system.preferences.conv_photos_label')); ?></span>
+                </div>
+                <span class="pref-saving-hint" id="convPhotosSavingHint"><?php echo htmlspecialchars(t('system.preferences.saving')); ?></span>
+            </div>
+            <?php endif; ?>
 
             <!-- Subtasks on the task calendar (#90). The calendar's own Show control
                  writes the same preference, so the two stay in step; this is here
@@ -1906,6 +1934,17 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                 await savePref('record_preview_hover', previewHoverToggle.checked ? 'on' : '');
                 window.RECORD_PREVIEW_HOVER = previewHoverToggle.checked;
                 setTimeout(() => previewHoverHint.classList.remove('show'), 1200);
+            });
+        }
+
+        // ===== Photos in the ticket conversation (tickets_conversation_photos) =====
+        const convPhotosToggle = document.getElementById('convPhotosToggle');
+        const convPhotosHint   = document.getElementById('convPhotosSavingHint');
+        if (convPhotosToggle) {
+            convPhotosToggle.addEventListener('change', async function() {
+                convPhotosHint.classList.add('show');
+                await savePref('tickets_conversation_photos', convPhotosToggle.checked ? '' : 'off');
+                setTimeout(() => convPhotosHint.classList.remove('show'), 1200);
             });
         }
 

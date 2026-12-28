@@ -51,6 +51,7 @@ const PREF_TEMPLATE_SECTIONS = [
     'search-panel'   => ['system.preferences.search_dismiss_heading',  ['search_panel_close_outside']],
     'module-sections' => ['system.preferences.section_memory_heading', ['remember_module_section']],   // GH #376
     'record-previews' => ['system.preferences.preview_hover_heading', ['record_preview_hover']],      // #459
+    'conversation-photos' => ['system.preferences.conv_photos_heading', ['tickets_conversation_photos']],
     'remember-company' => ['system.preferences.remember_company_heading', ['remember_company']],
     'cal-subtasks'   => ['system.preferences.cal_subtasks_heading',    ['tasks_calendar_subtasks']],
     'board-subtasks' => ['system.preferences.board_subtasks_heading',  ['tasks_board_subtasks', 'tasks_hide_done_subtasks']],

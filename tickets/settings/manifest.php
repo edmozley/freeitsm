@@ -267,6 +267,7 @@ return [
             'setting_keys' => ['reopen_on_customer_reply', 'snooze_wake_hour', 'ticket_workspace_mode',
                                 'ticket_location_from_requester', // GH #311: a new ticket takes its requester's location
                                 'ticket_reply_drafts',   // GH #563: keep unsent replies as drafts
+                                'ticket_conversation_photos',   // 28 Dec 2026: photos beside notes and messages (on unless '0')
                                 'tickets_reply_takes_ownership', 'tickets_send_and_wait_status_id',   // GH #560
                                 'tickets_close_button_status_id',   // GH #596: the status the ticket's Close button sets
                                 'tickets_portal_origin_id',   // discussion #568: the origin portal tickets get

@@ -172,9 +172,20 @@ try {
     }
     unset($note);
 
+    // Photos in the ticket conversation (28 Dec 2026): the author's photo, only when photos
+    // are shown and this analyst has not turned them off (includes/person_photos.php).
+    require_once '../../includes/person_photos.php';
+    $convPhotos = personPhotoConversationOn($conn, (int)$_SESSION['analyst_id']);
+    if ($convPhotos) {
+        $urls = personPhotoUrlsFor($conn, (int)$_SESSION['analyst_id'], 'analyst', array_map(fn($n) => (int)$n['analyst_id'], $notes));
+        foreach ($notes as &$note) $note['author_photo'] = $urls[(int)$note['analyst_id']] ?? null;
+        unset($note);
+    }
+
     echo json_encode([
         'success' => true,
-        'notes' => $notes
+        'notes' => $notes,
+        'photos' => $convPhotos,
     ]);
 
 } catch (Exception $e) {

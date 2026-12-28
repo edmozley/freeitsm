@@ -2172,6 +2172,9 @@ return [
         'tab_details'       => 'My details',
 
         'photo_heading' => 'Your photo',
+        'conv_photos_heading' => 'Photos in the ticket conversation',
+        'conv_photos_desc'    => 'A small photo, or the initials, beside each note\'s author and each message\'s sender on a ticket. Your team shows them; turn them off here for a plainer look, for you only.',
+        'conv_photos_label'   => 'Show photos beside notes and messages',
         'photo_entra'      => 'Use my Microsoft 365 photo',
         'photo_entra_hint' => 'You signed in with Microsoft, so FreeITSM can copy the photo from your Microsoft 365 account. It is kept as your own photo; press again after you change it there.',
         'photo_desc'    => 'Shown beside your name in the header, on tickets and on the Analysts page.',
