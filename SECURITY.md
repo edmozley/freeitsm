@@ -7,11 +7,12 @@ be treated as a priority.
 
 ## Am I affected?
 
-**If you run 7.10.0 or later, none of the published advisories below affect you.**
+**If you run 7.12.0 or later, none of the problems below affect you.**
 Your version is shown on the System page, and in `includes/version.php`.
 
 | Problem | Affected versions | Fixed in | Severity | Reported by | Advisory |
 |---|---|---|---|---|---|
+| Portal map views could be shared beyond an analyst's companies | 7.11.0 | [7.12.0](https://github.com/edmozley/freeitsm/releases/tag/v7.12.0) | Low | @cyber-nexus-75 | [PR #634](https://github.com/edmozley/freeitsm/pull/634) |
 | Changes waiting for approval visible across companies | up to 7.9.0 | [7.10.0](https://github.com/edmozley/freeitsm/releases/tag/v7.10.0) | Moderate | @ucsurf | advisory to follow (CVE requested) |
 | Locations visible and usable across companies | up to 7.9.0 | [7.10.0](https://github.com/edmozley/freeitsm/releases/tag/v7.10.0) | Moderate | @cyber-nexus-75 | [GHSA-6rqw-w9vg-4fph](https://github.com/edmozley/freeitsm/security/advisories/GHSA-6rqw-w9vg-4fph) |
 | A Knowledge folder name could run as script in the Knowledge audit | up to 7.9.0 | [7.10.0](https://github.com/edmozley/freeitsm/releases/tag/v7.10.0) | Moderate | @cyber-nexus-75 | [GHSA-77gm-gmqf-5xhw](https://github.com/edmozley/freeitsm/security/advisories/GHSA-77gm-gmqf-5xhw) |
