@@ -4288,6 +4288,9 @@ try {
         ['network_diagram_articles',   'fk_net_da_article',  "ALTER TABLE network_diagram_articles ADD CONSTRAINT fk_net_da_article FOREIGN KEY (article_id) REFERENCES knowledge_articles (id) ON DELETE CASCADE"],
         ['network_diagram_articles',   'fk_net_da_analyst',  "ALTER TABLE network_diagram_articles ADD CONSTRAINT fk_net_da_analyst FOREIGN KEY (created_by_analyst_id) REFERENCES analysts (id) ON DELETE SET NULL"],
         ['network_icon_library_icons', 'fk_net_icon_lib',    "ALTER TABLE network_icon_library_icons ADD CONSTRAINT fk_net_icon_lib FOREIGN KEY (library_id) REFERENCES network_icon_libraries (id) ON DELETE CASCADE"],
+        // Discussion #503: maps on the self-service portal
+        ['network_diagram_portal_views',     'fk_net_portal_view_map',      "ALTER TABLE network_diagram_portal_views ADD CONSTRAINT fk_net_portal_view_map FOREIGN KEY (map_id) REFERENCES network_diagrams (id) ON DELETE CASCADE"],
+        ['network_diagram_portal_audiences', 'fk_net_portal_audience_view', "ALTER TABLE network_diagram_portal_audiences ADD CONSTRAINT fk_net_portal_audience_view FOREIGN KEY (view_id) REFERENCES network_diagram_portal_views (id) ON DELETE CASCADE"],
         ['network_diagram_connectors', 'fk_net_conn_rel',    "ALTER TABLE network_diagram_connectors ADD CONSTRAINT fk_net_conn_rel FOREIGN KEY (cmdb_relationship_id) REFERENCES cmdb_object_relationships (id) ON DELETE SET NULL"],
     ];
     foreach ($networkFks as [$tbl, $name, $sql]) {

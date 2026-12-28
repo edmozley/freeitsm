@@ -118,6 +118,13 @@ return [
     // ── My equipment (the assets assigned to this person) ───────────────
     // Roadmap item 5 stage 2: the AI facts of System -> Trust Center, for the people the
     // team supports (self-service/ai.php, includes/portal_ai_page.php).
+    // Discussion #503: network maps (self-service/maps.php)
+    'maps' => [
+        'title' => 'Maps',
+        'intro' => 'Floor plans and other maps your team has shared with you. Open one to zoom, move around, show or hide its layers and hover over anything for its details.',
+        'none'  => 'There are no maps for you yet.',
+    ],
+
     'ai_page' => [
         'title'              => 'How AI is used',
         'intro'              => 'Some features of the system behind this portal can use artificial intelligence (AI). This page shows which ones are switched on and what happens to your information. It is read from the settings as you open it, so it is always up to date.',
@@ -254,6 +261,7 @@ return [
         'org_chart'   => 'Organisation',   // GH #414
         'starters'    => 'Starters & leavers',   // 5.11.0, chosen People groups only
         'ai'          => 'How AI is used',       // shown only when switched on (System -> Self-service portal)
+        'maps'        => 'Maps',                 // discussion #503: shown only to someone with a map view
         'training'    => 'Training',
         'help'        => 'Help',
         // Screen-reader label for the phone nav drawer's toggle.

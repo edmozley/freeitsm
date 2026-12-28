@@ -7069,6 +7069,26 @@ return [
         'is_background' => 'TINYINT(1) NOT NULL DEFAULT 0',   // discussion #434: the page's background layer, kept at the bottom
     ],
 
+    // Discussion #503: maps on the self-service portal (includes/services/network_portal.php)
+    'network_diagram_portal_views' => [
+        'id'                    => 'INT NOT NULL AUTO_INCREMENT',
+        'map_id'                => 'INT NOT NULL',
+        'name'                  => 'VARCHAR(100) NOT NULL',
+        'is_everyone'           => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'layers'                => 'TEXT NULL',
+        'hover'                 => 'TEXT NULL',
+        'sort'                  => 'INT NOT NULL DEFAULT 0',
+        'created_by_analyst_id' => 'INT NULL',
+        'created_datetime'      => 'DATETIME NULL',
+        'updated_datetime'      => 'DATETIME NULL',
+    ],
+    'network_diagram_portal_audiences' => [
+        'id'            => 'INT NOT NULL AUTO_INCREMENT',
+        'view_id'       => 'INT NOT NULL',
+        'audience_type' => 'VARCHAR(10) NOT NULL',
+        'audience_id'   => 'INT NOT NULL',
+    ],
+
     // GH #433: icon libraries imported from icons.diagrams.net (includes/services/network_icons.php)
     'network_icon_libraries' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',

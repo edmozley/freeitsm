@@ -10365,6 +10365,43 @@ CREATE TABLE IF NOT EXISTS `network_diagram_layers` (
     CONSTRAINT `fk_net_layer_diag` FOREIGN KEY (`diagram_id`) REFERENCES `network_diagrams` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Discussion #503 (Network-Mapper-Viewing-Design, stage 3): a map shown on the self-service
+-- portal. A view belongs to the MAP - map_id is the first version of the chain - so it keeps
+-- working when a new version is saved, and the portal always shows the newest version.
+--   is_everyone  1 = everyone signed in to the portal; 0 = network_diagram_portal_audiences
+--                narrows it to chosen companies and/or People groups (as news_audiences)
+--   layers       JSON ["page_key:layer_key", ...] - the layers shown; background layers always are
+--   hover        JSON {"props": {"<class_id>": ["property_key", ...]}, "linked": [class_id, ...]} -
+--                the CMDB details shown on hover (none chosen = the name only) and the kinds of
+--                linked item listed, one step out
+-- Nothing appears on any portal until System -> Self-service portal -> "Show network maps".
+-- See includes/services/network_portal.php.
+CREATE TABLE IF NOT EXISTS `network_diagram_portal_views` (
+    `id`                    INT NOT NULL AUTO_INCREMENT,
+    `map_id`                INT NOT NULL,
+    `name`                  VARCHAR(100) NOT NULL,
+    `is_everyone`           TINYINT(1) NOT NULL DEFAULT 1,
+    `layers`                TEXT NULL,
+    `hover`                 TEXT NULL,
+    `sort`                  INT NOT NULL DEFAULT 0,
+    `created_by_analyst_id` INT NULL,
+    `created_datetime`      DATETIME NULL,
+    `updated_datetime`      DATETIME NULL,
+    PRIMARY KEY (`id`),
+    KEY `ix_net_portal_view_map` (`map_id`),
+    CONSTRAINT `fk_net_portal_view_map` FOREIGN KEY (`map_id`) REFERENCES `network_diagrams` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `network_diagram_portal_audiences` (
+    `id`            INT NOT NULL AUTO_INCREMENT,
+    `view_id`       INT NOT NULL,
+    `audience_type` VARCHAR(10) NOT NULL,
+    `audience_id`   INT NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_net_portal_audience` (`view_id`, `audience_type`, `audience_id`),
+    CONSTRAINT `fk_net_portal_audience_view` FOREIGN KEY (`view_id`) REFERENCES `network_diagram_portal_views` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Icon libraries imported from icons.diagrams.net (draw.io's icon catalogue). The icons are
 -- COPIED here, so diagrams never depend on that site. licence / author / source come from the
 -- set's own library file and are shown wherever the set is. status: importing | ready.

@@ -162,7 +162,8 @@ try {
     foreach (['allow_self_close' => 'self_service_allow_self_close',
               'show_my_assets'   => 'self_service_show_my_assets',
               'show_my_licences' => 'self_service_show_my_licences',   // GH #437
-              'ai_page'          => 'self_service_ai_page'] as $field => $key) {   // the "How AI is used" page
+              'ai_page'          => 'self_service_ai_page',   // the "How AI is used" page
+              'maps'             => 'self_service_maps'] as $field => $key) {   // discussion #503: network maps
         if (array_key_exists($field, $in)) {
             $clean[$key] = !empty($in[$field]) ? '1' : '0';
         }

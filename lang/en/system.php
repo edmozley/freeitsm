@@ -3954,6 +3954,9 @@ return [
         // GH #437
         'my_licences_label' => 'Show licences and software on My equipment',
         'my_licences_desc'  => 'Adds the licences given to the person, and to their devices, and any software added to their devices by hand. Only the names: never a licence key or a cost. Needs My equipment.',
+        // Discussion #503: network maps on the portal
+        'maps_label'        => 'Show network maps',
+        'maps_desc'         => 'Lets Network Mapper diagrams appear on the portal, as the portal views set up on each map (Network Mapper -> a map -> Portal): who each view is for, which layers it shows and which CMDB details show on hover. A Maps tab appears only for someone with at least one view. Nothing on the portal can change a map.',
         'ai_page_label'     => 'Show a "How AI is used" page',
         'ai_page_desc'      => 'Adds a page to the portal telling the people you support which AI features are switched on, which provider each one sends to, whether confidential tickets are kept from AI and what is recorded - the AI facts of System -> Trust Center, read from the settings as the page opens. The security facts are never shown there.',
         // GH #414: the organisation chart on the portal

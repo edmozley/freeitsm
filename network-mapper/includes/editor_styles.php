@@ -1737,6 +1737,33 @@
             justify-content: center;
         }
         .nm-modal-overlay.active { display: flex; }
+        /* Discussion #503: the Portal views dialog */
+        .nm-pv-modal { width: 640px; }
+        .nm-pv-intro { font-size: var(--font-size-md, 13px); color: var(--text-muted, #6b7280); margin: 0 0 var(--space-3, 12px); line-height: 1.5; }
+        .nm-pv-note { font-size: var(--font-size-md, 13px); background: var(--warning-bg, #fffbeb); color: var(--warning-text, #92400e); border: 1px solid var(--warning-border, #fde68a);
+                      border-radius: var(--radius-md, 6px); padding: var(--space-2, 8px) var(--space-3, 12px); margin-bottom: var(--space-3, 12px); line-height: 1.5; }
+        .nm-pv-empty { font-size: var(--font-size-md, 13px); color: var(--text-faint, #9ca3af); padding: var(--space-3, 12px) 0; }
+        .nm-pv-row { display: flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border, #e5e7eb); }
+        .nm-pv-row-main { flex: 1; min-width: 0; }
+        .nm-pv-row-name { font-weight: 600; font-size: var(--font-size-lg, 14px); color: var(--text, #111827); }
+        .nm-pv-row-meta { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #6b7280); }
+        .nm-pv-field { margin-bottom: var(--space-4, 16px); }
+        .nm-pv-label { display: block; font-weight: 600; font-size: var(--font-size-md, 13px); color: var(--text, #111827); margin-bottom: var(--space-1, 4px); }
+        .nm-pv-field input[type=text] { width: 100%; box-sizing: border-box; padding: var(--space-2, 8px); border: 1px solid var(--border, #d1d5db);
+                                        border-radius: var(--radius-md, 6px); font-size: var(--font-size-lg, 14px); background: var(--surface, #fff); color: var(--text, #111827); }
+        .nm-pv-sub { font-weight: 600; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #6b7280); margin: var(--space-2, 8px) 0 var(--space-1, 4px); }
+        .nm-pv-hint { font-size: var(--font-size-sm, 12px); color: var(--text-faint, #9ca3af); font-weight: normal; }
+        .nm-pv-list { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4, 16px); }
+        .nm-pv-radios { display: flex; gap: var(--space-4, 16px); }
+        .nm-pv-check { display: inline-flex; align-items: center; gap: var(--space-1, 4px); font-size: var(--font-size-md, 13px); color: var(--text, #111827); cursor: pointer; }
+        .nm-pv-chosen { margin-top: var(--space-2, 8px); padding-left: var(--space-4, 16px); }
+        .nm-pv-class { padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border, #e5e7eb); }
+        body.module-read-only #portalBtn { display: none; }
+        /* Discussion #503: linked items in the hover card (portal views) */
+        .nm-hover-linked { margin-top: var(--space-2, 8px); border-top: 1px solid var(--border, #e5e7eb); padding-top: var(--space-1, 4px); }
+        .nm-hover-linked-item { padding: var(--space-1, 4px) 0; }
+        .nm-hover-linked-name { font-weight: 600; font-size: var(--font-size-md, 13px); }
+        .nm-hover-linked-name .nm-hover-class { display: inline; font-weight: normal; }
         .nm-modal {
             background: var(--surface, #fff);
             border-radius: var(--radius-lg, 8px);

@@ -384,6 +384,8 @@ $translationNamespaces = ['common', 'network-mapper'];
                     <p class="help-note warn"><?php echo t('network-mapper.help.versioning_warn'); ?></p>
                     <?php /* discussion #503: Network Mapper at Read only in System -> Modules */ ?>
                     <p class="help-note"><?php echo t('network-mapper.help.module_read_only'); ?></p>
+                    <?php /* discussion #503 stage 3: maps on the self-service portal */ ?>
+                    <p class="help-note"><?php echo t('network-mapper.help.portal_views'); ?></p>
                 </div>
 
                 <!-- 12. Saving -->

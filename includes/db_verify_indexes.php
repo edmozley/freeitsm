@@ -651,6 +651,8 @@ return [
     ['network_diagram_articles', 'ix_net_diag_article', 'key', '(`article_id`)'],
     ['network_diagram_pages', 'uq_net_page', 'unique', '(`diagram_id`,`page_key`)'],
     ['network_diagram_layers', 'uq_net_layer', 'unique', '(`diagram_id`,`page_key`,`layer_key`)'],
+    ['network_diagram_portal_views', 'ix_net_portal_view_map', 'key', '(`map_id`)'],
+    ['network_diagram_portal_audiences', 'uq_net_portal_audience', 'unique', '(`view_id`,`audience_type`,`audience_id`)'],
     ['network_icon_libraries', 'uq_net_iconlib_slug', 'unique', '(`slug`)'],
     ['network_icon_library_icons', 'uq_net_icon_lib_sort', 'unique', '(`library_id`,`sort`)'],
     ['search_documents', 'uq_search_docs_source', 'unique', '(`source_type`,`source_id`)'],

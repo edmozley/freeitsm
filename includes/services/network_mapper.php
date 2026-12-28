@@ -216,6 +216,9 @@ class NetworkMapperService
             $conn->prepare("DELETE FROM network_diagram_shapes WHERE diagram_id IN ($ph)")->execute($ids);   // GH #433
             $conn->prepare("DELETE FROM network_diagram_layers WHERE diagram_id IN ($ph)")->execute($ids);
             $conn->prepare("DELETE FROM network_diagram_pages WHERE diagram_id IN ($ph)")->execute($ids);
+            // Discussion #503: a map's portal views go with its first version (the foreign key does the same).
+            require_once __DIR__ . '/network_portal.php';
+            NetworkPortalService::forgetMaps($conn, $ids);
             foreach (array_reverse($ids) as $id) {
                 $conn->prepare("DELETE FROM network_diagrams WHERE id = ?")->execute([$id]);
             }

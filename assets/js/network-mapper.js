@@ -28,6 +28,15 @@
     'use strict';
 
     const API = '../api/network-mapper/';
+    // Discussion #503 (stage 3): on the self-service portal this same editor shows one portal view,
+    // presenting and nothing else. self-service/maps.php sets window.NM_PORTAL = { view, mapUrl,
+    // iconUrl(id), viewUrl(view, from), listUrl, from, fromTitle }. The server has already filtered
+    // the map (includes/services/network_portal.php); here it only changes where things are fetched
+    // from and keeps the page in Present.
+    // TRAP: in portal mode nothing may call an analyst endpoint (they answer 401 to a portal user) -
+    // every loader below checks PORTAL first.
+    const PORTAL = window.NM_PORTAL || null;
+    let portalHover = {}, portalLinks = {};
     const CMDB_API = '../api/cmdb/';
     const SYSTEM_API = '../api/system/';
 
@@ -211,7 +220,7 @@
         elShapePanel      = document.getElementById('shapeFormatPanel');   // GH #433
         elShapePalette    = document.getElementById('shapePalette');
         renderShapePalette();
-        loadIconPalette();   // GH #433: imported icon libraries
+        if (!PORTAL) loadIconPalette();   // GH #433: imported icon libraries (not on the portal)
 
         // Close toolbar dropdowns on outside click. Each dropdown checks for
         // its anchor button + its panel; click outside both → dismiss. Same
@@ -242,7 +251,7 @@
         // parallel. Branding feeds into renderBrandHeaderFooter (header/footer
         // overlay on the canvas); if it lands after loadDiagram the render
         // function re-fires once defaults are cached.
-        Promise.all([
+        Promise.all(PORTAL ? [loadDiagram()] : [
             loadDiagram(),
             loadClasses(),
             loadAutosavePreference(),
@@ -339,7 +348,7 @@
             // the browser for true fullscreen escalation. Checked first so a
             // user in Present mode can always escape without us blocking on
             // input/modal heuristics.
-            if (e.key === 'Escape' && isPresenting()) {
+            if (e.key === 'Escape' && isPresenting() && !PORTAL) {   // the portal only ever presents
                 e.preventDefault();
                 exitPresent();
                 return;
@@ -449,10 +458,14 @@
     // =========================================================
     async function loadDiagram() {
         try {
-            const resp = await fetch(API + 'get_diagram.php?id=' + diagramId);
+            const resp = await fetch(PORTAL ? PORTAL.mapUrl : API + 'get_diagram.php?id=' + diagramId, { credentials: 'same-origin' });
             const data = await resp.json();
             if (!data.success) throw new Error(data.error || 'Failed to load');
             diagram = data.diagram;
+            if (PORTAL) {   // discussion #503
+                portalHover = (data.hover && !Array.isArray(data.hover)) ? data.hover : {};
+                portalLinks = (data.map_links && !Array.isArray(data.map_links)) ? data.map_links : {};
+            }
             nodes = data.nodes || [];
             connectors = data.connectors || [];
             shapes = data.shapes || [];   // GH #433
@@ -490,20 +503,27 @@
         if (startedFromLink) return;
         startedFromLink = true;
         const q = new URLSearchParams(location.search);
-        const from = parseInt(q.get('from') || '', 10);
+        const from = PORTAL ? (+PORTAL.from || 0) : parseInt(q.get('from') || '', 10);
         const back = document.getElementById('presentBackBtn');
         if (back && from > 0) {
             back.classList.add('is-shown');
             back.dataset.from = String(from);
-            loadMapList().then(() => { back.textContent = t('network-mapper.maplink.back_to', { title: mapTitle(from) }); });
+            if (PORTAL) back.textContent = t('network-mapper.maplink.back_to', { title: PORTAL.fromTitle || '' });
+            else loadMapList().then(() => { back.textContent = t('network-mapper.maplink.back_to', { title: mapTitle(from) }); });
         }
-        if (q.get('present') === '1') enterPresent();
+        if (q.get('present') === '1' || PORTAL) enterPresent();
     }
     /** Back to the map whose link opened this one, presenting it again. */
     function presentBack() {
         const b = document.getElementById('presentBackBtn');
         const from = b ? parseInt(b.dataset.from || '', 10) : 0;
         if (!(from > 0)) return;
+        if (PORTAL) {   // discussion #503: from is a portal view
+            if (document.referrer && /maps\.php\?/.test(document.referrer)
+                && new URLSearchParams(document.referrer.split('?')[1]).get('view') === String(from)) { history.back(); return; }
+            location.href = PORTAL.viewUrl(from);
+            return;
+        }
         // TRAP: go BACK in history when we came from that map - its own URL still holds its
         // ?present=1&from=, so a chain (floor -> data centre -> rack) unwinds one map at a time.
         // Opening it fresh with from=<this map> would point its Back here, round in a circle.
@@ -2023,6 +2043,7 @@
                 // detail page's reference styling. Click opens in a new tab.
                 if (!p.value_object) return '<span class="nm-prop-value">&mdash;</span>';
                 const ref = p.value_object;
+                if (PORTAL) return '<span class="nm-prop-value">' + escapeHtml(ref.name) + '</span>';   // discussion #503
                 const href = '../cmdb/object.php?id=' + ref.id;
                 return '<a class="nm-prop-ref" href="' + escapeAttr(href) + '" target="_blank" title="' + escapeAttr(t('network-mapper.detail.ref_open_title')) + '">' +
                     escapeHtml(ref.name) +
@@ -2709,7 +2730,7 @@
     let libImporting = null;      // {slug, done, total}
 
     const ICON_API = API + 'icon_libraries.php';
-    function iconUrl(id) { return API + 'icon.php?id=' + encodeURIComponent(id); }
+    function iconUrl(id) { return PORTAL ? PORTAL.iconUrl(id) : API + 'icon.php?id=' + encodeURIComponent(id); }
 
     /** Loads the imported libraries and their icon list (no pictures) for the Shapes tab. */
     async function loadIconPalette() {
@@ -3031,6 +3052,10 @@
     let mapList = null;   // [{id, title}] - the current version of every diagram, loaded once
     async function loadMapList() {
         if (mapList) return mapList;
+        if (PORTAL) {   // discussion #503: only the maps this person may open, named by the server
+            mapList = Object.keys(portalLinks).map(k => ({ id: +k, title: portalLinks[k].title }));
+            return mapList;
+        }
         try {
             const resp = await fetch(API + 'list_diagrams.php', { credentials: 'same-origin' });
             const data = await resp.json();
@@ -3078,6 +3103,12 @@
 
     /** Opens the current version of a linked map, in Present, with a way back to this one. */
     async function openLinkedMap(id, noReturn) {
+        if (PORTAL) {   // discussion #503: open the target map's portal view
+            const l = portalLinks[id];
+            if (!l) { if (window.showToast) showToast(t('network-mapper.maplink.gone'), 'error'); return; }
+            location.href = PORTAL.viewUrl(l.view_id, noReturn ? 0 : diagram.portal_view);
+            return;
+        }
         try {
             const resp = await fetch(API + 'list_versions.php?id=' + encodeURIComponent(id), { credentials: 'same-origin' });
             const data = await resp.json();
@@ -6174,6 +6205,20 @@
             card.style.top = y + 'px';
         };
         const id = n.cmdb_object_id;
+        if (PORTAL) {   // discussion #503: only what the view chose, already filtered by the server
+            const h = portalHover[String(id)] || { props: [], linked: [] };
+            draw(h.props || []);
+            if ((h.linked || []).length && hoverKey === key) {
+                card.insertAdjacentHTML('beforeend', '<div class="nm-hover-linked">'
+                    + h.linked.map(l => '<div class="nm-hover-linked-item"><div class="nm-hover-linked-name">' + escapeHtml(l.name)
+                        + ' <span class="nm-hover-class">' + escapeHtml(l.class_name || '') + '</span></div>'
+                        + shownProps(l.props || []).map(p => '<div class="nm-prop-row"><span class="nm-prop-label">' + escapeHtml(p.label || '')
+                            + '</span>' + renderPropertyValue(p) + '</div>').join('') + '</div>').join('')
+                    + (h.more ? '<div class="nm-hover-note">' + escapeHtml(t('network-mapper.portal.linked_more')) + '</div>' : '')
+                    + '</div>');
+            }
+            return;
+        }
         if (hoverCache.has(id)) { draw(hoverCache.get(id)); return; }
         draw(null);
         let props = [];
@@ -6198,6 +6243,7 @@
 
     /** Leaves Present mode and restores the zoom and scroll position from before. */
     function exitPresent() {
+        if (PORTAL) { location.href = PORTAL.listUrl; return; }   // discussion #503: "All maps"
         if (!elEditor) return;
         // Discussion #503: layers shown or hidden while presenting go back as they were.
         togglePresentLayers(false);

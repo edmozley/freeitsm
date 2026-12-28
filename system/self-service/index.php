@@ -260,6 +260,16 @@ requireModuleAccess('system');
                     </span>
                 </label>
             </div>
+            <?php /* Discussion #503: network maps on the portal - each map's Portal views decide the rest. */ ?>
+            <div class="ssp-field">
+                <label class="ssp-toggle">
+                    <input type="checkbox" id="sspMaps">
+                    <span>
+                        <span class="ssp-label"><?php echo htmlspecialchars(t('system.self_service.maps_label')); ?></span>
+                        <span class="ssp-desc"><?php echo htmlspecialchars(t('system.self_service.maps_desc')); ?></span>
+                    </span>
+                </label>
+            </div>
             <?php /* Roadmap item 5 stage 2: the portal's "How AI is used" page. */ ?>
             <div class="ssp-field">
                 <label class="ssp-toggle">
@@ -479,6 +489,7 @@ requireModuleAccess('system');
         document.getElementById('sspMyAssets').checked  = !!s.show_my_assets;
         document.getElementById('sspMyLicences').checked = !!s.show_my_licences;   // GH #437
         document.getElementById('sspAiPage').checked = !!s.ai_page;
+        document.getElementById('sspMaps').checked = !!s.maps;   // discussion #503
         document.getElementById('sspOrgChart').value = s.org_chart || 'off';
         const orgGroups = (s.org_chart_groups || []).map(Number);
         document.querySelectorAll('input[name=sspOrgGroup]').forEach(b => { b.checked = orgGroups.includes(Number(b.value)); });
@@ -538,6 +549,7 @@ requireModuleAccess('system');
                     show_my_assets:      document.getElementById('sspMyAssets').checked,
                     show_my_licences:    document.getElementById('sspMyLicences').checked,   // GH #437
                     ai_page:             document.getElementById('sspAiPage').checked,
+                    maps:                document.getElementById('sspMaps').checked,   // discussion #503
                     org_chart:           document.getElementById('sspOrgChart').value,
                     org_chart_groups:    Array.from(document.querySelectorAll('input[name=sspOrgGroup]:checked')).map(b => Number(b.value)),
                     jml_cases:           document.getElementById('sspJmlCases').value,

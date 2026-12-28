@@ -87,6 +87,10 @@ function selfServicePortalSettings(PDO $conn, bool $fresh = false): array
         // the AI facts of System -> Trust Center in their words. Off: nothing new appears on
         // a portal by surprise. See includes/portal_ai_page.php.
         'self_service_ai_page'             => '0',
+        // Discussion #503: network maps on the portal (Network Mapper -> a map -> Portal views).
+        // Off: no map appears on a portal until an administrator says so. See
+        // includes/services/network_portal.php.
+        'self_service_maps'                => '0',
     ];
 
     $rows = [];
@@ -147,6 +151,7 @@ function selfServicePortalSettings(PDO $conn, bool $fresh = false): array
                                  ? $get('self_service_jml_cases_scope') : 'all',
         'jml_cases_steps'     => $get('self_service_jml_cases_steps') === '1',
         'ai_page'             => $get('self_service_ai_page') === '1',
+        'maps'                => $get('self_service_maps') === '1',
     ];
 }
 

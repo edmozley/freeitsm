@@ -121,6 +121,10 @@ $portalNav = [
     // Roadmap item 5 stage 2: "How AI is used", OFF unless an administrator switches it on
     // (System -> Self-service portal). The page asks portalAiPageAllowed() again.
     'ai'          => ['href' => 'ai.php',          'label' => t('self-service.nav.ai'), 'cap' => 'ai_page'],
+    // Discussion #503: network maps - shown only when System -> Self-service portal -> "Show network
+    // maps" is on AND this person has at least one view. The page and its endpoint ask
+    // NetworkPortalService again - a hidden tab is not a permission.
+    'maps'        => ['href' => 'maps.php',        'label' => t('self-service.nav.maps'), 'cap' => 'has_maps'],
     'help'        => ['href' => 'help.php',        'label' => t('self-service.nav.help')],
 ];
 
@@ -151,6 +155,15 @@ $portalNavCap = function (string $cap) use ($ss_user_id) {
             require_once __DIR__ . '/../../includes/portal_org_chart.php';
             return portalOrgChartAllowed(connectToDatabase(), (int)$ss_user_id);   // fails closed itself
         } catch (Throwable) {
+            return false;
+        }
+    }
+    if ($cap === 'has_maps') {
+        try {
+            if (!portalModuleOn('network-mapper')) return false;
+            require_once __DIR__ . '/../../includes/services/network_portal.php';
+            return (bool)NetworkPortalService::viewsForUser(connectToDatabase(), (int)$ss_user_id);   // [] when off or before Database Verification
+        } catch (Throwable $e) {
             return false;
         }
     }

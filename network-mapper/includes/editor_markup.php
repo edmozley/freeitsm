@@ -45,6 +45,8 @@
                     <button class="nm-btn secondary nm-export-btn" id="exportPngBtn" onclick="NM.exportMenu(event, 'png')" title="<?php echo htmlspecialchars(t('network-mapper.editor.export_png_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.editor.export_png')); ?></button>
                     <button class="nm-btn secondary nm-export-btn" id="exportPdfBtn" onclick="NM.exportMenu(event, 'pdf')" title="<?php echo htmlspecialchars(t('network-mapper.editor.export_pdf_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.editor.export_pdf')); ?></button>
                 </div>
+                <?php /* Discussion #503: the map's views on the self-service portal (assets/js/network-mapper-portal.js) */ ?>
+                <button class="nm-btn secondary" id="portalBtn" onclick="NMPortal.open()" title="<?php echo htmlspecialchars(t('network-mapper.portal.button_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.portal.button')); ?></button>
                 <button class="nm-btn secondary" id="presentBtn" onclick="NM.enterPresent()" title="<?php echo htmlspecialchars(t('network-mapper.editor.present_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.editor.present')); ?></button>
             </div>
         </div>
@@ -366,6 +368,15 @@
                 <button class="nm-btn secondary" onclick="NM.closeBrandingModal()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
                 <button class="nm-btn" onclick="NM.commitBrandingOverrides()"><?php echo htmlspecialchars(t('common.save')); ?></button>
             </div>
+        </div>
+    </div>
+
+    <?php /* Discussion #503: Portal views - drawn by assets/js/network-mapper-portal.js */ ?>
+    <div class="nm-modal-overlay" id="portalModal">
+        <div class="nm-modal nm-modal-wide nm-pv-modal" role="dialog" aria-labelledby="pvTitle">
+            <div class="nm-modal-header" id="pvTitle"><?php echo htmlspecialchars(t('network-mapper.portal.title')); ?></div>
+            <div class="nm-modal-body" id="pvBody"></div>
+            <div class="nm-modal-actions" id="pvActions"></div>
         </div>
     </div>
 

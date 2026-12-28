@@ -266,4 +266,17 @@ return [
             ['rows', 'team_modules', "module_key = 'network-mapper' AND access_level = 'read'"],
         ]],
     ],
+    [
+        // Discussion #503, stage 3 of Network-Mapper-Viewing-Design.
+        'id'       => 'network-mapper.portal_views',
+        'module'   => 'network-mapper',
+        'tier'     => 'extra',
+        'category' => 'customer',
+        'title'    => 'Maps on the self-service portal',
+        'what'     => 'A floor plan shown on the portal as views for chosen people - all staff, or HR and managers - each with its own layers and details on hover.',
+        'why'      => 'One map, kept up to date in one place, answers "where does this person sit, and what is their extension?" for everyone, with nobody keeping copies.',
+        'done'     => 'A map has at least one portal view.',
+        'link'     => 'network-mapper/',
+        'check'    => ['rows', 'network_diagram_portal_views', '1 = 1'],
+    ],
 ];
