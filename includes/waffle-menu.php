@@ -532,6 +532,9 @@ $modules = [
     }
     /* GH #591: a link with no icon shows its first letter, white like the icons */
     .waffle-ext-letter { color: var(--on-accent); font-weight: 700; font-size: var(--font-size-2xl, 20px); line-height: 1; }
+    /* Discussion #599: the Links tab's group headings and search. */
+    .waffle-links-head { padding: var(--space-3, 12px) var(--space-2, 8px) 0; font-size: var(--font-size-xs, 11px); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+    .waffle-links-section[hidden] { display: none; }
 
     @media (prefers-reduced-motion: reduce) {
         .waffle-module-icon { transition: none; }
@@ -801,12 +804,32 @@ function renderWaffleMenuPanel($modules, $current_module, $path_prefix) {
         </div>
         </div>
 
-        <?php if ($__links): /* GH #591: the other tools - apart from the modules, opened in a new tab */ ?>
+        <?php if ($__links): /* GH #591: the other tools - apart from the modules, opened in a new tab */
+            // Discussion #599: ungrouped first, then each group under its heading; a search box once
+            // there are more than a screenful (by name, description and group).
+            $__groups = appLinkGroupsForCompany(connectToDatabase(), getActiveTenantId(connectToDatabase(), (int)$_SESSION['analyst_id']));
+            $__sections = [['id' => null, 'name' => '']];
+            foreach ($__groups as $__gr) $__sections[] = $__gr;
+        ?>
         <div class="waffle-tabpanel" id="waffleTabLinks" role="tabpanel">
+            <?php if (count($__links) > 12): ?>
+            <div class="waffle-trail-search waffle-links-search">
+                <input type="search" id="waffleLinksSearch" autocomplete="off"
+                       placeholder="<?php echo htmlspecialchars(t('common.waffle.links_search')); ?>"
+                       aria-label="<?php echo htmlspecialchars(t('common.waffle.links_search')); ?>"
+                       oninput="waffleLinksFilter(this.value)">
+            </div>
+            <?php endif; ?>
+            <?php foreach ($__sections as $__sec):
+                $__in = array_values(array_filter($__links, fn($l) => ($l['group_id'] ?? null) === $__sec['id']));
+                if (!$__in) continue; ?>
+            <div class="waffle-links-section">
+            <?php if ($__sec['name'] !== ''): ?><div class="waffle-links-head"><?php echo htmlspecialchars($__sec['name']); ?></div><?php endif; ?>
         <div class="waffle-modules">
-            <?php foreach ($__links as $__l): $__g = appLinkGradient($__l['colour']); ?>
+            <?php foreach ($__in as $__l): $__g = appLinkGradient($__l['colour']); ?>
             <a href="<?php echo htmlspecialchars($__l['url']); ?>" class="waffle-module-link waffle-ext-link" target="_blank" rel="noopener noreferrer"
-               title="<?php echo htmlspecialchars(t('common.waffle.link_opens', ['name' => $__l['name']])); ?>">
+               data-find="<?php echo htmlspecialchars(mb_strtolower($__l['name'] . ' ' . ($__l['description'] ?? '') . ' ' . $__sec['name'])); ?>"
+               title="<?php echo htmlspecialchars(($__l['description'] ?? '') !== '' ? $__l['name'] . ' - ' . $__l['description'] : t('common.waffle.link_opens', ['name' => $__l['name']])); ?>">
                 <div class="waffle-module-icon" style="background: linear-gradient(135deg, <?php echo htmlspecialchars($__g[0]); ?>, <?php echo htmlspecialchars($__g[1]); ?>);">
                     <?php if ($__l['icon'] !== null): ?>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo APP_LINK_ICONS[$__l['icon']]; ?></svg>
@@ -818,6 +841,8 @@ function renderWaffleMenuPanel($modules, $current_module, $path_prefix) {
             </a>
             <?php endforeach; ?>
         </div>
+            </div>
+            <?php endforeach; ?>
         </div>
         <?php endif; ?>
 
@@ -1012,14 +1037,28 @@ function renderCommandPalette(): void {
         require_once __DIR__ . '/search/switch.php';   // the switch only, not the whole search
         $gsOn = !empty($_SESSION['analyst_id']) && globalSearchAvailableFor(connectToDatabase(), (int)$_SESSION['analyst_id']);
     } catch (Throwable) { /* no setting readable: the palette works as it always has */ }
+    // Discussion #599: the launcher's Links in the palette - exactly the links this analyst's
+    // Links tab shows (their company, their roles), so the palette can never offer more.
+    $cpLinks = [];
+    try {
+        if (!empty($_SESSION['analyst_id'])) {
+            require_once __DIR__ . '/app_links.php';
+            $cpGroups = array_column(appLinkGroupsForCompany(connectToDatabase(), getActiveTenantId(connectToDatabase(), (int)$_SESSION['analyst_id'])), 'name', 'id');
+            foreach (appLinksForAnalyst(connectToDatabase(), (int)$_SESSION['analyst_id']) as $l) {
+                $cpLinks[] = ['name' => $l['name'], 'url' => $l['url'], 'icon' => APP_LINK_ICONS[$l['icon'] ?? 'link'] ?? APP_LINK_ICONS['link'],
+                              'desc' => $l['description'] ?? '', 'group' => $cpGroups[$l['group_id'] ?? 0] ?? ''];
+            }
+        }
+    } catch (Throwable) { $cpLinks = []; }
     ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/command-palette.css?v=1">
     <script>
         window.CP_BASE = <?php echo json_encode(BASE_URL); ?>;
         window.CP_MODULES = <?php echo json_encode($cpModules, JSON_UNESCAPED_SLASHES); ?>;
         window.CP_GLOBAL_SEARCH = <?php echo $gsOn ? 'true' : 'false'; ?>;
+        window.CP_LINKS = <?php echo json_encode($cpLinks, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
     </script>
-    <script src="<?php echo BASE_URL; ?>assets/js/command-palette.js?v=20"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/command-palette.js?v=23"></script>
     <?php
     // The palette can return documents, and a document row offers an ⓘ that opens
     // the "attached to" dialogue — which lives in the documents component. The
@@ -1379,6 +1418,20 @@ function renderWaffleMenuJS() {
      * match is visible: a collapsed heading that happens to contain the answer is
      * indistinguishable from one that does not.
      */
+    /** Discussion #599: the Links tab's search - hides tiles (and emptied group headings) that do not match every word. */
+    function waffleLinksFilter(term) {
+        const words = String(term || '').toLowerCase().split(/\s+/).filter(Boolean);
+        document.querySelectorAll('#waffleTabLinks .waffle-links-section').forEach(sec => {
+            let shown = 0;
+            sec.querySelectorAll('.waffle-ext-link').forEach(a => {
+                const hit = words.every(w => (a.dataset.find || '').indexOf(w) !== -1);
+                a.hidden = !hit;
+                if (hit) shown++;
+            });
+            sec.hidden = !shown;
+        });
+    }
+
     function waffleTrailFilter(term) {
         var box = document.getElementById('waffleTrail');
         if (!box) return;

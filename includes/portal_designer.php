@@ -88,7 +88,7 @@ const PORTAL_DESIGN_STYLE = [
  * The home page cannot be hidden.
  */
 const PORTAL_DESIGN_MENU = ['dashboard', 'tickets', 'team_tickets', 'approvals', 'help_centre', 'news', 'training', 'equipment',
-                            'my_access', 'services_i_own', 'org_chart', 'starters', 'ai', 'maps', 'help'];   // maps: discussion #503
+                            'my_access', 'services_i_own', 'org_chart', 'starters', 'ai', 'maps', 'links', 'help'];   // maps: discussion #503; links: discussion #599
 
 /** A menu with every item present: ['key' => ['label' => '', 'hidden' => false], ...]. */
 function portalDesignMenu($menu): array
@@ -188,6 +188,9 @@ function portalDesignWidgets(): array
         // and the latest stories - pictures at full width, headlines in a narrow column.
         'featured'  => ['widths' => ['full', 'two_thirds'],                      'module' => 'news',           'options' => []],
         'news'      => ['widths' => ['full', 'two_thirds', 'half', 'one_third'], 'module' => 'news',           'options' => ['limit' => 4]],
+        // Discussion #599: this person's links (System -> Links, for the portal), as tiles - not drawn
+        // for someone with none. Never in a template: an administrator places it.
+        'links'     => ['widths' => ['full', 'two_thirds', 'half', 'one_third'], 'module' => null,             'options' => ['limit' => 8]],
     ];
 }
 

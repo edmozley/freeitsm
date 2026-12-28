@@ -34,6 +34,8 @@
     }
 
     var MODULES = Array.isArray(window.CP_MODULES) ? window.CP_MODULES : [];
+    // Discussion #599: the launcher's Links (System -> Links) this analyst sees - [{ name, url, icon, desc, group }].
+    var LINKS = Array.isArray(window.CP_LINKS) ? window.CP_LINKS : [];
 
     // Generic icons for the search-result types (modules carry their own).
     var ICONS = {
@@ -205,6 +207,32 @@
             .map(function (x) { return x.m; });
     }
 
+    /**
+     * The launcher links whose name matches the query, prefix matches first - none until something is
+     * typed, so a long list of links never pushes the modules and actions out of an empty palette.
+     */
+    function matchedLinks(q) {
+        if (!q) return [];
+        // Every typed word somewhere in the name ("pass vault" finds "Password Vault"); the whole
+        // query as a prefix or substring still ranks first.
+        var words = q.split(/\s+/).filter(Boolean);
+        return LINKS
+            .map(function (l) {
+                // Discussion #599: the description and the group are searched too.
+                var n = (l.name + ' ' + (l.desc || '') + ' ' + (l.group || '')).toLowerCase();
+                var all = words.every(function (w) { return n.indexOf(w) !== -1; });
+                return { l: l, s: all ? Math.max(score(l.name, q), 0) : -1 };
+            })
+            .filter(function (x) { return x.s >= 0; })
+            .sort(function (a, b) { return b.s - a.s; })
+            .map(function (x) { return x.l; });
+    }
+
+    /** The address's host, shown under a link's name - "vault.example.com", not the whole URL. */
+    function linkHost(url) {
+        try { return new URL(url).host; } catch (e) { return url; }
+    }
+
     /** The quick actions whose label or keywords match the query; all of them when the query is empty. */
     function matchedCommands(q) {
         if (!q) return COMMANDS.slice();
@@ -229,6 +257,20 @@
                     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (m.icon || '') + '</svg>',
                     esc(m.name), '', '');
                 pending.push(function () { var u = BASE + m.path; window.location.href = window.FreeITSMSections ? window.FreeITSMSections.resolve(u) : u; });   // GH #376
+            });
+        }
+
+        // Discussion #599: links open in a new tab, as they do from the launcher (the server only
+        // ever sends http/https addresses - appLinkUrlOk()).
+        var links = matchedLinks(q);
+        if (links.length) {
+            html += '<div class="cmdp-group-label">' + esc(cp('links', 'Links')) + '</div>';
+            links.forEach(function (l) {
+                var idx = pending.length;
+                html += row(idx,
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (l.icon || '') + '</svg>',
+                    esc(l.name), esc(l.desc || linkHost(l.url)), l.group ? esc(l.group) : '');
+                pending.push(function () { close(); window.open(l.url, '_blank', 'noopener,noreferrer'); });
             });
         }
 

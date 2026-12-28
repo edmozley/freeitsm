@@ -1043,6 +1043,33 @@ require __DIR__ . "/includes/header.php";
             </div>
         <?php };
 
+        // Discussion #599: this person's links (System -> Links) as small tiles, the first few, with All
+        // links. appLinksForPortalUser() decides who sees which; nothing is drawn for someone with none.
+        $ssWidgets['links'] = function (array $w) use ($ssHeading): void {
+            require_once __DIR__ . '/../includes/app_links.php';
+            $mine = appLinksForPortalUser(connectToDatabase(), (int)($_SESSION['ss_user_id'] ?? 0))['links'];
+            $limit = (int)($w['options']['limit'] ?? 8);
+            if ($limit > 0) $mine = array_slice($mine, 0, $limit);
+            if (!$mine) return; ?>
+            <div class="portal-section dashboard-links">
+                <div class="section-header">
+                    <h2><?php echo $ssHeading($w, 'self-service.dashboard.links'); ?></h2>
+                    <a class="section-link" href="links.php"><?php echo htmlspecialchars(t('self-service.dashboard.all_links')); ?></a>
+                </div>
+                <div class="dl-band">
+                    <?php foreach ($mine as $l): $g = appLinkGradient($l['colour']); ?>
+                    <a class="dl-band-item" href="<?php echo htmlspecialchars($l['url']); ?>" target="_blank" rel="noopener noreferrer"<?php echo $l['description'] !== '' ? ' title="' . htmlspecialchars($l['description']) . '"' : ''; ?>>
+                        <span class="dl-band-tile" style="background: linear-gradient(135deg, <?php echo htmlspecialchars($g[0]); ?>, <?php echo htmlspecialchars($g[1]); ?>);">
+                            <?php if ($l['icon'] !== null): ?><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo APP_LINK_ICONS[$l['icon']]; ?></svg>
+                            <?php else: echo htmlspecialchars(mb_strtoupper(mb_substr(trim($l['name']), 0, 1))); endif; ?>
+                        </span>
+                        <span class="dl-band-name"><?php echo htmlspecialchars($l['name']); ?></span>
+                    </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php };
+
         // The ticket overview (#619): the resolved ring and the count per open status.
         $ssWidgets['overview'] = function (array $w) use ($ssHeading): void { ?>
             <div class="portal-section dashboard-ticket-overview">

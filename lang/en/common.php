@@ -261,6 +261,7 @@ return [
     // would be worse than one showing English.
     'palette' => [
         'aria_dialog'   => 'Command palette',
+        'links'         => 'Links',   // discussion #599: the launcher's links, in the palette
         'search_ph'     => 'Search tickets, assets, items — or jump to a module…',
         'hint_navigate' => 'navigate',
         'hint_open'     => 'open',
@@ -340,6 +341,7 @@ return [
         'tab_recent'   => 'Recent',
         // GH #591: the other tools a team uses, set under System -> Links
         'tab_links'    => 'Links',
+        'links_search'   => 'Search links',   // discussion #599
         'link_opens'   => '{name} - opens in a new tab',
         'trail_search' => 'Search your trail',
         'trail_loading' => 'Loading…',

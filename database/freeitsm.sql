@@ -13190,11 +13190,42 @@ CREATE TABLE IF NOT EXISTS `app_links` (
     `icon`             VARCHAR(30) NULL,
     `colour`           VARCHAR(20) NOT NULL DEFAULT 'slate',
     `position`         INT NOT NULL DEFAULT 0,
+    `group_id`         INT NULL,            -- discussion #599: its group (app_link_groups); NULL = ungrouped
+    `description`      VARCHAR(255) NULL,   -- discussion #599: a short line shown under the name
+    `audience`         VARCHAR(10) NOT NULL DEFAULT 'analysts',   -- discussion #599: analysts | portal | both
     `created_by`       INT NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
-    KEY `ix_app_links_tenant` (`tenant_id`, `position`)
+    KEY `ix_app_links_tenant` (`tenant_id`, `position`),
+    KEY `ix_app_links_group` (`group_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Discussion #599: headed groups of links (IT Infrastructure, Cloud consoles, HR systems),
+-- per company like the links, in the order set.
+CREATE TABLE IF NOT EXISTS `app_link_groups` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `tenant_id`        INT NULL,
+    `name`             VARCHAR(100) NOT NULL,
+    `position`         INT NOT NULL DEFAULT 0,
+    `created_by`       INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `ix_app_link_groups_tenant` (`tenant_id`, `position`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Discussion #599: who on the self-service portal sees a portal link - a location (System ->
+-- Locations, its sub-locations included) or a department (as recorded on people). None of a
+-- type = no limit of that type; both types listed = both must match.
+CREATE TABLE IF NOT EXISTS `app_link_targets` (
+    `id`           INT NOT NULL AUTO_INCREMENT,
+    `link_id`      INT NOT NULL,
+    `target_type`  VARCHAR(12) NOT NULL,    -- location | department
+    `target_value` VARCHAR(150) NOT NULL,   -- a location id, or a department as written on people
+    PRIMARY KEY (`id`),
+    KEY `ix_alt_link` (`link_id`),
+    CONSTRAINT `fk_alt_link` FOREIGN KEY (`link_id`) REFERENCES `app_links` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- GH #591: a link limited to certain roles (none listed = everyone with access to FreeITSM).

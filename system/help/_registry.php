@@ -148,14 +148,16 @@ function getHelpTopics() {
         ],
         'links' => [   // GH #591
             'hero' => 'Links',
-            'sub'  => 'Put the other tools your team uses - password manager, tenant portals, remote access, monitoring - on a Links tab in the app launcher.',
+            'sub'  => 'Put the other tools your team uses - password manager, tenant portals, remote access, monitoring - in the app launcher and Ctrl+K, and the ones everyone needs on the self-service portal.',
             'sections' => [
                 ['id' => 'overview', 'label' => 'Overview'],
                 ['id' => 'adding',   'label' => 'Adding a link'],
+                ['id' => 'groups',   'label' => 'Groups'],
                 ['id' => 'who',      'label' => 'Who sees a link'],
+                ['id' => 'portal',   'label' => 'On the portal'],
                 ['id' => 'notes',    'label' => 'Good to know'],
             ],
-            'terms' => 'links bookmarks shortcuts launcher waffle tools password manager portal remote access monitoring icon',
+            'terms' => 'links bookmarks shortcuts launcher waffle tools password manager portal remote access monitoring icon ctrl+k command palette group self-service location department payroll hr',
         ],
         'colours' => [
             'hero' => 'Module colours',

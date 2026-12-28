@@ -147,3 +147,9 @@ body {
 .pdz-caption { display: grid; gap: var(--space-1, 4px); margin-top: var(--space-2, 8px); }
 .pdz-caption small { color: var(--text-muted, #666); }
 .pdz-caption input { width: 100%; box-sizing: border-box; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); font: inherit; font-size: var(--font-size-md, 13px); }
+
+/* Discussion #599: the Links block's preview - plain tiles (the real colours come from System -> Links). */
+.dl-band { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-2, 8px); }
+.dl-band-item { display: flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-2, 8px); color: var(--text, #333); min-width: 0; }
+.dl-band-tile { flex: 0 0 auto; width: 28px; height: 28px; border-radius: var(--radius-md, 6px); background: var(--border, #ddd); }
+.dl-band-name { font-size: var(--font-size-sm, 12px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -8674,9 +8674,28 @@ return [
         'icon'             => 'VARCHAR(30) NULL',
         'colour'           => "VARCHAR(20) NOT NULL DEFAULT 'slate'",
         'position'         => 'INT NOT NULL DEFAULT 0',
+        'group_id'         => 'INT NULL',            // discussion #599
+        'description'      => 'VARCHAR(255) NULL',   // discussion #599
+        'audience'         => "VARCHAR(10) NOT NULL DEFAULT 'analysts'",   // discussion #599: analysts | portal | both
         'created_by'       => 'INT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // Discussion #599: groups of links, and who on the portal sees a portal link.
+    'app_link_groups' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'tenant_id'        => 'INT NULL',
+        'name'             => 'VARCHAR(100) NOT NULL',
+        'position'         => 'INT NOT NULL DEFAULT 0',
+        'created_by'       => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    'app_link_targets' => [
+        'id'           => 'INT NOT NULL AUTO_INCREMENT',
+        'link_id'      => 'INT NOT NULL',
+        'target_type'  => 'VARCHAR(12) NOT NULL',
+        'target_value' => 'VARCHAR(150) NOT NULL',
     ],
     'app_link_roles' => [
         'id'      => 'INT NOT NULL AUTO_INCREMENT',

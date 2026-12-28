@@ -119,6 +119,13 @@ return [
     // Roadmap item 5 stage 2: the AI facts of System -> Trust Center, for the people the
     // team supports (self-service/ai.php, includes/portal_ai_page.php).
     // Discussion #503: network maps (self-service/maps.php)
+    // Discussion #599: self-service/links.php - the links IT shares.
+    'links' => [
+        'title'    => 'Links',
+        'intro'    => 'The systems and tools your organisation uses, in one place. Each opens in a new tab.',
+        'search'   => 'Search links',
+        'no_match' => 'No link matches your search.',
+    ],
     'maps' => [
         'title' => 'Maps',
         'intro' => 'Floor plans and other maps your team has shared with you. Open one to zoom, move around, show or hide its layers and hover over anything for its details.',
@@ -262,6 +269,7 @@ return [
         'starters'    => 'Starters & leavers',   // 5.11.0, chosen People groups only
         'ai'          => 'How AI is used',       // shown only when switched on (System -> Self-service portal)
         'maps'        => 'Maps',                 // discussion #503: shown only to someone with a map view
+        'links'       => 'Links',   // discussion #599
         'training'    => 'Training',
         'help'        => 'Help',
         // Screen-reader label for the phone nav drawer's toggle.
@@ -381,6 +389,8 @@ return [
     'dashboard' => [
         'latest_news'       => 'Latest news',
         'all_news'          => 'All news',
+        'links'             => 'Links',       // discussion #599: the Links block
+        'all_links'         => 'All links',
         // Requests waiting for this person's approval - a box on the home page, only when there are some.
         'approvals_waiting_one' => '{n} request is waiting for your approval',
         'approvals_waiting'     => '{n} requests are waiting for your approval',

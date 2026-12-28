@@ -3,7 +3,9 @@
  * API: the app launcher's Links (GH #591) - System -> Links.
  *
  * GET   this company's links, the built-in icons, the colours (with their gradients) and the roles
- * POST  {action: save, id?, name, url, icon, colour, roles[]} | {action: delete, id} | {action: order, ids[]}
+ * POST  {action: save, id?, name, url, icon, colour, roles[], group_id?, description?, audience?, locations[]?, departments[]?}
+ *       | {action: delete, id} | {action: order, ids[]}
+ *       | {action: group_save, id?, name} | {action: group_delete, id} | {action: group_order, ids[]}   (discussion #599)
  *
  * For the company the administrator is working in (the company switcher), like other per-company
  * settings. Every rule lives in includes/app_links.php. Gated on System administrators like every
@@ -25,7 +27,17 @@ try {
         $colours = [];
         foreach (array_keys(APP_LINK_COLOURS) as $k) $colours[] = ['key' => $k, 'gradient' => appLinkGradient($k)];
         $roles = $conn->query("SELECT id, name FROM rbac_roles WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC);
+        // Discussion #599: groups, and what a portal link can be aimed at (this company's locations,
+        // the departments recorded on its people).
+        $grouped = appLinksGroupsReady($conn);
+        $locations = [];
+        if ($grouped) {
+            require_once '../../includes/record_locations.php';
+            try { $locations = recordLocationOptions($conn, $tenantId); } catch (Throwable $e) { $locations = []; }
+        }
         echo json_encode(['success' => true, 'ready' => appLinksReady($conn), 'links' => appLinksForCompany($conn, $tenantId),
+                          'grouped' => $grouped, 'groups' => appLinkGroupsForCompany($conn, $tenantId),
+                          'locations' => $locations, 'departments' => $grouped ? appLinkDepartmentsInUse($conn, $tenantId) : [],
                           'icons' => APP_LINK_ICONS, 'colours' => $colours, 'roles' => $roles,
                           'company' => isMultiTenant($conn) ? (getTenantById($conn, $tenantId)['name'] ?? null) : null]);
         exit;
@@ -44,6 +56,18 @@ try {
         case 'order':
             appLinkOrder($conn, $tenantId, is_array($in['ids'] ?? null) ? $in['ids'] : []);
             echo json_encode(['success' => true, 'links' => appLinksForCompany($conn, $tenantId)]);
+            break;
+        case 'group_save':
+            $gid = appLinkGroupSave($conn, $analystId, $tenantId, $in);
+            echo json_encode(['success' => true, 'id' => $gid, 'groups' => appLinkGroupsForCompany($conn, $tenantId), 'links' => appLinksForCompany($conn, $tenantId)]);
+            break;
+        case 'group_delete':
+            appLinkGroupDelete($conn, $tenantId, (int)($in['id'] ?? 0));
+            echo json_encode(['success' => true, 'groups' => appLinkGroupsForCompany($conn, $tenantId), 'links' => appLinksForCompany($conn, $tenantId)]);
+            break;
+        case 'group_order':
+            appLinkGroupOrder($conn, $tenantId, is_array($in['ids'] ?? null) ? $in['ids'] : []);
+            echo json_encode(['success' => true, 'groups' => appLinkGroupsForCompany($conn, $tenantId), 'links' => appLinksForCompany($conn, $tenantId)]);
             break;
         default:
             echo json_encode(['success' => false, 'error' => 'Unknown action']);

@@ -39,7 +39,7 @@ requireModuleAccess('system');
     <script src="../../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=34">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/portal-designer.css?v=5">
+    <link rel="stylesheet" href="../../assets/css/portal-designer.css?v=6">
     <link rel="stylesheet" href="../../assets/css/news-portal.css?v=1">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
@@ -115,7 +115,7 @@ requireModuleAccess('system');
         </div>
     </div>
     <script src="../../assets/js/toast.js"></script>
-    <script src="../../assets/js/portal-designer.js?v=9"></script>
+    <script src="../../assets/js/portal-designer.js?v=10"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

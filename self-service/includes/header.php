@@ -125,6 +125,9 @@ $portalNav = [
     // maps" is on AND this person has at least one view. The page and its endpoint ask
     // NetworkPortalService again - a hidden tab is not a permission.
     'maps'        => ['href' => 'maps.php',        'label' => t('self-service.nav.maps'), 'cap' => 'has_maps'],
+    // Discussion #599: the links IT shares (System -> Links, Self-service portal or Both) - shown
+    // only to someone with at least one; self-service/links.php asks appLinksForPortalUser() again.
+    'links'       => ['href' => 'links.php',       'label' => t('self-service.nav.links'), 'cap' => 'has_links'],
     'help'        => ['href' => 'help.php',        'label' => t('self-service.nav.help')],
 ];
 
@@ -155,6 +158,14 @@ $portalNavCap = function (string $cap) use ($ss_user_id) {
             require_once __DIR__ . '/../../includes/portal_org_chart.php';
             return portalOrgChartAllowed(connectToDatabase(), (int)$ss_user_id);   // fails closed itself
         } catch (Throwable) {
+            return false;
+        }
+    }
+    if ($cap === 'has_links') {
+        try {
+            require_once __DIR__ . '/../../includes/app_links.php';
+            return (bool)appLinksForPortalUser(connectToDatabase(), (int)$ss_user_id)['links'];   // never throws; [] before Database Verification
+        } catch (Throwable $e) {
             return false;
         }
     }
@@ -346,7 +357,7 @@ try {
     <title><?php echo htmlspecialchars($pageTitle); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=34">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/self-service.css?v=34">
+    <link rel="stylesheet" href="../assets/css/self-service.css?v=35">
 <?php if ($ssStyleClasses): ?>
     <!-- The design's style (GH #604, stage 3). Only fetched when one is chosen. -->
     <link rel="stylesheet" href="../assets/css/portal-styles.css?v=2">
