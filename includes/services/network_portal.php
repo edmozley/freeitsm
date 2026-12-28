@@ -36,6 +36,7 @@
  */
 require_once __DIR__ . '/../service_context.php';
 require_once __DIR__ . '/../tenancy.php';
+require_once __DIR__ . '/../people.php';
 require_once __DIR__ . '/../self_service_settings.php';
 require_once __DIR__ . '/network_mapper.php';
 require_once __DIR__ . '/../cmdb_record_refs.php';   // names for person / team / location ... properties
@@ -105,6 +106,37 @@ class NetworkPortalService
     //  The analyst side - the Portal dialog in the editor
     // ======================================================================
 
+    /** Company scope in the platform's null-means-all, empty-means-none convention. */
+    private static function audienceCompanyScope(PDO $conn, ActorContext $ctx): ?array
+    {
+        // UI scope comes from current grants: an all-access team's full id list
+        // must not become a restricted audience. API keys keep their own narrow.
+        $narrow = $ctx->source !== 'ui' ? $ctx->companyScope : null;
+        return readerCompanyScope($conn, $ctx->actorId, $narrow);
+    }
+
+    /**
+     * Visible, active People groups for both choices and save validation.
+     * Provider NULL is global; any other provider is visible through its company.
+     * Optional ids keep save lookups bounded without defining a second scope rule.
+     */
+    private static function audienceGroupChoices(PDO $conn, ActorContext $ctx, array $onlyIds = []): array
+    {
+        [$groupScope, $groupArgs] = peopleGroupScope($conn, $ctx->actorId, 'p');
+        $sql = "SELECT g.id, g.display_name
+                  FROM directory_groups g
+                  JOIN auth_providers p ON p.id = g.provider_id
+                 WHERE g.is_active = 1 $groupScope";
+        $args = $groupArgs;
+        if ($onlyIds) {
+            $sql .= " AND g.id IN (" . implode(',', array_fill(0, count($onlyIds), '?')) . ")";
+            $args = array_merge($args, array_values($onlyIds));
+        }
+        $st = $conn->prepare($sql . " ORDER BY g.display_name");
+        $st->execute($args);
+        return array_map(fn($g) => ['id' => (int)$g['id'], 'name' => $g['display_name']], $st->fetchAll(PDO::FETCH_ASSOC));
+    }
+
     /**
      * Everything the Portal dialog needs for one map: its views, the companies and People
      * groups to choose from, the newest version's pages and layers, and the CMDB classes on it
@@ -157,11 +189,25 @@ class NetworkPortalService
 
         $companies = [];
         try {
-            foreach ($conn->query("SELECT id, name FROM tenants ORDER BY name")->fetchAll(PDO::FETCH_ASSOC) as $t) $companies[] = ['id' => (int)$t['id'], 'name' => $t['name']];
+            // Null means every company; an empty list means none. Keep the existing
+            // tenant-activity behavior and narrow only by the actor's company scope.
+            $scope = self::audienceCompanyScope($conn, $ctx);
+            $sql = "SELECT id, name FROM tenants";
+            $args = [];
+            if ($scope !== null) {
+                if (!$scope) $sql .= " WHERE 1 = 0";
+                else {
+                    $sql .= " WHERE id IN (" . implode(',', array_fill(0, count($scope), '?')) . ")";
+                    $args = array_values($scope);
+                }
+            }
+            $st = $conn->prepare($sql . " ORDER BY name");
+            $st->execute($args);
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $t) $companies[] = ['id' => (int)$t['id'], 'name' => $t['name']];
         } catch (Throwable $e) { /* no companies on this install */ }
         $groups = [];
         try {
-            foreach ($conn->query("SELECT id, display_name FROM directory_groups ORDER BY display_name")->fetchAll(PDO::FETCH_ASSOC) as $g) $groups[] = ['id' => (int)$g['id'], 'name' => $g['display_name']];
+            $groups = self::audienceGroupChoices($conn, $ctx);
         } catch (Throwable $e) { /* People groups not set up */ }
 
         return [
@@ -232,15 +278,28 @@ class NetworkPortalService
         $ids = fn($a) => array_values(array_unique(array_filter(array_map('intval', is_array($a) ? $a : []), fn($x) => $x > 0)));
         $companies = $ids($in['companies'] ?? []);
         $groups = $ids($in['groups'] ?? []);
+
+        // News rule: a limited analyst must name at least one accessible company,
+        // may not aim at everyone, and may not name a company outside that scope.
+        $scope = self::audienceCompanyScope($conn, $ctx);
+        if ($scope !== null && ($everyone || !$companies || array_diff($companies, $scope))) {
+            throw new ServiceError('forbidden', 'forbidden', 'You cannot share this view with that audience.');
+        }
+
         if ($companies) {
             $st = $conn->prepare("SELECT id FROM tenants WHERE id IN (" . implode(',', array_fill(0, count($companies), '?')) . ")");
             $st->execute($companies);
             $companies = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
         }
         if ($groups) {
-            $st = $conn->prepare("SELECT id FROM directory_groups WHERE id IN (" . implode(',', array_fill(0, count($groups), '?')) . ")");
-            $st->execute($groups);
-            $groups = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+            // The save rule is the same visible, active set offered by options().
+            // Unknown, inactive and provider-out-of-scope ids are refused rather
+            // than silently dropped or distinguished in the error response.
+            $visible = array_map('intval', array_column(self::audienceGroupChoices($conn, $ctx, $groups), 'id'));
+            if (array_diff($groups, $visible)) {
+                throw new ServiceError('forbidden', 'forbidden', 'You cannot share this view with that audience.');
+            }
+            $groups = array_values(array_intersect($groups, $visible));
         }
         if (!$everyone && !$companies && !$groups) {
             throw new ServiceError('validation', 'missing_field', 'Choose who the view is for: everyone, or at least one company or People group.');
