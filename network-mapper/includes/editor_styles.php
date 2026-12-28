@@ -680,8 +680,8 @@
         .nm-editor.is-presenting .nm-group-outline { display: none; }
         .nm-canvas-inner.is-exporting .in-multi,
         .nm-editor.is-presenting .in-multi { outline: none; }
-        /* A locked layer's items can be seen, not picked up */
-        .nm-node.is-locked, .nm-shape.is-locked { pointer-events: none; }
+        /* A locked layer's items can be seen, not picked up (including moved node names). */
+        .nm-node.is-locked, .nm-shape.is-locked, .nm-node-tag.is-locked { pointer-events: none; }
 
         /* ---- GH #433: icons from imported libraries, and the library browser ---- */
         .nm-shape-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
