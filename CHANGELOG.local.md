@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3800 | System            | Improvement | Profile photos for analysts from their person and from Microsoft 365: an analyst with no photo of their own now shows the photo of the person (People) with the same email address - personPhotoAnalystStandIns() behind personPhotoGet() and personPhotoVersions() (TRAP: both), nothing copied, the analyst's own photo wins and removing it brings the person's back; and Preferences -> My details -> Your photo offers Use my Microsoft 365 photo to an analyst whose session signed in through an Entra provider (the oid from the session's ID token, fetched with the provider's directory credentials, User.Read.All; stored as their own, source self) - api/people/photo.php action from_entra, own photo only. Help, README; tests/person-photos-analyst.php (24 checks, HTTP, control proven). |
 
 
 

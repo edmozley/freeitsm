@@ -4,6 +4,7 @@
  *
  *   GET  ?type=user|analyst&id=N&size=96|32[&v=...]   the picture, to someone who may see that person
  *   POST multipart {action: 'upload', type, id, photo: <file>}  or  JSON {action: 'remove', type, id}
+ *        or JSON {action: 'from_entra', type: 'analyst', id: <self>} - one's own Microsoft 365 photo
  *
  * Serving needs no particular module: a photo shows in the header on every page. It needs a
  * signed-in analyst who may see that person (the same rule as the person's page), and
@@ -71,6 +72,12 @@ try {
     } elseif ($action === 'remove') {
         personPhotoRemove($conn, $type, $id);
         echo json_encode(['success' => true]);
+    } elseif ($action === 'from_entra') {
+        // "Use my Microsoft 365 photo" in Preferences: one's OWN photo only, never someone else's.
+        if ($type !== 'analyst' || $id !== $analystId) throw new ServiceError('forbidden', 'forbidden', 'You can only fetch your own photo.');
+        personPhotoFromEntra($conn, $analystId);
+        $row = personPhotoRow($conn, $type, $id);
+        echo json_encode(['success' => true, 'url' => personPhotoUrl($type, $id, 96, strtotime((string)($row['updated_datetime'] ?? '')) ?: time())]);
     } else {
         throw new ServiceError('validation', 'invalid_field', 'Unknown action.');
     }

@@ -350,6 +350,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
             font-size: var(--font-size-3xl, 20px); font-weight: 700;
         }
         .pp-pref-hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
+        .pp-pref-entra { display: flex; align-items: center; gap: var(--space-3, 12px); flex-wrap: wrap; margin-top: var(--space-3, 12px); }
 
         /* Connected apps (MCP sign-in) - assets/js/connected-apps.js */
         .ca-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
@@ -1326,7 +1327,9 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                     $ppNameParts = preg_split('/\s+/', trim((string)($_SESSION['analyst_name'] ?? '')));
                     $ppInitials = strtoupper(substr($ppNameParts[0] ?? '', 0, 1) . (count($ppNameParts) > 1 ? substr((string)end($ppNameParts), 0, 1) : ''));
                     $ppInner = $ppMine !== '' ? personPhotoAvatarInner($ppConn, 'analyst', (int)$_SESSION['analyst_id'], $ppInitials) : '';
-                } catch (Throwable $e) { $ppMine = ''; }
+                    // Signed in with Microsoft: offer their Microsoft 365 photo (personPhotoFromEntra).
+                    $ppEntra = $ppMine !== '' && personPhotoGd() && personPhotoEntraSelf($ppConn) !== null;
+                } catch (Throwable $e) { $ppMine = ''; $ppEntra = false; }
             }
             if ($ppMine !== ''): ?>
             <div class="pref-section">
@@ -1336,6 +1339,32 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                     <div class="pp-wrap"><div class="pp-pref-avatar"><?php echo $ppInner; ?></div><?php echo $ppMine; ?></div>
                     <span class="pp-pref-hint"><?php echo htmlspecialchars(t('system.preferences.photo_hint')); ?></span>
                 </div>
+                <?php if (!empty($ppEntra)): ?>
+                <div class="pp-pref-entra">
+                    <button type="button" class="btn btn-secondary" id="ppFromEntra" data-id="<?php echo (int)$_SESSION['analyst_id']; ?>"
+                            data-url="<?php echo htmlspecialchars(BASE_URL . 'api/people/photo.php'); ?>"><?php echo htmlspecialchars(t('system.preferences.photo_entra')); ?></button>
+                    <span class="pp-pref-hint"><?php echo htmlspecialchars(t('system.preferences.photo_entra_hint')); ?></span>
+                </div>
+                <script>
+                    // "Use my Microsoft 365 photo": the server fetches it from Microsoft Graph and keeps it
+                    // as this analyst's own photo; the page reloads to show it everywhere (header too).
+                    (function () {
+                        var b = document.getElementById('ppFromEntra'); if (!b) return;
+                        b.addEventListener('click', function () {
+                            b.disabled = true;
+                            fetch(b.dataset.url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ action: 'from_entra', type: 'analyst', id: Number(b.dataset.id) }) })
+                                .then(function (r) { return r.json(); })
+                                .then(function (d) {
+                                    if (d && d.success) { location.reload(); return; }
+                                    b.disabled = false;
+                                    showToast((d && d.error) || window.t('system.preferences.save_failed'), 'error');
+                                })
+                                .catch(function () { b.disabled = false; showToast(window.t('system.preferences.save_failed'), 'error'); });
+                        });
+                    })();
+                </script>
+                <?php endif; ?>
             </div>
             <?php endif; ?>
             <div class="pref-section">

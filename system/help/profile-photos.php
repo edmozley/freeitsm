@@ -60,6 +60,9 @@ require __DIR__ . '/_top.php';
     <div class="help-note warn"><strong>The one rule: a photo set by hand always wins.</strong> A directory import never replaces or removes a photo somebody uploaded. It only replaces a photo it brought in itself, or fills in someone who has none. To go back to the directory's photo, remove the hand-set one: the next import brings the directory's in.</div>
     <p>A directory import brings photos with each <strong>live</strong> run, never a preview. An unchanged photo is not downloaded again: Microsoft 365 gives each photo a fingerprint, and for Active Directory FreeITSM keeps its own. When the directory no longer has a photo for someone, the photo it brought goes too.</p>
     <p>For Microsoft 365 the app registration needs <strong>User.Read.All</strong>, which the people import already uses. <strong>ProfilePhoto.Read.All</strong> also works. If the app may not read photos, the run says so in its message and stops trying photos for that run, so it does not make a refused call per person.</p>
+    <h4>Analysts and their person</h4>
+    <p>An analyst and their person in People are two records, so a directory import fills the person's photo, not the analyst's. <strong>An analyst with no photo of their own shows the photo of the person with the same email address</strong>, wherever it came from. Nothing is copied: give the analyst their own photo and it wins, and removing it brings the person's back.</p>
+    <p><strong>Use my Microsoft 365 photo:</strong> an analyst who signed in with Microsoft sees this button under <strong>Preferences -&gt; My details -&gt; Your photo</strong>. It copies the photo from their Microsoft 365 account and keeps it as their own, so no import replaces it; they press it again after changing the photo there. It shows wherever <strong>Your photo</strong> does, and needs the same <strong>User.Read.All</strong> permission and client secret as the import.</p>
 </div>
 
 <!-- 4. The picture -->

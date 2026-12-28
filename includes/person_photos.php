@@ -212,7 +212,48 @@ function personPhotoRemove(PDO $conn, string $type, int $id): bool
     return $st->rowCount() > 0;
 }
 
-/** One square to serve: ['data', 'mime', 'updated'] or null. */
+/**
+ * The stand-in photos for analysts who have none of their own: analyst id => users.id of the
+ * person (People) with the same email address who HAS a photo (28 Dec 2026). The analyst and
+ * that person are the same human on the two sides of FreeITSM, so a photo a directory import
+ * (Entra, LDAP) or an upload put on the person shows on the analyst too.
+ *
+ * Only a gap is filled: an analyst's own photo (set by hand) always wins, and removing it brings
+ * the stand-in back. Several people with that address: the lowest id with a photo.
+ *
+ * TRAP: personPhotoGet() and personPhotoVersions() both ask this for 'analyst' - the one decides
+ * what is served, the other whether a page prints the photo at all. Change one, change both, or
+ * a page prints an address that answers 404 (a broken image instead of initials).
+ *
+ * @param int[] $analystIds
+ * @return array<int,int>
+ */
+function personPhotoAnalystStandIns(PDO $conn, array $analystIds): array
+{
+    $ids = array_values(array_filter(array_unique(array_map('intval', $analystIds)), fn($i) => $i > 0));
+    if (!$ids || !personPhotosReady($conn)) return [];
+    $in = implode(',', array_fill(0, count($ids), '?'));
+    try {
+        $st = $conn->prepare(
+            "SELECT a.id AS aid, MIN(u.id) AS uid
+               FROM analysts a
+               JOIN users u ON a.email IS NOT NULL AND TRIM(a.email) <> '' AND LOWER(TRIM(u.email)) = LOWER(TRIM(a.email))
+               JOIN person_photos pu ON pu.owner_type = 'user' AND pu.owner_id = u.id
+               LEFT JOIN person_photos pa ON pa.owner_type = 'analyst' AND pa.owner_id = a.id
+              WHERE a.id IN ($in) AND pa.id IS NULL
+              GROUP BY a.id"
+        );
+        $st->execute($ids);
+    } catch (Throwable $e) {
+        error_log('[personPhotoAnalystStandIns] ' . $e->getMessage());
+        return [];
+    }
+    $out = [];
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[(int)$r['aid']] = (int)$r['uid'];
+    return $out;
+}
+
+/** One square to serve: ['data', 'mime', 'updated'] or null. An analyst with none borrows their person's (above). */
 function personPhotoGet(PDO $conn, string $type, int $id, int $size): ?array
 {
     if (!personPhotosReady($conn) || !in_array($type, PERSON_PHOTO_TYPES, true)) return null;
@@ -220,6 +261,10 @@ function personPhotoGet(PDO $conn, string $type, int $id, int $size): ?array
     $st = $conn->prepare("SELECT $col AS data, mime_type, updated_datetime FROM person_photos WHERE owner_type = ? AND owner_id = ?");
     $st->execute([$type, $id]);
     $r = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$r && $type === 'analyst' && ($uid = personPhotoAnalystStandIns($conn, [$id])[$id] ?? 0) > 0) {
+        $st->execute(['user', $uid]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+    }
     return $r ? ['data' => (string)$r['data'], 'mime' => (string)$r['mime_type'], 'updated' => (string)$r['updated_datetime']] : null;
 }
 
@@ -239,6 +284,15 @@ function personPhotoVersions(PDO $conn, string $type, array $ids): array
     $st->execute(array_merge([$type], $ids));
     $out = [];
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[(int)$r['owner_id']] = strtotime((string)$r['updated_datetime']) ?: 1;
+    if ($type === 'analyst' && ($missing = array_values(array_diff($ids, array_keys($out))))) {
+        // Analysts with no photo of their own borrow their person's (personPhotoAnalystStandIns).
+        // The person's version goes in the analyst's address, so a new import fetches afresh.
+        $stand = personPhotoAnalystStandIns($conn, $missing);
+        if ($stand) {
+            $userVersions = personPhotoVersions($conn, 'user', array_values($stand));
+            foreach ($stand as $aid => $uid) if (isset($userVersions[$uid])) $out[$aid] = $userVersions[$uid];
+        }
+    }
     return $out;
 }
 
@@ -272,6 +326,71 @@ function personPhotoCanChange(PDO $conn, int $analystId, string $type, int $id):
     if ($type === 'analyst' && $id === $analystId && personPhotoSelfAllowed($conn)) return true;
     if (!analystHasCapability($conn, $analystId, Cap::TICKETS_PEOPLE_PHOTOS)) return false;
     return $type === 'analyst' ? true : ($type === 'user' && analystCanAccessUser($conn, $analystId, $id));
+}
+
+/**
+ * "Use my Microsoft 365 photo" in Preferences (28 Dec 2026): offered when this browser session
+ * signed in through a Microsoft Entra provider. Returns that provider's row (as stored) and the
+ * analyst's Entra object id from the ID token, or null when it cannot be offered.
+ *
+ * The ID token was checked (signature, issuer, audience) at sign-in and kept in the session for
+ * single sign-out; here it is only read for its `oid`. Nothing in it is trusted beyond that, and
+ * the photo is fetched by FreeITSM's own app registration, not by the browser.
+ */
+function personPhotoEntraSelf(PDO $conn): ?array
+{
+    $pid = (int)($_SESSION['sso_provider_id'] ?? 0);
+    $tok = (string)($_SESSION['sso_id_token'] ?? '');
+    if ($pid <= 0 || substr_count($tok, '.') !== 2) return null;
+    $part = explode('.', $tok)[1];
+    $claims = json_decode((string)base64_decode(strtr($part, '-_', '+/') . str_repeat('=', (4 - strlen($part) % 4) % 4)), true);
+    $oid = strtolower(trim((string)($claims['oid'] ?? '')));
+    if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $oid)) return null;
+    try {
+        $st = $conn->prepare("SELECT * FROM auth_providers WHERE id = ? AND protocol = 'oidc' AND enabled = 1");
+        $st->execute([$pid]);
+        $p = $st->fetch(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        return null;
+    }
+    require_once __DIR__ . '/entra_sync.php';
+    if (!$p || !entraIsEntraIssuer((string)$p['issuer_url'])) return null;
+    return ['provider' => $p, 'oid' => $oid];
+}
+
+/**
+ * Fetch this analyst's Microsoft 365 photo and make it their own photo - as if they had
+ * uploaded it (source 'self'), so no import replaces it. The caller checks
+ * personPhotoCanChange() for the analyst's own photo first.
+ *
+ * Uses the provider's directory credentials (entraConfig - the sign-in app or its separate
+ * directory app), which need the Microsoft Graph application permission User.Read.All.
+ * Every way it can fail is a ServiceError with a sentence the analyst can pass on.
+ *
+ * @param ?callable $get  fn(string $path): [status, bytes] - entraGetBytes() unless a test hands in fake answers
+ */
+function personPhotoFromEntra(PDO $conn, int $analystId, ?callable $get = null): void
+{
+    require_once __DIR__ . '/service_context.php';
+    $me = personPhotoEntraSelf($conn);
+    if (!$me) throw new ServiceError('conflict', 'not_entra', 'Sign in with Microsoft to use your Microsoft 365 photo.');
+    if ($get === null) {
+        try {
+            $cfg = entraConfig($me['provider']);
+        } catch (Throwable $e) {
+            throw new ServiceError('conflict', 'not_configured', 'FreeITSM cannot read Microsoft 365 photos yet: ' . $e->getMessage());
+        }
+        $get = fn(string $path) => entraGetBytes($cfg, $path);
+    }
+    $base = '/users/' . rawurlencode($me['oid']);
+    [$code, $bytes] = $get($base . '/photos/240x240/$value');
+    if ($code === 404) [$code, $bytes] = $get($base . '/photo/$value');
+    if ($code === 404) throw new ServiceError('not_found', 'no_photo', 'Your Microsoft 365 account has no photo.');
+    if ($code === 401 || $code === 403) {
+        throw new ServiceError('forbidden', 'no_permission', 'FreeITSM\'s app registration may not read profile photos. An administrator adds the Microsoft Graph application permission User.Read.All and grants admin consent.');
+    }
+    if ($code !== 200 || $bytes === '') throw new ServiceError('conflict', 'graph_error', 'Microsoft 365 did not send the photo (HTTP ' . (int)$code . '). Try again in a minute.');
+    personPhotoSetByHand($conn, 'analyst', $analystId, $bytes, 'self', $analystId);
 }
 
 /**
