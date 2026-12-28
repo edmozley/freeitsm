@@ -1955,6 +1955,8 @@ return [
         'tab_display' => 'Vertoon',
         'tab_details' => 'My besonderhede',
         'photo_heading' => 'Jou foto',
+        'photo_entra' => 'Gebruik my Microsoft 365-foto',
+        'photo_entra_hint' => 'Jy het met Microsoft aangemeld, so FreeITSM kan die foto van jou Microsoft 365-rekening kopieer. Dit word as jou eie foto gehou; druk weer nadat jy dit daar verander het.',
         'photo_desc' => 'Word langs jou naam in die kopstuk, op kaartjies en op die Ontleders-bladsy gewys.',
         'photo_hint' => 'Gebruik die kamera om \'n JPEG-, PNG- of WebP-prent van minstens 96 by 96 pieksels en hoogstens 5 MB op te laai. Dit word uit die middel tot \'n vierkant gesny.',
         'language_heading' => 'Koppelvlaktaal',

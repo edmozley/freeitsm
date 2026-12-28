@@ -1955,6 +1955,8 @@ return [
         'tab_display' => 'Visning',
         'tab_details' => 'Mine oplysninger',
         'photo_heading' => 'Dit billede',
+        'photo_entra' => 'Brug mit Microsoft 365-billede',
+        'photo_entra_hint' => 'Du loggede ind med Microsoft, så FreeITSM kan kopiere billedet fra din Microsoft 365-konto. Det gemmes som dit eget billede; tryk igen, når du har ændret det der.',
         'photo_desc' => 'Vises ved siden af dit navn i sidehovedet, på sager og på siden Medarbejdere.',
         'photo_hint' => 'Brug kameraet til at uploade et JPEG-, PNG- eller WebP-billede på mindst 96 x 96 pixels og højst 5 MB. Det beskæres til et kvadrat fra midten.',
         'language_heading' => 'Grænsefladesprog',

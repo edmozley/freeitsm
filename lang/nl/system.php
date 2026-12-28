@@ -1955,6 +1955,8 @@ return [
         'tab_display' => 'Weergave',
         'tab_details' => 'Mijn gegevens',
         'photo_heading' => 'Je foto',
+        'photo_entra' => 'Mijn Microsoft 365-foto gebruiken',
+        'photo_entra_hint' => 'Je bent ingelogd met Microsoft, dus FreeITSM kan de foto uit je Microsoft 365-account kopiëren. Ze wordt als je eigen foto bewaard; druk opnieuw nadat je ze daar hebt gewijzigd.',
         'photo_desc' => 'Wordt naast je naam getoond in de koptekst, op tickets en op de pagina Analisten.',
         'photo_hint' => 'Gebruik de camera om een JPEG-, PNG- of WebP-afbeelding van minimaal 96 bij 96 pixels en maximaal 5 MB te uploaden. Ze wordt vanuit het midden tot een vierkant bijgesneden.',
         'language_heading' => 'Interfacetaal',

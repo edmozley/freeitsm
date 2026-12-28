@@ -1955,6 +1955,8 @@ return [
         'tab_display' => 'Vising',
         'tab_details' => 'Mine detaljar',
         'photo_heading' => 'Biletet ditt',
+        'photo_entra' => 'Bruk Microsoft 365-biletet mitt',
+        'photo_entra_hint' => 'Du logga inn med Microsoft, så FreeITSM kan kopiere biletet frå Microsoft 365-kontoen din. Det blir lagra som ditt eige bilete; trykk på nytt etter at du har endra det der.',
         'photo_desc' => 'Blir vist ved sida av namnet ditt i toppteksten, på saker og på Analytikarar-sida.',
         'photo_hint' => 'Bruk kameraet til å laste opp eit bilete i JPEG, PNG eller WebP på minst 96 x 96 pikslar og høgst 5 MB. Det blir skore til ein firkant frå midten.',
         'language_heading' => 'Språk i grensesnittet',

@@ -1955,6 +1955,8 @@ return [
         'tab_display' => 'Paparan',
         'tab_details' => 'Butiran saya',
         'photo_heading' => 'Foto anda',
+        'photo_entra' => 'Guna foto Microsoft 365 saya',
+        'photo_entra_hint' => 'Anda telah log masuk dengan Microsoft, jadi FreeITSM boleh menyalin foto daripada akaun Microsoft 365 anda. Ia disimpan sebagai foto anda sendiri; tekan sekali lagi selepas anda menukarnya di sana.',
         'photo_desc' => 'Dipaparkan di sebelah nama anda pada pengepala, pada tiket dan pada halaman Penganalisis.',
         'photo_hint' => 'Gunakan ikon kamera untuk memuat naik gambar JPEG, PNG atau WebP sekurang-kurangnya 96 kali 96 piksel dan paling banyak 5 MB. Ia dipangkas menjadi segi empat sama dari bahagian tengah.',
         'language_heading' => 'Bahasa antara muka',

@@ -1955,6 +1955,8 @@ return [
         'tab_display' => 'Affichage',
         'tab_details' => 'Mes coordonnées',
         'photo_heading' => 'Votre photo',
+        'photo_entra' => 'Utiliser ma photo Microsoft 365',
+        'photo_entra_hint' => 'Vous vous êtes connecté avec Microsoft, FreeITSM peut donc copier la photo de votre compte Microsoft 365. Elle est conservée comme votre propre photo ; cliquez à nouveau après l\'avoir modifiée là-bas.',
         'photo_desc' => 'Affichée à côté de votre nom dans l\'en-tête, sur les tickets et sur la page Analystes.',
         'photo_hint' => 'Utilisez l\'appareil photo pour téléverser une image JPEG, PNG ou WebP d\'au moins 96 par 96 pixels et de 5 MB au maximum. Elle est recadrée en carré à partir du centre.',
         'language_heading' => 'Langue de l\'interface',

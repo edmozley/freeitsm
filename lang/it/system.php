@@ -1955,6 +1955,8 @@ return [
         'tab_display' => 'Visualizzazione',
         'tab_details' => 'I miei dati',
         'photo_heading' => 'La tua foto',
+        'photo_entra' => 'Usa la mia foto di Microsoft 365',
+        'photo_entra_hint' => 'Hai effettuato l\'accesso con Microsoft, quindi FreeITSM può copiare la foto dal tuo account Microsoft 365. Viene conservata come la tua foto; premi di nuovo dopo averla cambiata lì.',
         'photo_desc' => 'Mostrata accanto al tuo nome nell\'intestazione, sui ticket e nella pagina Analisti.',
         'photo_hint' => 'Usa l\'icona della fotocamera per caricare un\'immagine JPEG, PNG o WebP di almeno 96 x 96 pixel e al massimo 5 MB. Viene ritagliata a quadrato dal centro.',
         'language_heading' => 'Lingua dell\'interfaccia',
