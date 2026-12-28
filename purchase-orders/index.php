@@ -32,7 +32,7 @@ $translationNamespaces = ['common', 'purchase-orders'];
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=30">
+    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=32">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -64,12 +64,23 @@ $translationNamespaces = ['common', 'purchase-orders'];
                 <option value=""><?php echo htmlspecialchars(t('purchase-orders.list.all_cost_centres')); ?></option>
                 <option value="none"><?php echo htmlspecialchars(t('purchase-orders.list.no_cost_centre')); ?></option>
             </select>
+            <?php /* #637 (discussion): From / To on the date you choose - PO date unless another is picked */ ?>
+            <span class="po-dates">
+                <select id="poDateField" aria-label="<?php echo htmlspecialchars(t('purchase-orders.list.date_field')); ?>" title="<?php echo htmlspecialchars(t('purchase-orders.list.date_field')); ?>">
+                    <option value="po_date"><?php echo htmlspecialchars(t('purchase-orders.field.po_date')); ?></option>
+                    <option value="expected"><?php echo htmlspecialchars(t('purchase-orders.field.expected_delivery_date')); ?></option>
+                    <option value="delivered"><?php echo htmlspecialchars(t('purchase-orders.field.delivered_date')); ?></option>
+                    <option value="created"><?php echo htmlspecialchars(t('purchase-orders.list.date_created')); ?></option>
+                </select>
+                <label><?php echo htmlspecialchars(t('purchase-orders.list.date_from')); ?> <input type="date" id="poFrom"></label>
+                <label><?php echo htmlspecialchars(t('purchase-orders.list.date_to')); ?> <input type="date" id="poTo"></label>
+            </span>
             <span class="po-showing" id="poShowing"></span>
         </div>
         <div id="poParty"></div><?php /* 7.0.0: one organisation at a glance, when its name in From / to is clicked */ ?>
         <div class="po-card" id="poList"><div class="po-empty small">...</div></div>
     </div>
-    <script src="../assets/js/purchase-orders.js?v=40"></script>
+    <script src="../assets/js/purchase-orders.js?v=42"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

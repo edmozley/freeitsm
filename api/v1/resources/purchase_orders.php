@@ -125,8 +125,10 @@ function apiPurchaseOrderInput(array $body): array {
 function apiPurchaseOrdersList(PDO $conn, array $apiKey, array $params, array $body): void {
     apiPurchaseOrdersReady($conn);
     $f = [];
-    foreach (['q', 'stage', 'direction', 'from', 'to'] as $k) if (isset($_GET[$k]) && $_GET[$k] !== '') $f[$k] = (string)$_GET[$k];
+    foreach (['q', 'stage', 'direction', 'from', 'to', 'date_field'] as $k) if (isset($_GET[$k]) && $_GET[$k] !== '') $f[$k] = (string)$_GET[$k];
     foreach (['status_id', 'supplier_id', 'cost_centre_id', 'contract_id'] as $k) if (isset($_GET[$k]) && $_GET[$k] !== '') $f[$k] = (int)$_GET[$k];
+    // #637: which date from / to filter on (the screen's date picker); an unknown one is refused, not guessed.
+    if (isset($f['date_field']) && !in_array($f['date_field'], ['po_date', 'expected', 'delivered', 'created'], true)) apiError(400, 'invalid_parameter', "'date_field' must be po_date, expected, delivered or created.");
     if (isset($f['direction']) && !in_array($f['direction'], PurchaseOrdersService::DIRECTIONS, true)) apiError(400, 'invalid_parameter', "'direction' must be received or issued.");
     if (isset($f['stage']) && !in_array($f['stage'], PurchaseOrdersService::STAGES, true)) apiError(400, 'invalid_parameter', "'stage' must be one of: " . implode(', ', PurchaseOrdersService::STAGES) . '.');
     if (isset($_GET['overdue'])) {

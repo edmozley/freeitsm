@@ -28,6 +28,13 @@ a.po-tile { color: var(--text); text-decoration: none; }   /* 7.0.0: on the Dash
 }
 .po-top input[type=search] { min-width: 300px; }
 .po-showing { font-size: var(--font-size-md, 13px); color: var(--text-muted); }
+/* #637 (discussion): From / To on a chosen date - kept together so they wrap as one group. TRAP: the house date
+   widget (di-wrap) hides the real input and shows a .di-text box - style that, or the boxes look unstyled. */
+.po-dates { display: inline-flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; }
+.po-dates label { display: inline-flex; align-items: center; gap: var(--space-1, 4px); font-size: var(--font-size-md, 13px); color: var(--text-muted); }
+.po-dates .di-text, .po-dates input[type=date]:not(.di-native) { width: 9.5em; padding: var(--space-2, 8px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); font-size: var(--font-size-lg, 14px);
+    background: var(--surface); color: var(--text); box-sizing: border-box; font-family: inherit; }
+
 .po-showing button { border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0 0 0 var(--space-1, 4px); }
 
 /* Cards and tables */
@@ -40,6 +47,8 @@ a.po-tile { color: var(--text); text-decoration: none; }   /* 7.0.0: on the Dash
                padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--border); background: var(--surface-hover); }
 .po-table td { padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--border-soft); vertical-align: top; color: var(--text); }
 .po-table tr:last-child td { border-bottom: 0; }
+/* #637: the By cost centre Total row */
+.po-table tfoot .po-total-row th, .po-table tfoot .po-total-row td { border-top: 2px solid var(--border); border-bottom: 0; font-weight: 600; background: var(--surface-hover); color: var(--text); text-transform: none; letter-spacing: 0; font-size: var(--font-size-lg, 14px); }
 .po-table .num { text-align: right; white-space: nowrap; }
 .po-table a { color: var(--accent); text-decoration: none; }
 .po-click { cursor: pointer; }

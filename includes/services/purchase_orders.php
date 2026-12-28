@@ -848,8 +848,17 @@ final class PurchaseOrdersService
         // 7.0.0: one organisation's POs (the list's From / to links) - a customer company, or a one-off by its name.
         if (!empty($f['customer_tenant_id'])) { $where .= " AND po.party_type = 'customer' AND po.customer_tenant_id = ?"; $args[] = (int)$f['customer_tenant_id']; }
         if (isset($f['party_name']) && trim((string)$f['party_name']) !== '') { $where .= " AND po.party_type = 'other' AND po.party_name = ?"; $args[] = trim((string)$f['party_name']); }
-        if (!empty($f['from'])) { $where .= " AND po.po_date >= ?"; $args[] = substr((string)$f['from'], 0, 10); }
-        if (!empty($f['to'])) { $where .= " AND po.po_date <= ?"; $args[] = substr((string)$f['to'], 0, 10); }
+        // #637 (discussion): From / To on whichever date was chosen - the PO date unless date_field
+        // names another. TRAP: the column comes from this fixed list, never from the request, because
+        // it goes into the SQL as it is; a column Database Verification has not added yet falls back
+        // to the PO date. A From or To that is not a date is ignored rather than matching nothing.
+        $dateCols = ['po_date' => 'po.po_date', 'created' => 'DATE(po.created_datetime)'];
+        if (self::deliveryReady($conn)) $dateCols['expected'] = 'po.expected_delivery_date';
+        if (self::deliveryCostReady($conn)) $dateCols['delivered'] = 'po.delivered_date';
+        $dateCol = $dateCols[(string)($f['date_field'] ?? 'po_date')] ?? 'po.po_date';
+        $isDay = function ($v) { return is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', substr($v, 0, 10)) ? substr($v, 0, 10) : null; };
+        if (($from = $isDay($f['from'] ?? null)) !== null) { $where .= " AND $dateCol >= ?"; $args[] = $from; }
+        if (($to = $isDay($f['to'] ?? null)) !== null) { $where .= " AND $dateCol <= ?"; $args[] = $to; }
         $limit = max(1, min(500, (int)($f['limit'] ?? 200)));
         $offset = max(0, (int)($f['offset'] ?? 0));
         $st = $conn->prepare(self::baseSelect($conn) . " WHERE $where ORDER BY po.created_datetime DESC, po.id DESC LIMIT $limit OFFSET $offset");
@@ -3166,12 +3175,17 @@ final class PurchaseOrdersService
     {
         if (!analystCanAccessModule($conn, $ctx->actorId, 'purchase-orders')) throw new ServiceError('forbidden', 'forbidden', 'You need the Purchase orders module for that.');
         [$rows, $capped] = self::allRows($conn, $ctx, []);
-        $finishedAt = self::settings($conn)['finished_at'];
+        $set = self::settings($conn);
+        $finishedAt = $set['finished_at'];
+        // #637 (discussion): beside the all-time value, this financial year's - the figure the
+        // Dashboard's card shows - so the table and the card can be read side by side.
+        $fy = PurchaseOrderBudgets::yearOf(gmdate('Y-m-d'), (int)$set['budget_year_month'], (int)$set['budget_year_day']);
+        [$fyStart, $fyEnd] = PurchaseOrderBudgets::yearBounds($fy, (int)$set['budget_year_month'], (int)$set['budget_year_day']);
         $out = [];
         foreach ($rows as $r) {
             $k = $r['cost_centre_id'] ?? 'none';
             if (!isset($out[$k])) $out[$k] = ['cost_centre_id' => $k === 'none' ? null : (int)$k, 'name' => $k === 'none' ? null : (string)$r['cost_centre'],
-                                              'count' => 0, 'open' => 0, 'waiting' => 0, 'approved' => 0, 'completed' => 0, 'value' => []];
+                                              'count' => 0, 'open' => 0, 'waiting' => 0, 'approved' => 0, 'completed' => 0, 'value' => [], 'value_year' => []];
             $o = &$out[$k];
             $o['count']++;
             if (self::isOpenStage($r['stage'], $finishedAt)) $o['open']++;
@@ -3181,6 +3195,8 @@ final class PurchaseOrdersService
             if ($r['stage'] !== 'rejected' && $r['total'] !== null) {
                 $cur = (string)$r['currency'];
                 $o['value'][$cur] = round(($o['value'][$cur] ?? 0) + (float)$r['total'], 2);
+                $day = $r['po_date'] ?: substr((string)$r['created'], 0, 10);   // summarise()'s date rule
+                if ($day >= $fyStart && $day <= $fyEnd) $o['value_year'][$cur] = round(($o['value_year'][$cur] ?? 0) + (float)$r['total'], 2);
             }
             unset($o);
         }
@@ -3189,10 +3205,12 @@ final class PurchaseOrdersService
             if (($a['cost_centre_id'] === null) !== ($b['cost_centre_id'] === null)) return $a['cost_centre_id'] === null ? 1 : -1;
             return $b['count'] <=> $a['count'] ?: strcmp((string)$a['name'], (string)$b['name']);
         });
-        return ['rows' => array_values(array_map(function ($o) {
-            $o['value'] = array_map(function ($c, $v) { return ['currency' => $c, 'total' => $v]; }, array_keys($o['value']), $o['value']);
+        $pairs = function (array $by) { return array_map(function ($c, $v) { return ['currency' => $c, 'total' => $v]; }, array_keys($by), $by); };
+        return ['rows' => array_values(array_map(function ($o) use ($pairs) {
+            $o['value'] = $pairs($o['value']);
+            $o['value_year'] = $pairs($o['value_year']);
             return $o;
-        }, $out)), 'capped' => $capped];
+        }, $out)), 'capped' => $capped, 'fy' => ['start' => $fyStart, 'end' => $fyEnd]];
     }
 
     /**
@@ -3229,14 +3247,22 @@ final class PurchaseOrdersService
      */
     private static function summarise(PDO $conn, array $rows, bool $top = false): array
     {
-        $thisYear = (int)gmdate('Y');
+        // #637 (discussion): "this year" is the financial year - the one budgets use, set in
+        // Settings -> Budgets (1 January unless changed) - so a budget and the Dashboard never
+        // disagree about where a year starts. Named, like a budget year, by the year it starts in.
+        $set = self::settings($conn);
+        [$fm, $fd] = [(int)$set['budget_year_month'], (int)$set['budget_year_day']];
+        $thisYear = PurchaseOrderBudgets::yearOf(gmdate('Y-m-d'), $fm, $fd);
+        [$fyStart, $fyEnd] = PurchaseOrderBudgets::yearBounds($thisYear, $fm, $fd);
+        [$pyStart, $pyEnd] = PurchaseOrderBudgets::yearBounds($thisYear - 1, $fm, $fd);
+        $latest = null;   // the newest dated PO with a value - so an empty chart can say how old it is
         $months = [];
         // TRAP: plain month arithmetic - strtotime("-2 months") is local time and gmdate() UTC, so across the clock change
         // "1 October, midnight" is 30 September in UTC: one month came out twice and October vanished (caught by the test).
         [$cy, $cm] = [(int)gmdate('Y'), (int)gmdate('n')];
         for ($i = 11; $i >= 0; $i--) { $k = $cy * 12 + ($cm - 1) - $i; $months[] = sprintf('%04d-%02d', intdiv($k, 12), $k % 12 + 1); }
         $money = []; $statuses = []; $open = 0; $waiting = 0; $orgs = []; $customerIds = [];
-        $finishedAt = self::settings($conn)['finished_at'];
+        $finishedAt = $set['finished_at'];
         foreach ($rows as $r) {
             if (self::isOpenStage($r['stage'], $finishedAt)) $open++;   // #603: one rule for "open"
             if (in_array($r['stage'], self::WAITING_STAGES, true)) $waiting++;
@@ -3247,10 +3273,11 @@ final class PurchaseOrdersService
             $cur = (string)$r['currency'];
             if (!isset($money[$cur])) $money[$cur] = ['currency' => $cur, 'issued' => [0.0, 0.0], 'received' => [0.0, 0.0], 'months' => array_fill_keys($months, ['issued' => 0.0, 'received' => 0.0])];
             $day = $r['po_date'] ?: substr((string)$r['created'], 0, 10);
-            $y = (int)substr($day, 0, 4);
             $dir = $r['direction'] === 'issued' ? 'issued' : 'received';
-            if ($y === $thisYear) $money[$cur][$dir][0] += (float)$r['total'];
-            if ($y === $thisYear - 1) $money[$cur][$dir][1] += (float)$r['total'];
+            if ($day >= $fyStart && $day <= $fyEnd) $money[$cur][$dir][0] += (float)$r['total'];
+            if ($day >= $pyStart && $day <= $pyEnd) $money[$cur][$dir][1] += (float)$r['total'];
+            if ($latest === null || $day > $latest) $latest = $day;
+            $money[$cur]['has'][$dir] = true;   // #637: a direction with POs keeps its card, even at 0 this year
             $ym = substr($day, 0, 7);
             if (!isset($money[$cur]['months'][$ym])) continue;
             $money[$cur]['months'][$ym][$dir] += (float)$r['total'];
@@ -3290,7 +3317,9 @@ final class PurchaseOrdersService
         $statuses = array_values($statuses);
         usort($statuses, function ($a, $b) { return $b['count'] <=> $a['count']; });
         return ['count' => count($rows), 'open' => $open, 'waiting' => $waiting,
-                'years' => [$thisYear, $thisYear - 1], 'months' => $months, 'money' => $money, 'statuses' => $statuses];
+                'years' => [$thisYear, $thisYear - 1], 'months' => $months, 'money' => $money, 'statuses' => $statuses,
+                // #637: the financial year's dates, so the card can say exactly what it counts
+                'fy' => ['start' => $fyStart, 'end' => $fyEnd, 'prev_start' => $pyStart, 'prev_end' => $pyEnd], 'latest' => $latest];
     }
 
     public static function spend(PDO $conn, ActorContext $ctx, string $by, array $f = []): array

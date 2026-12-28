@@ -28,6 +28,11 @@ return [
         'cc_waiting'   => 'Waiting',
         'cc_value'     => 'Value',
         'by_cc_capped' => 'Only the latest purchase orders are counted here.',
+        // #637 (discussion): the all-time value beside this financial year's, and a total
+        'cc_value_all' => 'Value, all years',
+        'cc_value_fy'  => 'This financial year',
+        'cc_value_fy_tip' => '{from} to {to}',
+        'cc_total'     => 'Total',
     ],
     // 7.0.0 stage 4: the PO assistant
     'assist' => [
@@ -253,6 +258,16 @@ return [
         'party_figures' => 'Show the figures',
         'party_month'   => 'Month',
         'party_no_value' => 'Nothing in the last 12 months.',
+        // #637 (discussion): "this year" is the financial year (Settings -> Budgets)
+        'party_this_fy' => 'this financial year',
+        'party_fy_line' => '{from} to {to} - the year before: {amount}',
+        'party_fy_tip'  => 'The financial year starts on the day set in Purchase orders -> Settings -> Budgets.',
+        'party_no_value_since' => 'Nothing dated in the last 12 months. The newest purchase order with a value is dated {date}.',
+        // #637: From / To on the date you choose
+        'date_field'    => 'Which date',
+        'date_created'  => 'Registered',
+        'date_from'     => 'From',
+        'date_to'       => 'To',
         'party_bar'     => '{month}: {series} {amount}',
         'party_status_bar' => '{status}: {n}',
     ],
@@ -621,8 +636,8 @@ return [
         'tab_budgets'    => 'Budgets',
         'budgets_intro'  => 'Budgets are named pools of money for a budget year - Software licences, Hardware refresh - each tied to a cost centre if you like. Issued purchase orders count against them. Budgets themselves are added on the Budgets page.',
         'budgets_not_ready' => 'Run System -> Database Verification to switch budgets on.',
-        'bd_year_start'  => 'The budget year starts on',
-        'bd_year_start_desc' => 'A budget year is named by the year it starts in: starting 1 June, "2026" runs from 1 June 2026 to 31 May 2027. A budget keeps the dates it was made with, so changing this never moves an existing budget.',
+        'bd_year_start'  => 'The financial year starts on',
+        'bd_year_start_desc' => 'Budgets and the Dashboard both count their years from this day. A year is named by the year it starts in: starting 1 June, "2026" runs from 1 June 2026 to 31 May 2027. A budget keeps the dates it was made with, so changing this never moves an existing budget.',
         'bd_day'         => 'Day',
         'bd_month'       => 'Month',
         'bd_over'        => 'When a PO would take a budget over',
@@ -999,23 +1014,27 @@ return [
             'd8t'   => 'Ordered, awaiting delivery',
             'd8d'   => 'Sent to the supplier, not yet delivered.',
             'p1'    => 'On the list, press <strong>Show all</strong> beside "Showing:" to go back to every PO.',
-            'p2'    => 'Under the tiles, every PO at a glance: how many there are, how many are still open and how many are waiting; the value issued and received this year, with last year underneath; a chart by month for the last 12 months; one by status; and the busiest organisations of the last 12 months - click one to see its purchase orders. Rejected POs never count as value, and each currency is shown on its own (pick it from Currency).',
+            'p2'    => 'Under the tiles, every PO at a glance: how many there are, how many are still open and how many are waiting; the value issued and received this financial year, with the year before underneath; a chart by month for the last 12 months; one by status; and the busiest organisations of the last 12 months - click one to see its purchase orders. Rejected POs never count as value, and each currency is shown on its own (pick it from Currency).',
             // #603: choose the tiles
             // GH #614: by cost centre (a site, a department)
             'cc1'   => '<strong>One cost centre at a time.</strong> Choose a cost centre in the box above the tiles - a site, say, or a department - and the tiles, the totals and the charts count only its purchase orders; a tile then opens the list of that cost centre\'s POs. <em>No cost centre</em> shows the ones nobody has charged yet, so they can be put right, and <em>All cost centres</em> goes back to the whole picture. The choice is in the page address, so a site\'s dashboard can be bookmarked or sent.',
-            'cc2'   => '<strong>By cost centre</strong>, at the bottom: every cost centre with purchase orders - how many, how many are open, waiting for approval, fully approved and completed, and their value in each currency (a rejected PO is never counted). Choose a name to see the whole Dashboard for that cost centre; a number opens the list of those POs.',
+            'cc2'   => '<strong>By cost centre</strong>, at the bottom: every cost centre with purchase orders - how many, how many are open, waiting for approval, fully approved and completed, and their value in each currency, for all years and for this financial year, with a <strong>Total</strong> row underneath (a rejected PO is never counted). Choose a name to see the whole Dashboard for that cost centre; a number opens the list of those POs.',
             'cc3'   => 'Choosing a cost centre includes the ones under it, so a site shows its departments\' purchase orders too - on the Dashboard and in the list. By cost centre counts each cost centre on its own.',
             'p3'    => '<strong>Choose the tiles.</strong> Untick the ones your team does not use in <strong>Purchase orders -> Settings -> General -> Dashboard tiles</strong> (every tile is shown to start with). With several companies, choose a company under <strong>For</strong> to give it its own choice, or leave it on <strong>The same as every company</strong> - the dashboard follows the company you are working in. A tile also hides itself when no status in use has its meaning and nothing is in it.',
+            // #637 (discussion): which year, and why a chart can be empty
+            'p4'    => '<strong>Which year?</strong> The value card counts the <em>financial</em> year, by each PO\'s date: from the day in <strong>Purchase orders -> Settings -> Budgets -> The financial year starts on</strong> (1 January unless you change it), so a budget and the Dashboard always agree. The card shows the year\'s dates and the year before\'s value. The chart is always the last 12 months. A PO dated before then counts in <strong>Value, all years</strong> in By cost centre but not in the card or the chart, and an empty chart says how old the newest PO is.',
         ],
 
         'finding' => [
             'title' => 'Finding a purchase order (search and filters)',
-            'lead'  => 'Five ways to find a PO.',
+            'lead'  => 'Six ways to find a PO.',
             'u1'    => '<strong>The list</strong> on the Purchase orders page: type in the search box (number, their number, supplier, title), and narrow it with the status and the <em>Received and issued</em> filters. Click a row to open the PO.',
             'u2'    => '<strong>Ctrl+K</strong> from any page: type a PO number, their PO number, a supplier or any word from the title, notes or lines. POs you opened recently are under <strong>Recently viewed</strong>; the (i) beside one shows a preview without opening it.',
             'u3'    => '<strong>Ask</strong> Talk or the AI: "show me PO-2026-0042" or "have we got any open purchase orders?".',
             'u4'    => '<strong>One organisation</strong>: click its name in the From / to column of the list (or among the busiest organisations on the Dashboard). The list shows only its POs, with its totals, a chart by month and one by status above them, and a link to its record in People.',
             'u5'    => '<strong>By cost centre</strong>: the <strong>Cost centre</strong> filter on the list shows one cost centre\'s POs - or <strong>No cost centre</strong>, the ones still waiting to be given one, so they can be found and fixed.',
+            // #637 (discussion)
+            'u6'    => '<strong>Between two dates</strong>: choose <strong>Which date</strong> on the list - PO date, Expected delivery, Delivered or Registered - and fill in <strong>From</strong>, <strong>To</strong> or both. Leave one empty for "on or after" or "on or before"; the same date in both finds one day. The Date column then shows that date, and the dates stay in the page address, so the view can be bookmarked or sent.',
             'p1'    => 'You only ever find POs of the companies you can see.',
         ],
 
@@ -1256,8 +1275,8 @@ return [
         'budget_settings' => [
             'title' => 'Budget settings: the year, warn or block',
             'lead'  => 'Purchase orders -> Settings -> Budgets.',
-            'd1t'   => 'The budget year starts on',
-            'd1d'   => 'Any day you choose - 1 January to start with. "2026" is the year starting then.',
+            'd1t'   => 'The financial year starts on',
+            'd1d'   => 'Any day you choose - 1 January to start with. "2026" is the year starting then. The Dashboard\'s year figures use it too.',
             'd2t'   => 'When a PO would take a budget over',
             'd2d'   => 'Warn (the default) or Block.',
             'd3t'   => 'Count a PO once it is',

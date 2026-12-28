@@ -11523,13 +11523,19 @@
                         {
                             "name": "from",
                             "in": "query",
-                            "desc": "PO date on or after (YYYY-MM-DD)",
+                            "desc": "Date on or after (YYYY-MM-DD) - the PO date unless date_field says otherwise",
                             "req": false
                         },
                         {
                             "name": "to",
                             "in": "query",
-                            "desc": "PO date on or before (YYYY-MM-DD)",
+                            "desc": "Date on or before (YYYY-MM-DD) - the PO date unless date_field says otherwise",
+                            "req": false
+                        },
+                        {
+                            "name": "date_field",
+                            "in": "query",
+                            "desc": "Which date from and to filter on: po_date (default), expected, delivered or created",
                             "req": false
                         },
                         {
