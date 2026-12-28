@@ -1166,6 +1166,13 @@ return [
         'hide' => 'Verbergen',
         'error' => 'De database moet worden bijgewerkt voor deze versie van FreeITSM. Vraag een beheerder om Systeem → Databaseverificatie uit te voeren.',
     ],
+    'test_system' => [
+        'label' => 'Testsysteem',
+        'notice_redirect' => 'E-mail aan iedereen die niet op de toelatingslijst staat, gaat in plaats daarvan naar {address}.',
+        'notice_held' => 'E-mail gaat alleen naar de adressen op de toelatingslijst; de rest wordt niet verzonden.',
+        'notice_no_read' => 'Postvakken worden niet op nieuwe e-mail gecontroleerd.',
+        'mail_note' => 'Verzonden vanaf een testsysteem. Deze e-mail was bedoeld voor: {who}',
+    ],
     'tenant_switcher' => [
         'title' => 'Van bedrijf wisselen',
         'head' => 'Bedrijf',

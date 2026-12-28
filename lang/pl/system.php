@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Dodaje stronę <strong>Mój sprzęt</strong> z listą zasobów przypisanych do danej osoby, dzięki czemu może sprawdzić numer seryjny bez tworzenia zgłoszenia. Tylko do odczytu i wyłącznie własne.',
         'my_licences_label' => 'Pokaż licencje i oprogramowanie w Moim sprzęcie',
         'my_licences_desc' => 'Dodaje licencje przydzielone osobie i jej urządzeniom oraz oprogramowanie dodane ręcznie do jej urządzeń. Tylko nazwy: nigdy klucz licencji ani koszt. Wymaga Mojego sprzętu.',
+        'maps_label' => 'Pokaż mapy sieci',
+        'maps_desc' => 'Pozwala wyświetlać diagramy Network Mapper w portalu jako widoki portalu skonfigurowane dla każdej mapy (Network Mapper -> mapa -> Portal): dla kogo jest każdy widok, które warstwy pokazuje i które szczegóły z CMDB pojawiają się po najechaniu. Karta Mapy pojawia się tylko u osoby, która ma co najmniej jeden widok. Nic w portalu nie może zmienić mapy.',
         'ai_page_label' => 'Pokaż stronę „Jak używana jest AI"',
         'ai_page_desc' => 'Dodaje do portalu stronę informującą osoby, którym zapewniasz wsparcie, które funkcje AI są włączone, do jakiego dostawcy każda z nich wysyła dane, czy poufne zgłoszenia są chronione przed AI i co jest rejestrowane - czyli informacje o AI z System -> Trust Center, odczytywane z ustawień w chwili otwarcia strony. Informacje dotyczące bezpieczeństwa nigdy tam nie są pokazywane.',
         'org_chart_label' => 'Schemat organizacyjny',

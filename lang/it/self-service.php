@@ -100,6 +100,11 @@ return [
         'away_cleared' => 'Non risulti più assente.',
         'save_failed' => 'Non è stato possibile salvare. Riprova.',
     ],
+    'maps' => [
+        'title' => 'Mappe',
+        'intro' => 'Planimetrie e altre mappe che il tuo team ha condiviso con te. Aprine una per ingrandire, spostarti, mostrare o nascondere i livelli e passare sopra qualsiasi elemento per i dettagli.',
+        'none' => 'Non ci sono ancora mappe per te.',
+    ],
     'ai_page' => [
         'title' => 'Come viene usata l\'IA',
         'intro' => 'Alcune funzioni del sistema che sta dietro a questo portale possono usare l\'intelligenza artificiale (IA). Questa pagina mostra quali sono attive e che cosa succede alle tue informazioni. Viene letta dalle impostazioni ogni volta che la apri, quindi è sempre aggiornata.',
@@ -228,6 +233,7 @@ return [
         'org_chart' => 'Organizzazione',
         'starters' => 'Nuovi arrivi e uscite',
         'ai' => 'Come viene usata l\'IA',
+        'maps' => 'Mappe',
         'training' => 'Formazione',
         'help' => 'Aiuto',
         'menu' => 'Menu',

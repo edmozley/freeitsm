@@ -1166,6 +1166,13 @@ return [
         'hide' => 'Skjul',
         'error' => 'Databasen skal opdateres til denne version af FreeITSM. Bed en administrator om at køre System → Databasekontrol.',
     ],
+    'test_system' => [
+        'label' => 'Testsystem',
+        'notice_redirect' => 'E-mail til alle, der ikke står på tilladelseslisten, går i stedet til {address}.',
+        'notice_held' => 'E-mail sendes kun til adresserne på tilladelseslisten; resten sendes ikke.',
+        'notice_no_read' => 'Postkasser tjekkes ikke for ny e-mail.',
+        'mail_note' => 'Sendt fra et testsystem. Denne e-mail var tiltænkt: {who}',
+    ],
     'tenant_switcher' => [
         'title' => 'Skift virksomhed',
         'head' => 'Virksomhed',

@@ -1166,6 +1166,13 @@ return [
         'hide' => 'Skjul',
         'error' => 'Databasen må oppdateres for denne versjonen av FreeITSM. Be en administrator kjøre System → Databaseverifisering.',
     ],
+    'test_system' => [
+        'label' => 'Testsystem',
+        'notice_redirect' => 'E-post til alle som ikke står på tillatelseslisten, går til {address} i stedet.',
+        'notice_held' => 'E-post går bare til adressene på tillatelseslisten; resten blir ikke sendt.',
+        'notice_no_read' => 'Postkasser sjekkes ikke for ny e-post.',
+        'mail_note' => 'Sendt fra et testsystem. Denne e-posten var ment for: {who}',
+    ],
     'tenant_switcher' => [
         'title' => 'Bytt selskap',
         'head' => 'Selskap',

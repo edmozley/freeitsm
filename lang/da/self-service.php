@@ -100,6 +100,11 @@ return [
         'away_cleared' => 'Du er ikke længere markeret som fraværende.',
         'save_failed' => 'Det kunne ikke gemmes. Prøv igen.',
     ],
+    'maps' => [
+        'title' => 'Kort',
+        'intro' => 'Plantegninger og andre kort, som dit team har delt med dig. Åbn et for at zoome, flytte rundt, vise eller skjule lagene og holde markøren over hvad som helst for at se detaljerne.',
+        'none' => 'Der er ingen kort til dig endnu.',
+    ],
     'ai_page' => [
         'title' => 'Sådan bruges AI',
         'intro' => 'Nogle funktioner i systemet bag denne portal kan bruge kunstig intelligens (AI). Her kan du se, hvilke der er slået til, og hvad der sker med dine oplysninger. Siden læses fra indstillingerne, når du åbner den, så den er altid opdateret.',
@@ -228,6 +233,7 @@ return [
         'org_chart' => 'Organisation',
         'starters' => 'Nyansatte og fratrædende',
         'ai' => 'Sådan bruges AI',
+        'maps' => 'Kort',
         'training' => 'Undervisning',
         'help' => 'Hjælp',
         'menu' => 'Menu',

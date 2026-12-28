@@ -1180,6 +1180,13 @@ return [
         'hide' => 'Ukryj',
         'error' => 'Baza danych wymaga aktualizacji do tej wersji FreeITSM. Poproś administratora o uruchomienie System → Weryfikacja bazy danych.',
     ],
+    'test_system' => [
+        'label' => 'System testowy',
+        'notice_redirect' => 'E-maile do osób spoza listy dozwolonych trafiają zamiast tego na adres {address}.',
+        'notice_held' => 'E-maile są wysyłane tylko na adresy z listy dozwolonych; pozostałe nie są wysyłane.',
+        'notice_no_read' => 'Skrzynki pocztowe nie są sprawdzane pod kątem nowych wiadomości.',
+        'mail_note' => 'Wysłano z systemu testowego. Ten e-mail był przeznaczony dla: {who}',
+    ],
     'tenant_switcher' => [
         'title' => 'Przełącz firmę',
         'head' => 'Firma',

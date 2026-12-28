@@ -100,6 +100,11 @@ return [
         'away_cleared' => 'Du er ikkje lenger merkt som borte.',
         'save_failed' => 'Klarte ikkje å lagre det. Prøv igjen.',
     ],
+    'maps' => [
+        'title' => 'Kart',
+        'intro' => 'Planteikningar og andre kart som teamet ditt har delt med deg. Opne eitt for å zoome, flytte deg rundt, vise eller skjule laga og halde peikaren over noko for å sjå detaljane.',
+        'none' => 'Det finst ingen kart for deg enno.',
+    ],
     'ai_page' => [
         'title' => 'Slik blir KI brukt',
         'intro' => 'Nokre funksjonar i systemet bak denne portalen kan bruke kunstig intelligens (KI). Denne sida viser kva for nokre som er slått på, og kva som skjer med opplysingane dine. Ho blir lesen frå innstillingane kvar gong du opnar ho, så ho er alltid oppdatert.',
@@ -228,6 +233,7 @@ return [
         'org_chart' => 'Organisasjon',
         'starters' => 'Nytilsette og sluttarar',
         'ai' => 'Slik blir KI brukt',
+        'maps' => 'Kart',
         'training' => 'Opplæring',
         'help' => 'Hjelp',
         'menu' => 'Meny',

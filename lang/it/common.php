@@ -1166,6 +1166,13 @@ return [
         'hide' => 'Nascondi',
         'error' => 'Il database deve essere aggiornato per questa versione di FreeITSM. Chiedi a un amministratore di eseguire Sistema → Verifica del database.',
     ],
+    'test_system' => [
+        'label' => 'Sistema di test',
+        'notice_redirect' => 'Le email a chiunque non sia nell\'elenco consentiti vanno invece a {address}.',
+        'notice_held' => 'Le email vanno solo agli indirizzi nell\'elenco consentiti; le altre non vengono inviate.',
+        'notice_no_read' => 'Le caselle di posta non vengono controllate per nuove email.',
+        'mail_note' => 'Inviato da un sistema di test. Questa email era destinata a: {who}',
+    ],
     'tenant_switcher' => [
         'title' => 'Cambia azienda',
         'head' => 'Azienda',

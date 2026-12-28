@@ -1166,6 +1166,13 @@ return [
         'hide' => 'Ausblenden',
         'error' => 'Die Datenbank muss für diese Version von FreeITSM aktualisiert werden. Bitten Sie einen Administrator, System → Datenbankprüfung auszuführen.',
     ],
+    'test_system' => [
+        'label' => 'Testsystem',
+        'notice_redirect' => 'E-Mails an Empfänger, die nicht auf der Zulassungsliste stehen, gehen stattdessen an {address}.',
+        'notice_held' => 'E-Mails gehen nur an die Adressen auf der Zulassungsliste; alle anderen werden nicht gesendet.',
+        'notice_no_read' => 'Postfächer werden nicht auf neue E-Mails geprüft.',
+        'mail_note' => 'Von einem Testsystem gesendet. Diese E-Mail war bestimmt für: {who}',
+    ],
     'tenant_switcher' => [
         'title' => 'Unternehmen wechseln',
         'head' => 'Unternehmen',

@@ -1166,6 +1166,13 @@ return [
         'hide' => 'Versteek',
         'error' => 'Die databasis moet vir hierdie weergawe van FreeITSM opgedateer word. Vra \'n administrateur om Stelsel → Databasisverifikasie uit te voer.',
     ],
+    'test_system' => [
+        'label' => 'Toetsstelsel',
+        'notice_redirect' => 'E-pos aan enigiemand wat nie op die toelaatlys is nie, gaan eerder na {address}.',
+        'notice_held' => 'E-pos gaan slegs na die adresse op die toelaatlys; die res word nie gestuur nie.',
+        'notice_no_read' => 'Posbusse word nie vir nuwe e-pos nagegaan nie.',
+        'mail_note' => 'Gestuur vanaf \'n toetsstelsel. Hierdie e-pos was bedoel vir: {who}',
+    ],
     'tenant_switcher' => [
         'title' => 'Wissel maatskappy',
         'head' => 'Maatskappy',

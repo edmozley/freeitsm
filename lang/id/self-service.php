@@ -100,6 +100,11 @@ return [
         'away_cleared' => 'Anda tidak lagi ditandai tidak ada.',
         'save_failed' => 'Tidak dapat disimpan. Silakan coba lagi.',
     ],
+    'maps' => [
+        'title' => 'Peta',
+        'intro' => 'Denah lantai dan peta lain yang dibagikan tim Anda kepada Anda. Buka salah satu untuk memperbesar, menjelajah, menampilkan atau menyembunyikan lapisannya, dan arahkan penunjuk ke apa pun untuk melihat detailnya.',
+        'none' => 'Belum ada peta untuk Anda.',
+    ],
     'ai_page' => [
         'title' => 'Cara AI digunakan',
         'intro' => 'Beberapa fitur pada sistem di balik portal ini dapat menggunakan kecerdasan buatan (AI). Halaman ini menunjukkan fitur mana yang aktif dan apa yang terjadi pada informasi Anda. Halaman ini dibaca dari pengaturan setiap kali Anda membukanya, jadi selalu terkini.',
@@ -228,6 +233,7 @@ return [
         'org_chart' => 'Organisasi',
         'starters' => 'Karyawan baru & keluar',
         'ai' => 'Cara AI digunakan',
+        'maps' => 'Peta',
         'training' => 'Pelatihan',
         'help' => 'Bantuan',
         'menu' => 'Menu',

@@ -100,6 +100,11 @@ return [
         'away_cleared' => 'Vous n\'êtes plus indiqué absent.',
         'save_failed' => 'Cela n\'a pas pu être enregistré. Veuillez réessayer.',
     ],
+    'maps' => [
+        'title' => 'Cartes',
+        'intro' => 'Plans d\'étage et autres cartes que votre équipe a partagés avec vous. Ouvrez-en un pour zoomer, vous déplacer, afficher ou masquer ses calques et survoler n\'importe quel élément pour voir ses détails.',
+        'none' => 'Il n\'y a pas encore de cartes pour vous.',
+    ],
     'ai_page' => [
         'title' => 'Comment l\'IA est utilisée',
         'intro' => 'Certaines fonctions du système derrière ce portail peuvent utiliser l\'intelligence artificielle (IA). Cette page indique lesquelles sont activées et ce qu\'il advient de vos informations. Elle est lue dans les paramètres à chaque ouverture, elle est donc toujours à jour.',
@@ -228,6 +233,7 @@ return [
         'org_chart' => 'Organisation',
         'starters' => 'Arrivées et départs',
         'ai' => 'Comment l\'IA est utilisée',
+        'maps' => 'Cartes',
         'training' => 'Formation',
         'help' => 'Aide',
         'menu' => 'Menu',

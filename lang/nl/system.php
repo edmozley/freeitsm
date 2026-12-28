@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Voegt een pagina <strong>Mijn apparatuur</strong> toe met de assets die aan die persoon zijn toegewezen, zodat ze een serienummer kunnen controleren zonder een ticket te maken om ernaar te vragen. Alleen-lezen, en altijd alleen hun eigen assets.',
         'my_licences_label' => 'Licenties en software tonen bij Mijn apparatuur',
         'my_licences_desc' => 'Voegt de licenties toe die aan de persoon en zijn apparaten zijn gegeven, en software die met de hand aan zijn apparaten is toegevoegd. Alleen de namen: nooit een licentiesleutel of een prijs. Vereist Mijn apparatuur.',
+        'maps_label' => 'Netwerkkaarten tonen',
+        'maps_desc' => 'Laat diagrammen uit Network Mapper in het portaal verschijnen, als de portaalweergaven die per kaart zijn ingesteld (Network Mapper -> een kaart -> Portaal): voor wie elke weergave is, welke lagen ze toont en welke CMDB-details bij hover verschijnen. Een tabblad Kaarten verschijnt alleen voor iemand met minstens één weergave. Niets in het portaal kan een kaart wijzigen.',
         'ai_page_label' => 'Een pagina "Hoe AI wordt gebruikt" tonen',
         'ai_page_desc' => 'Voegt een pagina toe aan het portaal die de mensen die je ondersteunt vertelt welke AI-functies aanstaan, naar welke provider elke functie verstuurt, of vertrouwelijke tickets buiten AI blijven en wat er wordt vastgelegd - de AI-feiten uit Systeem -> Trust Center, bij het openen van de pagina uit de instellingen gelezen. De beveiligingsfeiten worden daar nooit getoond.',
         'org_chart_label' => 'Organisatieschema',

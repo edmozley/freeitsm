@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Ajoute une page <strong>Mon équipement</strong> listant les actifs attribués à cette personne, afin qu\'elle puisse vérifier un numéro de série sans créer un ticket pour le demander. En lecture seule, et jamais que les siens.',
         'my_licences_label' => 'Afficher les licences et les logiciels dans Mon équipement',
         'my_licences_desc' => 'Ajoute les licences attribuées à la personne et à ses appareils, ainsi que les logiciels ajoutés à la main à ses appareils. Seulement les noms : jamais une clé de licence ni un coût. Nécessite Mon équipement.',
+        'maps_label' => 'Afficher les cartes réseau',
+        'maps_desc' => 'Permet aux diagrammes de Network Mapper d\'apparaître sur le portail, sous la forme des vues du portail définies pour chaque carte (Network Mapper -> une carte -> Portail) : à qui chaque vue s\'adresse, quels calques elle affiche et quels détails de la CMDB apparaissent au survol. Un onglet Cartes n\'apparaît que pour les personnes disposant d\'au moins une vue. Rien sur le portail ne permet de modifier une carte.',
         'ai_page_label' => 'Afficher une page « Comment l\'IA est utilisée »',
         'ai_page_desc' => 'Ajoute au portail une page qui indique aux personnes que vous accompagnez quelles fonctions d\'IA sont activées, à quel fournisseur chacune envoie ses données, si les tickets confidentiels sont tenus à l\'écart de l\'IA et ce qui est enregistré - les informations sur l\'IA de Système -> Trust Center, lues dans les paramètres à l\'ouverture de la page. Les informations de sécurité n\'y sont jamais affichées.',
         'org_chart_label' => 'Organigramme',

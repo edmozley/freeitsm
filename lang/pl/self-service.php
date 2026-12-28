@@ -100,6 +100,11 @@ return [
         'away_cleared' => 'Nie jesteś już oznaczony jako nieobecny.',
         'save_failed' => 'Nie udało się tego zapisać. Spróbuj ponownie.',
     ],
+    'maps' => [
+        'title' => 'Mapy',
+        'intro' => 'Plany pięter i inne mapy udostępnione Ci przez Twój zespół. Otwórz mapę, aby ją powiększać, przesuwać, pokazywać lub ukrywać jej warstwy i najechać na dowolny element, by zobaczyć szczegóły.',
+        'none' => 'Nie ma jeszcze map dla Ciebie.',
+    ],
     'ai_page' => [
         'title' => 'Jak używana jest AI',
         'intro' => 'Niektóre funkcje systemu stojącego za tym portalem mogą korzystać ze sztucznej inteligencji (AI). Ta strona pokazuje, które są włączone i co dzieje się z Twoimi informacjami. Jest odczytywana z ustawień w chwili otwarcia, więc zawsze jest aktualna.',
@@ -228,6 +233,7 @@ return [
         'org_chart' => 'Organizacja',
         'starters' => 'Nowi i odchodzący',
         'ai' => 'Jak używana jest AI',
+        'maps' => 'Mapy',
         'training' => 'Szkolenia',
         'help' => 'Pomoc',
         'menu' => 'Menu',

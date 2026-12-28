@@ -100,6 +100,11 @@ return [
         'away_cleared' => 'Você não está mais marcado como ausente.',
         'save_failed' => 'Não foi possível salvar. Tente novamente.',
     ],
+    'maps' => [
+        'title' => 'Mapas',
+        'intro' => 'Plantas baixas e outros mapas que sua equipe compartilhou com você. Abra um para usar o zoom, mover-se, mostrar ou ocultar as camadas e passar o mouse sobre qualquer item para ver os detalhes.',
+        'none' => 'Ainda não há mapas para você.',
+    ],
     'ai_page' => [
         'title' => 'Como a IA é usada',
         'intro' => 'Alguns recursos do sistema por trás deste portal podem usar inteligência artificial (IA). Esta página mostra quais estão ativados e o que acontece com as suas informações. Ela é lida das configurações quando você a abre, então está sempre atualizada.',
@@ -228,6 +233,7 @@ return [
         'org_chart' => 'Organização',
         'starters' => 'Admissões e desligamentos',
         'ai' => 'Como a IA é usada',
+        'maps' => 'Mapas',
         'training' => 'Treinamento',
         'help' => 'Ajuda',
         'menu' => 'Menu',

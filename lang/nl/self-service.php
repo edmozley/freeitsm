@@ -100,6 +100,11 @@ return [
         'away_cleared' => 'Je staat niet meer als afwezig gemarkeerd.',
         'save_failed' => 'Dat kon niet worden opgeslagen. Probeer het opnieuw.',
     ],
+    'maps' => [
+        'title' => 'Kaarten',
+        'intro' => 'Plattegronden en andere kaarten die je team met je heeft gedeeld. Open er een om te zoomen, rond te bewegen, de lagen te tonen of te verbergen en ergens overheen te bewegen voor de details.',
+        'none' => 'Er zijn nog geen kaarten voor je.',
+    ],
     'ai_page' => [
         'title' => 'Hoe AI wordt gebruikt',
         'intro' => 'Sommige functies van het systeem achter dit portaal kunnen kunstmatige intelligentie (AI) gebruiken. Op deze pagina zie je welke functies aanstaan en wat er met je gegevens gebeurt. De pagina wordt bij het openen uit de instellingen gelezen en is dus altijd actueel.',
@@ -228,6 +233,7 @@ return [
         'org_chart' => 'Organisatie',
         'starters' => 'Starters & leavers',
         'ai' => 'Hoe AI wordt gebruikt',
+        'maps' => 'Kaarten',
         'training' => 'Training',
         'help' => 'Help',
         'menu' => 'Menu',

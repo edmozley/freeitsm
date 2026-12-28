@@ -100,6 +100,11 @@ return [
         'away_cleared' => 'Jy is nie meer as afwesig gemerk nie.',
         'save_failed' => 'Dit kon nie gestoor word nie. Probeer asseblief weer.',
     ],
+    'maps' => [
+        'title' => 'Kaarte',
+        'intro' => 'Vloerplanne en ander kaarte wat jou span met jou gedeel het. Maak een oop om in te zoem, rond te beweeg, sy lae te wys of versteek en oor enigiets te sweef vir sy besonderhede.',
+        'none' => 'Daar is nog geen kaarte vir jou nie.',
+    ],
     'ai_page' => [
         'title' => 'Hoe KI gebruik word',
         'intro' => 'Sommige funksies van die stelsel agter hierdie portaal kan kunsmatige intelligensie (KI) gebruik. Hierdie bladsy wys watter een aangeskakel is en wat met jou inligting gebeur. Dit word uit die instellings gelees wanneer jy dit oopmaak, so dit is altyd op datum.',
@@ -228,6 +233,7 @@ return [
         'org_chart' => 'Organisasie',
         'starters' => 'Intreders en vertrekkers',
         'ai' => 'Hoe KI gebruik word',
+        'maps' => 'Kaarte',
         'training' => 'Opleiding',
         'help' => 'Hulp',
         'menu' => 'Kieslys',

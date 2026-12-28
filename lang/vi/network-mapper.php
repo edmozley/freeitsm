@@ -775,7 +775,6 @@ return [
         'pages_step3' => '<strong>Thứ tự:</strong> các mũi tên đưa một lớp lên hoặc xuống - hình trên lớp cao hơn được vẽ đè lên hình ở lớp thấp hơn. Nhấp đúp vào tên để đổi tên; xóa một lớp sẽ chuyển những gì trên đó xuống lớp bên dưới.',
         'pages_step4' => '<strong>Chuyển một mục sang lớp khác:</strong> chọn nó và chọn <strong>Lớp</strong> trong bảng bên.',
         'pages_tip' => 'Xuất và Trình chiếu hiển thị trang bạn đang xem, không có các lớp bị ẩn. Mỗi trang có các đối tượng CMDB riêng, nên cùng một máy chủ có thể xuất hiện trên trang tổng quan và trên trang địa điểm của nó.',
-        'present_zoom_tip' => '<strong>Thu phóng khi trình chiếu:</strong> Trình chiếu làm trang vừa khít màn hình. Để xem gần hơn, dùng <strong>+</strong> và <strong>&minus;</strong> ở góc dưới bên phải (hoặc phím + và -) - khi đó trang sẽ cuộn được - và <strong>Vừa khít</strong> (hoặc 0) để xem lại toàn bộ.',
         'bg_title' => 'Hình nền',
         'bg_body' => 'Mỗi trang có thể có một hình nền - sơ đồ mặt bằng, bản đồ địa điểm hoặc ảnh chụp một tủ rack - để bạn đặt biểu tượng và đối tượng CMDB đúng vị trí thực tế.',
         'bg_step1' => '<strong>Đặt:</strong> <strong>Lớp phủ</strong> &rarr; <strong>Đặt nền</strong>, hoặc nhấp chuột phải vào vùng trống của trang &rarr; <strong>Nền...</strong>. Tải lên PNG, JPEG, GIF hoặc WebP, hoặc PDF (bạn chọn trang), hoặc chọn một trong Ảnh của tôi. Với Visio, hãy dùng Tệp &rarr; Lưu thành &rarr; PDF hoặc PNG trước.',

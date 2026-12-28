@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Menambahkan halaman <strong>Peralatan saya</strong> yang berisi daftar aset yang ditugaskan kepada orang tersebut, sehingga mereka dapat memeriksa nomor seri tanpa mengajukan tiket untuk bertanya. Hanya baca, dan hanya milik mereka sendiri.',
         'my_licences_label' => 'Tampilkan lisensi dan perangkat lunak di Peralatan Saya',
         'my_licences_desc' => 'Menambahkan lisensi yang diberikan kepada orang itu, dan kepada perangkatnya, dan perangkat lunak yang ditambahkan ke perangkatnya secara manual. Hanya namanya: tidak pernah key lisensi atau biaya. Memerlukan Peralatan Saya.',
+        'maps_label' => 'Tampilkan peta jaringan',
+        'maps_desc' => 'Memungkinkan diagram Network Mapper muncul di portal, sebagai tampilan portal yang disiapkan pada setiap peta (Network Mapper -> sebuah peta -> Portal): untuk siapa setiap tampilan, lapisan mana yang ditampilkan, dan detail CMDB mana yang muncul saat ditunjuk. Tab Peta hanya muncul bagi orang yang memiliki setidaknya satu tampilan. Tidak ada apa pun di portal yang dapat mengubah peta.',
         'ai_page_label' => 'Tampilkan halaman "Cara AI digunakan"',
         'ai_page_desc' => 'Menambahkan halaman ke portal yang memberi tahu orang-orang yang Anda dukung fitur AI mana yang aktif, ke penyedia mana masing-masing mengirim data, apakah tiket rahasia dijauhkan dari AI, dan apa yang dicatat - fakta AI dari Sistem -> Pusat Kepercayaan, dibaca dari pengaturan saat halaman dibuka. Fakta keamanan tidak pernah ditampilkan di sana.',
         'org_chart_label' => 'Bagan organisasi',

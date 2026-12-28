@@ -100,6 +100,11 @@ return [
         'away_cleared' => 'Sie sind nicht mehr als abwesend markiert.',
         'save_failed' => 'Das konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.',
     ],
+    'maps' => [
+        'title' => 'Karten',
+        'intro' => 'Grundrisse und andere Karten, die Ihr Team für Sie freigegeben hat. Öffnen Sie eine, um zu zoomen, sich darin zu bewegen, Ebenen ein- oder auszublenden und mit dem Mauszeiger Details zu sehen.',
+        'none' => 'Es gibt noch keine Karten für Sie.',
+    ],
     'ai_page' => [
         'title' => 'Wie KI eingesetzt wird',
         'intro' => 'Einige Funktionen des Systems hinter diesem Portal können künstliche Intelligenz (KI) nutzen. Diese Seite zeigt, welche davon eingeschaltet sind und was mit Ihren Informationen geschieht. Sie wird beim Öffnen aus den Einstellungen gelesen und ist daher immer aktuell.',
@@ -228,6 +233,7 @@ return [
         'org_chart' => 'Organisation',
         'starters' => 'Ein- und Austritte',
         'ai' => 'Wie KI eingesetzt wird',
+        'maps' => 'Karten',
         'training' => 'Schulung',
         'help' => 'Hilfe',
         'menu' => 'Menü',

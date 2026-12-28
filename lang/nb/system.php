@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Legger til siden <strong>Mitt utstyr</strong>, som viser ressursene tildelt den personen, slik at de kan sjekke et serienummer uten å opprette en sak for å spørre. Skrivebeskyttet, og alltid bare deres eget.',
         'my_licences_label' => 'Vis lisenser og programvare under Mitt utstyr',
         'my_licences_desc' => 'Legger til lisensene gitt til personen og til enhetene deres, og programvare lagt til på enhetene deres manuelt. Bare navnene: aldri en lisensnøkkel eller en kostnad. Krever Mitt utstyr.',
+        'maps_label' => 'Vis nettverkskart',
+        'maps_desc' => 'Lar diagrammer fra Network Mapper vises i portalen, som portalvisningene satt opp på hvert kart (Network Mapper -> et kart -> Portal): hvem hver visning er for, hvilke lag den viser og hvilke CMDB-detaljer som vises ved peking. En Kart-fane vises bare for noen som har minst én visning. Ingenting i portalen kan endre et kart.',
         'ai_page_label' => 'Vis en side "Slik brukes AI"',
         'ai_page_desc' => 'Legger til en side i portalen som forteller menneskene du støtter hvilke AI-funksjoner som er slått på, hvilken leverandør hver av dem sender til, om konfidensielle saker holdes unna AI og hva som registreres - AI-opplysningene fra System -> Trust Center, lest fra innstillingene når siden åpnes. Sikkerhetsopplysningene vises aldri der.',
         'org_chart_label' => 'Organisasjonskart',

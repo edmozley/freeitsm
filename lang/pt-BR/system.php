@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Adiciona uma página <strong>Meus equipamentos</strong> listando os ativos atribuídos àquela pessoa, para que ela possa conferir um número de série sem abrir um ticket para perguntar. Somente leitura, e sempre apenas os dela.',
         'my_licences_label' => 'Mostrar licenças e software em Meus equipamentos',
         'my_licences_desc' => 'Adiciona as licenças atribuídas à pessoa e aos seus dispositivos, e qualquer software adicionado manualmente aos dispositivos dela. Só os nomes: nunca uma chave de licença ou um custo. Requer Meus equipamentos.',
+        'maps_label' => 'Mostrar mapas de rede',
+        'maps_desc' => 'Permite que os diagramas do Network Mapper apareçam no portal, como as visualizações do portal configuradas em cada mapa (Network Mapper -> um mapa -> Portal): para quem é cada visualização, quais camadas mostra e quais detalhes do CMDB aparecem ao passar o mouse. A aba Mapas aparece somente para quem tem pelo menos uma visualização. Nada no portal pode alterar um mapa.',
         'ai_page_label' => 'Mostrar uma página "Como a IA é usada"',
         'ai_page_desc' => 'Adiciona ao portal uma página que informa às pessoas que você atende quais recursos de IA estão ativados, para qual provedor cada um envia dados, se os tickets confidenciais são mantidos fora da IA e o que é registrado - os fatos sobre IA do Sistema -> Central de Confiança, lidos das configurações quando a página é aberta. Os fatos de segurança nunca são mostrados ali.',
         'org_chart_label' => 'Organograma',

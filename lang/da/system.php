@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Tilføjer en <strong>Mit udstyr</strong>-side, der viser de aktiver, som er tildelt den pågældende person, så de kan tjekke et serienummer uden at oprette en sag for at spørge. Kun læseadgang, og kun deres eget.',
         'my_licences_label' => 'Vis licenser og software på Mit udstyr',
         'my_licences_desc' => 'Tilføjer de licenser, der er givet til personen og til deres enheder, og al software, der er tilføjet deres enheder manuelt. Kun navnene: aldrig en licensnøgle eller en pris. Kræver Mit udstyr.',
+        'maps_label' => 'Vis netværkskort',
+        'maps_desc' => 'Lader Network Mapper-diagrammer blive vist på portalen som de portalvisninger, der er sat op på hvert kort (Network Mapper -> et kort -> Portal): hvem hver visning er til, hvilke lag den viser, og hvilke CMDB-detaljer der vises ved hover. Fanen Kort vises kun for personer med mindst én visning. Intet på portalen kan ændre et kort.',
         'ai_page_label' => 'Vis en "Sådan bruges AI"-side',
         'ai_page_desc' => 'Tilføjer en side til portalen, der fortæller de personer, du supporterer, hvilke AI-funktioner der er slået til, hvilken udbyder hver enkelt sender til, om fortrolige sager holdes fra AI, og hvad der registreres - AI-oplysningerne fra System -> Trust Center, læst fra indstillingerne, når siden åbnes. Sikkerhedsoplysningerne vises aldrig dér.',
         'org_chart_label' => 'Organisationsdiagram',

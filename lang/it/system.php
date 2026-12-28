@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Aggiunge una pagina <strong>La mia attrezzatura</strong> con gli asset assegnati a quella persona, così può controllare un numero di serie senza aprire un ticket per chiederlo. Sola lettura, e solo i propri.',
         'my_licences_label' => 'Mostra licenze e software in Le mie apparecchiature',
         'my_licences_desc' => 'Aggiunge le licenze assegnate alla persona e ai suoi dispositivi, e qualsiasi software aggiunto a mano ai suoi dispositivi. Solo i nomi: mai una chiave di licenza o un costo. Richiede Le mie apparecchiature.',
+        'maps_label' => 'Mostra mappe di rete',
+        'maps_desc' => 'Consente ai diagrammi di Network Mapper di comparire sul portale, come viste del portale configurate su ciascuna mappa (Network Mapper -> una mappa -> Portale): per chi è ogni vista, quali livelli mostra e quali dettagli CMDB compaiono al passaggio del mouse. La scheda Mappe compare solo a chi ha almeno una vista. Niente sul portale può modificare una mappa.',
         'ai_page_label' => 'Mostra una pagina "Come viene usata l\'IA"',
         'ai_page_desc' => 'Aggiunge al portale una pagina che dice alle persone che supporti quali funzioni IA sono attive, a quale provider ciascuna invia i dati, se i ticket riservati sono tenuti lontani dall\'IA e che cosa viene registrato - i dati sull\'IA di Sistema -> Trust Center, letti dalle impostazioni all\'apertura della pagina. I dati sulla sicurezza non vengono mai mostrati lì.',
         'org_chart_label' => 'Organigramma',

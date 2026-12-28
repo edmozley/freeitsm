@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Menambah halaman <strong>Peralatan saya</strong> yang menyenaraikan aset yang ditugaskan kepada orang itu, supaya mereka boleh menyemak nombor siri tanpa perlu membuka tiket untuk bertanya. Baca sahaja, dan hanya milik mereka sendiri.',
         'my_licences_label' => 'Tunjukkan lesen dan perisian pada Peralatan saya',
         'my_licences_desc' => 'Menambah lesen yang diberikan kepada orang itu, dan kepada peranti mereka, dan sebarang perisian yang ditambah secara manual pada peranti mereka. Hanya namanya: tidak pernah kunci lesen atau kos. Memerlukan Peralatan saya.',
+        'maps_label' => 'Tunjuk peta rangkaian',
+        'maps_desc' => 'Membenarkan rajah Network Mapper muncul pada portal, sebagai paparan portal yang disediakan pada setiap peta (Network Mapper -> peta -> Portal): untuk siapa setiap paparan, lapisan mana yang ditunjukkan dan butiran CMDB mana yang muncul apabila dituding. Tab Peta muncul hanya untuk seseorang yang mempunyai sekurang-kurangnya satu paparan. Tiada apa pada portal yang boleh mengubah peta.',
         'ai_page_label' => 'Tunjukkan halaman "Bagaimana AI digunakan"',
         'ai_page_desc' => 'Menambah halaman pada portal yang memberitahu orang yang anda sokong ciri AI yang dihidupkan, pembekal yang dihantar oleh setiap satu, sama ada tiket sulit dijauhkan daripada AI dan apa yang direkodkan - fakta AI daripada Sistem -> Trust Center, dibaca daripada tetapan semasa halaman dibuka. Fakta keselamatan tidak pernah ditunjukkan di situ.',
         'org_chart_label' => 'Carta organisasi',

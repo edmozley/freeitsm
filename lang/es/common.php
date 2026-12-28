@@ -1166,6 +1166,13 @@ return [
         'hide' => 'Ocultar',
         'error' => 'La base de datos necesita actualizarse para esta versión de FreeITSM. Pida a un administrador que ejecute Sistema → Verificación de base de datos.',
     ],
+    'test_system' => [
+        'label' => 'Sistema de pruebas',
+        'notice_redirect' => 'El correo para cualquiera que no esté en la lista de permitidos va a {address}.',
+        'notice_held' => 'El correo solo se envía a las direcciones de la lista de permitidos; el resto no se envía.',
+        'notice_no_read' => 'No se comprueba si hay correo nuevo en los buzones.',
+        'mail_note' => 'Enviado desde un sistema de pruebas. Este correo iba dirigido a: {who}',
+    ],
     'tenant_switcher' => [
         'title' => 'Cambiar de empresa',
         'head' => 'Empresa',

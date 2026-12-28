@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Fügt eine Seite <strong>Meine Geräte</strong> hinzu, die die dieser Person zugewiesenen Assets auflistet, damit sie eine Seriennummer nachsehen kann, ohne dafür ein Ticket zu erstellen. Nur lesend und immer nur die eigenen.',
         'my_licences_label' => 'Lizenzen und Software unter Meine Geräte anzeigen',
         'my_licences_desc' => 'Ergänzt die Lizenzen, die der Person und ihren Geräten zugewiesen sind, sowie jede Software, die ihren Geräten von Hand hinzugefügt wurde. Nur die Namen: niemals Lizenzschlüssel oder Kosten. Erfordert Meine Geräte.',
+        'maps_label' => 'Netzwerkkarten anzeigen',
+        'maps_desc' => 'Lässt Network-Mapper-Diagramme im Portal erscheinen, und zwar als die Portalansichten, die für jede Karte eingerichtet sind (Network Mapper -> eine Karte -> Portal): für wen jede Ansicht ist, welche Ebenen sie zeigt und welche CMDB-Details beim Darüberfahren erscheinen. Der Tab „Karten“ erscheint nur für Personen mit mindestens einer Ansicht. Nichts im Portal kann eine Karte ändern.',
         'ai_page_label' => 'Seite "Wie KI eingesetzt wird" anzeigen',
         'ai_page_desc' => 'Fügt dem Portal eine Seite hinzu, die den Menschen, die Sie unterstützen, mitteilt, welche KI-Funktionen eingeschaltet sind, an welchen Anbieter jede sendet, ob vertrauliche Tickets von KI ferngehalten werden und was aufgezeichnet wird - die KI-Fakten aus System -> Trust Center, beim Öffnen der Seite aus den Einstellungen gelesen. Die Sicherheitsfakten werden dort nie angezeigt.',
         'org_chart_label' => 'Organigramm',

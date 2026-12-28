@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Voeg \'n <strong>My toerusting</strong>-bladsy by wat die bates lys wat aan daardie persoon toegewys is, sodat hulle \'n reeksnommer kan nagaan sonder om \'n kaartjie te skep om te vra. Slegs lees, en altyd net hul eie.',
         'my_licences_label' => 'Wys lisensies en sagteware op My toerusting',
         'my_licences_desc' => 'Voeg die lisensies by wat aan die persoon, en aan hul toestelle, gegee is, en enige sagteware wat met die hand by hul toestelle gevoeg is. Slegs die name: nooit \'n lisensiesleutel of \'n koste nie. Het My toerusting nodig.',
+        'maps_label' => 'Wys netwerkkaarte',
+        'maps_desc' => 'Laat Netwerkkarteerder-diagramme op die portaal verskyn, as die portaalaansigte wat op elke kaart opgestel is (Netwerkkarteerder -> \'n kaart -> Portaal): vir wie elke aansig is, watter lae dit wys en watter CMDB-besonderhede met sweef wys. \'n Kaarte-oortjie verskyn slegs vir iemand met ten minste een aansig. Niks op die portaal kan \'n kaart verander nie.',
         'ai_page_label' => 'Wys \'n "Hoe KI gebruik word"-bladsy',
         'ai_page_desc' => 'Voeg \'n bladsy by die portaal wat die mense wat jy ondersteun vertel watter KI-funksies aangeskakel is, na watter verskaffer elkeen stuur, of vertroulike kaartjies van KI weggehou word en wat aangeteken word - die KI-feite van Stelsel -> Vertrouesentrum, gelees uit die instellings wanneer die bladsy oopmaak. Die sekuriteitsfeite word nooit daar gewys nie.',
         'org_chart_label' => 'Organisasiekaart',

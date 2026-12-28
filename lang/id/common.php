@@ -1166,6 +1166,13 @@ return [
         'hide' => 'Sembunyikan',
         'error' => 'Database perlu diperbarui untuk versi FreeITSM ini. Minta administrator menjalankan Sistem → Verifikasi Database.',
     ],
+    'test_system' => [
+        'label' => 'Sistem uji',
+        'notice_redirect' => 'Email untuk siapa pun yang tidak ada di daftar izin dikirim ke {address}.',
+        'notice_held' => 'Email hanya dikirim ke alamat di daftar izin; selebihnya tidak dikirim.',
+        'notice_no_read' => 'Kotak surat tidak diperiksa untuk email baru.',
+        'mail_note' => 'Dikirim dari sistem uji. Email ini ditujukan untuk: {who}',
+    ],
     'tenant_switcher' => [
         'title' => 'Ganti perusahaan',
         'head' => 'Perusahaan',

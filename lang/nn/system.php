@@ -3537,6 +3537,8 @@ return [
         'my_assets_desc' => 'Legg til ei side <strong>Utstyret mitt</strong> som listar ressursane som er tildelte den personen, så dei kan sjekke eit serienummer utan å melde ei sak for å spørje. Berre lesing, og alltid berre deira eige.',
         'my_licences_label' => 'Vis lisensar og programvare på Utstyret mitt',
         'my_licences_desc' => 'Legg til lisensane gjevne til personen, og til einingane hans, og all programvare lagd til einingane hans for hand. Berre namna: aldri ein lisensnøkkel eller ein kostnad. Krev Utstyret mitt.',
+        'maps_label' => 'Vis nettverkskart',
+        'maps_desc' => 'Lèt diagram frå Network Mapper visast i portalen, som portalvisingane som er sette opp på kvart kart (Network Mapper -> eit kart -> Portal): kven kvar vising er for, kva lag ho viser og kva CMDB-detaljar som blir viste ved peiking. Ei Kart-fane blir berre vist for dei som har minst éi vising. Ingenting i portalen kan endre eit kart.',
         'ai_page_label' => 'Vis ei side "Slik blir KI brukt"',
         'ai_page_desc' => 'Legg til ei side i portalen som fortel menneska du støttar kva for nokre KI-funksjonar som er slått på, kva for ein leverandør kvar av dei sender til, om konfidensielle saker blir haldne unna KI og kva som blir registrert - KI-opplysingane frå System -> Trust Center, lesne frå innstillingane når sida blir opna. Tryggleiksopplysingane blir aldri viste der.',
         'org_chart_label' => 'Organisasjonskart',

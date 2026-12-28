@@ -1166,6 +1166,13 @@ return [
         'hide' => 'Sembunyi',
         'error' => 'Pangkalan data perlu dikemas kini untuk versi FreeITSM ini. Minta pentadbir menjalankan Sistem → Pengesahan Pangkalan Data.',
     ],
+    'test_system' => [
+        'label' => 'Sistem ujian',
+        'notice_redirect' => 'E-mel kepada sesiapa yang tiada dalam senarai dibenarkan akan dihantar ke {address} sebaliknya.',
+        'notice_held' => 'E-mel hanya dihantar ke alamat dalam senarai dibenarkan; yang lain tidak dihantar.',
+        'notice_no_read' => 'Peti mel tidak disemak untuk e-mel baharu.',
+        'mail_note' => 'Dihantar daripada sistem ujian. E-mel ini ditujukan kepada: {who}',
+    ],
     'tenant_switcher' => [
         'title' => 'Tukar syarikat',
         'head' => 'Syarikat',
