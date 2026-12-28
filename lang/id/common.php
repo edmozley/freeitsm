@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'Palet perintah',
+        'links' => 'Tautan',
         'search_ph' => 'Cari tiket, aset, item — atau lompat ke modul…',
         'hint_navigate' => 'navigasi',
         'hint_open' => 'buka',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'Persetujuan formulir',
         'tab_recent' => 'Terbaru',
         'tab_links' => 'Tautan',
+        'links_search' => 'Cari tautan',
+        'my_links' => 'Tautan saya',
+        'my_links_edit' => 'Edit',
+        'shared_links' => 'Tautan bersama',
         'link_opens' => '{name} - dibuka di tab baru',
         'trail_search' => 'Cari di jejak Anda',
         'trail_loading' => 'Memuat…',

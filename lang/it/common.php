@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'Tavolozza dei comandi',
+        'links' => 'Collegamenti',
         'search_ph' => 'Cerca ticket, asset, elementi — o passa a un modulo…',
         'hint_navigate' => 'naviga',
         'hint_open' => 'apri',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'Approvazioni dei moduli',
         'tab_recent' => 'Recenti',
         'tab_links' => 'Collegamenti',
+        'links_search' => 'Cerca collegamenti',
+        'my_links' => 'I miei collegamenti',
+        'my_links_edit' => 'Modifica',
+        'shared_links' => 'Collegamenti condivisi',
         'link_opens' => '{name} - si apre in una nuova scheda',
         'trail_search' => 'Cerca nel tuo percorso',
         'trail_loading' => 'Caricamento…',

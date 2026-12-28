@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'Kommandopalet',
+        'links' => 'Links',
         'search_ph' => 'Søg i sager, aktiver, poster — eller hop til et modul…',
         'hint_navigate' => 'naviger',
         'hint_open' => 'åbn',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'Formulargodkendelser',
         'tab_recent' => 'Seneste',
         'tab_links' => 'Links',
+        'links_search' => 'Søg i links',
+        'my_links' => 'Mine links',
+        'my_links_edit' => 'Redigér',
+        'shared_links' => 'Delte links',
         'link_opens' => '{name} - åbner i en ny fane',
         'trail_search' => 'Søg i dit spor',
         'trail_loading' => 'Indlæser…',

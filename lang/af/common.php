@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'Opdragpalet',
+        'links' => 'Skakels',
         'search_ph' => 'Soek kaartjies, bates, items — of spring na \'n module…',
         'hint_navigate' => 'navigeer',
         'hint_open' => 'maak oop',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'Vormgoedkeurings',
         'tab_recent' => 'Onlangs',
         'tab_links' => 'Skakels',
+        'links_search' => 'Soek skakels',
+        'my_links' => 'My skakels',
+        'my_links_edit' => 'Wysig',
+        'shared_links' => 'Gedeelde skakels',
         'link_opens' => '{name} - maak oop in \'n nuwe oortjie',
         'trail_search' => 'Soek jou spoor',
         'trail_loading' => 'Laai tans…',

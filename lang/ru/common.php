@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'Палитра команд',
+        'links' => 'Ссылки',
         'search_ph' => 'Поиск заявок, активов, элементов - или переход к модулю…',
         'hint_navigate' => 'навигация',
         'hint_open' => 'открыть',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'Согласования форм',
         'tab_recent' => 'Недавние',
         'tab_links' => 'Ссылки',
+        'links_search' => 'Поиск ссылок',
+        'my_links' => 'Мои ссылки',
+        'my_links_edit' => 'Изменить',
+        'shared_links' => 'Общие ссылки',
         'link_opens' => '{name} - откроется в новой вкладке',
         'trail_search' => 'Поиск по вашему следу',
         'trail_loading' => 'Загрузка…',

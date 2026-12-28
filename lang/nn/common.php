@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'Kommandopalett',
+        'links' => 'Lenker',
         'search_ph' => 'Søk i saker, ressursar og oppføringar — eller hopp til ein modul…',
         'hint_navigate' => 'naviger',
         'hint_open' => 'opne',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'Skjemagodkjenningar',
         'tab_recent' => 'Nyleg',
         'tab_links' => 'Lenker',
+        'links_search' => 'Søk i lenker',
+        'my_links' => 'Mine lenker',
+        'my_links_edit' => 'Rediger',
+        'shared_links' => 'Delte lenker',
         'link_opens' => '{name} - opnast i ei ny fane',
         'trail_search' => 'Søk i sporet ditt',
         'trail_loading' => 'Lastar…',

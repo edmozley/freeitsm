@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'Befehlspalette',
+        'links' => 'Links',
         'search_ph' => 'Tickets, Assets, Einträge suchen — oder zu einem Modul springen…',
         'hint_navigate' => 'navigieren',
         'hint_open' => 'öffnen',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'Formulargenehmigungen',
         'tab_recent' => 'Verlauf',
         'tab_links' => 'Links',
+        'links_search' => 'Links suchen',
+        'my_links' => 'Meine Links',
+        'my_links_edit' => 'Bearbeiten',
+        'shared_links' => 'Gemeinsame Links',
         'link_opens' => '{name} - öffnet in einem neuen Tab',
         'trail_search' => 'Ihren Verlauf durchsuchen',
         'trail_loading' => 'Lädt…',

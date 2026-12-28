@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'Paleta poleceń',
+        'links' => 'Linki',
         'search_ph' => 'Szukaj zgłoszeń, zasobów, pozycji — albo przejdź do modułu…',
         'hint_navigate' => 'nawigacja',
         'hint_open' => 'otwórz',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'Zatwierdzenia formularzy',
         'tab_recent' => 'Ostatnie',
         'tab_links' => 'Linki',
+        'links_search' => 'Szukaj linków',
+        'my_links' => 'Moje linki',
+        'my_links_edit' => 'Edytuj',
+        'shared_links' => 'Linki udostępnione',
         'link_opens' => '{name} - otwiera się w nowej karcie',
         'trail_search' => 'Przeszukaj swoją historię',
         'trail_loading' => 'Ładowanie…',

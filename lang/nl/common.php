@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'Opdrachtenpalet',
+        'links' => 'Koppelingen',
         'search_ph' => 'Zoek tickets, assets, items — of spring naar een module…',
         'hint_navigate' => 'navigeren',
         'hint_open' => 'openen',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'Formuliergoedkeuringen',
         'tab_recent' => 'Recent',
         'tab_links' => 'Koppelingen',
+        'links_search' => 'Koppelingen zoeken',
+        'my_links' => 'Mijn koppelingen',
+        'my_links_edit' => 'Bewerken',
+        'shared_links' => 'Gedeelde koppelingen',
         'link_opens' => '{name} - opent in een nieuw tabblad',
         'trail_search' => 'Doorzoek je geschiedenis',
         'trail_loading' => 'Laden…',

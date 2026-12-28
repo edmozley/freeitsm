@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'কমান্ড প্যালেট',
+        'links' => 'লিঙ্ক',
         'search_ph' => 'টিকিট, অ্যাসেট, আইটেম অনুসন্ধান করুন — অথবা কোনো মডিউলে যান…',
         'hint_navigate' => 'নেভিগেট',
         'hint_open' => 'খুলুন',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'ফর্ম অনুমোদন',
         'tab_recent' => 'সাম্প্রতিক',
         'tab_links' => 'লিঙ্ক',
+        'links_search' => 'লিঙ্ক খুঁজুন',
+        'my_links' => 'আমার লিঙ্ক',
+        'my_links_edit' => 'সম্পাদনা',
+        'shared_links' => 'শেয়ার করা লিঙ্ক',
         'link_opens' => '{name} - নতুন ট্যাবে খোলে',
         'trail_search' => 'আপনার ট্রেইলে অনুসন্ধান',
         'trail_loading' => 'লোড হচ্ছে…',

@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'Palette de commandes',
+        'links' => 'Liens',
         'search_ph' => 'Rechercher des tickets, des actifs, des éléments — ou aller à un module…',
         'hint_navigate' => 'naviguer',
         'hint_open' => 'ouvrir',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'Approbations de formulaires',
         'tab_recent' => 'Récents',
         'tab_links' => 'Liens',
+        'links_search' => 'Rechercher des liens',
+        'my_links' => 'Mes liens',
+        'my_links_edit' => 'Modifier',
+        'shared_links' => 'Liens partagés',
         'link_opens' => '{name} - s\'ouvre dans un nouvel onglet',
         'trail_search' => 'Rechercher dans votre historique',
         'trail_loading' => 'Chargement…',

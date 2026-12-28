@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'કમાન્ડ પેલેટ',
+        'links' => 'લિંક',
         'search_ph' => 'ટિકિટ, સંપત્તિઓ, આઇટમ્સ શોધો — અથવા મોડ્યુલ પર જાઓ…',
         'hint_navigate' => 'નેવિગેટ કરો',
         'hint_open' => 'ખોલો',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'ફોર્મ મંજૂરીઓ',
         'tab_recent' => 'તાજેતરના',
         'tab_links' => 'લિંક',
+        'links_search' => 'લિંક શોધો',
+        'my_links' => 'મારી લિંક',
+        'my_links_edit' => 'સંપાદિત કરો',
+        'shared_links' => 'શેર કરેલી લિંક',
         'link_opens' => '{name} - નવા ટેબમાં ખુલે છે',
         'trail_search' => 'તમારી ટ્રેલ શોધો',
         'trail_loading' => 'લોડ થઈ રહ્યું છે…',

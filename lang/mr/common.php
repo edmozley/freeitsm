@@ -205,6 +205,7 @@ return [
     ],
     'palette' => [
         'aria_dialog' => 'कमांड पॅलेट',
+        'links' => 'लिंक्स',
         'search_ph' => 'तिकिटे, मालमत्ता, आयटम शोधा — किंवा एखाद्या मॉड्यूलवर जा…',
         'hint_navigate' => 'नेव्हिगेट करा',
         'hint_open' => 'उघडा',
@@ -271,6 +272,10 @@ return [
         'form_approvals' => 'फॉर्म मंजुरी',
         'tab_recent' => 'अलीकडील',
         'tab_links' => 'लिंक्स',
+        'links_search' => 'लिंक्स शोधा',
+        'my_links' => 'माझ्या लिंक्स',
+        'my_links_edit' => 'संपादित करा',
+        'shared_links' => 'सामायिक लिंक्स',
         'link_opens' => '{name} - नवीन टॅबमध्ये उघडते',
         'trail_search' => 'तुमचा मागोवा शोधा',
         'trail_loading' => 'लोड होत आहे…',
