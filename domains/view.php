@@ -52,7 +52,7 @@ $translationNamespaces = ['common', 'domains'];
     <script src="../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/domains.css?v=10">
+    <link rel="stylesheet" href="../assets/css/domains.css?v=12">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="domains" data-mobile-page="domains-view">
@@ -207,6 +207,21 @@ $translationNamespaces = ['common', 'domains'];
             </div>
         </div>
     </div>
+    <!-- GH #635: link a record to this domain (Connections). A dialog, not a list under the card's
+         search box: the card clips anything that hangs below it (.dom-card is overflow: hidden). -->
+    <div class="modal" id="mLink">
+        <div class="modal-content" style="max-width:560px">
+            <div class="modal-header" id="lkTitle"></div>
+            <div class="modal-body">
+                <p class="dom-hint" style="font-size:var(--font-size-md, 13px)" id="lkHint"></p>
+                <div class="form-group"><input type="text" id="lkSearch" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('domains.links.search_ph')); ?>"></div>
+                <ul class="dom-link-results" id="lkResults" role="listbox"></ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close="mLink"><?php echo htmlspecialchars(t('common.close')); ?></button>
+            </div>
+        </div>
+    </div>
     <!-- GH #384: move to another company - DomainsService::moveToCompany() holds the rules -->
     <div class="modal" id="mMove">
         <div class="modal-content" style="max-width:520px">
@@ -290,7 +305,7 @@ $translationNamespaces = ['common', 'domains'];
     // Supplier and contact pages in People (#162) also need Contracts, which owns those records.
     window.DOM_PEOPLE_SUPPLIERS = <?php echo json_encode(analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'people') && analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'contracts')); ?>;</script>
     <script src="../assets/js/domains.js?v=5"></script>
-    <script src="../assets/js/domains-view.js?v=20"></script>
+    <script src="../assets/js/domains-view.js?v=22"></script>
     <?php endif; ?>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

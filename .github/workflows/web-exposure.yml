@@ -175,3 +175,7 @@ jobs:
       # mail to a provider calls the guard, so a new way to send cannot skip it. No database needed.
       - name: a test system emails nobody it should not
         run: php tests/test-system-mail.php
+      # GH #635: a domain's Connections cards link through a dialog - a list under a box in the
+      # card was clipped by the card. Files only.
+      - name: domain connections link through a dialog
+        run: php tests/domain-connections-link.php

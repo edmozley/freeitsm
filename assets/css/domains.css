@@ -222,7 +222,10 @@ body { --accent: var(--dom-accent, #4d7c0f); --accent-hover: var(--dom-accent-ho
 
 /* ---------- Connections tab (3.0.0) -------------------------------------- */
 .dom-conn-intro { margin: 0 0 14px; font-size: var(--font-size-md, 13px); }
-.dom-conn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-4, 16px); align-items: start; }
+.dom-conn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-4, 16px); align-items: stretch; }
+/* GH #635 follow-up: cards in a row are the same height, and Link / Edit sit on one line at the bottom. */
+.dom-conn-card { display: flex; flex-direction: column; }
+.dom-conn-card .dom-card-b { flex: 1 1 auto; display: flex; flex-direction: column; }
 .dom-conn-card .dom-card-h h3 { display: flex; align-items: center; gap: var(--space-2, 8px); }
 .dom-conn-card .dom-card-h svg { width: 17px; height: 17px; color: var(--dom-accent, #4d7c0f); flex-shrink: 0; }
 .dom-conn-card .dom-hint { margin: 0 0 10px; font-size: var(--font-size-md, 13px); }
@@ -238,8 +241,16 @@ body { --accent: var(--dom-accent, #4d7c0f); --accent-hover: var(--dom-accent-ho
 }
 .dom-conn-x:hover { color: var(--danger-accent, #d13438); border-color: var(--danger-accent, #d13438); }
 .dom-conn-none { margin: 0 0 10px; font-size: var(--font-size-md, 13px); }
-.dom-conn-search input[type=text] { padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
-.dom-conn-search .dom-person-results li:focus { outline: 2px solid var(--dom-accent, #4d7c0f); outline-offset: -2px; }
+/* GH #635: the Link dialog's results - in the dialog, scrolling there, never under a card. */
+.dom-conn-add { margin-top: auto; padding-top: var(--space-3, 12px); }
+#lkSearch { width: 100%; box-sizing: border-box; }
+.dom-link-results { list-style: none; margin: var(--space-2, 8px) 0 0; padding: var(--space-1, 4px); max-height: 320px; overflow-y: auto; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); }
+.dom-link-results:empty { display: none; }
+.dom-link-results li { padding: 6px var(--space-2, 8px); border-radius: var(--radius-sm, 4px); cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+.dom-link-results li small { display: block; color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
+.dom-link-results li:hover, .dom-link-results li:focus { background: var(--surface-hover, #f3f4f6); outline: none; }
+.dom-link-results li:focus { box-shadow: inset 0 0 0 2px var(--dom-accent, #4d7c0f); }
+.dom-link-results li[aria-disabled="true"] { cursor: default; color: var(--text-dim, #888); }
 .dom-conn-risk {
     margin: 0 0 var(--space-4, 16px); padding: var(--space-3, 12px) var(--space-4, 16px); border-radius: var(--radius-lg, 8px); font-size: var(--font-size-lg, 14px); line-height: 1.55;
     background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); border-left: 4px solid var(--danger-accent, #d13438);

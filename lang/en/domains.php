@@ -699,6 +699,7 @@ return [
         'contract_set'  => 'Edit',
         'none'          => 'Nothing linked yet.',
         'search_ph'     => 'Search to link...',
+        'link'          => 'Link',
         'no_match'      => 'Nothing to link matches.',
         'remove'        => 'Unlink',
         'linked'        => 'Linked.',
@@ -1292,6 +1293,7 @@ return [
             'p1'    => 'A domain\'s **Connections** tab links it to configuration items in the CMDB, to Service Status services, to tickets and to knowledge articles (its **runbooks** - how to move its DNS, how it is renewed, who to call). It also shows the contract it is renewed or billed under.',
             'p2'    => 'Every link shows on both sides. A CI\'s page lists the domains it depends on; a ticket shows them as pills in its Links strip (**Link to… → Domain**); an article lists them under its text and links them in its editor; a contract lists its domains with their yearly cost. You can make the link from either side.',
             'p3'    => 'You only ever see, make or remove a link when you can open both ends - Domains and the other module, and the record itself. A CI or a ticket must be in the same company as the domain.',
+            'p4'    => 'To link something, press **Link** on its card. A dialog opens with the most recent ones already listed; type to search, and pick one to link it. The **×** beside a linked record unlinks it.',
         ],
         'status' => [
             'nav'   => 'Service Status',

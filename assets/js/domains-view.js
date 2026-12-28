@@ -714,8 +714,8 @@
         return '<div class="dom-card dom-conn-card"><div class="dom-card-h"><h3>' + connIcon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>')
             + esc(T('links.contract_title')) + '</h3></div><div class="dom-card-b"><p class="dom-hint">' + esc(T('links.contract_hint')) + '</p>'
             + (has ? '<a class="dom-conn-row-link" href="' + esc(window.DOM_BASE + 'contracts/view.php?id=' + D.contract_id) + '">' + esc(label || ('#' + D.contract_id)) + '</a>'
-                   : '<div class="dom-sub">' + esc(T('links.contract_none')) + '</div>')
-            + ' <button type="button" class="dom-btn" data-goto-edit="1">' + esc(T('links.contract_set')) + '</button></div></div>';
+                   : '<div class="dom-sub dom-conn-none">' + esc(T('links.contract_none')) + '</div>')
+            + '<div class="dom-conn-add"><button type="button" class="dom-btn" data-goto-edit="1">' + esc(T('links.contract_set')) + '</button></div></div></div>';
     }
 
     /** Draws one linked record with its link, a status or inactive pill, and an unlink button. */
@@ -746,8 +746,8 @@
                 + ' <span class="dom-pill grey">' + rows.length + '</span></h3></div><div class="dom-card-b">'
                 + '<p class="dom-hint">' + esc(T('links.' + k.kind + '_hint')) + '</p>'
                 + (rows.length ? '<ul class="dom-conn-list">' + rows.map(r => rowHtml(k.kind, r)).join('') + '</ul>' : '<div class="dom-sub dom-conn-none">' + esc(T('links.none')) + '</div>')
-                + '<div class="dom-person dom-conn-search"><input type="text" data-search="' + k.kind + '" autocomplete="off" placeholder="' + esc(T('links.search_ph')) + '" aria-label="' + esc(T('links.' + k.kind + '_title')) + ': ' + esc(T('links.search_ph')) + '">'
-                + '<ul class="dom-person-results" data-results="' + k.kind + '" role="listbox" hidden></ul></div>'
+                // GH #635: Link opens a dialog to search in - a list under a box here was clipped by the card.
+                + '<div class="dom-conn-add"><button type="button" class="dom-btn" data-link-open="' + k.kind + '">' + esc(T('links.link')) + '</button></div>'
                 + '</div></div>';
         }).join('');
         host.innerHTML = riskHtml() + '<p class="dom-hint dom-conn-intro">' + esc(T('links.intro')) + '</p>'
@@ -760,50 +760,59 @@
     }
 
     let connTimer = null;
-    /** Searches records of one kind that can be linked to this domain and shows the results under the box. */
-    async function connSearch(input) {
-        const kind = input.dataset.search;
-        const ul = document.querySelector('[data-results="' + kind + '"]');
+    let linkKind = '';
+    /**
+     * GH #635: the Link dialog for one kind - its title and hint from the card, an empty search
+     * box, and the first results straight away (the endpoint lists the newest when q is empty).
+     */
+    function openLink(kind) {
+        linkKind = kind;
+        document.getElementById('lkTitle').textContent = T('links.' + kind + '_title');
+        document.getElementById('lkHint').textContent = T('links.' + kind + '_hint');
+        const inp = document.getElementById('lkSearch');
+        inp.value = '';
+        inp.setAttribute('aria-label', T('links.' + kind + '_title') + ': ' + T('links.search_ph'));
+        document.getElementById('lkResults').innerHTML = '';
+        window.Dom.openModal('mLink');
+        inp.focus();
+        connSearch();
+    }
+
+    /** Searches records of the dialog's kind that can be linked to this domain and lists them in the dialog. */
+    async function connSearch() {
+        const kind = linkKind;
+        const q = document.getElementById('lkSearch').value.trim();
+        const ul = document.getElementById('lkResults');
         try {
-            const d = await api('links.php?domain_id=' + ID + '&search=' + encodeURIComponent(kind) + '&q=' + encodeURIComponent(input.value.trim()));
+            const d = await api('links.php?domain_id=' + ID + '&search=' + encodeURIComponent(kind) + '&q=' + encodeURIComponent(q));
+            if (kind !== linkKind || q !== document.getElementById('lkSearch').value.trim()) return;   // an older answer
             const res = d.results || [];
             ul.innerHTML = res.length
                 ? res.map(r => '<li role="option" tabindex="-1" data-add="' + kind + '" data-id="' + r.id + '">' + esc(r.label) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</li>').join('')
                 : '<li class="dom-sub" aria-disabled="true">' + esc(T('links.no_match')) + '</li>';
-            ul.hidden = false;
         } catch (e) { showToast(e.message, 'error'); }
     }
 
+    /** Links the picked record, closes the dialog and redraws the cards. */
+    async function linkPicked(li) {
+        try {
+            await api('links.php', { action: 'add', domain_id: ID, kind: li.dataset.add, target_id: Number(li.dataset.id) });
+            window.Dom.closeModal('mLink');
+            showToast(T('links.linked'), 'success');
+            await loadConnections();
+        } catch (err) { showToast(err.message, 'error'); }
+    }
+
     /**
-     * Wires the Connections tab once: search as you type, link on pick, unlink, Edit for the contract,
-     * Raise incident, and keyboard movement through the results.
+     * Wires the Connections tab once: Link opens the dialog, unlink, Edit for the contract,
+     * Raise incident - and the dialog: search as you type, link on pick, the keyboard.
      */
     function wireConnections() {
         const host = document.getElementById('connections');
         if (!host) return;
-        host.addEventListener('input', e => {
-            const inp = e.target.closest('[data-search]');
-            if (!inp) return;
-            clearTimeout(connTimer);
-            connTimer = setTimeout(() => connSearch(inp), 220);
-        });
-        host.addEventListener('focusin', e => { const inp = e.target.closest('[data-search]'); if (inp) connSearch(inp); });
-        host.addEventListener('focusout', e => {
-            const box = e.target.closest('.dom-conn-search');
-            if (box) setTimeout(() => { if (!box.contains(document.activeElement)) box.querySelector('.dom-person-results').hidden = true; }, 150);
-        });
-        // mousedown, not click: the input's blur would hide the list first.
-        host.addEventListener('mousedown', async e => {
-            const li = e.target.closest('[data-add]');
-            if (!li) return;
-            e.preventDefault();
-            try {
-                await api('links.php', { action: 'add', domain_id: ID, kind: li.dataset.add, target_id: Number(li.dataset.id) });
-                showToast(T('links.linked'), 'success');
-                await loadConnections();
-            } catch (err) { showToast(err.message, 'error'); }
-        });
         host.addEventListener('click', async e => {
+            const open = e.target.closest('[data-link-open]');
+            if (open) { openLink(open.dataset.linkOpen); return; }
             const x = e.target.closest('[data-unlink]');
             if (x) {
                 try {
@@ -822,14 +831,22 @@
                 });
             }
         });
-        host.addEventListener('keydown', e => {
+
+        const inp = document.getElementById('lkSearch');
+        const ul = document.getElementById('lkResults');
+        if (!inp || !ul) return;
+        inp.addEventListener('input', () => { clearTimeout(connTimer); connTimer = setTimeout(connSearch, 220); });
+        ul.addEventListener('click', e => { const li = e.target.closest('[data-add]'); if (li) linkPicked(li); });
+        inp.addEventListener('keydown', e => {
+            if (e.key === 'ArrowDown') { const first = ul.querySelector('[data-add]'); if (first) { e.preventDefault(); first.focus(); } }
+            if (e.key === 'Enter') { const first = ul.querySelector('[data-add]'); if (first) { e.preventDefault(); linkPicked(first); } }
+        });
+        ul.addEventListener('keydown', e => {
             const li = e.target.closest('[data-add]');
-            if (li && e.key === 'Enter') { e.preventDefault(); li.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); }
-            if (e.key === 'Escape') { const ul = e.target.closest('.dom-conn-search')?.querySelector('.dom-person-results'); if (ul) ul.hidden = true; }
-            if (e.key === 'ArrowDown' && e.target.matches('[data-search]')) {
-                const first = e.target.closest('.dom-conn-search').querySelector('[data-add]');
-                if (first) { e.preventDefault(); first.focus(); }
-            }
+            if (!li) return;
+            if (e.key === 'Enter') { e.preventDefault(); linkPicked(li); }
+            if (e.key === 'ArrowDown') { e.preventDefault(); (li.nextElementSibling || li).focus(); }
+            if (e.key === 'ArrowUp') { e.preventDefault(); const prev = li.previousElementSibling; prev && prev.matches('[data-add]') ? prev.focus() : inp.focus(); }
         });
     }
 
