@@ -23,6 +23,7 @@ require_once __DIR__ . '/encryption.php';
 require_once __DIR__ . '/mime_message.php';
 require_once __DIR__ . '/imap_client.php';
 require_once __DIR__ . '/mail_ports.php';
+require_once __DIR__ . '/test_system.php';   // GH #632: a test system's mail guard
 
 /**
  * Open (and cache within the request) a signed-in connection with a folder selected.
@@ -320,6 +321,10 @@ function imapHandleAfterProcessing(array $mailbox, int $uid, string $action, ?st
  */
 function imapSmtpSend(array $mailbox, string $to, string $cc, string $subject, string $htmlBody, array $parts = [], bool $saveCopy = true): void {
     imapSentCopyOutcome(false);   // forget the last send's outcome
+    // GH #632: on a test system only allowed addresses get mail (includes/test_system.php).
+    $guard = testMailGuard($to, $cc, $subject, $htmlBody, 'smtp');
+    if ($guard === null) return;
+    [$to, $cc, $subject, $htmlBody] = $guard;
     $host = $mailbox['smtp_server'] ?? '';
     $port = (int) ($mailbox['smtp_port'] ?? 587);
     $enc  = strtolower($mailbox['smtp_encryption'] ?? 'tls');

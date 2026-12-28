@@ -19,6 +19,7 @@ require_once '../../includes/session_security.php';  // requestScheme() — prox
 require_once '../../includes/request_guard.php';     // origin + CSRF checks (S4) - this file skips functions.php
 require_once '../../includes/public_url.php';        // publicTrustedBaseUrl() - never the Host header alone
 require_once '../../includes/email_log.php';         // emailLogFailed() when there is no address to put in the link
+require_once '../../includes/test_system.php';       // GH #632: a test system's mail guard
 
 try {
     $input = json_decode(file_get_contents('php://input'), true);
@@ -166,6 +167,9 @@ csrfRequireWriteMethod();
             ],
             'saveToSentItems' => false
         ];
+        // GH #632: on a test system only allowed addresses get mail (includes/test_system.php).
+        $message = testMailGuardGraph($message, 'password_reset');
+        if ($message === null) { echo json_encode(['success' => true, 'message' => $genericMessage]); exit; }
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, 'https://graph.microsoft.com/v1.0' . $graphBase . '/sendMail');

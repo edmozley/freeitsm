@@ -56,6 +56,7 @@ function fontSizeScopeFiles(string $root): array
         'includes/self_service_email.php', 'includes/sla_notifications.php', 'includes/lms_reminders.php',
         'includes/template_email.php', 'includes/contract_report.php', 'includes/domains/alerts.php',
         'includes/mcp_oauth.php', // the "AI app connected" email
+        'includes/test_system.php', // GH #632: the note at the top of a redirected email
         'includes/handover_styles.php',        // handoverDocumentCss() is inlined into the emailed handover too
         'includes/catalogue_approvals.php',    // a form submission's answers become the ticket's first message, quoted in replies
     ];

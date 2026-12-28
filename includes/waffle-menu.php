@@ -857,6 +857,49 @@ function renderWaffleMenuPanel($modules, $current_module, $path_prefix) {
  *
  * Must never break a page: any error and it shows nothing.
  */
+/**
+ * GH #632: on a test system, a small notice on every analyst page saying so and where
+ * email goes - so nobody mistakes it for live, and nobody wonders why a customer
+ * "never got" an email. It cannot be put away: it is the point. Nothing on a normal
+ * install. Must never break a page.
+ */
+function renderTestSystemNotice(): void {
+    if (empty($_SESSION['analyst_id'])) return;
+    try {
+        require_once __DIR__ . '/test_system.php';
+        if (!testSystemOn()) return;
+        $tr = function (string $k, string $en, array $p = []): string {
+            $v = function_exists('t') ? t('common.test_system.' . $k, $p) : '';
+            if ($v === '' || $v === 'common.test_system.' . $k) { $v = $en; foreach ($p as $pk => $pv) $v = str_replace('{' . $pk . '}', (string)$pv, $v); }
+            return $v;
+        };
+        $to = testMailRedirect();
+        $label = $tr('label', 'Test system');
+        $text = $to !== ''
+            ? $tr('notice_redirect', 'Email to anyone not on the allow-list goes to {address} instead.', ['address' => $to])
+            : $tr('notice_held', 'Email goes only to the addresses on the allow-list; the rest is not sent.');
+        $read = testSystemMayReadMail() ? '' : ' ' . $tr('notice_no_read', 'Mailboxes are not checked for new email.');
+    } catch (Throwable $e) {
+        return;
+    }
+    ?>
+    <?php /* A small label in the corner, so it never sits on the centred "Run Database
+             Verification" notice; the details open on hover or keyboard focus. */ ?>
+    <div id="testSystemNotice" class="test-system-notice" role="status" tabindex="0" aria-label="<?php echo htmlspecialchars($label . ': ' . $text . $read, ENT_QUOTES, 'UTF-8'); ?>">
+        <strong><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></strong>
+        <span class="test-system-text"><?php echo htmlspecialchars($text . $read, ENT_QUOTES, 'UTF-8'); ?></span>
+    </div>
+    <style>
+        .test-system-notice{position:fixed;left:var(--space-3);bottom:var(--space-3);z-index:10040;padding:var(--space-1) var(--space-3);border-radius:var(--radius-md);font-size:var(--font-size-sm);line-height:1.35;cursor:default;
+            background:var(--warning-bg);color:var(--warning-text);border:1px solid var(--warning-border);box-shadow:var(--shadow-2)}
+        .test-system-notice strong{white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+        .test-system-text{display:none;position:absolute;left:0;bottom:calc(100% + var(--space-2));width:max-content;max-width:min(360px,calc(100vw - 24px));padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);
+            background:var(--warning-bg);color:var(--warning-text);border:1px solid var(--warning-border);box-shadow:var(--shadow-2)}
+        .test-system-notice:hover .test-system-text,.test-system-notice:focus .test-system-text{display:block}
+    </style>
+    <?php
+}
+
 function renderDbBehindNotice(): void {
     if (empty($_SESSION['analyst_id'])) return;
     try {
@@ -1036,6 +1079,7 @@ function renderWaffleMenuJS() {
         }
     }
     renderDbBehindNotice();
+    renderTestSystemNotice();   // GH #632
     ?>
     <!-- Search panel dismissal (#144, per analyst, off by default). The search
          panel is a DRAGGABLE floating panel, not a modal with a backdrop, so

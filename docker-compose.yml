@@ -66,6 +66,14 @@ services:
       # administrator can sign in with their FreeITSM password. Remove it (and
       # restart) once you are back in.
       # - FREEITSM_FORCE_LOCAL_LOGIN=1
+      # A test system (made from a copy of live)? Email then goes only to the allowed
+      # addresses or domains; the rest to the redirect address (or nowhere), subjects
+      # start [TEST], and mailboxes are not checked unless FREEITSM_TEST_MAIL_READ=1.
+      # Help: System -> Docker -> A test system.
+      # - FREEITSM_TEST_SYSTEM=1
+      # - FREEITSM_TEST_MAIL_REDIRECT=it-test@example.com
+      # - FREEITSM_TEST_MAIL_ALLOW=alex@example.com,@test.example.com
+      # - FREEITSM_TEST_MAIL_READ=1
     volumes:
       - attachments:/var/www/html/tickets/attachments
       - cm-attachments:/var/www/html/change-management/attachments

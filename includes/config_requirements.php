@@ -92,6 +92,35 @@ if (!function_exists('configRequirements')) {
                 'without'  => 'Off. Turn it on only to get back in when single sign-on locks everyone out: the password form shows and active administrators can use their FreeITSM password. Remove it once you are back in.',
                 'add'      => "define('FREEITSM_FORCE_LOCAL_LOGIN', true);",
             ],
+            // GH #632: a test system. docker/config.php defines these from the environment.
+            'FREEITSM_TEST_SYSTEM' => [
+                'kind'     => 'optional',
+                'where'    => 'db_config.php (or FREEITSM_TEST_SYSTEM=1 in the environment on Docker)',
+                'fallback' => 'includes/test_system.php',
+                'without'  => 'Off: a normal install, email goes to everyone it is for. On a test copy of live, turn it on with FREEITSM_TEST_MAIL_ALLOW and FREEITSM_TEST_MAIL_REDIRECT so no real person gets email from it.',
+                'add'      => "define('FREEITSM_TEST_SYSTEM', true);",
+            ],
+            'FREEITSM_TEST_MAIL_ALLOW' => [
+                'kind'     => 'optional',
+                'where'    => 'db_config.php (or the environment on Docker)',
+                'fallback' => 'includes/test_system.php',
+                'without'  => 'On a test system: nobody but the redirect address gets email. Ignored on a normal install.',
+                'add'      => "define('FREEITSM_TEST_MAIL_ALLOW', 'alex@example.com,@test.example.com');",
+            ],
+            'FREEITSM_TEST_MAIL_REDIRECT' => [
+                'kind'     => 'optional',
+                'where'    => 'db_config.php (or the environment on Docker)',
+                'fallback' => 'includes/test_system.php',
+                'without'  => 'On a test system: email for anyone not allowed is not sent at all (each is written to the PHP error log). Ignored on a normal install.',
+                'add'      => "define('FREEITSM_TEST_MAIL_REDIRECT', 'it-test@example.com');",
+            ],
+            'FREEITSM_TEST_MAIL_READ' => [
+                'kind'     => 'optional',
+                'where'    => 'db_config.php (or FREEITSM_TEST_MAIL_READ=1 in the environment on Docker)',
+                'fallback' => 'includes/test_system.php',
+                'without'  => 'On a test system: mailboxes are not checked for new email, so a copy of live never takes email out of the live mailboxes. Ignored on a normal install.',
+                'add'      => "define('FREEITSM_TEST_MAIL_READ', true);",
+            ],
         ];
     }
 }

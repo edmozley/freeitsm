@@ -25,4 +25,13 @@ define('DB_PASSWORD', 'your_secure_password');        // MySQL password
 // one moved onto single sign-on. Remove it again once you are back in - System
 // -> Security overview shows a warning while it is on.
 // define('FREEITSM_FORCE_LOCAL_LOGIN', true);
+
+// A test system, made from a copy of live? Keep it from emailing real people:
+// subjects start [TEST], only the allowed addresses or @domains get email, the
+// rest goes to the redirect address (or nowhere), and mailboxes are not checked
+// unless FREEITSM_TEST_MAIL_READ is true. Help: System -> Docker -> A test system.
+// define('FREEITSM_TEST_SYSTEM', true);
+// define('FREEITSM_TEST_MAIL_REDIRECT', 'it-test@example.com');
+// define('FREEITSM_TEST_MAIL_ALLOW', 'alex@example.com,@test.example.com');
+// define('FREEITSM_TEST_MAIL_READ', true);
 ?>

@@ -28,6 +28,7 @@ require_once '../../includes/encryption.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/mailbox_graph.php';
 require_once '../../includes/email_log.php';
+require_once '../../includes/test_system.php';   // GH #632: a test system's mail guard
 require_once '../../includes/timezone.php';   // fmt_local() for the quoted thread's dates
 
 // Changes data: never on a GET, which a link on another site can send (csrf.php).
@@ -674,6 +675,9 @@ function parseRecipients($recipientString) {
  * @param mixed $message  the sendMail request as built by buildEmailMessage()
  */
 function sendEmailViaGraph($accessToken, $message) {
+    // GH #632: on a test system only allowed addresses get mail (includes/test_system.php).
+    $message = testMailGuardGraph($message, 'reply');
+    if ($message === null) return true;
     $graphUrl = 'https://graph.microsoft.com/v1.0' . mailboxGraphBase() . '/sendMail';
 
     $ch = curl_init();

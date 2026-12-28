@@ -81,7 +81,28 @@ require __DIR__ . '/_top.php';
     <p>On other installs, set this up in the web server instead: <code>mod_remoteip</code> on Apache, or the equivalent on IIS or nginx.</p>
 </div>
 
-<!-- 6. Troubleshooting -->
+<!-- 6. A test system (GH #632) -->
+<div class="help-section" id="testsys">
+    <div class="help-section-header"><?php echo helpSectionNum('testsys'); ?>
+        <div>
+            <h3>A test system</h3>
+        </div>
+    </div>
+    <p>A test copy of FreeITSM, made from a copy of your live database, would email your real customers and staff: receipts, closure notices, reminders. Mark the copy as a test system and it can't. Put this in its <code>docker-compose.override.yml</code> and run <code>docker compose up -d</code>:</p>
+    <pre><code>      - FREEITSM_TEST_SYSTEM=1
+      - FREEITSM_TEST_MAIL_REDIRECT=it-test@example.com
+      - FREEITSM_TEST_MAIL_ALLOW=alex@example.com,@test.example.com</code></pre>
+    <ul>
+        <li><strong>FREEITSM_TEST_SYSTEM</strong> - this is a test system. Every email's subject starts <code>[TEST]</code>, and a notice at the bottom of every page says where email goes.</li>
+        <li><strong>FREEITSM_TEST_MAIL_ALLOW</strong> - who may still get email: addresses, and whole domains written <code>@example.com</code>, separated by commas. A domain means exactly that domain, not its sub-domains.</li>
+        <li><strong>FREEITSM_TEST_MAIL_REDIRECT</strong> - one address that gets, instead, every email meant for anyone else, with a note at the top naming who it was for. Leave it out and those emails are not sent at all; each one is written to the PHP error log (<code>docker logs</code>).</li>
+        <li><strong>FREEITSM_TEST_MAIL_READ=1</strong> - also check mailboxes for new email. A test system does not, unless you say so: a copy of live holds the live mailboxes' sign-ins, and checking them would take customers' new email out of the live mailbox. Turn it on once the copy's mailboxes point at test mailboxes.</li>
+    </ul>
+    <p>It covers every email FreeITSM sends, through every kind of mailbox (Microsoft 365, Gmail, IMAP/SMTP) and the Knowledge and Change sharing settings.</p>
+    <div class="help-note">The switch lives with the server, not in the database, on purpose: the database of a test system is usually a copy of live, so a setting kept there would arrive set to "off". On an install without Docker, add the same names to <code>db_config.php</code>, for example <code>define('FREEITSM_TEST_SYSTEM', true);</code> and <code>define('FREEITSM_TEST_MAIL_REDIRECT', 'it-test@example.com');</code>.</div>
+</div>
+
+<!-- 7. Troubleshooting -->
 <div class="help-section" id="trouble">
     <div class="help-section-header"><?php echo helpSectionNum('trouble'); ?>
         <div>

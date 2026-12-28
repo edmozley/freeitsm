@@ -7,6 +7,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/encryption.php';
 require_once '../../includes/email_log.php';
+require_once '../../includes/test_system.php';   // GH #632: a test system's mail guard
 
 // Changes data: never on a GET, which a link on another site can send (csrf.php).
 csrfRequireWriteMethod();
@@ -145,6 +146,10 @@ try {
  * @param mixed $pdfFilename  the attachment's file name; only used with $pdfData
  */
 function sendSmtpEmail($settings, $toEmail, $subject, $htmlBody, $pdfData = null, $pdfFilename = null) {
+    // GH #632: on a test system only allowed addresses get mail (includes/test_system.php).
+    $guard = testMailGuard((string)$toEmail, '', (string)$subject, (string)$htmlBody, 'knowledge_share');
+    if ($guard === null) return ['success' => true];
+    [$toEmail, , $subject, $htmlBody] = $guard;
     $host = $settings['smtp_host'] ?? '';
     $port = $settings['smtp_port'] ?? 587;
     $encryption = $settings['smtp_encryption'] ?? 'tls';
@@ -213,6 +218,10 @@ function sendMailboxEmail($conn, $mailboxId, $toEmail, $subject, $htmlBody, $pdf
     if (empty($mailboxId)) {
         return ['success' => false, 'error' => 'No mailbox selected'];
     }
+    // GH #632: on a test system only allowed addresses get mail (includes/test_system.php).
+    $guard = testMailGuard((string)$toEmail, '', (string)$subject, (string)$htmlBody, 'knowledge_share');
+    if ($guard === null) return ['success' => true];
+    [$toEmail, , $subject, $htmlBody] = $guard;
 
     // Get mailbox details
     $sql = "SELECT * FROM target_mailboxes WHERE id = ?";

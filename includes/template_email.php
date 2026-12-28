@@ -9,6 +9,7 @@
 require_once __DIR__ . '/mailbox_provider.php';   // MailboxProvider
 require_once __DIR__ . '/encryption.php';
 require_once __DIR__ . '/email_log.php';
+require_once __DIR__ . '/test_system.php';   // GH #632: a test system's mail guard
 require_once __DIR__ . '/public_url.php';   // publicAbsoluteUrl(), for the [ticket_url] merge code
 require_once __DIR__ . '/timezone.php';     // fmt_local(), for the [created_date] merge code (GH #126)
 
@@ -688,6 +689,9 @@ function templateGraphContext(PDO $conn, array $mailbox): ?array {
  * @param string $graphBase  '/me' (delegated) or '/users/<address>' (app-only), from templateGraphContext()
  */
 function templateSendViaGraph(string $accessToken, array $message, string $graphBase): void {
+    // GH #632: on a test system only allowed addresses get mail (includes/test_system.php).
+    $message = testMailGuardGraph($message, 'graph');
+    if ($message === null) return;
     $ch = curl_init();
     curl_setopt($ch, CURLOPT_URL, 'https://graph.microsoft.com/v1.0' . $graphBase . '/sendMail');
     curl_setopt($ch, CURLOPT_POST, true);

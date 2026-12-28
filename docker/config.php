@@ -71,6 +71,13 @@ if (getenv('FREEITSM_DISPLAY_ERRORS')) {
 if (getenv('FREEITSM_FORCE_LOCAL_LOGIN')) {
     define('FREEITSM_FORCE_LOCAL_LOGIN', true);
 }
+// A test system (GH #632): FREEITSM_TEST_SYSTEM=1 and its FREEITSM_TEST_MAIL_* settings
+// keep a copy of FreeITSM from emailing real people - see includes/test_system.php. The
+// same names as in a hand install's db_config.php.
+foreach (['FREEITSM_TEST_SYSTEM', 'FREEITSM_TEST_MAIL_ALLOW', 'FREEITSM_TEST_MAIL_REDIRECT', 'FREEITSM_TEST_MAIL_READ'] as $testKey) {
+    $testVal = getenv($testKey);
+    if ($testVal !== false && $testVal !== '' && !defined($testKey)) define($testKey, $testVal);
+}
 error_reporting(E_ALL);
 ini_set('log_errors', '1');
 ini_set('display_errors', (PHP_SAPI === 'cli' || defined('FREEITSM_DISPLAY_ERRORS')) ? '1' : '0');

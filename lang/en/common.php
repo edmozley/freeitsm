@@ -1235,6 +1235,14 @@ return [
         'hide'   => 'Hide',
         'error'  => 'The database needs updating for this version of FreeITSM. Ask an administrator to run System → Database Verification.',
     ],
+    // GH #632: a test system (includes/test_system.php, waffle-menu.php renderTestSystemNotice()).
+    'test_system' => [
+        'label'           => 'Test system',
+        'notice_redirect' => 'Email to anyone not on the allow-list goes to {address} instead.',
+        'notice_held'     => 'Email goes only to the addresses on the allow-list; the rest is not sent.',
+        'notice_no_read'  => 'Mailboxes are not checked for new email.',
+        'mail_note'       => 'Sent from a test system. This email was meant for: {who}',
+    ],
     // The company switcher in the header (includes/tenancy-switcher.php) - it was English only.
     'tenant_switcher' => [
         'title'  => 'Switch company',

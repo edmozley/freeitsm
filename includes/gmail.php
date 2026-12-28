@@ -8,6 +8,7 @@
 
 require_once __DIR__ . '/encryption.php';
 require_once __DIR__ . '/mime_message.php';
+require_once __DIR__ . '/test_system.php';   // GH #632: a test system's mail guard
 
 /**
  * Refresh a Google access token using the refresh token.
@@ -105,6 +106,10 @@ function gmailGetValidAccessToken(PDO $conn, array $mailbox, array $tokenData): 
  * @param array $parts         attachments and inline images, Graph-shaped (includes/mime_message.php)
  */
 function gmailSendEmail(string $accessToken, string $to, string $subject, string $htmlBody, string $from = '', string $cc = '', array $parts = []): void {
+    // GH #632: on a test system only allowed addresses get mail (includes/test_system.php).
+    $guard = testMailGuard($to, $cc, $subject, $htmlBody, 'gmail');
+    if ($guard === null) return;
+    [$to, $cc, $subject, $htmlBody] = $guard;
     // Valid addresses only - the same rule as the SMTP path, and it keeps a stray
     // line break in the To box from ever becoming a header of its own.
     $split = function (string $raw): array {

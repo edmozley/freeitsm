@@ -171,3 +171,7 @@ jobs:
         run: php tests/files-rename-redraw.php
       - name: imports read the sheet that was showing
         run: php tests/spreadsheet-sheet-choice.php
+      # GH #632: a test system emails only allowed addresses - and every file that hands
+      # mail to a provider calls the guard, so a new way to send cannot skip it. No database needed.
+      - name: a test system emails nobody it should not
+        run: php tests/test-system-mail.php

@@ -39,6 +39,17 @@ if (!$mailboxId) {
     exit;
 }
 
+// GH #632: a test system made from a copy of live holds the live mailboxes' sign-ins;
+// checking them here would take customers' new email out of the live mailbox (it is
+// marked read or moved), so the live install never sees it. Off unless
+// FREEITSM_TEST_MAIL_READ says so - see includes/test_system.php.
+require_once '../../includes/test_system.php';
+if (!testSystemMayReadMail()) {
+    echo json_encode(['success' => false, 'code' => 'test_system',
+        'error' => 'This is a test system, so checking mailboxes for new email is switched off. Set FREEITSM_TEST_MAIL_READ to turn it on.']);
+    exit;
+}
+
 // GH #365: the mail this fetches - and every ticket, reply and routing it causes - is
 // the mailbox's doing, not the analyst's whose open inbox happened to ask. Without
 // this the bell credited them ("Raised by ...", "Handed to your team by ...").
