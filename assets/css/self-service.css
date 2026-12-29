@@ -219,6 +219,11 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
     border-bottom: 1px solid var(--border, #e5e7eb);
 }
 .section-header h2 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0; }
+/* GH #643: a design's heading above a widget that has none of its own (action buttons,
+   approvals, ticket counts) - the section heading's type, with no panel round it. */
+.ss-w-heading { font-size: var(--font-size-xl, 16px); font-weight: 600; color: inherit; margin: 0 0 var(--space-3, 12px); }   /* inherit: light on the Dusk background */
+/* GH #643: Training with a design's heading - the live count follows it, smaller. */
+.tr-dash-sub { font-size: var(--font-size-md, 13px); font-weight: 400; color: var(--text-muted); }
 .section-header a {
     font-size: var(--font-size-sm, 12px);
     color: var(--ss-accent, #0078d4);

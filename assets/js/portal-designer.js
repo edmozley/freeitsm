@@ -358,6 +358,8 @@
     const tp = k => window.t('self-service.dashboard.' + k);
     const S = k => T('sample_' + k);
     const heading = (w, key) => esc(w.title || tp(key));
+    // GH #643: the same rule as the portal's $ssOwnHeading - a heading only when the design gives one.
+    const ownHeading = w => (w.title || '').trim() ? `<h2 class="ss-w-heading">${esc(w.title.trim())}</h2>` : '';
 
     // The line a tile shows when the design gives none - the same rule the portal uses.
     function tileLine(st) { return tp(st.is_default ? 'tile_needs_attention' : (st.pauses_sla ? 'tile_waiting' : 'tile_working')); }
@@ -373,20 +375,20 @@
                 const help = o.help_label || tp(cards ? 'cards_get_it_help' : 'action_new_ticket');
                 const svc = o.service_label || tp(cards ? 'cards_request_service' : 'action_catalogue');
                 const btn = (cls, label, on) => `<a class="portal-action ${cls}${on ? ' is-primary' : ''}"><span class="portal-action-icon">+</span><span class="portal-action-title">${esc(label)}</span></a>`;
-                return `<div class="portal-actions">${btn('portal-action-help', help, o.primary === 'help')}${btn('portal-action-service', svc, o.primary === 'service')}</div>`;
+                return `${ownHeading(w)}<div class="portal-actions">${btn('portal-action-help', help, o.primary === 'help')}${btn('portal-action-service', svc, o.primary === 'service')}</div>`;
             }
             case 'approvals':
-                return `<a class="ap-waiting pdp-ap"><span>${esc(S('approvals'))}</span><span>&rarr;</span></a>`;
+                return `${ownHeading(w)}<a class="ap-waiting pdp-ap"><span>${esc(S('approvals'))}</span><span>&rarr;</span></a>`;
             case 'training':
-                return `<div class="portal-section"><div class="section-header"><h2>${esc(S('training'))}</h2></div><div class="pdp-pad">${esc(S('training_course'))}</div></div>`;
+                return `<div class="portal-section"><div class="section-header"><h2>${(w.title || '').trim() ? `${esc(w.title.trim())} <span class="tr-dash-sub">${esc(S('training'))}</span>` : esc(S('training'))}</h2></div><div class="pdp-pad">${esc(S('training_course'))}</div></div>`;
             case 'counts':
                 if (o.display === 'tiles') {
                     const sts = (meta.statuses || []).length ? meta.statuses : [{ id: 0, name: S('status_open'), is_default: 1 }, { id: -1, name: S('status_in_progress') }, { id: -2, name: S('status_on_hold'), pauses_sla: 1 }];
                     const nums = [2, 1, 0, 0, 0, 0];
-                    return `<div class="summary-cards ss-tiles">${sts.map((st, i) => `<div class="ss-tile${st.is_default && nums[i] ? ' is-hot' : ''}"><div class="ss-tile-label">${esc(st.name)}</div><div class="ss-tile-value">${nums[i] || 0}</div><div class="ss-tile-sub">${esc((o.captions || {})[st.id] || tileLine(st))}</div></div>`).join('')}
+                    return `${ownHeading(w)}<div class="summary-cards ss-tiles">${sts.map((st, i) => `<div class="ss-tile${st.is_default && nums[i] ? ' is-hot' : ''}"><div class="ss-tile-label">${esc(st.name)}</div><div class="ss-tile-value">${nums[i] || 0}</div><div class="ss-tile-sub">${esc((o.captions || {})[st.id] || tileLine(st))}</div></div>`).join('')}
                         <div class="ss-tile"><div class="ss-tile-label">${esc(tp('tile_all'))}</div><div class="ss-tile-value">5</div><div class="ss-tile-sub">${esc(tp('tile_across_all'))}</div></div></div>`;
                 }
-                return `<div class="summary-cards">${[['open', 2, '#2563eb'], ['in_progress', 1, '#9333ea'], ['on_hold', 0, '#d97706']].map(([k, n, c]) =>
+                return `${ownHeading(w)}<div class="summary-cards">${[['open', 2, '#2563eb'], ['in_progress', 1, '#9333ea'], ['on_hold', 0, '#d97706']].map(([k, n, c]) =>
                     `<div class="summary-card" style="border-left: 4px solid ${c};"><div class="card-label">${esc(S('status_' + k))}</div><div class="card-value">${n}</div></div>`).join('')}
                     <div class="summary-card card-total"><div class="card-label">${esc(S('total'))}</div><div class="card-value">5</div></div></div>`;
             case 'overview':
@@ -456,6 +458,9 @@
         if (view !== 'preview' || !frameReady) return;
         const d = frame.contentDocument;
         d.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') || 'default');
+        // GH #643: the light/dark MODE too - the portal's dark rules for patterns, Dusk and more are
+        // keyed on data-theme-mode, so without it the preview drew them with their light-mode look.
+        d.documentElement.setAttribute('data-theme-mode', document.documentElement.getAttribute('data-theme-mode') || 'light');
         d.body.className = (design.look === 'cards' ? 'ss-dashboard-cards ' : '') + styleClasses(design.style).join(' ');
         const a = meta.appearance || {};
         d.body.style.cssText = (a.header_colour ? '--ss-header-bg:' + a.header_colour + ';' : '') + (a.table_header_colour ? '--ss-table-header-bg:' + a.table_header_colour + ';' : '') + styleVars(design.style);
@@ -465,9 +470,11 @@
 
     function startFrame() {
         // The portal's own stylesheets, so the preview is the portal's look - not a copy of it.
+        // TRAP: keep each ?v= in step with self-service/includes/header.php - this one was left at
+        // self-service.css?v=34 while the portal moved on, so the preview could show a stale copy (GH #643).
         frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8">
             <link rel="stylesheet" href="../../assets/css/theme.css?v=34"><link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-            <link rel="stylesheet" href="../../assets/css/self-service.css?v=34"><link rel="stylesheet" href="../../assets/css/portal-styles.css?v=2"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=3">
+            <link rel="stylesheet" href="../../assets/css/self-service.css?v=36"><link rel="stylesheet" href="../../assets/css/portal-styles.css?v=3"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=3">
             </head><body></body></html>`;
         frame.addEventListener('load', function () {
             frameReady = true;

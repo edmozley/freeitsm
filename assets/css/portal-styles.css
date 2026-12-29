@@ -103,6 +103,13 @@ body.pds-background-mesh {
 body.pds-background-dusk {
     background: linear-gradient(160deg, color-mix(in srgb, var(--ss-accent-hover) 75%, black), color-mix(in srgb, var(--ss-accent) 45%, black) 55%, color-mix(in srgb, var(--ss-accent) 20%, black)) fixed;
 }
+/* GH #643: dark mode lifts the accent (so it reads on dark surfaces), which turned Dusk -
+   meant as the deepest backdrop on the page - into a bright mid-colour behind dark cards.
+   In dark mode it mixes in more black, so the cards still sit ON it. Light mode unchanged.
+   TRAP: keyed on data-theme-mode (light/dark), never data-theme (the palette's id). */
+[data-theme-mode="dark"] body.pds-background-dusk {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--ss-accent-hover) 38%, black), color-mix(in srgb, var(--ss-accent) 22%, black) 55%, color-mix(in srgb, var(--ss-accent) 10%, black)) fixed;
+}
 /* On the dusk background, text straight on the page is light; anything on a card
    keeps the theme's own text colour. */
 body.pds-background-dusk .portal-layout { color: color-mix(in srgb, white 92%, transparent); }

@@ -183,3 +183,7 @@ jobs:
       # rule out-ranks the row display rule) and a catalogue item offers directory groups. Files only.
       - name: forms group pickers filter and show what is chosen
         run: php tests/forms-audience-group-picker.php
+      # GH #643: every portal widget uses the design's heading (live + designer preview), Dusk keeps
+      # its depth in dark mode, and the preview loads the portal's stylesheets at their versions. Files only.
+      - name: portal designer headings and dark mode
+        run: php tests/portal-designer-headings.php

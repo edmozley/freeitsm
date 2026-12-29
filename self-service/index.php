@@ -700,6 +700,15 @@ require __DIR__ . "/includes/header.php";
         $ssHeading = function (array $w, string $key): string {
             return htmlspecialchars(($w['title'] ?? '') !== '' ? $w['title'] : t($key));
         };
+        /* GH #643: the widgets with no heading of their own (action buttons, approvals, ticket
+           counts) show the design's heading above them only when it gives one - empty keeps
+           today's look, so no portal changes until someone types a heading.
+           TRAP: every widget the designer offers a Heading for must use $ssHeading or this;
+           tests/portal-designer-headings.php fails a widget that ignores it. */
+        $ssOwnHeading = function (array $w): string {
+            $t = trim((string)($w['title'] ?? ''));
+            return $t === '' ? '' : '<h2 class="ss-w-heading">' . htmlspecialchars($t) . '</h2>';
+        };
 
         $ssWidgets = [];
         $ssWidgets['welcome'] = function (array $w) use ($ss_user_name): void { ?>
@@ -712,7 +721,7 @@ require __DIR__ . "/includes/header.php";
         /* Requests waiting for THIS person's decision (managers, cost centre owners, access
            service owners). Shown only when there are some: an approver should not have to
            know to open the Approvals tab. Fails closed and quietly, like the nav's tabs. */
-        $ssWidgets['approvals'] = function (array $w) use ($ss_user_id): void {
+        $ssWidgets['approvals'] = function (array $w) use ($ss_user_id, $ssOwnHeading): void {
         $apWaiting = 0;
         if (portalModuleOn('forms')) {
             try {
@@ -741,6 +750,7 @@ require __DIR__ . "/includes/header.php";
             .ap-waiting-text strong { font-size: var(--font-size-xl, 16px); }
             .ap-waiting-go { font-weight: 600; font-size: var(--font-size-md, 13px); white-space: nowrap; }
         </style>
+        <?php echo $ssOwnHeading($w); ?>
         <a class="ap-waiting" href="approvals.php">
             <span class="ap-waiting-text"><?php echo $apWaiting === 1
                 ? t('self-service.dashboard.approvals_waiting_one', ['n' => '<strong>1</strong>'])
@@ -753,13 +763,14 @@ require __DIR__ . "/includes/header.php";
         /* The two things people come here to do. Moved out of the nav bar: they are
            actions, not destinations. Its labels: the design's own (Cards: from
            Appearance), else the look's translated default. */
-        $ssWidgets['actions'] = function (array $w) use ($ssCardsLook): void {
+        $ssWidgets['actions'] = function (array $w) use ($ssCardsLook, $ssOwnHeading): void {
             $o = $w['options'];
             $primary = portalModuleOn('forms') ? $o['primary'] : ($o['primary'] === 'none' ? 'none' : 'help');
             $helpLabel = $o['help_label'] !== '' ? $o['help_label'] : t($ssCardsLook ? 'self-service.dashboard.cards_get_it_help' : 'self-service.dashboard.action_new_ticket');
             $helpTip   = $o['help_label'] !== '' || $ssCardsLook ? $helpLabel : t('self-service.dashboard.action_new_ticket_sub');
             $svcLabel  = $o['service_label'] !== '' ? $o['service_label'] : t($ssCardsLook ? 'self-service.dashboard.cards_request_service' : 'self-service.dashboard.action_catalogue');
             $svcTip    = $o['service_label'] !== '' || $ssCardsLook ? $svcLabel : t('self-service.dashboard.action_catalogue_sub'); ?>
+        <?php echo $ssOwnHeading($w); ?>
         <div class="portal-actions">
             <!-- The explanatory line is a tooltip, not body text: it was the only
                  thing forcing these wider than a status card, and they line up
@@ -793,7 +804,7 @@ require __DIR__ . "/includes/header.php";
            reason they were emailed. Hidden entirely unless they have something to do,
            so it costs nothing for the majority of installs that never push training to
            the portal. */
-        $ssWidgets['training'] = function (array $w): void { ?>
+        $ssWidgets['training'] = function (array $w): void { $trTitle = trim((string)($w['title'] ?? '')); ?>
         <style>
             #trainingSection { margin-bottom: 22px; }
             .tr-dash-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3, 12px); flex-wrap: wrap; }
@@ -856,7 +867,9 @@ require __DIR__ . "/includes/header.php";
         </style>
         <div class="portal-section" id="trainingSection" style="display:none;">
             <div class="section-header tr-dash-head">
-                <h2 id="trainingCount"></h2>
+                <?php /* GH #643: a design's heading replaces the count as the heading, and the count
+                         (filled in by the script) follows it in smaller type - one #trainingCount either way. */ ?>
+                <h2><?php if ($trTitle !== ''): ?><span class="tr-dash-title"><?php echo htmlspecialchars($trTitle); ?></span> <?php endif; ?><span id="trainingCount"<?php echo $trTitle !== '' ? ' class="tr-dash-sub"' : ''; ?>></span></h2>
                 <a class="tr-dash-all" href="training.php"><?php echo htmlspecialchars(t('self-service.dashboard.training_all')); ?></a>
             </div>
             <div class="tr-dash-grid" id="trainingList"></div>
@@ -865,10 +878,11 @@ require __DIR__ . "/includes/header.php";
 
         // Summary Cards (rendered by the script from active ticket_statuses). Bars, as always,
         // or Tiles (GH #604): the script reads data-display and the design's own captions.
-        $ssWidgets['counts'] = function (array $w): void {
+        $ssWidgets['counts'] = function (array $w) use ($ssOwnHeading): void {
             $o = $w['options'];
             // ONE element either way (the duplicate-id guard): only its attributes differ.
             $tiles = ($o['display'] ?? 'bars') === 'tiles'; ?>
+        <?php echo $ssOwnHeading($w); ?>
         <div class="summary-cards<?php echo $tiles ? ' ss-tiles' : ''; ?>" id="summaryCards"<?php if ($tiles): ?> data-display="tiles" data-captions="<?php echo htmlspecialchars(json_encode((object)($o['captions'] ?? [])), ENT_QUOTES); ?>"<?php endif; ?>></div>
         <?php };
 

@@ -61,7 +61,7 @@ require __DIR__ . '/_top.php';
     <div class="help-table"><table>
         <thead><tr><th>Option</th><th>On</th><th>What it does</th></tr></thead>
         <tbody>
-            <tr><td><strong>Heading</strong></td><td>every block with one</td><td>Your own words for its heading - "Your calls" instead of "Recent tickets". Left empty, everyone sees the usual heading in their own language. Up to 60 characters.</td></tr>
+            <tr><td><strong>Heading</strong></td><td>every block</td><td>Your own words for its heading - "Your calls" instead of "Recent tickets". Left empty, everyone sees the usual heading in their own language. Up to 60 characters. The action buttons, approvals and ticket counts have no heading of their own, so theirs appears above them only when you type one. On Training it replaces the heading, and the number of courses to do follows it.</td></tr>
             <tr><td><strong>How many to show</strong></td><td>Recent tickets, Your requests</td><td>All (ten tickets at most), or a number</td></tr>
             <tr><td><strong>Show more</strong></td><td>Recent tickets, Your requests</td><td>A link to all their tickets, or a button that shows the rest of their requests</td></tr>
             <tr><td><strong>Height</strong></td><td>every panel block</td><td>Automatic (as tall as what is in it), Small, Medium, Tall, Extra tall, or <strong>Fill the column</strong> - the block stretches so its column ends level with the columns beside it, with no ragged gaps. A taller block shows more without making the page longer; what does not fit scrolls inside it. In the preview, drag a block's bottom edge to change it.</td></tr>
@@ -100,7 +100,7 @@ require __DIR__ . '/_top.php';
         <tbody>
             <tr><td><strong>Colour</strong></td><td>A colour scheme - Ocean, Forest, Sunset, Berry, Violet, Slate, Graphite - or <strong>Your own</strong> colour from a colour picker. Each scheme has a light and a dark version, checked to stay readable; with your own colour, FreeITSM picks dark or white text on it by how light it is.</td></tr>
             <tr><td><strong>Header</strong></td><td>Standard, gradient, glass (see-through) or light; compact, standard or tall; menu buttons as pills, underlined or plain text</td></tr>
-            <tr><td><strong>Page</strong></td><td>A plain background, a soft wash, a colour mesh or dusk; full width or a narrower page; compact or roomy spacing</td></tr>
+            <tr><td><strong>Page</strong></td><td>A plain background, a soft wash, a colour mesh or dusk; full width or a narrower page; compact or roomy spacing. In dark mode dusk is drawn deeper, so the cards still stand out against it.</td></tr>
             <tr><td><strong>Cards</strong></td><td>Flat, outlined, raised, glass or with tinted headings; corners from sharp to extra round; shadows from none to floating</td></tr>
             <tr><td><strong>Text</strong></td><td>Modern, friendly, rounded, classic serif or elegant serif; smaller or larger text; light, bold or heavy headings</td></tr>
             <tr><td><strong>Buttons</strong></td><td>Square, rounded or pill; filled, outlined or a soft tint; small or large</td></tr>
