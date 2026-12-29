@@ -991,4 +991,18 @@ return [
         'timeline_removed' => 'het die kontrolelys {title} verwyder',
         'timeline_answer' => 'het \'n stap op {title} beantwoord: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Voordat \'n verandering van hierdie tipe voltooi word',
+        'settings_help' => 'Af: nie nagegaan nie. Waarsku: aan die ontleder gewys, blokkeer nooit. Vereis: \'n verandering kan nie sonder dit na \'n status in die Klaar-fase (Voltooi, Misluk) skuif nie - op watter manier dit ook al gestoor word. Bestaande veranderinge word eers nagegaan wanneer hulle weer voltooi word.',
+        'level_off' => 'Af',
+        'level_warn' => 'Waarsku',
+        'level_required' => 'Vereis',
+        'item_risk_ratings' => 'Albei risikograderings (waarskynlikheid en impak)',
+        'item_checklist' => 'Elke verpligte kontrolelysstap beantwoord',
+        'required_heading' => 'Nodig voordat hierdie verandering voltooi kan word:',
+        'warn_heading' => 'Aanbeveel voor voltooiing:',
+        'refused' => 'Hierdie verandering kan nog nie voltooi word nie. Nog nodig: {items}.',
+        'help' => '<strong>Wat \'n verandering moet hê voordat dit voltooi word:</strong> in <strong>Instellings &rarr; Tipes</strong> kan elke tipe, voordat \'n verandering na \'n status in die Klaar-fase (Voltooi of Misluk) skuif, nagaan: albei risikograderings, die risiko-evaluering, die toetsplan, die terugrolplan, die hersiening na implementering, en of elke verpligte kontrolelysstap beantwoord is. <strong>Af</strong> gaan niks na nie (elke tipe begin daar); <strong>Waarsku</strong> wys onder Status wat ontbreek en blokkeer nooit; <strong>Vereis</strong> weier die stoor totdat dit daar is - hoe die verandering ook al gestoor word, die REST API ingesluit. \'n Verandering sonder \'n waarskynlikheid- of impakgradering is <em>Nie bepaal nie</em>: die algemene Impak-veld en die risikoteks staan nooit in vir \'n gradering nie. \'n Verandering kan steeds in enige vroeër fase gestoor word soos dit is.',
+    ],
 ];

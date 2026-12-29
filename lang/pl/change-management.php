@@ -991,4 +991,18 @@ return [
         'timeline_removed' => 'usunął(-ęła) listę kontrolną {title}',
         'timeline_answer' => 'odpowiedział(a) na krok w {title}: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Zanim zmiana tego typu zostanie zakończona',
+        'settings_help' => 'Wył.: nie sprawdzane. Ostrzegaj: pokazywane analitykowi, nigdy nie blokuje. Wymagany: zmiana nie może przejść do statusu z etapu Zakończona (Zakończona, Nieudana) bez tego - niezależnie od sposobu zapisu. Istniejące zmiany są sprawdzane dopiero przy ich następnym zakończeniu.',
+        'level_off' => 'Wył.',
+        'level_warn' => 'Ostrzegaj',
+        'level_required' => 'Wymagany',
+        'item_risk_ratings' => 'Obie oceny ryzyka (prawdopodobieństwo i wpływ)',
+        'item_checklist' => 'Odpowiedź na każdy obowiązkowy krok listy kontrolnej',
+        'required_heading' => 'Potrzebne, zanim będzie można zakończyć tę zmianę:',
+        'warn_heading' => 'Zalecane przed zakończeniem:',
+        'refused' => 'Tej zmiany nie można jeszcze zakończyć. Nadal potrzebne: {items}.',
+        'help' => '<strong>Co zmiana musi mieć przed zakończeniem:</strong> w <strong>Ustawienia &rarr; Typy</strong> każdy typ może sprawdzać, zanim zmiana przejdzie do statusu z etapu Zakończona (Zakończona lub Nieudana): obie oceny ryzyka, ocenę ryzyka, plan testów, plan wycofania, przegląd powdrożeniowy oraz odpowiedź na każdy obowiązkowy krok listy kontrolnej. <strong>Wył.</strong> niczego nie sprawdza (tak zaczyna każdy typ); <strong>Ostrzegaj</strong> pokazuje pod Statusem, czego brakuje, i nigdy nie blokuje; <strong>Wymagany</strong> odmawia zapisu, dopóki tego nie ma - niezależnie od sposobu zapisu zmiany, łącznie z REST API. Zmiana bez oceny prawdopodobieństwa lub wpływu ma stan <em>Nieoceniono</em>: ogólne pole Wpływ i tekst o ryzyku nigdy nie zastępują oceny. Na każdym wcześniejszym etapie zmianę nadal można zapisać w obecnej postaci.',
+    ],
 ];

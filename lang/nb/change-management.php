@@ -991,4 +991,18 @@ return [
         'timeline_removed' => 'fjernet sjekklisten {title}',
         'timeline_answer' => 'besvarte et trinn i {title}: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Før en endring av denne typen fullføres',
+        'settings_help' => 'Av: kontrolleres ikke. Advar: vises for analytikeren, blokkerer aldri. Påkrevd: en endring kan ikke gå til en status i fasen Ferdig (Fullført, Mislyktes) uten det - uansett hvordan den lagres. Eksisterende endringer kontrolleres først neste gang de fullføres.',
+        'level_off' => 'Av',
+        'level_warn' => 'Advar',
+        'level_required' => 'Påkrevd',
+        'item_risk_ratings' => 'Begge risikoklassifiseringene (sannsynlighet og konsekvens)',
+        'item_checklist' => 'Alle obligatoriske sjekklistetrinn besvart',
+        'required_heading' => 'Kreves før denne endringen kan fullføres:',
+        'warn_heading' => 'Anbefales før fullføring:',
+        'refused' => 'Denne endringen kan ikke fullføres ennå. Mangler fortsatt: {items}.',
+        'help' => '<strong>Hva en endring må ha før den fullføres:</strong> under <strong>Innstillinger &rarr; Typer</strong> kan hver type kontrollere, før en endring går til en status i fasen Ferdig (Fullført eller Mislyktes): begge risikoklassifiseringene, risikovurderingen, testplanen, tilbakerullingsplanen, gjennomgangen etter implementering, og at alle obligatoriske sjekklistetrinn er besvart. <strong>Av</strong> kontrollerer ingenting (alle typer starter der); <strong>Advar</strong> viser under Status hva som mangler, og blokkerer aldri; <strong>Påkrevd</strong> avviser lagringen til det er på plass - uansett hvordan endringen lagres, REST API-et inkludert. En endring uten klassifisering av sannsynlighet eller konsekvens er <em>Ikke vurdert</em>: det generelle feltet Konsekvens og risikoteksten erstatter aldri en klassifisering. En endring kan fortsatt lagres som den er i enhver tidligere fase.',
+    ],
 ];

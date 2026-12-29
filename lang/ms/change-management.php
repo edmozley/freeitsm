@@ -991,4 +991,18 @@ return [
         'timeline_removed' => 'membuang senarai semak {title}',
         'timeline_answer' => 'menjawab satu langkah pada {title}: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Sebelum perubahan jenis ini diselesaikan',
+        'settings_help' => 'Mati: tidak disemak. Amaran: ditunjukkan kepada analis, tidak pernah menyekat. Diperlukan: perubahan tidak boleh beralih ke status peringkat Selesai (Selesai, Gagal) tanpanya - tidak kira cara ia disimpan. Perubahan sedia ada hanya disemak apabila ia diselesaikan kali berikutnya.',
+        'level_off' => 'Mati',
+        'level_warn' => 'Amaran',
+        'level_required' => 'Diperlukan',
+        'item_risk_ratings' => 'Kedua-dua penarafan risiko (kebarangkalian dan impak)',
+        'item_checklist' => 'Setiap langkah wajib senarai semak dijawab',
+        'required_heading' => 'Diperlukan sebelum perubahan ini boleh diselesaikan:',
+        'warn_heading' => 'Disyorkan sebelum diselesaikan:',
+        'refused' => 'Perubahan ini belum boleh diselesaikan. Masih diperlukan: {items}.',
+        'help' => '<strong>Apa yang perlu ada pada perubahan sebelum ia diselesaikan:</strong> dalam <strong>Tetapan &rarr; Jenis</strong>, setiap jenis boleh menyemak, sebelum perubahan beralih ke status peringkat Selesai (Selesai atau Gagal): kedua-dua penarafan risiko, penilaian risiko, pelan ujian, pelan pengunduran, semakan pasca-pelaksanaan, dan setiap langkah wajib senarai semak dijawab. <strong>Mati</strong> tidak menyemak apa-apa (setiap jenis bermula di situ); <strong>Amaran</strong> menunjukkan apa yang tiada di bawah Status dan tidak pernah menyekat; <strong>Diperlukan</strong> menolak simpanan sehingga ia ada - tidak kira cara perubahan disimpan, termasuk REST API. Perubahan tanpa penarafan kebarangkalian atau impak ialah <em>Belum dinilai</em>: medan Impak umum dan teks risiko tidak pernah menggantikan penarafan. Perubahan masih boleh disimpan seadanya pada mana-mana peringkat lebih awal.',
+    ],
 ];

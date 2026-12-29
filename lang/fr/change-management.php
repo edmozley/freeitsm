@@ -991,4 +991,18 @@ return [
         'timeline_removed' => 'a retiré la liste de contrôle {title}',
         'timeline_answer' => 'a répondu à une étape de {title} : {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Avant qu\'un changement de ce type soit terminé',
+        'settings_help' => 'Désactivé : non vérifié. Avertir : affiché à l\'analyste, ne bloque jamais. Requis : un changement ne peut pas passer à un statut de l\'étape Terminé (Terminé, Échoué) sans cela - quelle que soit la façon dont il est enregistré. Les changements existants ne sont vérifiés que lors de leur prochaine clôture.',
+        'level_off' => 'Désactivé',
+        'level_warn' => 'Avertir',
+        'level_required' => 'Requis',
+        'item_risk_ratings' => 'Les deux cotations de risque (probabilité et impact)',
+        'item_checklist' => 'Toutes les étapes obligatoires de la liste de contrôle ont une réponse',
+        'required_heading' => 'Nécessaire avant que ce changement puisse être terminé :',
+        'warn_heading' => 'Recommandé avant de terminer :',
+        'refused' => 'Ce changement ne peut pas encore être terminé. Il manque encore : {items}.',
+        'help' => '<strong>Ce qu\'un changement doit avoir avant d\'être terminé :</strong> dans <strong>Paramètres &rarr; Types</strong>, chaque type peut vérifier, avant qu\'un changement passe à un statut de l\'étape Terminé (Terminé ou Échoué) : les deux cotations de risque, l\'évaluation des risques, le plan de test, le plan de retour arrière, la revue post-implémentation et la réponse à toutes les étapes obligatoires de la liste de contrôle. <strong>Désactivé</strong> ne vérifie rien (chaque type commence ainsi) ; <strong>Avertir</strong> affiche ce qui manque sous Statut et ne bloque jamais ; <strong>Requis</strong> refuse l\'enregistrement tant que ce n\'est pas là - quelle que soit la façon dont le changement est enregistré, API REST comprise. Un changement sans cotation de probabilité ou d\'impact est <em>Non évalué</em> : le champ général Impact et le texte sur le risque ne remplacent jamais une cotation. Un changement peut toujours être enregistré tel quel à n\'importe quelle étape antérieure.',
+    ],
 ];

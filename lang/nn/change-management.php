@@ -991,4 +991,18 @@ return [
         'timeline_removed' => 'fjerna sjekklista {title}',
         'timeline_answer' => 'svarte på eit steg i {title}: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Før ei endring av denne typen blir fullført',
+        'settings_help' => 'Av: blir ikkje kontrollert. Åtvar: blir vist for analytikaren, blokkerer aldri. Påkravd: ei endring kan ikkje gå til ein status i fasen Ferdig (Fullført, Feila) utan det - same korleis ho blir lagra. Eksisterande endringar blir kontrollerte først neste gong dei blir fullførte.',
+        'level_off' => 'Av',
+        'level_warn' => 'Åtvar',
+        'level_required' => 'Påkravd',
+        'item_risk_ratings' => 'Begge risikoklassifiseringane (sannsyn og påverknad)',
+        'item_checklist' => 'Alle obligatoriske sjekklistesteg svarte på',
+        'required_heading' => 'Krav før denne endringa kan fullførast:',
+        'warn_heading' => 'Tilrådd før fullføring:',
+        'refused' => 'Denne endringa kan ikkje fullførast enno. Manglar framleis: {items}.',
+        'help' => '<strong>Kva ei endring må ha før ho blir fullført:</strong> under <strong>Innstillingar &rarr; Typar</strong> kan kvar type kontrollere, før ei endring går til ein status i fasen Ferdig (Fullført eller Feila): begge risikoklassifiseringane, risikovurderinga, testplanen, tilbakerullingsplanen, gjennomgangen etter implementering, og at alle obligatoriske sjekklistesteg er svarte på. <strong>Av</strong> kontrollerer ingenting (alle typar startar der); <strong>Åtvar</strong> viser under Status kva som manglar, og blokkerer aldri; <strong>Påkravd</strong> avviser lagringa til det er på plass - same korleis endringa blir lagra, REST API-et medrekna. Ei endring utan klassifisering av sannsyn eller påverknad er <em>Ikkje vurdert</em>: det generelle feltet Påverknad og risikoteksten erstattar aldri ei klassifisering. Ei endring kan framleis lagrast som ho er i alle tidlegare fasar.',
+    ],
 ];

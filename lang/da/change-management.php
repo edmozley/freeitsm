@@ -990,4 +990,18 @@ return [
         'timeline_removed' => 'fjernede tjeklisten {title}',
         'timeline_answer' => 'besvarede et trin i {title}: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Før en ændring af denne type afsluttes',
+        'settings_help' => 'Fra: kontrolleres ikke. Advar: vises for analytikeren, blokerer aldrig. Påkrævet: en ændring kan ikke gå til en status i fasen Færdig (Gennemført, Mislykkedes) uden det - uanset hvordan den gemmes. Eksisterende ændringer kontrolleres først, næste gang de afsluttes.',
+        'level_off' => 'Fra',
+        'level_warn' => 'Advar',
+        'level_required' => 'Påkrævet',
+        'item_risk_ratings' => 'Begge risikoindplaceringer (sandsynlighed og konsekvens)',
+        'item_checklist' => 'Alle obligatoriske tjeklistetrin besvaret',
+        'required_heading' => 'Kræves, før denne ændring kan afsluttes:',
+        'warn_heading' => 'Anbefales før afslutning:',
+        'refused' => 'Denne ændring kan ikke afsluttes endnu. Mangler stadig: {items}.',
+        'help' => '<strong>Hvad en ændring skal have, før den afsluttes:</strong> under <strong>Indstillinger &rarr; Typer</strong> kan hver type kontrollere, før en ændring går til en status i fasen Færdig (Gennemført eller Mislykkedes): begge risikoindplaceringer, risikovurderingen, testplanen, reversérplanen, den efterfølgende gennemgang, og at alle obligatoriske tjeklistetrin er besvaret. <strong>Fra</strong> kontrollerer intet (alle typer starter der); <strong>Advar</strong> viser under Status, hvad der mangler, og blokerer aldrig; <strong>Påkrævet</strong> afviser gemningen, indtil det er der - uanset hvordan ændringen gemmes, REST API\'et medregnet. En ændring uden indplacering af sandsynlighed eller konsekvens er <em>Ikke vurderet</em>: det generelle felt Konsekvens og risikoteksten træder aldrig i stedet for en indplacering. En ændring kan stadig gemmes, som den er, i enhver tidligere fase.',
+    ],
 ];

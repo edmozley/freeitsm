@@ -990,4 +990,18 @@ return [
         'timeline_removed' => 'quitó la lista de comprobación {title}',
         'timeline_answer' => 'respondió un paso de {title}: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Antes de completar un cambio de este tipo',
+        'settings_help' => 'Desactivado: no se comprueba. Advertir: se muestra al analista, nunca bloquea. Requerido: un cambio no puede pasar a un estado de la fase Hecho (Completado, Fallido) sin ello, se guarde como se guarde. Los cambios existentes solo se comprueban la próxima vez que se completen.',
+        'level_off' => 'Desactivado',
+        'level_warn' => 'Advertir',
+        'level_required' => 'Requerido',
+        'item_risk_ratings' => 'Ambas valoraciones de riesgo (probabilidad e impacto)',
+        'item_checklist' => 'Todos los pasos obligatorios de la lista de comprobación respondidos',
+        'required_heading' => 'Necesario antes de poder completar este cambio:',
+        'warn_heading' => 'Recomendado antes de completar:',
+        'refused' => 'Este cambio aún no se puede completar. Todavía falta: {items}.',
+        'help' => '<strong>Lo que un cambio debe tener antes de completarse:</strong> en <strong>Configuración &rarr; Tipos</strong>, cada tipo puede comprobar, antes de que un cambio pase a un estado de la fase Hecho (Completado o Fallido): ambas valoraciones de riesgo, la evaluación de riesgos, el plan de pruebas, el plan de reversión, la revisión posterior a la implementación y que todos los pasos obligatorios de la lista de comprobación estén respondidos. <strong>Desactivado</strong> no comprueba nada (todos los tipos empiezan así); <strong>Advertir</strong> muestra lo que falta bajo Estado y nunca bloquea; <strong>Requerido</strong> rechaza el guardado hasta que esté, se guarde el cambio como se guarde, incluida la API REST. Un cambio sin valoración de probabilidad o impacto está <em>Sin evaluar</em>: el campo general Impacto y el texto de riesgo nunca sustituyen a una valoración. Un cambio se puede seguir guardando tal como está en cualquier fase anterior.',
+    ],
 ];

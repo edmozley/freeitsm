@@ -910,4 +910,18 @@ return [
         'tip_views' => 'Chế độ xem bảng đã lưu',
         'tip_views_desc' => 'Trên bảng, Lưu chế độ xem giữ các cột, cách sắp xếp và bộ lọc dưới một tên và Chế độ xem mở thư viện. Bảng nhớ chế độ xem bạn chọn gần nhất và mở bằng chế độ đó lần sau, trên mọi trình duyệt - cho đến khi bạn chọn chế độ khác hoặc dùng Đặt lại, sau đó bảng sẽ mở lại bằng chế độ xem mặc định của bạn.',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Trước khi một thay đổi thuộc loại này được hoàn thành',
+        'settings_help' => 'Tắt: không kiểm tra. Cảnh báo: hiển thị cho chuyên viên, không bao giờ chặn. Bắt buộc: thay đổi không thể chuyển sang trạng thái thuộc giai đoạn Hoàn tất (Hoàn thành, Thất bại) nếu thiếu mục này - dù được lưu theo cách nào. Các thay đổi hiện có chỉ được kiểm tra vào lần hoàn thành tiếp theo.',
+        'level_off' => 'Tắt',
+        'level_warn' => 'Cảnh báo',
+        'level_required' => 'Bắt buộc',
+        'item_risk_ratings' => 'Cả hai mức xếp hạng rủi ro (khả năng xảy ra và tác động)',
+        'item_checklist' => 'Mọi bước bắt buộc trong danh sách kiểm tra đã được trả lời',
+        'required_heading' => 'Cần có trước khi có thể hoàn thành thay đổi này:',
+        'warn_heading' => 'Nên có trước khi hoàn thành:',
+        'refused' => 'Chưa thể hoàn thành thay đổi này. Vẫn cần: {items}.',
+        'help' => '<strong>Một thay đổi phải có gì trước khi được hoàn thành:</strong> trong <strong>Cài đặt &rarr; Loại</strong>, mỗi loại có thể kiểm tra, trước khi thay đổi chuyển sang trạng thái thuộc giai đoạn Hoàn tất (Hoàn thành hoặc Thất bại): cả hai mức xếp hạng rủi ro, đánh giá rủi ro, kế hoạch kiểm thử, kế hoạch hoàn nguyên, đánh giá sau triển khai, và mọi bước bắt buộc trong danh sách kiểm tra đã được trả lời. <strong>Tắt</strong> không kiểm tra gì (mọi loại đều bắt đầu ở đó); <strong>Cảnh báo</strong> hiển thị những gì còn thiếu bên dưới Trạng thái và không bao giờ chặn; <strong>Bắt buộc</strong> từ chối lưu cho đến khi có đủ - dù thay đổi được lưu theo cách nào, kể cả qua REST API. Thay đổi chưa có xếp hạng khả năng xảy ra hoặc tác động là <em>Chưa đánh giá</em>: trường Tác động chung và văn bản rủi ro không bao giờ thay thế cho một xếp hạng. Thay đổi vẫn có thể được lưu như hiện tại ở bất kỳ giai đoạn nào trước đó.',
+    ],
 ];

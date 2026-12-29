@@ -990,4 +990,18 @@ return [
         'timeline_removed' => 'hat die Checkliste {title} entfernt',
         'timeline_answer' => 'hat einen Schritt in {title} beantwortet: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Bevor ein Change dieses Typs abgeschlossen wird',
+        'settings_help' => 'Aus: nicht geprüft. Warnen: wird dem Analysten angezeigt, blockiert nie. Erforderlich: Ein Change kann ohne dies nicht in einen Status der Phase Erledigt (Abgeschlossen, Fehlgeschlagen) wechseln - egal auf welchem Weg er gespeichert wird. Bestehende Changes werden erst geprüft, wenn sie das nächste Mal abgeschlossen werden.',
+        'level_off' => 'Aus',
+        'level_warn' => 'Warnen',
+        'level_required' => 'Erforderlich',
+        'item_risk_ratings' => 'Beide Risikoeinstufungen (Eintrittswahrscheinlichkeit und Auswirkung)',
+        'item_checklist' => 'Alle Pflichtschritte der Checkliste beantwortet',
+        'required_heading' => 'Erforderlich, bevor dieser Change abgeschlossen werden kann:',
+        'warn_heading' => 'Empfohlen vor dem Abschluss:',
+        'refused' => 'Dieser Change kann noch nicht abgeschlossen werden. Noch erforderlich: {items}.',
+        'help' => '<strong>Was ein Change vor dem Abschluss haben muss:</strong> Unter <strong>Einstellungen &rarr; Typen</strong> kann jeder Typ prüfen, bevor ein Change in einen Status der Phase Erledigt (Abgeschlossen oder Fehlgeschlagen) wechselt: beide Risikoeinstufungen, die Risikobewertung, den Testplan, den Rollback-Plan, das Post-Implementation-Review und ob alle Pflichtschritte der Checkliste beantwortet sind. <strong>Aus</strong> prüft nichts (jeder Typ beginnt so); <strong>Warnen</strong> zeigt unter Status, was fehlt, und blockiert nie; <strong>Erforderlich</strong> verweigert das Speichern, bis es vorhanden ist - egal wie der Change gespeichert wird, die REST-API eingeschlossen. Ein Change ohne Einstufung der Eintrittswahrscheinlichkeit oder Auswirkung ist <em>Nicht bewertet</em>: Das allgemeine Feld Auswirkung und der Risikotext ersetzen nie eine Einstufung. Ein Change kann in jeder früheren Phase weiterhin so gespeichert werden, wie er ist.',
+    ],
 ];

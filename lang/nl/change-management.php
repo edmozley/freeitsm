@@ -991,4 +991,18 @@ return [
         'timeline_removed' => 'heeft de checklist {title} verwijderd',
         'timeline_answer' => 'heeft een stap in {title} beantwoord: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Voordat een wijziging van dit type wordt voltooid',
+        'settings_help' => 'Uit: niet gecontroleerd. Waarschuwen: getoond aan de analist, blokkeert nooit. Vereist: een wijziging kan zonder dit niet naar een status in de fase Gereed (Voltooid, Mislukt) - op welke manier ze ook wordt opgeslagen. Bestaande wijzigingen worden pas gecontroleerd wanneer ze de volgende keer worden voltooid.',
+        'level_off' => 'Uit',
+        'level_warn' => 'Waarschuwen',
+        'level_required' => 'Vereist',
+        'item_risk_ratings' => 'Beide risicoscores (waarschijnlijkheid en impact)',
+        'item_checklist' => 'Elke verplichte checkliststap beantwoord',
+        'required_heading' => 'Nodig voordat deze wijziging kan worden voltooid:',
+        'warn_heading' => 'Aanbevolen voor voltooiing:',
+        'refused' => 'Deze wijziging kan nog niet worden voltooid. Nog nodig: {items}.',
+        'help' => '<strong>Wat een wijziging moet hebben voordat ze wordt voltooid:</strong> in <strong>Instellingen &rarr; Types</strong> kan elk type controleren, voordat een wijziging naar een status in de fase Gereed (Voltooid of Mislukt) gaat: beide risicoscores, de risicobeoordeling, het testplan, het terugrolplan, de evaluatie na implementatie, en of elke verplichte checkliststap is beantwoord. <strong>Uit</strong> controleert niets (elk type begint daar); <strong>Waarschuwen</strong> toont onder Status wat er ontbreekt en blokkeert nooit; <strong>Vereist</strong> weigert het opslaan tot het er is - hoe de wijziging ook wordt opgeslagen, de REST API inbegrepen. Een wijziging zonder score voor waarschijnlijkheid of impact is <em>Niet beoordeeld</em>: het algemene veld Impact en de risicotekst vervangen nooit een score. Een wijziging kan in elke eerdere fase nog steeds worden opgeslagen zoals ze is.',
+    ],
 ];

@@ -991,4 +991,18 @@ return [
         'timeline_removed' => 'removeu a lista de verificação {title}',
         'timeline_answer' => 'respondeu a uma etapa de {title}: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Antes que uma mudança deste tipo seja concluída',
+        'settings_help' => 'Desativada: não verificado. Avisar: mostrado ao analista, nunca bloqueia. Obrigatório: uma mudança não pode passar para uma situação da fase Concluído (Concluída, Falhou) sem isso - seja qual for a forma como é salva. Mudanças existentes só são verificadas na próxima vez em que forem concluídas.',
+        'level_off' => 'Desativada',
+        'level_warn' => 'Avisar',
+        'level_required' => 'Obrigatório',
+        'item_risk_ratings' => 'As duas classificações de risco (probabilidade e impacto)',
+        'item_checklist' => 'Toda etapa obrigatória da lista de verificação respondida',
+        'required_heading' => 'Necessário antes que esta mudança possa ser concluída:',
+        'warn_heading' => 'Recomendado antes de concluir:',
+        'refused' => 'Esta mudança ainda não pode ser concluída. Ainda falta: {items}.',
+        'help' => '<strong>O que uma mudança precisa ter antes de ser concluída:</strong> em <strong>Configurações &rarr; Tipos</strong>, cada tipo pode verificar, antes que uma mudança passe para uma situação da fase Concluído (Concluída ou Falhou): as duas classificações de risco, a avaliação de risco, o plano de teste, o plano de reversão, a revisão pós-implementação e toda etapa obrigatória da lista de verificação respondida. <strong>Desativada</strong> não verifica nada (todo tipo começa assim); <strong>Avisar</strong> mostra o que falta abaixo de Situação e nunca bloqueia; <strong>Obrigatório</strong> recusa o salvamento até que esteja presente - seja qual for a forma como a mudança é salva, incluindo a API REST. Uma mudança sem classificação de probabilidade ou impacto fica <em>Não avaliado</em>: o campo geral Impacto e o texto de risco nunca substituem uma classificação. Uma mudança ainda pode ser salva como está em qualquer fase anterior.',
+    ],
 ];

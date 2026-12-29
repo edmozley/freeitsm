@@ -991,4 +991,18 @@ return [
         'timeline_removed' => 'menghapus daftar periksa {title}',
         'timeline_answer' => 'menjawab langkah pada {title}: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Sebelum perubahan jenis ini diselesaikan',
+        'settings_help' => 'Nonaktif: tidak diperiksa. Peringatkan: ditampilkan kepada analis, tidak pernah memblokir. Wajib: perubahan tidak dapat berpindah ke status tahap Selesai (Selesai, Gagal) tanpanya - dengan cara apa pun perubahan disimpan. Perubahan yang sudah ada baru diperiksa saat berikutnya diselesaikan.',
+        'level_off' => 'Nonaktif',
+        'level_warn' => 'Peringatkan',
+        'level_required' => 'Wajib',
+        'item_risk_ratings' => 'Kedua penilaian risiko (kemungkinan dan dampak)',
+        'item_checklist' => 'Setiap langkah wajib daftar periksa dijawab',
+        'required_heading' => 'Diperlukan sebelum perubahan ini dapat diselesaikan:',
+        'warn_heading' => 'Disarankan sebelum menyelesaikan:',
+        'refused' => 'Perubahan ini belum dapat diselesaikan. Masih diperlukan: {items}.',
+        'help' => '<strong>Apa yang harus dimiliki perubahan sebelum diselesaikan:</strong> di <strong>Pengaturan &rarr; Jenis</strong>, setiap jenis dapat memeriksa, sebelum perubahan berpindah ke status tahap Selesai (Selesai atau Gagal): kedua penilaian risiko, evaluasi risiko, rencana pengujian, rencana pengembalian, tinjauan pasca-implementasi, dan setiap langkah wajib daftar periksa dijawab. <strong>Nonaktif</strong> tidak memeriksa apa pun (setiap jenis dimulai di sana); <strong>Peringatkan</strong> menampilkan apa yang kurang di bawah Status dan tidak pernah memblokir; <strong>Wajib</strong> menolak penyimpanan sampai hal itu ada - dengan cara apa pun perubahan disimpan, termasuk REST API. Perubahan tanpa penilaian kemungkinan atau dampak berstatus <em>Belum dinilai</em>: kolom Dampak umum dan teks risiko tidak pernah menggantikan penilaian. Perubahan tetap dapat disimpan apa adanya pada tahap mana pun sebelumnya.',
+    ],
 ];

@@ -991,4 +991,18 @@ return [
         'timeline_removed' => 'ha rimosso la checklist {title}',
         'timeline_answer' => 'ha risposto a un passaggio di {title}: {answer}',
     ],
+
+    'completion' => [
+        'settings_heading' => 'Prima che un cambiamento di questo tipo venga completato',
+        'settings_help' => 'Disattivato: non verificato. Avvisa: mostrato all\'analista, non blocca mai. Obbligatorio: un cambiamento non può passare a uno stato della fase Completato (Completato, Fallito) senza di esso - in qualunque modo venga salvato. I cambiamenti esistenti vengono verificati solo la prossima volta che vengono completati.',
+        'level_off' => 'Disattivato',
+        'level_warn' => 'Avvisa',
+        'level_required' => 'Obbligatorio',
+        'item_risk_ratings' => 'Entrambe le valutazioni del rischio (probabilità e impatto)',
+        'item_checklist' => 'Risposta a ogni passaggio obbligatorio della checklist',
+        'required_heading' => 'Necessario prima che questo cambiamento possa essere completato:',
+        'warn_heading' => 'Consigliato prima del completamento:',
+        'refused' => 'Questo cambiamento non può ancora essere completato. Manca ancora: {items}.',
+        'help' => '<strong>Cosa deve avere un cambiamento prima di essere completato:</strong> in <strong>Impostazioni &rarr; Tipi</strong>, ogni tipo può verificare, prima che un cambiamento passi a uno stato della fase Completato (Completato o Fallito): entrambe le valutazioni del rischio, la valutazione del rischio scritta, il piano di test, il piano di rollback, la revisione post-implementazione e la risposta a ogni passaggio obbligatorio della checklist. <strong>Disattivato</strong> non verifica nulla (ogni tipo parte così); <strong>Avvisa</strong> mostra cosa manca sotto Stato e non blocca mai; <strong>Obbligatorio</strong> rifiuta il salvataggio finché non c\'è - in qualunque modo venga salvato il cambiamento, API REST inclusa. Un cambiamento senza valutazione di probabilità o impatto è <em>Non valutato</em>: il campo generale Impatto e il testo sul rischio non sostituiscono mai una valutazione. Un cambiamento può comunque essere salvato così com\'è in qualsiasi fase precedente.',
+    ],
 ];
