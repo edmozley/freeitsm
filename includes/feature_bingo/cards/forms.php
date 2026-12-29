@@ -47,7 +47,7 @@ return [
         'tier'     => 'extra',
         'category' => 'customer',
         'title'    => 'Catalogue items that share one form',
-        'what'     => 'Several things in the portal catalogue - a monitor, a notebook, a docking station - each with its own name, picture, price and groups, all opening the same form, with the item\'s name filled in for you. Set on Forms -> Catalogue items.',
+        'what'     => 'Several things in the portal catalogue - a monitor, a notebook, a docking station - each with its own name, picture, price and groups, all opening the same form, with the item\'s name and price filled in for you - and a total of the chosen item\'s price times how many. Set on Forms -> Catalogue items.',
         'why'      => 'One hardware form instead of a copy per item: change a question once and every item changes, and the requests still say exactly what was asked for.',
         'done'     => 'At least one catalogue item is offered in the portal.',
         'link'     => 'forms/catalogue-items.php',
