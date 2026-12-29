@@ -474,7 +474,7 @@
         // self-service.css?v=34 while the portal moved on, so the preview could show a stale copy (GH #643).
         frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8">
             <link rel="stylesheet" href="../../assets/css/theme.css?v=34"><link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-            <link rel="stylesheet" href="../../assets/css/self-service.css?v=36"><link rel="stylesheet" href="../../assets/css/portal-styles.css?v=3"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=3">
+            <link rel="stylesheet" href="../../assets/css/self-service.css?v=36"><link rel="stylesheet" href="../../assets/css/portal-styles.css?v=3"><link rel="stylesheet" href="../../assets/css/portal-designer-preview.css?v=4">
             </head><body></body></html>`;
         frame.addEventListener('load', function () {
             frameReady = true;
