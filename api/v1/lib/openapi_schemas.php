@@ -3694,6 +3694,12 @@ return array (
           'nullable' => true,
           'description' => 'The relationship verb or the property label; null for a child.',
         ),
+        'via_arrow_label' => 
+        array (
+          'type' => 'string',
+          'nullable' => true,
+          'description' => 'The relationship wording that reads along the impact arrow, from via_from to this object (via_label reads the other way, from this object). Null for a child or a property.',
+        ),
         'via_rel_id' => 
         array (
           'type' => 'integer',

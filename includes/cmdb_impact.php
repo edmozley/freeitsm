@@ -279,6 +279,15 @@ function cmdbBlastRadiusMany(PDO $conn, array $rootIds, ?int $tenantScope = null
  * it was reached (via_kind / via_label / from_id / from_name) so the panel can
  * explain the path instead of just listing names.
  *
+ * TRAP (GH #638): two labels, because they are read in opposite directions.
+ *   via_label        reads from the AFFECTED object back to its cause - "A depends on B" -
+ *                    for the panel's sentence ({verb} {source}).
+ *   via_arrow_label  reads along the impact ARROW, cause -> affected - "B is depended on
+ *                    by A" - for anything drawn as an arrow (the Impact Diagram). Using
+ *                    via_label on an arrow made every relationship label read backwards.
+ * A property edge has no inverse wording, so its via_arrow_label is NULL (the diagram
+ * keeps the property's label, dashed); a child edge has neither.
+ *
  * @param array $fromIds  cmdb_objects ids of the current frontier; cast to int and de-duplicated here
  * @param ?int $tenantScope  company the reached objects must belong to; null means no limit
  */
@@ -316,7 +325,7 @@ function cmdbImpactEdgesFrom(PDO $conn, array $fromIds, ?int $tenantScope = null
 
     // 1. Containment: parent fails, children go with it.
     $sql = "SELECT o.id, o.name, c.name AS class_name, o.parent_id AS via_from,
-                   'child' AS via_kind, NULL AS via_label, NULL AS via_rel_id, NULL AS via_type_id
+                   'child' AS via_kind, NULL AS via_label, NULL AS via_arrow_label, NULL AS via_rel_id, NULL AS via_type_id
               FROM cmdb_objects o
               JOIN cmdb_classes c ON c.id = o.class_id
              WHERE o.parent_id IN ($ph) $tenantSql";
@@ -327,7 +336,7 @@ function cmdbImpactEdgesFrom(PDO $conn, array $fromIds, ?int $tenantScope = null
     // 2a. Relationships where the TO side failing affects the FROM side
     //     ("A depends on B" — B is in $fromIds, A is affected).
     $sql = "SELECT o.id, o.name, c.name AS class_name, r.to_object_id AS via_from,
-                   'relationship' AS via_kind, rt.verb AS via_label, r.id AS via_rel_id, r.relationship_type_id AS via_type_id
+                   'relationship' AS via_kind, rt.verb AS via_label, rt.inverse_verb AS via_arrow_label, r.id AS via_rel_id, r.relationship_type_id AS via_type_id
               FROM cmdb_object_relationships r
               JOIN cmdb_objects o ON o.id = r.from_object_id
               JOIN cmdb_classes c ON c.id = o.class_id
@@ -343,7 +352,7 @@ function cmdbImpactEdgesFrom(PDO $conn, array $fromIds, ?int $tenantScope = null
     //     ("A hosts B" — A is in $fromIds, B is affected). Labelled with the
     //     inverse verb, because it reads from the affected object's side.
     $sql = "SELECT o.id, o.name, c.name AS class_name, r.from_object_id AS via_from,
-                   'relationship' AS via_kind, rt.inverse_verb AS via_label, r.id AS via_rel_id, r.relationship_type_id AS via_type_id
+                   'relationship' AS via_kind, rt.inverse_verb AS via_label, rt.verb AS via_arrow_label, r.id AS via_rel_id, r.relationship_type_id AS via_type_id
               FROM cmdb_object_relationships r
               JOIN cmdb_objects o ON o.id = r.to_object_id
               JOIN cmdb_classes c ON c.id = o.class_id
@@ -358,7 +367,7 @@ function cmdbImpactEdgesFrom(PDO $conn, array $fromIds, ?int $tenantScope = null
     // 3. object_ref properties flagged as dependencies: the referenced object
     //    failing affects whoever points at it.
     $sql = "SELECT o.id, o.name, c.name AS class_name, op.value_object_id AS via_from,
-                   'property' AS via_kind, p.label AS via_label, NULL AS via_rel_id, NULL AS via_type_id
+                   'property' AS via_kind, p.label AS via_label, NULL AS via_arrow_label, NULL AS via_rel_id, NULL AS via_type_id
               FROM cmdb_object_properties op
               JOIN cmdb_class_properties p ON p.id = op.property_id
               JOIN cmdb_objects o ON o.id = op.object_id

@@ -126,7 +126,9 @@ try {
             'from_ref'             => 'o' . (int) $n['via_from'],
             'to_ref'               => 'o' . (int) $n['id'],
             'cmdb_relationship_id' => $n['via_rel_id'] ?? null,
-            'label'                => $n['via_label'] ?: null,
+            // TRAP (GH #638): the arrow runs cause -> affected, so it needs the label that reads
+            // that way (via_arrow_label); via_label reads the other way, for the panel.
+            'label'                => ($n['via_kind'] === 'relationship' ? ($n['via_arrow_label'] ?? null) : $n['via_label']) ?: null,
             'line_style'           => $n['via_kind'] === 'relationship' ? 'solid' : 'dashed',
         ];
     }

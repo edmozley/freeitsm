@@ -17,6 +17,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *   - an inactive team is refused as a new value but kept when already stored;
  *   - a removed record reads back as 'removed', an unreachable company as 'hidden';
  *   - the picker, the delete summary, Data quality and the analyst leaving checks;
+ *   - Data quality's required check sees a filled-in record property (GH #638 - it read
+ *     value_object_id only; control: on 7.13.0 the first #638 check fails);
  *   - a property's type cannot change once values exist if that would misread them.
  * Every refusal has a positive control beside it. Everything ZZ is removed in finally.
  *
@@ -138,6 +140,17 @@ try {
     check('an inactive team is not offered', !in_array("$tag Old team", $p, true));
     $p = $names(cmdbRecordSearch($conn, 'company', 'ZZ ' . $tag, $tA, [$tA]));
     check('a company outside your reach is not offered', !in_array("ZZ $tag Globex", $p, true));
+
+    echo "Data quality: a required record property that is filled in (GH #638)\n";
+    $conn->exec("UPDATE cmdb_class_properties SET is_required = 1 WHERE class_id = $cls AND property_key IN ('person', 'company')");
+    $miss = fn() => array_values(array_filter(cmdbAuditRequiredMissing($conn, $admin)['items'], fn($i) => (int)$i['object_id'] === $ciA));
+    $hits = $miss();
+    check('a filled-in required person or company is not reported missing', !$hits, json_encode($hits));
+    $conn->prepare("UPDATE cmdb_object_properties SET value_ref_id = NULL WHERE object_id = ? AND property_id = ?")->execute([$ciA, $pid('company')]);
+    $hits = array_column($miss(), 'detail');
+    check('...and a blank one is (positive control)', $hits === ['Company'], json_encode($hits));
+    $conn->prepare("UPDATE cmdb_object_properties SET value_ref_id = ? WHERE object_id = ? AND property_id = ?")->execute([$tB, $ciA, $pid('company')]);
+    $conn->exec("UPDATE cmdb_class_properties SET is_required = 0 WHERE class_id = $cls");
 
     echo "Deleting a record a CI points at\n";
     $refs = cmdbRecordReferences($conn, 'person', $userA, null);

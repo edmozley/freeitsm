@@ -90,6 +90,12 @@ function cmdbAuditResult(string $key, string $severity, int $count, array $items
  */
 function cmdbAuditRequiredMissing(PDO $conn, int $analystId): array {
     [$tSql, $tArgs] = activeTenantFilter($conn, $analystId, 'o');
+    /* TRAP (GH #638): a value lives in ONE of these columns, and every value column must be
+       here. Record properties (company, person, team, location... - cmdb_record_refs.php)
+       store theirs in value_ref_id; leaving it out reported a filled-in Business owner as
+       missing. Before Database Verification there is no such column, so it is added only then. */
+    require_once __DIR__ . '/cmdb_record_refs.php';
+    $refBlank = cmdbRecordRefsReady($conn) ? ' AND op.value_ref_id IS NULL' : '';
     $from = "FROM cmdb_objects o
              JOIN cmdb_classes c ON c.id = o.class_id
              JOIN cmdb_class_properties p ON p.class_id = o.class_id AND p.is_required = 1
@@ -97,7 +103,7 @@ function cmdbAuditRequiredMissing(PDO $conn, int $analystId): array {
             WHERE (op.id IS NULL
                    OR (op.value_text IS NULL AND op.value_number IS NULL
                        AND op.value_date IS NULL AND op.value_boolean IS NULL
-                       AND op.value_object_id IS NULL)) $tSql";
+                       AND op.value_object_id IS NULL$refBlank)) $tSql";
 
     $st = $conn->prepare("SELECT COUNT(*) $from");
     $st->execute($tArgs);
