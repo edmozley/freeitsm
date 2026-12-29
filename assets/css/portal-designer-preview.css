@@ -20,14 +20,16 @@ body { margin: 0; }
    and the request pills), not in self-service.css, so the preview carries a copy -
    keep them in step with that file. */
 .ap-waiting { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px);
-    margin: 0 0 18px; padding: var(--space-3, 12px) var(--space-4, 16px); border-radius: var(--radius-xl, 10px); text-decoration: none;
+    margin: 0 0 var(--space-4, 16px); padding: var(--space-3, 12px) var(--space-4, 16px); border-radius: var(--radius-xl, 10px); text-decoration: none;
     background: var(--info-bg); color: var(--info-text); border-left: 4px solid var(--ss-accent, var(--accent)); font-size: var(--font-size-lg, 14px); }
 body.ss-dashboard-cards .ap-waiting { margin: 0; }
 /* The space under Training and Your requests. On the portal it comes from #trainingSection and
-   #requestsSection { margin-bottom: 22px } in self-service/index.php; the preview's copies have no
-   ids, so without this the next block sat hard against them (Ed, 29 Dec 2026). Keep in step. */
+   #requestsSection (the page's stack rhythm) in self-service/index.php; the preview's copies have no
+   ids, so without this the next block sat hard against them (Ed, 29 Dec 2026). Keep in step.
+   (The portal's approvals banner has a margin no token matches, so the preview keeps --space-4 -
+   a hair tighter, not visible.) */
 .pdp-w[data-widget="training"] > .portal-section,
-.pdp-w[data-widget="requests"] > .portal-section { margin-bottom: 22px; }
+.pdp-w[data-widget="requests"] > .portal-section { margin-bottom: var(--pd-stack, 22px); }
 .req-pill { display: inline-block; font-size: var(--font-size-sm, 12px); font-weight: 600; padding: var(--space-1, 4px) var(--space-3, 12px); border-radius: var(--radius-pill, 999px); }
 .req-pill.sent { background: var(--info-bg, #e0f2fe); color: var(--info-text, #075985); }
 /* The resize handle along a block's bottom edge (a block that takes a height). */
