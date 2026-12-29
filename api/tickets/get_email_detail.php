@@ -251,14 +251,30 @@ try {
     // module's tables aren't present yet.
     $email['problems'] = [];
     if (moduleIsEnabled($conn, 'problems')) try {   // GH #217: none while Problems is switched off
-        $pq = $conn->prepare(
-            "SELECT p.id, p.problem_number, p.title, ps.name AS status, p.is_known_error, p.workaround
-             FROM problem_tickets pt
-             JOIN problems p ON p.id = pt.problem_id
-             LEFT JOIN problem_statuses ps ON ps.id = p.status_id
-             WHERE pt.ticket_id = ? ORDER BY p.created_datetime DESC"
-        );
-        $pq->execute([(int) $email['ticket_id']]);
+        // GH #650: priority, owner and whether the status is closed, for the workspace's grouped
+        // Links view (open problems first). The plain query is kept as the fallback.
+        try {
+            $pq = $conn->prepare(
+                "SELECT p.id, p.problem_number, p.title, ps.name AS status, p.is_known_error, p.workaround,
+                        ps.is_closed AS status_is_closed, pp.name AS priority, pa.full_name AS assigned_name
+                 FROM problem_tickets pt
+                 JOIN problems p ON p.id = pt.problem_id
+                 LEFT JOIN problem_statuses ps ON ps.id = p.status_id
+                 LEFT JOIN problem_priorities pp ON pp.id = p.priority_id
+                 LEFT JOIN analysts pa ON pa.id = p.assigned_analyst_id
+                 WHERE pt.ticket_id = ? ORDER BY p.created_datetime DESC"
+            );
+            $pq->execute([(int) $email['ticket_id']]);
+        } catch (PDOException $e) {
+            $pq = $conn->prepare(
+                "SELECT p.id, p.problem_number, p.title, ps.name AS status, p.is_known_error, p.workaround
+                 FROM problem_tickets pt
+                 JOIN problems p ON p.id = pt.problem_id
+                 LEFT JOIN problem_statuses ps ON ps.id = p.status_id
+                 WHERE pt.ticket_id = ? ORDER BY p.created_datetime DESC"
+            );
+            $pq->execute([(int) $email['ticket_id']]);
+        }
         $email['problems'] = $pq->fetchAll(PDO::FETCH_ASSOC);
     } catch (Exception $e) { /* module not installed yet */ }
 
@@ -267,14 +283,33 @@ try {
     // change_number is derived (CHG-####) from the id, so only id/title/status here.
     $email['changes'] = [];
     if (moduleIsEnabled($conn, 'changes')) try {   // GH #217: none while Changes is switched off
-        $cq = $conn->prepare(
-            "SELECT c.id, c.title, cs.name AS status
-             FROM change_tickets ct
-             JOIN changes c ON c.id = ct.change_id
-             LEFT JOIN change_statuses cs ON cs.id = c.status_id
-             WHERE ct.ticket_id = ? ORDER BY c.created_datetime DESC"
-        );
-        $cq->execute([(int) $email['ticket_id']]);
+        // GH #650: type, priority, owner, risk and when the work is planned, for the workspace's
+        // grouped Links view. The plain query is kept as the fallback for an install whose risk
+        // columns Database Verification has not added yet.
+        try {
+            $cq = $conn->prepare(
+                "SELECT c.id, c.title, cs.name AS status, cs.is_closed AS status_is_closed,
+                        ct2.name AS type_name, cp.name AS priority, ca.full_name AS assigned_name,
+                        c.risk_level, c.risk_score, c.work_start_datetime
+                 FROM change_tickets ct
+                 JOIN changes c ON c.id = ct.change_id
+                 LEFT JOIN change_statuses cs ON cs.id = c.status_id
+                 LEFT JOIN change_types ct2 ON ct2.id = c.change_type_id
+                 LEFT JOIN change_priorities cp ON cp.id = c.priority_id
+                 LEFT JOIN analysts ca ON ca.id = c.assigned_to_id
+                 WHERE ct.ticket_id = ? ORDER BY c.created_datetime DESC"
+            );
+            $cq->execute([(int) $email['ticket_id']]);
+        } catch (PDOException $e) {
+            $cq = $conn->prepare(
+                "SELECT c.id, c.title, cs.name AS status
+                 FROM change_tickets ct
+                 JOIN changes c ON c.id = ct.change_id
+                 LEFT JOIN change_statuses cs ON cs.id = c.status_id
+                 WHERE ct.ticket_id = ? ORDER BY c.created_datetime DESC"
+            );
+            $cq->execute([(int) $email['ticket_id']]);
+        }
         $email['changes'] = $cq->fetchAll(PDO::FETCH_ASSOC);
     } catch (Exception $e) { /* module not installed yet */ }
 

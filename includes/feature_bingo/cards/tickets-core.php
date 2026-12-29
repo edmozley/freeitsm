@@ -1182,6 +1182,19 @@ return [
         'check'    => ['sql', "SELECT COUNT(*) FROM ticket_audit WHERE field_name = 'Case report' AND (new_value LIKE '%changes%' OR new_value LIKE '%problems%')"],
     ],
     [
+        // GH #650 (@Dr4inder): the workspace's Links tab grouped by kind of record.
+        'id'       => 'tickets.links_grouped',
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'productivity',
+        'title'    => 'Links grouped by kind',
+        'what'     => 'Somebody chose Grouped on the workspace\'s Links tab.',
+        'why'      => 'Tasks, changes, problems and configuration items each in their own section, with the details that matter - which task is open, what the change is and how risky - instead of a row of badges to hover over.',
+        'done'     => 'At least one analyst uses the grouped Links tab.',
+        'link'     => 'tickets/',
+        'check'    => ['sql', "SELECT COUNT(*) FROM user_preferences WHERE preference_key = 'ticket_workspace_links' AND preference_value = 'grouped'"],
+    ],
+    [
         'id'       => 'tickets.participants',
         'module'   => 'tickets',
         'tier'     => 'recommended',

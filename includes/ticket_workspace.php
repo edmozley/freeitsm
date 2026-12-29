@@ -115,5 +115,14 @@ function ticketWorkspaceConfig(PDO $conn, int $analystId): array
     } catch (Throwable) {
         // A preferences table not created yet: nobody has opted out.
     }
-    return ['mode' => ticketWorkspaceMode($conn)->value, 'personal' => $personal, 'ready' => ticketWorkspaceReady($conn)];
+    // GH #650: how this analyst likes the Links tab - 'badges' (the strip, as before) or
+    // 'grouped' (a section per kind of record). A personal choice, saved from the tab itself.
+    $linksView = 'badges';
+    try {
+        $stmt = $conn->prepare("SELECT preference_value FROM user_preferences WHERE analyst_id = ? AND preference_key = 'ticket_workspace_links'");
+        $stmt->execute([$analystId]);
+        if ($stmt->fetchColumn() === 'grouped') $linksView = 'grouped';
+    } catch (Throwable) { /* no preferences table yet: the badges, as before */ }
+    return ['mode' => ticketWorkspaceMode($conn)->value, 'personal' => $personal, 'ready' => ticketWorkspaceReady($conn),
+            'links_view' => $linksView];
 }

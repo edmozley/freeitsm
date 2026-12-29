@@ -83,6 +83,7 @@ if ($miTicket['on']) {
     <link rel="stylesheet" href="../assets/css/ticket-fields.css?v=1">
     <link rel="stylesheet" href="../assets/css/reading-pane.css?v=12">
     <link rel="stylesheet" href="../assets/css/ticket-workspace.css?v=4">
+    <link rel="stylesheet" href="../assets/css/ticket-links-groups.css?v=1">   <?php /* GH #650 */ ?>
     <link rel="stylesheet" href="../assets/css/mobile.css?v=198">
     <link rel="stylesheet" href="../assets/css/data-table.css?v=7">
     <link rel="stylesheet" href="../assets/css/tickets-table.css?v=4">
@@ -1348,6 +1349,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../checklists/ticket_view.js?v=16"></script>
     <script src="../assets/js/ticket-fields.js?v=2"></script>
     <script src="../assets/js/ticket-workspace.js?v=7"></script>
+    <script src="../assets/js/ticket-links-groups.js?v=1"></script>   <?php /* GH #650: the Links tab, grouped */ ?>
     <script src="../assets/js/data-table.js?v=11"></script>
     <!-- Note images open in the Files viewer, in a floating window (GH #226). -->
     <script src="../assets/js/float-window.js?v=3"></script>
@@ -1373,7 +1375,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
     <script src="../assets/js/task-side-panel.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=253"></script>
+    <script src="../assets/js/inbox.js?v=254"></script>
     <?php if ($miTicket['on']): ?><script src="../assets/js/major-incident-ticket.js?v=2"></script><?php endif; ?>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>

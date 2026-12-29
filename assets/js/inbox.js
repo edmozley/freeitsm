@@ -3789,6 +3789,7 @@ function displayEmail(email, recordings) {
     hydrateEmailBodies(readingPane);
     watchPaneCompact(readingPane);
     watchLinksStrip(readingPane);
+    window.TicketLinksGroups?.mount(readingPane, email, workspace);   // GH #650: the Links tab, grouped
 
     loadAiSummary(email.ticket_id);
     if (typeof loadTicketChecklists === "function") loadTicketChecklists(email.ticket_id);

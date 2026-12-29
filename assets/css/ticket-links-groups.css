@@ -1,0 +1,68 @@
+/*
+ * The workspace's Links tab grouped by kind of record (GH #650) - see
+ * assets/js/ticket-links-groups.js. Every rule is under .tlg-bar / .tlg or a panel
+ * with .tlg-on, so the Badges view and the classic reading pane are untouched.
+ */
+
+/* The view switch, at the top of the tab in both views. */
+.tlg-bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2, 8px); margin: 0 0 var(--space-3, 12px); }
+.tlg-bar-label { font-size: var(--font-size-sm, 12px); color: var(--text-muted); }
+.tlg-seg { display: inline-flex; border: thin solid var(--border); border-radius: var(--radius-md, 6px); overflow: hidden; }
+.tlg-seg button { border: 0; background: var(--surface); color: var(--text); font: inherit; font-size: var(--font-size-sm, 12px);
+                  padding: var(--space-1, 4px) var(--space-3, 12px); cursor: pointer; }
+.tlg-seg button + button { border-left: thin solid var(--border); }
+.tlg-seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.tlg-all { margin-left: auto; border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--font-size-sm, 12px); cursor: pointer; padding: 0; }
+.tlg-all:hover { text-decoration: underline; }
+
+/* Grouped: the strip stays on the page (its loaders still fill it, its pickers still open
+   in it) but its badges are not shown. TRAP: never hide .strip-picker-host - Link to...
+   opens its pickers there. */
+.tlg-on .links-strip { padding: 0; border: 0; background: none; min-height: 0; }
+.tlg-on .links-strip > .problem-strip-label,
+.tlg-on .links-strip > .links-strip-pills { display: none; }
+
+/* A group */
+.tlg-group { border: thin solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface); margin-bottom: var(--space-3, 12px); }
+.tlg-head { display: flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-2, 8px) var(--space-3, 12px); }
+.tlg-toggle { display: inline-flex; align-items: center; gap: var(--space-2, 8px); flex: 1; min-width: 0; border: 0; background: none;
+              color: var(--text); font: inherit; font-weight: 600; cursor: pointer; padding: 0; text-align: left; }
+.tlg-caret { color: var(--text-muted); width: 1em; }
+.tlg-count { font-weight: 400; font-size: var(--font-size-sm, 12px); color: var(--text-muted); background: var(--surface-hover);
+             border-radius: var(--radius-pill); padding: 0 var(--space-2, 8px); }
+.tlg-add { border: thin solid var(--border); background: var(--surface); color: var(--accent); font: inherit; font-size: var(--font-size-sm, 12px);
+           border-radius: var(--radius-md, 6px); padding: var(--space-1, 4px) var(--space-2, 8px); cursor: pointer; white-space: nowrap; }
+.tlg-add:hover { background: var(--surface-hover); }
+
+.tlg-rows { border-top: thin solid var(--border); }
+.tlg-row { display: flex; align-items: flex-start; gap: var(--space-2, 8px); padding: var(--space-2, 8px) var(--space-3, 12px); }
+.tlg-row + .tlg-row { border-top: thin solid var(--border); }
+.tlg-main { flex: 1; min-width: 0; }
+/* The badge's own link, copied: a heading-like line, wrapping instead of scrolling. */
+.tlg-link { display: inline-flex; align-items: baseline; gap: var(--space-1, 4px); color: var(--text); text-decoration: none;
+            overflow-wrap: anywhere; font-weight: 500; }
+.tlg-link:hover { color: var(--accent); text-decoration: underline; }
+.tlg-link .pill-text { white-space: normal; overflow: visible; max-width: none; }
+.tlg-ref { color: var(--text-muted); font-weight: 400; }
+.tlg-meta { font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin-top: var(--space-1, 4px); overflow-wrap: anywhere; }
+.tlg-done { display: inline-block; margin-top: var(--space-1, 4px); font-size: var(--font-size-xs, 11px); color: var(--text-muted);
+            border: thin solid var(--border); border-radius: var(--radius-sm, 4px); padding: 0 var(--space-1, 4px); }
+.tlg-row.is-done .tlg-link { color: var(--text-muted); }
+.tlg-subhead { padding: var(--space-2, 8px) var(--space-3, 12px) 0; font-size: var(--font-size-xs, 11px); text-transform: uppercase;
+               letter-spacing: .04em; color: var(--text-muted); }
+.tlg-error { padding: var(--space-2, 8px) var(--space-3, 12px); color: var(--danger-text); background: var(--danger-bg); font-size: var(--font-size-sm, 12px); }
+.tlg-error button { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; padding: 0; margin-left: var(--space-1, 4px); }
+.tlg-empty { color: var(--text-muted); }
+
+/* The row menu: Unlink lives here, one step away from a slip. */
+.tlg-menu { position: relative; flex: none; }
+.tlg-menu > summary { list-style: none; cursor: pointer; color: var(--text-muted); border-radius: var(--radius-sm, 4px);
+                      padding: 0 var(--space-2, 8px); line-height: 1.6; }
+.tlg-menu > summary::-webkit-details-marker { display: none; }
+.tlg-menu > summary:hover, .tlg-menu[open] > summary { background: var(--surface-hover); color: var(--text); }
+.tlg-menu-pop { position: absolute; right: 0; top: 100%; z-index: 30; background: var(--surface); border: thin solid var(--border);
+                border-radius: var(--radius-md, 6px); box-shadow: var(--shadow-2); padding: var(--space-1, 4px); min-width: 8em; }
+.tlg-menu-pop button { display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--danger-text);
+                       font: inherit; font-size: var(--font-size-sm, 12px); padding: var(--space-1, 4px) var(--space-2, 8px);
+                       border-radius: var(--radius-sm, 4px); cursor: pointer; }
+.tlg-menu-pop button:hover { background: var(--surface-hover); }
