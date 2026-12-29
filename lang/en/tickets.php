@@ -3790,6 +3790,8 @@ return [
             'ws_tasks'  => '<strong>Linked tasks open in place:</strong> click a task on the <strong>Work</strong> tab and its own editor opens there - checklists, forms, procedures, subtasks, comments and documents included. <strong>Open separately</strong> opens it in its own window as before; Ctrl-click does the same. You need access to Tasks to edit it.',
             // GH #650 (@Dr4inder): the Links tab grouped by kind of record.
             'ws_links'  => '<strong>The Links tab, grouped:</strong> choose <strong>Grouped</strong> at the top of the <strong>Links</strong> tab for a section per kind of record - tasks, changes, problems, tickets, configuration items, equipment and the rest - each with a count and the details that matter for it: a task\'s status, owner and subtasks, a change\'s status, risk and planned start, a configuration item\'s class. Open work comes first; many configuration items are grouped by class. <strong>+ Link</strong> adds another of that kind, and <strong>Unlink</strong> is in each row\'s <strong>&#8943;</strong> menu and asks first - the record itself is kept. <strong>Badges</strong> goes back to the strip. It is your own choice and is remembered; the reading pane always shows the strip.',
+            // GH #651 (@Dr4inder): a linked record opened beside the list.
+            'ws_open'   => '<strong>Look without leaving the ticket:</strong> in the grouped Links tab, click a change, a problem or a configuration item and it opens beside the list - its status and details, and for a configuration item its properties, its relationships and the open work on it. Nothing in it can be changed there; <strong>Open in the CMDB</strong>, <strong>Open the change</strong> or <strong>Open the problem</strong> opens the full record in a new tab, as does a Ctrl-click or a middle-click on the row. <strong>Close</strong> or Esc goes back to the row you were on. It shows only what the record\'s own page would show you.',
             'ws_safe'   => '<strong>Nothing half-typed is lost:</strong> moving to another ticket, or switching the workspace off, with a reply, a note or a task change unsaved asks you first, and waits for anything still saving.',
             'tb_title'  => 'The ticket table',
             'tb_what'   => 'Choose <strong>Table</strong> instead of <strong>Messages</strong> in the action row at the top of Tickets (or in <strong>System &rarr; Preferences</strong>). The folder you are in becomes the table\'s filter; pick columns, filter and sort them, search, and move through the list 25, 50 or 100 tickets at a time. <strong>Save view</strong> keeps a layout for yourself, your team or everyone.',
@@ -4612,6 +4614,14 @@ return [
             'rel_duplicate_of' => 'Duplicate of',
             'rel_duplicate'  => 'Duplicate',
             'rel_related'    => 'Related',
+            // GH #651: a change, problem or configuration item opened beside the list.
+            'close'          => 'Close',
+            'panel_title'    => 'Details',
+            'panel_loading'  => 'Loading…',
+            'panel_unavailable' => 'That record cannot be shown here.',
+            'open_change'    => 'Open the change',
+            'open_problem'   => 'Open the problem',
+            'open_cmdb_object' => 'Open in the CMDB',
             'groups'         => [
                 'tasks'       => 'Tasks',
                 'changes'     => 'Changes',

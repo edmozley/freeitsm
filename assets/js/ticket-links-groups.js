@@ -26,7 +26,12 @@
  * matched to the badges by POSITION - each renderer draws one badge per row, in order.
  * They are top-level `let`, so they are read by name with a typeof guard, never from window.
  *
- * @wiki Ticket-Workspace-Developer-Guide
+ * OPEN HERE (GH #651): a plain click on a change, a problem or a configuration item opens a
+ * read-only panel beside the list - the record preview's facts plus the longer sections
+ * (api/system/record_preview.php?detail=1, the same gate as the preview badge) - with an
+ * explicit Open link for the full record. Ctrl/Shift/middle-click still follow the link.
+ *
+ * @wiki Ticket-Workspace-Links-Grouped-Developer-Guide
  */
 window.TicketLinksGroups = (function () {
     'use strict';
@@ -53,6 +58,10 @@ window.TicketLinksGroups = (function () {
     const CI_SUBGROUP_AT = 6;   // more configuration items than this: sub-grouped by class
 
     let panel = null, ticketId = 0, email = null, observer = null, pending = false;
+    // GH #651: the record open in the side panel ({type, id} or null), and a token so an answer
+    // for an earlier choice - or another ticket - is never shown.
+    let selected = null, token = 0;
+    const PANEL_TYPES = {changes: 'change', problems: 'problem', cis: 'cmdb_object'};
     const collapsed = new Map();   // ticket id -> Set of group keys the analyst closed (kept across redraws)
 
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -95,14 +104,29 @@ window.TicketLinksGroups = (function () {
             </div>
             <button type="button" class="tlg-all" hidden></button>`;
         panel.prepend(bar);
+        const body = document.createElement('div');
+        body.className = 'tlg-body';
         const groups = document.createElement('div');
         groups.className = 'tlg';
         groups.id = 'tlgGroups';
-        panel.append(groups);
+        const side = document.createElement('aside');
+        side.className = 'tlg-panel';
+        side.id = 'tlgPanel';
+        side.hidden = true;
+        side.setAttribute('aria-labelledby', 'tlgPanelHeading');
+        body.append(groups, side);
+        panel.append(body);
+        selected = null;
+        token++;
         bar.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => choose(b.dataset.view)));
         bar.querySelector('.tlg-all').addEventListener('click', toggleAll);
+        groups.addEventListener('click', onOpenHere, true);   // capture: before the copied link's own onclick
         groups.addEventListener('click', onClick);
         groups.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(true); });
+        side.addEventListener('click', e => { if (e.target.closest('[data-close]')) closePanel(true); });
+        body.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && selected && !panel.querySelector('.tlg-menu[open]')) { e.preventDefault(); closePanel(true); }
+        });
         const strip = panel.querySelector('.links-strip');
         if (strip) {
             observer = new MutationObserver(schedule);
@@ -139,8 +163,9 @@ window.TicketLinksGroups = (function () {
         panel.querySelectorAll('.tlg-seg [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view())));
         const all = panel.querySelector('.tlg-all');
         if (all) all.hidden = !grouped;
-        const host = panel.querySelector('#tlgGroups');
+        const host = panel.querySelector('.tlg-body');
         if (host) host.hidden = !grouped;
+        if (!grouped) closePanel(false);
         if (grouped) render();
     }
 
@@ -190,7 +215,7 @@ window.TicketLinksGroups = (function () {
             textEl.innerHTML = (o.ref ? `<span class="tlg-ref">${esc(o.ref)}</span> ` : '') + esc(o.title);
         }
         const cross = badge.querySelector('.pm-ticket-unlink');
-        return {link, meta: (o.meta || []).filter(Boolean), done: !!o.done, sub: o.sub || '', cross,
+        return {link, meta: (o.meta || []).filter(Boolean), done: !!o.done, sub: o.sub || '', cross, rp: Number(o.rp) || 0,
                 name: o.name || (textEl ? textEl.textContent.trim() : badge.textContent.trim()),
                 undo: !!(cross && (cross.getAttribute('onclick') || '').includes('undoTicketConsumable'))};
     }
@@ -212,7 +237,7 @@ window.TicketLinksGroups = (function () {
             return body.change.map((b, i) => {
                 const c = data[i] || {};
                 const risk = c.risk_level ? (c.risk_score != null ? T('risk_score', {level: c.risk_level, score: c.risk_score}) : T('risk', {level: c.risk_level})) : '';
-                return row(b, {ref: c.id ? 'CHG-' + String(c.id).padStart(4, '0') : '', title: c.title, name: c.title, done: !!Number(c.status_is_closed),
+                return row(b, {rp: c.id, ref: c.id ? 'CHG-' + String(c.id).padStart(4, '0') : '', title: c.title, name: c.title, done: !!Number(c.status_is_closed),
                     meta: [c.status, c.type_name, c.priority, risk, c.assigned_name, c.work_start_datetime ? T('planned', {when: when(c.work_start_datetime)}) : '']});
             });
         }
@@ -220,7 +245,7 @@ window.TicketLinksGroups = (function () {
             const data = (typeof ticketModuleOn !== 'function' || ticketModuleOn('problems')) ? (email.problems || []) : [];
             return body.problem.map((b, i) => {
                 const p = data[i] || {};
-                return row(b, {ref: p.problem_number || (p.id ? '#' + p.id : ''), title: p.title, name: p.title, done: !!Number(p.status_is_closed),
+                return row(b, {rp: p.id, ref: p.problem_number || (p.id ? '#' + p.id : ''), title: p.title, name: p.title, done: !!Number(p.status_is_closed),
                     // A status already called Known Error needs no second flag saying so.
                     meta: [p.status, Number(p.is_known_error) && !/known.?error/i.test(p.status || '') ? T('known_error') : '', p.priority, p.assigned_name]});
             });
@@ -245,7 +270,7 @@ window.TicketLinksGroups = (function () {
                 const ci = data[i] || {};
                 // The class, and where it sits. Sub-grouped, the heading already names the class.
                 const where = ci.parent_name ? ci.parent_name + (ci.parent_class_name ? ' (' + ci.parent_class_name + ')' : '') : '';
-                return row(b, {title: null, name: ci.name, sub: ci.class_name || '',
+                return row(b, {rp: ci.object_id, title: null, name: ci.name, sub: ci.class_name || '',
                     meta: data.length > CI_SUBGROUP_AT ? [where] : [ci.class_name, where]});
             });
         }
@@ -304,6 +329,7 @@ window.TicketLinksGroups = (function () {
             if (r) slot.replaceWith(r.link);
         });
         if (openMenu) host.querySelector(`.tlg-menu[data-row="${openMenu}"]`)?.setAttribute('open', '');
+        host.querySelector('.tlg-row.is-selected')?.scrollIntoView({block: 'nearest'});
         const all = panel.querySelector('.tlg-all');
         if (all) all.textContent = T(closed.size && closed.size >= host.querySelectorAll('.tlg-group').length ? 'expand_all' : 'collapse_all');
     }
@@ -318,7 +344,9 @@ window.TicketLinksGroups = (function () {
             slotRows[id] = r;
             if (sub && r.sub !== last) { html += `<div class="tlg-subhead">${esc(r.sub || '-')}</div>`; last = r.sub; }
             const actionLabel = T(r.undo ? 'undo' : 'unlink');
-            html += `<div class="tlg-row${r.done ? ' is-done' : ''}">
+            const rpType = r.rp ? PANEL_TYPES[g.key] : '';
+            const isSel = rpType && selected && selected.type === rpType && selected.id === r.rp;
+            html += `<div class="tlg-row${r.done ? ' is-done' : ''}${isSel ? ' is-selected' : ''}"${rpType ? ` data-tlg-type="${rpType}" data-tlg-id="${r.rp}"` : ''}${isSel ? ' aria-current="true"' : ''}>
                 <div class="tlg-main"><span data-slot="${id}"></span>
                     ${r.meta.length ? `<div class="tlg-meta">${r.meta.map(esc).join(' · ')}</div>` : ''}
                     ${r.done ? `<span class="tlg-done">${esc(T('done'))}</span>` : ''}</div>
@@ -386,6 +414,76 @@ window.TicketLinksGroups = (function () {
         }
         try { cross.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true})); }
         finally { window.showConfirm = real; }
+    }
+
+    // =====================================================================
+    // Open here (GH #651)
+    // =====================================================================
+
+    /** A plain click on a change, problem or CI opens the panel; any modified click is left to the link. */
+    function onOpenHere(e) {
+        const link = e.target.closest('.tlg-link');
+        const rowEl = link && link.closest('.tlg-row[data-tlg-type]');
+        if (!rowEl || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        if (e.target.closest('.rp-badge, .record-preview-badge')) return;   // the preview badge keeps its own card
+        e.preventDefault();
+        e.stopPropagation();
+        openPanel(rowEl.dataset.tlgType, Number(rowEl.dataset.tlgId), link.getAttribute('href') || '');
+    }
+
+    async function openPanel(type, id, href) {
+        const side = panel && panel.querySelector('#tlgPanel');
+        if (!side || !type || !id) return;
+        selected = {type, id, href};
+        const mine = ++token, forTicket = ticketId;
+        panel.querySelector('.tlg-body')?.classList.add('has-panel');
+        side.hidden = false;
+        side.innerHTML = `<div class="tlg-panel-head"><h3 id="tlgPanelHeading">${esc(T('panel_loading'))}</h3>
+            <button type="button" class="tlg-panel-close" data-close>${esc(T('close'))}</button></div>`;
+        render();
+        let p = null;
+        try {
+            const res = await fetch('../api/system/record_preview.php?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id) + '&detail=1');
+            const data = await res.json();
+            if (data && data.success) p = data.preview;
+        } catch (err) { /* shown as unavailable below */ }
+        // TRAP: only the latest choice, on the ticket still on screen, may draw (GH #651).
+        if (mine !== token || forTicket !== ticketId || !panel || !panel.isConnected) return;
+        side.innerHTML = panelHtml(type, p, href);
+        side.querySelector('[data-close]')?.focus();
+    }
+
+    function panelHtml(type, p, href) {
+        const close = `<button type="button" class="tlg-panel-close" data-close>${esc(T('close'))}</button>`;
+        if (!p) {
+            return `<div class="tlg-panel-head"><h3 id="tlgPanelHeading">${esc(T('panel_title'))}</h3>${close}</div>
+                <p class="tlg-panel-empty">${esc(T('panel_unavailable'))}</p>`;
+        }
+        const fields = (p.fields || []).map(f => `<div class="tlg-kv"><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('');
+        const sections = (p.sections || []).map(s => `<section class="tlg-panel-sec"><h4>${esc(s.title)}</h4>
+            ${(s.items || []).length ? `<dl>${s.items.map(i => i.label
+                ? `<div class="tlg-kv"><dt>${esc(i.label)}</dt><dd>${esc(i.text)}</dd></div>`
+                : `<div class="tlg-kv tlg-kv-text"><dd>${esc(i.text)}</dd></div>`).join('')}</dl>` : ''}
+            ${s.note ? `<p class="tlg-panel-note">${esc(s.note)}</p>` : ''}</section>`).join('');
+        // The full record: the preview's own address, or the badge's.
+        const url = p.url ? (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(p.url) ? p.url : '../' + p.url) : href;
+        return `<div class="tlg-panel-head"><h3 id="tlgPanelHeading">${esc(p.heading || '')}</h3>${close}</div>
+            ${fields ? `<dl class="tlg-panel-fields">${fields}</dl>` : ''}${sections}
+            ${url ? `<a class="tlg-panel-open" href="${esc(url)}" target="_blank" rel="noopener">${esc(T('open_' + type))}</a>` : ''}`;
+    }
+
+    /** Close the panel; with focus, back to the row that opened it. */
+    function closePanel(focus) {
+        const side = panel && panel.querySelector('#tlgPanel');
+        const was = selected;
+        selected = null;
+        token++;
+        if (side) { side.hidden = true; side.innerHTML = ''; }
+        panel?.querySelector('.tlg-body')?.classList.remove('has-panel');
+        if (was && panel) {
+            render();
+            if (focus) panel.querySelector(`.tlg-row[data-tlg-type="${was.type}"][data-tlg-id="${was.id}"] .tlg-link`)?.focus();
+        }
     }
 
     function toggleAll() {

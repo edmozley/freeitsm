@@ -201,5 +201,49 @@ if ($art) {
         'raw HTML reached the preview');
 }
 
+// ── GH #651: a configuration item, and the side panel's detail ──────────────
+// 🔴 Inside a transaction that is always rolled back: a ZZ analyst with Changes and
+// Problems but NOT the CMDB, and a change linked to a CI.
+echo "\nThe workspace side panel (GH #651, rolled back):\n";
+$ci  = (int)$conn->query("SELECT id FROM cmdb_objects ORDER BY id LIMIT 1")->fetchColumn();
+$chg = (int)$conn->query("SELECT id FROM changes ORDER BY id LIMIT 1")->fetchColumn();
+if (!$ci || !$chg) {
+    echo "  SKIP  needs a configuration item and a change\n";
+} else {
+    $ciName = (string)$conn->query("SELECT name FROM cmdb_objects WHERE id = " . $ci)->fetchColumn();
+    $conn->beginTransaction();
+    try {
+        $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, can_access_all_modules)
+                        VALUES (?, 'x', 'ZZPV651 No CMDB', 'zzpv651@example.invalid', 1, 0)")->execute(['zzpv651_' . bin2hex(random_bytes(3))]);
+        $noCmdb = (int)$conn->lastInsertId();
+        $conn->prepare("INSERT INTO analyst_modules (analyst_id, module_key) VALUES (?, 'changes'), (?, 'problems'), (?, 'tickets')")
+             ->execute([$noCmdb, $noCmdb, $noCmdb]);
+        $conn->prepare("INSERT INTO change_cmdb_objects (change_id, cmdb_object_id) VALUES (?, ?)")->execute([$chg, $ci]);
+
+        ok('a reader without the CMDB gets no CI preview', recordPreview($conn, $noCmdb, 'cmdb_object', $ci) === null);
+        ok('...and no CI detail either (detail keeps the same gate)', recordPreviewDetail($conn, $noCmdb, 'cmdb_object', $ci) === null);
+        $adminCi = recordPreviewDetail($conn, $admin, 'cmdb_object', $ci);
+        ok('POSITIVE CONTROL: an administrator gets the CI, with its sections',
+           $adminCi !== null && ($adminCi['heading'] ?? '') === $ciName && array_key_exists('sections', $adminCi));
+        ok('a CI that does not exist gets nothing', recordPreviewDetail($conn, $admin, 'cmdb_object', 999999999) === null);
+
+        $find = function (?array $p): ?array {
+            foreach ($p['sections'] ?? [] as $s) if (($s['title'] ?? '') === t('common.preview.cis')) return $s;
+            return null;
+        };
+        $mineSec = $find(recordPreviewDetail($conn, $noCmdb, 'change', $chg));
+        ok('the change\'s CIs are counted, never named, for a reader without the CMDB',
+           $mineSec !== null && !$mineSec['items'] && !empty($mineSec['note'])
+           && !str_contains(json_encode($mineSec), $ciName), json_encode($mineSec));
+        $adminSec = $find(recordPreviewDetail($conn, $admin, 'change', $chg));
+        ok('POSITIVE CONTROL: an administrator sees the CI named on the change',
+           $adminSec !== null && in_array($ciName, array_column($adminSec['items'], 'text'), true));
+        ok('the plain preview (the hover card) carries no sections',
+           !array_key_exists('sections', (array)recordPreview($conn, $admin, 'change', $chg)));
+    } finally {
+        $conn->rollBack();
+    }
+}
+
 echo str_repeat('=', 70) . "\n  {$pass} passed, {$fail} failed\n\n";
 exit($fail === 0 ? 0 : 1);

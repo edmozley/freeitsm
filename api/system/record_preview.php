@@ -41,7 +41,10 @@ try {
     $id   = is_scalar($rawId)   ? (int)$rawId : 0;
 
     $conn    = connectToDatabase();
-    $preview = recordPreview($conn, (int)$_SESSION['analyst_id'], $type, $id);
+    // GH #651: detail=1 adds the longer sections a side panel has room for (same gate).
+    $preview = !empty($_GET['detail'])
+        ? recordPreviewDetail($conn, (int)$_SESSION['analyst_id'], $type, $id)
+        : recordPreview($conn, (int)$_SESSION['analyst_id'], $type, $id);
 
     if ($preview === null) {
         // Deliberately not a 403 and not a 404 — one answer, phrased as a fact

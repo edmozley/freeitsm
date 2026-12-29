@@ -66,3 +66,31 @@
                        font: inherit; font-size: var(--font-size-sm, 12px); padding: var(--space-1, 4px) var(--space-2, 8px);
                        border-radius: var(--radius-sm, 4px); cursor: pointer; }
 .tlg-menu-pop button:hover { background: var(--surface-hover); }
+
+/* ---- Open here (GH #651): a change, problem or CI beside the list ------------------ */
+.tlg-body.has-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3, 12px); align-items: start; }
+.tlg-row.is-selected { background: var(--surface-hover); box-shadow: inset 3px 0 0 var(--accent); }
+.tlg-panel { position: sticky; top: 0; border: thin solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface);
+             padding: var(--space-3, 12px); max-height: 80vh; overflow-y: auto; }
+.tlg-panel-head { display: flex; align-items: flex-start; gap: var(--space-2, 8px); margin-bottom: var(--space-2, 8px); }
+.tlg-panel-head h3 { flex: 1; min-width: 0; margin: 0; font-size: var(--font-size-xl, 16px); overflow-wrap: anywhere; }
+.tlg-panel-close { border: thin solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: var(--font-size-sm, 12px);
+                   border-radius: var(--radius-md, 6px); padding: var(--space-1, 4px) var(--space-2, 8px); cursor: pointer; }
+.tlg-panel-close:hover { background: var(--surface-hover); }
+.tlg-panel dl { margin: 0; }
+.tlg-kv { display: grid; grid-template-columns: minmax(6em, 40%) minmax(0, 1fr); gap: var(--space-2, 8px); padding: var(--space-1, 4px) 0;
+          font-size: var(--font-size-sm, 12px); }
+.tlg-kv dt { color: var(--text-muted); }
+.tlg-kv dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.tlg-kv-text { grid-template-columns: minmax(0, 1fr); }
+.tlg-panel-sec { border-top: thin solid var(--border); margin-top: var(--space-2, 8px); padding-top: var(--space-2, 8px); }
+.tlg-panel-sec h4 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+.tlg-panel-note, .tlg-panel-empty { font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin: var(--space-1, 4px) 0 0; }
+.tlg-panel-open { display: inline-block; margin-top: var(--space-3, 12px); color: var(--accent); font-weight: 600; text-decoration: none; }
+.tlg-panel-open:hover { text-decoration: underline; }
+/* A narrow workspace: the panel takes the width, Close goes back to the list. */
+@container ticket-workspace (max-width: 760px) {
+    .tlg-body.has-panel { display: block; }
+    .tlg-body.has-panel > .tlg { display: none; }
+    .tlg-panel { position: static; max-height: none; }
+}

@@ -55,6 +55,7 @@ const RECORD_PREVIEW_MODULES = [
     'news_story'        => 'news',        // wiki News-Design
     'major_incident'    => 'major-incidents',
     'project'           => 'projects',
+    'cmdb_object'       => 'cmdb',        // GH #651: a configuration item, for the workspace's side panel
     // A document belongs to no one module: it is seen through the records it is
     // attached to, each judged with its own module (recordPreviewDocument()).
     'document'          => null,
@@ -686,4 +687,207 @@ function recordPreviewDocument(PDO $conn, int $analystId, int $id): ?array
         // not a page, so there is nothing for a plain link to open.
         'url'     => $r['kind'] === DOCUMENT_KIND_LINK ? false : 'api/documents/download.php?id=' . $id,
     ];
+}
+
+// ── Configuration item (GH #651) ───────────────────────────────────────────
+// @param int $id  the cmdb_objects id
+function recordPreviewCmdbObject(PDO $conn, int $analystId, int $id): ?array
+{
+    // The CI's own gate (company and module), then the same summary MCP gives a reader of
+    // these companies: a related CI outside them is counted, never named.
+    if (!analystCanAccessCmdbObject($conn, $analystId, $id)) {
+        return null;
+    }
+    require_once __DIR__ . '/services/cmdb.php';
+    $o = CmdbService::objectSummaryFor($conn, readerCompanyScope($conn, $analystId, null), $id);
+    if (!$o) return null;
+    $state = ['in service' => 'state_in_service', 'planned' => 'state_planned', 'retired' => 'state_retired'][$o['state']] ?? null;
+    return [
+        'heading' => $o['name'],
+        'fields'  => rpFields([
+            rpField(t('common.preview.type'), $o['class_name']),
+            rpField(t('common.preview.state'), $state ? t('common.preview.' . $state) : null),
+            rpField(t('common.preview.part_of'), $o['parent']),
+            rpField(t('common.preview.company'), isMultiTenant($conn) ? $o['company'] : null),
+            rpField(t('common.preview.linked_asset'), $o['asset']),
+        ]),
+    ];
+}
+
+/**
+ * GH #651: a preview with the longer sections a side panel has room for - for a change,
+ * a problem and a configuration item. The same gate as recordPreview() (it calls it first),
+ * so the panel can never show more than the badge's card would allow; the hover card
+ * never asks for these, so it is unchanged.
+ *
+ * Each section is {title, items: [{text, label?}], note?}; every value is plain text.
+ *
+ * @param string $type  'change', 'problem' or 'cmdb_object' get sections; any other type is the plain preview
+ */
+function recordPreviewDetail(PDO $conn, int $analystId, string $type, int $id): ?array
+{
+    $p = recordPreview($conn, $analystId, $type, $id);
+    if ($p === null) return null;
+    $fn = 'recordPreviewDetail' . str_replace(' ', '', ucwords(str_replace('_', ' ', $type)));
+    $p['sections'] = function_exists($fn) ? $fn($conn, $analystId, $id, $p) : [];
+    return $p;
+}
+
+/** Plain text from stored rich text, cut to a length that reads as an excerpt. */
+function rpExcerpt(?string $html, int $max = 400): string
+{
+    $txt = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>', '</li>'], ' ', (string)$html)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    return mb_strlen($txt) > $max ? rtrim(mb_substr($txt, 0, $max - 1)) . '…' : $txt;
+}
+
+/** The open tickets an analyst may open among some ids - counted, so the panel never names one they could not. */
+function rpVisibleOpenTickets(PDO $conn, int $analystId, array $ticketIds): int
+{
+    $n = 0;
+    foreach (array_slice(array_unique(array_map('intval', $ticketIds)), 0, 200) as $tid) {
+        if (analystCanAccessTicket($conn, $analystId, $tid)) $n++;
+    }
+    return $n;
+}
+
+/** @param array $p  the preview already built for this change */
+function recordPreviewDetailChange(PDO $conn, int $analystId, int $id, array $p): array
+{
+    $st = $conn->prepare(
+        "SELECT ct.name AS type_name, cp.name AS priority, ci.name AS impact, a.full_name AS owner,
+                c.reason_for_change, c.rollback_plan
+           FROM changes c
+      LEFT JOIN change_types ct ON ct.id = c.change_type_id
+      LEFT JOIN change_priorities cp ON cp.id = c.priority_id
+      LEFT JOIN change_impacts ci ON ci.id = c.impact_id
+      LEFT JOIN analysts a ON a.id = c.assigned_to_id
+          WHERE c.id = ?");
+    $st->execute([$id]);
+    $c = $st->fetch(PDO::FETCH_ASSOC) ?: [];
+    $sections = [];
+    $facts = array_values(array_filter([
+        rpField(t('common.preview.type'), $c['type_name'] ?? null),
+        rpField(t('common.preview.priority'), $c['priority'] ?? null),
+        rpField(t('common.preview.impact'), $c['impact'] ?? null),
+        rpField(t('common.preview.assignee'), $c['owner'] ?? null),
+    ]));
+    if ($facts) $sections[] = ['title' => t('common.preview.details'), 'items' => array_map(fn($f) => ['label' => $f['label'], 'text' => $f['value']], $facts)];
+    foreach (['reason_for_change' => 'reason', 'rollback_plan' => 'rollback'] as $col => $key) {
+        $x = rpExcerpt($c[$col] ?? '');
+        if ($x !== '') $sections[] = ['title' => t('common.preview.' . $key), 'items' => [['text' => $x]]];
+    }
+    // The configuration items it touches: each checked, the rest counted.
+    $cis = [];
+    $hidden = 0;
+    try {
+        $q = $conn->prepare("SELECT o.id, o.name FROM change_cmdb_objects l JOIN cmdb_objects o ON o.id = l.cmdb_object_id WHERE l.change_id = ? ORDER BY o.name LIMIT 50");
+        $q->execute([$id]);
+        $cmdb = analystCanAccessModule($conn, $analystId, 'cmdb');
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if ($cmdb && analystCanAccessCmdbObject($conn, $analystId, (int)$r['id'])) $cis[] = ['text' => $r['name']]; else $hidden++;
+        }
+    } catch (PDOException $e) { /* no CMDB links table yet */ }
+    if ($cis || $hidden) {
+        $sections[] = ['title' => t('common.preview.cis'), 'items' => $cis,
+                       'note' => $hidden ? t('common.preview.hidden_n', ['n' => $hidden]) : null];
+    }
+    return $sections;
+}
+
+/** @param array $p  the preview already built for this problem */
+function recordPreviewDetailProblem(PDO $conn, int $analystId, int $id, array $p): array
+{
+    $st = $conn->prepare(
+        "SELECT pp.name AS priority, a.full_name AS owner, p.is_known_error, p.root_cause, p.workaround
+           FROM problems p
+      LEFT JOIN problem_priorities pp ON pp.id = p.priority_id
+      LEFT JOIN analysts a ON a.id = p.assigned_analyst_id
+          WHERE p.id = ?");
+    $st->execute([$id]);
+    $r = $st->fetch(PDO::FETCH_ASSOC) ?: [];
+    $sections = [];
+    $facts = array_values(array_filter([
+        rpField(t('common.preview.priority'), $r['priority'] ?? null),
+        rpField(t('common.preview.assignee'), $r['owner'] ?? null),
+        rpField(t('common.preview.known_error'), !empty($r['is_known_error']) ? t('common.preview.yes') : t('common.preview.no')),
+    ]));
+    if ($facts) $sections[] = ['title' => t('common.preview.details'), 'items' => array_map(fn($f) => ['label' => $f['label'], 'text' => $f['value']], $facts)];
+    foreach (['root_cause' => 'root_cause', 'workaround' => 'workaround'] as $col => $key) {
+        $x = rpExcerpt($r[$col] ?? '');
+        if ($x !== '') $sections[] = ['title' => t('common.preview.' . $key), 'items' => [['text' => $x]]];
+    }
+    return $sections;
+}
+
+/** @param array $p  the preview already built for this configuration item */
+function recordPreviewDetailCmdbObject(PDO $conn, int $analystId, int $id, array $p): array
+{
+    require_once __DIR__ . '/services/cmdb.php';
+    require_once __DIR__ . '/cmdb_record_refs.php';
+    $sections = [];
+
+    // Key properties: those with a value, in the class's order. A reference to a record the
+    // reader cannot reach says so without naming it (as the CI page does, GH #312).
+    $props = [];
+    try {
+        $refCol = function_exists('cmdbRecordRefsReady') && cmdbRecordRefsReady($conn) ? 'op.value_ref_id' : 'NULL AS value_ref_id';
+        $q = $conn->prepare(
+            "SELECT p.label, p.property_type, op.value_text, op.value_number, op.value_date, op.value_boolean,
+                    op.value_object_id, $refCol, refo.name AS ref_name
+               FROM cmdb_objects o
+               JOIN cmdb_class_properties p ON p.class_id = o.class_id
+               JOIN cmdb_object_properties op ON op.object_id = o.id AND op.property_id = p.id
+          LEFT JOIN cmdb_objects refo ON refo.id = op.value_object_id
+              WHERE o.id = ?
+           ORDER BY p.display_order, p.label");
+        $q->execute([$id]);
+        $reach = analystHasAllTenantAccess($conn, $analystId) ? null : getAccessibleTenantIds($conn, $analystId);
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $v) {
+            $type = $v['property_type'];
+            $text = null;
+            if (in_array($type, ['text', 'dropdown'], true)) $text = $v['value_text'];
+            elseif ($type === 'number') $text = $v['value_number'] !== null ? rtrim(rtrim((string)$v['value_number'], '0'), '.') : null;
+            elseif ($type === 'date') $text = $v['value_date'];
+            elseif ($type === 'boolean') $text = $v['value_boolean'] === null ? null : t((int)$v['value_boolean'] ? 'common.preview.yes' : 'common.preview.no');
+            elseif ($type === 'object_ref' && $v['value_object_id'] !== null) {
+                $text = analystCanAccessCmdbObject($conn, $analystId, (int)$v['value_object_id']) ? $v['ref_name'] : t('common.preview.not_shown');
+            } elseif (function_exists('cmdbIsRecordType') && cmdbIsRecordType($type) && $v['value_ref_id'] !== null) {
+                $info = cmdbRecordResolve($conn, $type, [(int)$v['value_ref_id']], $reach)[(int)$v['value_ref_id']] ?? null;
+                $text = ($info && ($info['state'] ?? '') !== 'hidden' && !empty($info['name'])) ? $info['name'] : t('common.preview.not_shown');
+            }
+            if ($text !== null && trim((string)$text) !== '') $props[] = ['label' => $v['label'], 'text' => (string)$text];
+            if (count($props) >= 8) break;
+        }
+    } catch (PDOException $e) { /* properties not set up */ }
+    if ($props) $sections[] = ['title' => t('common.preview.properties'), 'items' => $props];
+
+    // Relationships one hop away, worded from this CI ("runs on X").
+    $o = CmdbService::objectSummaryFor($conn, readerCompanyScope($conn, $analystId, null), $id);
+    if ($o && ($o['relationships'] || $o['hidden_relationships'])) {
+        $sections[] = ['title' => t('common.preview.relationships'),
+            'items' => array_map(fn($r) => ['label' => $r['verb'], 'text' => $r['other']], array_slice($o['relationships'], 0, 15)),
+            'note'  => $o['hidden_relationships'] ? t('common.preview.hidden_n', ['n' => $o['hidden_relationships']]) : null];
+    }
+
+    // Related work: open tickets and changes on this CI that the reader may open - counted.
+    $work = [];
+    try {
+        $q = $conn->prepare("SELECT t.id FROM ticket_cmdb_objects l JOIN tickets t ON t.id = l.ticket_id
+                         LEFT JOIN ticket_statuses s ON s.id = t.status_id
+                             WHERE l.cmdb_object_id = ? AND COALESCE(s.is_closed, 0) = 0");
+        $q->execute([$id]);
+        $n = rpVisibleOpenTickets($conn, $analystId, $q->fetchAll(PDO::FETCH_COLUMN));
+        if ($n) $work[] = ['label' => t('common.preview.open_tickets'), 'text' => (string)$n];
+    } catch (PDOException $e) { /* table not present */ }
+    if (analystCanAccessModule($conn, $analystId, 'changes')) try {
+        $q = $conn->prepare("SELECT c.id FROM change_cmdb_objects l JOIN changes c ON c.id = l.change_id
+                         LEFT JOIN change_statuses s ON s.id = c.status_id
+                             WHERE l.cmdb_object_id = ? AND COALESCE(s.is_closed, 0) = 0");
+        $q->execute([$id]);
+        $n = 0;
+        foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $cid) if (analystCanAccessChange($conn, $analystId, (int)$cid)) $n++;
+        if ($n) $work[] = ['label' => t('common.preview.open_changes'), 'text' => (string)$n];
+    } catch (PDOException $e) { /* table not present */ }
+    if ($work) $sections[] = ['title' => t('common.preview.related_work'), 'items' => $work];
+    return $sections;
 }

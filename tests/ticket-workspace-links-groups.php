@@ -49,11 +49,26 @@ preg_match_all("/\{key: '([a-z_]+)'/", $groupsSrc, $g);
 $lv = $lang['workspace']['links_view'] ?? [];
 $missing = array_filter($g[1], fn($k) => !isset($lv['groups'][$k], $lv['kinds'][$k]));
 ok('6. every group has its heading and its kind word', $g[1] && !$missing, implode(', ', $missing));
-preg_match_all("/\bT\('([a-z_]+)'/", $js, $k);
+preg_match_all("/\bT\('([a-z_]+)'\s*[,)]/", $js, $k);   // a key built at run time ('open_' + type) is checked below
 $missingKeys = array_filter(array_unique($k[1]), fn($x) => !isset($lv[$x]));
 ok('...and every other string it uses exists', !$missingKeys, implode(', ', $missingKeys));
 ok('7. Unlink: one question, and showConfirm is put back whatever happens',
     strpos($js, 'finally { window.showConfirm = real; }') !== false && strpos($js, 'if (r.undo) { pressCross(r.cross); return; }') !== false);
+// GH #651: open here.
+$rp = $read('includes/record_preview.php');
+$rpApi = $read('api/system/record_preview.php');
+ok('9. #651: a change, problem and CI each have an Open link word', isset($lv['open_change'], $lv['open_problem'], $lv['open_cmdb_object'], $lv['close'], $lv['panel_unavailable']));
+ok('10. #651: only a plain left click opens the panel; a modified click follows the link',
+    strpos($js, "if (!rowEl || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;") !== false
+    && strpos($js, "groups.addEventListener('click', onOpenHere, true);") !== false);
+ok('11. #651: an answer for an earlier choice or another ticket is never drawn',
+    strpos($js, 'if (mine !== token || forTicket !== ticketId || !panel || !panel.isConnected) return;') !== false);
+ok('12. #651: the panel asks the preview endpoint with detail=1, which keeps the preview\'s own gate',
+    strpos($js, "&detail=1'") !== false && strpos($rpApi, 'recordPreviewDetail(') !== false
+    && strpos($rp, '$p = recordPreview($conn, $analystId, $type, $id);') !== false
+    && strpos($rp, "'cmdb_object'       => 'cmdb'") !== false && strpos($rp, 'if (!analystCanAccessCmdbObject($conn, $analystId, $id)) {') !== false);
+ok('13. #651: the rows\' own attributes never clash with the preview badge\'s data-rp-type',
+    strpos($js, 'data-rp-type') === false && strpos($js, 'data-tlg-type') !== false);
 ok('8. the richer change and problem queries keep the plain ones as their fallback',
     substr_count($api, '} catch (PDOException $e) {') >= 2 && strpos($api, 'c.risk_level, c.risk_score, c.work_start_datetime') !== false
     && strpos($api, 'ps.is_closed AS status_is_closed, pp.name AS priority') !== false);
