@@ -169,12 +169,15 @@ function portalDesignStyleVars(array $style): string
 function portalDesignWidgets(): array
 {
     return [
-        'welcome'   => ['widths' => ['full', 'two_thirds', 'half'],              'module' => null,             'options' => []],
+        // GH #645: tagline - the line under the greeting, empty = the translated default. The heading
+        // (title) still replaces the greeting itself, so a personal greeting can keep your own line.
+        'welcome'   => ['widths' => ['full', 'two_thirds', 'half'],              'module' => null,             'options' => ['tagline' => '']],
         'actions'   => ['widths' => ['full', 'two_thirds', 'half', 'one_third'], 'module' => null,
                         // Empty labels = the translated default for the look; primary: which button is filled.
                         'options' => ['service_label' => '', 'help_label' => '', 'primary' => 'none']],
         'approvals' => ['widths' => ['full', 'two_thirds', 'half'],              'module' => null,             'options' => []],
-        'training'  => ['widths' => ['full', 'two_thirds'],                      'module' => 'lms',            'options' => []],
+        // GH #645: half too - its cards wrap to one column (240px minimum each), so it stays readable.
+        'training'  => ['widths' => ['full', 'two_thirds', 'half'],              'module' => 'lms',            'options' => []],
         // display: 'bars' (the coloured edge, as always) or 'tiles' (a label, the number and a
         // line under it - #604's mockup); captions: your own line per status id, empty = worked out.
         'counts'    => ['widths' => ['full', 'two_thirds'],                      'module' => null,             'options' => ['display' => 'bars', 'captions' => []]],
@@ -415,6 +418,9 @@ function portalDesignValidate(array $design): array
                     elseif ($k === 'primary' && !in_array($v, ['none', 'service', 'help'], true)) $errors[] = 'Unknown highlighted button.';
                     elseif ($k === 'height' && !in_array($v, PORTAL_DESIGN_HEIGHTS, true)) $errors[] = "The $type widget's height must be one of the sizes offered.";
                     elseif ($k === 'display' && !in_array($v, ['bars', 'tiles'], true)) $errors[] = 'The ticket counts can be shown as bars or tiles.';
+                    elseif ($k === 'tagline') {   // GH #645: one line, longer than a heading
+                        if (!is_string($v) || !preg_match('/^[^\x00-\x1F\x7F]{0,160}$/u', $v)) $errors[] = 'The welcome tagline must be at most 160 characters on one line.';
+                    }
                     elseif (is_array($def)) {
                         // captions: status id => one line of your own, at most 40 characters.
                         $okList = is_array($v) && count($v) <= 50;

@@ -39,7 +39,7 @@ requireModuleAccess('system');
     <script src="../../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=34">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/portal-designer.css?v=6">
+    <link rel="stylesheet" href="../../assets/css/portal-designer.css?v=7">
     <link rel="stylesheet" href="../../assets/css/news-portal.css?v=1">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
@@ -83,6 +83,10 @@ requireModuleAccess('system');
                     <span class="pdz-devices" id="pdzDevices" hidden>
                         <button type="button" class="pdz-view active" data-device="desktop"><?php echo htmlspecialchars(t('system.portal_designer.desktop')); ?></button>
                         <button type="button" class="pdz-view" data-device="phone"><?php echo htmlspecialchars(t('system.portal_designer.phone')); ?></button>
+                        <?php /* GH #645: the preview in light or dark, without changing your own theme */ ?>
+                        <span class="pdz-sep" aria-hidden="true"></span>
+                        <button type="button" class="pdz-view" data-ptheme="light" title="<?php echo htmlspecialchars(t('system.portal_designer.preview_theme_title')); ?>"><?php echo htmlspecialchars(t('system.portal_designer.preview_light')); ?></button>
+                        <button type="button" class="pdz-view" data-ptheme="dark" title="<?php echo htmlspecialchars(t('system.portal_designer.preview_theme_title')); ?>"><?php echo htmlspecialchars(t('system.portal_designer.preview_dark')); ?></button>
                     </span>
                 </div>
                 <div class="pdz-canvas" id="pdzCanvas">
@@ -115,7 +119,7 @@ requireModuleAccess('system');
         </div>
     </div>
     <script src="../../assets/js/toast.js"></script>
-    <script src="../../assets/js/portal-designer.js?v=13"></script>
+    <script src="../../assets/js/portal-designer.js?v=14"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

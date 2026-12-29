@@ -109,6 +109,8 @@ body {
 .pdz-views { display: flex; align-items: center; gap: var(--space-2, 8px); margin-bottom: var(--space-3, 12px); }
 .pdz-devices { display: flex; gap: var(--space-2, 8px); }
 .pdz-devices[hidden] { display: none; }
+/* GH #645: between Desktop / Phone and Light / Dark */
+.pdz-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 var(--space-1, 4px); }
 .pdz-view {
     padding: var(--space-2, 8px) var(--space-4, 16px); border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff); color: var(--text-muted, #666); font: inherit; font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer;

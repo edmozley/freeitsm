@@ -190,3 +190,6 @@ jobs:
       # GH #641: the Network Mapper node panel's Diagram / CMDB tabs - each field in the right one. Files only.
       - name: network mapper node panel tabs
         run: php tests/network-mapper-detail-tabs.php
+      # GH #645: the welcome tagline, Training at half width, the preview's own Light / Dark. No database.
+      - name: portal designer tagline, training width and preview theme
+        run: php tests/portal-designer-welcome-training.php

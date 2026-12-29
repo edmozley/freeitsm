@@ -4984,6 +4984,8 @@ return [
         'w_links'     => 'Links',   // discussion #599
         'opt_heading'    => 'Heading',
         'opt_heading_ph' => 'Empty - the usual heading, in each person\'s language',
+        'opt_tagline'    => 'Line under the greeting',
+        'opt_tagline_ph' => 'Empty - the usual line, in each person\'s language',
         'opt_limit'      => 'How many to show',
         'opt_limit_all'  => 'All',
         'opt_show_more'  => 'Show more',
@@ -5011,6 +5013,10 @@ return [
         'view_preview' => 'Preview',
         'desktop'      => 'Desktop',
         'phone'        => 'Phone',
+        // GH #645: the preview's own light / dark, and the welcome block's tagline.
+        'preview_light' => 'Light',
+        'preview_dark'  => 'Dark',
+        'preview_theme_title' => 'See the preview in light or dark - your own theme does not change',
         'preview_note' => 'A preview in the chosen look, with sample content - people see their own tickets and requests. Drag a block to move it; double-click one to edit it.',
         // Sample content for the preview only - never a real person or record.
         'sample_portal_name' => 'Self-Service Portal',

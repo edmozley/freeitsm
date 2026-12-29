@@ -714,7 +714,8 @@ require __DIR__ . "/includes/header.php";
         $ssWidgets['welcome'] = function (array $w) use ($ss_user_name): void { ?>
         <div class="welcome-section">
             <h1><?php echo htmlspecialchars(($w['title'] ?? '') !== '' ? $w['title'] : t('self-service.dashboard.welcome', ['name' => $ss_user_name])); ?></h1>
-            <p><?php echo htmlspecialchars(t('self-service.dashboard.welcome_sub')); ?></p>
+            <?php /* GH #645: the design's own line under the greeting, else the translated default */ ?>
+            <p><?php echo htmlspecialchars(($w['options']['tagline'] ?? '') !== '' ? $w['options']['tagline'] : t('self-service.dashboard.welcome_sub')); ?></p>
         </div>
         <?php };
 

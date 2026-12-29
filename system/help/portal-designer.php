@@ -20,6 +20,7 @@ require __DIR__ . '/_top.php';
     </div>
     <p>How a home page should look is a matter of taste: one organisation wants the request catalogue front and centre, another the knowledge base, another the service status at the top. So rather than one fixed page, you arrange it from <strong>blocks</strong> - the welcome, the action buttons, recent tickets, system status and the rest - placed in <strong>sections</strong> with a column layout.</p>
     <div class="help-note"><strong>Nothing changes until you press Save.</strong> Until a design is saved, the portal shows the template chosen in <strong>System -&gt; Self-service portal -&gt; Appearance -&gt; Home page layout</strong> (Classic, as it has always looked, unless you chose Cards).</div>
+    <p><strong>Preview</strong> shows the page as people will see it, with sample content. <strong>Desktop</strong> and <strong>Phone</strong> change its width; <strong>Light</strong> and <strong>Dark</strong> show it in either theme - starting with your own - without changing your own theme.</p>
 </div>
 
 <!-- 2. Sections and columns -->
@@ -62,6 +63,7 @@ require __DIR__ . '/_top.php';
         <thead><tr><th>Option</th><th>On</th><th>What it does</th></tr></thead>
         <tbody>
             <tr><td><strong>Heading</strong></td><td>every block</td><td>Your own words for its heading - "Your calls" instead of "Recent tickets". Left empty, everyone sees the usual heading in their own language. Up to 60 characters. The action buttons, approvals and ticket counts have no heading of their own, so theirs appears above them only when you type one. On Training it replaces the heading, and the number of courses to do follows it.</td></tr>
+            <tr><td><strong>Line under the greeting</strong></td><td>Welcome</td><td>Your own line under the greeting - "IT help for every campus" - instead of the usual one. Leave the <strong>Heading</strong> empty to keep the personal "Welcome, <em>name</em>" above it. Up to 160 characters.</td></tr>
             <tr><td><strong>How many to show</strong></td><td>Recent tickets, Your requests</td><td>All (ten tickets at most), or a number</td></tr>
             <tr><td><strong>Show more</strong></td><td>Recent tickets, Your requests</td><td>A link to all their tickets, or a button that shows the rest of their requests</td></tr>
             <tr><td><strong>Height</strong></td><td>every panel block</td><td>Automatic (as tall as what is in it), Small, Medium, Tall, Extra tall, or <strong>Fill the column</strong> - the block stretches so its column ends level with the columns beside it, with no ragged gaps. A taller block shows more without making the page longer; what does not fit scrolls inside it. In the preview, drag a block's bottom edge to change it.</td></tr>

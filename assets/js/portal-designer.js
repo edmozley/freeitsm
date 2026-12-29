@@ -168,6 +168,9 @@
         if ('show_more' in o) {
             h += `<label class="pdz-opt pdz-tick"><input type="checkbox" data-opt="show_more" data-key="${key}"${o.show_more ? ' checked' : ''}> <span>${esc(T('opt_show_more'))}</span></label>`;
         }
+        if ('tagline' in o) {   // GH #645: the welcome block's line under the greeting
+            h += `<label class="pdz-opt"><span>${esc(T('opt_tagline'))}</span><input type="text" maxlength="160" autocomplete="off" data-opt="tagline" data-key="${key}" value="${esc(o.tagline || '')}" placeholder="${esc(T('opt_tagline_ph'))}"></label>`;
+        }
         if ('service_label' in o) {
             h += `<label class="pdz-opt"><span>${esc(T('opt_service_label'))}</span><input type="text" maxlength="60" autocomplete="off" data-opt="service_label" data-key="${key}" value="${esc(o.service_label)}" placeholder="${esc(T('opt_label_ph'))}"></label>`
                + `<label class="pdz-opt"><span>${esc(T('opt_help_label'))}</span><input type="text" maxlength="60" autocomplete="off" data-opt="help_label" data-key="${key}" value="${esc(o.help_label)}" placeholder="${esc(T('opt_label_ph'))}"></label>`
@@ -353,6 +356,7 @@
     // not a portal user, and a preview must never show somebody's real tickets.
     const frame = $('pdzFrame');
     let view = 'arrange';
+    let previewTheme = null;   // GH #645: 'light' / 'dark' chosen for the preview, null = the page's own
     let frameReady = false;
     function frameDoc() { return frameReady ? frame.contentDocument : null; }
     const tp = k => window.t('self-service.dashboard.' + k);
@@ -370,7 +374,7 @@
         const more = `<a class="section-link dashboard-more">${esc(tp('show_more_tickets'))}</a>`;
         switch (w.widget) {
             case 'welcome':
-                return `<div class="welcome-section"><h1>${esc(w.title || tp('welcome').replace('{name}', S('name')))}</h1><p>${esc(tp('welcome_sub'))}</p></div>`;
+                return `<div class="welcome-section"><h1>${esc(w.title || tp('welcome').replace('{name}', S('name')))}</h1><p>${esc(o.tagline || tp('welcome_sub'))}</p></div>`;
             case 'actions': {
                 const help = o.help_label || tp(cards ? 'cards_get_it_help' : 'action_new_ticket');
                 const svc = o.service_label || tp(cards ? 'cards_request_service' : 'action_catalogue');
@@ -457,10 +461,13 @@
     function renderPreview() {
         if (view !== 'preview' || !frameReady) return;
         const d = frame.contentDocument;
-        d.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') || 'default');
-        // GH #643: the light/dark MODE too - the portal's dark rules for patterns, Dusk and more are
-        // keyed on data-theme-mode, so without it the preview drew them with their light-mode look.
-        d.documentElement.setAttribute('data-theme-mode', document.documentElement.getAttribute('data-theme-mode') || 'light');
+        // GH #645: the preview's own Light / Dark (previewTheme), else the page's. The MODE goes too
+        // (GH #643) - the portal's dark rules for patterns, Dusk and more are keyed on data-theme-mode.
+        // Only the frame changes: the designer page, and the person's own preference, stay as they are.
+        const pageTheme = document.documentElement.getAttribute('data-theme') || 'default';
+        const pageMode = document.documentElement.getAttribute('data-theme-mode') || 'light';
+        d.documentElement.setAttribute('data-theme', previewTheme ? (previewTheme === 'dark' ? 'dark' : 'default') : pageTheme);
+        d.documentElement.setAttribute('data-theme-mode', previewTheme || pageMode);
         d.body.className = (design.look === 'cards' ? 'ss-dashboard-cards ' : '') + styleClasses(design.style).join(' ');
         const a = meta.appearance || {};
         d.body.style.cssText = (a.header_colour ? '--ss-header-bg:' + a.header_colour + ';' : '') + (a.table_header_colour ? '--ss-table-header-bg:' + a.table_header_colour + ';' : '') + styleVars(design.style);
@@ -537,6 +544,16 @@
         document.querySelectorAll('[data-device]').forEach(x => x.classList.toggle('active', x === b));
         $('pdzPreview').classList.toggle('pdz-phone', b.dataset.device === 'phone');
     }));
+    // GH #645: preview in Light or Dark whatever the designer's own theme - starts on the page's own.
+    document.querySelectorAll('[data-ptheme]').forEach(b => b.addEventListener('click', function () {
+        document.querySelectorAll('[data-ptheme]').forEach(x => x.classList.toggle('active', x === b));
+        previewTheme = b.dataset.ptheme;
+        renderPreview();
+    }));
+    (function () {
+        const mode = document.documentElement.getAttribute('data-theme-mode') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('[data-ptheme]').forEach(x => x.classList.toggle('active', x.dataset.ptheme === mode));
+    })();
 
 
     // ── the style (stage 3) ─────────────────────────────────────────────
