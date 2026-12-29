@@ -2703,6 +2703,13 @@ return [
             'manager_help' => 'Người họ báo cáo. Được ghi lại cho tuyến báo cáo, và điền từ thư mục người dùng của bạn nếu có.',
             'manager_search' => 'Nhập tên để tìm',
             'manager_hidden' => 'Một người bạn không xem được - giữ nguyên trừ khi bạn chọn người khác',
+            'manager_kept' => 'Được {by} đặt thủ công vào {at}, và được giữ lại khi người này được nhập lần tới.',
+            'manager_kept_dir' => 'Theo thư mục người dùng: {name}.',
+            'manager_kept_dir_none' => 'Thư mục người dùng chỉ định một người bạn không xem được.',
+            'manager_kept_dir_later' => 'Thông tin từ thư mục người dùng sẽ hiện ở đây sau lần nhập tới.',
+            'manager_follow' => 'Theo thư mục người dùng',
+            'manager_follow_on_save' => 'Lưu để theo lại thư mục người dùng: quản lý trong đó được dùng ngay nếu đã biết, nếu không thì vào lần nhập tới.',
+            'manager_keep_note' => 'Quản lý này lấy từ thư mục người dùng. Thay đổi ở đây và thay đổi đó được giữ lại qua các lần nhập sau.',
             'manager_clear' => 'Xóa trắng',
         ],
         'tabs' => [

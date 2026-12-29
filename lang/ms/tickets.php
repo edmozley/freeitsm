@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'Kepada siapa mereka melapor. Direkodkan untuk barisan pelaporan, dan diisi daripada direktori anda jika anda mempunyai satu.',
             'manager_search' => 'Taip nama untuk mencari',
             'manager_hidden' => 'Seseorang yang tidak dapat anda lihat - dibiarkan seperti sedia ada melainkan anda memilih yang lain',
+            'manager_kept' => 'Ditetapkan secara manual oleh {by} pada {at}, dan dikekalkan apabila orang ini diimport seterusnya.',
+            'manager_kept_dir' => 'Menurut direktori: {name}.',
+            'manager_kept_dir_none' => 'Direktori menamakan seseorang yang tidak dapat anda lihat.',
+            'manager_kept_dir_later' => 'Apa yang dinyatakan oleh direktori dipaparkan di sini selepas import seterusnya.',
+            'manager_follow' => 'Ikut direktori',
+            'manager_follow_on_save' => 'Simpan untuk mengikut direktori semula: pengurusnya digunakan sekarang jika diketahui, jika tidak pada import seterusnya.',
+            'manager_keep_note' => 'Pengurus ini datang daripada direktori. Tukar di sini dan perubahan itu dikekalkan oleh import kemudian.',
             'manager_clear' => 'Kosongkan',
         ],
         'tabs' => [

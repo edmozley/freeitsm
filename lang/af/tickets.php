@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'Aan wie hulle verslag doen. Aangeteken vir die verslagdoeningslyn, en ingevul vanuit jou gids waar jy een het.',
             'manager_search' => 'Tik \'n naam om te soek',
             'manager_hidden' => 'Iemand wat jy nie kan sien nie - bly soos dit is tensy jy \'n ander kies',
+            'manager_kept' => 'Met die hand gestel deur {by} op {at}, en behou wanneer hierdie persoon weer ingevoer word.',
+            'manager_kept_dir' => 'Die gidsdiens sê: {name}.',
+            'manager_kept_dir_none' => 'Die gidsdiens noem iemand wat jy nie kan sien nie.',
+            'manager_kept_dir_later' => 'Wat die gidsdiens sê, word ná die volgende invoer hier gewys.',
+            'manager_follow' => 'Volg die gidsdiens',
+            'manager_follow_on_save' => 'Stoor om weer die gidsdiens te volg: sy bestuurder word nou gebruik as dit bekend is, anders by die volgende invoer.',
+            'manager_keep_note' => 'Hierdie bestuurder kom uit die gidsdiens. Verander dit hier en die verandering word deur latere invoere behou.',
             'manager_clear' => 'Maak skoon',
         ],
         'tabs' => [

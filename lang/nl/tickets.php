@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'Aan wie de persoon rapporteert. Wordt vastgelegd voor de rapportagelijn en ingevuld vanuit je directory als je er een hebt.',
             'manager_search' => 'Typ een naam om te zoeken',
             'manager_hidden' => 'Iemand die je niet kunt zien - blijft zoals het is tenzij je een andere kiest',
+            'manager_kept' => 'Met de hand ingesteld door {by} op {at}, en behouden wanneer deze persoon opnieuw wordt geïmporteerd.',
+            'manager_kept_dir' => 'Volgens de directory: {name}.',
+            'manager_kept_dir_none' => 'De directory noemt iemand die je niet kunt zien.',
+            'manager_kept_dir_later' => 'Wat de directory zegt, verschijnt hier na de volgende import.',
+            'manager_follow' => 'Volg de directory',
+            'manager_follow_on_save' => 'Sla op om de directory weer te volgen: de leidinggevende daaruit wordt nu gebruikt als die bekend is, anders bij de volgende import.',
+            'manager_keep_note' => 'Deze leidinggevende komt uit de directory. Wijzig het hier en de wijziging blijft behouden bij latere imports.',
             'manager_clear' => 'Wissen',
         ],
         'tabs' => [

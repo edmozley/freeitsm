@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'A quién reporta. Se registra para la línea jerárquica, y se rellena desde su directorio si dispone de uno.',
             'manager_search' => 'Escriba un nombre para buscar',
             'manager_hidden' => 'Alguien a quien no puede ver: se deja como está salvo que elija a otra persona',
+            'manager_kept' => 'Asignado a mano por {by} el {at}, y se conserva la próxima vez que se importe a esta persona.',
+            'manager_kept_dir' => 'Según el directorio: {name}.',
+            'manager_kept_dir_none' => 'El directorio indica a alguien a quien no puede ver.',
+            'manager_kept_dir_later' => 'Lo que indica el directorio aparecerá aquí tras la próxima importación.',
+            'manager_follow' => 'Seguir el directorio',
+            'manager_follow_on_save' => 'Guarde para volver a seguir el directorio: su responsable se usa ahora si se conoce; si no, en la próxima importación.',
+            'manager_keep_note' => 'Este responsable viene del directorio. Cámbielo aquí y las importaciones posteriores conservarán el cambio.',
             'manager_clear' => 'Borrar',
         ],
         'tabs' => [

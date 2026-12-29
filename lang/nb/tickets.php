@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'Hvem de rapporterer til. Registrert for rapporteringslinjen, og fylt ut fra katalogen din der du har en.',
             'manager_search' => 'Skriv et navn for å søke',
             'manager_hidden' => 'Noen du ikke kan se - beholdes som de er med mindre du velger en annen',
+            'manager_kept' => 'Satt manuelt av {by} {at}, og beholdes når personen importeres neste gang.',
+            'manager_kept_dir' => 'Katalogen sier: {name}.',
+            'manager_kept_dir_none' => 'Katalogen oppgir noen du ikke kan se.',
+            'manager_kept_dir_later' => 'Hva katalogen sier, vises her etter neste import.',
+            'manager_follow' => 'Følg katalogen',
+            'manager_follow_on_save' => 'Lagre for å følge katalogen igjen: lederen derfra brukes nå hvis den er kjent, ellers ved neste import.',
+            'manager_keep_note' => 'Denne lederen kommer fra katalogen. Endre den her, så beholdes endringen ved senere importer.',
             'manager_clear' => 'Tøm',
         ],
         'tabs' => [

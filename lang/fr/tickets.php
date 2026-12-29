@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'À qui cette personne est rattachée. Enregistré pour la ligne hiérarchique, et renseigné depuis votre annuaire si vous en avez un.',
             'manager_search' => 'Saisissez un nom pour rechercher',
             'manager_hidden' => 'Quelqu\'un que vous ne pouvez pas voir - laissé tel quel sauf si vous en choisissez un autre',
+            'manager_kept' => 'Défini à la main par {by} le {at}, et conservé lors du prochain import de cette personne.',
+            'manager_kept_dir' => 'Selon l\'annuaire : {name}.',
+            'manager_kept_dir_none' => 'L\'annuaire indique quelqu\'un que vous ne pouvez pas voir.',
+            'manager_kept_dir_later' => 'Ce qu\'indique l\'annuaire s\'affichera ici après le prochain import.',
+            'manager_follow' => 'Suivre l\'annuaire',
+            'manager_follow_on_save' => 'Enregistrez pour suivre à nouveau l\'annuaire : son responsable est utilisé tout de suite s\'il est connu, sinon au prochain import.',
+            'manager_keep_note' => 'Ce responsable vient de l\'annuaire. Modifiez-le ici et la modification sera conservée par les imports suivants.',
             'manager_clear' => 'Effacer',
         ],
         'tabs' => [

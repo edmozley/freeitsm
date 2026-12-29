@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'Kven dei rapporterer til. Registrert for rapporteringslinja, og fylt ut frå katalogen din dersom du har ein.',
             'manager_search' => 'Skriv eit namn for å søkje',
             'manager_hidden' => 'Nokon du ikkje kan sjå - blir ståande som han er med mindre du vel ein annan',
+            'manager_kept' => 'Sett manuelt av {by} {at}, og blir halden på når personen blir importert neste gong.',
+            'manager_kept_dir' => 'Katalogen seier: {name}.',
+            'manager_kept_dir_none' => 'Katalogen oppgir nokon du ikkje kan sjå.',
+            'manager_kept_dir_later' => 'Kva katalogen seier, blir vist her etter neste import.',
+            'manager_follow' => 'Følg katalogen',
+            'manager_follow_on_save' => 'Lagre for å følgje katalogen igjen: leiaren derifrå blir brukt no om han er kjend, elles ved neste import.',
+            'manager_keep_note' => 'Denne leiaren kjem frå katalogen. Endre han her, så blir endringa halden på ved seinare importar.',
             'manager_clear' => 'Tøm',
         ],
         'tabs' => [

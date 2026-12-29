@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'A chi risponde. Registrato per la linea gerarchica e compilato dalla tua directory, se ne hai una.',
             'manager_search' => 'Digita un nome per cercare',
             'manager_hidden' => 'Qualcuno che non puoi vedere - lasciato invariato a meno che tu non ne scelga un altro',
+            'manager_kept' => 'Impostato a mano da {by} il {at}, e mantenuto alla prossima importazione di questa persona.',
+            'manager_kept_dir' => 'Secondo la directory: {name}.',
+            'manager_kept_dir_none' => 'La directory indica qualcuno che non puoi vedere.',
+            'manager_kept_dir_later' => 'Ciò che indica la directory compare qui dopo la prossima importazione.',
+            'manager_follow' => 'Segui la directory',
+            'manager_follow_on_save' => 'Salva per seguire di nuovo la directory: il suo responsabile viene usato subito se è noto, altrimenti alla prossima importazione.',
+            'manager_keep_note' => 'Questo responsabile proviene dalla directory. Cambialo qui e la modifica viene mantenuta dalle importazioni successive.',
             'manager_clear' => 'Cancella',
         ],
         'tabs' => [

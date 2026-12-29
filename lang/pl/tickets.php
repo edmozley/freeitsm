@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'Komu podlegają. Zapisywane dla linii podległości służbowej i wypełniane automatycznie z katalogu, jeśli go masz.',
             'manager_search' => 'Wpisz nazwisko, aby wyszukać',
             'manager_hidden' => 'Ktoś, kogo nie widzisz - pozostaje bez zmian, chyba że wybierzesz kogoś innego',
+            'manager_kept' => 'Ustawiony ręcznie przez {by} dnia {at} i zachowywany przy następnym imporcie tej osoby.',
+            'manager_kept_dir' => 'Według katalogu: {name}.',
+            'manager_kept_dir_none' => 'Katalog wskazuje kogoś, kogo nie widzisz.',
+            'manager_kept_dir_later' => 'To, co podaje katalog, pojawi się tutaj po następnym imporcie.',
+            'manager_follow' => 'Zgodnie z katalogiem',
+            'manager_follow_on_save' => 'Zapisz, aby znów stosować katalog: przełożony z katalogu zostanie użyty teraz, jeśli jest znany, a w przeciwnym razie przy następnym imporcie.',
+            'manager_keep_note' => 'Ten przełożony pochodzi z katalogu. Zmień go tutaj, a zmiana zostanie zachowana przy kolejnych importach.',
             'manager_clear' => 'Wyczyść',
         ],
         'tabs' => [

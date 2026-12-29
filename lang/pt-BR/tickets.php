@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'A quem a pessoa se reporta. Registrado para a linha hierárquica, e preenchido a partir do seu diretório quando você tiver um.',
             'manager_search' => 'Digite um nome para pesquisar',
             'manager_hidden' => 'Alguém que você não pode ver - mantido como está, a menos que você escolha outro',
+            'manager_kept' => 'Definido manualmente por {by} em {at} e mantido na próxima importação desta pessoa.',
+            'manager_kept_dir' => 'Segundo o diretório: {name}.',
+            'manager_kept_dir_none' => 'O diretório indica alguém que você não pode ver.',
+            'manager_kept_dir_later' => 'O que o diretório indica aparece aqui após a próxima importação.',
+            'manager_follow' => 'Seguir o diretório',
+            'manager_follow_on_save' => 'Salve para voltar a seguir o diretório: o gestor dele é usado agora se for conhecido, senão na próxima importação.',
+            'manager_keep_note' => 'Este gestor vem do diretório. Altere aqui e a alteração é mantida pelas próximas importações.',
             'manager_clear' => 'Limpar',
         ],
         'tabs' => [

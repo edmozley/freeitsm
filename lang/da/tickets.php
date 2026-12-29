@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'Hvem de refererer til. Registreres for referencelinjen og udfyldes fra dit katalog, hvis du har et.',
             'manager_search' => 'Skriv et navn for at søge',
             'manager_hidden' => 'Nogen, du ikke kan se - bevares, som det er, medmindre du vælger en anden',
+            'manager_kept' => 'Angivet manuelt af {by} den {at} og bevares, når personen importeres næste gang.',
+            'manager_kept_dir' => 'Kataloget siger: {name}.',
+            'manager_kept_dir_none' => 'Kataloget angiver en person, du ikke kan se.',
+            'manager_kept_dir_later' => 'Hvad kataloget siger, vises her efter næste import.',
+            'manager_follow' => 'Følg kataloget',
+            'manager_follow_on_save' => 'Gem for at følge kataloget igen: dets leder bruges nu, hvis den kendes, ellers ved næste import.',
+            'manager_keep_note' => 'Denne leder kommer fra kataloget. Ændr den her, og ændringen bevares ved senere importer.',
             'manager_clear' => 'Ryd',
         ],
         'tabs' => [

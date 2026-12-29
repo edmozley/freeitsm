@@ -2784,6 +2784,13 @@ return [
             'manager_help' => 'Wem die Person unterstellt ist. Wird für die Berichtslinie erfasst und aus Ihrem Verzeichnis übernommen, sofern Sie eines haben.',
             'manager_search' => 'Namen zum Suchen eingeben',
             'manager_hidden' => 'Jemand, den Sie nicht sehen können - bleibt unverändert, sofern Sie keine andere Person wählen',
+            'manager_kept' => 'Von Hand festgelegt von {by} am {at} und beim nächsten Import dieser Person beibehalten.',
+            'manager_kept_dir' => 'Laut Verzeichnis: {name}.',
+            'manager_kept_dir_none' => 'Das Verzeichnis nennt jemanden, den Sie nicht sehen können.',
+            'manager_kept_dir_later' => 'Was das Verzeichnis angibt, erscheint hier nach dem nächsten Import.',
+            'manager_follow' => 'Dem Verzeichnis folgen',
+            'manager_follow_on_save' => 'Speichern, um wieder dem Verzeichnis zu folgen: Dessen vorgesetzte Person wird jetzt verwendet, sofern bekannt, sonst beim nächsten Import.',
+            'manager_keep_note' => 'Diese vorgesetzte Person stammt aus dem Verzeichnis. Ändern Sie sie hier, bleibt die Änderung bei späteren Importen erhalten.',
             'manager_clear' => 'Leeren',
         ],
         'tabs' => [
