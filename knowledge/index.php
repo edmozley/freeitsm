@@ -71,7 +71,7 @@ try {
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/knowledge.css?v=43">
-    <link rel="stylesheet" href="../assets/css/knowledge-classifications.css?v=1">   <!-- GH #640 -->
+    <link rel="stylesheet" href="../assets/css/knowledge-classifications.css?v=2">   <!-- GH #640 -->
     <link rel="stylesheet" href="../assets/css/domain-links.css?v=1">
     <link rel="stylesheet" href="../assets/css/project-links.css?v=1">
     <!-- Prism.js for code syntax highlighting -->

@@ -24,4 +24,4 @@
 /* TRAP: ids, so these beat .form-input / .form-group / .sidebar-section display rules - a class
    rule setting display would put a hidden element back on screen (GH #648's lesson). */
 #kbTagSearch[hidden], #kbClassSection[hidden], #articleClassGroup[hidden] { display: none; }
-.kb-perm-audience { margin: 0 0 var(--space-3, 12px); }
+.kb-perm-audience { margin: 0 0 var(--space-3, 12px); font-size: var(--font-size-sm, 12px); color: var(--text-muted); line-height: 1.5; }
