@@ -65,6 +65,9 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
               text-decoration: none; cursor: pointer; white-space: nowrap; }
     .cr-shell { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: var(--space-5, 20px); padding: var(--space-5, 20px); align-items: start; }
     .cr-panel { position: sticky; top: 70px; background: #fff; border: 1px solid #d5dbe5; border-radius: var(--radius-lg, 8px); padding: 14px var(--space-4, 16px); font-size: var(--font-size-md, 13px); }
+    @media screen and (min-width: 861px) {
+        .cr-panel { max-height: calc(100vh - 84px); overflow-y: auto; }
+    }
     .cr-panel h3 { font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: .05em; color: #5b6472; margin: 14px 0 6px; }
     .cr-panel h3:first-child { margin-top: 0; }
     .cr-panel label { display: flex; gap: var(--space-2, 8px); align-items: flex-start; padding: 3px 0; cursor: pointer; }
@@ -115,6 +118,9 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     /* Cover */
     .cr-cover { min-height: 230mm; display: flex; flex-direction: column; }
     .cr-cover .cr-cover-band { background: var(--accent); color: #fff; margin: -36px -44px 0; padding: 34px 44px 30px; }
+    @media screen and (max-width: 860px) {
+        .cr-cover .cr-cover-band { margin: -20px -16px 0; padding: 20px 16px; }
+    }
     .cr-cover .cr-cover-band img { height: 46px; max-width: 200px; object-fit: contain; background: #fff; border-radius: var(--radius-md, 6px); padding: 5px 9px; margin-bottom: 26px; }
     .cr-cover h1 { font-size: 30px; margin: 6px 0 var(--space-1, 4px); line-height: 1.2; }
     .cr-cover .cr-ref { font-size: var(--font-size-xl, 16px); opacity: .9; }
@@ -131,6 +137,9 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     .cr-toc li a { color: #111; text-decoration: none; flex: 1; }
     .cr-toc li.sub { padding: 3px 0 3px 30px; border-bottom: 0; font-size: var(--font-size-sm, 12px); }
     .cr-toc li .count { color: #666; font-size: var(--font-size-sm, 12px); }
+    .cr-record, .cr-toc li.sub a { overflow-wrap: anywhere; }
+    .cr-record .box table.kv { width: 100%; }
+    .cr-record pre { white-space: pre-wrap; }
 
     @page { margin: 16mm 13mm 16mm; }
 <?php if ($r && !empty($r['options']['pagenums'])):
@@ -198,6 +207,7 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     $secCount = [
         'conversation' => count($r['conversation']), 'notes' => count($r['notes']), 'checklists' => count($r['checklists']) + count($r['ticket_forms'] ?? []),
         'tasks' => caseReportCountTasks($r['tasks']),
+        'changes' => count($r['changes']), 'problems' => count($r['problems']),
     ];
     /** A numbered, linkable section heading. */
     $head = function (string $s, ?int $count = null) use ($e, $num, $secName) {
@@ -231,6 +241,9 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     <h3><?php echo $T('panel_notes'); ?></h3>
     <label><?php echo $check('internal', $opt['internal']); ?> <span><?php echo $T('include_internal'); ?></span></label>
     <span class="sub"><?php echo $T('include_internal_hint'); ?></span>
+    <?php if ($on('changes') || $on('problems')): ?>
+    <span class="sub"><?php echo $T('linked_notes_hint'); ?></span>
+    <?php endif; ?>
     <?php endif; ?>
     <h3><?php echo $T('panel_layout'); ?></h3>
     <label><?php echo $check('cover', $opt['cover']); ?> <span><?php echo $T('layout_cover'); ?></span></label>
@@ -295,6 +308,9 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
         <?php if ($s === 'tasks'): foreach ($r['tasks'] as $b): ?>
         <li class="sub"><a href="#task-<?php echo (int)$b['task']['id']; ?>">#<?php echo (int)$b['task']['id']; ?> <?php echo $e($b['task']['title'] ?? ''); ?></a></li>
         <?php endforeach; endif; ?>
+        <?php if ($s === 'changes' || $s === 'problems'): foreach ($r[$s] as $record): ?>
+        <li class="sub"><a href="#<?php echo $s === 'changes' ? 'change' : 'problem'; ?>-<?php echo (int)$record['id']; ?>"><?php echo $e($record['ref'] . ' ' . $record['title']); ?></a></li>
+        <?php endforeach; endif; ?>
         <?php endforeach; ?>
     </ol>
 </nav>
@@ -309,7 +325,7 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
 <?php endforeach; ?>
 <?php
     $hiddenLines = [];
-    foreach (['tasks', 'subtasks_deeper', 'assets', 'cis', 'links', 'documents'] as $k) {
+    foreach (['tasks', 'subtasks_deeper', 'assets', 'cis', 'links', 'documents', 'changes', 'problems'] as $k) {
         if (!empty($r['hidden'][$k])) $hiddenLines[] = t('case-report.hidden_' . $k, ['n' => $r['hidden'][$k]]);
     }
     if (in_array('tasks_no_module', $r['notes_scope'], true)) $hiddenLines[] = t('case-report.tasks_no_module');
@@ -434,7 +450,21 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
 <?php foreach ($r['tasks'] as $b) caseReportTask($b, $r, $base); ?>
 <?php endif; ?>
 
-<?php /* ── 6. History ─────────────────────────────────────────── */ ?>
+<?php /* Optional ticket sections. History stays with its record, as in the change evidence export. */ ?>
+<?php foreach (['changes', 'problems'] as $section): ?>
+<?php if (!$isTicket || !$on($section)) continue; ?>
+<?php $head($section, $secCount[$section]); ?>
+<?php if (!$r[$section] && !$r['hidden'][$section] && empty($r['unavailable'][$section])): ?>
+<p><?php echo $T('none'); ?></p>
+<?php endif; ?>
+<?php if ($r[$section]): ?>
+<?php require_once __DIR__ . '/case_report_record_page.php'; ?>
+<?php if (!$opt['internal']): ?><p class="sub"><?php echo $T($section . '_private'); ?></p><?php endif; ?>
+<?php foreach ($r[$section] as $record) caseReportRecord($record, $section === 'changes', $opt, $base); ?>
+<?php endif; ?>
+<?php endforeach; ?>
+
+<?php /* ── History ────────────────────────────────────────────── */ ?>
 <?php if ($on('history')): ?>
 <?php $head('history'); ?>
 <p class="sub"><?php echo $T('history_note'); ?></p>
@@ -455,11 +485,23 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
 <?php caseReportTaskHistories($r['tasks']); ?>
 <?php endif; ?>
 
-<?php /* ── 7. Evidence index ──────────────────────────────────── */ ?>
+<?php /* ── Evidence index ─────────────────────────────────────── */ ?>
 <?php if ($on('evidence')): ?>
 <?php $head('evidence'); ?>
 <p class="sub"><?php echo $T('evidence_note'); ?></p>
-<?php if (!$r['evidence']['attachments'] && !$r['evidence']['documents'] && empty($r['unavailable']['evidence'])): ?><p><?php echo $T('none'); ?></p><?php endif; ?>
+<?php $changeFiles = array_filter($r['changes'], fn($change) => $change['attachments']); ?>
+<?php if (!$r['evidence']['attachments'] && !$r['evidence']['documents'] && !$changeFiles && empty($r['unavailable']['evidence'])): ?><p><?php echo $T('none'); ?></p><?php endif; ?>
+<?php foreach ($changeFiles as $change): ?>
+<h3><?php echo $T('change_files', ['ref' => $change['ref']]); ?></h3>
+<table>
+    <tr><th><?php echo $T('col_file'); ?></th><th><?php echo $T('col_added'); ?></th><th><?php echo $T('col_fingerprint'); ?></th></tr>
+    <?php foreach ($change['attachments'] as $file): ?>
+    <tr><td><?php echo $e($file['file_name']); ?><div class="sub"><?php echo $e(caseReportSize($file['file_size']) . ' ' . $file['file_type']); ?></div></td>
+        <td><?php echo $e($file['uploader'] ?? '-'); ?><br><?php echo $when($file['uploaded_datetime']); ?></td>
+        <td class="sub"><code><?php echo $file['sha256'] ? $e($file['sha256']) : $T('no_fingerprint'); ?></code></td></tr>
+    <?php endforeach; ?>
+</table>
+<?php endforeach; ?>
 <?php if ($r['evidence']['documents']): ?>
 <h3><?php echo $T('documents_heading'); ?> <span class="sub">(<?php echo count($r['evidence']['documents']); ?>)</span></h3>
 <table>
