@@ -1411,6 +1411,7 @@ try {
                         <?php endforeach; ?>
                     </div>
                     <p><?php echo t('tickets.help.case.contents'); ?></p>
+                    <p><?php echo t('tickets.help.case.linked'); ?></p>
                     <p><?php echo t('tickets.help.case.layout'); ?></p>
                     <p><?php echo t('tickets.help.case.who'); ?></p>
                     <p><?php echo t('tickets.help.case.recorded'); ?></p>

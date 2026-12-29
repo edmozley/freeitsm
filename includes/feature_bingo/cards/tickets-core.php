@@ -1169,6 +1169,19 @@ return [
         'check'    => ['sql', "SELECT COUNT(*) FROM form_submissions WHERE for_ticket_id IS NOT NULL"],
     ],
     [
+        // PR #649 (@Dr4inder): the case report's optional Linked changes / Linked problems.
+        'id'       => 'tickets.case_report_linked',
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'governance',
+        'title'    => 'A case report with its change and problem',
+        'what'     => 'Somebody printed a ticket\'s case report with Linked changes or Linked problems ticked.',
+        'why'      => 'A reviewer reads the incident, the change that fixed it and the problem that explains it in one document - plans, risk ratings, approvals, root cause and workaround - without opening three modules.',
+        'done'     => 'At least one case report has been printed with linked changes or problems in it.',
+        'link'     => 'tickets/',
+        'check'    => ['sql', "SELECT COUNT(*) FROM ticket_audit WHERE field_name = 'Case report' AND (new_value LIKE '%changes%' OR new_value LIKE '%problems%')"],
+    ],
+    [
         'id'       => 'tickets.participants',
         'module'   => 'tickets',
         'tier'     => 'recommended',
