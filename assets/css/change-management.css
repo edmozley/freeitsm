@@ -2168,3 +2168,13 @@ body.chg-plain-labels #changeList .change-card-badges :is(.risk-badge, .priority
 .chg-chk-review { margin: var(--space-1, 4px) 0 0; padding-left: var(--space-5, 20px); font-size: var(--font-size-md, 13px); }
 .chg-chk-review li { margin-bottom: var(--space-1, 4px); }
 .chg-chk-empty { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin-bottom: var(--space-2, 8px); }
+
+/* GH #652: completion checks - what a change still needs, under Status, while a Done-stage
+   status is chosen. Required blocks the save (the server checks); Recommended never does. */
+.cc-summary { margin-top: var(--space-2, 8px); display: grid; gap: var(--space-2, 8px); }
+.cc-summary[hidden] { display: none; }
+.cc-block { border-radius: var(--radius-md, 6px); padding: var(--space-2, 8px) var(--space-3, 12px); font-size: var(--font-size-sm, 12px); }
+.cc-block ul { margin: var(--space-1, 4px) 0 0; padding-left: var(--space-5, 20px); }
+.cc-block a { color: inherit; text-decoration: underline; }
+.cc-required { background: var(--danger-bg); color: var(--danger-text); border: thin solid var(--danger-border); }
+.cc-warn { background: var(--warning-bg); color: var(--warning-text); border: thin solid var(--warning-border); }

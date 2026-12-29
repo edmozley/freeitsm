@@ -146,6 +146,8 @@ $translationNamespaces = ['common', 'change-management'];
                             <p><?php echo t('change-management.help.type_emergency_desc'); ?></p>
                         </div>
                     </div>
+                    <?php /* GH #652: completion checks by change type. */ ?>
+                    <p><?php echo t('change-management.completion.help'); ?></p>
                 </div>
 
                 <!-- Section 3: The Change Lifecycle -->

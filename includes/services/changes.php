@@ -42,6 +42,7 @@ require_once __DIR__ . '/../rbac.php';   // analystMayAct() - "Choose approvers"
 require_once __DIR__ . '/../changes/templates.php';
 require_once __DIR__ . '/../changes/risk_policy.php';
 require_once __DIR__ . '/checklists.php';           // a template's checklist copied onto a new change (GH #558)
+require_once __DIR__ . '/../changes/completion_checks.php';   // GH #652: completion checks by change type
 require_once __DIR__ . '/../contract_party.php';   // contractTenantOf() - the change move (#390)
 require_once __DIR__ . '/tasks.php';               // TasksService::assertCanWrite() - the change move (#390)
 require_once __DIR__ . '/../search/records.php';  // Global Search: keep the change's corpus row current
@@ -243,6 +244,11 @@ class ChangesService
                     error_log('[changes] change ' . $changeId . ' template checklist ' . $chkId . ': ' . $e->getMessage());
                 }
             }
+        }
+        // GH #652: created straight into the Done stage (REST can) - judged like any other
+        // move into it, after the INSERT and the template's checklist, inside the transaction.
+        if ($statusStage === 'done') {
+            changeCompletionAssert($conn, $changeId);
         }
         // A standard change created straight into an approval stage, its recipe untouched:
         // pre-authorised by the template's own approval (§8).
@@ -580,6 +586,13 @@ class ChangesService
             $revId = ChangeRevisions::write($conn, $changeId, $field, $newVal, $actorId ?: null, $ctx->source);
             self::auditWrite($conn, $changeId, $actorId, ChangeRevisions::AUDIT_ACTION,
                 ChangeRevisions::FIELDS[$field][1], null, 'Revision #' . $revId);
+        }
+
+        // GH #652: the type's completion checks, for a move INTO the Done stage - after the
+        // UPDATE so the change is judged as it will stand (a rating set in this same save
+        // counts), still inside the transaction so a refusal rolls the save back.
+        if ($targetStage === 'done' && $oldStage !== 'done') {
+            changeCompletionAssert($conn, $changeId);
         }
 
         // ---- The approval round follows the change (#180 Part 1) -----------------

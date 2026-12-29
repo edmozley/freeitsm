@@ -65,6 +65,16 @@ try {
         $stmt->execute([$name, $colour ?: null, $approval_route, $is_default, $display_order, $is_active]);
     }
 
+    // GH #652: the type's completion checks - only when the dialog sent them (it does once the
+    // column exists), cleaned to known items and levels; all Off is stored as NULL.
+    require_once __DIR__ . '/../../includes/changes/completion_checks.php';
+    if (array_key_exists('completion_checks', $data) && changeCompletionReady($conn)) {
+        $rules = changeCompletionClean(is_array($data['completion_checks']) ? $data['completion_checks'] : []);
+        $typeId = $id ? (int)$id : (int)$conn->lastInsertId();
+        $conn->prepare('UPDATE change_types SET completion_checks = ? WHERE id = ?')
+             ->execute([$rules ? json_encode($rules) : null, $typeId]);
+    }
+
     $hasDefault = (int) $conn->query("SELECT COUNT(*) FROM change_types WHERE is_default = 1")->fetchColumn();
     if ($hasDefault === 0) {
         $conn->exec("UPDATE change_types SET is_default = 1 ORDER BY display_order, id LIMIT 1");

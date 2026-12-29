@@ -333,4 +333,16 @@ return [
         'link'     => 'change-management/',
         'check'    => ['rows', 'change_checklist_steps', 'result IS NOT NULL'],
     ],
+    [
+        'id'       => 'changes.completion_checks',   // GH #652
+        'module'   => 'changes',
+        'tier'     => 'extra',
+        'category' => 'governance',
+        'title'    => 'Check a change before it is completed',
+        'what'     => 'Per change type, choose Off, Warn or Required for both risk ratings, the risk evaluation, the test plan, the rollback plan, the review and the checklist - Required stops a change being completed without it, however it is saved.',
+        'why'      => 'A Normal change cannot be closed with no risk rating and nobody noticing; an unrated change reads Not assessed instead of looking fine.',
+        'done'     => 'At least one change type has a completion check.',
+        'link'     => 'change-management/settings/',
+        'check'    => ['rows', 'change_types', 'completion_checks IS NOT NULL'],
+    ],
 ];

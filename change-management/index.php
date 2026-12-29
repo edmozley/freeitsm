@@ -28,7 +28,7 @@ $translationNamespaces = ['common', 'change-management'];
     <title><?php echo htmlspecialchars(pageTitle('changes')); ?></title>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=33">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/change-management.css?v=25">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/change-management.css?v=26">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/task-side-panel.css?v=1">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=196">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -308,7 +308,7 @@ $translationNamespaces = ['common', 'change-management'];
                                 </div>
                                 <div class="form-group">
                                     <div class="cm-risk-label"><label class="form-label"><?php echo htmlspecialchars(t('change-management.editor.risk_score')); ?></label></div>
-                                    <div class="risk-score-display" id="riskScoreDisplay">-</div>
+                                    <div class="risk-score-display" id="riskScoreDisplay"><?php echo htmlspecialchars(t('change-management.editor.not_assessed')); ?></div>
                                 </div>
                             </div>
                             <?php /* GH #246: a change rated under an earlier risk policy keeps that scale until somebody re-assesses it. */ ?>
@@ -682,7 +682,7 @@ $translationNamespaces = ['common', 'change-management'];
     <script src="<?php echo BASE_URL; ?>assets/js/change-risk.js?v=1"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/change-checklists.js?v=3"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/task-side-panel.js?v=1"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=58"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=59"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=83"></script>
 </body>
 </html>

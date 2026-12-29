@@ -87,7 +87,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const statusSelect = document.getElementById('changeStatus');
     if (statusSelect) {
         statusSelect.addEventListener('change', updatePirVisibility);
+        statusSelect.addEventListener('change', updateCompletionSummary);   // GH #652
     }
+    // GH #652: anything that can satisfy a check re-checks it.
+    ['changeType', 'riskLikelihood', 'riskImpactScore', 'pirLessonsLearned', 'pirFollowUp'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', updateCompletionSummary);
+    });
+    document.addEventListener('click', e => {
+        const go = e.target.closest('[data-cc-go]');
+        if (go) { e.preventDefault(); goToCompletionItem(go.dataset.ccGo); }
+        // A checklist answer can satisfy the checklist check.
+        if (e.target.closest('.chg-chk-pick')) setTimeout(updateCompletionSummary, 800);
+    });
 });
 
 // ============ Form Layout ============
@@ -1758,6 +1769,7 @@ async function openCreateChange() {
 
     showView('editor');
     updatePirVisibility();
+    updateCompletionSummary();   // GH #652
 }
 
 /**
@@ -1833,6 +1845,7 @@ async function editCurrentChange() {
 
     showView('editor');
     updatePirVisibility();
+    updateCompletionSummary();   // GH #652
     applyApprovalEditorRules(c);
 }
 
@@ -2299,6 +2312,7 @@ function initEditors(callback) {
              * last one is ready.
              */
             setup: function(editor) {
+                editor.on('change', function() { if (typeof updateCompletionSummary === 'function') updateCompletionSummary(); });   // GH #652
                 editor.on('init', function() {
                     initialized++;
                     if (initialized === total) {
@@ -2441,9 +2455,95 @@ function updateRiskScore() {
         display.className = 'risk-score-display ' + pt.cls;
         display.style.cssText = pt.style;
     } else {
-        display.textContent = '-';
+        // GH #652: an unrated change is Not assessed - never "-", and never filled in from the
+        // general Impact field or the risk evaluation text.
+        display.textContent = t('change-management.editor.not_assessed');
         display.className = 'risk-score-display';
         display.style.cssText = '';
+    }
+    updateCompletionSummary();
+}
+
+// ============ Completion checks by change type (GH #652) ============
+//
+// The type's rules come with the change types (get_change_types.php, completion_checks).
+// While a Done-stage status is chosen, a compact summary under Status lists what is missing:
+// Required (the save will be refused - ChangesService checks every way in) and Recommended
+// (Warn - never blocks). Each item links to its field. The analyst's input is kept as it is.
+
+const CC_ITEMS = ['risk_ratings', 'risk_evaluation', 'test_plan', 'rollback_plan', 'pir', 'checklist'];
+
+/** Plain text from an editor's HTML: an empty paragraph counts as empty. */
+function ccBlank(html) {
+    const d = document.createElement('div');
+    d.innerHTML = String(html || '');
+    return (d.textContent || '').replace(/\u00a0/g, ' ').trim() === '';
+}
+
+/** Mandatory checklist steps not yet answered, from the checklist panel on the page. */
+function ccUnansweredSteps() {
+    return [...document.querySelectorAll('.chg-chk-step')]
+        .filter(li => !/\bis-(pass|fail|na)\b/.test(li.className) && !li.querySelector('.chg-chk-opt')).length;
+}
+
+function ccMissing(item) {
+    switch (item) {
+        case 'risk_ratings':    return !document.getElementById('riskLikelihood')?.value || !document.getElementById('riskImpactScore')?.value;
+        case 'risk_evaluation': return ccBlank(getEditorContent('editorRisk'));
+        case 'test_plan':       return ccBlank(getEditorContent('editorTestplan'));
+        case 'rollback_plan':   return ccBlank(getEditorContent('editorRollback'));
+        case 'pir':             return ccBlank(getEditorContent('editorPir')) && !document.getElementById('pirLessonsLearned')?.value.trim()
+                                    && !document.getElementById('pirFollowUp')?.value.trim();
+        case 'checklist':       return ccUnansweredSteps() > 0;
+    }
+    return false;
+}
+
+function ccLabel(item) {
+    const std = {risk_evaluation: 'risk', test_plan: 'testplan', rollback_plan: 'rollback', pir: 'pir'}[item];
+    if (std) return window.cmLabel ? window.cmLabel(std, t('change-management.editor.tab_' + std)) : t('change-management.editor.tab_' + std);
+    return t('change-management.completion.item_' + item);
+}
+
+function updateCompletionSummary() {
+    const statusEl = document.getElementById('changeStatus');
+    if (!statusEl) return;
+    let box = document.getElementById('ccSummary');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'ccSummary';
+        box.className = 'cc-summary';
+        box.setAttribute('role', 'status');
+        statusEl.closest('.form-group')?.append(box);
+    }
+    const type = (typeof changeTypes !== 'undefined' ? changeTypes : []).find(x => x.name === document.getElementById('changeType')?.value);
+    const rules = (type && type.completion_checks) || {};
+    const missing = {required: [], warn: []};
+    if (statusStage(statusEl.value) === 'done') {
+        CC_ITEMS.forEach(item => { const lvl = rules[item]; if ((lvl === 'required' || lvl === 'warn') && ccMissing(item)) missing[lvl].push(item); });
+    }
+    if (!missing.required.length && !missing.warn.length) { box.hidden = true; box.innerHTML = ''; return; }
+    const li = item => `<li><a href="#" data-cc-go="${item}">${escapeHtml(ccLabel(item))}</a></li>`;
+    box.hidden = false;
+    box.innerHTML = (missing.required.length ? `<div class="cc-block cc-required"><strong>${escapeHtml(t('change-management.completion.required_heading'))}</strong><ul>${missing.required.map(li).join('')}</ul></div>` : '')
+        + (missing.warn.length ? `<div class="cc-block cc-warn"><strong>${escapeHtml(t('change-management.completion.warn_heading'))}</strong><ul>${missing.warn.map(li).join('')}</ul></div>` : '');
+}
+
+/** Takes the analyst to the field an item is about. */
+function goToCompletionItem(item) {
+    const tab = {risk_evaluation: 'risk', test_plan: 'testplan', rollback_plan: 'rollback', pir: 'pir'}[item];
+    if (item === 'risk_ratings') {
+        const sel = document.getElementById(!document.getElementById('riskLikelihood')?.value ? 'riskLikelihood' : 'riskImpactScore');
+        sel?.scrollIntoView({block: 'center'});
+        sel?.focus();
+    } else if (tab) {
+        if (typeof switchTab === 'function') switchTab(tab);
+        const panel = document.getElementById('panel-' + tab);
+        panel?.scrollIntoView({block: 'center'});
+        tinymce.get({risk: 'editorRisk', testplan: 'editorTestplan', rollback: 'editorRollback', pir: 'editorPir'}[tab])?.focus();
+    } else if (item === 'checklist') {
+        const c = document.querySelector('.chg-chk-step:not(.is-pass):not(.is-fail):not(.is-na)');
+        c?.scrollIntoView({block: 'center'});
     }
 }
 

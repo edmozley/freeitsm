@@ -5000,6 +5000,8 @@ CREATE TABLE IF NOT EXISTS `change_types` (
     `display_order`     INT NOT NULL DEFAULT 0,
     `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
     `created_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    -- GH #652: completion checks for this type, JSON {item: warn|required}; NULL = all Off.
+    `completion_checks` TEXT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_change_types_name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -46,6 +46,10 @@ $translationNamespaces = ['common', 'change-management'];
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <style>
+        /* GH #652: a change type's completion checks in the lookup dialog. */
+        .cc-rules { display: grid; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); }
+        .cc-rule { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); font-weight: 400; }
+        .cc-rule select { width: auto; min-width: 9em; }
         .container {
             height: calc(100vh - 48px);
             overflow-y: auto;
@@ -683,6 +687,25 @@ $translationNamespaces = ['common', 'change-management'];
                         <option value="emergency"><?php echo htmlspecialchars(t('change-management.settings.route_emergency')); ?></option>
                     </select>
                     <span class="help"><?php echo htmlspecialchars(t('change-management.settings.modal_route_help')); ?></span>
+                </div>
+
+                <?php /* GH #652: what a change of this type must have before it is completed. */ ?>
+                <div class="form-group" id="lookupItemChecksGroup" style="display: none;">
+                    <label><?php echo htmlspecialchars(t('change-management.completion.settings_heading')); ?></label>
+                    <span class="help"><?php echo htmlspecialchars(t('change-management.completion.settings_help')); ?></span>
+                    <div class="cc-rules">
+                        <?php
+                        require_once __DIR__ . '/../../includes/changes/completion_checks.php';
+                        $ccConn = connectToDatabase();
+                        foreach (CHANGE_COMPLETION_ITEMS as $ccItem): ?>
+                        <label class="cc-rule"><span><?php echo htmlspecialchars(changeCompletionLabel($ccConn, $ccItem)); ?></span>
+                            <select data-cc-item="<?php echo $ccItem; ?>">
+                                <?php foreach (CHANGE_COMPLETION_LEVELS as $ccLvl): ?>
+                                <option value="<?php echo $ccLvl; ?>"><?php echo htmlspecialchars(t('change-management.completion.level_' . $ccLvl)); ?></option>
+                                <?php endforeach; ?>
+                            </select></label>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
 
                 <div class="form-group" id="lookupItemClosedGroup" style="display: none;">
@@ -1336,6 +1359,7 @@ $translationNamespaces = ['common', 'change-management'];
             document.getElementById('lookupItemStageGroup').style.display = cfg.hasStage ? '' : 'none';
             document.getElementById('lookupItemRoute').value = 'review';
             document.getElementById('lookupItemRouteGroup').style.display = cfg.hasRoute ? '' : 'none';
+            setCompletionChecks(cfg.hasRoute, {});   // GH #652: a new type starts with every check Off
             document.getElementById('lookupItemClosedGroup').style.display = cfg.hasClosed ? '' : 'none';
             syncClosedToStage();
             document.getElementById('lookupModal').classList.add('active');
@@ -1358,6 +1382,7 @@ $translationNamespaces = ['common', 'change-management'];
             document.getElementById('lookupItemStageGroup').style.display = cfg.hasStage ? '' : 'none';
             document.getElementById('lookupItemRoute').value = item.approval_route || 'review';
             document.getElementById('lookupItemRouteGroup').style.display = cfg.hasRoute ? '' : 'none';
+            setCompletionChecks(cfg.hasRoute, item.completion_checks || {});
             document.getElementById('lookupItemClosedGroup').style.display = cfg.hasClosed ? '' : 'none';
             syncClosedToStage();
             document.getElementById('lookupModal').classList.add('active');
@@ -1366,6 +1391,16 @@ $translationNamespaces = ['common', 'change-management'];
         // Closed follows the stage (Done and Stopped are closed, the rest open), so the
         // tick box is only offered for a status that has no stage yet. The server
         // applies the same rule, so this is comfort, not the control.
+        // GH #652: the type's completion checks in the dialog. Hidden for other lookups, and
+        // before Database Verification (CC_READY), so nothing is offered that cannot be saved.
+        window.CC_READY = <?php echo changeCompletionReady($ccConn) ? 'true' : 'false'; ?>;
+        function setCompletionChecks(show, rules) {
+            const group = document.getElementById('lookupItemChecksGroup');
+            if (!group) return;
+            group.style.display = show && window.CC_READY ? '' : 'none';
+            group.querySelectorAll('[data-cc-item]').forEach(sel => { sel.value = (rules && rules[sel.dataset.ccItem]) || 'off'; });
+        }
+
         function syncClosedToStage() {
             const kind = document.getElementById('lookupItemKind').value;
             if (!LOOKUP_KINDS[kind] || !LOOKUP_KINDS[kind].hasStage) return;
@@ -1414,6 +1449,12 @@ $translationNamespaces = ['common', 'change-management'];
             if (cfg.hasClosed) payload.is_closed = document.getElementById('lookupItemClosed').checked ? 1 : 0;
             if (cfg.hasStage) payload.stage = document.getElementById('lookupItemStage').value;
             if (cfg.hasRoute) payload.approval_route = document.getElementById('lookupItemRoute').value;
+            // GH #652: only sent when the column exists (the group is hidden otherwise), so a save
+            // before Database Verification never touches it.
+            if (cfg.hasRoute && window.CC_READY) {
+                payload.completion_checks = {};
+                document.querySelectorAll('#lookupItemChecksGroup [data-cc-item]').forEach(sel => { payload.completion_checks[sel.dataset.ccItem] = sel.value; });
+            }
 
             try {
                 const res = await fetch(API_BASE + cfg.save, {

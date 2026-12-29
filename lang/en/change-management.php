@@ -1076,4 +1076,19 @@ return [
         'timeline_removed'  => 'removed the checklist {title}',
         'timeline_answer'   => 'answered a step on {title}: {answer}',
     ],
+
+    // GH #652: completion checks by change type (includes/changes/completion_checks.php).
+    'completion' => [
+        'settings_heading' => 'Before a change of this type is completed',
+        'settings_help' => 'Off: not checked. Warn: shown to the analyst, never blocks. Required: a change cannot move into a Done-stage status (Completed, Failed) without it - whichever way it is saved. Existing changes are checked only when they are next completed.',
+        'level_off' => 'Off',
+        'level_warn' => 'Warn',
+        'level_required' => 'Required',
+        'item_risk_ratings' => 'Both risk ratings (likelihood and impact)',
+        'item_checklist' => 'Every mandatory checklist step answered',
+        'required_heading' => 'Needed before this change can be completed:',
+        'warn_heading' => 'Recommended before completing:',
+        'refused' => 'This change cannot be completed yet. Still needed: {items}.',
+        'help' => '<strong>What a change must have before it is completed:</strong> in <strong>Settings &rarr; Types</strong>, each type can check, before a change moves into a Done-stage status (Completed or Failed): both risk ratings, the risk evaluation, the test plan, the rollback plan, the post-implementation review, and every mandatory checklist step answered. <strong>Off</strong> checks nothing (every type starts there); <strong>Warn</strong> shows what is missing under Status and never blocks; <strong>Required</strong> refuses the save until it is there - however the change is saved, the REST API included. A change with no likelihood or impact rating is <em>Not assessed</em>: the general Impact field and the risk text never stand in for a rating. A change can still be saved as it is at any earlier stage.',
+    ],
 ];

@@ -3345,6 +3345,9 @@ return [
         'display_order'     => 'INT NOT NULL DEFAULT 0',
         'is_active'         => 'TINYINT(1) NOT NULL DEFAULT 1',
         'created_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
+        // GH #652: completion checks for this type - JSON {item: warn|required}; NULL = all Off
+        // (includes/changes/completion_checks.php).
+        'completion_checks' => 'TEXT NULL',
     ],
 
     'change_statuses' => [
