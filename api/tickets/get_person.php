@@ -43,7 +43,7 @@ try {
                 " . userManagedSql() . " AS is_managed
                 " . costCentreSelectSql($conn, 'users', 'u') . ",
                 " . (recordLocationReady($conn, 'users') ? 'u.location_id' : 'NULL AS location_id') . ",
-                ap.protocol AS managed_protocol, ap.carddav_write_back AS managed_write_back,
+                ap.protocol AS managed_protocol, ap.carddav_write_back AS managed_write_back, " . userManagerModeSql($conn, 'ap') . " AS managed_manager_mode,
                 ap.display_name AS source_name
            FROM users u
       LEFT JOIN auth_providers ap ON ap.id = u.auth_provider_id
@@ -60,8 +60,25 @@ try {
     // depends on the source (LDAP owns all seven; an address book five; one with
     // write-back none). Same resolver save_user.php refuses against.
     $u['managed_fields'] = ((int)($u['is_managed'] ?? 0) === 1)
-        ? array_values(userDirectoryOwnedFields($u['managed_protocol'] ?? null, (int)($u['managed_write_back'] ?? 0) === 1))
+        ? array_values(userDirectoryOwnedFields($u['managed_protocol'] ?? null, (int)($u['managed_write_back'] ?? 0) === 1, $u['managed_manager_mode'] ?? null))
         : [];
+    // GH #658: a manager set by hand and kept from the import - and what the directory says.
+    $u['manager_kept'] = null;
+    if ((int)($u['is_managed'] ?? 0) === 1 && userManagerModeClean($u['managed_manager_mode'] ?? null) === USER_MANAGER_KEEP_MANUAL) {
+        $prot = userManagerProtection($conn, (int)$u['id']);
+        if ($prot) {
+            $name = null;
+            if ($prot['reported_manager_id'] !== null && analystCanAccessUser($conn, (int)$_SESSION['analyst_id'], $prot['reported_manager_id'])) {
+                $nq = $conn->prepare('SELECT COALESCE(NULLIF(display_name, \'\'), email) FROM users WHERE id = ?');
+                $nq->execute([$prot['reported_manager_id']]);
+                $name = $nq->fetchColumn() ?: null;
+            }
+            $u['manager_kept'] = ['by' => $prot['protected_by'], 'at' => $prot['protected_at'],
+                                  'directory_manager' => $name, 'directory_known' => $prot['reported_manager_id'] !== null];
+        }
+    }
+    $u['manager_mode'] = (int)($u['is_managed'] ?? 0) === 1 ? userManagerModeClean($u['managed_manager_mode'] ?? null) : 'directory';
+    unset($u['managed_manager_mode']);
     $u['is_active'] = (int)($u['is_active'] ?? 1) === 1;
     // Discussion #330 / GH #572: "Never appear in portal lookups" - null before Verification (the box stays hidden).
     if (userPortalLookupHiddenReady($conn)) {

@@ -620,6 +620,18 @@ return [
         'check'    => ['rows', 'directory_sync_runs', "mode = 'live' AND status = 'ok'"],
     ],
     [
+        'id'       => 'system.directory_manager_kept',   // GH #658
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'A manager set by hand that the import keeps',
+        'what'     => 'An import source set to Keep the one set by hand, and somebody\'s manager corrected in FreeITSM - the directory\'s own is shown beside it.',
+        'why'      => 'People who are not in the directory with the right manager - a Microsoft 365-only home worker - keep a correct reporting line without the next import undoing it.',
+        'done'     => 'At least one imported person has a manager set by hand and kept.',
+        'link'     => 'system/sso/',
+        'check'    => ['rows', 'user_protected_fields', "field_name = 'manager_id'"],
+    ],
+    [
         'id'       => 'system.directory_import_scheduled',
         'module'   => 'system',
         'tier'     => 'extra',

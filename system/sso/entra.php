@@ -22,6 +22,7 @@ Tz::init();
 require_once '../../includes/functions.php';
 require_once '../../includes/theme.php';
 require_once '../../includes/settings_manifest.php';   // renderSettingsTabBar()
+require_once '../../includes/users.php';   // GH #658: userManagerModeFieldHtml()
 require_once '../../includes/entra_sync.php';
 require_once '../../includes/person_photos.php';   // discussion #545: the Import profile photos tick
 
@@ -319,6 +320,7 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
                     <option value="flag"<?php echo ($p['sync_on_conflict'] ?? '') === 'flag' ? ' selected' : ''; ?>><?php echo et('sync_conflict_flag'); ?></option>
                 </select>
             </div>
+            <?php echo userManagerModeFieldHtml($conn, $p); /* GH #658 */ ?>
             <div class="fld">
                 <label><?php echo et('sync_safety'); ?></label>
                 <div class="hint"><?php echo et('sync_deactivate_hint'); ?></div>
@@ -609,6 +611,7 @@ function payload() {
         graph_group_scope: radio('groupScope'),
         graph_groups: groupsPicker.ids(),
         sync_on_conflict: $('fSyncOnConflict').value,
+        sync_manager_mode: document.getElementById('fSyncManagerMode') ? document.getElementById('fSyncManagerMode').value : undefined,   // GH #658
         sync_deactivate_after: parseInt($('fSyncDeactivateAfter').value, 10) || 0,
         sync_brake_percent: parseInt($('fSyncBrakePercent').value, 10) || 0,
         ...writeValues()   // GH #505

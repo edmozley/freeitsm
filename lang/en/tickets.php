@@ -3261,6 +3261,14 @@ return [
             'manager_help'               => 'Who they report to. Recorded for the reporting line, and filled in from your directory where you have one.',
             'manager_search'             => 'Type a name to search',
             'manager_hidden'             => 'Someone you cannot see - left as it is unless you choose another',
+            // GH #658: a manager set by hand on an imported person (Keep the one set by hand).
+            'manager_kept'               => 'Set by hand by {by} on {at}, and kept when this person is next imported.',
+            'manager_kept_dir'           => 'The directory says: {name}.',
+            'manager_kept_dir_none'      => 'The directory names someone you cannot see.',
+            'manager_kept_dir_later'     => 'What the directory says shows here after the next import.',
+            'manager_follow'             => 'Follow the directory',
+            'manager_follow_on_save'     => 'Save to follow the directory again: its manager is used now if it is known, otherwise at the next import.',
+            'manager_keep_note'          => 'This manager comes from the directory. Change it here and the change is kept by later imports.',
             'manager_clear'              => 'Clear',
         ],
 

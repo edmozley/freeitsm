@@ -75,6 +75,14 @@ function personEditorRender(): void
         'manager_none'       => $m('manager_none'),
         'manager_search'     => $m('manager_search'),
         'manager_hidden'     => $m('manager_hidden'),
+        // GH #658: a manager set by hand on an imported person, kept from the import.
+        'manager_kept'       => $m('manager_kept'),
+        'manager_kept_dir'   => $m('manager_kept_dir'),
+        'manager_kept_dir_none' => $m('manager_kept_dir_none'),
+        'manager_kept_dir_later' => $m('manager_kept_dir_later'),
+        'manager_follow'     => $m('manager_follow'),
+        'manager_follow_on_save' => $m('manager_follow_on_save'),
+        'manager_keep_note'  => $m('manager_keep_note'),
         'ab_written'         => $m('ab_written'),
         'ab_conflict'        => $m('ab_conflict'),
         'ab_failed'          => $m('ab_failed'),
@@ -117,6 +125,12 @@ function personEditorRender(): void
         #personEditor .pe-mgr-clear { border: 1px solid var(--border, #ccc); background: var(--surface, #fff); color: var(--text-muted, #666);
             border-radius: var(--radius-sm, 4px); padding: 0 10px; cursor: pointer; font-size: var(--font-size-xl, 16px); line-height: 1; }
         #personEditor .pe-mgr-clear[hidden] { display: none; }
+        /* GH #658: a manager set by hand on an imported person, kept from the import. */
+        #personEditor .pe-mgr-kept { margin-top: var(--space-1, 4px); padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-md, 6px);
+            background: var(--surface-2, #f5f7f8); color: var(--text-muted, #555); font-size: var(--font-size-sm, 12px); display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap; }
+        #personEditor .pe-mgr-kept[hidden] { display: none; }
+        #personEditor .pe-mgr-kept > div { flex: 1; min-width: 12em; }
+        #personEditor .pe-mgr-follow { border: thin solid var(--border, #ccc); background: var(--surface, #fff); color: var(--text, #333); font: inherit; border-radius: var(--radius-sm, 4px); padding: var(--space-1, 4px) var(--space-2, 8px); cursor: pointer; }
         #personEditor .pe-mgr-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; margin: 2px 0 0; padding: 0; list-style: none;
             background: var(--surface, #fff); border: 1px solid var(--border, #ccc); border-radius: var(--radius-sm, 4px); box-shadow: 0 4px 12px var(--shadow, rgba(0,0,0,.15));
             max-height: 220px; overflow: auto; }
@@ -177,6 +191,8 @@ function personEditorRender(): void
                                 </div>
                                 <ul class="pe-mgr-list" id="peMgrList" role="listbox" hidden></ul>
                             </div>
+                            <?php /* GH #658: set by hand and kept from the import - what the directory says, and the way back. */ ?>
+                            <div class="pe-mgr-kept" id="peMgrKept" hidden></div>
                         <?php else: ?>
                             <input type="<?php echo $d['type']; ?>" id="pe_<?php echo $f; ?>" data-field="<?php echo $f; ?>" autocomplete="off"
                                    maxlength="<?php echo (int)$d['max']; ?>" placeholder="<?php echo htmlspecialchars($m($f . '_placeholder')); ?>">
@@ -260,6 +276,7 @@ function personEditorRender(): void
 
         let companies = null;     // loaded once: the companies THIS analyst can reach
         let owned = [];           // directory-owned fields for the person open now
+        let followDir = false;    // GH #658: Follow the directory, applied on Save
         let onSaved = null;
         let isNew = true;
 
@@ -500,6 +517,42 @@ function personEditorRender(): void
         });
         $('peMgrClear').addEventListener('click', function () { mgrSet(null, ''); $('peMgrInput').focus(); });
 
+        /**
+         * GH #658: under 'Keep the one set by hand', a note under the manager - set by hand (by whom,
+         * when, what the directory says, Follow the directory), or that a change here will be kept.
+         * Nothing at all for a person nobody imports, or a source where the directory wins.
+         */
+        function paintKept(person) {
+            const box = $('peMgrKept');
+            if (!box) return;
+            followDir = false;
+            box.hidden = true;
+            box.textContent = '';
+            if (!person || person.manager_mode !== 'keep_manual' || !person.is_managed) return;
+            const k = person.manager_kept;
+            const p = document.createElement('div');
+            if (k) {
+                p.textContent = T.manager_kept.replace('{by}', k.by || '-').replace('{at}', k.at ? (window.fmtDateTime ? fmtDateTime(k.at) : k.at) : '-')
+                    + ' ' + (k.directory_known ? (k.directory_manager ? T.manager_kept_dir.replace('{name}', k.directory_manager) : T.manager_kept_dir_none)
+                                               : T.manager_kept_dir_later);
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'pe-mgr-follow';
+                b.textContent = T.manager_follow;
+                b.addEventListener('click', () => {
+                    followDir = true;
+                    p.textContent = T.manager_follow_on_save;
+                    b.remove();
+                    if ($('peMgrInput')) { $('peMgrInput').disabled = true; $('peMgrClear').disabled = true; }
+                });
+                box.append(p, b);
+            } else {
+                p.textContent = T.manager_keep_note;
+                box.append(p);
+            }
+            box.hidden = false;
+        }
+
         function paintManager(selfId, managerId, managerName) {
             mgrSelf = selfId;
             mgrRows = [];
@@ -557,6 +610,7 @@ function personEditorRender(): void
             }
             paintPerson(person);
             paintManager(id, person.manager_id, person.manager_name);
+            paintKept(person);   // GH #658
             // Directory-owned: shown, not changeable (and never sent - see the save).
             if ($('peMgrInput')) {
                 $('peMgrInput').disabled = owned.includes('manager_id');
@@ -603,7 +657,11 @@ function personEditorRender(): void
                 if (el) payload[f] = el.value.trim();
             });
             const mgr = $('pe_manager_id');
-            if (mgr && !owned.includes('manager_id') && !mgr.dataset.unresolved) {
+            if (followDir) {
+                // GH #658: hand the manager back to the directory - and send no manager_id,
+                // which would mark it as set by hand all over again.
+                payload.manager_follow_directory = 1;
+            } else if (mgr && !owned.includes('manager_id') && !mgr.dataset.unresolved) {
                 payload.manager_id = mgr.value || null;
             }
             // Company only when the picker is in play; a blank on a NEW person is

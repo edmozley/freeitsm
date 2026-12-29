@@ -92,6 +92,7 @@ try {
                 -- below and userDirectoryOwnedFields() in includes/users.php.
                 ap.protocol AS managed_protocol,
                 ap.carddav_write_back AS managed_write_back,
+                " . userManagerModeSql($conn, 'ap') . " AS managed_manager_mode,
                 -- The source BY NAME, for the Details-from line and the Source
                 -- filter. Null when the person is linked to nothing.
                 ap.id AS source_id, ap.display_name AS source_name,
@@ -170,7 +171,8 @@ try {
         $u['managed_fields'] = ((int)($u['is_managed'] ?? 0) === 1)
             ? array_values(userDirectoryOwnedFields(
                   $u['managed_protocol'] ?? null,
-                  (int)($u['managed_write_back'] ?? 0) === 1
+                  (int)($u['managed_write_back'] ?? 0) === 1,
+                  $u['managed_manager_mode'] ?? null   // GH #658
               ))
             : [];
     }

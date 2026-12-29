@@ -629,6 +629,14 @@ require __DIR__ . '/_top.php';
     <p>A person is recognised first by their Entra <strong>object ID</strong>, which survives renames and changes of email address, then by username, then by email. A match by email on somebody who is not yet linked to this provider is decided by <strong>When somebody is already here</strong>: link them, or leave them alone and flag it in the run.</p>
     <div class="help-note warn"><strong>Linking someone changes how they sign in.</strong> Once a person is linked to Entra they sign in with Microsoft, and any portal password they had stops working. If some of your requesters deliberately use local passwords, choose <em>Leave them alone</em>, preview, and decide case by case.</div>
 
+    <h4 id="manager-by-hand">A manager set by hand</h4>
+    <p>A person the import brings in has their manager from the directory, and normally it cannot be changed in FreeITSM: the next import would only put the directory's back. Some people are not in the directory you import from with the right manager - someone who only has a Microsoft 365 account, say. <strong>When a manager was set by hand</strong>, on the <strong>Importing people</strong> tab of an Entra ID or LDAP / Active Directory source, decides:</p>
+    <ul>
+        <li><strong>The directory's manager wins</strong> (the default, and how it has always worked) - the manager is greyed out on that source's people, and every import sets it.</li>
+        <li><strong>Keep the one set by hand</strong> - the manager can be set or corrected on that source's people (Tickets &rarr; Users, Assets &rarr; Users). A manager changed by hand is kept by every later import, which notes what the directory says instead; the person's dialog shows it, with who set the manager and when. <strong>Follow the directory</strong> there hands it back: the directory's manager is used at once if it is known, otherwise at the next import. People nobody changed by hand still follow the directory.</li>
+    </ul>
+    <p>Each source has its own setting, so an Active Directory import can keep the directory in charge while the Microsoft 365 one keeps hand-set managers. Switching a source back to <em>The directory's manager wins</em> lets its next import set every manager again. The import history says how many were kept: <em>1 set, 1 kept as set by hand</em>.</p>
+
     <h4>Signing in after an import</h4>
     <p>Imported people can sign in with the provider straight away, and land on the record the import made rather than getting a second copy. You do not need to do anything for this to work.</p>
 

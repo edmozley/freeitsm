@@ -1195,7 +1195,7 @@ function entraSyncRun(PDO $conn, array $provider, string $mode = 'live', ?int $a
         }
 
         // Reporting lines: object id => users.id, the map the manager pass reads.
-        dsyncResolveManagers($conn, $people, $oidToUserId, $runId, $preview);
+        dsyncResolveManagers($conn, $people, $oidToUserId, $runId, $preview, (string)($provider['sync_manager_mode'] ?? 'directory'));   // GH #658
 
         // Rules 1 and 3: nobody is deleted, and missing once is noise.
         $counts['deactivated'] = dsyncHandleMissing($conn, $provider, $seenUserIds, $runId, $preview);

@@ -284,6 +284,7 @@ return [
     ['asset_review_items', 'idx_asset_review_status', 'key', '(`tenant_id`,`status`)'],
     ['asset_name_mappings', 'uq_asset_name_mapping', 'unique', '(`field`,`from_value`)'],
     ['asset_protected_fields', 'uq_asset_protected_field', 'unique', '(`asset_id`,`field_name`)'],
+    ['user_protected_fields', 'uq_user_protected_field', 'unique', '(`user_id`,`field_name`)'],
     ['asset_merges', 'uq_asset_merges_merged', 'unique', '(`merged_asset_id`)'],
     ['asset_merges', 'idx_asset_merges_into', 'key', '(`into_asset_id`)'],
     ['asset_merges', 'idx_asset_merges_qr', 'key', '(`merged_qr_token`)'],

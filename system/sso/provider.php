@@ -26,6 +26,7 @@ require_once '../../includes/functions.php';
 require_once '../../includes/theme.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/settings_manifest.php';   // renderSettingsTabBar()
+require_once '../../includes/users.php';   // GH #658: userManagerModeFieldHtml()
 
 $current_page = 'sso';
 require_once __DIR__ . '/../includes/page_gate.php';
@@ -466,6 +467,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
                         <option value="flag"<?php echo ($p['sync_on_conflict'] ?? '') === 'flag' ? ' selected' : ''; ?>><?php echo htmlspecialchars(t('system.sso.sync_conflict_flag')); ?></option>
                     </select>
                 </div>
+                <?php echo userManagerModeFieldHtml($conn, $p); /* GH #658 */ ?>
                 <?php echo personPhotoProviderTickHtml($p, 'ldap'); /* discussion #545 - saves on change */ ?>
                 <div class="fld">
                     <label><?php echo htmlspecialchars(t('system.sso.sync_safety')); ?></label>
@@ -721,6 +723,7 @@ function payload() {
         sync_ou_excludes: $('fOuExcludes').value,
         sync_filter: $('fSyncFilter').value.trim(),
         sync_on_conflict: $('fSyncOnConflict').value,
+        sync_manager_mode: document.getElementById('fSyncManagerMode') ? document.getElementById('fSyncManagerMode').value : undefined,   // GH #658
         sync_deactivate_after: parseInt($('fSyncDeactivateAfter').value, 10) || 0,
         sync_brake_percent: parseInt($('fSyncBrakePercent').value, 10) || 0,
         ldap_attr_job_title: $('fAttrJobTitle').value.trim(),

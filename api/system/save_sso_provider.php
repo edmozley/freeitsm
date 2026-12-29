@@ -20,6 +20,7 @@ session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/admin_api_guard.php'; // System admins only (issue #34)
 require_once '../../includes/functions.php';
+require_once '../../includes/users.php';   // GH #658: userManagerModeReady(), userManagerModeClean()
 require_once '../../includes/encryption.php';
 require_once '../../includes/sso_identity.php';
 
@@ -579,6 +580,12 @@ try {
             try { ssoSaveTeamMappings($conn, $id, $teamMappingsIn); } catch (ServiceError $e) { bail($e->getMessage()); }
         }
         if ($groupLabelsIn !== null && ssoClaimsReady($conn)) ssoSaveGroupLabels($conn, $id, $groupLabelsIn);
+        // GH #658: "When a manager was set by hand" - only when the page sent it and Database
+        // Verification has added the column; cleaned to the two known values.
+        if (array_key_exists('sync_manager_mode', $data) && userManagerModeReady($conn)) {
+            $conn->prepare('UPDATE auth_providers SET sync_manager_mode = ? WHERE id = ?')
+                 ->execute([userManagerModeClean($data['sync_manager_mode']), $id]);
+        }
         $conn->commit();
         echo json_encode(['success' => true, 'id' => $id]);
 

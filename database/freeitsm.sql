@@ -148,6 +148,9 @@ CREATE TABLE IF NOT EXISTS `auth_providers` (
     -- would otherwise deactivate an entire company in one pass. 0 disables it,
     -- which is a decision somebody should have to make deliberately.
     `sync_brake_percent`     INT NOT NULL DEFAULT 20,
+    -- GH #658: when a manager was set by hand on one of this source's people -
+    -- 'directory' (the directory's wins, the field is read-only) or 'keep_manual'.
+    `sync_manager_mode`      VARCHAR(16) NOT NULL DEFAULT 'directory',
     -- Attribute names for the person fields. Defaults are Active Directory's;
     -- OpenLDAP and others differ, which is why these are configurable at all.
     `ldap_attr_job_title`    VARCHAR(64) NULL,
@@ -4516,6 +4519,21 @@ CREATE TABLE IF NOT EXISTS `asset_protected_fields` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_asset_protected_field` (`asset_id`, `field_name`),
     CONSTRAINT `fk_asset_protected_asset` FOREIGN KEY (`asset_id`) REFERENCES `assets` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #658: a person's field set by hand that the directory import must keep (today
+-- only manager_id, under sync_manager_mode = 'keep_manual'), and what the directory said.
+CREATE TABLE IF NOT EXISTS `user_protected_fields` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `user_id`          INT NOT NULL,
+    `field_name`       VARCHAR(32) NOT NULL,
+    `protected_by_id`  INT NULL,
+    `protected_at`     DATETIME NOT NULL,
+    `reported_value`   VARCHAR(255) NULL,
+    `reported_at`      DATETIME NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_user_protected_field` (`user_id`, `field_name`),
+    CONSTRAINT `fk_user_protected_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Two assets merged into one by a person from the review list (GH #200 part D).

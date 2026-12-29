@@ -1256,7 +1256,7 @@ class AssetsService
                        u.job_title, u.department, u.office, u.phone, u.mobile,
                        u.employee_id, u.manager_id, u.is_active, " . userManagedSql() . " AS is_managed,
                        u.directory_username, u.last_seen_in_source, u.deactivated_datetime,
-                       u.tenant_id, ap.protocol AS managed_protocol, ap.carddav_write_back AS managed_write_back,
+                       u.tenant_id, ap.protocol AS managed_protocol, ap.carddav_write_back AS managed_write_back, " . userManagerModeSql($conn, 'ap') . " AS managed_manager_mode,
                        ap.id AS source_id, ap.display_name AS source_name,
                        m.display_name AS manager_name,
                        (SELECT COUNT(*) FROM users_assets ua2 WHERE ua2.user_id = u.id) AS asset_count
@@ -1286,7 +1286,8 @@ class AssetsService
             $r['managed_fields'] = $r['is_managed']
                 ? array_values(userDirectoryOwnedFields(
                       $r['managed_protocol'] ?? null,
-                      (int)($r['managed_write_back'] ?? 0) === 1
+                      (int)($r['managed_write_back'] ?? 0) === 1,
+                      $r['managed_manager_mode'] ?? null   // GH #658
                   ))
                 : [];
             $r['manager_id']  = $r['manager_id'] !== null ? (int)$r['manager_id'] : null;
@@ -1329,7 +1330,7 @@ class AssetsService
                     u.job_title, u.department, u.office, u.phone, u.mobile,
                     u.employee_id, u.manager_id, u.is_active, " . userManagedSql() . " AS is_managed,
                     u.directory_username, u.deactivated_datetime,
-                    ap.protocol AS managed_protocol, ap.carddav_write_back AS managed_write_back,
+                    ap.protocol AS managed_protocol, ap.carddav_write_back AS managed_write_back, " . userManagerModeSql($conn, 'ap') . " AS managed_manager_mode,
                     ap.id AS source_id, ap.display_name AS source_name,
                     m.display_name AS manager_name
                FROM users u
@@ -1349,7 +1350,8 @@ class AssetsService
         $user['managed_fields'] = $user['is_managed']
             ? array_values(userDirectoryOwnedFields(
                   $user['managed_protocol'] ?? null,
-                  (int)($user['managed_write_back'] ?? 0) === 1
+                  (int)($user['managed_write_back'] ?? 0) === 1,
+                  $user['managed_manager_mode'] ?? null   // GH #658
               ))
             : [];
         $user['manager_id'] = $user['manager_id'] !== null ? (int)$user['manager_id'] : null;

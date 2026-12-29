@@ -263,6 +263,8 @@ try {
     // update block below does not have to go back to the database per field.
     $isManaged = false;
     $ownedFields = USER_DIRECTORY_OWNED;
+    $managerMode = 'directory';   // GH #658: the source's sync_manager_mode
+    $oldManagerId = null;
     if ($id) {
         // ⚠️ The person fields are read too, BEFORE the update, because CardDAV
         // write-back needs to know what FreeITSM held previously — that is the
@@ -271,7 +273,8 @@ try {
         // after the UPDATE, which would compare the new value with itself.
         $mStmt = $conn->prepare(
             "SELECT " . userManagedSql() . " AS is_managed, p.protocol, p.carddav_write_back, u.display_name,
-                    u.job_title, u.department, u.office, u.phone, u.mobile
+                    u.job_title, u.department, u.office, u.phone, u.mobile, u.manager_id,
+                    " . userManagerModeSql($conn, 'p') . " AS manager_mode
                FROM users u
           LEFT JOIN auth_providers p ON p.id = u.auth_provider_id
               WHERE u.id = ?"
@@ -279,9 +282,12 @@ try {
         $mStmt->execute([$id]);
         $mRow = $mStmt->fetch(PDO::FETCH_ASSOC) ?: [];
         $isManaged = (int)($mRow['is_managed'] ?? 0) === 1;
+        $managerMode = userManagerModeClean($mRow['manager_mode'] ?? null);
+        $oldManagerId = isset($mRow['manager_id']) && $mRow['manager_id'] !== null ? (int)$mRow['manager_id'] : null;
         $ownedFields = userDirectoryOwnedFields(
             $mRow['protocol'] ?? null,
-            (int)($mRow['carddav_write_back'] ?? 0) === 1
+            (int)($mRow['carddav_write_back'] ?? 0) === 1,
+            $managerMode
         );
     }
 
@@ -384,6 +390,23 @@ try {
         if ($sets) {
             $args[] = $id;
             $conn->prepare("UPDATE users SET " . implode(', ', $sets) . " WHERE id = ?")->execute($args);
+        }
+        // GH #658: on a person a directory imports, a manager set by hand under 'Keep the one
+        // set by hand' is protected from the import. Only when it actually changed - saving the
+        // dialog with the directory's manager untouched protects nothing.
+        if ($isManaged && $managerMode === USER_MANAGER_KEEP_MANUAL && array_key_exists('manager_id', $data)
+            && userPersonFieldValue('manager_id', $data['manager_id']) !== $oldManagerId) {
+            userManagerProtect($conn, (int)$id, true, (int)$_SESSION['analyst_id']);
+        }
+        // ...and "Follow the directory" hands it back: the directory's last-recorded manager now
+        // (if it is still safe), otherwise at the next import.
+        if ($isManaged && !empty($data['manager_follow_directory'])) {
+            $prot = userManagerProtection($conn, (int)$id);
+            userManagerProtect($conn, (int)$id, false);
+            $back = $prot['reported_manager_id'] ?? null;
+            if ($back !== null && $back !== (int)$id && userManagerIsSafe($conn, (int)$id, $back)) {
+                $conn->prepare('UPDATE users SET manager_id = ? WHERE id = ?')->execute([$back, $id]);
+            }
         }
         if ($cfValues) RecordFieldsService::write($conn, ActorContext::fromSession($conn), 'person', (int)$id, $cfDefs, $cfValues);   // GH #279
         if ($actsFor !== null) userActsForSet($conn, (int)$_SESSION['analyst_id'], (int)$id, $actsFor);   // GH #398

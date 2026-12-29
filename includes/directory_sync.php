@@ -764,7 +764,7 @@ function directorySyncRun(PDO $conn, array $provider, string $mode = 'live', ?in
         // `manager` holds a DN, not a name, so it can only be resolved once
         // everybody exists — the manager may well be somebody this same run has
         // just created. Hence a second pass rather than doing it inline.
-        dsyncResolveManagers($conn, $people, $dnToUserId, $runId, $preview);
+        dsyncResolveManagers($conn, $people, $dnToUserId, $runId, $preview, (string)($provider['sync_manager_mode'] ?? 'directory'));
 
         // ---- people who were NOT seen this run -----------------------------
         $counts['deactivated'] = dsyncHandleMissing($conn, $provider, $seenUserIds, $runId, $preview);
@@ -1110,10 +1110,20 @@ function dsyncHandleMissing(PDO $conn, array $provider, array $seenUserIds, int 
  * @param array $dnToUserId  lower-cased DN => users.id for everyone matched or created this run
  * @param int $runId  directory_sync_runs.id to log against
  * @param bool $preview  true to work it out without writing manager_id
+ * @param string $managerMode  the source's sync_manager_mode (GH #658): 'keep_manual' leaves a
+ *                             manager set by hand alone and records what the directory says
  */
-function dsyncResolveManagers(PDO $conn, array $people, array $dnToUserId, int $runId, bool $preview): void
+function dsyncResolveManagers(PDO $conn, array $people, array $dnToUserId, int $runId, bool $preview, string $managerMode = 'directory'): void
 {
-    $set = 0; $outside = 0; $looped = 0;
+    $set = 0; $outside = 0; $looped = 0; $kept = 0;
+    // GH #658: a manager set by hand on this source's people, kept from the import.
+    $keep = userManagerModeClean($managerMode) === USER_MANAGER_KEEP_MANUAL && userManagerModeReady($conn);
+    $protected = [];
+    if (userManagerModeReady($conn)) {
+        foreach ($conn->query("SELECT user_id FROM user_protected_fields WHERE field_name = 'manager_id'")->fetchAll(PDO::FETCH_COLUMN) as $pid) {
+            $protected[(int)$pid] = true;
+        }
+    }
 
     foreach ($people as $p) {
         if (empty($p['manager_dn']) || $p['dn'] === '') continue;
@@ -1124,6 +1134,21 @@ function dsyncResolveManagers(PDO $conn, array $people, array $dnToUserId, int $
         $mgrId = $dnToUserId[$mgrDn] ?? null;
         if ($mgrId === null) { $outside++; continue; }
         if ($mgrId === $meId) continue;             // their own manager, per the directory
+
+        // GH #658: set by hand and kept - the directory's view is recorded, never written.
+        // TRAP: only while the source says keep_manual. Switched back to 'directory', the
+        // directory wins again and the protection goes (below), so it never sticks silently.
+        if (isset($protected[$meId])) {
+            if ($keep) {
+                if (!$preview) {
+                    $conn->prepare("UPDATE user_protected_fields SET reported_value = ?, reported_at = UTC_TIMESTAMP()
+                                     WHERE user_id = ? AND field_name = 'manager_id'")->execute([(string)$mgrId, $meId]);
+                }
+                $kept++;
+                continue;
+            }
+            if (!$preview) userManagerProtect($conn, $meId, false);
+        }
 
         // The same loop guard the UI uses. A directory can absolutely contain a
         // cycle — two people covering for each other — and anything walking the
@@ -1148,11 +1173,12 @@ function dsyncResolveManagers(PDO $conn, array $people, array $dnToUserId, int $
         $set++;
     }
 
-    if ($set || $outside || $looped) {
+    if ($set || $outside || $looped || $kept) {
         dsyncLogEntry($conn, $runId, 'update', null, ['username' => '', 'name' => 'Reporting lines'],
-            sprintf('%d set%s%s.', $set,
+            sprintf('%d set%s%s%s.', $set,
                 $outside ? sprintf(', %d manager(s) outside the synced area', $outside) : '',
-                $looped  ? sprintf(', %d skipped as circular', $looped) : ''));
+                $looped  ? sprintf(', %d skipped as circular', $looped) : '',
+                $kept    ? sprintf(', %d kept as set by hand', $kept) : ''));
     }
 }
 

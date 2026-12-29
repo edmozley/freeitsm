@@ -147,6 +147,9 @@ return [
         // The sanity brake. A run finding this many percent fewer people than
         // the last good one stops and changes nothing.
         'sync_brake_percent'     => 'INT NOT NULL DEFAULT 20',
+        // GH #658: 'directory' (the directory's manager wins) or 'keep_manual' (a manager set
+        // by hand is kept by the import) - includes/users.php.
+        'sync_manager_mode'      => "VARCHAR(16) NOT NULL DEFAULT 'directory'",
         'ldap_attr_job_title'    => 'VARCHAR(64) NULL',
         'ldap_attr_department'   => 'VARCHAR(64) NULL',
         'ldap_attr_office'       => 'VARCHAR(64) NULL',
@@ -2687,6 +2690,17 @@ return [
         'to_value'       => 'VARCHAR(100) NOT NULL',
         'created_by_id'  => 'INT NULL',
         'created_at'     => 'DATETIME NOT NULL',
+    ],
+
+    // GH #658: a person's field set by hand that the directory import keeps (manager_id).
+    'user_protected_fields' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'user_id'          => 'INT NOT NULL',
+        'field_name'       => 'VARCHAR(32) NOT NULL',
+        'protected_by_id'  => 'INT NULL',
+        'protected_at'     => 'DATETIME NOT NULL',
+        'reported_value'   => 'VARCHAR(255) NULL',
+        'reported_at'      => 'DATETIME NULL',
     ],
 
     // GH #200 part D: values a person set that no reporting tool may overwrite.

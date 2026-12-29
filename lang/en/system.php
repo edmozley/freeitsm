@@ -3108,6 +3108,11 @@ return [
         'sync_conflict_hint'   => 'If the directory has somebody who already exists in FreeITSM with the same email address. Adopting links them to the directory — after which their FreeITSM portal password no longer works and they sign in through the directory instead.',
         'sync_conflict_adopt'  => 'Link them to this directory',
         'sync_conflict_flag'   => 'Leave them alone and flag it for me',
+        // GH #658: a manager set by hand on one of this source's people.
+        'manager_mode_label'       => 'When a manager was set by hand',
+        'manager_mode_hint'        => 'Whether the people this source imports can have their manager set or corrected in FreeITSM, and what the next import does with it.',
+        'manager_mode_directory'   => 'The directory\'s manager wins (the manager cannot be changed by hand)',
+        'manager_mode_keep_manual' => 'Keep the one set by hand (the directory\'s is shown beside it)',
         'sync_safety'          => 'Safety',
         'sync_deactivate_hint' => 'Mark somebody as having left after they have been missing from the directory this many imports running. Nobody is ever deleted. Set to 0 to never mark people as left automatically.',
         'sync_brake_hint'      => 'Stop without changing anything if an import finds this many percent fewer people than last time. A wrong setting or a directory problem looks exactly like everybody leaving at once, and this is what stops that emptying your list. Set to 0 to turn the check off.',

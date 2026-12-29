@@ -104,11 +104,16 @@ const USER_CARDDAV_OWNED = [
  * @param ?string $protocol  `auth_providers.protocol` — 'ldap', 'oidc', 'carddav'
  * @param bool    $writeBack `auth_providers.carddav_write_back`; meaningless for
  *                           any other protocol and ignored there
+ * @param ?string $managerMode `auth_providers.sync_manager_mode` (GH #658): 'keep_manual'
+ *                           takes the manager off the list - it can be set by hand, and
+ *                           the import keeps a hand-set one. Anything else: as before.
  */
-function userDirectoryOwnedFields(?string $protocol, bool $writeBack = false): array
+function userDirectoryOwnedFields(?string $protocol, bool $writeBack = false, ?string $managerMode = null): array
 {
     if (strtolower(trim((string)$protocol)) !== 'carddav') {
-        return USER_DIRECTORY_OWNED;
+        return $managerMode === USER_MANAGER_KEEP_MANUAL
+            ? array_values(array_diff(USER_DIRECTORY_OWNED, ['manager_id']))
+            : USER_DIRECTORY_OWNED;
     }
     // Write-back on: nothing is read-only. The five it holds are editable
     // because they are sent back, and the other two were never its business.
@@ -252,6 +257,105 @@ function userDeleteBlockedByDirectory(PDO $conn, int $userId): ?string
  *
  * @param string $u  the alias of users in the query, e.g. 'u'
  */
+// ======================================================================
+//  A manager set by hand on an imported person (GH #658)
+// ======================================================================
+//
+// Each import source (auth_providers) says what happens when somebody sets an imported
+// person's manager by hand - sync_manager_mode:
+//   'directory'    the directory's manager wins; the field is read-only (as always, the default)
+//   'keep_manual'  the manager can be set by hand, and a manager set by hand is kept by
+//                  every later import (user_protected_fields), which records what the
+//                  directory says instead, so the person's page can show it beside it.
+// Following the directory again removes the protection, and the next import sets it.
+
+const USER_MANAGER_KEEP_MANUAL = 'keep_manual';
+
+/** Has Database Verification added auth_providers.sync_manager_mode and user_protected_fields? */
+function userManagerModeReady(PDO $conn): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        try {
+            $conn->query('SELECT sync_manager_mode FROM auth_providers LIMIT 0');
+            $conn->query('SELECT user_id FROM user_protected_fields LIMIT 0');
+            $ready = true;
+        } catch (PDOException $e) { $ready = false; }
+    }
+    return $ready;
+}
+
+/** The column for a SELECT that also works before Database Verification. */
+function userManagerModeSql(PDO $conn, string $p = 'p'): string
+{
+    return userManagerModeReady($conn) ? "$p.sync_manager_mode" : 'NULL';
+}
+
+/** A source's mode, cleaned: only the two known values; anything else is the directory's. */
+function userManagerModeClean($v): string
+{
+    return $v === USER_MANAGER_KEEP_MANUAL ? USER_MANAGER_KEEP_MANUAL : 'directory';
+}
+
+/**
+ * The manager of this person was set by hand and is kept from the import - or not.
+ *
+ * @param int  $userId  users.id
+ * @param bool $on  protect (set by hand) or hand back to the directory
+ * @param ?int $byAnalystId  who set it, for the record
+ */
+function userManagerProtect(PDO $conn, int $userId, bool $on, ?int $byAnalystId = null): void
+{
+    if (!userManagerModeReady($conn)) return;
+    if (!$on) {
+        $conn->prepare("DELETE FROM user_protected_fields WHERE user_id = ? AND field_name = 'manager_id'")->execute([$userId]);
+        return;
+    }
+    $conn->prepare("INSERT INTO user_protected_fields (user_id, field_name, protected_by_id, protected_at)
+                    VALUES (?, 'manager_id', ?, UTC_TIMESTAMP())
+                    ON DUPLICATE KEY UPDATE protected_by_id = VALUES(protected_by_id), protected_at = UTC_TIMESTAMP()")
+         ->execute([$userId, $byAnalystId]);
+}
+
+/**
+ * Is this person's manager kept from the import, and what does the directory say?
+ *
+ * @param int $userId  users.id
+ * @return ?array  null when not protected; else {protected_at, protected_by, reported_manager_id, reported_at}
+ */
+function userManagerProtection(PDO $conn, int $userId): ?array
+{
+    if (!userManagerModeReady($conn)) return null;
+    $st = $conn->prepare("SELECT f.protected_at, a.full_name AS protected_by, f.reported_value, f.reported_at
+                            FROM user_protected_fields f LEFT JOIN analysts a ON a.id = f.protected_by_id
+                           WHERE f.user_id = ? AND f.field_name = 'manager_id'");
+    $st->execute([$userId]);
+    $r = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$r) return null;
+    return ['protected_at' => $r['protected_at'], 'protected_by' => $r['protected_by'],
+            'reported_manager_id' => ($r['reported_value'] !== null && $r['reported_value'] !== '') ? (int)$r['reported_value'] : null,
+            'reported_at' => $r['reported_at']];
+}
+
+/**
+ * The source's "When a manager was set by hand" field, for the Entra ID and LDAP import pages
+ * (system/sso/entra.php, provider.php). Empty before Database Verification.
+ *
+ * @param array $p  the auth_providers row
+ */
+function userManagerModeFieldHtml(PDO $conn, array $p): string
+{
+    if (!userManagerModeReady($conn)) return '';
+    $mode = userManagerModeClean($p['sync_manager_mode'] ?? null);
+    $e = fn($k) => htmlspecialchars(t('system.sso.manager_mode_' . $k));
+    return '<div class="fld"><label for="fSyncManagerMode">' . $e('label') . '</label>'
+        . '<div class="hint">' . $e('hint') . '</div>'
+        . '<select id="fSyncManagerMode">'
+        . '<option value="directory"' . ($mode === 'directory' ? ' selected' : '') . '>' . $e('directory') . '</option>'
+        . '<option value="keep_manual"' . ($mode === USER_MANAGER_KEEP_MANUAL ? ' selected' : '') . '>' . $e('keep_manual') . '</option>'
+        . '</select></div>';
+}
+
 function userManagedSql(string $u = 'u'): string
 {
     return "($u.is_managed = 1 AND EXISTS (SELECT 1 FROM auth_providers ump WHERE ump.id = $u.auth_provider_id))";

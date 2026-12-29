@@ -19,6 +19,7 @@ session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/admin_api_guard.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/users.php';   // GH #658: userManagerModeReady(), userManagerModeClean()
 require_once '../../includes/encryption.php';
 require_once '../../includes/entra_sync.php';
 
@@ -145,6 +146,12 @@ try {
     $set = implode(', ', array_map(fn($c) => "`$c` = ?", array_keys($cols)));
     $conn->prepare("UPDATE auth_providers SET $set, last_modified_datetime = UTC_TIMESTAMP() WHERE id = ?")
          ->execute(array_merge(array_values($cols), [$id]));
+    // GH #658: "When a manager was set by hand" - only when the page sent it and Database
+    // Verification has added the column; cleaned to the two known values.
+    if (array_key_exists('sync_manager_mode', $data) && userManagerModeReady($conn)) {
+        $conn->prepare('UPDATE auth_providers SET sync_manager_mode = ? WHERE id = ?')
+             ->execute([userManagerModeClean($data['sync_manager_mode']), $id]);
+    }
 
     echo json_encode(['success' => true]);
 } catch (Throwable $e) {
