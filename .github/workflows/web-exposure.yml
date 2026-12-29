@@ -187,3 +187,6 @@ jobs:
       # its depth in dark mode, and the preview loads the portal's stylesheets at their versions. Files only.
       - name: portal designer headings and dark mode
         run: php tests/portal-designer-headings.php
+      # GH #641: the Network Mapper node panel's Diagram / CMDB tabs - each field in the right one. Files only.
+      - name: network mapper node panel tabs
+        run: php tests/network-mapper-detail-tabs.php

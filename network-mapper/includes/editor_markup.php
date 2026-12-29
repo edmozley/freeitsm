@@ -145,62 +145,75 @@
                     </div>
                     <button class="nm-detail-close" onclick="NM.closeDetail()" title="<?php echo htmlspecialchars(t('common.close')); ?>">&times;</button>
                 </div>
+                <?php /* GH #641: what the node looks like on the diagram, and what the CI is in the CMDB,
+                         as two tabs (like the palette's) - one long panel mixed them. setDetailTab()
+                         remembers the last one; the ids inside are unchanged, so nothing else moved. */ ?>
+                <div class="nm-palette-tabs nm-detail-tabs" role="tablist">
+                    <button type="button" class="nm-palette-tab nm-detail-tab active" data-dtab="diagram" role="tab" aria-selected="true" onclick="NM.setDetailTab('diagram')"><?php echo htmlspecialchars(t('network-mapper.detail.tab_diagram')); ?></button>
+                    <button type="button" class="nm-palette-tab nm-detail-tab" data-dtab="cmdb" role="tab" aria-selected="false" onclick="NM.setDetailTab('cmdb')"><?php echo htmlspecialchars(t('network-mapper.detail.tab_cmdb')); ?></button>
+                </div>
                 <div class="nm-detail-body">
-                    <div class="nm-detail-section">
-                        <div class="nm-detail-field"><span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.class')); ?></span><span class="nm-detail-value" id="ndClassValue">&mdash;</span></div>
-                        <div class="nm-detail-field" id="ndPlannedRow" style="display:none;"><span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.status')); ?></span><span class="nm-detail-value"><span class="nm-detail-planned-pill"><?php echo htmlspecialchars(t('network-mapper.detail.planned_pill')); ?></span> <?php echo htmlspecialchars(t('network-mapper.detail.planned_future')); ?></span></div>
-                        <?php if ($nmCmdb): // GH #217 ?>
-                        <div class="nm-detail-field"><span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.cmdb')); ?></span><span class="nm-detail-value"><a id="ndCmdbLink" href="#" target="_blank"><?php echo htmlspecialchars(t('network-mapper.detail.cmdb_open')); ?></a></span></div>
-                        <?php endif; ?>
-                        <div class="nm-detail-field">
-                            <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.icon')); ?></span>
-                            <span class="nm-detail-value nm-detail-icon-row">
-                                <span class="nm-detail-icon-preview" id="ndIconPreview"></span>
-                                <button class="nm-detail-icon-btn" id="ndIconChangeBtn" onclick="NM.openIconPicker()" title="<?php echo htmlspecialchars(t('network-mapper.detail.icon_change_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.detail.icon_change')); ?></button>
-                                <button class="nm-detail-icon-btn nm-detail-icon-reset" id="ndIconResetBtn" onclick="NM.resetIconOverride()" title="<?php echo htmlspecialchars(t('network-mapper.detail.icon_reset_title')); ?>" style="display:none;"><?php echo htmlspecialchars(t('network-mapper.detail.icon_reset')); ?></button>
-                            </span>
+                    <div class="nm-detail-pane" data-dpane="diagram">
+                        <div class="nm-detail-section">
+                            <div class="nm-detail-field">
+                                <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.icon')); ?></span>
+                                <span class="nm-detail-value nm-detail-icon-row">
+                                    <span class="nm-detail-icon-preview" id="ndIconPreview"></span>
+                                    <button class="nm-detail-icon-btn" id="ndIconChangeBtn" onclick="NM.openIconPicker()" title="<?php echo htmlspecialchars(t('network-mapper.detail.icon_change_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.detail.icon_change')); ?></button>
+                                    <button class="nm-detail-icon-btn nm-detail-icon-reset" id="ndIconResetBtn" onclick="NM.resetIconOverride()" title="<?php echo htmlspecialchars(t('network-mapper.detail.icon_reset_title')); ?>" style="display:none;"><?php echo htmlspecialchars(t('network-mapper.detail.icon_reset')); ?></button>
+                                </span>
+                            </div>
+                            <?php /* GH #433: the node's own colour, icon size and box size */ ?>
+                            <div class="nm-detail-field">
+                                <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.colour')); ?></span>
+                                <span class="nm-detail-value nm-swatches" id="ndColours"></span>
+                            </div>
+                            <div class="nm-detail-field">
+                                <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.icon_size')); ?></span>
+                                <span class="nm-detail-value"><span class="nm-seg" id="ndIconSize"></span></span>
+                            </div>
+                            <!-- Discussion #503: where the name goes - under the icon, moved (with a line), or hidden -->
+                            <div class="nm-detail-field">
+                                <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.label_pos')); ?></span>
+                                <span class="nm-detail-value"><span class="nm-seg" id="ndLabelPos"></span>
+                                    <span class="nm-detail-hint" id="ndLabelHint"><?php echo htmlspecialchars(t('network-mapper.detail.label_moved_hint')); ?></span></span>
+                            </div>
+                            <div class="nm-detail-field">
+                                <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.box')); ?></span>
+                                <span class="nm-detail-value nm-detail-icon-row">
+                                    <span id="ndBoxSize"></span>
+                                    <button class="nm-detail-icon-btn nm-detail-icon-reset" id="ndBoxReset" onclick="NM.resetBoxSize()" title="<?php echo htmlspecialchars(t('network-mapper.detail.box_reset_title')); ?>" style="display:none;"><?php echo htmlspecialchars(t('network-mapper.detail.icon_reset')); ?></button>
+                                </span>
+                            </div>
+                            <div class="nm-detail-hint" id="ndBoxHint"><?php echo htmlspecialchars(t('network-mapper.detail.box_hint')); ?></div>
+                            <div class="nm-detail-field">   <?php /* GH #433 */ ?>
+                                <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.layers.field')); ?></span>
+                                <span class="nm-detail-value" id="ndLayer"></span>
+                            </div>
+                            <div class="nm-detail-field">   <?php /* GH #433: a linked Knowledge article */ ?>
+                                <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.kb.field')); ?></span>
+                                <span class="nm-detail-value nm-kb-field" id="ndArticle"></span>
+                            </div>
+                            <!-- Discussion #503: clicking it while presenting opens another map -->
+                            <div class="nm-detail-field">
+                                <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.maplink.field')); ?></span>
+                                <span class="nm-detail-value nm-kb-field" id="ndMapLink"></span>
+                            </div>
                         </div>
-                        <?php /* GH #433: the node's own colour, icon size and box size */ ?>
-                        <div class="nm-detail-field">
-                            <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.colour')); ?></span>
-                            <span class="nm-detail-value nm-swatches" id="ndColours"></span>
-                        </div>
-                        <div class="nm-detail-field">
-                            <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.icon_size')); ?></span>
-                            <span class="nm-detail-value"><span class="nm-seg" id="ndIconSize"></span></span>
-                        </div>
-                        <!-- Discussion #503: where the name goes - under the icon, moved (with a line), or hidden -->
-                        <div class="nm-detail-field">
-                            <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.label_pos')); ?></span>
-                            <span class="nm-detail-value"><span class="nm-seg" id="ndLabelPos"></span>
-                                <span class="nm-detail-hint" id="ndLabelHint"><?php echo htmlspecialchars(t('network-mapper.detail.label_moved_hint')); ?></span></span>
-                        </div>
-                        <div class="nm-detail-field">
-                            <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.box')); ?></span>
-                            <span class="nm-detail-value nm-detail-icon-row">
-                                <span id="ndBoxSize"></span>
-                                <button class="nm-detail-icon-btn nm-detail-icon-reset" id="ndBoxReset" onclick="NM.resetBoxSize()" title="<?php echo htmlspecialchars(t('network-mapper.detail.box_reset_title')); ?>" style="display:none;"><?php echo htmlspecialchars(t('network-mapper.detail.icon_reset')); ?></button>
-                            </span>
-                        </div>
-                        <div class="nm-detail-hint" id="ndBoxHint"><?php echo htmlspecialchars(t('network-mapper.detail.box_hint')); ?></div>
-                        <div class="nm-detail-field">   <?php /* GH #433 */ ?>
-                            <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.layers.field')); ?></span>
-                            <span class="nm-detail-value" id="ndLayer"></span>
-                        </div>
-                        <div class="nm-detail-field">   <?php /* GH #433: a linked Knowledge article */ ?>
-                            <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.kb.field')); ?></span>
-                            <span class="nm-detail-value nm-kb-field" id="ndArticle"></span>
-                        </div>
-                        <!-- Discussion #503: clicking it while presenting opens another map -->
-                        <div class="nm-detail-field">
-                            <span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.maplink.field')); ?></span>
-                            <span class="nm-detail-value nm-kb-field" id="ndMapLink"></span>
-                        </div>
+                        <div class="nm-detail-section" id="ndStyle"></div>   <?php /* GH #433: filled by renderNodeStyleEditor() */ ?>
                     </div>
-                    <div class="nm-detail-section" id="ndStyle"></div>   <?php /* GH #433: filled by renderNodeStyleEditor() */ ?>
-                    <div class="nm-detail-section" id="ndPropertiesSection" style="display:none;">
-                        <div class="nm-detail-section-header"><?php echo htmlspecialchars(t('network-mapper.detail.properties')); ?> <span class="nm-detail-section-sub"><?php echo htmlspecialchars(t('network-mapper.detail.properties_from')); ?></span></div>
-                        <div id="ndProperties"></div>
+                    <div class="nm-detail-pane" data-dpane="cmdb" hidden>
+                        <div class="nm-detail-section">
+                            <div class="nm-detail-field"><span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.class')); ?></span><span class="nm-detail-value" id="ndClassValue">&mdash;</span></div>
+                            <div class="nm-detail-field" id="ndPlannedRow" style="display:none;"><span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.status')); ?></span><span class="nm-detail-value"><span class="nm-detail-planned-pill"><?php echo htmlspecialchars(t('network-mapper.detail.planned_pill')); ?></span> <?php echo htmlspecialchars(t('network-mapper.detail.planned_future')); ?></span></div>
+                            <?php if ($nmCmdb): // GH #217 ?>
+                            <div class="nm-detail-field"><span class="nm-detail-label"><?php echo htmlspecialchars(t('network-mapper.detail.cmdb')); ?></span><span class="nm-detail-value"><a id="ndCmdbLink" href="#" target="_blank"><?php echo htmlspecialchars(t('network-mapper.detail.cmdb_open')); ?></a></span></div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="nm-detail-section" id="ndPropertiesSection" style="display:none;">
+                            <div class="nm-detail-section-header"><?php echo htmlspecialchars(t('network-mapper.detail.properties')); ?> <span class="nm-detail-section-sub"><?php echo htmlspecialchars(t('network-mapper.detail.properties_from')); ?></span></div>
+                            <div id="ndProperties"></div>
+                        </div>
                     </div>
                 </div>
                 <!-- Sticky footer: stays pinned at the bottom of the panel so the

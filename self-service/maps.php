@@ -144,7 +144,7 @@ define('NM_EDITOR_SHELL', true);
             fromTitle: <?php echo json_encode($nmpFromTitle, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>
         };
     </script>
-    <script src="../assets/js/network-mapper.js?v=35"></script>
+    <script src="../assets/js/network-mapper.js?v=36"></script>
     <script>
         NM.init(0);
         // The Present exit button is "All maps" here (exitPresent() goes to the list).

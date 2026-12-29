@@ -195,6 +195,7 @@ $translationNamespaces = ['common', 'network-mapper'];
                     <p class="help-note"><?php echo t('network-mapper.help.placing_tip2'); ?></p>
                     <p class="help-note"><?php echo t('network-mapper.help.placing_tip_class_icon'); ?></p>
                     <p class="help-note"><?php echo t('network-mapper.help.placing_tip_style'); ?></p>
+                    <p class="help-note"><?php echo t('network-mapper.help.placing_tip_tabs'); ?></p>   <?php /* GH #641 */ ?>
                 </div>
 
                 <!-- 4. Connectors -->

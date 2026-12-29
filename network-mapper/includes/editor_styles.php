@@ -806,6 +806,8 @@
         }
         .nm-palette-tab:hover { color: var(--text, #111827); }
         .nm-palette-tab.active { color: var(--text, #111827); border-bottom-color: var(--nm-accent, #06b6d4); }
+        /* GH #641: the node panel's Diagram / CMDB tabs - the palette's tabs, under the panel's header. */
+        .nm-detail-tabs { display: flex; flex-shrink: 0; border-bottom: 1px solid var(--border); }
         .nm-shape-palette { flex: 1; min-height: 0; display: flex; flex-direction: column; }
         .nm-shape-search {
             margin: 10px 10px 2px;

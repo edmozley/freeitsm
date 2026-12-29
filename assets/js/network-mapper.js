@@ -1786,8 +1786,32 @@
     // =========================================================
     //  Node detail panel — opens beside the canvas when a node is selected
     // =========================================================
+    /**
+     * GH #641: the node panel's two tabs - Diagram (how it is drawn) and CMDB (what the CI is).
+     * Remembered in this browser (UI state, not a setting). With nothing remembered, an
+     * editor starts on Diagram and a read-only viewer on CMDB - formatting is no use to them.
+     */
+    const DETAIL_TAB_KEY = 'freeitsm.nm.detailTab';
+    function setDetailTab(tab, remember = true) {
+        if (!elDetailPanel) return;
+        tab = tab === 'cmdb' ? 'cmdb' : 'diagram';
+        elDetailPanel.querySelectorAll('.nm-detail-tab').forEach(b => {
+            const on = b.dataset.dtab === tab;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        elDetailPanel.querySelectorAll('.nm-detail-pane').forEach(p => { p.hidden = p.dataset.dpane !== tab; });
+        if (remember) { try { localStorage.setItem(DETAIL_TAB_KEY, tab); } catch (e) { /* private mode: not remembered */ } }
+    }
+    function initialDetailTab() {
+        let t = null;
+        try { t = localStorage.getItem(DETAIL_TAB_KEY); } catch (e) { /* no storage */ }
+        return t === 'cmdb' || t === 'diagram' ? t : (canEdit() ? 'diagram' : 'cmdb');
+    }
+
     function openDetailForNode(n) {
         if (!elDetailPanel) return;
+        if (!elDetailPanel.classList.contains('open')) setDetailTab(initialDetailTab(), false);
         elDetailPanel.classList.add('open');
         elDetailPanel.setAttribute('aria-hidden', 'false');
 
@@ -6611,6 +6635,7 @@
         resetBoxSize,
         // shapes (GH #433)
         setPaletteTab,
+        setDetailTab,
         onShapeSearchInput,
         openLibraryBrowser,
         toggleLayersPanel,

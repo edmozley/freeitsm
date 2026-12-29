@@ -185,6 +185,9 @@ return [
         'box_reset_title'  => 'Back to the automatic size',
         'box_hint'         => 'Drag the corner of the selected box to resize it, so a long name fits.',
         'properties'       => 'Properties',
+        // GH #641: the node panel's two tabs - how the node is drawn, and what the CI is.
+        'tab_diagram'      => 'Diagram',
+        'tab_cmdb'         => 'CMDB',
         'properties_from'  => 'from CMDB',
         'properties_loading' => 'Loading properties…',
         'properties_load_failed' => 'Could not load properties: {message}',
@@ -853,6 +856,8 @@ return [
         'placing_tip1'     => '<strong>Already on the canvas?</strong> Objects you\'ve already placed are filtered out of the picker so you can\'t accidentally place the same object twice on one diagram.',
         'placing_tip2'     => '<strong>Per-node icon override:</strong> by default every node uses its CMDB class\'s icon. If you want to distinguish two objects of the same class visually (e.g. "Production MS SQL" vs "Reporting Oracle", both Database Server), select the node, open the detail panel, and click <strong>Change</strong> next to the Icon row — pick from ~65 icons grouped into 12 categories. Reset clears the override and goes back to the class default.',
         'placing_tip_class_icon' => '<strong>Default icon per class:</strong> set it once in <strong>CMDB → Settings → Classes</strong> - edit a class and pick an <strong>Icon</strong> - and every node of that class uses it.',
+        // GH #641: the side panel's two tabs.
+        'placing_tip_tabs' => '<strong>Two tabs in the side panel:</strong> <strong>Diagram</strong> holds how the node is drawn - icon, colour, sizes, where its name goes, its layer, a linked article or map, and its style. <strong>CMDB</strong> holds what the object is - its class, a link to it in the CMDB and its properties. The panel opens on the tab you used last.',
         'placing_tip_style' => '<strong>Colour and size:</strong> select a node and use <strong>Colour</strong>, <strong>Icon size</strong> and <strong>Box size</strong> in the side panel. Drag the small square at the corner of the selected box to make it bigger, so a long name fits on the diagram instead of being cut short.',
 
         // 4. Connectors
