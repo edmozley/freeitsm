@@ -40,6 +40,7 @@ try {
     $in = array_intersect_key($input, array_flip([
         'id', 'title', 'tags', 'owner_id', 'next_review_date', 'save_as_version',
         'audience', 'folder_id', 'tenant_id',
+        'classification_id',   // GH #640
         'is_published',   // the Publish button on a draft
     ]));
     if (array_key_exists('body', $input)) {

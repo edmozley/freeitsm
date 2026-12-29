@@ -8,6 +8,7 @@ require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/knowledge/visibility.php';
 require_once '../../includes/knowledge/review_state.php';   // GH #478 / #481
+require_once '../../includes/knowledge/classifications.php';   // GH #640
 
 header('Content-Type: application/json');
 
@@ -38,6 +39,7 @@ try {
                    a.created_datetime, a.modified_datetime, a.view_count,
                    a.is_archived, a.archived_datetime, a.version, a.is_published,
                    a.tenant_id, a.audience, a.folder_id, a.is_restricted, a.inherit_permissions,
+                   " . (kbClassReady($conn) ? 'a.classification_id' : 'NULL AS classification_id') . ",   -- GH #640
                    COALESCE(an.full_name, '(deleted analyst)') as author_name,
                    owner.full_name as owner_name,
                    " . knowledgeReviewStateSql('a') . " AS review_state

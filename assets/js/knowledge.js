@@ -41,7 +41,51 @@ let kbFoldersSettled = false;
 let kbCanManagePerms = false;
 
 // Initialize on page load
+/*
+ * GH #640: information classification - a label for what an article is, never a permission
+ * (includes/knowledge/classifications.php). Loaded once; while it is switched off nothing about it
+ * shows. The list may draw before this arrives, so it redraws once it has.
+ */
+let kbClass = { on: false, list: [], byId: {} };
+let kbClassFilterValue = '';
+async function loadClassifications() {
+    try {
+        const d = await (await fetch(API_BASE + 'classifications.php')).json();
+        if (!d.success) return;
+        kbClass = { on: !!d.on, list: d.classifications || [], byId: {} };
+        kbClass.list.forEach(c => { kbClass.byId[c.id] = c; });
+    } catch (e) { return; }
+    const grp = document.getElementById('articleClassGroup');
+    if (grp) grp.hidden = !kbClass.on;
+    const sec = document.getElementById('kbClassSection');
+    if (sec) sec.hidden = !kbClass.on;
+    const f = document.getElementById('kbClassFilter');
+    if (f && kbClass.on) {
+        f.innerHTML = '<option value="">' + escapeHtml(window.t('knowledge.class.filter_any')) + '</option>'
+            + kbClass.list.map(c => '<option value="' + c.id + '">' + escapeHtml(c.name) + '</option>').join('')
+            + '<option value="none">' + escapeHtml(window.t('knowledge.class.filter_none')) + '</option>';
+        f.onchange = () => { kbClassFilterValue = f.value; loadArticles(document.getElementById('articleSearch').value, activeTagFilters); };
+    }
+    if (typeof articles !== 'undefined' && articles.length) renderArticleList();
+}
+/** The editor's classification picker: the ones offered, plus the article's own even when switched off. */
+function kbClassToControls(currentId) {
+    const sel = document.getElementById('articleClass');
+    if (!sel || !kbClass.on) return;
+    const cur = currentId ? Number(currentId) : 0;
+    sel.innerHTML = '<option value="">' + escapeHtml(window.t('knowledge.class.field_none')) + '</option>'
+        + kbClass.list.filter(c => c.is_active || c.id === cur)
+              .map(c => '<option value="' + c.id + '"' + (c.id === cur ? ' selected' : '') + '>' + escapeHtml(c.name) + '</option>').join('');
+}
+/** A classification badge for a list row (nothing while switched off or unclassified). */
+function kbClassBadge(article) {
+    if (!kbClass.on || !article.classification_id) return '';
+    const c = kbClass.byId[Number(article.classification_id)];
+    return c ? ' <span class="kb-class-badge kb-class-' + escapeHtml(c.colour) + '">' + escapeHtml(c.name) + '</span>' : '';
+}
+
 document.addEventListener('DOMContentLoaded', function() {
+    loadClassifications();   // GH #640
     loadTags();
     loadFolders();
     loadBrowseModePreference();
@@ -220,6 +264,7 @@ function updateAudienceHint() {
 /** Put the two visibility controls back to the safe default (a new article). */
 function resetVisibilityFields() {
     audienceToControls('internal');
+    kbClassToControls(null);   // GH #640
     const co = document.getElementById('articleCompany');
     if (co) co.value = '';
     // A new article is created in whatever folder you are looking at — that is
@@ -234,6 +279,9 @@ function visibilityPayload() {
     const co  = document.getElementById('articleCompany');
     const fo  = document.getElementById("articleFolder");
     const out = { audience: audienceFromControls() };
+    // GH #640: only while classification is on - an editor that is not showing it must not clear it.
+    const cl = document.getElementById('articleClass');
+    if (cl && kbClass.on) out.classification_id = cl.value === '' ? null : parseInt(cl.value, 10);
     // Sent only when the picker exists, so an install whose page predates it
     // cannot post folder_id: null on every save and quietly unfile everything.
     if (fo) out.folder_id = fo.value === "" ? null : parseInt(fo.value, 10);
@@ -1794,6 +1842,11 @@ function kbStateBadges(article) {
     if (article.audience === 'customer' || article.audience === 'public') {
         html += ` <span class="kb-state-badge kb-badge-audience">${escapeHtml(window.t('knowledge.list.badge_' + article.audience))}</span>`;
     }
+    // GH #640: its classification, and the version it is on.
+    html += kbClassBadge(article);
+    if (Number(article.version) > 0) {
+        html += ` <span class="kb-version" title="${escapeHtml(window.t('knowledge.class.version_title', { n: Number(article.version) }))}">${escapeHtml(window.t('knowledge.class.version', { n: Number(article.version) }))}</span>`;
+    }
     return html;
 }
 
@@ -1878,6 +1931,10 @@ function openPermModal(type, id, name) {
     document.getElementById('kbPermTitle').textContent = name
         ? window.t('knowledge.perm.title_folder', { name: name })
         : window.t('knowledge.perm.title');
+    // GH #640: say how this list and the audience combine - and, for an article, what its audience is.
+    const art = type === 'article' && currentArticle && Number(currentArticle.id) === Number(id) ? currentArticle : null;
+    document.getElementById('kbPermAudienceNote').textContent = window.t('knowledge.perm.audience_note')
+        + (art ? ' ' + window.t('knowledge.perm.audience_is', { audience: window.t('knowledge.detail.audience_' + (art.audience || 'internal')) }) : '');
     document.getElementById('kbPermSearch').value = '';
     document.getElementById('kbPermResults').innerHTML = '';
     document.getElementById('kbPermModal').classList.add('active');
@@ -2134,6 +2191,7 @@ async function loadArticles(search = '', tagIds = []) {
         let url = API_BASE + 'knowledge_articles.php?';
         if (search) url += `search=${encodeURIComponent(search)}&`;
         if (tagIds.length > 0) url += `tags=${tagIds.join(',')}&`;
+        if (kbClassFilterValue !== '' && kbClass.on) url += `classification=${encodeURIComponent(kbClassFilterValue)}&`;   // GH #640
         // ⚠️ THE TOP LEVEL SHOWS THE TOP LEVEL, not everything.
         //
         // It used to list every article whatever folder it was in, which is what
@@ -2201,13 +2259,25 @@ function renderTagFilters() {
         return;
     }
 
-    container.innerHTML = tags.map(tag => `
+    /* GH #640: the chosen tags first, then A-Z; the search box (above 8 tags) narrows the rest -
+       never the chosen ones, so what the list is filtered by is always in view. */
+    const search = document.getElementById('kbTagSearch');
+    if (search) {
+        search.hidden = tags.length <= 8;
+        if (!search.dataset.bound) { search.dataset.bound = '1'; search.addEventListener('input', renderTagFilters); }
+    }
+    const q = search && !search.hidden ? search.value.trim().toLowerCase() : '';
+    const isOn = t => activeTagFilters.includes(t.id);
+    const shown = tags.filter(t => isOn(t) || !q || String(t.name).toLowerCase().includes(q))
+                      .sort((a, b) => (isOn(b) ? 1 : 0) - (isOn(a) ? 1 : 0));
+    container.innerHTML = shown.map(tag => `
         <div class="tag-filter ${activeTagFilters.includes(tag.id) ? 'active' : ''}"
              onclick="toggleTagFilter(${tag.id})">
             ${escapeHtml(tag.name)}
             <span class="tag-count">(${tag.article_count || 0})</span>
         </div>
     `).join('')
+        + (q && !shown.length ? '<div class="no-results">' + escapeHtml(window.t('knowledge.sidebar.no_tags')) + '</div>' : '')
         // GH #463: only a Knowledge administrator may tidy the tags away, and only when the
         // sidebar suggests there is something to tidy (a 0 count). The server decides what is
         // really unused - the count leaves out archived articles and ones this analyst cannot see.
@@ -3376,6 +3446,7 @@ function editCurrentArticle() {
     // showing "Analysts only" on an article visible to the whole internet, and
     // saving would then quietly narrow it.
     audienceToControls(currentArticle.audience);
+    kbClassToControls(currentArticle.classification_id);   // GH #640
     const companySelect = document.getElementById('articleCompany');
     if (companySelect) companySelect.value = currentArticle.tenant_id || '';
     const folderSelect = document.getElementById('articleFolder');

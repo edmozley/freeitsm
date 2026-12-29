@@ -4857,6 +4857,9 @@ return [
         // so running Database Verify can NEVER start disclosing existing articles to
         // anonymous web chat visitors — authors opt in per article.
         'audience'              => "VARCHAR(20) NOT NULL DEFAULT 'internal'",
+        // GH #640: its information classification (knowledge_classifications) - a label, never a
+        // permission. NULL = not classified, which is every existing article.
+        'classification_id'     => 'INT NULL',
         // ── Folders and per-document permissions ────────────────────────────
         // Which folder the article lives in. NULL = the root, which is where
         // every existing article lands on upgrade: zero migration, and the
@@ -5059,6 +5062,16 @@ return [
         'saved_datetime'    => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
+    // GH #640: the classifications an article can carry (Knowledge -> Settings -> Classifications).
+    // colour is one of KB_CLASS_COLOURS (includes/knowledge/classifications.php), never a typed value.
+    'knowledge_classifications' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'name'             => 'VARCHAR(60) NOT NULL',
+        'colour'           => "VARCHAR(10) NOT NULL DEFAULT 'grey'",
+        'sort_order'       => 'INT NOT NULL DEFAULT 0',
+        'is_active'        => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'created_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
     'knowledge_tags' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
         'name'              => 'VARCHAR(50) NOT NULL',

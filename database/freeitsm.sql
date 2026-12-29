@@ -6386,6 +6386,7 @@ CREATE TABLE IF NOT EXISTS `knowledge_articles` (
     `version`               INT NOT NULL DEFAULT 1,
     `tenant_id`             INT NULL,
     `audience`              VARCHAR(20) NOT NULL DEFAULT 'internal',
+    `classification_id`     INT NULL,   -- GH #640: knowledge_classifications - a label, never a permission
     `folder_id`             INT NULL,
     `is_restricted`         TINYINT(1) NOT NULL DEFAULT 0,
     `inherit_permissions`   TINYINT(1) NOT NULL DEFAULT 1,
@@ -6393,6 +6394,7 @@ CREATE TABLE IF NOT EXISTS `knowledge_articles` (
     PRIMARY KEY (`id`),
     KEY `idx_knowledge_articles_tenant` (`tenant_id`),
     KEY `idx_knowledge_articles_folder` (`folder_id`),
+    KEY `idx_knowledge_articles_classification` (`classification_id`),
     CONSTRAINT `fk_knowledge_articles_author` FOREIGN KEY (`author_id`) REFERENCES `analysts` (`id`),
     CONSTRAINT `fk_knowledge_articles_owner` FOREIGN KEY (`owner_id`) REFERENCES `analysts` (`id`),
     CONSTRAINT `fk_knowledge_articles_archived_by` FOREIGN KEY (`archived_by_id`) REFERENCES `analysts` (`id`),
@@ -6686,6 +6688,18 @@ CREATE TABLE IF NOT EXISTS `knowledge_article_versions` (
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_kav_article` FOREIGN KEY (`article_id`) REFERENCES `knowledge_articles` (`id`),
     CONSTRAINT `fk_kav_saved_by` FOREIGN KEY (`saved_by_id`) REFERENCES `analysts` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #640: the information classifications an article can carry (Knowledge -> Settings -> Classifications).
+-- A label, never a permission. colour: grey|blue|green|amber|red|purple (theme tokens in knowledge.css).
+CREATE TABLE IF NOT EXISTS `knowledge_classifications` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `name`             VARCHAR(60) NOT NULL,
+    `colour`           VARCHAR(10) NOT NULL DEFAULT 'grey',
+    `sort_order`       INT NOT NULL DEFAULT 0,
+    `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
+    `created_datetime` DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `knowledge_tags` (

@@ -1306,6 +1306,17 @@ try {
         }
     }
 
+    // GH #640: the four levels most information-security policies use, when the table is new.
+    // Nothing shows until Knowledge -> Settings -> Classifications -> Use classifications is ticked.
+    if ($tableExists('knowledge_classifications')) {
+        $cnt = (int) $conn->query("SELECT COUNT(*) FROM knowledge_classifications")->fetchColumn();
+        if ($cnt === 0) {
+            $conn->exec("INSERT INTO knowledge_classifications (name, colour, sort_order, is_active) VALUES
+                ('Public', 'green', 10, 1), ('Internal', 'blue', 20, 1), ('Confidential', 'amber', 30, 1), ('Restricted', 'red', 40, 1)");
+            $results[] = ['table' => 'knowledge_classifications', 'status' => 'seeded', 'details' => ['Inserted 4 default classifications']];
+        }
+    }
+
     // Seed default ticket origins if table is empty (GitHub #42). WhatsApp is
     // deliberately excluded here — the WhatsApp origin is owned by its own seeder
     // further down (which adds it whether or not this base set exists).

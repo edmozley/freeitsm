@@ -39,12 +39,21 @@
 
 require_once dirname(__DIR__, 3) . '/includes/service_context.php';
 require_once dirname(__DIR__, 3) . '/includes/services/knowledge.php';
+require_once dirname(__DIR__, 3) . '/includes/knowledge/classifications.php';   // GH #640
 require_once dirname(__DIR__, 3) . '/includes/knowledge/audience.php';   // Audience:: used directly below
 require_once dirname(__DIR__, 3) . '/includes/knowledge/visibility.php';
 
 // ---------------------------------------------------------------------------
 // Shared helpers
 // ---------------------------------------------------------------------------
+
+/** GH #640: an article's classification as {id, name}, or null (unclassified, or before Database Verification). */
+function apiKnowledgeClassification(PDO $conn, $id): ?array {
+    static $names = null;
+    if ($id === null || $id === '' || !kbClassReady($conn)) return null;
+    if ($names === null) $names = array_column(kbClassList($conn), 'name', 'id');
+    return isset($names[(int)$id]) ? ['id' => (int)$id, 'name' => $names[(int)$id]] : null;
+}
 
 /** The SELECT for knowledge articles, with author, owner, archiver and company names. */
 function apiKnowledgeSelect(): string {
@@ -99,6 +108,7 @@ function apiSerializeArticle(PDO $conn, array $r, bool $detail = false): array {
         'audience'         => $r['audience'] ?? Audience::INTERNAL,
         'tenant_id'        => isset($r['tenant_id']) ? (int)$r['tenant_id'] : null,
         'folder_id'        => isset($r['folder_id']) ? (int)$r['folder_id'] : null,
+        'classification'   => apiKnowledgeClassification($conn, $r['classification_id'] ?? null),   // GH #640
         'is_published'     => (bool)$r['is_published'],
         'is_archived'      => (bool)$r['is_archived'],
         'created_at'       => apiIsoDate($r['created_datetime']),

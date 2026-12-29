@@ -61,7 +61,8 @@ try {
     // includes/knowledge/kb_ai.php for web chat + AI answers) still requires
     // is_published = 1, so nothing unreviewed can reach a requester.
     $sql = "SELECT DISTINCT a.id, a.title, a.created_datetime, a.modified_datetime, a.view_count,
-                   a.tenant_id, a.audience, a.is_published,
+                   a.tenant_id, a.audience, a.is_published, a.version,
+                   " . (kbClassReady($conn) ? 'a.classification_id' : 'NULL AS classification_id') . ",
                    a.folder_id, a.inherit_permissions, a.is_restricted,
                    LEFT(a.body, 300) as preview, CHAR_LENGTH(a.body) > 300 AS preview_cut,
                    COALESCE(an.full_name, '(deleted analyst)') as author_name,
@@ -109,6 +110,17 @@ try {
         $sql .= " AND (a.title LIKE ? OR a.body LIKE ?)";
         $params[] = '%' . $search . '%';
         $params[] = '%' . $search . '%';
+    }
+
+    // GH #640: one classification, or 'none' for the unclassified. Only while classification is on.
+    $class = (string)($_GET['classification'] ?? '');
+    if ($class !== '' && kbClassOn($conn)) {
+        if ($class === 'none') {
+            $sql .= " AND a.classification_id IS NULL";
+        } elseif (ctype_digit($class)) {
+            $sql .= " AND a.classification_id = ?";
+            $params[] = (int)$class;
+        }
     }
 
     // Tag filter

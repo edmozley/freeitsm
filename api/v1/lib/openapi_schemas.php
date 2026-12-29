@@ -7304,6 +7304,7 @@ return array (
         'tenant_id' => ['type' => 'integer', 'nullable' => true, 'minimum' => 1],
         'folder_id' => ['type' => 'integer', 'nullable' => true, 'minimum' => 1],
         'audience' => ['type' => 'string', 'enum' => ['internal', 'customer', 'public']],
+        'classification_id' => ['type' => 'integer', 'nullable' => true, 'minimum' => 1, 'description' => 'GH #640: a classification offered in Knowledge -> Settings (or the one it already has); null = none.'],
         'is_published' => ['type' => 'boolean'], 'save_as_version' => ['type' => 'boolean'],
         'access' => ['$ref' => '#/components/schemas/KnowledgeAccess'],
         'processing' => ['type' => 'string', 'enum' => ['normal', 'suppress']],
@@ -7338,6 +7339,7 @@ return array (
       array (
         'tenant_id' => ['type' => 'integer', 'nullable' => true],
         'folder_id' => ['type' => 'integer', 'nullable' => true],
+        'classification' => ['type' => 'object', 'nullable' => true, 'description' => 'GH #640: its information classification - a label, never a permission. Null when unclassified.', 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string']]],
         'is_published' => ['type' => 'boolean'],
         'revision' => ['type' => 'string', 'pattern' => '^[0-9a-f]{64}$'],
         'replayed' => ['type' => 'boolean'],
@@ -7555,6 +7557,7 @@ return array (
       array (
         'tenant_id' => ['type' => 'integer', 'nullable' => true],
         'folder_id' => ['type' => 'integer', 'nullable' => true],
+        'classification' => ['type' => 'object', 'nullable' => true, 'description' => 'GH #640: its information classification - a label, never a permission. Null when unclassified.', 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string']]],
         'is_published' => ['type' => 'boolean'],
         'id' => 
         array (

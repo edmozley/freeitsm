@@ -445,7 +445,13 @@ $translationNamespaces = ['common', 'knowledge'];
                             <div class="help-def-term"><?php echo t('knowledge.help.perms_acl_title'); ?></div>
                             <div class="help-def-desc"><?php echo t('knowledge.help.perms_acl_desc'); ?></div>
                         </div>
+                        <?php /* GH #640 */ ?>
+                        <div class="help-def">
+                            <div class="help-def-term"><?php echo t('knowledge.help.perms_class_title'); ?></div>
+                            <div class="help-def-desc"><?php echo t('knowledge.help.perms_class_desc'); ?></div>
                         </div>
+                        </div>
+                        <p><?php echo t('knowledge.help.list_version_tags'); ?></p>
                     </div>
 
                     <div class="help-subsection">

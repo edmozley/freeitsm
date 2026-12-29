@@ -126,6 +126,14 @@ return [
             'setting_keys' => ['knowledge_auto_version'],
         ],
         [
+            // GH #640: information classification - the list, and whether it is used at all.
+            'id'           => 'classifications',
+            'cap'          => capKey(Cap::KNOWLEDGE_MANAGE),
+            'label_key'    => 'knowledge.class.tab',
+            'grant'        => 'Turn article classification on or off and keep its list of classifications',
+            'setting_keys' => ['knowledge_classification_on'],
+        ],
+        [
             'id'        => 'left-panel',
             'cap'       => null,
             'label_key' => 'knowledge.settings.tab_left_panel',

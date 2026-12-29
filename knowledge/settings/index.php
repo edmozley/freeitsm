@@ -39,6 +39,7 @@ $translationNamespaces = ['common', 'knowledge'];
     <title><?php echo htmlspecialchars(pageTitle('knowledge', t('knowledge.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../../assets/css/knowledge-classifications.css?v=1">   <!-- GH #640 -->
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -266,6 +267,18 @@ $translationNamespaces = ['common', 'knowledge'];
             font-size: var(--font-size-md, 13px);
             color: var(--text, #333);
         }
+        /* GH #640: the classifications tab */
+        .kb-class-table { width: 100%; max-width: 760px; border-collapse: collapse; font-size: var(--font-size-md, 13px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); }
+        .kb-class-table th { text-align: left; padding: var(--space-2, 8px) var(--space-3, 12px); background: var(--surface-2); border-bottom: 1px solid var(--border); font-weight: 600; }
+        .kb-class-table td { padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+        .kb-class-table td:last-child { text-align: right; white-space: nowrap; }
+        .kb-class-table .kb-class-empty { color: var(--text-muted); text-align: left; }
+        .kb-class-switch { display: flex; align-items: center; gap: var(--space-2, 8px); font-weight: 600; }
+        .kb-class-hint { display: block; color: var(--text-muted); margin-top: var(--space-1, 4px); }
+        .kb-class-note { color: var(--warning-text); background: var(--warning-bg); padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-md, 6px); }
+        .kb-class-icon { background: none; border: none; cursor: pointer; color: var(--text-muted); padding: var(--space-1, 4px) var(--space-2, 8px); font-size: var(--font-size-md, 13px); }
+        .kb-class-icon:hover { color: var(--text); }
+        .kb-class-icon:disabled { opacity: .35; cursor: default; }
         .kb-perm-preview.is-widening {
             /* --danger-* , never a bare --danger: that token does not exist, and
                a phantom just inherits and looks plausible in one theme. */
@@ -720,6 +733,43 @@ $translationNamespaces = ['common', 'knowledge'];
                 </div>
             </form>
         </div>
+        <?php endif; ?>
+
+        <!-- Information classification (GH #640) -->
+        <?php if (settingsTabVisible($visibleTabs, 'classifications')): ?>
+        <div class="tab-content<?php echo $activeTabId === 'classifications' ? ' active' : ''; ?>" id="classifications-tab" data-capability="<?php echo capKey(Cap::KNOWLEDGE_MANAGE); ?>">
+            <div class="section-header">
+                <h2><?php echo htmlspecialchars(t('knowledge.class.heading')); ?></h2>
+                <button type="button" class="btn btn-primary" id="kbClassAdd"><?php echo htmlspecialchars(t('knowledge.class.add')); ?></button>
+            </div>
+            <p style="color: var(--text-muted); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('knowledge.class.intro')); ?></p>
+            <p class="kb-class-note" id="kbClassNotReady" hidden><?php echo htmlspecialchars(t('knowledge.class.not_ready')); ?></p>
+            <div class="form-group">
+                <label class="kb-class-switch"><input type="checkbox" id="kbClassOn"> <?php echo htmlspecialchars(t('knowledge.class.use')); ?></label>
+                <small><?php echo htmlspecialchars(t('knowledge.class.use_hint')); ?></small>
+            </div>
+            <table class="kb-class-table">
+                <thead><tr><th><?php echo htmlspecialchars(t('knowledge.class.col_name')); ?></th><th><?php echo htmlspecialchars(t('knowledge.class.col_articles')); ?></th><th><?php echo htmlspecialchars(t('knowledge.class.col_offered')); ?></th><th></th></tr></thead>
+                <tbody id="kbClassRows"></tbody>
+            </table>
+        </div>
+        <div class="modal" id="kbClassModal" aria-hidden="true">
+            <div class="modal-content kb-class-modal">
+                <div class="modal-header" id="kbClassTitle"></div>
+                <div class="modal-body">
+                    <input type="hidden" id="kbClassId">
+                    <div class="form-group"><label for="kbClassName"><?php echo htmlspecialchars(t('knowledge.class.name')); ?></label><input type="text" id="kbClassName" maxlength="60" autocomplete="off"></div>
+                    <div class="form-group"><label for="kbClassColour"><?php echo htmlspecialchars(t('knowledge.class.colour')); ?></label><select id="kbClassColour"></select></div>
+                    <label class="kb-class-switch"><input type="checkbox" id="kbClassActive" checked> <?php echo htmlspecialchars(t('knowledge.class.active')); ?></label>
+                    <small class="kb-class-hint"><?php echo htmlspecialchars(t('knowledge.class.active_hint')); ?></small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="kbClassCancel"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                    <button type="button" class="btn btn-primary" id="kbClassSave"><?php echo htmlspecialchars(t('knowledge.settings.save')); ?></button>
+                </div>
+            </div>
+        </div>
+        <script src="../../assets/js/knowledge-classifications.js?v=1"></script>
         <?php endif; ?>
 
         <!-- What article cards and rows show (GH #481) -->

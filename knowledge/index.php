@@ -71,6 +71,7 @@ try {
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/knowledge.css?v=43">
+    <link rel="stylesheet" href="../assets/css/knowledge-classifications.css?v=1">   <!-- GH #640 -->
     <link rel="stylesheet" href="../assets/css/domain-links.css?v=1">
     <link rel="stylesheet" href="../assets/css/project-links.css?v=1">
     <!-- Prism.js for code syntax highlighting -->
@@ -113,8 +114,15 @@ try {
                     <div class="loading"><div class="spinner"></div></div>
                 </div>
             </div>
+            <!-- GH #640: filter by classification - shown only while classification is switched on -->
+            <div class="sidebar-section" id="kbClassSection" hidden>
+                <h3><?php echo htmlspecialchars(t('knowledge.class.filter')); ?></h3>
+                <select class="form-input" id="kbClassFilter" aria-label="<?php echo htmlspecialchars(t('knowledge.class.filter')); ?>"></select>
+            </div>
             <div class="sidebar-section">
                 <h3><?php echo htmlspecialchars(t('knowledge.sidebar.tags_heading')); ?></h3>
+                <!-- GH #640: find a tag among many - shown above 8 tags; the chosen ones stay at the top -->
+                <input type="search" class="form-input kb-tag-search" id="kbTagSearch" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('knowledge.sidebar.tag_search')); ?>" aria-label="<?php echo htmlspecialchars(t('knowledge.sidebar.tag_search')); ?>" hidden>
                 <div class="tag-filter-list" id="tagFilterList">
                     <div class="loading"><div class="spinner"></div></div>
                 </div>
@@ -329,6 +337,14 @@ try {
                                          today's channels and gets updated as they are added. -->
                                     <small class="field-hint" id="audiencePublicChannels" style="display:none;"><?php echo htmlspecialchars(t('knowledge.editor.audience_public_channels')); ?></small>
                                     <small class="field-hint" id="audienceHint"></small>
+                                    <?php /* GH #640: how the audience and the permissions combine, said where you set it */ ?>
+                                    <small class="field-hint"><?php echo htmlspecialchars(t('knowledge.editor.audience_vs_perms')); ?></small>
+                                </div>
+                                <!-- GH #640: information classification - a label, never a permission. Shown only while switched on. -->
+                                <div class="form-group" style="flex: 1;" id="articleClassGroup" hidden>
+                                    <label class="form-label" for="articleClass"><?php echo htmlspecialchars(t('knowledge.class.field')); ?></label>
+                                    <select class="form-input" id="articleClass"></select>
+                                    <small class="field-hint"><?php echo htmlspecialchars(t('knowledge.class.field_hint')); ?></small>
                                 </div>
                                 <!-- Which folder it is filed in. One folder, never
                                      several — see the design page. -->
@@ -465,6 +481,8 @@ try {
                 <h3 id="kbPermTitle"><?php echo htmlspecialchars(t('knowledge.perm.title')); ?></h3>
             </div>
             <div class="modal-body">
+                <?php /* GH #640: how this list and the audience combine - the two were both titled "Who can see this" */ ?>
+                <p class="field-hint kb-perm-audience" id="kbPermAudienceNote"></p>
                 <label class="kb-perm-row" for="kbPermInherit">
                     <input type="checkbox" id="kbPermInherit" onchange="permSetMode()">
                     <span><?php echo htmlspecialchars(t('knowledge.perm.inherit')); ?></span>
@@ -643,7 +661,7 @@ try {
     <script src="../assets/js/safe-html.js?v=5"></script>   <!-- article bodies are cleaned before display -->
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/article-pictures.js?v=1"></script>   <?php /* GH #474, shared with the Help Centre */ ?>
-    <script src="../assets/js/knowledge.js?v=100"></script>
+    <script src="../assets/js/knowledge.js?v=101"></script>
     <!-- Prism.js for code syntax highlighting when viewing articles -->
     <script src="../assets/js/vendor/prism.min.js?v=1.30.0"></script>
     <script src="../assets/js/vendor/prism-powershell.min.js"></script>

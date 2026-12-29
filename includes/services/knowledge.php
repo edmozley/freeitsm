@@ -44,6 +44,7 @@ require_once __DIR__ . '/../ai_embeddings.php';   // aiEmbed(), aiEmbeddingText(
 require_once __DIR__ . '/../knowledge/kb_embeddings.php';   // GH #449: the configured embedding model
 require_once __DIR__ . '/../knowledge/audience.php';
 require_once __DIR__ . '/../knowledge/audit.php';   // every write leaves a history row
+require_once __DIR__ . '/../knowledge/classifications.php';   // GH #640
 require_once __DIR__ . '/../tenancy.php';
 require_once __DIR__ . '/../knowledge/visibility.php';   // knowledgeCanRead(), knowledgeFolderIsReadable()
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
@@ -406,6 +407,11 @@ class KnowledgeService
                 $updates[] = 'audience = ?';
                 $args[]    = self::resolveAudience($in['audience']);
             }
+            // GH #640: its classification - only when sent, and only once the column exists.
+            if (array_key_exists('classification_id', $in) && kbClassReady($conn)) {
+                $updates[] = 'classification_id = ?';
+                $args[]    = kbClassResolve($conn, $in['classification_id'], isset($current['classification_id']) ? (int)$current['classification_id'] : null);
+            }
             // Which folder it is filed in. Same "only when sent" rule as the two
             // above, for the same reason: an adapter that knows nothing about
             // folders (an older API client or importer) must not silently move
@@ -493,6 +499,11 @@ class KnowledgeService
         )->execute([$title, $bodyHtml, $ctx->actorId, $ownerId, $nextReview, $isPublished, $tenantId, $audience,
                     self::resolveFolderId($conn, $ctx, $in['folder_id'] ?? null)]);
         $articleId = (int)$conn->lastInsertId();
+        // GH #640: a new article's classification, when sent (the INSERT above stays as it was).
+        if (array_key_exists('classification_id', $in) && kbClassReady($conn)) {
+            $conn->prepare('UPDATE knowledge_articles SET classification_id = ? WHERE id = ?')
+                 ->execute([kbClassResolve($conn, $in['classification_id'], null), $articleId]);
+        }
 
         if (isset($in['tags']) && is_array($in['tags'])) {
             self::setTags($conn, $articleId, $in['tags']);

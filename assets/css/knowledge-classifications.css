@@ -1,0 +1,27 @@
+/* Knowledge: information classification badges (GH #640) - the list, the editor and Settings.
+   Each colour name (KB_CLASS_COLOURS in includes/knowledge/classifications.php) maps to the theme's
+   status tokens, so a badge follows light and dark mode. Never a typed colour. */
+.kb-class-badge {
+    display: inline-block;
+    padding: 0 var(--space-2, 8px);
+    border-radius: var(--radius-pill, 999px);
+    font-size: var(--font-size-xs, 11px);
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: nowrap;
+    border: thin solid transparent;
+}
+.kb-class-grey   { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); }
+.kb-class-blue   { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+.kb-class-green  { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+.kb-class-amber  { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
+.kb-class-red    { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+.kb-class-purple { background: var(--pds-violet-soft); color: var(--pds-violet-hover); border-color: var(--pds-violet-accent); }
+/* The version beside an article's title in the list (GH #640). */
+.kb-version { font-size: var(--font-size-xs, 11px); color: var(--text-muted); font-weight: 400; margin-left: var(--space-1, 4px); }
+/* GH #640: the tag search box in the sidebar (shown above 8 tags). */
+.kb-tag-search { width: 100%; box-sizing: border-box; margin-bottom: var(--space-2, 8px); }
+/* TRAP: ids, so these beat .form-input / .form-group / .sidebar-section display rules - a class
+   rule setting display would put a hidden element back on screen (GH #648's lesson). */
+#kbTagSearch[hidden], #kbClassSection[hidden], #articleClassGroup[hidden] { display: none; }
+.kb-perm-audience { margin: 0 0 var(--space-3, 12px); }
