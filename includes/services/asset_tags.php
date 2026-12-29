@@ -92,17 +92,26 @@ class AssetTagsService
     //  Settings
     // ====================================================================
 
-    /** The effective configuration for one company (null = Default). */
+    /**
+     * The effective configuration for one company (null = Default).
+     *
+     * TRAP: null is looked up as the Default company's id, never passed on as null (GH #655).
+     * Assets store the Default company as NULL (storeTenant()) and callers pass that on, but
+     * tenantSetting(null) means "the install-wide value only" - so a Default company with tags
+     * switched on in Assets -> Settings, and the install-wide value off, made assets with no tag.
+     * A company with no row of its own still falls back to the install-wide value.
+     */
     public static function config(PDO $conn, ?int $tenantId): array
     {
         if (self::$override !== null) {
             return array_merge(self::DEFAULTS, self::$override);
         }
+        $lookup = $tenantId ?? getDefaultTenantId($conn);
         $cfg = [];
         foreach (self::DEFAULTS as $key => $default) {
             $cfg[$key] = in_array($key, ['asset_tag_scope', 'asset_tag_reset'], true)
                 ? (string)tenantSetting($conn, null, $key, $default)
-                : (string)tenantSetting($conn, $tenantId, $key, $default);
+                : (string)tenantSetting($conn, $lookup, $key, $default);
         }
         return $cfg;
     }
