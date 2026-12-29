@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3806 | Forms             | Fix         | The group pickers for who may request a form or a catalogue item (GH #648, @bigtrodat): the filter boxes hid nothing - the rows got display: flex from `.ca-field label.aud-row` (forms.css) and display: block from inbox.css's `.modal .form-group label:not()x3` (five classes), both out-ranking `.aud-row[hidden]` / `.cit-groups label[hidden]` - now `.ca-field label.aud-row[hidden]` and `#citGroups label[hidden]` (TRAP comments); the catalogue item read `dir_groups` from api/forms/audience.php, which sends `directory_groups`, so an item never offered an Entra/AD group (TRAP). Both pickers put ticked groups first, show a Chosen: line kept up to date, never hide a ticked group when filtering, and the form dialog's people groups get a filter too (over 8). tests/forms-audience-group-picker.php (files only, in CI; control on 7.13.0 fails 8). |
 
 
 

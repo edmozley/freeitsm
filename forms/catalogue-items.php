@@ -74,6 +74,10 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
         .cit-row2 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--space-2, 8px); }
         .cit-groups { max-height: 160px; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-md, 6px); padding: var(--space-1, 4px) var(--space-2, 8px); }
         .cit-groups label { display: flex; gap: var(--space-2, 8px); align-items: center; font-weight: 400; padding: var(--space-1, 4px) 0; }
+        /* TRAP: the id is deliberate. inbox.css's `.modal .form-group label:not(...)x3` counts as five classes and
+           beats any class selector here, so a class-only [hidden] rule left every row showing (GH #648). */
+        #citGroups label[hidden] { display: none; }
+        .cit-gfilter { width: 100%; box-sizing: border-box; margin-bottom: var(--space-1, 4px); padding: var(--space-1, 4px) var(--space-2, 8px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface); color: var(--text); font-size: var(--font-size-md, 13px); }
         .cit-pic { display: flex; align-items: center; gap: var(--space-3, 12px); }
         .cit-pic img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-md, 6px); border: 1px solid var(--border-soft); }
         .cit-hint { font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin-top: var(--space-1, 4px); line-height: 1.5; }
@@ -128,7 +132,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
                     <label><?php echo $h('picture'); ?></label>
                     <div class="cit-pic"><img id="citPicImg" alt="" hidden><input type="file" id="citPicFile" accept="image/png,image/jpeg,image/gif,image/webp"><button type="button" class="btn btn-secondary" id="citPicClear" hidden><?php echo htmlspecialchars(t('common.remove')); ?></button></div>
                 </div>
-                <div class="form-group"><label><?php echo $h('who'); ?></label><div class="cit-hint" style="margin: 0 0 var(--space-1, 4px);"><?php echo $h('who_hint'); ?></div><div class="cit-groups" id="citGroups"></div></div>
+                <div class="form-group"><label><?php echo $h('who'); ?></label><div class="cit-hint" style="margin: 0 0 var(--space-1, 4px);"><?php echo $h('who_hint'); ?></div><input type="search" id="citGroupFilter" class="cit-gfilter" placeholder="<?php echo htmlspecialchars(t('forms.audience.dir_filter')); ?>" aria-label="<?php echo htmlspecialchars(t('forms.audience.dir_filter')); ?>" hidden><div class="cit-groups" id="citGroups"></div><div class="cit-hint" id="citChosen"></div></div>
                 <div class="form-group"><label class="cit-toggle"><input type="checkbox" id="citActive" checked> <?php echo $h('active'); ?></label></div>
                 <div class="form-group" id="citCatGroup" hidden><label for="citCat"><?php echo htmlspecialchars(t('forms.catcat.category')); ?></label><select id="citCat"></select><div class="cit-hint"><?php echo htmlspecialchars(t('forms.catcat.category_hint')); ?></div></div><?php /* #628 */ ?>
                 <div class="form-group"><label for="citOrder"><?php echo $h('order'); ?></label><input type="number" id="citOrder" min="0" step="1" value="0" style="max-width: 120px;"></div>
@@ -183,7 +187,9 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
         async function loadGroups() {
             try {
                 const d = await (await fetch('../api/forms/audience.php?form_id=0')).json();
-                if (d.success) { groups = d.groups || []; dirGroups = d.dir_groups || []; }
+                // TRAP: the endpoint calls them directory_groups. This read dir_groups (the SAVE
+                // field's name), so an item never offered a directory group - found on GH #648.
+                if (d.success) { groups = d.groups || []; dirGroups = d.directory_groups || []; }
             } catch (e) { /* no groups: every item is for everyone who may use its form */ }
         }
 
@@ -213,9 +219,15 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
             $('citPeriod').value = item ? (item.price_period || '') : '';
             showPic(item ? item.image_path : null, item ? item.image_url : '');
             $('citPicFile').value = '';
-            const all = groups.map(g => '<label><input type="checkbox" data-group="' + g.id + '"' + (item && item.groups.includes(g.id) ? ' checked' : '') + '> ' + esc(g.name) + '</label>')
-                .concat(dirGroups.map(g => '<label><input type="checkbox" data-dir-group="' + g.id + '"' + (item && item.dir_groups.includes(g.id) ? ' checked' : '') + '> ' + esc(g.name) + ' <span class="cit-muted">' + esc(g.provider_name || '') + '</span></label>'));
-            $('citGroups').innerHTML = all.length ? all.join('') : '<span class="cit-muted">' + esc(T('no_groups')) + '</span>';
+            // GH #648: ticked groups first, each kind A-Z after them; the name (data-name) feeds the filter.
+            const row = (g, attr, on, extra) => ({ on, html: '<label data-name="' + esc(String(g.name).toLowerCase()) + '"><input type="checkbox" ' + attr + '="' + g.id + '"' + (on ? ' checked' : '') + '> <span class="cit-gname">' + esc(g.name) + '</span>' + extra + '</label>' });
+            const all = groups.map(g => row(g, 'data-group', !!(item && item.groups.includes(g.id)), ''))
+                .concat(dirGroups.map(g => row(g, 'data-dir-group', !!(item && item.dir_groups.includes(g.id)), ' <span class="cit-muted">' + esc(g.provider_name || '') + '</span>')));
+            all.sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0));
+            $('citGroups').innerHTML = all.length ? all.map(r => r.html).join('') : '<span class="cit-muted">' + esc(T('no_groups')) + '</span>';
+            $('citGroupFilter').value = '';
+            $('citGroupFilter').hidden = all.length <= 8;
+            showChosenGroups();
             $('citActive').checked = item ? item.is_active : true;
             $('citOrder').value = item ? item.sort_order : 0;
             // #628: its section of the portal catalogue (a category no longer in use stays offered if it has it).
@@ -251,6 +263,17 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
             if (!d.success) throw new Error(d.error || T('failed'));
             return d;
         }
+        /** GH #648: one line naming every ticked group, kept up to date as boxes are ticked. */
+        function showChosenGroups() {
+            const names = Array.from(document.querySelectorAll('#citGroups input:checked')).map(c => c.parentNode.querySelector('.cit-gname').textContent);
+            $('citChosen').textContent = names.length ? t('forms.audience.chosen', { names: names.join(', ') }) : '';
+        }
+        $('citGroups').addEventListener('change', showChosenGroups);
+        /* A ticked group is never hidden by the filter, so it cannot hide what the item is limited to. */
+        $('citGroupFilter').addEventListener('input', () => {
+            const q = $('citGroupFilter').value.trim().toLowerCase();
+            document.querySelectorAll('#citGroups label').forEach(l => { l.hidden = q !== '' && !l.dataset.name.includes(q) && !l.querySelector('input').checked; });
+        });
         $('citSave').addEventListener('click', async () => {
             const body = { action: 'save', id: editing ? editing.id : 0, name: $('citName').value, form_id: Number($('citForm').value),
                 fill_field_label: $('citFill').value, summary: $('citSummary').value, price: $('citPrice').value, currency: $('citCurrency').value,

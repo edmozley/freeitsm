@@ -1407,7 +1407,21 @@
     border: 1px solid var(--border, #ddd);
     border-radius: var(--radius-md, 6px);
 }
-.aud-row[hidden] { display: none; }
+/* TRAP: as specific as `.ca-field label.aud-row` above, or that rule's display: flex
+   beats [hidden] and the filter hides nothing - which shipped in GH #547 and was
+   reported as GH #648 ("filtering for groups does not work"). */
+.aud-row[hidden],
+.ca-field label.aud-row[hidden] { display: none; }
+
+/* GH #648: every ticked group in one line, above the lists. */
+.aud-chosen {
+    margin: 0 0 var(--space-3, 12px);
+    padding: var(--space-2, 8px) var(--space-3, 12px);
+    font-size: var(--font-size-md, 13px);
+    color: var(--text);
+    background: var(--surface-2);
+    border-radius: var(--radius-md, 6px);
+}
 
 /* A row icon that is currently "on" — the same treatment the portal toggle
    uses, so the two read as the same kind of state. */

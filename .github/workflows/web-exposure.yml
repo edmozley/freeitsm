@@ -179,3 +179,7 @@ jobs:
       # card was clipped by the card. Files only.
       - name: domain connections link through a dialog
         run: php tests/domain-connections-link.php
+      # GH #648: the form / catalogue item group pickers - the filter must hide rows (its [hidden]
+      # rule out-ranks the row display rule) and a catalogue item offers directory groups. Files only.
+      - name: forms group pickers filter and show what is chosen
+        run: php tests/forms-audience-group-picker.php

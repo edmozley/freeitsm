@@ -892,6 +892,10 @@ return [
         'one_person'    => '1 person',
         'n_people'      => '{n} people',
         'dir_gone'      => 'no longer imported, so it matches nobody',
+        // GH #648: what is ticked, at a glance - the ticked groups also move to
+        // the top of their list, and the filter only ever hides unticked ones.
+        'chosen'        => 'Chosen: {names}',
+        'none_chosen'   => 'No groups ticked yet.',
     ],
 
     // ── Drafts: a form somebody started and has not finished ────────

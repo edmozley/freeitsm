@@ -412,8 +412,12 @@ $translationNamespaces = ['common', 'forms'];
                     <input type="checkbox" id="audienceRestricted" onchange="onAudienceRestrictedChange()">
                     <span><?php echo htmlspecialchars(t('forms.audience.restrict_label')); ?></span>
                 </label>
+                <!-- GH #648: the groups ticked in both lists, in one line, so nobody has to
+                     scroll two lists to find out what the form is restricted to. -->
+                <p class="aud-chosen" id="audienceChosen" style="display:none;"></p>
                 <div class="ca-field" id="audienceGroupsField" style="display:none;">
-                    <label><?php echo htmlspecialchars(t('forms.audience.groups_label')); ?></label>
+                    <label for="audienceGroupFilter"><?php echo htmlspecialchars(t('forms.audience.groups_label')); ?></label>
+                    <input type="search" id="audienceGroupFilter" class="aud-filter" placeholder="<?php echo htmlspecialchars(t('forms.audience.dir_filter')); ?>" oninput="filterAudienceList('audienceGroupFilter', 'audienceGroupList')" hidden>
                     <div id="audienceGroupList" class="aud-list"></div>
                     <small class="ca-hint"><?php echo htmlspecialchars(t('forms.audience.groups_hint')); ?></small>
                 </div>
@@ -421,7 +425,7 @@ $translationNamespaces = ['common', 'forms'];
                      when an import has brought some in (or one is already chosen). -->
                 <div class="ca-field" id="audienceDirField" style="display:none;">
                     <label for="audienceDirFilter"><?php echo htmlspecialchars(t('forms.audience.dir_label')); ?></label>
-                    <input type="search" id="audienceDirFilter" class="aud-filter" placeholder="<?php echo htmlspecialchars(t('forms.audience.dir_filter')); ?>" oninput="filterAudienceDir()" hidden>
+                    <input type="search" id="audienceDirFilter" class="aud-filter" placeholder="<?php echo htmlspecialchars(t('forms.audience.dir_filter')); ?>" oninput="filterAudienceList('audienceDirFilter', 'audienceDirList')" hidden>
                     <div id="audienceDirList" class="aud-list"></div>
                     <small class="ca-hint"><?php echo htmlspecialchars(t('forms.audience.dir_hint')); ?></small>
                 </div>
@@ -787,7 +791,10 @@ $translationNamespaces = ['common', 'forms'];
 
                 /* GH #547: directory groups, with where they come from and how many
                    people the import matched - a group of nobody restricts to nobody. */
-                const dirGroups = data.directory_groups || [];
+                // GH #648: ticked groups first, so what the form is restricted to is
+                // in view the moment the dialog opens (each list stays A-Z within that).
+                const tickedFirst = (arr, set) => arr.slice().sort((a, b) => (set.has(b.id) ? 1 : 0) - (set.has(a.id) ? 1 : 0));
+                const dirGroups = tickedFirst(data.directory_groups || [], chosenDir);
                 audienceDirCount = dirGroups.length;
                 audienceDirLoaded = true;
                 dirList.innerHTML = dirGroups.map(g => `
@@ -800,9 +807,10 @@ $translationNamespaces = ['common', 'forms'];
                         </label>`).join('');
                 document.getElementById('audienceDirFilter').hidden = dirGroups.length <= 8;
 
-                list.innerHTML = (data.groups || []).length
-                    ? data.groups.map(g => `
-                        <label class="aud-row">
+                const peopleGroups = tickedFirst(data.groups || [], chosen);
+                list.innerHTML = peopleGroups.length
+                    ? peopleGroups.map(g => `
+                        <label class="aud-row" data-name="${escAttr(String(g.name).toLowerCase())}">
                             <input type="checkbox" value="${g.id}"${chosen.has(g.id) ? ' checked' : ''}>
                             <span class="aud-name">${esc(g.name)}</span>
                             <span class="aud-count">${esc(window.t(
@@ -811,6 +819,8 @@ $translationNamespaces = ['common', 'forms'];
                         </label>`).join('')
                     : `<div class="aud-loading">${esc(window.t('forms.audience.no_groups'))}</div>`;
 
+                document.getElementById('audienceGroupFilter').value = '';
+                document.getElementById('audienceGroupFilter').hidden = peopleGroups.length <= 8;
                 onAudienceRestrictedChange();
             } catch (e) {
                 list.innerHTML = '<div class="aud-loading">' + esc(window.t('forms.audience.save_failed')) + '</div>';
@@ -821,13 +831,29 @@ $translationNamespaces = ['common', 'forms'];
             const on = document.getElementById('audienceRestricted').checked;
             document.getElementById('audienceGroupsField').style.display = on ? '' : 'none';
             document.getElementById('audienceDirField').style.display = on && audienceDirCount > 0 ? '' : 'none';
+            showAudienceChosen();
         }
 
-        /** GH #547: narrows the directory group list as you type (a tenant can have hundreds). */
-        function filterAudienceDir() {
-            const q = document.getElementById('audienceDirFilter').value.trim().toLowerCase();
-            document.querySelectorAll('#audienceDirList .aud-row').forEach(r => {
-                r.hidden = q !== '' && !r.dataset.name.includes(q);
+        /** GH #648: one line naming every ticked group, in both lists, kept up to date as boxes are ticked. */
+        function showAudienceChosen() {
+            const p = document.getElementById('audienceChosen');
+            const on = document.getElementById('audienceRestricted').checked;
+            p.style.display = on ? '' : 'none';
+            if (!on) return;
+            const names = Array.from(document.querySelectorAll('#audienceGroupList input:checked, #audienceDirList input:checked'))
+                .map(c => c.closest('.aud-row').querySelector('.aud-name').firstChild.textContent.trim());
+            p.textContent = names.length ? window.t('forms.audience.chosen', { names: names.join(', ') }) : window.t('forms.audience.none_chosen');
+        }
+        document.getElementById('audienceModal').addEventListener('change', e => {
+            if (e.target.matches('.aud-row input')) showAudienceChosen();
+        });
+
+        /** GH #547 / #648: narrows a group list as you type (a tenant can have hundreds).
+         *  A ticked group is never hidden, so the filter cannot hide what the form is restricted to. */
+        function filterAudienceList(inputId, listId) {
+            const q = document.getElementById(inputId).value.trim().toLowerCase();
+            document.querySelectorAll('#' + listId + ' .aud-row').forEach(r => {
+                r.hidden = q !== '' && !r.dataset.name.includes(q) && !r.querySelector('input').checked;
             });
         }
 
