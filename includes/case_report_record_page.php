@@ -13,6 +13,13 @@ function caseReportRecord(array $record, bool $change, array $opt, string $base)
     $when = fn($utc) => $utc ? TaskEvidence::when($utc) : '-';
     $yesNo = fn($v) => $v === null ? '-' : t($v ? 'case-report.yes' : 'case-report.no');
     $fieldLabel = fn($key) => isset(ChangeRevisions::FIELDS[$key]) ? $T($key) : $e($key);
+    // PR #649 review: stored codes (cab, approved, approve, all) in the words the Changes
+    // screens use. A code with no label prints as stored, never as a translation key.
+    $code = function (string $prefix, $value): string {
+        if ($value === null || $value === '') return '-';
+        $label = t('change-management.' . $prefix . $value);
+        return $label === 'change-management.' . $prefix . $value ? (string)$value : $label;
+    };
     $type = $change ? 'change' : 'problem';
     $id = (int)$record['id'];
     $url = $base . entityLink($type, $id);
@@ -31,7 +38,7 @@ function caseReportRecord(array $record, bool $change, array $opt, string $base)
             'f_requester' => $record['requester_name'],
             'approver' => $record['approver_name'],
             'approved_at' => $when($record['approval_datetime']),
-            'cab_required' => $record['cab_required'] ? $record['cab_approval_type'] : $yesNo(false),
+            'cab_required' => $record['cab_required'] ? $code('cab.type_', $record['cab_approval_type']) : $yesNo(false),
             'risk' => t('case-report.ratings', [
                 'likelihood' => $record['likelihood_rating'], 'impact' => $record['impact_rating'],
                 'score' => $record['risk_score'] ?? '-', 'level' => $record['risk_level'] ?? '-', 'policy' => $record['policy'],
@@ -74,7 +81,7 @@ function caseReportRecord(array $record, bool $change, array $opt, string $base)
 <?php if (!$record['rounds']): ?><p><?php echo $T('no_rounds'); ?></p><?php endif; ?>
 <?php foreach ($record['rounds'] as $round): ?>
 <div class="box">
-    <strong><?php echo $T('round', ['n' => $round['round_no'], 'route' => $round['route'], 'state' => $round['state']]); ?></strong>
+    <strong><?php echo $T('round', ['n' => $round['round_no'], 'route' => $code('approval_panel.route_', $round['route']), 'state' => $code('approval_panel.state_', $round['state'])]); ?></strong>
     <table class="kv">
         <tr><th><?php echo $T('opened'); ?></th><td><?php echo $e($when($round['opened_at']) . ' · ' . ($round['opened_by_name'] ?? '-')); ?></td></tr>
         <tr><th><?php echo $T('decided'); ?></th><td><?php echo $e($when($round['decided_at']) . ' · ' . ($round['decided_by_name'] ?? '-')); ?></td></tr>
@@ -91,7 +98,7 @@ function caseReportRecord(array $record, bool $change, array $opt, string $base)
         <tr><th><?php echo $T('voter'); ?></th><th><?php echo $T('vote'); ?></th><th><?php echo $T('counted'); ?></th><th><?php echo $T('current_version'); ?></th></tr>
         <?php foreach ($round['votes'] as $vote): ?>
         <tr><td><?php echo $e($vote['analyst_name'] ?? '-'); ?> · <?php echo $T($vote['is_required'] ? 'required' : 'optional'); ?><br><?php echo $e($when($vote['voted_at'])); ?></td>
-            <td><?php echo $e($vote['vote']); ?><br><?php echo nl2br($e($vote['comment'])); ?></td>
+            <td><?php echo $e($code('cab.', $vote['vote'])); ?><br><?php echo nl2br($e($vote['comment'])); ?></td>
             <td><?php echo $e($yesNo($vote['is_counted'])); ?></td><td><?php echo $e($yesNo($vote['was_current'])); ?>
                 <?php if ($vote['content_hash']): ?><br><code class="sub"><?php echo $e($vote['content_hash']); ?></code><?php endif; ?></td></tr>
         <?php endforeach; ?>
@@ -104,7 +111,7 @@ function caseReportRecord(array $record, bool $change, array $opt, string $base)
 <table>
     <?php foreach ($record['cab'] as $member): ?>
     <tr><th><?php echo $e($member['name'] ?? '-'); ?> · <?php echo $T($member['is_required'] ? 'required' : 'optional'); ?></th>
-        <td><?php echo $e($member['vote'] ?? '-'); ?><br><?php echo nl2br($e($member['vote_comment'])); ?></td>
+        <td><?php echo $e($code('cab.', $member['vote'])); ?><br><?php echo nl2br($e($member['vote_comment'])); ?></td>
         <td><?php echo $e($when($member['vote_datetime'])); ?></td></tr>
     <?php endforeach; ?>
 </table>

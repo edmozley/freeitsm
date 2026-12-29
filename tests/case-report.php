@@ -183,6 +183,8 @@ try {
     ok('print keeps both selections', !empty($params['print']) && ($params['s'] ?? []) === $all['sections']);
     ok('uses the risk scale and the recorded revision ids', str_contains($html, '(2/5)')
        && str_contains($html, 'Revision #42') && !str_contains($html, 'Revision #0'));
+    ok('approval codes print in the Changes screens\' words, not as stored (PR #649 review)',
+       str_contains($html, 'Round 1 · CAB vote · Approved') && !str_contains($html, '· cab ·'));
     ok('audit does not name other tickets even with internal notes', !str_contains($withInternal, 'ZZ other ticket'));
     ok('audit respects the evidence choice', str_contains($html, 'ZZ former attachment')
        && !str_contains($report(['s' => ['changes', 'history']]), 'ZZ former attachment'));
