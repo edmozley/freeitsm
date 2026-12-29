@@ -3012,7 +3012,7 @@
 
     async function removeLibrary(lib) {
         if (!lib) return;
-        if (!confirm(t('network-mapper.iconlib.remove_confirm', { name: lib.title }))) return;
+        if (!await nmConfirm(lib.title, t('network-mapper.iconlib.remove_confirm', { name: lib.title }), t('common.remove'))) return;
         try {
             await libPost({ action: 'delete', id: lib.id });
             await loadIconPalette();
@@ -3505,11 +3505,11 @@
     }
 
     /** Takes the background off this page: its picture and its layer (the picture stays in My images). */
-    function removeBackground() {
+    async function removeBackground() {
         const pk = currentPage;
         const l = bgLayer(pk);
         if (!canEdit() || !l) return;
-        if (!confirm(t('network-mapper.background.remove_confirm'))) return;
+        if (!await nmConfirm(t('network-mapper.background.section'), t('network-mapper.background.remove_confirm'), t('common.remove'))) return;
         endBgAdjust();
         const gone = shapes.filter(x => itemPage(x) === pk && itemLayer(x) === l.layer_key);
         connectors = connectors.filter(c => !gone.some(sh => touchesShape(c, sh)));
@@ -3591,7 +3591,7 @@
         }));
     }
     async function deleteMyImage(id) {
-        if (!confirm(t('network-mapper.iconlib.delete_image_confirm'))) return;
+        if (!await nmConfirm(t('network-mapper.iconlib.delete_image'), t('network-mapper.iconlib.delete_image_confirm'), t('common.remove'))) return;
         try {
             await libPost({ action: 'delete_image', id: id });
             shapes.forEach(s => { if (s.icon_id === id) s.icon_id = null; });
@@ -4055,11 +4055,11 @@
         renderPageTabs();
     }
 
-    function deletePage(pk) {
+    async function deletePage(pk) {
         if (!canEdit() || pages.length < 2) return;
         const p = pages.find(x => x.page_key === pk);
         const has = nodes.some(n => itemPage(n) === pk) || shapes.some(s => itemPage(s) === pk);
-        if (has && !confirm(t('network-mapper.pages.delete_confirm', { name: p ? p.name : '' }))) return;
+        if (has && !await nmConfirm(t('network-mapper.pages.delete'), t('network-mapper.pages.delete_confirm', { name: p ? p.name : '' }), t('common.delete'))) return;
         const gone = new Set(nodes.filter(n => itemPage(n) === pk).map(n => nodeRef(n)));
         connectors = connectors.filter(c => !gone.has(c.from_node_id) && !gone.has(c.to_node_id)
             && !shapes.some(sh => itemPage(sh) === pk && touchesShape(c, sh)));
@@ -4169,7 +4169,14 @@
                     layerAction(l, b.dataset.act);
                     return;
                 }
-                if (!l.locked && !l.is_background) { activeLayers[currentPage] = lk; renderLayersPanel(); }
+                if (!l.locked && !l.is_background) {
+                    activeLayers[currentPage] = lk;
+                    // TRAP: mark the row in place - never renderLayersPanel() here (GH #657). That
+                    // rebuilds every row, so the name under the mouse is a new element by the second
+                    // click of a double-click, and the browser never fires dblclick: renaming a layer
+                    // by double-clicking it did nothing.
+                    dd.querySelectorAll('.nm-layer-row').forEach(r => r.classList.toggle('active', r === row));
+                }
             });
             if (ed) row.querySelector('.nm-layer-name').addEventListener('dblclick', e => { e.stopPropagation(); renameLayerInline(row, l); });
         });
@@ -4232,14 +4239,14 @@
     }
 
     /** Deletes a layer; what was on it moves to the layer below it (or above, for the bottom one). */
-    function deleteLayer(l) {
+    async function deleteLayer(l) {
         const list = pageLayers(currentPage).filter(x => !x.is_background || x === l);   // discussion #434: never onto the background
         if (list.length < 2) return;
         const i = list.indexOf(l);
         const to = list[i > 0 ? i - 1 : 1];
         const n = nodes.filter(x => itemPage(x) === currentPage && itemLayer(x) === l.layer_key).length
                 + shapes.filter(x => itemPage(x) === currentPage && itemLayer(x) === l.layer_key).length;
-        if (n && !confirm(t('network-mapper.layers.delete_confirm', { name: l.name, to: to.name }))) return;
+        if (n && !await nmConfirm(t('network-mapper.layers.delete'), t('network-mapper.layers.delete_confirm', { name: l.name, to: to.name }), t('common.delete'))) return;
         nodes.concat(shapes).forEach(it => { if (itemPage(it) === currentPage && itemLayer(it) === l.layer_key) it.layer_key = to.layer_key; });
         layers = layers.filter(x => x !== l);
         pageLayers(currentPage).forEach((x, k) => { x.sort = k; });
@@ -6431,6 +6438,71 @@
     }
 
     /**
+     * GH #657: every picture on the canvas, redrawn as a PNG the size of its box, for the export.
+     *
+     * html2canvas 1.4.1 gets two things wrong with an <img>:
+     *  - an SVG with a viewBox but no width/height (every Fluent Emoji and Circle Flags icon) has
+     *    no natural size, so it draws nothing, or a sliver of it;
+     *  - object-fit: contain is ignored, so a picture is stretched to fill its box.
+     * So each one is drawn here, the way the screen shows it (contained and centred), into a canvas
+     * the size of its box at the export's scale. The SVG is given a size first. captureCanvas()
+     * swaps them in through onclone, so only html2canvas's copy of the page changes.
+     * A picture that cannot be redrawn gets null and is left for html2canvas to try, as before.
+     *
+     * @param {Element} root   the canvas being exported (#canvasInner)
+     * @param {number}  scale  the export's scale (html2canvas `scale`)
+     * @returns {Promise<Array<string|null>>}  one PNG data URL per <img> in root, in document order
+     */
+    async function exportImagesAsPng(root, scale) {
+        const imgs = Array.from(root.querySelectorAll('img'));
+        return Promise.all(imgs.map(async img => {
+            const bw = img.offsetWidth, bh = img.offsetHeight;
+            const src = img.currentSrc || img.src;
+            if (!bw || !bh || !src) return null;
+            try {
+                const res = await fetch(src, { credentials: 'same-origin' });
+                if (!res.ok) return null;
+                const blob = await res.blob();
+                let pic, nw, nh;
+                if (/svg/i.test(blob.type) || /^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(await blob.slice(0, 200).text())) {
+                    const svg = new DOMParser().parseFromString(await blob.text(), 'image/svg+xml').documentElement;
+                    if (!svg || svg.nodeName.toLowerCase() !== 'svg') return null;
+                    const vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+                    nw = vb.length === 4 && vb[2] > 0 ? vb[2] : parseFloat(svg.getAttribute('width')) || bw;
+                    nh = vb.length === 4 && vb[3] > 0 ? vb[3] : parseFloat(svg.getAttribute('height')) || bh;
+                    // TRAP: the size goes ON the SVG. Without width/height a browser gives it no
+                    // natural size and drawImage draws nothing - the bug this function exists for.
+                    svg.setAttribute('width', String(nw));
+                    svg.setAttribute('height', String(nh));
+                    if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 ' + nw + ' ' + nh);
+                    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+                    try {
+                        pic = new Image();
+                        pic.src = url;
+                        await pic.decode();
+                    } finally { URL.revokeObjectURL(url); }
+                } else {
+                    pic = await createImageBitmap(blob);
+                    nw = pic.width;
+                    nh = pic.height;
+                }
+                if (!nw || !nh) return null;
+                // object-fit: contain, as the screen draws it (.nm-shape-img), at the export scale.
+                const cw = Math.round(bw * scale), ch = Math.round(bh * scale);
+                const k = Math.min(cw / nw, ch / nh);
+                const dw = nw * k, dh = nh * k;
+                const c = document.createElement('canvas');
+                c.width = cw;
+                c.height = ch;
+                c.getContext('2d').drawImage(pic, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+                return c.toDataURL('image/png');
+            } catch (e) {
+                return null;
+            }
+        }));
+    }
+
+    /**
      * Captures the export area with html2canvas at 100% zoom with selection and handles hidden, then
      * restores the view.
      */
@@ -6475,15 +6547,30 @@
         if (elCanvasInner) elCanvasInner.classList.add('is-exporting');
 
         try {
+            const SCALE = 2;               // 2× for crisp print/PDF output
+            const pngs = await exportImagesAsPng(elCanvasInner, SCALE);   // GH #657
             const canvas = await html2canvas(elCanvasInner, {
                 x: rect.x,
                 y: rect.y,
                 width:  rect.width,
                 height: rect.height,
-                scale: 2,                  // 2× for crisp print/PDF output
+                scale: SCALE,
                 backgroundColor: '#ffffff', // page is white in print, not the dot-grid
                 logging: false,
                 useCORS: true,             // permit cross-origin logo if ever hosted off-domain
+                // GH #657: the pictures, redrawn as PNGs the size of their boxes, go into
+                // html2canvas's copy of the page only. Matched by position: the copy has the same
+                // <img> elements in the same order.
+                onclone: doc => {
+                    const inner = doc.getElementById('canvasInner');
+                    if (!inner) return;
+                    Array.from(inner.querySelectorAll('img')).forEach((im, i) => {
+                        if (!pngs[i]) return;
+                        im.removeAttribute('srcset');
+                        im.src = pngs[i];
+                        im.style.objectFit = 'fill';
+                    });
+                },
             });
             return { canvas, rect };
         } catch (err) {
@@ -6548,7 +6635,7 @@
         deliverExport(blob, exportFilename('png'), mode, 'network-mapper.toast.png_exported');
     }
 
-    /** Exports the diagram as a PDF sized to its paper choice (A4 portrait when none is set); mode as exportPng. */
+    /** Exports the diagram as a PDF sized to its paper choice (A4 turned to suit the drawing when none is set); mode as exportPng. */
     async function exportPdf(mode) {
         // The shared PDF writer (assets/js/pdf-writer.js - GH #254).
         if (!window.FitsmPdf) {
@@ -6558,10 +6645,14 @@
         const result = await captureCanvas();
         if (!result) return;
         // PDF page setup mirrors the diagram's paper choice. With no paper
-        // size we fall back to A4 portrait — the rasterised image gets
-        // scaled to fit the page, which is fine for content-bbox exports.
+        // size it is A4, turned to suit the drawing, with the image fitted
+        // inside it in proportion (below).
         const paperSize  = (diagram && diagram.paper_size)        || 'A4';
-        const orient     = (diagram && diagram.paper_orientation) || 'portrait';
+        // GH #657: with no paper size the export is the drawing's own box, so the page turns to
+        // match it - a wide map goes on a landscape page.
+        const orient     = (diagram && diagram.paper_size)
+            ? (diagram.paper_orientation || 'portrait')
+            : (result.rect.width > result.rect.height ? 'landscape' : 'portrait');
         const doc = await FitsmPdf.create({
             orientation: orient === 'landscape' ? 'l' : 'p',
             unit: 'pt',
@@ -6571,7 +6662,21 @@
         });
         const pageW = doc.internal.pageSize.getWidth();
         const pageH = doc.internal.pageSize.getHeight();
-        doc.addImage(result.canvas.toDataURL('image/png'), 'PNG', 0, 0, pageW, pageH);
+        // GH #657: in proportion, never stretched. With a paper size the capture IS the page, so
+        // it fills it exactly as before. Without one, the drawing's box is fitted inside the page
+        // with a margin and centred.
+        // TRAP: never draw it at pageW x pageH regardless - a box that is not the page's shape
+        // came out stretched (the bug).
+        let ix = 0, iy = 0, iw = pageW, ih = pageH;
+        if (!(diagram && diagram.paper_size)) {
+            const m = 28;   // pt, about 10 mm
+            const k = Math.min((pageW - 2 * m) / result.rect.width, (pageH - 2 * m) / result.rect.height);
+            iw = result.rect.width * k;
+            ih = result.rect.height * k;
+            ix = (pageW - iw) / 2;
+            iy = (pageH - ih) / 2;
+        }
+        doc.addImage(result.canvas.toDataURL('image/png'), 'PNG', ix, iy, iw, ih);
         deliverExport(await doc.output('blob'), exportFilename('pdf'), mode, 'network-mapper.toast.pdf_exported');
     }
 
@@ -6584,6 +6689,23 @@
         // analyst's display zone via the shared tz helpers.
         try { return fmtDateTime(s); }
         catch (e) { return s; }
+    }
+
+    /**
+     * GH #657: asks with the shared FreeITSM confirmation dialog (assets/js/confirm.js, loaded on
+     * every page through the waffle menu), the one every other delete uses - never the browser's
+     * own confirm(). Falls back to it only if that dialog is missing.
+     *
+     * @param {string} title    the dialog's heading
+     * @param {string} message  the question
+     * @param {string} okLabel  the one-word button, e.g. Delete or Remove
+     * @returns {Promise<boolean>}  true when confirmed
+     */
+    function nmConfirm(title, message, okLabel) {
+        if (typeof window.showConfirm === 'function') {
+            return window.showConfirm({ title: title, message: message, okLabel: okLabel, okClass: 'danger' });
+        }
+        return Promise.resolve(window.confirm(message));
     }
 
     /** Escapes a value for safe use in HTML. */
