@@ -19,7 +19,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  * Control: on the 7.13.0 files it stops at once - kbClassReady(), the table, the column and the
  * endpoint do not exist there.
  *
- * @wiki Knowledge-Developer-Guide
+ * @wiki Knowledge-Classification-Developer-Guide
  */
 chdir(__DIR__ . '/..');
 require_once 'config.php';

@@ -465,4 +465,18 @@ return [
         'link'     => 'knowledge/assistant/',
         'check'    => ['rows', 'webchat_learn', "status = 'written'"],
     ],
+    [
+        // GH #640. The column arrives with Database Verification; until then the check errors,
+        // which reads as not configured (see feature_bingo.php).
+        'id'       => 'knowledge.classification',
+        'module'   => 'knowledge',
+        'tier'     => 'extra',
+        'category' => 'governance',
+        'title'    => 'Classify your knowledge',
+        'what'     => 'Knowledge -> Settings -> Classifications: label articles Public, Internal, Confidential or Restricted (or your own list), shown as a badge and a filter in the list.',
+        'why'      => 'You can see at a glance which procedures are sensitive, and review or report on them - without changing who can read anything.',
+        'done'     => 'At least one article carries a classification.',
+        'link'     => 'knowledge/settings/?tab=classifications',
+        'check'    => ['rows', 'knowledge_articles', 'classification_id IS NOT NULL'],
+    ],
 ];
