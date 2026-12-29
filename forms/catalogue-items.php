@@ -119,6 +119,8 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
                 <div class="form-group"><label for="citName"><?php echo $h('name'); ?></label><input type="text" id="citName" maxlength="150" autocomplete="off"></div>
                 <div class="form-group"><label for="citForm"><?php echo $h('form'); ?></label><select id="citForm"></select><div class="cit-hint"><?php echo $h('form_hint'); ?></div></div>
                 <div class="form-group"><label for="citFill"><?php echo $h('fill'); ?></label><select id="citFill"></select><div class="cit-hint"><?php echo $h('fill_hint'); ?></div></div>
+                <!-- GH #647: the item's price into a number or text question, read-only - so a Calculated question can use it. Shown once Database Verification has added the column. -->
+                <div class="form-group" id="citFillPriceGroup" hidden><label for="citFillPrice"><?php echo $h('fill_price'); ?></label><select id="citFillPrice"></select><div class="cit-hint"><?php echo $h('fill_price_hint'); ?></div></div>
                 <div class="form-group"><label for="citSummary"><?php echo $h('summary'); ?></label><input type="text" id="citSummary" maxlength="255"></div>
                 <div class="form-group">
                     <label><?php echo $h('price'); ?></label>
@@ -168,7 +170,8 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
                     : '<span class="cit-muted">' + esc(T('who_form')) + '</span>';
                 const form = it.form_title ? esc(it.form_title) + (it.form_active ? '' : ' <span class="cit-warn">(' + esc(T('form_inactive')) + ')</span>')
                                            : '<span class="cit-warn">' + esc(T('form_gone')) + '</span>';
-                const fill = it.fill_field_label ? '<div class="' + (it.fill_field_found ? 'cit-muted' : 'cit-warn') + '">' + esc(T(it.fill_field_found ? 'fills' : 'fill_missing', { field: it.fill_field_label })) + '</div>' : '';
+                const fill = (it.fill_field_label ? '<div class="' + (it.fill_field_found ? 'cit-muted' : 'cit-warn') + '">' + esc(T(it.fill_field_found ? 'fills' : 'fill_missing', { field: it.fill_field_label })) + '</div>' : '')
+                    + (it.fill_price_field_label ? '<div class="' + (it.fill_price_field_found ? 'cit-muted' : 'cit-warn') + '">' + esc(T(it.fill_price_field_found ? 'fills_price' : 'fill_missing', { field: it.fill_price_field_label })) + '</div>' : '');   // GH #647
                 return '<tr class="cit-row" data-id="' + it.id + '"><td>' + (it.image_url ? '<img class="cit-thumb" src="' + esc(it.image_url) + '" alt="">' : '<div class="cit-nothumb"></div>') + '</td>'
                     + '<td><strong>' + esc(it.name) + '</strong>' + (it.summary ? '<div class="cit-muted">' + esc(it.summary) + '</div>' : '') + '</td>'
                     + '<td>' + form + fill + '</td><td>' + esc(it.price_label || '-') + '</td><td>' + who + '</td>'
@@ -193,12 +196,20 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
             } catch (e) { /* no groups: every item is for everyone who may use its form */ }
         }
 
-        async function loadFill(formId, selected) {
-            $('citFill').innerHTML = '<option value="">' + esc(T('fill_none')) + '</option>';
+        /** A fill picker: None, the form's fields, and a field that has gone from the form kept selected (with a warning). */
+        function fillOptions(sel, labels, selected) {
+            sel.innerHTML = '<option value="">' + esc(T('fill_none')) + '</option>';
+            labels.forEach(l => sel.insertAdjacentHTML('beforeend', '<option value="' + esc(l) + '"' + (l === selected ? ' selected' : '') + '>' + esc(l) + '</option>'));
+            if (selected && !labels.includes(selected)) sel.insertAdjacentHTML('beforeend', '<option value="' + esc(selected) + '" selected>' + esc(T('fill_missing', { field: selected })) + '</option>');
+        }
+        async function loadFill(formId, selected, selectedPrice) {
+            fillOptions($('citFill'), [], '');
+            fillOptions($('citFillPrice'), [], '');
             if (!formId) return;
             const d = await (await fetch(API + '?action=fields&form_id=' + encodeURIComponent(formId))).json();
-            (d.fields || []).forEach(l => $('citFill').insertAdjacentHTML('beforeend', '<option value="' + esc(l) + '"' + (l === selected ? ' selected' : '') + '>' + esc(l) + '</option>'));
-            if (selected && !(d.fields || []).includes(selected)) $('citFill').insertAdjacentHTML('beforeend', '<option value="' + esc(selected) + '" selected>' + esc(T('fill_missing', { field: selected })) + '</option>');
+            fillOptions($('citFill'), d.fields || [], selected);
+            $('citFillPriceGroup').hidden = !d.price_ready;   // GH #647
+            if (d.price_ready) fillOptions($('citFillPrice'), d.price_fields || [], selectedPrice || '');
         }
 
         function showPic(path, url) {
@@ -240,13 +251,13 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
             $('citDelete').hidden = !item || !canDesign;
             $('citSave').hidden = !canDesign;
             $('citError').hidden = true;
-            loadFill(item ? item.form_id : 0, item ? item.fill_field_label : '');
+            loadFill(item ? item.form_id : 0, item ? item.fill_field_label : '', item ? item.fill_price_field_label : '');
             $('citModal').classList.add('active');
             $('citName').focus();
         }
         const close = () => $('citModal').classList.remove('active');
 
-        $('citForm').addEventListener('change', () => { loadFill(Number($('citForm').value), ''); if (editing && Number($('citForm').value) !== editing.form_id) showPic(null, ''); });
+        $('citForm').addEventListener('change', () => { loadFill(Number($('citForm').value), '', ''); if (editing && Number($('citForm').value) !== editing.form_id) showPic(null, ''); });
         $('citPicClear').addEventListener('click', () => showPic(null, ''));
         $('citPicFile').addEventListener('change', async () => {
             const file = $('citPicFile').files[0], formId = Number($('citForm').value);
@@ -276,7 +287,9 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
         });
         $('citSave').addEventListener('click', async () => {
             const body = { action: 'save', id: editing ? editing.id : 0, name: $('citName').value, form_id: Number($('citForm').value),
-                fill_field_label: $('citFill').value, summary: $('citSummary').value, price: $('citPrice').value, currency: $('citCurrency').value,
+                fill_field_label: $('citFill').value,
+                ...(!$('citFillPriceGroup').hidden ? { fill_price_field_label: $('citFillPrice').value } : {}),   // GH #647: only once the column exists
+                summary: $('citSummary').value, price: $('citPrice').value, currency: $('citCurrency').value,
                 price_period: $('citPeriod').value, image_path: picPath || '', is_active: $('citActive').checked, sort_order: Number($('citOrder').value || 0),
                 ...(categories ? { category_id: $('citCat').value } : {}),   // #628
                 groups: Array.from(document.querySelectorAll('#citGroups [data-group]:checked')).map(c => Number(c.dataset.group)),

@@ -19,7 +19,7 @@ require __DIR__ . '/_top.php';
 <?php helpSectionEnd(); ?>
 
 <?php helpSection('lines', 'What a total adds up',
-    'A total is a list of lines, added together. Each line is one of four kinds.'); ?>
+    'A total is a list of lines, added together. Each line is one of five kinds.'); ?>
     <div class="help-table">
         <table>
             <thead><tr><th>Line</th><th>Example</th><th>Worked out as</th></tr></thead>
@@ -28,6 +28,7 @@ require __DIR__ . '/_top.php';
                 <tr><td>The value of the option chosen in&hellip;</td><td>A dropdown of models</td><td>The chosen option's value &times; <em>Quantity</em></td></tr>
                 <tr><td>A table: amount &times; quantity</td><td>A basket, one row per item</td><td>Each row's amount column &times; its quantity column, added up down the rows</td></tr>
                 <tr><td>A catalogue item at its own price</td><td>A workplace set</td><td>The item's price &times; a quantity (&times; a question, if you choose one)</td></tr>
+                <tr><td>The price of the catalogue item chosen</td><td>One <em>Hardware request</em> form shared by a monitor, a dock and a headset</td><td>The price of the item the person picked in the catalogue &times; <em>Quantity</em> (or &times; 1). Opened directly, the form's own price from its <strong>Catalogue</strong> tab. No price, or a price in another currency: the total is blank</td></tr>
             </tbody>
         </table>
     </div>

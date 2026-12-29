@@ -5725,6 +5725,7 @@ return [
         'price_period'     => 'VARCHAR(10) NULL',
         'image_path'       => 'VARCHAR(100) NULL',
         'fill_field_label' => 'VARCHAR(255) NULL',
+        'fill_price_field_label' => 'VARCHAR(255) NULL',   // GH #647: the field filled with the item's price
         'is_active'        => 'TINYINT(1) NOT NULL DEFAULT 1',
         'sort_order'       => 'INT NOT NULL DEFAULT 0',
         'category_id'      => 'INT NULL',   // #628

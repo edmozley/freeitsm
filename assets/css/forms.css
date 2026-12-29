@@ -623,6 +623,8 @@
 .field-calc-settings .calc-amount { width: 110px; text-align: right; }
 .field-calc-settings .calc-qty { width: 60px; text-align: right; }
 .field-calc-settings .calc-x { color: var(--text-muted, #666); }
+/* GH #647: what a "chosen" line adds up, in place of a question picker - small, like the hint. */
+.field-calc-settings .calc-chosen-note { color: var(--text-muted); font-size: var(--font-size-sm); }
 .field-calc-settings .calc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4, 16px); margin-top: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); }
 .field-calc-settings .calc-hint { display: block; margin-top: 6px; color: var(--text-muted, #666); font-size: var(--font-size-xs, 11px); }
 

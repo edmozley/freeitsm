@@ -121,7 +121,7 @@ foreach ($formActionDefs as $def) {
     <!-- The builder did NOT load these, which is why it kept its own copy of the
          width list — a third hand-maintained list of the same six numbers. The
          preview now shares the walk with the filler and the portal. -->
-    <script src="<?php echo BASE_URL; ?>assets/js/form-logic.js?v=13"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/form-logic.js?v=14"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/form-files.js?v=1"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/form-render.js?v=3"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
@@ -2828,7 +2828,7 @@ foreach ($formActionDefs as $def) {
            A line points at another question by its builder _key (_field, _times),
            exactly as a condition does (_ref): ids change when a question is new,
            and calcLinesForSave() turns them into ids or "idx:N" on the way out. */
-        const FormCalcBuilder = { valueTypes: ['dropdown', 'radio'], kinds: ['fixed', 'option', 'grid', 'item'] };
+        const FormCalcBuilder = { valueTypes: ['dropdown', 'radio'], kinds: ['fixed', 'option', 'grid', 'item', 'chosen'] };
         let calcItems = null;   // catalogue items with a price, for a bundle line
 
         function setOptionValue(fi, oi, val) {
@@ -2888,6 +2888,9 @@ foreach ($formActionDefs as $def) {
                     body = `<select onchange="setCalcLine(${i}, ${n}, '_field', this.value)">${calcQuestionOptions(f, ['grid'], l._field || '', window.t('forms.calc.choose_table'))}</select>`
                          + `<select title="${escAttr(window.t('forms.calc.value_col'))}" onchange="setCalcLine(${i}, ${n}, 'value_col', this.value)">${colOpts(l.value_col, window.t('forms.calc.value_col'))}</select>`
                          + `<span class="calc-x">&times;</span><select title="${escAttr(window.t('forms.calc.qty_col'))}" onchange="setCalcLine(${i}, ${n}, 'qty_col', this.value)">${colOpts(l.qty_col, window.t('forms.calc.qty_col_none'))}</select>`;
+                } else if (l.kind === 'chosen') {
+                    // GH #647: no question to pick - the price of the catalogue item the request came through.
+                    body = `<span class="calc-chosen-note">${esc(window.t('forms.calc.chosen_note'))}</span>${times}`;
                 } else if (l.kind === 'item') {
                     const items = calcItems || [];
                     const known = items.some(x => x.id === Number(l.form_id));

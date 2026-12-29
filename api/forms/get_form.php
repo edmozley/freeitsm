@@ -151,7 +151,7 @@ try {
     $form['layout'] = FormsService::layoutFor($storedLayout, $form['fields']);
 
     // GH #160 Part D: a bundle's items at their prices now, for the live total.
-    FormCalc::annotate($conn, $form['fields']);
+    FormCalc::annotate($conn, $form['fields'], FormCalc::chosenPrice($conn, $formId, null));   // GH #647: the form's own price
     echo json_encode(['success' => true, 'form' => $form]);
 
 } catch (Exception $e) {

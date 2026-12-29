@@ -33,7 +33,47 @@ class CatalogueItemsService
 {
     /** Field types an item may fill with its name: free text only (a choice field would need the name among its options). */
     public const FILL_TYPES = ['text', 'textarea'];
+    /** GH #647: field types an item may fill with its PRICE - a number (so a calculation can read it) or one line of text. */
+    public const PRICE_FILL_TYPES = ['number', 'text'];
     public const NAME_MAX = 150;
+
+    /**
+     * GH #647: has Database Verification added catalogue_items.fill_price_field_label?
+     * TRAP: everything about the price fill goes through this, so an install that has
+     * not run Database Verification yet keeps working (and simply has no price fill).
+     */
+    public static function priceFillReady(PDO $conn): bool
+    {
+        static $ok = null;
+        if ($ok !== null) return $ok;
+        try { $conn->query('SELECT fill_price_field_label FROM catalogue_items LIMIT 0'); return $ok = true; }
+        catch (Throwable $e) { return $ok = false; }
+    }
+
+    /**
+     * GH #647: the id of the field an item fills with its price (a number or text field,
+     * matched by label like the name fill - ids change with every version); null when none.
+     */
+    public static function priceFillFieldId(PDO $conn, int $formId, ?string $label): ?int
+    {
+        $label = trim((string)$label);
+        if ($label === '') return null;
+        $in = "'" . implode("','", self::PRICE_FILL_TYPES) . "'";
+        $q = $conn->prepare("SELECT id FROM form_fields WHERE form_id = ? AND is_deleted = 0 AND field_type IN ($in) AND LOWER(TRIM(label)) = LOWER(?) ORDER BY sort_order, id LIMIT 1");
+        $q->execute([$formId, $label]);
+        $id = $q->fetchColumn();
+        return $id === false ? null : (int)$id;
+    }
+
+    /**
+     * GH #647: what an item writes into its price field: the plain amount ("1499.00"), which
+     * a number question takes and a calculation can read. '' when the item has no price.
+     */
+    public static function priceFillValue(array $item): string
+    {
+        $p = $item['price'] ?? null;
+        return ($p === null || $p === '') ? '' : (string)$p;
+    }
 
     /** Have the tables been made (Database Verification)? */
     public static function ready(PDO $conn): bool
@@ -225,6 +265,9 @@ class CatalogueItemsService
                 'image_path' => $r['image_path'], 'image_url' => $r['image_path'] ? '../api/forms/card_image.php?item=' . $id . '&v=' . substr(md5((string)$r['image_path']), 0, 8) : '',
                 'fill_field_label' => $r['fill_field_label'],
                 'fill_field_found' => $r['fill_field_label'] === null || ($leaf !== null && self::fillFieldId($conn, $leaf, $r['fill_field_label']) !== null),
+                // GH #647: the field filled with the price (null before Database Verification adds the column).
+                'fill_price_field_label' => $r['fill_price_field_label'] ?? null,
+                'fill_price_field_found' => ($r['fill_price_field_label'] ?? null) === null || ($leaf !== null && self::priceFillFieldId($conn, $leaf, $r['fill_price_field_label']) !== null),
                 'is_active' => (bool)$r['is_active'], 'sort_order' => (int)$r['sort_order'],
                 'category_id' => isset($r['category_id']) && $r['category_id'] !== null ? (int)$r['category_id'] : null,   // #628
                 'groups' => $aud[$id]['user_group'] ?? [], 'dir_groups' => $aud[$id]['dir_group'] ?? [],
@@ -234,11 +277,11 @@ class CatalogueItemsService
     }
 
     /** The fields of a form's current version an item may fill (free-text ones), for the picker. */
-    public static function fillableFields(PDO $conn, int $formId): array
+    public static function fillableFields(PDO $conn, int $formId, array $types = self::FILL_TYPES): array
     {
         $leaf = self::leafFormId($conn, $formId);
         if ($leaf === null) return [];
-        $in = "'" . implode("','", self::FILL_TYPES) . "'";
+        $in = "'" . implode("','", $types) . "'";   // the constants only - never input
         $q = $conn->prepare("SELECT label FROM form_fields WHERE form_id = ? AND is_deleted = 0 AND field_type IN ($in) ORDER BY sort_order, id");
         $q->execute([$leaf]);
         return array_values(array_unique($q->fetchAll(PDO::FETCH_COLUMN)));
@@ -287,6 +330,11 @@ class CatalogueItemsService
         if ($fill !== '' && self::fillFieldId($conn, $leaf, $fill) === null) {
             throw new ServiceError('validation', 'invalid_field', 'The form has no text field called "' . $fill . '".');
         }
+        // GH #647: the field filled with the item's price - a number or text field on the form.
+        $priceFill = trim((string)($in['fill_price_field_label'] ?? ''));
+        if ($priceFill !== '' && self::priceFillFieldId($conn, $leaf, $priceFill) === null) {
+            throw new ServiceError('validation', 'invalid_field', 'The form has no number or text field called "' . $priceFill . '".');
+        }
         $groups = self::checkedGroups($conn, (array)($in['groups'] ?? []), 'knowledge_user_groups');
         $dirGroups = FormsService::directoryGroupsAvailable($conn) ? self::checkedGroups($conn, (array)($in['dir_groups'] ?? []), 'directory_groups') : [];
 
@@ -298,6 +346,10 @@ class CatalogueItemsService
             'is_active' => !array_key_exists('is_active', $in) || !empty($in['is_active']) ? 1 : 0,
             'sort_order' => max(0, min(100000, (int)($in['sort_order'] ?? 0))),
         ];
+        // GH #647: only when sent, and only once Database Verification has added the column.
+        if (array_key_exists('fill_price_field_label', $in) && self::priceFillReady($conn)) {
+            $vals['fill_price_field_label'] = $priceFill !== '' ? $priceFill : null;
+        }
         // #628: its section of the portal catalogue - only when sent, so a caller that predates it keeps the item's.
         require_once __DIR__ . '/catalogue_categories.php';
         if (array_key_exists('category_id', $in) && CatalogueCategoriesService::ready($conn)) {

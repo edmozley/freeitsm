@@ -12,13 +12,17 @@
  *                            added up down the rows                          kind 'grid'
  *   a bundle                 a catalogue item's OWN price (5.4.0), times a
  *                            quantity - so a price lives in one place        kind 'item'
+ *   what was chosen          the price of the catalogue item the request    kind 'chosen'
+ *                            came through (GH #647), else the form's own
+ *                            catalogue price - one form, many priced items
  *
  * A Calculated question's config:
  *   {"calc_lines": [
  *       {"kind":"fixed",  "amount":"900", "times": <field>|null},
  *       {"kind":"option", "field": <field>, "times": <field>|null},
  *       {"kind":"grid",   "field": <field>, "value_col": 3, "qty_col": 4|null},
- *       {"kind":"item",   "form_id": 57, "qty": "2", "times": <field>|null}],
+ *       {"kind":"item",   "form_id": 57, "qty": "2", "times": <field>|null},
+ *       {"kind":"chosen", "times": <field>|null}],
  *    "calc_currency": "EUR",
  *    "calc_hide": true}                  (absent = shown to the person filling it in)
  * <field> is a form_fields id, or "idx:N" for a question not saved yet - the same
@@ -47,7 +51,7 @@ require_once __DIR__ . '/money.php';
 
 final class FormCalc
 {
-    const LINE_KINDS = ['fixed', 'option', 'grid', 'item'];
+    const LINE_KINDS = ['fixed', 'option', 'grid', 'item', 'chosen'];
     const MAX_LINES  = 30;
     /** The questions a quantity may come from. */
     const QTY_TYPES = ['number'];
@@ -145,6 +149,8 @@ final class FormCalc
                     if (!isset($cols[$qc])) throw new ServiceError('validation', 'invalid_field', "fields[{$i}]: line {$human} - the quantity column must be a number column.");
                     $out['qty_col'] = $qc;
                 }
+            } elseif ($kind === 'chosen') {
+                // GH #647: nothing to choose - the price comes from the request itself (compute()).
             } else { // item
                 $fid = (int)($l['form_id'] ?? 0);
                 if ($fid <= 0) throw new ServiceError('validation', 'invalid_field', "fields[{$i}]: line {$human} - choose a catalogue item.");
@@ -160,7 +166,7 @@ final class FormCalc
                 }
                 $out['qty'] = self::plain($qty);
             }
-            if (in_array($kind, ['fixed', 'option', 'item'], true) && isset($l['times']) && $l['times'] !== '' && $l['times'] !== null) {
+            if (in_array($kind, ['fixed', 'option', 'item', 'chosen'], true) && isset($l['times']) && $l['times'] !== '' && $l['times'] !== null) {
                 $out['times'] = self::ref($l['times'], $i, $fields, $indexById, self::QTY_TYPES, "line {$human}'s quantity");
             }
             $clean[] = $out;
@@ -251,7 +257,11 @@ final class FormCalc
      * @param array $values  field id => stored answer, ONLY for questions that were asked
      * @return ?string  e.g. "3000.00" (the currency's own decimal places)
      */
-    public static function compute(PDO $conn, array $field, array $fieldsById, array $values): ?string {
+    /**
+     * @param ?array $chosen  GH #647: the price of what was requested, from chosenPrice() -
+     *                        ['price' => ?string, 'currency' => string]; null = not known
+     */
+    public static function compute(PDO $conn, array $field, array $fieldsById, array $values, ?array $chosen = null): ?string {
         $cur = self::currencyOf($field);
         $dp = (int)(Money::registry()[$cur][2] ?? 2);
         $scale = 10 ** $dp;
@@ -293,6 +303,11 @@ final class FormCalc
                     }
                     $total += (int)round(self::minor($v, $scale) * $q);
                 }
+            } elseif ($kind === 'chosen') {
+                // GH #647: the catalogue item's price (or the form's own). Not known, no price, or
+                // another currency: the total cannot be told - blank, never a guess, never converted.
+                if (!$chosen || ($chosen['price'] ?? null) === null || ($chosen['currency'] ?? '') !== $cur) return null;
+                $total += (int)round(self::minor((string)$chosen['price'], $scale) * $times);
             } elseif ($kind === 'item') {
                 $prices ??= self::itemPrices($conn, $field);
                 $p = $prices[(int)$l['form_id']] ?? null;
@@ -357,13 +372,39 @@ final class FormCalc
      *
      * @param array $fields  form_fields rows, edited in place
      */
-    public static function annotate(PDO $conn, array &$fields): void {
+    public static function annotate(PDO $conn, array &$fields, ?array $chosen = null): void {
         foreach ($fields as &$f) {
             if (($f['field_type'] ?? '') !== 'calculated') continue;
             $p = self::itemPrices($conn, $f);
             $f['calc_prices'] = (object)array_map(fn($x) => ['price' => $x['price'], 'currency' => $x['currency'], 'title' => $x['title']], $p);
+            $f['calc_chosen'] = $chosen;   // GH #647: for a 'chosen' line, so the browser's total matches the server's
         }
         unset($f);
+    }
+
+    /**
+     * GH #647: the price of what is being requested, for a 'chosen' line - the catalogue
+     * item the request came through (its own price and currency), else the form's own
+     * catalogue price (the current version's). Price null when there is none.
+     * TRAP: the item comes from the server (visibleItem() on submit, the item the portal
+     * page was opened for) - never from what the browser posts, or anybody could choose
+     * their own price and slip under an approval threshold.
+     *
+     * @param ?array $item  a catalogue_items row, or null when the form was opened directly
+     * @return array{price:?string, currency:string}
+     */
+    public static function chosenPrice(PDO $conn, int $formId, ?array $item): array {
+        if ($item !== null) {
+            $p = $item['price'] ?? null;
+            return ['price' => ($p === null || $p === '') ? null : (string)$p,
+                    'currency' => ($item['currency'] ?? '') !== '' ? (string)$item['currency'] : Money::defaultCurrency()];
+        }
+        $st = $conn->prepare('SELECT catalogue_price, catalogue_currency FROM forms WHERE id = ?');
+        $st->execute([self::leafOf($conn, $formId)]);
+        $r = $st->fetch(PDO::FETCH_ASSOC) ?: [];
+        $p = $r['catalogue_price'] ?? null;
+        return ['price' => ($p === null || $p === '') ? null : (string)$p,
+                'currency' => ($r['catalogue_currency'] ?? '') !== '' ? (string)$r['catalogue_currency'] : Money::defaultCurrency()];
     }
 
     /** A stored total for a person to read: "3.000,00 €". '' for a blank total. */

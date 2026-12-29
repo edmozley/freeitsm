@@ -2063,6 +2063,11 @@ class FormsService
             // The field the item fills is its name, whatever was sent (it is shown read-only).
             $fillId = CatalogueItemsService::fillFieldId($conn, $formId, $catalogueItem['fill_field_label'] ?? null);
             if ($fillId !== null) $data[$fillId] = (string)$catalogueItem['name'];
+            // GH #647: and its price field is the item's price, whatever was sent (read-only on the portal).
+            if (CatalogueItemsService::priceFillReady($conn)) {
+                $pFillId = CatalogueItemsService::priceFillFieldId($conn, $formId, $catalogueItem['fill_price_field_label'] ?? null);
+                if ($pFillId !== null) $data[$pFillId] = CatalogueItemsService::priceFillValue($catalogueItem);
+            }
         }
 
         // A requester may only submit a form actually offered in the catalogue.
@@ -2333,7 +2338,7 @@ class FormsService
            leaves it blank, and a blank total makes a threshold step run. */
         foreach ($fields as $cField) {
             if (($cField['field_type'] ?? '') !== 'calculated' || empty($visible[(int)$cField['id']])) continue;
-            $cTotal = FormCalc::compute($conn, $cField, $fieldsById, $normalised);
+            $cTotal = FormCalc::compute($conn, $cField, $fieldsById, $normalised, FormCalc::chosenPrice($conn, $formId, $catalogueItem));
             if ($cTotal !== null) $normalised[(int)$cField['id']] = $cTotal;
         }
 

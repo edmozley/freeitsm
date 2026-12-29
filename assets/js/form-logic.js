@@ -423,6 +423,11 @@
                     }
                     total += Math.round(Number(cell) * scale * q);
                 }
+            } else if (l.kind === 'chosen') {
+                // GH #647: the catalogue item's price (field.calc_chosen from the server). Mirrors FormCalc::compute().
+                var ch = field.calc_chosen;
+                if (!ch || ch.price === null || ch.price === undefined || ch.price === '' || (cur && ch.currency !== cur)) return null;
+                total += Math.round(Number(ch.price) * scale * times);
             } else if (l.kind === 'item') {
                 var p = prices[String(l.form_id)];
                 if (!p || p.price === null || p.price === undefined || p.price === '' || (cur && p.currency !== cur)) return null;

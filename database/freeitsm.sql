@@ -7637,6 +7637,7 @@ CREATE TABLE IF NOT EXISTS `catalogue_items` (
     `price_period`     VARCHAR(10) NULL,
     `image_path`       VARCHAR(100) NULL,
     `fill_field_label` VARCHAR(255) NULL,   -- the form field filled with the item's name, read-only (matched by label: ids change per version)
+    `fill_price_field_label` VARCHAR(255) NULL,   -- GH #647: the number/text field filled with the item's price, read-only (matched by label)
     `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
     `sort_order`       INT NOT NULL DEFAULT 0,
     `category_id`      INT NULL,             -- #628: its section of the portal catalogue (catalogue_categories)

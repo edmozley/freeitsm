@@ -40,6 +40,7 @@ return [
         'form_gone'     => 'Its form has been deleted',
         'fills'         => 'Fills "{field}"',
         'fill_missing'  => '"{field}" is no longer on the form',
+        'fills_price'   => 'Price into "{field}"',   // GH #647
         'on'            => 'Yes',
         'off'           => 'No',
         'empty'         => 'No catalogue items yet. Until you add one, the catalogue shows your forms as it always has.',
@@ -55,6 +56,9 @@ return [
         'fill'          => 'Fill a question with the item\'s name',
         'fill_hint'     => 'Optional. The chosen text question shows the item\'s name, read-only, so the answers make sense on their own.',
         'fill_none'     => 'None',
+        // GH #647: the item's price into a question, like its name.
+        'fill_price'      => 'Fill a question with the item\'s price',
+        'fill_price_hint' => 'Optional. The chosen number or text question shows the item\'s price, read-only. To add the price up in a Calculated question, use its line "The price of the catalogue item chosen".',
         'summary'       => 'Short description',
         'price'         => 'Price',
         'currency'      => 'Currency',
@@ -513,6 +517,9 @@ return [
         'kind_option'     => 'The value of the option chosen in',
         'kind_grid'       => 'A table: amount x quantity, down the rows',
         'kind_item'       => 'A catalogue item at its own price',
+        // GH #647: one form shared by many priced catalogue items.
+        'kind_chosen'     => 'The price of the catalogue item chosen',
+        'chosen_note'     => '(or this form\'s own price when it is opened directly)',
         'amount_ph'       => 'Amount',
         'times_one'       => 'x 1',
         'times_title'     => 'Times the answer to this question (a number)',

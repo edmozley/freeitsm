@@ -3,9 +3,9 @@
  * Forms -> Catalogue items (#598, includes/services/catalogue_items.php).
  *
  * GET  ?action=list                    -> {items, forms, ready}
- * GET  ?action=fields&form_id=N        -> {fields: [label, ...]}  the form's free-text fields an item may fill
+ * GET  ?action=fields&form_id=N        -> {fields: [label, ...], price_fields: [label, ...]}  the form's free-text fields an item may fill with its name, and its number/text fields it may fill with its price (GH #647)
  * POST {action: "save", id, name, form_id, summary, price, currency, price_period, image_path,
- *       fill_field_label, is_active, sort_order, groups[], dir_groups[]}  -> {id}
+ *       fill_field_label, fill_price_field_label, is_active, sort_order, groups[], dir_groups[]}  -> {id}
  * POST {action: "delete", id}
  * POST {action: "show_form", form_id, show}   "show the form itself too" once items use it
  *
@@ -37,7 +37,11 @@ try {
 
     if (!$isPost) {
         if ($action === 'fields') {
-            echo json_encode(['success' => true, 'fields' => $ready ? CatalogueItemsService::fillableFields($conn, (int)($in['form_id'] ?? 0)) : []]);
+            $fid = (int)($in['form_id'] ?? 0);
+            echo json_encode(['success' => true, 'fields' => $ready ? CatalogueItemsService::fillableFields($conn, $fid) : [],
+                'price_ready' => $ready && CatalogueItemsService::priceFillReady($conn),
+                // GH #647: the number and text fields an item may fill with its price.
+                'price_fields' => $ready && CatalogueItemsService::priceFillReady($conn) ? CatalogueItemsService::fillableFields($conn, $fid, CatalogueItemsService::PRICE_FILL_TYPES) : []]);
             exit;
         }
         $forms = $conn->query(

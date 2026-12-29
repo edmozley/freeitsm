@@ -90,7 +90,13 @@ try {
         $form['price_label'] = $card['price_label'];
         if ($card['summary'] !== '') $form['description'] = $card['summary'];
         $fill = CatalogueItemsService::fillFieldId($conn, $formId, $item['fill_field_label'] ?? null);
-        $form['locked'] = $fill !== null ? [(string)$fill => (string)$item['name']] : (object)[];
+        $locked = $fill !== null ? [(string)$fill => (string)$item['name']] : [];
+        // GH #647: and the field it fills with its price (read-only too, set again on submit).
+        if (CatalogueItemsService::priceFillReady($conn)) {
+            $pFill = CatalogueItemsService::priceFillFieldId($conn, $formId, $item['fill_price_field_label'] ?? null);
+            if ($pFill !== null) $locked[(string)$pFill] = CatalogueItemsService::priceFillValue($item);
+        }
+        $form['locked'] = $locked ?: (object)[];
     }
 
     // Retired fields are excluded — they exist only to keep old submissions readable.
@@ -127,7 +133,7 @@ try {
     $form['layout'] = FormsService::layoutFor($storedLayout, $form['fields']);
 
     // GH #160 Part D: a bundle's items at their prices now, for the live total.
-    FormCalc::annotate($conn, $form['fields']);
+    FormCalc::annotate($conn, $form['fields'], FormCalc::chosenPrice($conn, $formId, $item ?: null));   // GH #647
     echo json_encode(['success' => true, 'form' => $form]);
 
 } catch (Exception $e) {
