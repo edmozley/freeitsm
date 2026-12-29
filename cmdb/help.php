@@ -373,6 +373,11 @@ $translationNamespaces = ['common', 'cmdb'];
                     <div class="help-note">
                         <?php echo t('cmdb.help.objects_retire'); ?>
                     </div>
+
+                    <?php /* GH #639 */ ?>
+                    <div class="help-note">
+                        <?php echo t('cmdb.help.objects_kb'); ?>
+                    </div>
                 </div>
 
                 <!-- 7. Hierarchy -->

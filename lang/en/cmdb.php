@@ -901,6 +901,8 @@ return [
         'objects_changes'  => '<strong>Changes.</strong> The <em>Changes</em> card on an object lists the changes it is linked to, open ones first, each with its work window. Link an object from the change itself (<em>Configuration items</em>, below Linked tickets); the change then shows what else the object could affect and warns about other changes on it at the same time. The card shows to people who can open Change Management.',
         // GH #510
         'objects_retire'   => '<strong>Retiring.</strong> A server decommissioned, a subscription cancelled: <strong>Retire</strong> (at the bottom of the object) instead of deleting. It keeps everything - properties, relationships, tickets and its history - but leaves the list, the pickers, the counts and <em>If this failed</em>, so it no longer counts as something that could break. Everything beneath it is retired with it. A retired object shows a <em>Retired</em> chip; tick <em>Show retired</em> on the list to see them, and <strong>Restore</strong> brings one back. Delete is for objects made by mistake.',
+        // GH #639
+        'objects_kb' => '<strong>Knowledge articles.</strong> A CI page has a <strong>Knowledge articles</strong> card for the procedures, troubleshooting steps and workarounds that belong with it: type in <em>Link an article</em> to find one and click it; the cross unlinks it. It shows only articles you may read - an article restricted to other people stays hidden even when it is linked - and needs Knowledge. Read-only access to the CMDB lists them without changing them.',
         // GH #508
         'objects_history'  => '<strong>History.</strong> The <strong>History</strong> card near the bottom of an object lists every change: who made it, when, and from where - in FreeITSM, through the REST API, by discovery (Hyper-V), by the CMDB assistant or by a workflow. It covers the name, the parent, Planned, every property (the old and the new value) and every relationship added or removed, which shows on both objects. A related object since deleted reads <em>(removed)</em>. When an object is deleted, its history is kept, with one last line naming its class and how many objects beneath it went too; the REST API still returns it (<code>GET /cmdb/objects/{id}/history</code>).',
 
@@ -1328,5 +1330,21 @@ return [
         'op_none_selected'  => 'Tick at least one line to create.',
         'op_applying'       => 'Creating...',
         'op_apply_failed'   => 'Nothing was created: {message}',
+    ],
+
+    // GH #639: the knowledge articles kept with a CI.
+    'kb_links' => [
+        'title'     => 'Knowledge articles',
+        'none'      => 'No knowledge articles linked yet.',
+        'add_ph'    => 'Link an article...',
+        'no_match'  => 'No article you can read matches.',
+        'unlink'    => 'Unlink',
+        'linked'    => 'Linked',
+        'unlinked'  => 'Unlinked',
+        'linked_by' => 'Linked by {name}',
+        'draft'     => 'Draft',
+        'audience_internal' => 'Analysts only',
+        'audience_customer' => 'Analysts and customers',
+        'audience_public'   => 'Public',
     ],
 ];

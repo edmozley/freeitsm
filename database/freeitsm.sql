@@ -6702,6 +6702,21 @@ CREATE TABLE IF NOT EXISTS `knowledge_classifications` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #639: knowledge articles linked to configuration items (includes/knowledge/cmdb_links.php).
+CREATE TABLE IF NOT EXISTS `knowledge_cmdb_objects` (
+    `id`                   INT NOT NULL AUTO_INCREMENT,
+    `article_id`           INT NOT NULL,
+    `cmdb_object_id`       INT NOT NULL,
+    `linked_by_analyst_id` INT NULL,
+    `linked_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_kco_pair` (`article_id`, `cmdb_object_id`),
+    KEY `ix_kco_ci` (`cmdb_object_id`),
+    CONSTRAINT `fk_kco_article` FOREIGN KEY (`article_id`) REFERENCES `knowledge_articles` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_kco_ci` FOREIGN KEY (`cmdb_object_id`) REFERENCES `cmdb_objects` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_kco_analyst` FOREIGN KEY (`linked_by_analyst_id`) REFERENCES `analysts` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `knowledge_tags` (
     `id`                INT NOT NULL AUTO_INCREMENT,
     `name`              VARCHAR(50) NOT NULL,

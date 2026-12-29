@@ -3577,6 +3577,10 @@ try {
         ['knowledge_article_versions', 'fk_kav_saved_by',                   "ALTER TABLE knowledge_article_versions ADD CONSTRAINT fk_kav_saved_by FOREIGN KEY (saved_by_id) REFERENCES analysts (id)"],
         ['knowledge_article_tags',     'fk_article_tags_article',           "ALTER TABLE knowledge_article_tags ADD CONSTRAINT fk_article_tags_article FOREIGN KEY (article_id) REFERENCES knowledge_articles (id) ON DELETE CASCADE"],
         ['knowledge_article_tags',     'fk_article_tags_tag',               "ALTER TABLE knowledge_article_tags ADD CONSTRAINT fk_article_tags_tag FOREIGN KEY (tag_id) REFERENCES knowledge_tags (id) ON DELETE CASCADE"],
+        // GH #639: a link goes with either end.
+        ['knowledge_cmdb_objects',     'fk_kco_article',                    "ALTER TABLE knowledge_cmdb_objects ADD CONSTRAINT fk_kco_article FOREIGN KEY (article_id) REFERENCES knowledge_articles (id) ON DELETE CASCADE"],
+        ['knowledge_cmdb_objects',     'fk_kco_ci',                         "ALTER TABLE knowledge_cmdb_objects ADD CONSTRAINT fk_kco_ci FOREIGN KEY (cmdb_object_id) REFERENCES cmdb_objects (id) ON DELETE CASCADE"],
+        ['knowledge_cmdb_objects',     'fk_kco_analyst',                    "ALTER TABLE knowledge_cmdb_objects ADD CONSTRAINT fk_kco_analyst FOREIGN KEY (linked_by_analyst_id) REFERENCES analysts (id) ON DELETE SET NULL"],
     ];
     foreach ($knowledgeFks as [$tbl, $name, $sql]) {
         if (!$tableExists($tbl) || $fkExists($tbl, $name)) continue;

@@ -5072,6 +5072,14 @@ return [
         'is_active'        => 'TINYINT(1) NOT NULL DEFAULT 1',
         'created_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
     ],
+    // GH #639: knowledge articles linked to configuration items (includes/knowledge/cmdb_links.php).
+    'knowledge_cmdb_objects' => [
+        'id'                   => 'INT NOT NULL AUTO_INCREMENT',
+        'article_id'           => 'INT NOT NULL',
+        'cmdb_object_id'       => 'INT NOT NULL',
+        'linked_by_analyst_id' => 'INT NULL',
+        'linked_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
     'knowledge_tags' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
         'name'              => 'VARCHAR(50) NOT NULL',

@@ -977,6 +977,9 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         window.SHOW_DOMAINS = <?php echo $showDomains ? 'true' : 'false'; ?>;
         // Projects (3.2.0): the projects this CI is part of, for analysts who can open Projects.
         window.SHOW_PROJECTS = <?php echo analystCanAccessModule(connectToDatabase(), (int) $_SESSION['analyst_id'], 'projects') ? 'true' : 'false'; ?>;
+        // GH #639: the knowledge articles kept with this CI - for analysts who can open Knowledge; read-only CMDB access lists them only.
+        window.SHOW_KB_LINKS = <?php echo analystCanAccessModule(connectToDatabase(), (int) $_SESSION['analyst_id'], 'knowledge') ? 'true' : 'false'; ?>;
+        window.CMDB_READ_ONLY = <?php echo analystModuleLevel(connectToDatabase(), (int) $_SESSION['analyst_id'], 'cmdb') === 'read' ? 'true' : 'false'; ?>;
         window.APP_BASE = <?php echo json_encode(BASE_URL); ?>;
     </script>
     <!-- The class-icon library. Its own docblock names CMDB as consumer #1;
@@ -986,6 +989,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     <script src="options-editor.js?v=3"></script>
     <script src="../assets/js/domain-links.js?v=2"></script>
     <script src="../assets/js/project-links.js?v=1"></script>
+    <script src="../assets/js/knowledge-cmdb-links.js?v=1"></script>   <!-- GH #639 -->
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
     <script src="object.js?v=27"></script>
     <script src="../assets/js/mobile.js?v=87"></script>

@@ -294,6 +294,8 @@ function render() {
             // The domains this CI depends on (3.0.0): what breaks if one lapses.
             (window.SHOW_DOMAINS ? '<div class="o2-sec"><div id="cmdbDomains"></div></div>' : '') +
             (window.SHOW_PROJECTS ? '<div class="o2-sec"><div id="cmdbProjects"></div></div>' : '') +
+            // GH #639: the knowledge articles kept with this CI.
+            (window.SHOW_KB_LINKS ? '<div class="o2-sec"><div id="cmdbKbLinks"></div></div>' : '') +
             '<div class="o2-sec">' + activityHtml() + '</div>' +
             changesHtml() +   // GH #509: a whole section, or nothing
             '<div class="o2-sec">' + historyHtml() + '</div>' +   // GH #508
@@ -329,6 +331,12 @@ function render() {
     if (window.SHOW_PROJECTS && window.ProjectLinks && obj && obj.id) {
         ProjectLinks.mount(document.getElementById('cmdbProjects'), {
             kind: 'cmdb', id: obj.id, base: window.APP_BASE,
+            cardClass: 'o2-card', headClass: 'o2-card-head', titleClass: 'o2-card-title'
+        });
+    }
+    if (window.SHOW_KB_LINKS && window.KnowledgeCmdbLinks && obj && obj.id) {   // GH #639
+        KnowledgeCmdbLinks.mount(document.getElementById('cmdbKbLinks'), {
+            ci: obj.id, base: window.APP_BASE, editable: !window.CMDB_READ_ONLY,
             cardClass: 'o2-card', headClass: 'o2-card-head', titleClass: 'o2-card-title'
         });
     }

@@ -416,6 +416,8 @@ return [
     ['knowledge_pins', 'idx_knowledge_pins_article', 'key', '(`article_id`)'],
     ['knowledge_audit', 'idx_knowledge_audit_object', 'key', '(`object_type`,`object_id`)'],
     ['knowledge_audit', 'idx_knowledge_audit_action', 'key', '(`action`,`created_datetime`)'],
+    ['knowledge_cmdb_objects', 'uq_kco_pair', 'unique', '(`article_id`,`cmdb_object_id`)'],
+    ['knowledge_cmdb_objects', 'ix_kco_ci', 'key', '(`cmdb_object_id`)'],
     ['knowledge_tags', 'uq_knowledge_tags_name', 'unique', '(`name`)'],
     ['knowledge_gap_clusters', 'ix_kgc_status', 'key', '(`status`)'],
     ['knowledge_gap_clusters', 'ix_kgc_signature', 'key', '(`signature`)'],
