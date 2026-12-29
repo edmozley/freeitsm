@@ -119,7 +119,10 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     .cr-cover { min-height: 230mm; display: flex; flex-direction: column; }
     .cr-cover .cr-cover-band { background: var(--accent); color: #fff; margin: -36px -44px 0; padding: 34px 44px 30px; }
     @media screen and (max-width: 860px) {
-        .cr-cover .cr-cover-band { margin: -20px -16px 0; padding: 20px 16px; }
+        .cr-cover .cr-cover-band {
+            margin: calc(-1 * var(--space-5, 20px)) calc(-1 * var(--space-4, 16px)) 0;
+            padding: var(--space-5, 20px) var(--space-4, 16px);
+        }
     }
     .cr-cover .cr-cover-band img { height: 46px; max-width: 200px; object-fit: contain; background: #fff; border-radius: var(--radius-md, 6px); padding: 5px 9px; margin-bottom: 26px; }
     .cr-cover h1 { font-size: 30px; margin: 6px 0 var(--space-1, 4px); line-height: 1.2; }
