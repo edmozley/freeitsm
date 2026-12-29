@@ -3,9 +3,9 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 /**
- * The case report (GH #204): one ticket and its tasks as a printable record.
+ * The case report (GH #204): one ticket and its linked work as a printable record.
  *
- *   php tests/case-report.php
+ *   FREEITSM_TEST_DATABASE=your_test_db php tests/case-report.php
  *
  * Why it exists: the report is evidence that leaves the building, so the things that matter
  * are what it must NOT do - run a customer's markup, show internal notes nobody chose to
@@ -16,7 +16,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *
  * Runs against the real database inside ONE transaction that is rolled back at the end, so
  * nothing it makes - a ZZ ticket, its messages and notes, a task with a checklist and a
- * subtask, a restricted ZZ analyst - outlives the run. Control: the internal note must
+ * subtask, linked changes and problems, a restricted ZZ analyst - outlives the run. Control: the internal note must
  * APPEAR when it is ticked in, or "absent when not ticked" proves nothing.
  */
 
@@ -54,7 +54,16 @@ function render(?array $r): string {
     return (string)ob_get_clean();
 }
 
+$testDatabase = getenv('FREEITSM_TEST_DATABASE');
+if (!$testDatabase) {
+    echo "SKIPPED: set FREEITSM_TEST_DATABASE to the disposable install's database.\n";
+    exit(0);
+}
 $conn = connectToDatabase();
+if ($conn->query('SELECT DATABASE()')->fetchColumn() !== $testDatabase) {
+    echo "SKIPPED: the connected database does not match FREEITSM_TEST_DATABASE.\n";
+    exit(0);
+}
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $conn->beginTransaction();
 try {
@@ -80,8 +89,48 @@ try {
     $ins("INSERT INTO task_checklist_item_events (task_id, task_checklist_id, item_id, checklist_title, item_title, action, after_json, actor_name, created_datetime)
           VALUES (?, ?, ?, 'ZZ checklist', 'ZZ step passes', 'result', '{\"result\":\"pass\"}', 'ZZ Analyst', UTC_TIMESTAMP())", [$taskId, $listId, $itemA]);
 
+    // Both records have a positive control. A reader who cannot open them must not even
+    // learn their titles from the contents, or their file names from the evidence index.
+    $cid = $ins("INSERT INTO changes (title, description, test_plan, pir_lessons_learned, risk_likelihood)
+                 VALUES ('ZZ linked change', ?, 'ZZ test plan', 'ZZ review', 2)", ['<b>ZZ change detail</b>' . $evil]);
+    $ins("INSERT INTO change_tickets (change_id, ticket_id) VALUES (?, ?)", [$cid, $ticketId]);
+    $ins("INSERT INTO change_comments (change_id, analyst_id, comment_text, is_internal)
+          VALUES (?, 1, 'ZZ private comment', 1), (?, 1, 'ZZ public comment', 0)", [$cid, $cid]);
+    $ins("INSERT INTO change_audit (change_id, analyst_id, action_type, new_value)
+          VALUES (?, 1, 'comment', 'ZZ private preview'), (?, 1, 'status_change', 'ZZ change history')", [$cid, $cid]);
+    $ins("INSERT INTO change_audit (change_id, analyst_id, action_type, field_name, old_value)
+          VALUES (?, 1, 'field_change', 'Linked incident', 'ZZ other ticket'),
+                 (?, 1, 'attachment', 'Attachment', 'ZZ former attachment')", [$cid, $cid]);
+    $ins("INSERT INTO change_text_revisions (change_id, field_key, content, content_format, content_hash, source, created_datetime)
+          VALUES (?, 'comment', 'ZZ deleted comment', 'text', REPEAT('a',64), 'ui', UTC_TIMESTAMP()),
+                 (?, 'test_plan', 'ZZ previous plan', 'html', REPEAT('b',64), 'ui', UTC_TIMESTAMP())", [$cid, $cid]);
+    $ins("INSERT INTO change_attachments (change_id, file_name, file_path, file_size, sha256)
+          VALUES (?, 'zz_change.pdf', 'zz_never_open', 42, REPEAT('c',64))", [$cid]);
+    $snapshot = json_encode(['revisions' => ['test_plan' => 42, 'description' => null]]);
+    $round = $ins("INSERT INTO change_approvals (change_id, round_no, route, state, opened_datetime, decision_note, snapshot)
+                   VALUES (?, 1, 'cab', 'approved', UTC_TIMESTAMP(), 'ZZ decision', ?)", [$cid, $snapshot]);
+    $ins("INSERT INTO change_approval_votes (approval_id, analyst_id, is_required, is_counted, vote, comment, voted_datetime)
+          VALUES (?, 1, 1, 1, 'approve', 'ZZ vote', UTC_TIMESTAMP())", [$round]);
+    $cl = $ins("INSERT INTO change_checklists (change_id, title) VALUES (?, 'ZZ change checklist')", [$cid]);
+    $ins("INSERT INTO change_checklist_steps (change_checklist_id, title, result, exception_note)
+          VALUES (?, 'ZZ verify', 'fail', 'ZZ change exception')", [$cl]);
+    $pid = $ins("INSERT INTO problems (title, root_cause, workaround, is_known_error)
+                 VALUES ('ZZ linked problem', ?, 'ZZ workaround', 1)", ['ZZ root cause ' . $evil]);
+    $ins("INSERT INTO problem_tickets (problem_id, ticket_id) VALUES (?, ?)", [$pid, $ticketId]);
+    $other = $ins("INSERT INTO changes (title) VALUES ('ZZ indirect change')", []);
+    $ins("INSERT INTO change_relations (change_id, related_type, related_id, relation_type)
+          VALUES (?, 'problem', ?, 'fixes'), (?, 'problem', ?, 'fixes')", [$cid, $pid, $other, $pid]);
+    $doc = $ins("INSERT INTO documents (kind, title, external_url) VALUES ('link', 'ZZ evidence', 'https://example.invalid/zz')", []);
+    $ins("INSERT INTO document_links (document_id, parent_type, parent_id)
+          VALUES (?, 'change', ?), (?, 'problem', ?), (?, 'ticket', ?)", [$doc, $cid, $doc, $pid, $doc, $ticketId]);
+    $file = $ins("INSERT INTO documents (kind, title) VALUES ('files', 'ZZ unavailable file')", []);
+    $ins("INSERT INTO document_links (document_id, parent_type, parent_id) VALUES (?, 'problem', ?)", [$file, $pid]);
+    $ins("INSERT INTO problem_notes (problem_id, analyst_id, note) VALUES (?, 1, 'ZZ private journal')", [$pid]);
+    $ins("INSERT INTO problem_audit (problem_id, analyst_id, action_type, field_name, new_value)
+          VALUES (?, 1, 'modified', 'workaround', 'ZZ problem history')", [$pid]);
+
     echo "Ticket report, as an administrator\n";
-    $all = CaseReport::options(['set' => 1, 's' => CaseReport::SECTIONS]);
+    $all = CaseReport::options(['set' => 1, 's' => CaseReport::SECTIONS, 'contents' => 1]);
     $r = CaseReport::forTicket($conn, $ticketId, 1, $all);
     $html = render($r);
     ok('it is found', $r !== null);
@@ -111,6 +160,47 @@ try {
     $withInternal = render(CaseReport::forTicket($conn, $ticketId, 1, CaseReport::options(['set' => 1, 's' => CaseReport::SECTIONS, 'internal' => 1])));
     ok('it appears', str_contains($withInternal, 'ZZ internal secret note'));
 
+    echo "Optional records in a ticket report\n";
+    $report = function (array $q) use ($conn, $ticketId): string {
+        return render(CaseReport::forTicket($conn, $ticketId, 1, CaseReport::options($q)));
+    };
+    $default = $report([]);
+    ok('neither linked section is selected on first visit', !str_contains($default, 'ZZ linked') && !str_contains($default, 'zz_change.pdf'));
+    $changeOnly = $report(['s' => ['changes']]);
+    ok('change only, without history or files', str_contains($changeOnly, 'ZZ linked change')
+       && !str_contains($changeOnly, 'ZZ linked problem') && !str_contains($changeOnly, 'ZZ previous plan')
+       && !str_contains($changeOnly, 'zz_change.pdf'));
+    $problemOnly = $report(['s' => ['problems']]);
+    ok('a problem refers only to changes already in this report',
+       array_keys($r['problems'][0]['changes'] ?? []) === [$cid] && !str_contains($html, 'ZZ indirect change')
+       && !str_contains($problemOnly, ChangesService::reference($cid)));
+    ok('evidence includes every selected parent', substr_count($html, 'ZZ evidence') === 3
+       && substr_count($default, 'ZZ evidence') === 1 && !str_contains($problemOnly, 'ZZ evidence'));
+    ok('an unavailable Files item is counted, never named', !str_contains($html, 'ZZ unavailable file')
+       && $r['hidden']['documents'] === 1);
+    preg_match('/class="cr-btn cr-print" href="\?([^"]+)"/', $html, $link);
+    parse_str(html_entity_decode($link[1] ?? ''), $params);
+    ok('print keeps both selections', !empty($params['print']) && ($params['s'] ?? []) === $all['sections']);
+    ok('uses the risk scale and the recorded revision ids', str_contains($html, '(2/5)')
+       && str_contains($html, 'Revision #42') && !str_contains($html, 'Revision #0'));
+    ok('audit does not name other tickets even with internal notes', !str_contains($withInternal, 'ZZ other ticket'));
+    ok('audit respects the evidence choice', str_contains($html, 'ZZ former attachment')
+       && !str_contains($report(['s' => ['changes', 'history']]), 'ZZ former attachment'));
+    ok('the internal flag alone is insufficient', !str_contains($report(['s' => ['changes', 'problems', 'history'], 'internal' => 1]), 'ZZ private'));
+    ok('problem only, no implicit expansion', str_contains($problemOnly, 'ZZ linked problem')
+       && !str_contains($problemOnly, 'ZZ linked change') && !str_contains($problemOnly, 'ZZ problem history'));
+    ok('both records are linked in the contents', str_contains($html, 'href="#change-' . $cid . '"')
+       && str_contains($html, 'href="#problem-' . $pid . '"'));
+    foreach (['ZZ change detail', 'ZZ test plan', 'ZZ review', 'ZZ public comment', 'ZZ decision', 'ZZ vote',
+              'ZZ change exception', 'ZZ change history', 'ZZ previous plan', 'zz_change.pdf', str_repeat('c', 64),
+              'ZZ root cause', 'ZZ workaround', 'ZZ problem history'] as $value) {
+        ok('includes ' . $value, str_contains($html, $value));
+    }
+    ok('no storage path in the report', !str_contains($html, 'zz_never_open'));
+    foreach (['ZZ private comment', 'ZZ private journal', 'ZZ private preview', 'ZZ deleted comment'] as $value) {
+        ok('internal choice also protects ' . $value, !str_contains($html, $value) && str_contains($withInternal, $value));
+    }
+
     echo "A reader without Tasks\n";
     $zz = $ins("INSERT INTO analysts (username, password_hash, full_name, email, can_access_all_modules) VALUES (?, 'x', 'ZZ No Tasks', 'zz-nt@example.invalid', 0)",
                ['zz_cr_' . bin2hex(random_bytes(3))]);
@@ -119,6 +209,10 @@ try {
     $hn = render($rn);
     ok('the ticket is still reported', $rn !== null && str_contains($hn, 'ZZ message body visible'));
     ok('no task is named', !str_contains($hn, 'ZZ parent task') && !str_contains($hn, 'ZZ subtask'));
+    ok('restricted changes and problems are counted but never named', ($rn['hidden']['changes'] ?? 0) === 1
+       && ($rn['hidden']['problems'] ?? 0) === 1 && !str_contains($hn, 'ZZ linked')
+       && !str_contains($hn, 'zz_change.pdf') && !str_contains($hn, 'ZZ root cause')
+       && substr_count($hn, 'ZZ evidence') === 1);
     ok('the report says why the tasks are missing', str_contains($hn, 'you do not have access to Tasks'));
     ok('a task-only report is refused for them', CaseReport::forTask($conn, $taskId, $zz, $all) === null);
 
@@ -132,11 +226,14 @@ try {
     $st = $conn->prepare("SELECT new_value FROM ticket_audit WHERE ticket_id = ? AND field_name = 'Case report'");
     $st->execute([$ticketId]);
     $rec = (string)$st->fetchColumn();
+    ok('the print records both sections', str_contains($rec, 'changes') && str_contains($rec, 'problems'));
     ok('a Case report line is on the ticket\'s audit trail, with the scope', str_contains($rec, 'Exported by ZZ Case Report Test') && str_contains($rec, 'conversation'));
 
     echo "A task on its own\n";
     $rt = CaseReport::forTask($conn, $taskId, 1, $all);
     $ht = render($rt);
+    ok('standalone task reports cannot request either section', !str_contains($ht, 'value="changes"')
+       && !str_contains($ht, 'value="problems"') && !array_intersect(['changes', 'problems'], $rt['options']['sections']));
     ok('it is reported with its subtask', $rt !== null && str_contains($ht, 'ZZ parent task') && str_contains($ht, 'ZZ subtask'));
     ok('the task description is cleaned too', str_contains($ht, 'ZZ task description') && !str_contains($ht, '<script>alert'));
 } finally {

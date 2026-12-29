@@ -1,16 +1,16 @@
 <?php
 /**
- * The case report (GH #204): one ticket and the tasks linked to it - or one task on its
+ * The case report (GH #204): one ticket and its linked work - or one task on its
  * own - as a single printable document for a reviewer or an auditor.
  *
  * WHAT IT IS: the stored record, read and laid out. Nothing is rewritten, summarised or
- * generated; the ticket and its tasks stay the authority and this is a copy of them as
+ * generated; the original records stay the authority and this is a copy of them as
  * they stand. It reads only what FreeITSM keeps - a history entry that was never
  * recorded is not invented, and a section that could not be read says so rather than
  * looking empty.
  *
  * WHO SEES WHAT: every part is checked separately, with the same rule the screen it
- * comes from uses - the ticket by its company, each task by Tasks access and its company,
+ * comes from uses - the ticket by its company, each task, change and problem by module and company,
  * linked assets and configuration items by their modules, documents by
  * documentCanViewParent(), form answers by TaskForms::mayReadAnswers(), follow-ups by
  * TaskFollowUps. What the reader may not see is COUNTED, never named: a title, a file
@@ -42,14 +42,15 @@ require_once __DIR__ . '/services/task_follow_ups.php';
 final class CaseReport
 {
     /** The sections a reader can choose, in the order they print. Overview always prints. */
-    public const SECTIONS = ['conversation', 'notes', 'checklists', 'tasks', 'history', 'evidence'];
+    public const SECTIONS = ['conversation', 'notes', 'checklists', 'tasks', 'changes', 'problems', 'history', 'evidence'];
+    private const OPTIONAL_RECORDS = ['changes', 'problems'];
 
     /** How deep subtasks are followed under a task. Deeper ones are counted, not lost silently. */
     private const SUBTASK_DEPTH = 3;
 
     /**
      * The reader's choices from the query string: which sections, and whether internal notes go in.
-     * Nothing chosen (a first visit) means every section, internal notes out.
+     * TRAP: a first visit and old bookmarks must not start exporting other modules' records.
      *
      * @param array $q  $_GET
      * @return array{sections:string[], internal:bool}
@@ -58,7 +59,7 @@ final class CaseReport
     {
         $chosen = isset($q['s']) && is_array($q['s'])
             ? array_values(array_intersect(self::SECTIONS, array_map('strval', $q['s'])))
-            : (isset($q['set']) ? [] : self::SECTIONS);
+            : (isset($q['set']) ? [] : array_values(array_diff(self::SECTIONS, self::OPTIONAL_RECORDS)));
         // Layout (borrowed from Report Packs): a first visit gets a cover, contents and page
         // numbers; once the reader has made choices, an unticked box means off.
         $layout = fn(string $k, bool $default) => isset($q['set']) ? !empty($q[$k]) : $default;
@@ -121,6 +122,13 @@ final class CaseReport
             }
             self::collectTaskDocuments($r['tasks'], $r);
         }
+        // The ticket has initialised the document index. Append only the sections requested.
+        foreach (self::OPTIONAL_RECORDS as $section) {
+            if (!$on($section)) continue;
+            $r[$section] = self::attempt($r, $section, function () use ($conn, $ticketId, $viewer, $section, &$r) {
+                return self::linkedRecords($conn, $ticketId, $viewer, $section, $r);
+            }, []);
+        }
         if (!$on('tasks')) $r['tasks'] = [];
         return $r;
     }
@@ -140,6 +148,8 @@ final class CaseReport
         $row = $st->fetch(PDO::FETCH_ASSOC);
         if (!$row) return null;
 
+        // Even a hand-built URL must not put ticket-only sections in the task's print log.
+        $opt['sections'] = array_values(array_diff($opt['sections'], self::OPTIONAL_RECORDS));
         $r = self::shell('task', '#' . (int)$row['id'], (string)$row['title'], $viewer, $opt);
         $r['tasks'][] = self::taskBlock($conn, $taskId, $viewer, $opt, $r, 0);
         if (in_array('evidence', $opt['sections'], true)) self::collectTaskDocuments($r['tasks'], $r);
@@ -202,8 +212,10 @@ final class CaseReport
             'by' => (string)($_SESSION['analyst_name'] ?? ''), 'viewer' => $viewer, 'options' => $opt,
             'ticket' => null, 'fields' => [], 'assets' => [], 'cis' => [], 'links' => [],
             'conversation' => [], 'notes' => [], 'checklists' => [], 'history' => [], 'tasks' => [],
+            'changes' => [], 'problems' => [],
             'evidence' => ['attachments' => [], 'documents' => []],
-            'hidden' => ['tasks' => 0, 'subtasks_deeper' => 0, 'assets' => 0, 'cis' => 0, 'links' => 0, 'documents' => 0, 'internal_notes' => 0],
+            'hidden' => ['tasks' => 0, 'subtasks_deeper' => 0, 'assets' => 0, 'cis' => 0, 'links' => 0, 'documents' => 0,
+                         'internal_notes' => 0, 'changes' => 0, 'problems' => 0],
             'notes_scope' => [],
             'unavailable' => [],
         ];
@@ -314,6 +326,50 @@ final class CaseReport
             if ($o) $out[] = ['relation' => (string)$l['relation_type'], 'number' => (string)$o['ticket_number'], 'subject' => (string)$o['subject']];
         }
         return $out;
+    }
+
+    /**
+     * Follow only direct links. Going on to a problem's other incidents or a change's
+     * other problems would silently widen the report beyond the ticket being printed.
+     * Read ids first: a refused record must not reach the contents or evidence index.
+     */
+    private static function linkedRecords(PDO $conn, int $ticketId, int $viewer, string $section, array &$r): array
+    {
+        require_once __DIR__ . '/case_report_records.php';
+        $change = $section === 'changes';
+        $type = $change ? 'change' : 'problem';
+        $links = $conn->prepare(
+            "SELECT l.{$type}_id, l.created_datetime, a.full_name AS linked_by
+               FROM {$type}_tickets l LEFT JOIN analysts a ON a.id = l.created_by_id
+              WHERE l.ticket_id = ? ORDER BY l.created_datetime, l.id");
+        $links->execute([$ticketId]);
+        $module = analystCanAccessModule($conn, $viewer, $section);
+        $options = $r['options'];
+        // Changes print first. A problem can refer back only to changes already in this copy.
+        $changeRefs = array_column($r['changes'], 'ref', 'id');
+        $blocks = [];
+        foreach ($links->fetchAll(PDO::FETCH_ASSOC) as $link) {
+            $id = (int)$link[$type . '_id'];
+            if (!$module || !($change ? analystCanAccessChange($conn, $viewer, $id) : analystCanAccessProblem($conn, $viewer, $id))) {
+                $r['hidden'][$section]++;
+                continue;
+            }
+            $block = self::attempt($r, $section, function () use ($conn, $change, $id, $viewer, $options, $changeRefs) {
+                return $change ? CaseReportRecords::change($conn, $id, $viewer, $options)
+                               : CaseReportRecords::problem($conn, $id, $options, $changeRefs);
+            }, null);
+            if (!$block) continue;
+            $block['linked'] = $link['created_datetime'];
+            $block['linked_by'] = $link['linked_by'];
+            if (in_array('evidence', $options['sections'], true)) {
+                $docs = self::attempt($r, 'evidence', function () use ($conn, $viewer, $type, $id, $block, &$r) {
+                    return self::documentsFor($conn, $viewer, $type, $id, $block['ref'], $r);
+                }, []);
+                $r['evidence']['documents'] = array_merge($r['evidence']['documents'], $docs);
+            }
+            $blocks[] = $block;
+        }
+        return $blocks;
     }
 
     /** Every message on the ticket, oldest first, as stored (quoted history included - nothing is trimmed). */
@@ -490,9 +546,11 @@ final class CaseReport
      */
     private static function documentsFor(PDO $conn, int $viewer, string $type, int $parentId, string $where, array &$r): array
     {
+        require_once __DIR__ . '/services/documents.php';
+        $filesId = DocumentsService::filesLinkReady($conn) ? 'd.files_item_id' : 'NULL AS files_item_id';
         $st = $conn->prepare(
             "SELECT d.id, d.kind, d.title, d.original_name, d.mime_type, d.size_bytes, d.content_hash, d.external_url,
-                    d.created_datetime, a.full_name AS uploaded_by
+                    d.created_datetime, a.full_name AS uploaded_by, $filesId
                FROM document_links dl JOIN documents d ON d.id = dl.document_id
           LEFT JOIN analysts a ON a.id = d.uploaded_by_id
               WHERE dl.parent_type = ? AND dl.parent_id = ? AND d.deleted_datetime IS NULL
@@ -502,7 +560,16 @@ final class CaseReport
         if (!$rows) return [];
         $allowed = modulesWithoutSwitchedOff($conn, getAnalystAllowedModules($conn, $viewer));   // GH #217
         if (!documentCanViewParent($conn, $viewer, $allowed, $type, $parentId)) { $r['hidden']['documents'] += count($rows); return []; }
-        return array_map(fn($d) => $d + ['where' => $where], $rows);
+        // A link to Files still needs access to its folder, even on a readable parent.
+        $visible = [];
+        foreach (DocumentsService::filesView($conn, $viewer, $rows) as $doc) {
+            if (isset($doc['files_access']) && !$doc['files_access']) {
+                $r['hidden']['documents']++;
+                continue;
+            }
+            $visible[] = $doc + ['where' => $where];
+        }
+        return $visible;
     }
 
     /** Files that came in with the ticket's emails - name, type, size and which message, not the content. */
