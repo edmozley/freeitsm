@@ -64,3 +64,9 @@
     .ev-detail { break-inside: avoid; border-color: #ccc; }
     .ev-pill, .ev-flag, .ev-chip { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* GH #642: finding a series on the list, and narrowing a report's occurrences. */
+.ev-filters { display: flex; flex-wrap: wrap; gap: var(--space-3, 12px); align-items: center; margin: 0 0 var(--space-3, 12px); font-size: var(--font-size-md, 13px); }
+.ev-filters input[type=search] { min-width: 260px; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border); border-radius: var(--radius-sm, 4px); background: var(--surface); color: var(--text); font-size: var(--font-size-md, 13px); }
+.ev-filters select, .ev-period select { padding: var(--space-1, 4px) var(--space-2, 8px); border: 1px solid var(--border); border-radius: var(--radius-sm, 4px); background: var(--surface); color: var(--text); font-size: var(--font-size-md, 13px); }
+.ev-filtered { font-size: var(--font-size-md, 13px); color: var(--text-muted); margin: 0 0 var(--space-2, 8px); }

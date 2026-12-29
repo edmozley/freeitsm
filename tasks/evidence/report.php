@@ -51,10 +51,33 @@ $from = $isDate($_GET['from'] ?? null) ? $_GET['from'] : date('Y-m-d', strtotime
 if ($from > $to) [$from, $to] = [$to, $from];
 
 $r = null;
+$evOutcome = ''; $evWho = ''; $evAllRows = 0; $evOutcomes = []; $evPeople = []; $evUnassigned = false;
 if (!$err) {
     $r = TaskEvidence::report($conn, $rid, $from, $to, $analystId);
     if (!empty($_GET['print'])) {
         TaskEvidence::recordExport($conn, ActorContext::fromSession($conn), $rid, 'print', $from, $to);
+    }
+    /* GH #642: narrow the occurrences on SCREEN by outcome and by who it is assigned to (an analyst
+       id; 0 = unassigned). The choices are only the ones this period contains; anything else is ignored.
+       TRAP: never on the print-out or the CSVs - their links carry only series/from/to - and never in
+       the summary: evidence that quietly leaves occurrences out would mislead whoever reads it. */
+    foreach ($r['rows'] as $row) {
+        $evOutcomes[$row['outcome']] = true;
+        if (!empty($row['assignee_id'])) $evPeople[(int)$row['assignee_id']] = $row['assignee'] ?: ('#' . $row['assignee_id']);
+        elseif ($row['task_id']) $evUnassigned = true;
+    }
+    asort($evPeople, SORT_NATURAL | SORT_FLAG_CASE);
+    $evAllRows = count($r['rows']);
+    if (empty($_GET['print'])) {
+        $o = (string)($_GET['outcome'] ?? '');
+        $w = (string)($_GET['who'] ?? '');
+        if (isset($evOutcomes[$o])) $evOutcome = $o;
+        if ($w === '0' ? $evUnassigned : isset($evPeople[(int)$w])) $evWho = $w;
+        if ($evOutcome !== '' || $evWho !== '') {
+            $r['rows'] = array_values(array_filter($r['rows'], fn($row) =>
+                ($evOutcome === '' || $row['outcome'] === $evOutcome)
+                && ($evWho === '' || ($evWho === '0' ? ($row['task_id'] && empty($row['assignee_id'])) : (int)($row['assignee_id'] ?? 0) === (int)$evWho))));
+        }
     }
 }
 
@@ -95,7 +118,7 @@ function evExplain(?array $e): string {
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/tasks.css?v=68">
-    <link rel="stylesheet" href="../../assets/css/task-evidence.css?v=1">
+    <link rel="stylesheet" href="../../assets/css/task-evidence.css?v=2">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -132,8 +155,20 @@ function evExplain(?array $e): string {
             <input type="hidden" name="series" value="<?php echo $rid; ?>">
             <label><?php echo $T('from'); ?> <input type="date" name="from" value="<?php echo htmlspecialchars($from); ?>"></label>
             <label><?php echo $T('to'); ?> <input type="date" name="to" value="<?php echo htmlspecialchars($to); ?>"></label>
+            <?php /* GH #642: which occurrences to show - this period's outcomes and assignees only */ ?>
+            <label><?php echo $T('filter_outcome'); ?> <select name="outcome"><option value=""><?php echo $T('filter_any'); ?></option>
+                <?php foreach (['on_time', 'on_time_rescheduled', 'late', 'overdue', 'open', 'skipped', 'missing', 'not_created_yet', 'removed', 'not_recorded'] as $oc): if (isset($evOutcomes[$oc])): ?><option value="<?php echo $oc; ?>"<?php echo $evOutcome === $oc ? ' selected' : ''; ?>><?php echo htmlspecialchars(t('tasks.evidence.outcome_' . $oc)); ?></option><?php endif; endforeach; ?></select></label>
+            <?php if ($evPeople || $evUnassigned): ?>
+            <label><?php echo $T('filter_assignee'); ?> <select name="who"><option value=""><?php echo $T('filter_any'); ?></option>
+                <?php foreach ($evPeople as $pid => $pname): ?><option value="<?php echo (int)$pid; ?>"<?php echo $evWho === (string)$pid ? ' selected' : ''; ?>><?php echo htmlspecialchars($pname); ?></option><?php endforeach; ?>
+                <?php if ($evUnassigned): ?><option value="0"<?php echo $evWho === '0' ? ' selected' : ''; ?>><?php echo $T('filter_unassigned'); ?></option><?php endif; ?></select></label>
+            <?php endif; ?>
             <button type="submit" class="btn btn-secondary"><?php echo $T('show'); ?></button>
         </form>
+        <?php if ($evOutcome !== '' || $evWho !== ''): ?>
+            <p class="ev-filtered no-print"><?php echo $T('filter_rows', ['shown' => count($r['rows']), 'total' => $evAllRows]); ?>
+                <a href="report.php?<?php echo $qs(); ?>"><?php echo $T('filter_clear'); ?></a></p>
+        <?php endif; ?>
 
         <p class="ev-meta"><?php echo $T('meta', ['from' => TaskEvidence::day($from), 'to' => TaskEvidence::day($to),
             'tz' => $r['period']['tz'], 'produced' => TaskEvidence::when($r['period']['produced_utc']),

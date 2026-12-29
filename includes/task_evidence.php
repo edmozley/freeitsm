@@ -156,8 +156,10 @@ final class TaskEvidence
             try { $s = $conn->prepare($sql); $s->execute($a); return $s->fetch(PDO::FETCH_ASSOC) ?: null; } catch (Throwable) { return null; }
         };
         $rule   = $one("SELECT * FROM task_recurrences WHERE id = ?", [$rid]);
-        $latest = $one("SELECT id, title, tenant_id, due_date, updated_datetime FROM tasks
-                         WHERE recurrence_id = ? AND parent_task_id IS NULL ORDER BY id DESC LIMIT 1", [$rid]);
+        // GH #642: and who the newest occurrence is assigned to, for the list's "Assigned to" filter.
+        $latest = $one("SELECT t.id, t.title, t.tenant_id, t.due_date, t.updated_datetime, t.assigned_analyst_id, a.full_name AS assignee_name
+                          FROM tasks t LEFT JOIN analysts a ON a.id = t.assigned_analyst_id
+                         WHERE t.recurrence_id = ? AND t.parent_task_id IS NULL ORDER BY t.id DESC LIMIT 1", [$rid]);
         $ver    = $one("SELECT * FROM task_recurrence_versions WHERE recurrence_id = ? ORDER BY version_no DESC LIMIT 1", [$rid]);
         if (!$rule && !$latest && !$ver) return null;
         $count  = $one("SELECT COUNT(*) AS n, MAX(due_date) AS last_due FROM tasks WHERE recurrence_id = ? AND parent_task_id IS NULL", [$rid]);
@@ -178,6 +180,10 @@ final class TaskEvidence
             'last_due'      => $count['last_due'] ?? null,
             'last_activity' => $latest['updated_datetime'] ?? ($ver['created_datetime'] ?? null),
             'latest_task_id'=> $latest ? (int)$latest['id'] : null,
+            // GH #642: for the list's filters - how often it repeats, and who has its newest occurrence.
+            'freq'          => ($rule['freq'] ?? ($verRule['freq'] ?? null)) ?: null,
+            'assignee_id'   => !empty($latest['assigned_analyst_id']) ? (int)$latest['assigned_analyst_id'] : null,
+            'assignee_name' => $latest['assignee_name'] ?? null,
         ];
     }
 
@@ -619,6 +625,7 @@ final class TaskEvidence
             'completed_by'       => $t['completed_by_name'] ?? ($closeEv['actor_name'] ?? null),
             'skip_reason'        => $skipped && $closeEv && $closeEv['event_type'] === 'skipped' ? $closeEv['to_value'] : null,
             'assignee'           => $t['assignee_name'] ?? null,
+            'assignee_id'        => !empty($t['assigned_analyst_id']) ? (int)$t['assigned_analyst_id'] : null,   // GH #642: the report's filter
             'team'               => $t['team_name'] ?? null,
             'previous_id'        => !empty($t['previous_occurrence_id']) ? (int)$t['previous_occurrence_id'] : null,
             'successor_expected' => ($succ && !empty($succ['detail']['expected']))

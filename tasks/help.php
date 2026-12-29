@@ -459,6 +459,7 @@ $translationNamespaces = ['common', 'tasks'];
                     </div>
                     <p style="margin-top:14px;"><?php echo t('tasks.help.evidence_flags'); ?></p>
                     <p><?php echo t('tasks.help.evidence_why'); ?></p>
+                    <p><?php echo t('tasks.help.evidence_filters'); ?></p>   <?php /* GH #642 */ ?>
 
                     <h4><?php echo htmlspecialchars(t('tasks.help.evidence_skip_heading')); ?></h4>
                     <p><?php echo t('tasks.help.evidence_skip_body'); ?></p>
