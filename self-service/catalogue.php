@@ -520,6 +520,19 @@ document.addEventListener('DOMContentLoaded', function () {
             applyLocked(form);
             applyVisibility();
             if (hasQuestions && !form.item_id) restoreCatDraft(form.id);
+
+            // #673: only exists when debug mode is on for the admin signed in to this
+            // browser (includes/form_debug.php) - never for a portal user as such.
+            if (window.FormDebug) FormDebug.attach({
+                formId: function () { return form.id; },
+                fields: function () { return currentForm.fields || []; },
+                values: function () { return collectAnswers(true); },
+                root: function () { return formEl; },
+                hiddenOnScreen: function (id) {
+                    var w = document.querySelector('[data-wrap-id="' + id + '"]');
+                    return w ? w.classList.contains('is-hidden') : null;
+                }
+            });
         }
 
         /* ══ Drafts ═════════════════════════════════════════════════════════
@@ -857,4 +870,8 @@ require_once __DIR__ . '/includes/header.php';
         <div class="cat-empty"><div class="cat-empty-hint"><?php echo htmlspecialchars(t('self-service.catalogue.loading')); ?></div></div>
     </div>
 <?php
+/* #673: the debug recorder, only for the admin debug mode is on for - recognised by the
+   analyst sign-in this browser's session also holds. Nothing for anybody else. */
+require_once __DIR__ . '/../includes/form_debug.php';
+echo formDebugTags(connectToDatabase(), isset($_SESSION['analyst_id']) ? (int)$_SESSION['analyst_id'] : null, 'portal', '../api/forms/', '../assets/js/');
 require_once __DIR__ . '/includes/footer.php';

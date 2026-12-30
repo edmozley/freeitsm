@@ -743,6 +743,38 @@ $translationNamespaces = ['common', 'forms'];
             <div class="form-actions">
                 <button class="btn btn-primary" onclick="saveAccessSettings()"><?php echo htmlspecialchars(t('forms.settings.save')); ?></button>
             </div>
+            <?php
+                /* #673 Debug mode - administrators only, and on for ONE of them at a time
+                   (includes/form_debug.php). Not drawn at all for anybody else. */
+                require_once __DIR__ . '/../../includes/form_debug.php';
+                $me = (int)$_SESSION['analyst_id'];
+                $isAdm = $accConn->prepare("SELECT 1 FROM analysts WHERE id = ? AND is_admin = 1 AND is_active = 1");
+                $isAdm->execute([$me]);
+                if ($isAdm->fetchColumn()):
+                    $dbgOwner = formDebugOwner($accConn);
+                    $dbgName = '';
+                    if ($dbgOwner && $dbgOwner !== $me) {
+                        $n = $accConn->prepare("SELECT full_name FROM analysts WHERE id = ?");
+                        $n->execute([$dbgOwner]);
+                        $dbgName = (string)$n->fetchColumn();
+                    }
+            ?>
+            <div class="section-header" style="margin-top: var(--space-8, 32px);">
+                <h2><?php echo htmlspecialchars(t('forms.debug.heading')); ?></h2>
+            </div>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-3, 12px);"><?php echo htmlspecialchars(t('forms.debug.intro')); ?></p>
+            <p class="coll-unavailable" style="margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('forms.debug.warning')); ?></p>
+            <div class="form-group">
+                <label for="formDebugMode"><?php echo htmlspecialchars(t('forms.debug.label')); ?></label>
+                <select id="formDebugMode" class="form-input" style="max-width: 420px;" onchange="saveDebugMode(this.value === '1')">
+                    <option value="0"<?php echo $dbgOwner !== $me ? ' selected' : ''; ?>><?php echo htmlspecialchars(t('forms.debug.off')); ?></option>
+                    <option value="1"<?php echo $dbgOwner === $me ? ' selected' : ''; ?>><?php echo htmlspecialchars(t('forms.debug.on_me')); ?></option>
+                </select>
+                <?php if ($dbgName !== ''): ?>
+                <small><?php echo htmlspecialchars(t('forms.debug.on_other', ['name' => $dbgName])); ?></small>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
         </div>
         <?php endif; ?>
 
@@ -1321,6 +1353,23 @@ $translationNamespaces = ['common', 'forms'];
                 });
                 const data = await res.json();
                 if (data.success) showToast(window.t('forms.toast.settings_saved'), 'success');
+                else showToast(window.t('forms.toast.error_prefix', { message: data.error }), 'error');
+            } catch (e) {
+                showToast(window.t('forms.toast.settings_save_failed'), 'error');
+            }
+        }
+
+        /* #673: debug mode is switched straight away, like a toggle - it is on for the
+           admin who chose it, so there is nothing else on the tab to save with it. */
+        async function saveDebugMode(on) {
+            try {
+                const res = await fetch(API_BASE + 'debug.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'set', on })
+                });
+                const data = await res.json();
+                if (data.success) showToast(window.t(data.on ? 'forms.debug.saved_on' : 'forms.debug.saved_off'), 'success');
                 else showToast(window.t('forms.toast.error_prefix', { message: data.error }), 'error');
             } catch (e) {
                 showToast(window.t('forms.toast.settings_save_failed'), 'error');

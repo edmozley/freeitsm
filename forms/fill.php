@@ -45,6 +45,9 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
     <script src="../assets/js/form-logic.js?v=14"></script>
     <script src="../assets/js/form-files.js?v=1"></script>
     <script src="../assets/js/form-render.js?v=3"></script>
+    <?php /* #673: the debug recorder - printed only for the admin debug mode is on for. */
+          require_once '../includes/form_debug.php';
+          echo formDebugTags(connectToDatabase(), (int)$_SESSION['analyst_id'], 'fill', '../api/forms/', '../assets/js/'); ?>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <!-- Presentation shared with the portal and the builder preview: blocks
@@ -1012,6 +1015,18 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
             FormFiles.attach(formEl);   // #625
 
             applyVisibility();
+
+            // #673: only exists when debug mode is on for this admin (form_debug.php).
+            if (window.FormDebug) FormDebug.attach({
+                formId: () => formData.id,
+                fields: () => formData.fields,
+                values: collectValues,
+                root: () => formEl,
+                hiddenOnScreen: id => {
+                    const w = document.querySelector(`[data-wrap-id="${id}"]`);
+                    return w ? w.classList.contains('is-hidden') : null;
+                }
+            });
         }
 
         /**

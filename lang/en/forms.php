@@ -411,6 +411,25 @@ return [
         ],
     ],
 
+    // ── Debug mode (GH #673) - the recorder and its setting ─────────
+    'debug' => [
+        'record'       => 'Record',
+        'record_title' => 'Debug mode: record what this form does - every answer, every question shown or hidden and why - and download it with the form',
+        'stop'         => 'Stop',
+        'stop_title'   => 'Stop recording and download the file',
+        'banner'       => 'Recording this form for debugging. Everything you type is captured, unmasked. Press Stop to download the file.',
+        'file_warning' => 'NOT MASKED: this file contains everything typed into the form while it was being recorded - names, addresses, anything - so that the problem can be traced. Only send it to someone if you are authorised to share that information.',
+        'heading'      => 'Debug mode',
+        'intro'        => 'When a form behaves oddly - a question that should appear and does not - debug mode records exactly what it does. Turned on, it is on for you only: a Record button appears on forms you fill in, on the analyst side and on the self-service portal (signed in to both in the same browser). Stop downloads one file: the form, in the export format, followed by the log.',
+        'warning'      => 'Nothing in the recording is masked. Conditions can depend on what is typed, so everything typed is captured word for word. Only share the file if you are authorised to share what it holds.',
+        'label'        => 'Debug mode',
+        'off'          => 'Off',
+        'on_me'        => 'On for me',
+        'on_other'     => 'On for {name}. Turning it on here takes it over; turning it off switches it off for everyone.',
+        'saved_on'     => 'Debug mode is on for you. Open a form to see the Record button.',
+        'saved_off'    => 'Debug mode is off',
+    ],
+
     // ── Delete confirmation + toasts (forms/index.php) ──────────────
     'delete' => [
         'title'   => 'Delete form',
@@ -1489,6 +1508,11 @@ return [
         'transfer_title'     => 'Moving a form to another FreeITSM',
         'transfer_body'      => 'The download button on a form in the list exports it as a file: its questions, sections, conditions, layout, calculated totals, tables, notes and pictures. On the other install, Import beside New reads the file and makes a new form from it - it never overwrites one - not in the catalogue until you publish it. Every question is checked as if you had built it in the editor, and a file from a newer FreeITSM is refused until that install is updated. Both need the Design forms permission.',
         'transfer_left'      => 'Anything that points at the other install\'s own records cannot come with it, and the import lists it so you can set it again: approvals, what happens next, who can request it, the catalogue card and items, the collection, the people groups on a People question, the kind of CMDB object a lookup offers, and calculated-total lines that add a catalogue item\'s price.',
+
+        // GH #673
+        'debug_title'        => 'Recording what a form does (debug mode)',
+        'debug_body'         => 'When a form misbehaves - a question that should appear and does not - an administrator can switch on Debug mode under Forms -> Settings -> Access. It is then on for that administrator only: a Record button appears in the bottom corner of forms they fill in, on the analyst side and on the self-service portal (signed in to both in the same browser). While recording, every answer, every question shown or hidden and the rule that did it, what the server thinks should be shown, every request the form makes and any script error are logged. Stop downloads one file: the form in the export format, then the log, so the form can be imported elsewhere and the steps followed.',
+        'debug_warning'      => 'Nothing is masked: conditions can depend on what is typed, so the file holds everything typed while recording. It says so at the top. Only share it if you are authorised to share what it holds, and switch debug mode off when you are done.',
 
         // Section 3: Filling in forms
         'filling_title' => 'Filling in forms',

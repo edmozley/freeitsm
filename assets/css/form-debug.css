@@ -1,0 +1,46 @@
+/* Forms debug mode (GH #673) - the Record toggle and the "nothing is masked" banner.
+   Loaded only for the admin debug mode is on for (includes/form_debug.php), so it
+   changes nothing for anybody else. Fixed to the corner so it sits the same on the
+   analyst fill page and the portal, whatever each page's own layout is. */
+.form-debug-toggle {
+    position: fixed;
+    left: var(--space-4, 16px);
+    bottom: var(--space-4, 16px);
+    z-index: 3000;
+    padding: var(--space-2, 8px) var(--space-4, 16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--font-size-md, 13px);
+    font-weight: 600;
+    box-shadow: var(--shadow-2);
+    cursor: pointer;
+}
+.form-debug-toggle::before {
+    content: '';
+    display: inline-block;
+    width: var(--space-2, 8px);
+    height: var(--space-2, 8px);
+    margin-right: var(--space-2, 8px);
+    border-radius: 50%;
+    background: var(--text-muted);
+    vertical-align: middle;
+}
+.form-debug-toggle.is-recording { border-color: var(--danger-accent); color: var(--danger-accent); }
+.form-debug-toggle.is-recording::before { background: var(--danger-accent); }
+
+.form-debug-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 3000;
+    padding: var(--space-2, 8px) var(--space-4, 16px);
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border-bottom: 1px solid var(--warning-border);
+    font-size: var(--font-size-md, 13px);
+    text-align: center;
+}
+.form-debug-banner[hidden] { display: none; }

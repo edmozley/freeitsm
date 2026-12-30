@@ -1747,6 +1747,66 @@ class FormsService
         return ['id' => $newId, 'title' => $title];
     }
 
+    /**
+     * Answers as submitForm() reads them: field id => string. Bools become '1'/'0',
+     * arrays JSON, and a calculated answer is dropped (the server works it out).
+     * ONE copy, shared with debugServerVisibility() (#673), so the debug log's "what
+     * the server thinks" can never drift from what submit really does.
+     *
+     * @param array $data        field id => the answer as sent
+     * @param array $fieldsById  the form's live fields, keyed by id
+     */
+    private static function normaliseAnswers(array $data, array $fieldsById): array
+    {
+        // Normalise values (bools and arrays accepted natively).
+        $normalised = [];
+        foreach ($data as $fieldId => $value) {
+            if (is_bool($value)) {
+                $value = $value ? '1' : '0';
+            }
+            if (is_array($value)) {
+                /* A grid's rows are a list of OBJECTS keyed by column id, so
+                   array_values would be wrong for the rows themselves but is
+                   right for the list — json_encode preserves each row's map. */
+                $value = json_encode(array_values($value));
+            }
+            $normalised[(int)$fieldId] = (string)$value;
+        }
+        /* GH #160 Part D: 🔴 what the browser sends for a calculated answer is thrown
+           away. The server works it out below, or anybody could post a total of 1 and
+           go round the board. */
+        foreach ($fieldsById as $cfid => $cf) {
+            if (($cf['field_type'] ?? '') === 'calculated') unset($normalised[(int)$cfid]);
+        }
+        return $normalised;
+    }
+
+    /**
+     * #673 debug mode: which questions the SERVER would treat as asked, given these
+     * answers - the same fields, the same normalising and the same formLogicVisibility()
+     * submitForm() uses. The debug recorder compares it with what the browser shows;
+     * the two copies of the rules disagreeing is exactly the fault it is there to catch.
+     * Reads only. The caller checks debug mode is on for this analyst.
+     *
+     * @return array<int,bool> field id => visible
+     */
+    public static function debugServerVisibility(PDO $conn, int $formId, array $data): array
+    {
+        $stmt = $conn->prepare(
+            "SELECT id, label, field_type, is_required, options, config, sort_order
+               FROM form_fields WHERE form_id = ? AND is_deleted = 0 ORDER BY sort_order, id"
+        );
+        $stmt->execute([$formId]);
+        $fields = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        if (!$fields) throw new ServiceError('not_found', 'not_found', 'Form not found.');
+        $byId = [];
+        foreach ($fields as $f) $byId[(int)$f['id']] = $f;
+        // Answers for questions not on this form are ignored here rather than refused:
+        // a debug check must never be the thing that fails.
+        $data = array_intersect_key($data, $byId);
+        return formLogicVisibility($fields, self::normaliseAnswers($data, $byId));
+    }
+
     /** An imported image block's picture may be at most this big - the same limit as api/forms/upload_image.php. */
     const IMPORT_IMAGE_MAX_BYTES = 4 * 1024 * 1024;
 
@@ -2255,26 +2315,7 @@ class FormsService
             }
         }
 
-        // Normalise values (bools and arrays accepted natively).
-        $normalised = [];
-        foreach ($data as $fieldId => $value) {
-            if (is_bool($value)) {
-                $value = $value ? '1' : '0';
-            }
-            if (is_array($value)) {
-                /* A grid's rows are a list of OBJECTS keyed by column id, so
-                   array_values would be wrong for the rows themselves but is
-                   right for the list — json_encode preserves each row's map. */
-                $value = json_encode(array_values($value));
-            }
-            $normalised[(int)$fieldId] = (string)$value;
-        }
-        /* GH #160 Part D: 🔴 what the browser sends for a calculated answer is thrown
-           away. The server works it out below, or anybody could post a total of 1 and
-           go round the board. */
-        foreach ($fieldsById as $cfid => $cf) {
-            if (($cf['field_type'] ?? '') === 'calculated') unset($normalised[(int)$cfid]);
-        }
+        $normalised = self::normaliseAnswers($data, $fieldsById);
 
         // Which questions were actually ASKED, given the answers given. Re-derived here
         // rather than trusted from the client, because "required" has to mean something
