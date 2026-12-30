@@ -25,6 +25,16 @@
             .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    // The viewer and editor must agree on which markers may fetch an image.
+    function picturesById(docs) {
+        var byId = {};
+        (docs || []).forEach(function (d) {
+            var name = d.original_name || d.title || '';
+            if (d.kind !== 'link' && PICTURE_RE.test(name)) byId[String(d.id)] = d;
+        });
+        return byId;
+    }
+
     /**
      * A saved note's text as HTML: escaped, with each marker drawn as its picture.
      *
@@ -41,11 +51,7 @@
      */
     function render(text, docs, o) {
         o = o || {};
-        var byId = {};
-        (docs || []).forEach(function (d) {
-            var name = d.original_name || d.title || '';
-            if (d.kind !== 'link' && PICTURE_RE.test(name)) byId[String(d.id)] = d;
-        });
+        var byId = picturesById(docs);
         var used = {};
         var html = '';
         var last = 0;
@@ -83,6 +89,8 @@
      */
     function attachEditor(el) {
         var files = {};   // key -> File, for the pictures pasted since clear()
+        var saved = {};
+        var moving = null;
         var seq = 0;
         var urls = [];
 
@@ -111,6 +119,28 @@
             } else {
                 el.appendChild(node);
             }
+        }
+
+        // Edit the plain text, never the rendered conversation HTML. Only
+        // markers backed by this note's own documents become image nodes.
+        function load(text, docs, url) {
+            clear();
+            saved = picturesById(docs);
+            var last = 0;
+            text.replace(MARKER_RE, function (marker, id, at) {
+                var doc = saved[id];
+                if (!doc) return marker;
+                el.appendChild(document.createTextNode(text.slice(last, at)));
+                var img = document.createElement('img');
+                img.src = url(doc);
+                img.alt = doc.original_name || doc.title || '';
+                img.setAttribute('data-note-image', id);
+                el.appendChild(img);
+                last = at + marker.length;
+                return marker;
+            });
+            el.appendChild(document.createTextNode(text.slice(last)));
+            syncEmpty();
         }
 
         function insertPicture(file) {
@@ -149,6 +179,12 @@
             syncEmpty();
         });
 
+        // A drag inside the same editor moves the node. Letting the browser
+        // paste the download URL would lose its marker or upload a second copy.
+        el.addEventListener('dragstart', function (e) {
+            moving = e.target.closest('img[data-note-image]');
+        });
+        el.addEventListener('dragend', function () { moving = null; });
         el.addEventListener('drop', function (e) {
             var dt = e.dataTransfer;
             if (!dt) return;
@@ -160,6 +196,12 @@
                     sel.removeAllRanges();
                     sel.addRange(r);
                 }
+            }
+            if (moving && el.contains(moving)) {
+                insertNode(moving);
+                moving = null;
+                syncEmpty();
+                return;
             }
             var pics = pictures(dt.files);
             if (pics.length) pics.forEach(insertPicture);
@@ -186,7 +228,9 @@
                     if (tag === 'BR') { out += '\n'; return; }
                     if (tag === 'IMG') {
                         var key = c.getAttribute('data-note-image');
-                        if (key && files[key]) {
+                        if (key && saved[key]) {
+                            out += '[image:' + key + ']';
+                        } else if (key && files[key]) {
                             out += '[image:' + key + ']';
                             if (!seen[key]) { seen[key] = 1; images.push({ key: key, file: files[key] }); }
                         }
@@ -202,13 +246,15 @@
         function clear() {
             el.innerHTML = '';
             files = {};
+            saved = {};
+            moving = null;
             urls.forEach(function (u) { URL.revokeObjectURL(u); });
             urls = [];
             syncEmpty();
         }
 
         syncEmpty();
-        return { serialize: serialize, clear: clear, focus: function () { el.focus(); } };
+        return { load: load, serialize: serialize, clear: clear, focus: function () { el.focus(); } };
     }
 
     window.NoteImages = { render: render, attachEditor: attachEditor };

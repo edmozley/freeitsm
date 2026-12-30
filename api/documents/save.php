@@ -67,6 +67,10 @@ try {
         'title'        => $title,
         'description'  => $description,
     ]);
+    if ($parentType === 'ticket_note') {
+        require_once '../../includes/ticket_entries.php';
+        TicketEntries::auditAttachment($conn, $parentId, $result['id']);
+    }
     echo json_encode(['success' => true, 'document_id' => $result['id']]);
 } catch (ServiceError $e) {
     if ($e->kind === 'forbidden') http_response_code(403);

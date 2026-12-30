@@ -261,10 +261,10 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
         </div>
     </div>
 
-    <!-- Add Note Modal -->
+    <!-- Create or edit a note -->
     <div class="modal" id="noteModal">
         <div class="modal-content">
-            <div class="modal-header"><?php echo htmlspecialchars(t('tickets.note_modal.title')); ?></div>
+            <div class="modal-header" id="noteModalTitle"><?php echo htmlspecialchars(t('tickets.note_modal.title')); ?></div>
             <div class="modal-body">
                 <div class="form-group note-editor-group">
                     <label class="form-label"><?php echo htmlspecialchars(t('tickets.note_modal.note_label')); ?></label>
@@ -326,6 +326,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
                                  Shown only to someone who can open Files; inbox.js hides it otherwise. */ ?>
                         <button type="button" class="btn btn-secondary" id="noteFromFilesBtn" onclick="toggleNoteFromFiles()"><?php echo htmlspecialchars(t('tickets.note_modal.from_files_btn')); ?></button>
                     </div>
+                    <div id="noteExistingFiles" class="note-file-list" hidden></div>
                     <div id="noteFileList" class="note-file-list"></div>
                 </div>
             </div>
@@ -336,8 +337,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
         </div>
     </div>
 
-    <?php /* GH #626: edit a note or a sent reply. A note (and a chat message) is plain text in
-             the textarea; an email reply is HTML, edited in TinyMCE on #entryEditHtml. */ ?>
+    <?php /* GH #626: only sent replies use this dialog. Notes share the composer above. */ ?>
     <div class="modal" id="entryEditModal">
         <div class="modal-content">
             <div class="modal-header" id="entryEditTitle"></div>
@@ -1360,7 +1360,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/float-window.js?v=3"></script>
     <script src="../assets/js/files-icons.js?v=4"></script>
     <script src="../assets/js/files-viewer.js?v=13"></script>
-    <script src="../assets/js/note-images.js?v=2"></script>
+    <script src="../assets/js/note-images.js?v=3"></script>
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/save-to-files.js?v=3"></script>
     <script src="../assets/js/files-picker.js?v=4"></script>
@@ -1380,7 +1380,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
     <script src="../assets/js/task-side-panel.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=255"></script>
+    <script src="../assets/js/inbox.js?v=256"></script>
     <?php if ($miTicket['on']): ?><script src="../assets/js/major-incident-ticket.js?v=2"></script><?php endif; ?>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>

@@ -229,6 +229,9 @@ return [
         'reply_sent'   => 'Sent a reply ({via})',
         // GH #626: who and when only - the earlier wording is never kept.
         'note_edited'   => 'Edited a note',
+        'note_attachment_added' => 'Attached document #{id} to a note',
+        'pictures_added' => 'Pictures added: {n}',
+        'pictures_unembedded' => 'Pictures removed from the text but still attached: {n}',
         'note_deleted'  => 'Deleted a note',
         'reply_edited'  => 'Edited a reply',
         'reply_deleted' => 'Deleted a reply',
@@ -540,6 +543,8 @@ return [
         'edited'               => 'Edited by {name}',
         'deleted'              => 'Deleted by {name}, {when}',
         'note_hint'            => 'A picture in the note shows as [image:N] - leave it where it is to keep the picture.',
+        'edit_internal'        => 'This note stays internal. Removing a picture from the text keeps it attached.',
+        'edit_shared'          => 'The requester can see changes and new files. Removing a picture from the text keeps it attached.',
         'reply_hint'           => 'This changes the ticket\'s record only - the email or message already sent is not changed.',
         'delete_note_title'    => 'Delete note',
         'delete_note_confirm'  => 'Delete this note? Its text and files are removed for good. The ticket keeps a line saying who deleted it and when.',

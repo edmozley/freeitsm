@@ -41,6 +41,10 @@ if ((int)($in['files_item_id'] ?? 0) > 0) {
     try {
         $conn = connectToDatabase();
         $docId = FilesAttach::attach($conn, $analystId, $allowed, $parentType, $parentId, (int)$in['files_item_id'], (string)($in['how'] ?? ''));
+        if ($parentType === 'ticket_note') {
+            require_once '../../includes/ticket_entries.php';
+            TicketEntries::auditAttachment($conn, $parentId, $docId);
+        }
         echo json_encode(['success' => true, 'document_id' => $docId]);
     } catch (ServiceError $e) {
         if ($e->kind === 'forbidden') http_response_code(403);

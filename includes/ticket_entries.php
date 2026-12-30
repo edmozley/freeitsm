@@ -119,7 +119,7 @@ final class TicketEntries
      * TRAP: not the conversation's copy: that one has the quoted history stripped
      * (stripQuotedThread), and saving it back would cut the history out of the record.
      *
-     * @return array{text: string, html: bool}
+     * @return array{text: string, html: bool, is_internal?: bool}
      */
     public static function text(PDO $conn, ActorContext $ctx, int $ticketId, string $kind, int $entryId): array
     {
@@ -127,7 +127,10 @@ final class TicketEntries
         if ($row['deleted_datetime'] !== null) {
             throw new ServiceError('conflict', 'entry_deleted', 'This entry has been deleted.');
         }
-        $st = $conn->prepare($kind === 'note' ? "SELECT note_text FROM ticket_notes WHERE id = ?" : "SELECT body_content FROM emails WHERE id = ?");
+        if ($kind === 'note') {
+            return ['text' => (string)$row['note_text'], 'html' => false, 'is_internal' => (bool)$row['is_internal']];
+        }
+        $st = $conn->prepare("SELECT body_content FROM emails WHERE id = ?");
         $st->execute([$entryId]);
         return ['text' => (string)$st->fetchColumn(), 'html' => $kind === 'reply' && strtolower((string)$row['body_type']) === 'html'];
     }
@@ -141,7 +144,7 @@ final class TicketEntries
      * @return array{id:int, kind:string, edited_at:string}
      * @throws ServiceError not_found (no such entry on this ticket), forbidden, conflict (deleted), validation
      */
-    public static function edit(PDO $conn, ActorContext $ctx, int $ticketId, string $kind, int $entryId, string $text): array
+    public static function edit(PDO $conn, ActorContext $ctx, int $ticketId, string $kind, int $entryId, string $text, array $images = []): array
     {
         $row = self::load($conn, $ctx, $ticketId, $kind, $entryId);
         if ($row['deleted_datetime'] !== null) {
@@ -157,21 +160,118 @@ final class TicketEntries
         }
 
         if ($kind === 'note') {
-            $conn->prepare("UPDATE ticket_notes SET note_text = ?, edited_datetime = UTC_TIMESTAMP(), edited_by_analyst_id = ? WHERE id = ?")
-                 ->execute([$text, $ctx->actorId, $entryId]);
+            self::editNote($conn, $ctx, $ticketId, $entryId, $text, $images);
         } else {
+            if ($images) {
+                throw new ServiceError('validation', 'invalid_field', 'Pictures can only be uploaded to a note.');
+            }
             $preview = mb_substr(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'))), 0, 255);
             $conn->prepare("UPDATE emails SET body_content = ?, body_preview = ?, edited_datetime = UTC_TIMESTAMP(), edited_by_analyst_id = ? WHERE id = ?")
                  ->execute([$text, $preview, $ctx->actorId, $entryId]);
+            TicketsService::auditWriteBy($conn, $ticketId, $ctx, 'Reply edited', null, null, ['email_id' => $entryId]);
         }
-
-        TicketsService::auditWriteBy($conn, $ticketId, $ctx, $kind === 'note' ? 'Note edited' : 'Reply edited', null, null,
-                                     [$kind === 'note' ? 'note_id' : 'email_id' => $entryId]);
         self::reindex($conn, $ticketId);
 
         $at = $conn->prepare("SELECT edited_datetime FROM " . self::KINDS[$kind] . " WHERE id = ?");
         $at->execute([$entryId]);
         return ['id' => $entryId, 'kind' => $kind, 'edited_at' => (string)$at->fetchColumn()];
+    }
+
+    /**
+     * Ordinary files and Files links arrive after saving, each in its own request.
+     * Only record successful attachments on edited notes, without storing names.
+     */
+    public static function auditAttachment(PDO $conn, int $noteId, int $documentId): void
+    {
+        if (!self::ready($conn)) return;
+        try {
+            $st = $conn->prepare("SELECT ticket_id FROM ticket_notes WHERE id = ? AND edited_datetime IS NOT NULL AND deleted_datetime IS NULL");
+            $st->execute([$noteId]);
+            $ticketId = (int)$st->fetchColumn();
+            if ($ticketId) {
+                TicketsService::auditWriteBy($conn, $ticketId, ActorContext::fromSession($conn), 'Note edited', null, null,
+                    ['note_id' => $noteId, 'attachment_id' => $documentId]);
+            }
+        } catch (Throwable $e) {
+            // The attachment is already committed. A retry would create a duplicate.
+            error_log('[ticket_entries] Failed to record attachment ' . $documentId . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Keep the original note, author and visibility. Never call createNote() here:
+     * that would notify the requester again. Pictures are ordinary note documents.
+     * Removing one from the text only removes its position, never a document link.
+     */
+    private static function editNote(PDO $conn, ActorContext $ctx, int $ticketId, int $noteId, string $text, array $images): void
+    {
+        require_once __DIR__ . '/note_images.php';
+        require_once __DIR__ . '/knowledge/ticket_articles.php';
+        preg_match_all('/\[image:(new-\d+)\]/', $text, $pending);
+        $keys = array_unique($pending[1]);
+        if (array_diff($keys, array_keys($images)) || array_diff(array_keys($images), $keys)) {
+            throw new ServiceError('validation', 'invalid_field', 'A pasted picture is missing. Paste it again.');
+        }
+        if ($images && !documentCanWriteParent($conn, $ctx->actorId, analystAllowedModulesNow(), 'ticket_note', $noteId)) {
+            throw new ServiceError('forbidden', 'forbidden', 'Cannot attach files to this note.');
+        }
+
+        $own = !$conn->inTransaction();
+        $stored = [];
+        if ($own) $conn->beginTransaction();
+        try {
+            // A delete while the editor was open must not resurrect a note or leave files behind.
+            $lock = $conn->prepare("SELECT note_text FROM ticket_notes WHERE id = ? AND ticket_id = ? AND deleted_datetime IS NULL FOR UPDATE");
+            $lock->execute([$noteId, $ticketId]);
+            $original = $lock->fetchColumn();
+            if ($original === false) {
+                throw new ServiceError('conflict', 'entry_deleted', 'This entry has been deleted.');
+            }
+            preg_match_all(NOTE_IMAGE_MARKER_RE, $original, $before);
+            preg_match_all(NOTE_IMAGE_MARKER_RE, $text, $after);
+            if ($images) {
+                if (count(array_unique($after[1])) + count($images) > NOTE_IMAGE_MAX) {
+                    throw new ServiceError('validation', 'invalid_field', 'A note can hold at most ' . NOTE_IMAGE_MAX . ' pictures.');
+                }
+                $tenantId = getActiveTenantId($conn, $ctx->actorId) ?: null;
+                try {
+                    $stored = noteImagesStore($conn, $ctx->actorId, $images, $tenantId);
+                } catch (PDOException $e) {
+                    throw $e;
+                } catch (Exception $e) {
+                    // Upload validation messages are safe. Keep the draft and explain the refusal.
+                    throw new ServiceError('validation', 'invalid_field', $e->getMessage());
+                }
+                $text = noteImagesRewriteMarkers($text, $stored);
+                foreach ($stored as $docId) {
+                    documentInsertLink($conn, $docId, 'ticket_note', $noteId, $ctx->actorId);
+                }
+            }
+            $conn->prepare("UPDATE ticket_notes SET note_text = ?, edited_datetime = UTC_TIMESTAMP(), edited_by_analyst_id = ? WHERE id = ?")
+                 ->execute([$text, $ctx->actorId, $noteId]);
+
+            // The history records ids, never the old wording or uploaded file names.
+            $detail = ['note_id' => $noteId];
+            if ($stored) $detail['pictures_added'] = array_values($stored);
+            $removed = array_diff(array_unique($before[1]), $after[1]);
+            if ($removed) $detail['pictures_unembedded'] = array_values(array_map('intval', $removed));
+            TicketsService::auditWriteBy($conn, $ticketId, $ctx, 'Note edited', null, null, $detail);
+            if ($own) $conn->commit();
+        } catch (Throwable $e) {
+            // Discard the files before a rollback removes the storage keys.
+            if ($own && $conn->inTransaction()) {
+                try {
+                    if ($stored) noteImagesDiscard($conn, $stored);
+                } finally {
+                    $conn->rollBack();
+                }
+            }
+            throw $e;
+        }
+
+        // Record only newly added article references, not a link someone deliberately unlinked.
+        $added = array_diff(ticketArticleIdsInHtml($text), ticketArticleIdsInHtml($original));
+        ticketArticlesRecord($conn, $ticketId, $added, 'note', $ctx->actorId);
     }
 
     /**
@@ -222,7 +322,7 @@ final class TicketEntries
         TicketsService::loadTicket($conn, $ctx, $ticketId);   // 404 outside the actor's companies and departments
 
         if ($kind === 'note') {
-            $st = $conn->prepare("SELECT analyst_id AS author_id, deleted_datetime, NULL AS body_type
+            $st = $conn->prepare("SELECT analyst_id AS author_id, deleted_datetime, is_internal, note_text, NULL AS body_type
                                     FROM ticket_notes WHERE id = ? AND ticket_id = ?");
         } else {
             // TRAP: Outbound only - a message the requester or anyone else sent in is theirs, not ours to rewrite.
