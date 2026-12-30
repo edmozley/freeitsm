@@ -93,7 +93,7 @@ return [
         'provider_label' => 'Anbieter',
         'model_label' => 'Modell',
         'model_hint' => 'Wählen Sie einen Vorschlag oder fügen Sie eine beliebige vom gewählten Anbieter unterstützte Modell-ID ein.',
-        'key_label' => 'API key',
+        'key_label' => 'API-Schlüssel',
         'key_placeholder_empty' => '(kein Schlüssel gespeichert — fügen Sie einen neuen ein, um ihn zu setzen)',
         'key_placeholder_stored' => 'Gespeichert — unverändert lassen, um ihn beizubehalten',
         'key_hint' => 'Verschlüsselt gespeichert. Leer oder unverändert lassen, um den vorhandenen Schlüssel beizubehalten.',

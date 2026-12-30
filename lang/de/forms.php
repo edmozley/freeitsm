@@ -1143,7 +1143,7 @@ return [
         'model' => 'Modell',
         'model_ph' => 'z. B. claude-sonnet-4-6',
         'model_help' => 'Sie können ein Modell aus den Vorschlägen auswählen oder eine beliebige von Ihrem Anbieter unterstützte Modell-ID einfügen.',
-        'api_key' => 'API key',
+        'api_key' => 'API-Schlüssel',
         'api_key_ph' => 'Fügen Sie Ihren API key ein',
         'api_key_help' => 'Verschlüsselt gespeichert. Anthropic: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:#00897b;">console.anthropic.com</a>. OpenAI: <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener" style="color:#00897b;">platform.openai.com</a>.',
         'verify_ssl' => 'SSL-Zertifikat überprüfen',

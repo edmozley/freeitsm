@@ -588,7 +588,7 @@ return [
         'ai_anthropic_key' => 'Anthropic API key',
         'ai_anthropic_help' => 'Holen Sie sich Ihren API key von {link}. Wird zum Beantworten von Fragen verwendet.',
         'ai_openai_heading' => 'OpenAI API (Embeddings)',
-        'ai_openai_key' => 'OpenAI API key',
+        'ai_openai_key' => 'OpenAI-API-Schlüssel',
         'ai_openai_help' => 'Holen Sie sich Ihren API key von {link}. Wird für die semantische Suche (Finden relevanter Artikel) verwendet.',
         'key_saved_placeholder' => 'Schlüssel ist gespeichert (zum Ändern neuen Schlüssel eingeben)',
         'embeddings_heading' => 'Artikel-Embeddings',

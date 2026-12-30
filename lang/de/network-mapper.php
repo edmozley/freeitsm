@@ -648,7 +648,7 @@ return [
             'server_tower' => 'Server (Tower)',
             'mainframe' => 'Mainframe',
             'vm' => 'Virtuelle Maschine',
-            'function' => 'Function',
+            'function' => 'Funktion',
             'workstation' => 'Workstation',
             'database' => 'Datenbank',
             'database_cluster' => 'Datenbank-Cluster',
