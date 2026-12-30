@@ -328,7 +328,12 @@ try {
                         <div><?php echo t('tickets.help.working.paste_shared'); ?></div>
                         <div><?php echo t('tickets.help.working.paste_save'); ?></div>
                         <div><?php echo t('tickets.help.working.paste_text'); ?></div>
+                        <div><?php echo t('tickets.help.working.paste_edit'); ?></div>
                     </div>
+
+                    <?php /* PR #670: code blocks in a note. */ ?>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.working.code_heading'); ?></p>
+                    <p><?php echo t('tickets.help.working.code_body'); ?></p>
 
                     <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.working.rightclick_heading'); ?></p>
                     <p><?php echo t('tickets.help.working.rightclick_body'); ?></p>
