@@ -211,13 +211,13 @@ function apiKeyRequestGuard(PDO $conn, array $key): void
     $keyId = (int)$key['id'];
     if (!apiIpAllowed($key['allowed_ips'] ?? null, $ip)) {
         apiSecurityEvent($conn, $keyId, 'ip_refused', $ip, 'A request from an address this key is not allowed to use.');
-        apiSecurityAlertOnce($conn, $keyId, 'ip_refused', $ip, 'API key "' . $key['name'] . '" was used from ' . ($ip ?: 'an unknown address') . ', which it is not allowed to use. The request was refused.');
+        apiSecurityAlertOnce($conn, $keyId, 'ip_refused', $ip, ['name' => $key['name']]);
         apiError(403, 'ip_not_allowed', 'This API key may not be used from this address.');
     }
     if (!apiHoursAllowed($key['allowed_hours'] ?? null)) {
         $alertOnly = (apiAllowedHoursClean($key['allowed_hours'] ?? null)['mode'] ?? 'refuse') === 'alert';
         apiSecurityEvent($conn, $keyId, 'outside_hours', $ip, $alertOnly ? 'A request outside this key\'s usual hours (allowed - alert only).' : 'A request outside the hours this key may be used.');
-        apiSecurityAlertOnce($conn, $keyId, 'outside_hours', $ip, 'API key "' . $key['name'] . '" was used outside its ' . ($alertOnly ? 'usual' : 'allowed') . ' hours, from ' . ($ip ?: 'an unknown address') . '. ' . ($alertOnly ? 'It was allowed (alert only).' : 'The request was refused.'));
+        apiSecurityAlertOnce($conn, $keyId, 'outside_hours', $ip, ['name' => $key['name']], $alertOnly ? 'usual' : 'outside_hours');
         if (!$alertOnly) apiError(403, 'outside_allowed_hours', 'This API key may not be used at this time.');
     }
     // Keys that act as an administrator (System -> API -> Threat protection). Checked on
@@ -227,12 +227,12 @@ function apiKeyRequestGuard(PDO $conn, array $key): void
     if ($adminRule !== 'allow' && apiKeyIsAdmin($conn, $key)) {
         if ($adminRule === 'forbid') {
             apiSecurityEvent($conn, $keyId, 'admin_key_refused', $ip, 'Keys that act as an administrator are not allowed.');
-            apiSecurityAlertOnce($conn, $keyId, 'admin_key_refused', $ip, 'API key "' . $key['name'] . '" acts as an administrator, which Threat protection does not allow. Its requests are refused.');
+            apiSecurityAlertOnce($conn, $keyId, 'admin_key_refused', $ip, ['name' => $key['name']]);
             apiError(403, 'admin_key_not_allowed', 'This API key acts as an administrator, which this install does not allow. Use a key for a limited analyst.');
         }
         if ($adminRule === 'require_ips' && !apiAllowedIpsParse((string)($key['allowed_ips'] ?? ''))['ok']) {
             apiSecurityEvent($conn, $keyId, 'admin_key_refused', $ip, 'An administrator key with no allowed addresses.');
-            apiSecurityAlertOnce($conn, $keyId, 'admin_key_refused', $ip, 'API key "' . $key['name'] . '" acts as an administrator but has no allowed addresses, which Threat protection requires. Its requests are refused until it is given some.');
+            apiSecurityAlertOnce($conn, $keyId, 'admin_key_refused', $ip, ['name' => $key['name']], 'admin_no_addresses');
             apiError(403, 'admin_key_unrestricted', 'This API key acts as an administrator, so it must be limited to allowed addresses (System - API).');
         }
     }
@@ -247,9 +247,9 @@ function apiKeyRequestGuard(PDO $conn, array $key): void
                 apiSecurityEvent($conn, $keyId, 'new_ip', $ip, 'First use from this address in 30 days (last used from ' . $key['last_used_ip'] . ').');
                 $mode = apiSecuritySettings($conn)['api_new_ip_alert'];
                 if ($mode !== 'off') {
-                    apiSecurityNotifyAdmins($conn, $keyId, 'API key used from a new address',
-                        'API key "' . $key['name'] . '" was used from ' . $ip . ' - an address it has not used in the last 30 days (it was last used from ' . $key['last_used_ip'] . '). If you do not recognise it, switch the key off on System -> API.',
-                        $mode === 'bell_email');
+                    apiSecurityNotifyAdmins($conn, $keyId, 'new_address', [
+                        'name' => $key['name'], 'ip' => $ip, 'last' => $key['last_used_ip'],
+                    ], $mode === 'bell_email');
                 }
             }
         } catch (Throwable $e) { error_log('[api_security] new ip: ' . $e->getMessage()); }
@@ -304,8 +304,9 @@ function apiAuthFailed(PDO $conn, string $detail = 'A request with a missing or 
         $told->execute([$ip]);
         if ($told->fetchColumn()) return;
         apiSecurityEvent($conn, null, 'address_blocked', $ip, $limit . ' requests with an invalid API key in ' . $mins . ' minutes - blocked for ' . $mins . ' minutes.');
-        apiSecurityNotifyAdmins($conn, 0, 'An address is trying API keys',
-            $ip . ' sent ' . $limit . ' requests with a missing or invalid API key or MCP sign-in token in ' . $mins . ' minutes, and is blocked from the API, MCP and MCP sign-in for ' . $mins . ' minutes. Someone may be guessing keys.', true);
+        apiSecurityNotifyAdmins($conn, 0, 'blocked', [
+            'ip' => $ip, 'count' => $limit, 'mins' => $mins,
+        ], true);
     } catch (Throwable $e) { error_log('[api_security] auth failed: ' . $e->getMessage()); }
 }
 
@@ -339,11 +340,11 @@ function apiRefusalRecord(PDO $conn, array $key, int $status, string $code): voi
             $reason = 'Switched off on ' . gmdate('Y-m-d H:i') . ' UTC: ' . $n . ' refused requests in 10 minutes (possible probing).';
             $conn->prepare("UPDATE api_keys SET active = 0, suspended_reason = ? WHERE id = ? AND active = 1")->execute([$reason, $keyId]);
             apiSecurityEvent($conn, $keyId, 'key_suspended', $ip, $reason);
-            apiSecurityNotifyAdmins($conn, $keyId, 'API key switched off - probing',
-                'API key "' . $key['name'] . '" was refused ' . $n . ' times in 10 minutes, from ' . $ip . ' - it may be trying ids it should not. It has been switched off. Check System -> API -> Security before switching it back on.', true);
+            apiSecurityNotifyAdmins($conn, $keyId, 'probing', [
+                'name' => $key['name'], 'ip' => $ip, 'n' => $n,
+            ], true);
         } elseif ($alert > 0 && $n >= $alert) {
-            apiSecurityAlertOnce($conn, $keyId, 'refusals', $ip,
-                'API key "' . $key['name'] . '" has been refused ' . $n . ' times in 10 minutes, from ' . $ip . ' - it may be trying ids it should not.' . ($limit > 0 ? ' It will be switched off at ' . $limit . '.' : ''));
+            apiSecurityAlertOnce($conn, $keyId, 'refusals', $ip, ['name' => $key['name'], 'n' => $n, 'limit' => $limit], $limit > 0 ? 'refusals_limit' : 'refusals');
         }
     } catch (Throwable $e) {
         error_log('[api_security] refusal: ' . $e->getMessage());
@@ -409,17 +410,17 @@ function apiDownloadGuard(PDO $conn, array $key, int $bytes, ?int $documentId, ?
             $reason = 'Switched off by the download guard on ' . gmdate('Y-m-d H:i') . ' UTC: more than ' . $what . ' in an hour.';
             $conn->prepare("UPDATE api_keys SET active = 0, suspended_reason = ? WHERE id = ?")->execute([$reason, $keyId]);
             apiSecurityEvent($conn, $keyId, 'key_suspended', $ip, $reason);
-            apiSecurityNotifyAdmins($conn, $keyId, 'API key switched off - too many downloads',
-                'API key "' . $key['name'] . '" tried to download more than ' . $what . ' of documents in an hour, from ' . $ip . '. It has been switched off. Check System -> API -> Security before switching it back on.', true);
+            apiSecurityNotifyAdmins($conn, $keyId, 'downloads', [
+                'name' => $key['name'], 'ip' => $ip, 'what' => $what,
+            ], true);
             apiError(403, 'key_disabled', 'This API key has been switched off: it reached its download limit.');
         }
         apiSecurityEvent($conn, $keyId, 'download_limit', $ip, 'Download refused: more than ' . $what . ' in an hour.');
-        apiSecurityAlertOnce($conn, $keyId, 'download_limit', $ip, 'API key "' . $key['name'] . '" reached its download limit (' . $what . ' in an hour), from ' . $ip . '. Further downloads are refused until the hour has passed.');
+        apiSecurityAlertOnce($conn, $keyId, 'download_limit', $ip, ['name' => $key['name'], 'what' => $what]);
         apiError(429, 'download_limit', 'This API key has reached its download limit for the hour.');
     }
     if ($files >= $lim['alert_files'] || $total >= $lim['alert_bytes']) {
-        apiSecurityAlertOnce($conn, $keyId, 'download_alert', $ip,
-            'API key "' . $key['name'] . '" has downloaded ' . $files . ' documents (' . $mb($total) . ') in the last hour, from ' . $ip . '. It will be stopped at ' . $lim['limit_files'] . ' files or ' . $mb($lim['limit_bytes']) . '.');
+        apiSecurityAlertOnce($conn, $keyId, 'download_alert', $ip, ['name' => $key['name'], 'files' => $files, 'amount' => $mb($total), 'max_files' => $lim['limit_files'], 'max_amount' => $mb($lim['limit_bytes'])]);
     }
 }
 
@@ -470,25 +471,33 @@ function apiSecurityEvent(PDO $conn, ?int $keyId, string $event, string $ip, str
  * Tell administrators - at most once per key per event per hour, so a burst of
  * refused requests is one alert, not hundreds.
  */
-function apiSecurityAlertOnce(PDO $conn, int $keyId, string $event, string $ip, string $message): void
+function apiSecurityAlertOnce(PDO $conn, int $keyId, string $event, string $ip, array $values, ?string $detail = null): void
 {
     try {
         $st = $conn->prepare("SELECT 1 FROM api_key_events WHERE api_key_id = ? AND event = ? AND created_datetime > UTC_TIMESTAMP() - INTERVAL 60 MINUTE LIMIT 1");
         $st->execute([$keyId, $event . '_alerted']);
         if ($st->fetchColumn()) return;
         apiSecurityEvent($conn, $keyId, $event . '_alerted', $ip, 'Administrators told.');
-        $titles = ['download_alert' => 'API key downloading a lot of documents', 'download_limit' => 'API key reached its download limit',
-                   'ip_refused' => 'API key used from an address it may not use', 'outside_hours' => 'API key used outside its hours',
-                   'refusals' => 'API key refused again and again', 'admin_key_refused' => 'Administrator API key refused'];
-        apiSecurityNotifyAdmins($conn, $keyId, $titles[$event] ?? 'API security alert', $message, true);
+        $values['ip'] = $ip;
+        apiSecurityNotifyAdmins($conn, $keyId, $event, $values, true, $detail);
     } catch (Throwable $e) { error_log('[api_security] alert: ' . $e->getMessage()); }
+}
+
+/** A variant changes the explanation, never the event used for rate limiting. */
+function apiSecurityAlertText(string $locale, string $event, array $values, ?string $detail): array
+{
+    if (isset($values['ip']) && $values['ip'] === '') $values['ip'] = I18n::tFor($locale, 'common.bell.unknown_ip');
+    return [
+        I18n::tFor($locale, 'common.bell.' . $event),
+        I18n::tFor($locale, 'common.bell.' . ($detail ?? $event) . '_body', $values),
+    ];
 }
 
 /**
  * The bell for every active administrator, and an email when asked - from the
  * first mailbox that can send. Never throws; with no mailbox the log says so.
  */
-function apiSecurityNotifyAdmins(PDO $conn, int $keyId, string $title, string $message, bool $email): void
+function apiSecurityNotifyAdmins(PDO $conn, int $keyId, string $event, array $values, bool $email, ?string $detail = null): void
 {
     $admins = [];
     try {
@@ -496,7 +505,10 @@ function apiSecurityNotifyAdmins(PDO $conn, int $keyId, string $title, string $m
     } catch (Throwable) { return; }
     try {
         require_once __DIR__ . '/services/notifications.php';
+        $languages = NotificationsService::languages($conn, array_column($admins, 'id'));
         foreach ($admins as $a) {
+            $locale = $languages[$a['id']] ?? 'en';
+            [$title, $message] = apiSecurityAlertText($locale, $event, $values, $detail);
             NotificationsService::notify($conn, [
                 // entity_id must be > 0 for the bell; an address-only alert (no key) points at 1 - the link is the Security tab either way.
                 'analyst_id' => (int)$a['id'], 'event_type' => 'api.security', 'entity_type' => 'api_key', 'entity_id' => max(1, $keyId),
@@ -514,8 +526,12 @@ function apiSecurityNotifyAdmins(PDO $conn, int $keyId, string $title, string $m
             if (mailboxCanSend($c)) { $mailbox = $c; break; }
         }
         if (!$mailbox) { apiSecurityEvent($conn, $keyId, 'alert_not_emailed', '', 'No mailbox can send, so administrators were told by the bell only.'); return; }
-        $html = '<p>' . htmlspecialchars($message) . '</p><p>System &rarr; API &rarr; Security has the full log.</p>';
+
         foreach ($admins as $a) {
+            $locale = $languages[$a['id']] ?? 'en';
+            [$title, $message] = apiSecurityAlertText($locale, $event, $values, $detail);
+            $html = '<p>' . htmlspecialchars($message) . '</p><p>'
+                . htmlspecialchars(I18n::tFor($locale, 'common.bell.api_log')) . '</p>';
             if (filter_var((string)$a['email'], FILTER_VALIDATE_EMAIL)) mailboxSendSimple($conn, $mailbox, (string)$a['email'], 'FreeITSM: ' . $title, $html, 'api_security');
         }
     } catch (Throwable $e) { error_log('[api_security] email: ' . $e->getMessage()); }

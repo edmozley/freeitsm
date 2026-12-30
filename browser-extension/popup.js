@@ -146,28 +146,32 @@ function openTalk() {
 }
 
 /** A time as "5m ago", "3h ago" or a date, in the browser's own locale. Server times are UTC. */
-function agoText(utc) {
+function agoText(utc, labels = {}) {
     const d = new Date(String(utc || '').replace(' ', 'T') + 'Z');
     if (isNaN(d)) return '';
     const min = Math.floor((Date.now() - d) / 60000);
-    if (min < 1) return 'Just now';
-    if (min < 60) return min + 'm ago';
-    if (min < 24 * 60) return Math.floor(min / 60) + 'h ago';
+    if (min < 1) return labels.now || 'Just now';
+    if (min < 60) return (labels.minutes || '{n}m ago').replace('{n}', min);
+    if (min < 24 * 60) return (labels.hours || '{n}h ago').replace('{n}', Math.floor(min / 60));
     return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
 }
 
 /** The bell's list - what FreeITSM's own bell shows, newest first. Read-only. */
 function renderBell(bell) {
     const items = bell.items || [];
-    let h = '<div class="bell-list"><div class="bell-head"><strong>Notifications</strong><span>' + (bell.unread ? escapeHtml(bell.unread + ' unread') : 'All read') + '</span></div>';
-    if (!items.length) h += '<div class="sc-empty">Nothing in your bell.</div>';
+    // Older servers have no labels. Treat translated labels just like item text.
+    const labels = bell.labels || {};
+    const unread = bell.unread ? (labels.unread || '{n} unread').replace('{n}', bell.unread) : (labels.all_read || 'All read');
+    let h = '<div class="bell-list"><div class="bell-head"><strong>' + escapeHtml(labels.title || 'Notifications')
+        + '</strong><span>' + escapeHtml(unread) + '</span></div>';
+    if (!items.length) h += '<div class="sc-empty">' + escapeHtml(labels.empty || 'Nothing in your bell.') + '</div>';
     items.forEach(n => {
         h += '<div class="bell-item' + (n.unread ? ' unread' : '') + '"' + (n.link ? ' data-link="' + escapeHtml(n.link) + '"' : '') + '>'
             + '<div class="bell-title">' + escapeHtml(n.title) + (n.count > 1 ? ' <span class="bell-meta">(' + escapeHtml(n.count) + ')</span>' : '') + '</div>'
             + (n.body ? '<div class="bell-body">' + escapeHtml(n.body) + '</div>' : '')
-            + '<div class="bell-meta">' + escapeHtml([n.ref, agoText(n.when)].filter(Boolean).join(' · ')) + '</div></div>';
+            + '<div class="bell-meta">' + escapeHtml([n.ref, agoText(n.when, labels)].filter(Boolean).join(' · ')) + '</div></div>';
     });
-    return h + '<div class="bell-note">Mark them read from the bell in FreeITSM.</div></div>';
+    return h + '<div class="bell-note">' + escapeHtml(labels.note || 'Mark them read from the bell in FreeITSM.') + '</div></div>';
 }
 
 /** The bell button: swaps the cards for the notifications, and back. */
@@ -236,7 +240,10 @@ function renderDashboard(data) {
     document.getElementById('openTalk').style.display = data.about && data.about.talk ? '' : 'none';
     // The bell: only for a personal connection on FreeITSM 6.1+ (the server sends it or not).
     const bell = data.bell;
-    document.getElementById('bellBtn').style.display = bell ? '' : 'none';
+    const bellButton = document.getElementById('bellBtn');
+    bellButton.style.display = bell ? '' : 'none';
+    bellButton.title = bell?.labels?.title || 'Notifications';
+    bellButton.setAttribute('aria-label', bellButton.title);
     const count = document.getElementById('bellCount');
     count.style.display = bell && bell.unread > 0 ? '' : 'none';
     count.textContent = bell && bell.unread > 99 ? '99+' : String(bell ? bell.unread : 0);

@@ -2271,13 +2271,16 @@ final class PurchaseOrdersService
 
             if ($a['status'] === 'pending') {
                 $pr = approvalProgress($conn, $a);
-                $body = ($reminder ? 'Reminder. ' : '') . $stepText;
+                $step = ['position' => $no, 'count' => count($steps), 'name' => trim((string)($steps[$no - 1]['name'] ?? ''))];
+                $languages = NotificationsService::languages($conn, $pr['waiting_on']);
                 foreach (array_unique($pr['waiting_on']) as $aid) {
                     if (!NotificationsService::typeEnabled($conn, $aid, 'purchase_order.awaiting')) continue;
+                    $body = NotificationsService::stepText($languages[$aid] ?? 'en', $step, $reminder);
                     if (NotificationsService::notify($conn, ['analyst_id' => $aid, 'event_type' => 'purchase_order.awaiting', 'entity_type' => 'purchase_order',
                         'entity_id' => $id, 'entity_ref' => $po['number'], 'title' => $title, 'body' => $body, 'actor_id' => null, 'actor_name' => null])) $told++;
                 }
                 foreach (array_unique($pr['waiting_on_users']) as $uid) {
+                    $body = NotificationsService::stepText(NotificationsService::portalLanguage($conn, $uid), $step, $reminder);
                     if (NotificationsService::notify($conn, ['portal_user_id' => $uid, 'event_type' => 'purchase_order.awaiting', 'entity_type' => 'purchase_order',
                         'entity_id' => $id, 'entity_ref' => $po['number'], 'title' => $title, 'body' => $body, 'actor_name' => null])) $told++;
                 }
@@ -2292,11 +2295,12 @@ final class PurchaseOrdersService
             $reg = $conn->prepare("SELECT registered_by_analyst_id FROM purchase_orders WHERE id = ?");
             $reg->execute([$id]);
             $to = array_unique(array_filter([(int)$a['sent_by_analyst_id'], (int)$reg->fetchColumn()]));
-            $words = ['approved' => 'Fully approved', 'returned' => 'Returned for corrections', 'rejected' => 'Rejected'][$a['status']];
-            $body = $words . (!empty($last['reason']) ? ': ' . mb_substr((string)$last['reason'], 0, 300) : '');
+            $languages = NotificationsService::languages($conn, $to);
             foreach ($to as $aid) {
                 if ((int)($last['analyst_id'] ?? 0) === $aid) continue;
                 if (!NotificationsService::typeEnabled($conn, $aid, 'purchase_order.decided')) continue;
+                $body = I18n::tFor($languages[$aid] ?? 'en', 'common.bell.' . $a['status']);
+                if (!empty($last['reason'])) $body .= ': ' . mb_substr((string)$last['reason'], 0, 300);
                 if (NotificationsService::notify($conn, ['analyst_id' => $aid, 'event_type' => 'purchase_order.decided', 'entity_type' => 'purchase_order',
                     'entity_id' => $id, 'entity_ref' => $po['number'], 'title' => $title, 'body' => $body, 'actor_id' => null, 'actor_name' => null])) $told++;
             }

@@ -169,10 +169,20 @@ try {
         try {
             require_once '../../includes/services/notifications.php';
             $data['bell'] = [
+                'labels' => [
+                    'title' => t('common.notifications.title'),
+                    'unread' => t('watchtower.bell.unread'),
+                    'all_read' => t('watchtower.bell.all_read'),
+                    'empty' => t('watchtower.bell.empty'),
+                    'note' => t('watchtower.bell.note'),
+                    'now' => t('common.notifications.just_now'),
+                    'minutes' => t('common.notifications.minutes'),
+                    'hours' => t('common.notifications.hours'),
+                ],
                 'unread' => NotificationsService::unreadCount($conn, (int)$auth['analyst_id']),
                 'items'  => array_map(fn($n) => [
                     'title'  => wtExtText((string)$n['title']),
-                    'body'   => mb_substr(wtExtText((string)($n['body'] ?? '')), 0, 240),
+                    'body'   => mb_substr(wtExtText(wtExtBellBody($n)), 0, 240),
                     'ref'    => (string)($n['entity_ref'] ?? ''),
                     'link'   => $n['link'] ?: null,
                     'when'   => $n['updated_datetime'] ?: $n['created_datetime'],

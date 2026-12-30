@@ -290,10 +290,9 @@ final class FilesStorageService
         // transaction should commit first: the bells are rows in it, the emails are not.
         if ($moving) {
             require_once __DIR__ . '/../storage/notify.php';
-            storageNotifyAdmins($conn, 'Files storage location changed',
-                'Files are now stored in ' . self::label($next) . ' (were in ' . self::label($current) . ').'
-                . ($queued > 0 ? " Stored files being copied there in the background: $queued. Until each is, it is read from the old place." : ''),
-                'files_storage', $analystId > 0 ? $analystId : null);
+            storageNotifyAdmins($conn, 'location', [
+                'next' => self::label($next), 'current' => self::label($current), 'queued' => $queued,
+            ], 'files_storage', $analystId > 0 ? $analystId : null);
         }
     }
 

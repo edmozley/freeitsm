@@ -102,6 +102,7 @@ function knowledgeReviewRemindersRun(PDO $conn, ?string $today = null): array
 
     $claim = $conn->prepare("INSERT IGNORE INTO workflow_scheduled_emissions (trigger_event, entity_key, fingerprint, emitted_datetime)
                              VALUES ('knowledge.review_due', ?, ?, UTC_TIMESTAMP())");
+    $languages = NotificationsService::languages($conn, array_keys($byRecipient));
     foreach ($byRecipient as $analystId => $n) {
         try {
             $claim->execute(['kb_review:' . $analystId, $s['mode'] . ':' . $period]);
@@ -109,24 +110,35 @@ function knowledgeReviewRemindersRun(PDO $conn, ?string $today = null): array
             break;   // no ledger: sending without one would repeat every run
         }
         if ($claim->rowCount() !== 1) continue;   // already told this period
-        $total = $n['due'] + $n['overdue'];
-        $title = $total === 1 ? '1 Knowledge article is due for review' : $total . ' Knowledge articles are due for review';
-        $parts = [];
-        if ($n['overdue']) $parts[] = $n['overdue'] . ' overdue';
-        if ($n['due'])     $parts[] = $n['due'] . ($s['warn'] > 0 ? ' due within ' . $s['warn'] . ' days' : ' due today');
-        if ($n['unowned']) $parts[] = $n['unowned'] . ' with no owner';
+        $locale = $languages[$analystId] ?? 'en';
+        $text = knowledgeReviewReminderText($n, $s['warn'], $locale);
         $id = NotificationsService::notify($conn, [
             'analyst_id'  => (int)$analystId,
             'event_type'  => 'knowledge.review_due',
             'entity_type' => 'knowledge_review',
             'entity_id'   => (int)$analystId,   // one row per person: next period's reminder updates it
-            'entity_ref'  => 'Reviews',
-            'title'       => $title,
-            'body'        => implode(', ', $parts) . '. Open Knowledge - Review to see them.',
+            'entity_ref'  => I18n::tFor($locale, 'knowledge.settings.tab_reviews'),
+            'title'       => $text['title'],
+            'body'        => $text['body'],
             'actor_id'    => null,
             'actor_name'  => null,   // nobody's action: the schedule's
         ]);
         if ($id !== null) $result['notified']++;
     }
     return $result;
+}
+
+/** Only counts go into the bell, never titles of articles the reader may not be able to open. */
+function knowledgeReviewReminderText(array $n, int $warn, string $locale): array
+{
+    $tr = fn(string $key, array $args) => I18n::tFor($locale, 'knowledge.reminder.' . $key, $args);
+    $total = $n['due'] + $n['overdue'];
+    $parts = [];
+    if ($n['overdue']) $parts[] = $tr('overdue', ['count' => $n['overdue']]);
+    if ($n['due']) $parts[] = $tr($warn > 0 ? 'within' : 'today', ['count' => $n['due'], 'days' => $warn]);
+    if ($n['unowned']) $parts[] = $tr('unowned', ['count' => $n['unowned']]);
+    return [
+        'title' => $tr($total === 1 ? 'one' : 'many', ['count' => $total]),
+        'body' => $tr('detail', ['parts' => implode(', ', $parts)]),
+    ];
 }

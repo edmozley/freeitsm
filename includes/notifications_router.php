@@ -95,6 +95,11 @@ function notificationsHandleEvent(string $event, array $payload): void
         // with its own switch in their preferences.
         $newAssignee = $event === 'ticket.assigned' ? notificationsRecipientFor($event, $payload) : 0;
 
+        // Only generated titles need a language. Resolve the ticket reference just
+        // once even when many people watch it. English is already built above.
+        $languages = in_array($entityType, ['project', 'domain'], true)
+            ? NotificationsService::languages($conn, $recipients) : [];
+        $byLanguage = ['en' => $entity];
         foreach ($recipients as $recipientId) {
             $type = ($event === 'ticket.assigned' && $recipientId !== $newAssignee) ? 'ticket.reassigned' : $event;
             // Rule 1 — your own action, applied PER PERSON. This is what makes a
@@ -110,6 +115,9 @@ function notificationsHandleEvent(string $event, array $payload): void
             if (!NotificationsService::typeEnabled($conn, $recipientId, $type)) {
                 continue;
             }
+            $locale = $languages[$recipientId] ?? 'en';
+            $byLanguage[$locale] ??= notificationsEntityFor($event, $payload, $entityType, $locale);
+            $entity = $byLanguage[$locale];
             NotificationsService::notify($conn, [
                 'analyst_id'  => $recipientId,
                 'event_type'  => $type,
@@ -320,13 +328,93 @@ function notificationsRecipientFor(string $event, array $payload): int
 }
 
 /**
+ * Keep sentences together so translators can move names, dates and counts.
+ * Project names, work item titles and references are always the author's words.
+ */
+function notificationsProjectDetail(string $event, array $payload, string $locale): string
+{
+    $tr = fn(string $key, array $args = []) => I18n::tFor($locale, 'projects.bell.' . $key, $args);
+    $label = static function (string $prefix, string $value) use ($locale): string {
+        $key = 'projects.' . $prefix . $value;
+        $text = I18n::tFor($locale, $key);
+        return is_string($text) && $text !== $key ? $text : $value;
+    };
+    $stage = $payload['stage']['name'] ?? '';
+    $milestone = $payload['milestone']['name'] ?? '';
+    $change = $payload['change_request'] ?? [];
+    $days = (int)($payload['days_remaining'] ?? 0);
+    $when = $days === 0 ? 'today' : ($days === 1 ? 'tomorrow' : 'days');
+    switch ($event) {
+        case 'project.health_changed':
+            return $tr('health', [
+                'from' => $label('health.', $payload['from'] ?? '?'),
+                'to' => $label('health.', $payload['to'] ?? '?'),
+            ]);
+        case 'project.tolerance_breached':
+            $kind = $payload['kind'] ?? '';
+            $allowed = (int)$payload['allowed'];
+            if ($kind === 'cost') {
+                $key = ($payload['basis'] ?? '') === 'forecast' ? 'forecast' : 'cost';
+                return $tr($key, ['over' => (int)$payload['over_pct'], 'allowed' => $allowed]);
+            }
+            if ($kind === 'risk') return $tr('risk', ['score' => (int)$payload['score'], 'allowed' => $allowed]);
+            return $tr($kind === 'stage_time' ? 'late_stage' : 'late', [
+                'days' => (int)$payload['late_days'], 'allowed' => $allowed,
+            ]);
+        case 'project.stage_due':
+            return $tr('stage_' . $when, ['days' => $days, 'stage' => $stage]);
+        case 'project.stage_closed':
+            return $tr('stage_closed', ['stage' => $stage]);
+        case 'project.milestone_due':
+            return $tr('milestone_' . $when, ['days' => $days, 'milestone' => $milestone]);
+        case 'project.milestone_missed':
+            return $tr('missed', ['milestone' => $milestone]);
+        case 'project.milestone_reached':
+            return $tr('reached', ['milestone' => $milestone]);
+        case 'project.signoff_requested':
+            return $tr('signoff', ['title' => $payload['item']['title'] ?? '', 'stage' => $stage]);
+        case 'project.tasks_overdue':
+            $n = (int)($payload['count'] ?? 0);
+            return $tr($n === 1 ? 'overdue_one' : 'overdue', ['count' => $n]);
+        case 'project.report_drafted':
+            return $tr('draft', ['title' => $payload['report']['title'] ?? '']);
+        case 'project.approval_stalled':
+            $kind = $payload['kind'] ?? '';
+            if (!in_array($kind, ['proposal', 'change_request', 'signoff', 'report'], true)) $kind = 'decision';
+            return $tr('waiting_' . $kind, [
+                'days' => (int)($payload['waiting_days'] ?? 0), 'title' => $payload['item']['title'] ?? '',
+            ]);
+        case 'project.benefit_review_due':
+            return $tr('benefit', ['title' => $payload['benefit']['title'] ?? '']);
+        case 'project.proposal_submitted':
+            return $tr('submitted');
+        case 'project.proposal_decided':
+            $status = $payload['proposal']['status'] ?? '';
+            return $tr('proposal', ['status' => $status === '' ? $tr('decided') : $label('intake.status_', $status)]);
+        case 'project.change_raised':
+            return $tr('raised', ['ref' => $change['reference'] ?? '', 'title' => $change['title'] ?? '']);
+        case 'project.change_decided':
+            return $tr('change', [
+                'ref' => $change['reference'] ?? '', 'status' => $label('control.status_', $change['status'] ?? ''),
+                'title' => $change['title'] ?? '',
+            ]);
+        case 'project.raid_escalated':
+            return $tr('escalated', [
+                'type' => $label('raid.', $payload['raid']['type'] ?? ''), 'title' => $payload['raid']['title'] ?? '',
+            ]);
+        default:
+            return '';
+    }
+}
+
+/**
  * Display data for the row: id, human reference, and what it is about.
  *
  * @param string $event  the workflow event name, used to word domain and project titles
  * @param array $payload  the event's dispatch payload, holding the task, domain, project or ticket array
  * @param string $entityType  the notification type's entity: 'task', 'domain', 'project', or anything else for a ticket
  */
-function notificationsEntityFor(string $event, array $payload, string $entityType): ?array
+function notificationsEntityFor(string $event, array $payload, string $entityType, string $locale = 'en'): ?array
 {
     if ($entityType === 'task') {
         $id = isset($payload['task']['id']) ? (int)$payload['task']['id'] : 0;
@@ -339,22 +427,37 @@ function notificationsEntityFor(string $event, array $payload, string $entityTyp
         if ($id <= 0) return null;
         // The title says what happened, because the domain name alone does not.
         $name = (string)($payload['domain']['name'] ?? '');
+        $tr = fn(string $key, array $args = []) => I18n::tFor($locale, 'domains.bell.' . $key, $args);
         if ($event === 'domain.changed') {
-            $title = $name . ': ' . mb_substr((string)($payload['summary'] ?? 'changed'), 0, 200);
+            $summary = $payload['summary'] ?? $tr('changed');
+            if (!empty($payload['changes'])) {
+                // Use the structured diff. Old and new DNS records are data, even
+                // when one happens to contain the same word as a field name.
+                $fields = ['registrar' => 'registrar_name', 'dns_ns' => 'dns_nameservers',
+                    'mx' => 'dns_mx', 'spf' => 'dns_spf', 'dmarc' => 'dns_dmarc'];
+                $parts = [];
+                foreach ($payload['changes'] as $change) {
+                    $field = (string)$change['field'];
+                    $key = 'domains.hist.f.' . ($fields[$field] ?? $field);
+                    $label = I18n::tFor($locale, $key);
+                    $parts[] = ($label === $key ? $field : $label) . ': ' . $change['old'] . ' → ' . $change['new'];
+                }
+                $summary = implode('; ', $parts);
+            }
+            $title = $name . ': ' . mb_substr((string)$summary, 0, 200);
         } elseif ($event === 'domain.certificate_issued') {
-            // GH #551: a renewal is routine - no bell (workflows still see it).
+            // A routine renewal by the same issuer is not an alert.
             $kind = (string)($payload['kind'] ?? 'renewal');
             if ($kind !== 'new_name' && $kind !== 'new_issuer') return null;
-            $title = $kind === 'new_name'
-                ? $name . ': a certificate for a new host name (' . mb_substr((string)($payload['new_names'] ?? ''), 0, 150) . ')'
-                : $name . ': a certificate from a new issuer (' . mb_substr((string)($payload['issuers'] ?? ''), 0, 150) . ')';
+            $value = $kind === 'new_name' ? ($payload['new_names'] ?? '') : ($payload['issuers'] ?? '');
+            $title = $name . ': ' . $tr($kind, ['value' => mb_substr((string)$value, 0, 150)]);
         } elseif ($event === 'domain.finding_review_due') {
-            // GH #551 - English, like the other domain titles: it is stored.
-            $title = $name . ': an accepted finding (' . (string)($payload['finding_key'] ?? '') . ') is due for review';
+            $title = $name . ': ' . $tr('review', ['finding' => $payload['finding_key'] ?? '']);
         } else {
             $d = (int)($payload['days_remaining'] ?? 0);
             $what = $event === 'domain.ssl_expiring' ? 'certificate' : 'registration';
-            $title = $name . ' - ' . $what . ($d < 0 ? ' expired ' . (-$d) . ' day(s) ago' : ($d === 0 ? ' expires today' : ' expires in ' . $d . ' day(s)'));
+            $when = $d < 0 ? '_expired' : ($d === 0 ? '_today' : '_expires');
+            $title = $name . ' - ' . $tr($what . $when, ['days' => abs($d)]);
         }
         return ['id' => $id, 'ref' => mb_substr($name, 0, 64), 'title' => $title];
     }
@@ -363,72 +466,9 @@ function notificationsEntityFor(string $event, array $payload, string $entityTyp
         $id = isset($payload['project']['id']) ? (int)$payload['project']['id'] : 0;
         if ($id <= 0) return null;
         // As with domains, the title says what happened - the name alone does not.
-        // English, like the domain titles: it is stored.
         $name = (string)($payload['project']['name'] ?? '');
-        $stage = (string)($payload['stage']['name'] ?? '');
-        switch ($event) {
-            case 'project.health_changed':
-                $title = $name . ': ' . ($payload['from'] ?? '?') . ' to ' . ($payload['to'] ?? '?');
-                break;
-            case 'project.tolerance_breached':
-                $title = $payload['kind'] === 'cost'
-                    ? $name . ': ' . (($payload['basis'] ?? '') === 'forecast' ? 'forecast ' : '') . (int)$payload['over_pct'] . '% over budget (allowed ' . (int)$payload['allowed'] . '%)'
-                    : ($payload['kind'] === 'risk'
-                    ? $name . ': a risk scores ' . (int)$payload['score'] . ' (allowed ' . (int)$payload['allowed'] . ')'
-                    : $name . ': ' . (int)$payload['late_days'] . ' day(s) late' . ($payload['kind'] === 'stage_time' ? ' on the current stage' : '') . ' (allowed ' . (int)$payload['allowed'] . ')');
-                break;
-            case 'project.stage_due':
-                $d = (int)($payload['days_remaining'] ?? 0);
-                $title = $name . ': ' . $stage . ($d === 0 ? ' ends today' : ($d === 1 ? ' ends tomorrow' : ' ends in ' . $d . ' days'));
-                break;
-            case 'project.stage_closed':
-                $title = $name . ': ' . $stage . ' closed';
-                break;
-            case 'project.milestone_due':
-                $d = (int)($payload['days_remaining'] ?? 0);
-                $title = $name . ': ' . (string)($payload['milestone']['name'] ?? '') . ($d === 0 ? ' is today' : ($d === 1 ? ' is tomorrow' : ' is in ' . $d . ' days'));
-                break;
-            case 'project.milestone_missed':
-                $title = $name . ': ' . (string)($payload['milestone']['name'] ?? '') . ' was missed';
-                break;
-            case 'project.milestone_reached':
-                $title = $name . ': ' . (string)($payload['milestone']['name'] ?? '') . ' reached';
-                break;
-            case 'project.signoff_requested':
-                $title = $name . ': your sign-off is needed - ' . (string)($payload['item']['title'] ?? '') . ' (' . (string)($payload['stage']['name'] ?? '') . ')';
-                break;
-            case 'project.tasks_overdue':
-                $n = (int)($payload['count'] ?? 0);
-                $title = $name . ': ' . $n . ($n === 1 ? ' task is overdue' : ' tasks are overdue');
-                break;
-            case 'project.report_drafted':
-                $title = $name . ': a report is drafted for you to check - ' . (string)($payload['report']['title'] ?? '');
-                break;
-            case 'project.approval_stalled':
-                $what = ['proposal' => 'the proposal', 'change_request' => 'change request', 'signoff' => 'your sign-off', 'report' => 'report draft'][$payload['kind'] ?? ''] ?? 'a decision';
-                $title = $name . ': still waiting on ' . $what . ($payload['kind'] === 'proposal' ? '' : ' - ' . (string)($payload['item']['title'] ?? '')) . ' (' . (int)($payload['waiting_days'] ?? 0) . ' days)';
-                break;
-            case 'project.benefit_review_due':
-                $title = $name . ': review the benefit - ' . (string)($payload['benefit']['title'] ?? '');
-                break;
-            case 'project.proposal_submitted':
-                $title = $name . ': proposed, waiting for approval';
-                break;
-            case 'project.proposal_decided':
-                $title = $name . ': proposal ' . (string)($payload['proposal']['status'] ?? 'decided');
-                break;
-            case 'project.change_raised':
-                $title = $name . ': ' . (string)($payload['change_request']['reference'] ?? '') . ' raised - ' . (string)($payload['change_request']['title'] ?? '');
-                break;
-            case 'project.change_decided':
-                $title = $name . ': ' . (string)($payload['change_request']['reference'] ?? '') . ' ' . (string)($payload['change_request']['status'] ?? '') . ' - ' . (string)($payload['change_request']['title'] ?? '');
-                break;
-            case 'project.raid_escalated':
-                $title = $name . ': ' . (string)($payload['raid']['type'] ?? '') . ' escalated - ' . (string)($payload['raid']['title'] ?? '');
-                break;
-            default:
-                $title = $name;
-        }
+        $detail = notificationsProjectDetail($event, $payload, $locale);
+        $title = $detail === '' ? $name : $name . ': ' . $detail;
         return ['id' => $id, 'ref' => (string)($payload['project']['code'] ?? ''), 'title' => mb_substr($title, 0, 255)];
     }
 

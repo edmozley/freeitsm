@@ -305,6 +305,7 @@ class ProblemsService
             if ($t['assigned_analyst_id'] !== null) $byAssignee[$t['assigned_analyst_id']][] = $t;
         }
         $told = 0;
+        $languages = NotificationsService::languages($conn, array_keys($byAssignee));
         foreach ($byAssignee as $analystId => $theirs) {
             $refs = implode(', ', array_map(fn($t) => $t['ticket_number'] ?: ('#' . $t['id']), $theirs));
             $id = NotificationsService::notify($conn, [
@@ -314,9 +315,9 @@ class ProblemsService
                 'entity_id'   => $problemId,
                 'entity_ref'  => $ref,
                 'title'       => (string)$problem['title'],
-                'body'        => count($theirs) === 1
-                    ? "Resolved. Your open ticket $refs is linked to it."
-                    : 'Resolved. ' . count($theirs) . " of your open tickets are linked to it: $refs.",
+                'body' => I18n::tFor($languages[$analystId] ?? 'en',
+                    count($theirs) === 1 ? 'common.bell.resolved_one' : 'common.bell.resolved',
+                    ['count' => count($theirs), 'refs' => $refs]),
                 'actor_id'    => $ctx->actorId,
                 'actor_name'  => $ctx->actorName,
                 'reason'      => 'assignee',

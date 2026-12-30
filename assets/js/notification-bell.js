@@ -84,7 +84,9 @@ window.NotificationBell = {
                 if (!isNaN(d)) to = d.toLocaleDateString();
             }
             const base = 'common.notifications.event.' + n.event_type;
-            const key = to || !/(status_changed|due_date_changed)$/.test(n.event_type) ? base : base + '_plain';
+            // Only task changes have a second label for rows without a destination.
+            const hasPlain = n.event_type === 'task.status_changed' || n.event_type === 'task.due_date_changed';
+            const key = !to && hasPlain ? base + '_plain' : base;
             const txt = window.t(key, { actor: actorLabel(n), to: to });
             return txt === key ? actorLabel(n) : txt;
         }
@@ -382,7 +384,8 @@ window.NotificationBell = {
             const byWho = hh => hh.by_kind === 'system' ? X('by_system') : hh.by_kind === 'former' ? X('by_former') : (hh.by_name || '');
             if (hist) {
                 const change = hist.kind === 'audit'
-                    ? hist.field + ': ' + (hist.old || '-') + ' \u2192 ' + (hist.new || '-')
+                    ? (window.tf('common.notifications.history_field.' + hist.field, hist.field) + ': '
+                        + (hist.old || '-') + ' \u2192 ' + (hist.new || '-'))
                     : X('hist_' + hist.kind);
                 row(X('history'), change + ', ' + X('hist_by', { who: byWho(hist) }) + ' (' + when(hist.time) + ')');
                 const auto = a.kind === 'workflow' || a.kind === 'system';

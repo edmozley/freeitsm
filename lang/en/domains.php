@@ -1365,4 +1365,16 @@ return [
         'ssl' => 'Certificate expired or expiring within {days} days',
         'remove' => 'Remove this filter',
     ],
+    'bell' => [
+        'changed' => 'changed',
+        'new_name' => 'a certificate for a new host name ({value})',
+        'new_issuer' => 'a certificate from a new issuer ({value})',
+        'review' => 'an accepted finding ({finding}) is due for review',
+        'certificate_expired' => 'certificate expired {days} day(s) ago',
+        'certificate_today' => 'certificate expires today',
+        'certificate_expires' => 'certificate expires in {days} day(s)',
+        'registration_expired' => 'registration expired {days} day(s) ago',
+        'registration_today' => 'registration expires today',
+        'registration_expires' => 'registration expires in {days} day(s)',
+    ],
 ];

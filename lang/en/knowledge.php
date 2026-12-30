@@ -1213,4 +1213,13 @@ return [
         'version'       => 'v{n}',
         'version_title' => 'Version {n}',
     ],
+    'reminder' => [
+        'one' => '1 Knowledge article is due for review',
+        'many' => '{count} Knowledge articles are due for review',
+        'overdue' => '{count} overdue',
+        'within' => '{count} due within {days} days',
+        'today' => '{count} due today',
+        'unowned' => '{count} with no owner',
+        'detail' => '{parts}. Open Knowledge - Review to see them.',
+    ],
 ];

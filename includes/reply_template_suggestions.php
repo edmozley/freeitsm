@@ -238,9 +238,10 @@ function replyTplDecline(PDO $conn, int $deciderId, int $id, string $reason): vo
 function replyTplTellSuggester(PDO $conn, array $sug, int $deciderId, string $outcome, string $name, string $reason = ''): void {
     $to = (int)($sug['analyst_id'] ?? 0);
     if ($to <= 0) return;   // the suggester has since been deleted
+    $locale = NotificationsService::languages($conn, [$to])[$to] ?? 'en';
     $body = $outcome === 'accepted'
-        ? 'Accepted - it is now in everyone\'s Team list. Your own copy is still in Mine.'
-        : ('Declined.' . ($reason !== '' ? ' ' . $reason : ''));
+        ? I18n::tFor($locale, 'common.bell.accepted')
+        : I18n::tFor($locale, 'common.bell.declined') . ($reason !== '' ? ' ' . $reason : '');
     NotificationsService::notify($conn, [
         'analyst_id'  => $to,
         'event_type'  => 'reply_template.decided',

@@ -1313,12 +1313,17 @@ final class ConsumablesService
                 }
                 if ($s['low_notified_datetime'] !== null || !(int)$s['is_active']) continue;
                 $conn->prepare("UPDATE consumable_stock SET low_notified_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$s['id']]);
-                foreach (self::notifyList($conn) as $aid) {
+                $recipients = self::notifyList($conn);
+                $languages = NotificationsService::languages($conn, $recipients);
+                foreach ($recipients as $aid) {
                     NotificationsService::notify($conn, [
                         'analyst_id' => $aid, 'event_type' => 'consumable.low_stock', 'entity_type' => 'consumable',
                         'entity_id' => $itemId, 'entity_ref' => $s['name'],
                         // #594: with several stores, WHICH store is low - Cottbus can run out while Berlin is full.
-                        'title' => $s['name'], 'body' => (int)$s['on_hand'] . ' left' . ((int)$s['stores'] > 1 ? ' in ' . $s['store_name'] : '') . ' (reorder at ' . (int)$s['reorder_point'] . ')',
+                        'title' => $s['name'],
+                        'body' => I18n::tFor($languages[$aid] ?? 'en', (int)$s['stores'] > 1 ? 'common.bell.stock_store' : 'common.bell.stock', [
+                            'count' => (int)$s['on_hand'], 'level' => (int)$s['reorder_point'], 'store' => $s['store_name'] ?? '',
+                        ]),
                         'actor_id' => $ctx->actorId > 0 ? $ctx->actorId : null, 'actor_name' => $ctx->actorName,
                     ]);
                 }

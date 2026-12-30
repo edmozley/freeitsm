@@ -416,13 +416,14 @@ function helpAssistantRecordUnanswered(PDO $conn, int $analystId, string $questi
             $actorName = (string)$n->fetchColumn() ?: null;
         }
         $admins = $conn->query("SELECT id FROM analysts WHERE is_admin = 1 AND COALESCE(is_active, 1) = 1")->fetchAll(PDO::FETCH_COLUMN);
+        $languages = NotificationsService::languages($conn, $admins);
         foreach ($admins as $adminId) {
             NotificationsService::notify($conn, [
                 'analyst_id'  => (int)$adminId,
                 'event_type'  => 'help.unanswered',
                 'entity_type' => 'help_unanswered',
                 'entity_id'   => 1,
-                'title'       => 'Help assistant',
+                'title'       => I18n::tFor($languages[$adminId] ?? 'en', 'system.landing.help_assistant_title'),
                 'body'        => mb_substr($question, 0, 200),
                 'actor_id'    => $analystId,   // rule 1: never the asker
                 'actor_name'  => $actorName,

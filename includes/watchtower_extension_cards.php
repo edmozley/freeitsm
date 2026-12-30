@@ -415,3 +415,26 @@ function wtAlertsNow(PDO $conn, int $analystId, string $scope = 'all'): array
     usort($out, fn($a, $b) => ($a['tone'] === 'red' ? 0 : 1) <=> ($b['tone'] === 'red' ? 0 : 1));
     return $out;
 }
+
+/**
+ * The two task changes store a value as JSON for the web bell. Older extensions
+ * display body literally, so give them the sentence rather than the wire format.
+ * Other events can carry useful detail (such as an approver's note). Keep it.
+ */
+function wtExtBellBody(array $row): string
+{
+    $type = $row['event_type'];
+    $body = (string)($row['body'] ?? '');
+    if ($type !== 'task.status_changed' && $type !== 'task.due_date_changed') return $body;
+
+    $detail = json_decode($body, true);
+    $to = is_string($detail['to'] ?? null) ? $detail['to'] : '';
+    $actor = (string)($row['actor_name'] ?? '');
+    if (($row['actor_kind'] ?? '') === 'workflow') {
+        $actor = t('common.notifications.actor_workflow', ['name' => $actor]);
+    } elseif (($row['actor_kind'] ?? '') === 'system') {
+        $actor = t(($row['source'] ?? '') === 'mail_import' ? 'common.notifications.actor_email' : 'common.notifications.actor_system');
+    }
+    $key = 'common.notifications.event.' . $type . ($to === '' ? '_plain' : '');
+    return t($key, ['actor' => $actor !== '' ? $actor : t('common.notifications.someone'), 'to' => $to]);
+}

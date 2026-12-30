@@ -855,10 +855,9 @@ final class VirtualEstateService
             if (self::freshness($c, $now) === 'overdue') {
                 if ($c['stale_alerted_at'] !== null) { continue; }
                 $hours = intdiv(($now ?? time()) - strtotime($c['last_report_at'] . ' UTC'), 3600);
-                $out['told'] += self::tell($conn, $c, 'Hyper-V collector stopped reporting: ' . $c['name'],
-                    sprintf('No report for %s (expected every %d min). Check the scheduled task that runs Invoke-HyperVInventory.ps1.',
-                        $hours >= 1 ? $hours . ' hour' . ($hours === 1 ? '' : 's') : 'over ' . (int)$c['expected_interval_minutes'] . ' min',
-                        (int)$c['expected_interval_minutes']));
+                $out['told'] += self::tell($conn, $c, 'collector', [
+                    'name' => $c['name'], 'hours' => $hours, 'minutes' => (int)$c['expected_interval_minutes'],
+                ]);
                 $conn->prepare('UPDATE virt_connections SET stale_alerted_at = ? WHERE id = ?')->execute([$nowSql, $id]);
                 $out['stale']++;
             } elseif ($c['stale_alerted_at'] !== null) {
@@ -884,9 +883,10 @@ final class VirtualEstateService
             $c = $byId[$cl['connection_id']] ?? null;
             if (!$c) { continue; }
             $name = $cl['name'] ?: $cl['external_id'];
-            $out['told'] += self::tell($conn, $c, 'Cluster storage could not be read: ' . $name . ' (' . $c['name'] . ')',
-                sprintf('%s Failing since %s UTC, %d report(s) in a row.', $cl['storage_read_error'],
-                    substr((string)$cl['storage_failing_since'], 0, 16), max(1, (int)$cl['storage_failed_runs'])));
+            $out['told'] += self::tell($conn, $c, 'cluster', [
+                'cluster' => $name, 'name' => $c['name'], 'error' => $cl['storage_read_error'],
+                'since' => substr((string)$cl['storage_failing_since'], 0, 16), 'count' => max(1, (int)$cl['storage_failed_runs']),
+            ]);
             $conn->prepare('UPDATE virt_clusters SET storage_alerted_at = ? WHERE id = ?')->execute([$nowSql, (int)$cl['id']]);
             $out['storage']++;
         }
@@ -916,12 +916,22 @@ final class VirtualEstateService
     }
 
     /** The bell, to watchRecipients(); returns how many were told. Never throws. */
-    private static function tell(PDO $conn, array $c, string $title, string $body): int
+    private static function tell(PDO $conn, array $c, string $kind, array $values): int
     {
         try {
             require_once __DIR__ . '/notifications.php';
             $told = 0;
-            foreach (self::watchRecipients($conn, $c) as $a) {
+            $recipients = self::watchRecipients($conn, $c);
+            $languages = NotificationsService::languages($conn, $recipients);
+            foreach ($recipients as $a) {
+                $loc = $languages[$a] ?? 'en';
+                $title = I18n::tFor($loc, 'common.bell.' . $kind, $values);
+                if ($kind === 'collector') {
+                    $hours = $values['hours'];
+                    $unit = $hours < 1 ? 'minutes' : ($hours === 1 ? 'hour' : 'hours');
+                    $values['duration'] = I18n::tFor($loc, 'common.bell.' . $unit, ['n' => $hours ?: $values['minutes']]);
+                }
+                $body = I18n::tFor($loc, $kind === 'collector' ? 'common.bell.missing' : 'common.bell.failing', $values);
                 $told += NotificationsService::notify($conn, ['analyst_id' => $a, 'event_type' => 'hyperv.collector',
                     'entity_type' => 'virt_connection', 'entity_id' => (int)$c['id'], 'title' => $title, 'body' => $body]) ? 1 : 0;
             }

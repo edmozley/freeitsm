@@ -286,7 +286,7 @@ final class MajorIncidentsService
      *
      * @param int[] $analystIds
      */
-    private static function tell(PDO $conn, ActorContext $ctx, int $miId, array $analystIds, string $type, string $body): void
+    private static function tell(PDO $conn, ActorContext $ctx, int $miId, array $analystIds, string $type, string|Closure $body): void
     {
         try {
             require_once __DIR__ . '/notifications.php';
@@ -295,11 +295,12 @@ final class MajorIncidentsService
             $r = $st->fetch(PDO::FETCH_ASSOC) ?: [];
             $ref = self::reference($miId);
             $title = trim($ref . ' ' . (string)(($r['summary'] ?? '') !== '' ? $r['summary'] : ($r['subject'] ?? '')));
+            $languages = is_string($body) ? [] : NotificationsService::languages($conn, $analystIds);
             foreach (array_unique(array_map('intval', $analystIds)) as $to) {
                 if ($to <= 0 || $to === $ctx->actorId || !NotificationsService::typeEnabled($conn, $to, $type)) continue;
                 NotificationsService::notify($conn, ['analyst_id' => $to, 'event_type' => $type, 'entity_type' => 'major_incident',
                     'entity_id' => $miId, 'entity_ref' => $ref, 'title' => mb_substr($title, 0, 250),
-                    'body' => $body, 'actor_id' => $ctx->actorId ?: null, 'actor_name' => $ctx->actorName ?: null]);
+                    'body' => is_string($body) ? $body : $body($languages[$to] ?? 'en'), 'actor_id' => $ctx->actorId ?: null, 'actor_name' => $ctx->actorName ?: null]);
             }
         } catch (Throwable $e) {
             error_log('major incidents: notice: ' . $e->getMessage());   // a notice never undoes the change
@@ -538,7 +539,7 @@ final class MajorIncidentsService
                  ->execute([mb_substr($note, 0, 1000), $ctx->actorId > 0 ? $ctx->actorId : null, $miId]);
             self::event($conn, $miId, $ctx, 'stood_down', $note);
             self::ticketNote($conn, $ctx, (int)$mi['ticket_id'], t('major-incidents.note.stood_down', ['ref' => self::reference($miId), 'reason' => $note]));
-            self::tellHolders($conn, $ctx, $miId, t('major-incidents.status.stood_down') . ': ' . $note);
+            self::tellHolders($conn, $ctx, $miId, 'stood_down', $note);
             self::dispatch($conn, 'major_incident.stood_down', $miId);
             return;
         }
@@ -553,7 +554,7 @@ final class MajorIncidentsService
              ->execute([$ctx->actorId > 0 ? $ctx->actorId : null, $miId]);
         self::event($conn, $miId, $ctx, 'resolved', $note !== '' ? $note : null);
         self::ticketNote($conn, $ctx, (int)$mi['ticket_id'], t('major-incidents.note.resolved', ['ref' => self::reference($miId)]) . ($note !== '' ? "\n\n" . $note : ''));
-        self::tellHolders($conn, $ctx, $miId, t('major-incidents.status.resolved') . ($note !== '' ? ': ' . $note : ''));
+        self::tellHolders($conn, $ctx, $miId, 'resolved', $note);
         // Stage 2: the children resolved with it - always, never, or as the person chose (Ask).
         $eff = self::effectiveSettings($conn, $mi);   // stage 5: the playbook's, else General's
         $mode = $eff['children_on_resolve'];
@@ -571,11 +572,12 @@ final class MajorIncidentsService
     }
 
     /** major_incident.ended for everybody holding a role on it. */
-    private static function tellHolders(PDO $conn, ActorContext $ctx, int $miId, string $body): void
+    private static function tellHolders(PDO $conn, ActorContext $ctx, int $miId, string $status, string $note): void
     {
         $h = $conn->prepare("SELECT analyst_id FROM major_incident_role_holders WHERE major_incident_id = ?");
         $h->execute([$miId]);
-        self::tell($conn, $ctx, $miId, $h->fetchAll(PDO::FETCH_COLUMN), 'major_incident.ended', mb_substr($body, 0, 500));
+        self::tell($conn, $ctx, $miId, $h->fetchAll(PDO::FETCH_COLUMN), 'major_incident.ended',
+            fn($locale) => I18n::tFor($locale, 'major-incidents.status.' . $status) . ($note !== '' ? ': ' . $note : ''));
     }
 
     // ======================================================================
@@ -1185,7 +1187,7 @@ final class MajorIncidentsService
                        AND NOT EXISTS (SELECT 1 FROM major_incidents m WHERE m.status_incident_id = i.id)
                        AND NOT EXISTS (SELECT 1 FROM major_incident_suggestions g WHERE g.status_incident_id = i.id)")->fetchAll(PDO::FETCH_ASSOC);
                 foreach ($rows as $r) $found[] = ['signal' => 'status_outage', 'status_incident_id' => (int)$r['id'], 'ticket_id' => null, 'cmdb_object_id' => null, 'count' => null,
-                    'detail' => t('major-incidents.signals.detail_status', ['title' => $r['title'], 'services' => (string)$r['services']])];
+                    'key' => 'major-incidents.signals.detail_status', 'args' => ['title' => $r['title'], 'services' => (string)$r['services']]];
             } catch (Throwable $e) { error_log('major incidents: status outage signal: ' . $e->getMessage()); }
         }
         if ($s['signal_cmdb_cluster'] !== 'off') {
@@ -1205,11 +1207,12 @@ final class MajorIncidentsService
                     $seen->execute([(int)$r['cmdb_object_id']]);
                     if ($seen->fetchColumn()) continue;
                     $found[] = ['signal' => 'cmdb_cluster', 'status_incident_id' => null, 'ticket_id' => (int)$r['newest'], 'cmdb_object_id' => (int)$r['cmdb_object_id'], 'count' => (int)$r['n'],
-                        'detail' => t('major-incidents.signals.detail_cmdb', ['n' => (int)$r['n'], 'name' => (string)$r['name'], 'minutes' => $s['signal_cmdb_minutes']])];
+                        'key' => 'major-incidents.signals.detail_cmdb', 'args' => ['n' => (int)$r['n'], 'name' => (string)$r['name'], 'minutes' => $s['signal_cmdb_minutes']]];
                 }
             } catch (Throwable $e) { error_log('major incidents: CMDB signal: ' . $e->getMessage()); }
         }
         foreach ($found as $f) {
+            $f['detail'] = t($f['key'], $f['args']);
             $conn->prepare("INSERT INTO major_incident_suggestions (signal_type, status, ticket_id, status_incident_id, cmdb_object_id, ticket_count, detail, created_datetime)
                             VALUES (?, 'open', ?, ?, ?, ?, ?, UTC_TIMESTAMP())")
                  ->execute([$f['signal'], $f['ticket_id'], $f['status_incident_id'], $f['cmdb_object_id'], $f['count'], mb_substr($f['detail'], 0, 500)]);
@@ -1252,13 +1255,18 @@ final class MajorIncidentsService
     {
         try {
             require_once __DIR__ . '/notifications.php';
-            foreach ($conn->query("SELECT id FROM analysts WHERE is_active = 1")->fetchAll(PDO::FETCH_COLUMN) as $a) {
+            $admins = $conn->query("SELECT id FROM analysts WHERE is_active = 1")->fetchAll(PDO::FETCH_COLUMN);
+            $languages = NotificationsService::languages($conn, $admins);
+            foreach ($admins as $a) {
                 $a = (int)$a;
                 if (!self::canDeclare($conn, $a) || !analystCanAccessModule($conn, $a, 'major-incidents')) continue;
                 if ($f['ticket_id'] && !analystCanAccessTicket($conn, $a, (int)$f['ticket_id'])) continue;
                 if (!NotificationsService::typeEnabled($conn, $a, 'major_incident.suggested')) continue;
                 NotificationsService::notify($conn, ['analyst_id' => $a, 'event_type' => 'major_incident.suggested', 'entity_type' => 'major_incident_suggestion',
-                    'entity_id' => $suggestionId, 'entity_ref' => t('major-incidents.signals.ref'), 'title' => mb_substr($f['detail'], 0, 250), 'body' => t('major-incidents.signals.bell_body')]);
+                    'entity_id' => $suggestionId,
+                    'entity_ref' => I18n::tFor($languages[$a] ?? 'en', 'major-incidents.signals.ref'),
+                    'title' => mb_substr(I18n::tFor($languages[$a] ?? 'en', $f['key'], $f['args']), 0, 250),
+                    'body' => I18n::tFor($languages[$a] ?? 'en', 'major-incidents.signals.bell_body')]);
             }
         } catch (Throwable $e) { error_log('major incidents: tell declarers: ' . $e->getMessage()); }
     }
@@ -1751,7 +1759,8 @@ final class MajorIncidentsService
         $n = 0;
         foreach (self::reviewQuestions($conn, true) as $q) $ins->execute([$rid, $q['id'], $q['question'], $q['hint'], $n += 10]);
         self::event($conn, $miId, $ctx, 'review_started', t('major-incidents.review.due_on', ['date' => $due]));
-        if ($ownerId) self::tell($conn, $ctx, $miId, [$ownerId], 'major_incident.review', t('major-incidents.review.due_on', ['date' => $due]));
+        if ($ownerId) self::tell($conn, $ctx, $miId, [$ownerId], 'major_incident.review',
+            fn($locale) => I18n::tFor($locale, 'major-incidents.review.due_on', ['date' => $due]));
         return $rid;
     }
 
@@ -1874,7 +1883,8 @@ final class MajorIncidentsService
             if ($o !== (int)$r['owner_analyst_id']) {
                 $conn->prepare("UPDATE major_incident_reviews SET owner_analyst_id = ? WHERE id = ?")->execute([$o, $rid]);
                 self::event($conn, $miId, $ctx, 'review_owner', self::analystName($conn, $o));
-                self::tell($conn, $ctx, $miId, [$o], 'major_incident.review', t('major-incidents.review.due_on', ['date' => (string)$r['due_date']]));
+                self::tell($conn, $ctx, $miId, [$o], 'major_incident.review',
+                    fn($locale) => I18n::tFor($locale, 'major-incidents.review.due_on', ['date' => (string)$r['due_date']]));
             }
         }
         if (array_key_exists('due_date', $in)) {
@@ -2456,8 +2466,8 @@ final class MajorIncidentsService
                                     WHERE h.major_incident_id = ? AND (r.is_manager = 1 OR r.gets_update_reminders = 1)");
             $who->execute([$miId]);
             $ids = array_map('intval', $who->fetchAll(PDO::FETCH_COLUMN));
-            $since = $m['last_comms_datetime'] ? t('major-incidents.comms.due_since_last') : t('major-incidents.comms.due_since_declared');
-            self::tell($conn, $sys, $miId, $ids, 'major_incident.update_due', $since);
+            $since = $m['last_comms_datetime'] ? 'major-incidents.comms.due_since_last' : 'major-incidents.comms.due_since_declared';
+            self::tell($conn, $sys, $miId, $ids, 'major_incident.update_due', fn($locale) => I18n::tFor($locale, $since));
             self::event($conn, $miId, $sys, 'update_due', t('major-incidents.comms.told_n', ['n' => count($ids)]));
             $told += count($ids);
         }
