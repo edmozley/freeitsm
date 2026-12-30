@@ -41,7 +41,7 @@ $translationNamespaces = ['common', 'tickets'];
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/help.css?v=6">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-page="tickets-help-calsync">
 <?php include 'includes/header.php'; ?>

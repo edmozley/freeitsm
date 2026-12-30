@@ -41,7 +41,7 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.settings.' . $k));
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../../assets/css/starters.css?v=9">
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="starters" data-mobile-page="settings">
     <?php include '../includes/header.php'; ?>

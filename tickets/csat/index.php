@@ -309,7 +309,7 @@ table.analyst-table td.score { font-weight: 600; }
 .csat-pager { display: flex; justify-content: center; align-items: center; gap: var(--space-4, 16px); padding-top: 14px; font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); }
 .csat-pager a { color: var(--accent, #0078d4); text-decoration: none; font-weight: 600; }
 </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-page="tickets-csat">
 

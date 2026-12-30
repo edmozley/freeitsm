@@ -610,7 +610,7 @@ $translationNamespaces = ['common', 'asset-management'];
     </style>
     <?php /* Mobile-friendly opt-in (#937). AFTER this page's own <style> so its
              @media rules win on ties. Every rule inside is gated at 768px. */ ?>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body>
     <?php include '../includes/header.php'; ?>

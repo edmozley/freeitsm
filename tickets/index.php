@@ -74,7 +74,7 @@ if ($miTicket['on']) {
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.inbox'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=117">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=118">
     <link rel="stylesheet" href="../assets/css/note-code.css?v=2">
     <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
@@ -85,7 +85,7 @@ if ($miTicket['on']) {
     <link rel="stylesheet" href="../assets/css/reading-pane.css?v=12">
     <link rel="stylesheet" href="../assets/css/ticket-workspace.css?v=4">
     <link rel="stylesheet" href="../assets/css/ticket-links-groups.css?v=2">   <?php /* GH #650 */ ?>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
     <link rel="stylesheet" href="../assets/css/data-table.css?v=7">
     <link rel="stylesheet" href="../assets/css/tickets-table.css?v=4">
 <?php
@@ -267,8 +267,39 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
         <div class="modal-content">
             <div class="modal-header" id="noteModalTitle"><?php echo htmlspecialchars(t('tickets.note_modal.title')); ?></div>
             <div class="modal-body">
+                <?php /* The note dialog's layout (Ed, 30 Dec 2026: "a lot of waste space"): the
+                         tools sit in ONE slim toolbar above the box - Code, Article, Attach and
+                         the paste hint - the files are chips under it, and Share sits in the
+                         footer beside Save. The note box takes everything else (from about 42%
+                         of the dialog to about 70%). Every id below is the one inbox.js has
+                         always used; only the places changed. */ ?>
                 <div class="form-group note-editor-group">
-                    <label class="form-label"><?php echo htmlspecialchars(t('tickets.note_modal.note_label')); ?></label>
+                    <div class="note-toolbar">
+                        <button type="button" class="btn btn-secondary btn-sm" id="noteCodeBtn" onmousedown="event.preventDefault()" onclick="noteEditor().insertCode()"><span aria-hidden="true">&lt;/&gt;</span> <?php echo htmlspecialchars(t('common.note_code.label')); ?></button>
+                        <?php /* GH #467: link a Knowledge article - what an analyst may read on an internal
+                                 note, what the requester can read (with the portal address) on a shared one.
+                                 Shown only with Knowledge; inbox.js hides it otherwise. */ ?>
+                        <button type="button" class="btn btn-secondary btn-sm" id="noteArticleBtn" onclick="toggleNoteArticlePicker()" hidden><?php echo htmlspecialchars(t('tickets.kb_articles.note_btn')); ?></button>
+                        <?php /* Attachments (discussion #69): held in the BROWSER until the note is
+                                 saved - a new note has no id to attach to, and uploading first would
+                                 leave orphaned files every time somebody closed this box. They work
+                                 on a SHARED note too (discussion #103, the portal's get_document.php).
+                                 From Computer and From Files (GH #303 - shown only to someone who can
+                                 open Files) are the two items of the Attach menu. */ ?>
+                        <div class="note-attach" id="noteAttachGroup">
+                            <button type="button" class="btn btn-secondary btn-sm" id="noteAttachMenuBtn" aria-haspopup="true" aria-expanded="false" onclick="toggleNoteAttachMenu(event)"><span aria-hidden="true">&#128206;</span> <?php echo htmlspecialchars(t('tickets.channel_composer.attach')); ?> <span aria-hidden="true">&#9662;</span></button>
+                            <div class="note-attach-menu" id="noteAttachMenu" hidden>
+                                <button type="button" id="noteAttachBtn" onclick="closeNoteAttachMenu(); document.getElementById('noteFileInput').click()"><?php echo htmlspecialchars(t('tickets.note_modal.attach_btn')); ?></button>
+                                <button type="button" id="noteFromFilesBtn" onclick="closeNoteAttachMenu(); toggleNoteFromFiles()"><?php echo htmlspecialchars(t('tickets.note_modal.from_files_btn')); ?></button>
+                            </div>
+                            <input type="file" id="noteFileInput" multiple style="display:none;">
+                        </div>
+                        <span class="form-hint note-editor-hint"><?php echo htmlspecialchars(t('tickets.note_modal.paste_hint')); ?></span>
+                        <div class="strip-picker" id="noteArticlePicker" hidden>
+                            <input type="text" id="noteArticleSearch" placeholder="<?php echo htmlspecialchars(t('tickets.kb_articles.search_placeholder')); ?>" autocomplete="off">
+                            <div class="strip-picker-results" id="noteArticleResults"></div>
+                        </div>
+                    </div>
                     <?php /* Not a textarea since GH #224: a screenshot pasted here lands at the
                              cursor. Still plain text - assets/js/note-images.js. Keeps the
                              form-textarea class so the phone sheet (mobile.css) still fills
@@ -276,63 +307,28 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
                     <div class="form-textarea note-editor" id="noteText" contenteditable="true" role="textbox" aria-multiline="true"
                          aria-label="<?php echo htmlspecialchars(t('tickets.note_modal.note_label')); ?>"
                          data-placeholder="<?php echo htmlspecialchars(t('tickets.note_modal.placeholder')); ?>"></div>
-                    <div class="form-hint note-editor-hint"><?php echo htmlspecialchars(t('tickets.note_modal.paste_hint')); ?></div>
-                    <?php /* GH #467: link a Knowledge article - what an analyst may read on an internal
-                             note, what the requester can read (with the portal address) on a shared one.
-                             Shown only with Knowledge; inbox.js hides it otherwise. */ ?>
-                    <div class="note-article-row">
-                        <button type="button" class="btn btn-secondary btn-sm" id="noteCodeBtn" onmousedown="event.preventDefault()" onclick="noteEditor().insertCode()"><span aria-hidden="true">&lt;/&gt;</span> <?php echo htmlspecialchars(t('common.note_code.label')); ?></button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="noteArticleBtn" onclick="toggleNoteArticlePicker()" hidden><?php echo htmlspecialchars(t('tickets.kb_articles.note_btn')); ?></button>
-                        <div class="strip-picker" id="noteArticlePicker" hidden>
-                            <input type="text" id="noteArticleSearch" placeholder="<?php echo htmlspecialchars(t('tickets.kb_articles.search_placeholder')); ?>" autocomplete="off">
-                            <div class="strip-picker-results" id="noteArticleResults"></div>
-                        </div>
-                    </div>
-                </div>
-                <?php /* Notes have ALWAYS supported being shared with the requester — the
-                         column, the API and the portal all handle it — but the inbox
-                         hardcoded is_internal:true, so there was no way to actually do
-                         it. That mattered little until requesters could exist with no
-                         mailbox: for them a shared note is the ONLY way to reach them,
-                         and the reply screen tells analysts to use one. */ ?>
-                <div class="form-group">
-                    <?php /* Caption, then the switch beneath it, then the hint (Ed) - the shared
-                             .toggle-label layout the settings modals use. */ ?>
-                    <label class="toggle-label">
-                        <span><?php echo htmlspecialchars(t('tickets.note_modal.share_label')); ?></span>
-                        <span class="toggle-switch">
-                            <input type="checkbox" id="noteShared">
-                            <span class="toggle-slider"></span>
-                        </span>
-                    </label>
-                    <div class="form-hint" id="noteSharedHint" style="font-size:var(--font-size-sm, 12px);color:#666;margin-top:6px;">
-                        <?php echo htmlspecialchars(t('tickets.note_modal.share_hint')); ?>
-                    </div>
-                </div>
-                <?php /* Attachments (discussion #69). The files are held in the BROWSER
-                         until the note is saved — a new note has no id to attach to, and
-                         uploading first would leave orphaned files on disk every time
-                         somebody changed their mind and closed this box.
-
-
-                         Files work on a SHARED note too since discussion #103: the
-                         portal serves them through api/self-service/get_document.php.
-                         Before that it could not, so this row used to hide itself
-                         whenever Share was ticked. */ ?>
-                <div class="form-group" id="noteAttachGroup">
-                    <label class="form-label"><?php echo htmlspecialchars(t('tickets.note_modal.files_label')); ?></label>
-                    <input type="file" id="noteFileInput" multiple style="display:none;">
-                    <div>
-                        <button type="button" class="btn btn-secondary" id="noteAttachBtn" onclick="document.getElementById('noteFileInput').click()"><?php echo htmlspecialchars(t('tickets.note_modal.attach_btn')); ?></button>
-                        <?php /* GH #303: a file already in Files, as a link or a copy (Files -> Settings -> Sharing).
-                                 Shown only to someone who can open Files; inbox.js hides it otherwise. */ ?>
-                        <button type="button" class="btn btn-secondary" id="noteFromFilesBtn" onclick="toggleNoteFromFiles()"><?php echo htmlspecialchars(t('tickets.note_modal.from_files_btn')); ?></button>
-                    </div>
                     <div id="noteExistingFiles" class="note-file-list" hidden></div>
                     <div id="noteFileList" class="note-file-list"></div>
                 </div>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer note-footer">
+                <?php /* Notes have ALWAYS supported being shared with the requester - the
+                         column, the API and the portal all handle it - and with requesters who
+                         have no mailbox a shared note is the ONLY way to reach them. The hint
+                         says so: normally behind the (i), but that warning stays on show
+                         (.is-warning, set by openNoteModal()). */ ?>
+                <div class="note-share">
+                    <label class="note-share-toggle">
+                        <span class="toggle-switch">
+                            <input type="checkbox" id="noteShared">
+                            <span class="toggle-slider"></span>
+                        </span>
+                        <span><?php echo htmlspecialchars(t('tickets.note_modal.share_label')); ?></span>
+                    </label>
+                    <button type="button" class="note-share-info" id="noteShareInfo" aria-expanded="false" aria-controls="noteSharedHint"
+                            aria-label="<?php echo htmlspecialchars(t('tickets.note_modal.share_label')); ?>" onclick="toggleNoteShareInfo()">i</button>
+                    <div class="form-hint note-share-hint" id="noteSharedHint" role="note"><?php echo htmlspecialchars(t('tickets.note_modal.share_hint')); ?></div>
+                </div>
                 <button class="btn btn-secondary" onclick="closeNoteModal()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
                 <button class="btn btn-primary" onclick="saveNote()"><?php echo htmlspecialchars(t('tickets.note_modal.save_btn')); ?></button>
             </div>
@@ -1382,7 +1378,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
     <script src="../assets/js/task-side-panel.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=256"></script>
+    <script src="../assets/js/inbox.js?v=257"></script>
     <?php if ($miTicket['on']): ?><script src="../assets/js/major-incident-ticket.js?v=2"></script><?php endif; ?>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>

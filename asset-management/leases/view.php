@@ -41,7 +41,7 @@ $translationNamespaces = ['common', 'asset-management'];
     <script src="../../assets/js/i18n.js?v=4"></script>
     <?php echo Money::scriptTag(); ?>
     <script src="../../assets/js/money.js?v=1"></script>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
 </head>
 <body class="page-shell">

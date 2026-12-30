@@ -122,7 +122,7 @@ function helpBody(string $id, array $keys): string
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/help.css?v=6">
     <link rel="stylesheet" href="../assets/css/news.css?v=3">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
 </head>
 <body class="nw-help" data-mobile-module="news" data-mobile-page="news-help">
     <?php include 'includes/header.php'; ?>

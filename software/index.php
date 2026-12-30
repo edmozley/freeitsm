@@ -462,7 +462,7 @@ $translationNamespaces = ['common', 'software'];
             font-size: var(--font-size-lg, 14px);
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
 </head>
 <body>
     <?php include 'includes/header.php'; ?>

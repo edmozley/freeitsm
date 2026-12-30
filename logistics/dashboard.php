@@ -38,7 +38,7 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('logistics.
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/logistics.css?v=8">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>

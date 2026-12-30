@@ -132,7 +132,7 @@ $translationNamespaces = ['common', 'system'];
         .cs-editor h3 { font-size: var(--font-size-lg, 14px); font-weight: 600; margin: 0 0 var(--space-3, 12px); color: var(--text, #333); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="system" data-mobile-page="settings" data-mobile-shell="own">
     <div class="settings-shell">

@@ -48,7 +48,7 @@ $projectId = (int)($_GET['id'] ?? 0);
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/projects.css?v=66">
     <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="projects" data-mobile-page="projects-view">
     <?php

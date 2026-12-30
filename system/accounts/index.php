@@ -165,7 +165,7 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
             .ac-toolbar input[type=search] { width: 100%; }
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="system" data-mobile-page="accounts">
     <?php include '../includes/header.php'; ?>

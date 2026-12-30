@@ -83,7 +83,7 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
         .rs-switch.rs-gap { margin-top: 10px; }
         .rs-saved { font-size: var(--font-size-md, 13px); color: var(--success-text, #155724); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="reporting" data-mobile-page="settings">
     <div class="settings-shell">

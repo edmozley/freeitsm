@@ -40,7 +40,7 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.' . $k));
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/starters.css?v=9">
     <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="starters" data-mobile-page="starters-case">
     <?php include 'includes/header.php'; ?>

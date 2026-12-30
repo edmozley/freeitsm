@@ -41,7 +41,7 @@ requireModuleAccess('system');
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../../assets/css/portal-designer.css?v=7">
     <link rel="stylesheet" href="../../assets/css/news-portal.css?v=1">
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="system" data-mobile-page="portal-designer">
     <?php include '../includes/header.php'; ?>

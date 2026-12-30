@@ -139,7 +139,7 @@ $canAnalyse = analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_
         @media (max-width: 760px) { .ka-ba { grid-template-columns:1fr; } }
     </style>
     <!-- Mobile: LAYER 17g. -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body>
 <?php require_once '../includes/header.php'; ?>

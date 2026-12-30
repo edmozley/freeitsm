@@ -102,7 +102,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
             table.st tfoot td:empty { display: none; }
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
 </head>

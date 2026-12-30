@@ -84,7 +84,7 @@ $t = fn(string $k) => htmlspecialchars(t('system.integrations.' . $k));
         .tcx-act-error { color:var(--danger-text,#991b1b); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
     <?php echo Tz::scriptTag(); ?>
 </head>
 <body data-mobile-module="system" data-mobile-page="integrations-threecx">

@@ -759,7 +759,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
          data-mobile-shell="own" opts OUT of LAYER 2's flex body — this page
          deliberately keeps <body> unstyled (see the .settings-shell comment
          above) and builds its own scroll shell one level down. -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-page="settings" data-mobile-shell="own"<?php echo $slaOff ? ' class="sla-off"' : ''; ?>>
     <div class="settings-shell">

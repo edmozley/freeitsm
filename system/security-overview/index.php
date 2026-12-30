@@ -96,7 +96,7 @@ $link = function (?string $url) use ($path_prefix): string { return $url === nul
             table.so-bans { white-space: normal !important; }
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
 </head>

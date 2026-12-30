@@ -8410,6 +8410,40 @@ function insertNoteArticle(a) {
     ed.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+/* The note dialog's Attach menu (Ed, 30 Dec 2026): From Computer and From Files in
+   one button on the toolbar. With only From Computer available (no Files access)
+   the button opens the file chooser straight away - one click, as before. */
+function toggleNoteAttachMenu(e) {
+    if (e) e.stopPropagation();
+    const menu = document.getElementById('noteAttachMenu');
+    const btn = document.getElementById('noteAttachMenuBtn');
+    const fromFiles = document.getElementById('noteFromFilesBtn');
+    if (!menu || !btn) return;
+    if (!fromFiles || fromFiles.hidden) { document.getElementById('noteFileInput').click(); return; }
+    const open = menu.hidden;
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function closeNoteAttachMenu() {
+    const menu = document.getElementById('noteAttachMenu');
+    if (menu) menu.hidden = true;
+    const btn = document.getElementById('noteAttachMenuBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+/** The (i) beside Share with the requester shows or hides what sharing means. */
+function toggleNoteShareInfo() {
+    const hint = document.getElementById('noteSharedHint');
+    const btn = document.getElementById('noteShareInfo');
+    if (!hint || !btn) return;
+    const open = !hint.classList.contains('is-open');
+    hint.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+document.addEventListener('click', function (e) {
+    if (!e.target.closest || e.target.closest('.note-attach')) return;
+    closeNoteAttachMenu();
+});
+
 function toggleNoteFromFiles() {
     if (!window.FilesPicker || !currentEmail) return;
     window.FilesPicker.open({
@@ -8518,7 +8552,15 @@ function openNoteModal(edit = null) {
             : t('tickets.note_modal.share_hint');
         hint.style.color = noMailbox && !edit ? 'var(--warning-text)' : 'var(--text-muted)';
         if (edit) hint.textContent = t(edit.internal ? 'tickets.entries.edit_internal' : 'tickets.entries.edit_shared');
+        // TRAP: the hint lives behind the (i) - EXCEPT the no-mailbox warning,
+        // which must stay on show: for that requester a shared note is the only
+        // way to reach them, and a hidden warning is no warning (30 Dec 2026).
+        hint.classList.toggle('is-warning', !!(noMailbox && !edit));
+        hint.classList.remove('is-open');
+        const info = document.getElementById('noteShareInfo');
+        if (info) info.setAttribute('aria-expanded', 'false');
     }
+    closeNoteAttachMenu();
 
 
     document.getElementById('noteModal').classList.add('active');

@@ -228,7 +228,7 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
         .back-link:hover { text-decoration: underline; }
         @media (max-width: 700px) { .prov-wrap.sys-page { padding: 14px var(--space-3, 12px) 50px; } }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="system" data-mobile-page="sso-provider">
 <?php include '../includes/header.php'; ?>

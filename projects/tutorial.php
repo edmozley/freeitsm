@@ -38,7 +38,7 @@ $tourStart = !empty($_GET['walk']) ? 'walk' : 'explore';
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/projects.css?v=66">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="projects" data-mobile-page="projects-tutorial">
     <?php include 'includes/header.php'; ?>

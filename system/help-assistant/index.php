@@ -122,7 +122,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.help_assistant.'
         .hv-status .ha-warnbox { background: var(--warning-bg, #fef3c7); border: 1px solid var(--warning-border, #f0d9a8); color: var(--warning-text, #92400e); border-radius: var(--radius-lg, 8px); padding: var(--space-3, 12px) 14px; margin: var(--space-2, 8px) 0; }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="system" data-mobile-page="help-assistant">
     <?php include '../includes/header.php'; ?>

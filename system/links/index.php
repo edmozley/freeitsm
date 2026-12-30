@@ -43,7 +43,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.links.' . $k, $p
         body { --accent: var(--sys-accent, #546e7a); --accent-hover: var(--sys-accent-hover, #37474f); --on-accent: var(--sys-on-accent, #fff); }
         .lnk-container { height: calc(100vh - 48px); overflow-y: auto; }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="system" data-mobile-page="links">
     <?php include '../includes/header.php'; ?>

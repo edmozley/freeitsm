@@ -4135,25 +4135,94 @@ body .tox-tinymce-aux {
    stays one line until a picker is open. See openStripPicker() for why it is a
    child rather than a sibling — mobile.js relocates the strip by selector. */
 .strip-picker-host { flex: 0 0 100%; margin-top: var(--space-2, 8px); }
-/* GH #467: the note's Article button and its search box (the strip picker's look). */
-.note-article-row { margin-top: var(--space-2, 8px); }
-.note-article-row .strip-picker { margin-top: 6px; }
-/* The note's article list opens UPWARDS, over the note box, like a menu. The
-   desktop dialog is a fixed height (see #noteModal above), so a list in the
-   flow had nowhere to go: with a long list it spilled over the share switch,
-   which then showed through it (Ed, 30 Dec 2026). Downwards it was cut off by
-   the dialog's footer; above it there is the whole note box. */
-.note-article-row .strip-picker-results {
+/* The note dialog's toolbar (Ed, 30 Dec 2026: "a lot of waste space"): Code,
+   Article (GH #467), Attach and the paste hint on ONE slim row above the box,
+   so the box gets the height the old Note label, button row, share block and
+   Files block took. */
+.note-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1, 4px);
+    margin-bottom: var(--space-2, 8px);
+    position: relative;
+}
+.note-toolbar .note-editor-hint { margin: 0 0 0 auto; text-align: right; flex: 1 1 14em; min-width: 0; }
+.note-toolbar [hidden] { display: none; }
+/* The Article search is the toolbar's own full-width row; its list drops DOWN
+   over the note box, like a menu - the dialog is a fixed height, so a list in
+   the flow had nowhere to go and once spilled over the share switch. */
+.note-toolbar .strip-picker { flex: 1 1 100%; }
+.note-toolbar .strip-picker-results {
     position: absolute;
     left: 0;
     right: 0;
-    top: auto;
-    bottom: 100%;
-    margin: 0 0 var(--space-1, 4px);
+    top: 100%;
     z-index: 30;
     box-shadow: var(--shadow-2);
 }
-.note-article-row .strip-picker[hidden], .note-article-row [hidden] { display: none; }
+/* Attach: From Computer / From Files in a small menu under the button. */
+.note-attach { position: relative; }
+.note-attach-menu {
+    position: absolute;
+    top: calc(100% + var(--space-1, 4px));
+    left: 0;
+    z-index: 31;
+    min-width: 11em;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-1, 4px);
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius-md, 6px);
+    box-shadow: var(--shadow-2);
+}
+.note-attach-menu[hidden] { display: none; }
+.note-attach-menu button {
+    text-align: left;
+    padding: var(--space-2, 8px) var(--space-3, 12px);
+    border: 0;
+    border-radius: var(--radius-sm, 4px);
+    background: none;
+    color: var(--text, #333);
+    font: inherit;
+    cursor: pointer;
+}
+.note-attach-menu button:hover, .note-attach-menu button:focus-visible { background: var(--surface-hover, #f3f4f6); }
+.note-attach-menu button[hidden] { display: none; }
+/* Share with the requester, in the footer beside Save. Its explanation sits
+   behind the (i); the no-mailbox warning (.is-warning) always shows. */
+.note-footer { position: relative; }
+.note-share { display: flex; align-items: center; gap: var(--space-2, 8px); margin-right: auto; min-width: 0; }
+.note-share-toggle { display: inline-flex; align-items: center; gap: var(--space-2, 8px); cursor: pointer; }
+.note-share-info {
+    width: 1.4em;
+    height: 1.4em;
+    padding: 0;
+    border: 1px solid var(--text-muted, #666);
+    border-radius: 50%;
+    background: none;
+    color: var(--text-muted, #666);
+    font: inherit;
+    font-size: var(--font-size-sm, 12px);
+    line-height: 1;
+    cursor: pointer;
+}
+.note-share-hint {
+    display: none;
+    position: absolute;
+    left: var(--space-4, 16px);
+    right: var(--space-4, 16px);
+    bottom: 100%;
+    margin: 0 0 var(--space-1, 4px);
+    padding: var(--space-2, 8px) var(--space-3, 12px);
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius-md, 6px);
+    box-shadow: var(--shadow-2);
+    font-size: var(--font-size-sm, 12px);
+}
+.note-share-hint.is-open, .note-share-hint.is-warning { display: block; }
 .strip-picker-host[hidden] { display: none; }
 .strip-picker { position: relative; }
 .strip-picker input {

@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3873 | Tickets | Improvement | The Add note / Edit note dialog gives the note far more room (about 70% of the dialog instead of 42%): Code, Article and a single Attach button (From Computer / From Files) share one slim toolbar with the paste hint, files show as chips under the box, and Share with the requester sits in the footer beside Save, its explanation behind an (i) - the no-mailbox warning still always shows (Ed's request). |
 | 3872 | Translations | Improvement | The 879 strings added since 7.15.0 (the eleven pull requests from @Dr4inder, the mobile polish and today's fixes) are translated into all 22 maintained languages - every chunk verified against its English before merging, no existing translation changed. |
 | 3871 | Tickets, Self-service portal | Improvement | In the note editor, clicking the empty space below a code block that ends the note carries on writing below it, as Continue does - click where you want to type (Ed's suggestion). |
 | 3870 | Tickets, Self-service portal | Fix | A note's code block no longer starts with what looked like an empty line - its Copy button sits in the corner over the code instead of on a line of its own - and the resize grip shows only in the editor, not on a note being read (reported by Ed). |

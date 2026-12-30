@@ -106,7 +106,7 @@ foreach ($channels as $ch) {
     <link rel="stylesheet" href="../assets/css/war-room.css?v=15">
     <link rel="stylesheet" href="../assets/css/float-window.css?v=3"><!-- the shared file viewer (5.9.0) -->
     <link rel="stylesheet" href="../assets/css/files-picker.css?v=1">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
     <style>
         /* Pin the shared accent to the module's amber so buttons and focus
            rings are on-brand, the same way every other module does it. */

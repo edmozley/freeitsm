@@ -58,7 +58,7 @@ $lT = fn(string $k) => t('system.locations.' . $k);
         .btn-secondary { background: var(--surface-2, #eceff1); color: var(--text, #333); }
         .btn-secondary:hover { background: var(--border, #cfd8dc); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="system" data-mobile-page="locations">
     <?php include '../includes/header.php'; ?>

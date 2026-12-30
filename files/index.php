@@ -57,7 +57,7 @@ $recycleDays = FilesRecycleService::retentionDays($conn);   // null = never set:
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/float-window.css?v=3">
     <link rel="stylesheet" href="../assets/css/files.css?v=16">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
 </head>
 <body class="fd-body" data-navbar="<?php echo htmlspecialchars($prefs['navbar']); ?>" data-mobile-module="files" data-mobile-page="files-desktop">
     <div class="fd-navwrap" id="fdNavwrap">

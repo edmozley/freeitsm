@@ -77,7 +77,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         .dr-empty { color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); }
         .dr-hint { margin: 0 0 10px; font-size: var(--font-size-md, 13px); color: var(--text-dim, #666); line-height: 1.5; }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
 </head>

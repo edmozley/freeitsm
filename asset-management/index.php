@@ -1671,7 +1671,7 @@ $translationNamespaces = ['common', 'asset-management'];
     <link rel="stylesheet" href="../assets/css/project-links.css?v=1">
     <link rel="stylesheet" href="../assets/css/po-links.css?v=1">
     <link rel="stylesheet" href="../assets/css/ci-asset-link.css?v=3">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
 </head>
 <body>
     <?php include 'includes/header.php'; ?>

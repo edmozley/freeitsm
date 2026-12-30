@@ -138,7 +138,7 @@ function helpBody(string $id, array $keys): string
             --on-accent:    var(--lgx-on-accent, #fff);
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="logistics" data-mobile-page="logistics-help">
     <?php include 'includes/header.php'; ?>

@@ -493,7 +493,7 @@ $translationNamespaces = ['common', 'reporting'];
     </style>
     <!-- Mobile layer LAST, after this page's own <style> block, or a rule at
          equal specificity loses on document order (Techniques §9). -->
-    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="reporting" data-mobile-page="rep-logs">
     <?php include __DIR__ . '/../../includes/header.php'; ?>

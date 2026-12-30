@@ -323,7 +323,7 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules
          win on ties (Mobile-Friendly-Techniques §9). -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="cmdb" data-mobile-page="cmdb-browse">
     <?php include 'includes/header.php'; ?>

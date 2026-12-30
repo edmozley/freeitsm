@@ -74,7 +74,7 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t('system.custom_fields.' 
         .btn-secondary { background: var(--surface-2, #eceff1); color: var(--text, #333); }
         .cf-error { color: var(--danger-text, #c0392b); font-size: var(--font-size-md, 13px); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="system" data-mobile-page="custom-fields">
     <?php include '../includes/header.php'; ?>

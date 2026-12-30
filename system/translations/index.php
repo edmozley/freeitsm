@@ -73,7 +73,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         .tr-results code { font-size: var(--font-size-sm, 12px); }
         .tr-dim { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
 </head>

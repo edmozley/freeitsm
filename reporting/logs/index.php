@@ -89,7 +89,7 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
         .report-card .card-note.warn { background: var(--warning-bg, #fff4e5); color: var(--warning-text, #9a5b00); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> block (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
 </head>
 <body data-mobile-module="reporting" data-mobile-page="rep-landing">
     <?php include '../includes/header.php'; ?>
