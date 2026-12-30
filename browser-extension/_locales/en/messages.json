@@ -1,0 +1,161 @@
+{
+    "settings_title": {
+        "message": "FreeITSM Watchtower — Settings"
+    },
+    "settings_heading": {
+        "message": "Watchtower Settings"
+    },
+    "server_url": {
+        "message": "Server URL"
+    },
+    "server_hint": {
+        "message": "The base URL of your FreeITSM installation (no trailing slash)."
+    },
+    "connect": {
+        "message": "Connect"
+    },
+    "connect_hint": {
+        "message": "Opens FreeITSM in a new tab: sign in if asked and click Allow. The extension then shows your own Watchtower summary - nothing to copy."
+    },
+    "scope": {
+        "message": "Show"
+    },
+    "mine": {
+        "message": "Mine"
+    },
+    "teams": {
+        "message": "My teams"
+    },
+    "all": {
+        "message": "Everything I can see"
+    },
+    "scope_hint": {
+        "message": "Whose work the summary and the badge count - the same choice as on the Watchtower page."
+    },
+    "cards": {
+        "message": "Cards"
+    },
+    "cards_hint": {
+        "message": "Switch a card off to leave it out of the popup. The list comes from your FreeITSM, so new cards appear here by themselves. Changes are saved straight away."
+    },
+    "paste_key": {
+        "message": "Or paste a key"
+    },
+    "paste_hint": {
+        "message": "Only if Connect does not work in this browser: make a key in FreeITSM under Preferences > Browser extension, paste it here and click Save."
+    },
+    "poll_interval": {
+        "message": "Poll Interval"
+    },
+    "every_1": {
+        "message": "Every 1 minute"
+    },
+    "every_2": {
+        "message": "Every 2 minutes"
+    },
+    "every_5": {
+        "message": "Every 5 minutes"
+    },
+    "every_10": {
+        "message": "Every 10 minutes"
+    },
+    "every_15": {
+        "message": "Every 15 minutes"
+    },
+    "every_30": {
+        "message": "Every 30 minutes"
+    },
+    "save": {
+        "message": "Save"
+    },
+    "test": {
+        "message": "Test"
+    },
+    "paste_placeholder": {
+        "message": "Paste your API key here"
+    },
+    "toggle_key": {
+        "message": "Show/hide"
+    },
+    "connect_title": {
+        "message": "FreeITSM Watchtower - Connect"
+    },
+    "connecting": {
+        "message": "Connecting..."
+    },
+    "cards_saved": {
+        "message": "Cards saved."
+    },
+    "enter_address": {
+        "message": "Enter your FreeITSM address first."
+    },
+    "allow_access": {
+        "message": "Enter a full address such as https://helpdesk.example.com, and choose Allow when the browser asks for access to it."
+    },
+    "finish_connect": {
+        "message": "Finish in the FreeITSM tab: click Allow."
+    },
+    "enter_url": {
+        "message": "Please enter a server URL."
+    },
+    "enter_key": {
+        "message": "Please enter an API key."
+    },
+    "save_access": {
+        "message": "Not saved: enter a full address such as https://helpdesk.example.com, and choose Allow when the browser asks for access to it."
+    },
+    "saved": {
+        "message": "Settings saved."
+    },
+    "enter_both": {
+        "message": "Enter both server URL and API key before testing."
+    },
+    "testing": {
+        "message": "Testing connection..."
+    },
+    "key_missing": {
+        "message": "Failed: API key missing or not sent correctly."
+    },
+    "rate_limited": {
+        "message": "Rate limited. The connection works, but too many requests were sent."
+    },
+    "test_success": {
+        "message": "Connection successful! Watchtower data received."
+    },
+    "choose_cards": {
+        "message": "Connect to a FreeITSM 6.1 or later to choose cards."
+    },
+    "failed": {
+        "message": "Failed: {detail}"
+    },
+    "key_invalid": {
+        "message": "Invalid or revoked API key."
+    },
+    "http_error": {
+        "message": "Failed: Server returned HTTP {detail}"
+    },
+    "server_error": {
+        "message": "Connected, but server returned an error: {detail}"
+    },
+    "unknown": {
+        "message": "Unknown"
+    },
+    "connection_failed": {
+        "message": "Connection failed: {detail}"
+    },
+    "http_warning": {
+        "message": "Warning: this address is not https, so your API key travels unencrypted."
+    },
+    "bad_state": {
+        "message": "This did not come from a Connect started in the extension settings, so nothing was changed. Open the settings and click Connect again."
+    },
+    "cancelled": {
+        "message": "Not connected - you chose Cancel. You can close this tab."
+    },
+    "invalid_connection": {
+        "message": "FreeITSM did not send a connection. Open the settings and click Connect again."
+    },
+    "connected": {
+        "message": "Connected. Your Watchtower summary is in the toolbar - you can close this tab."
+    }
+}

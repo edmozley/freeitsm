@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>FreeITSM Watchtower — Settings</title>
+    <title data-i18n="settings_title"></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -186,71 +186,72 @@
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
             </svg>
-            <h1>Watchtower Settings</h1>
+            <h1 data-i18n="settings_heading"></h1>
         </div>
         <div class="form">
             <div class="form-group">
-                <label for="serverUrl">Server URL</label>
+                <label for="serverUrl" data-i18n="server_url"></label>
                 <input type="url" id="serverUrl" placeholder="https://itsm.example.com/freeitsm-app">
-                <div class="hint">The base URL of your FreeITSM installation (no trailing slash).</div>
+                <div class="hint" data-i18n="server_hint"></div>
             </div>
 
             <div class="form-group">
-                <button class="btn btn-primary" id="connectBtn">Connect</button>
-                <div class="hint">Opens FreeITSM in a new tab: sign in if asked and click Allow. The extension then shows your own Watchtower summary - nothing to copy.</div>
+                <button class="btn btn-primary" id="connectBtn" data-i18n="connect"></button>
+                <div class="hint" data-i18n="connect_hint"></div>
             </div>
 
             <div class="form-group">
-                <label for="scope">Show</label>
+                <label for="scope" data-i18n="scope"></label>
                 <select id="scope">
-                    <option value="mine">Mine</option>
-                    <option value="team">My teams</option>
-                    <option value="all">Everything I can see</option>
+                    <option value="mine" data-i18n="mine"></option>
+                    <option value="team" data-i18n="teams"></option>
+                    <option value="all" data-i18n="all"></option>
                 </select>
-                <div class="hint">Whose work the summary and the badge count - the same choice as on the Watchtower page.</div>
+                <div class="hint" data-i18n="scope_hint"></div>
             </div>
 
             <div class="form-group">
-                <label>Cards</label>
+                <label data-i18n="cards"></label>
                 <div id="cardList" class="card-list"></div>
-                <div class="hint">Switch a card off to leave it out of the popup. The list comes from your FreeITSM, so new cards appear here by themselves. Changes are saved straight away.</div>
+                <div class="hint" data-i18n="cards_hint"></div>
             </div>
 
             <div class="form-group">
-                <label for="apiKey">Or paste a key</label>
+                <label for="apiKey" data-i18n="paste_key"></label>
                 <div class="api-key-field">
-                    <input type="password" id="apiKey" placeholder="Paste your API key here">
-                    <button class="toggle-visibility" id="toggleKey" title="Show/hide">
+                    <input type="password" id="apiKey" data-i18n-placeholder="paste_placeholder">
+                    <button class="toggle-visibility" id="toggleKey" data-i18n-title="toggle_key">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
                         </svg>
                     </button>
                 </div>
-                <div class="hint">Only if Connect does not work in this browser: make a key in FreeITSM under Preferences &gt; Browser extension, paste it here and click Save.</div>
+                <div class="hint" data-i18n="paste_hint"></div>
             </div>
 
             <div class="form-group">
-                <label for="pollInterval">Poll Interval</label>
+                <label for="pollInterval" data-i18n="poll_interval"></label>
                 <select id="pollInterval">
-                    <option value="1">Every 1 minute</option>
-                    <option value="2">Every 2 minutes</option>
-                    <option value="5" selected>Every 5 minutes</option>
-                    <option value="10">Every 10 minutes</option>
-                    <option value="15">Every 15 minutes</option>
-                    <option value="30">Every 30 minutes</option>
+                    <option value="1" data-i18n="every_1"></option>
+                    <option value="2" data-i18n="every_2"></option>
+                    <option value="5" selected data-i18n="every_5"></option>
+                    <option value="10" data-i18n="every_10"></option>
+                    <option value="15" data-i18n="every_15"></option>
+                    <option value="30" data-i18n="every_30"></option>
                 </select>
             </div>
 
             <div class="actions">
-                <button class="btn btn-primary" id="saveBtn">Save</button>
-                <button class="btn btn-secondary" id="testBtn">Test</button>
+                <button class="btn btn-primary" id="saveBtn" data-i18n="save"></button>
+                <button class="btn btn-secondary" id="testBtn" data-i18n="test"></button>
             </div>
 
             <div class="status-msg" id="statusMsg"></div>
         </div>
     </div>
 
+    <script src="setup-i18n.js"></script>
     <script src="options.js"></script>
 </body>
 </html>
