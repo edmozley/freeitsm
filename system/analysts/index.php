@@ -493,11 +493,11 @@ try {
          Deactivate / Anonymise / Delete. Filled in by openLeaveModal(). -->
     <div class="modal" id="leaveModal" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
         <div class="modal-content sys-modal">
-            <div class="modal-header sys-modal-head" id="lvTitle">When someone leaves</div>
-            <div class="modal-body sys-modal-body" id="lvBody"><p class="lv-muted">Loading…</p></div>
+            <div class="modal-header sys-modal-head" id="lvTitle"><?php echo htmlspecialchars(t('system.interface_labels.when_someone_leaves'), ENT_QUOTES, 'UTF-8'); ?></div>
+            <div class="modal-body sys-modal-body" id="lvBody"><p class="lv-muted"><?php echo htmlspecialchars(t('system.interface_labels.loading'), ENT_QUOTES, 'UTF-8'); ?></p></div>
             <div class="modal-footer sys-modal-foot">
-                <button type="button" class="btn btn-secondary" onclick="closeLeaveModal()">Cancel</button>
-                <button type="button" class="btn btn-primary" id="lvGo" onclick="runLeaveAction()" disabled>Deactivate</button>
+                <button type="button" class="btn btn-secondary" onclick="closeLeaveModal()"><?php echo htmlspecialchars(t('system.interface_labels.cancel'), ENT_QUOTES, 'UTF-8'); ?></button>
+                <button type="button" class="btn btn-primary" id="lvGo" onclick="runLeaveAction()" disabled><?php echo htmlspecialchars(t('system.interface_labels.deactivate'), ENT_QUOTES, 'UTF-8'); ?></button>
             </div>
         </div>
     </div>

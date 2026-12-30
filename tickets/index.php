@@ -1382,7 +1382,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/ticket-participants.js?v=5"></script>
     <script src="../assets/js/ticket-forms.js?v=6"></script>
     <script src="../assets/js/tickets-table.js?v=7"></script>
-    <script src="../assets/js/mobile.js?v=91"></script>
+    <script src="../assets/js/mobile.js?v=92"></script>
     <script>
     // Auto-check mailboxes every 60 seconds - and refresh the inbox whenever
     // ANYTHING new has arrived, however it came in.

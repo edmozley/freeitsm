@@ -555,4 +555,10 @@ abc.co.uk',
         'reason_no_match' => 'no case matched, so Default',
         'nothing_to_do' => 'Nothing to do on this path.',
     ],
+    'interface_labels' => [
+        'condition' => 'Condition',
+        'trigger' => 'Trigger',
+        'action' => 'Action',
+        'load_failed' => 'Load failed',
+    ],
 ];

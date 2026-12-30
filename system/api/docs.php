@@ -196,7 +196,7 @@ $__extrasJson = $__spec ? json_encode($__spec['extras']) : '{}';
     <div class="docs-shell">
         <nav class="docs-nav">
             <div class="nav-search">
-                <input type="text" id="navSearch" placeholder="Search endpoints…  ( / )" autocomplete="off">
+                <input type="text" id="navSearch" placeholder="<?php echo htmlspecialchars(t('system.interface_labels.search_endpoints'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off">
             </div>
             <div class="nav-tree" id="navTree"></div>
         </nav>

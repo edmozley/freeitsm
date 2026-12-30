@@ -100,28 +100,28 @@ $capabilityGroups = capGroups();   // generated from the registry — add a Cap:
             <p class="sys-subtitle">
                 Roles let you hand a slice of administration to someone who isn't a full System administrator —
                 for example, letting a training lead manage the LMS without giving them the run of System.
-                A role grants one or more <strong>settings capabilities</strong>; assign it to analysts or whole teams.
+                <?php echo strtr(htmlspecialchars(t('system.interface_labels.roles_help'), ENT_QUOTES, 'UTF-8'), ['&lt;strong&gt;' => '<strong>', '&lt;/strong&gt;' => '</strong>']); ?>
                 System administrators already have everything, so they don't need a role.
             </p>
         </div></div>
 
         <div class="roles-head">
-            <h2>Roles</h2>
-            <button class="btn btn-primary" onclick="Roles.openCreate()">Add</button>
+            <h2><?php echo htmlspecialchars(t('system.interface_labels.roles'), ENT_QUOTES, 'UTF-8'); ?></h2>
+            <button class="btn btn-primary" onclick="Roles.openCreate()"><?php echo htmlspecialchars(t('system.interface_labels.add'), ENT_QUOTES, 'UTF-8'); ?></button>
         </div>
 
         <table class="roles-table">
             <thead>
                 <tr>
-                    <th>Name</th>
-                    <th>Grants</th>
-                    <th>Assigned to</th>
-                    <th>Status</th>
-                    <th style="width: 110px;">Actions</th>
+                    <th><?php echo htmlspecialchars(t('system.interface_labels.name'), ENT_QUOTES, 'UTF-8'); ?></th>
+                    <th><?php echo htmlspecialchars(t('system.interface_labels.grants'), ENT_QUOTES, 'UTF-8'); ?></th>
+                    <th><?php echo htmlspecialchars(t('system.interface_labels.assigned_to'), ENT_QUOTES, 'UTF-8'); ?></th>
+                    <th><?php echo htmlspecialchars(t('system.interface_labels.status'), ENT_QUOTES, 'UTF-8'); ?></th>
+                    <th style="width: 110px;"><?php echo htmlspecialchars(t('system.interface_labels.actions'), ENT_QUOTES, 'UTF-8'); ?></th>
                 </tr>
             </thead>
             <tbody id="rolesBody">
-                <tr><td colspan="5" class="roles-empty">Loading…</td></tr>
+                <tr><td colspan="5" class="roles-empty"><?php echo htmlspecialchars(t('system.interface_labels.loading'), ENT_QUOTES, 'UTF-8'); ?></td></tr>
             </tbody>
         </table>
     </div>
@@ -130,21 +130,21 @@ $capabilityGroups = capGroups();   // generated from the registry — add a Cap:
     <!-- Create modal (name only; capabilities/assignments set on edit) -->
     <div class="modal" id="createModal">
         <div class="modal-content sys-modal">
-            <div class="modal-header sys-modal-head">Add role</div>
+            <div class="modal-header sys-modal-head"><?php echo htmlspecialchars(t('system.interface_labels.add_role'), ENT_QUOTES, 'UTF-8'); ?></div>
             <form id="createForm" class="sys-modal-form">
                 <div class="sys-modal-body">
                 <div class="form-group">
-                    <label>Name *</label>
+                    <label><?php echo htmlspecialchars(t('system.interface_labels.name_more'), ENT_QUOTES, 'UTF-8'); ?></label>
                     <input type="text" id="cName" required placeholder="e.g. LMS Manager">
                 </div>
                 <div class="form-group">
-                    <label>Description</label>
-                    <input type="text" id="cDescription" placeholder="What is this role for?">
+                    <label><?php echo htmlspecialchars(t('system.interface_labels.description'), ENT_QUOTES, 'UTF-8'); ?></label>
+                    <input type="text" id="cDescription" placeholder="<?php echo htmlspecialchars(t('system.interface_labels.what_is_this_role_for'), ENT_QUOTES, 'UTF-8'); ?>">
                 </div>
                 </div>
                 <div class="modal-actions sys-modal-foot">
-                    <button type="button" class="btn btn-secondary" onclick="Roles.close('createModal')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Create</button>
+                    <button type="button" class="btn btn-secondary" onclick="Roles.close('createModal')"><?php echo htmlspecialchars(t('system.interface_labels.cancel'), ENT_QUOTES, 'UTF-8'); ?></button>
+                    <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('system.interface_labels.create'), ENT_QUOTES, 'UTF-8'); ?></button>
                 </div>
             </form>
         </div>
@@ -153,30 +153,30 @@ $capabilityGroups = capGroups();   // generated from the registry — add a Cap:
     <!-- Edit modal (identity + capabilities + assignments, saved as a unit) -->
     <div class="modal" id="editModal">
         <div class="modal-content sys-modal">
-            <div class="modal-header sys-modal-head" id="editTitle">Edit role</div>
+            <div class="modal-header sys-modal-head" id="editTitle"><?php echo htmlspecialchars(t('system.interface_labels.edit_role'), ENT_QUOTES, 'UTF-8'); ?></div>
             <form id="editForm" class="sys-modal-form">
                 <input type="hidden" id="eId">
                 <div class="rl-modal-body sys-modal-body">
                     <div class="form-group">
-                        <label>Name *</label>
+                        <label><?php echo htmlspecialchars(t('system.interface_labels.name_more'), ENT_QUOTES, 'UTF-8'); ?></label>
                         <input type="text" id="eName" required>
                     </div>
                     <div class="form-group">
-                        <label>Description</label>
+                        <label><?php echo htmlspecialchars(t('system.interface_labels.description'), ENT_QUOTES, 'UTF-8'); ?></label>
                         <input type="text" id="eDescription">
                     </div>
                     <div class="form-group">
-                        <label><input type="checkbox" id="eActive" checked> Active</label>
+                        <label><input type="checkbox" id="eActive" checked> <?php echo htmlspecialchars(t('system.interface_labels.active'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
 
                     <div class="rl-section">
-                        <h4>Grants</h4>
-                        <p>The settings this role lets its holders manage. Tick what they should be able to configure.</p>
+                        <h4><?php echo htmlspecialchars(t('system.interface_labels.grants'), ENT_QUOTES, 'UTF-8'); ?></h4>
+                        <p><?php echo htmlspecialchars(t('system.interface_labels.the_settings_this_role_lets_its_holders_mana'), ENT_QUOTES, 'UTF-8'); ?></p>
                         <div id="capGroups"></div>
                     </div>
 
                     <div class="rl-section">
-                        <h4>Analysts</h4>
+                        <h4><?php echo htmlspecialchars(t('system.interface_labels.analysts'), ENT_QUOTES, 'UTF-8'); ?></h4>
                         <p>People who hold this role directly.</p>
                         <div class="rl-picker" id="analystPicker"></div>
                     </div>

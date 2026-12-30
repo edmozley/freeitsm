@@ -86,9 +86,9 @@ $ready = assetLabelsSchemaReady($conn);
 </head>
 <body>
 <div class="bar">
-    <h1>Assign asset tags</h1>
+    <h1><?php echo htmlspecialchars(t('asset-management.interface_labels.assign_asset_tags'), ENT_QUOTES, 'UTF-8'); ?></h1>
     <span class="counter" id="counter"></span>
-    <a href="./">Back to Assets</a>
+    <a href="./"><?php echo htmlspecialchars(t('asset-management.interface_labels.back_to_assets'), ENT_QUOTES, 'UTF-8'); ?></a>
 </div>
 
 <div class="wrap">
@@ -98,8 +98,8 @@ $ready = assetLabelsSchemaReady($conn);
     <div class="card">
         <label class="step-label" for="findInput">1 · Scan the asset</label>
         <input class="big" id="findInput" autocomplete="off" autocapitalize="characters" spellcheck="false"
-               placeholder="Serial, hostname or existing tag" autofocus>
-        <p class="step-hint">Point a barcode scanner at the manufacturer's serial sticker, or type it. A scanner is just a keyboard — no setup needed.</p>
+               placeholder="<?php echo htmlspecialchars(t('asset-management.interface_labels.serial_hostname_or_existing_tag'), ENT_QUOTES, 'UTF-8'); ?>" autofocus>
+        <p class="step-hint"><?php echo htmlspecialchars(t('asset-management.interface_labels.point_a_barcode_scanner_at_the_manufacturer'), ENT_QUOTES, 'UTF-8'); ?></p>
         <div id="findResult"></div>
     </div>
 
@@ -107,16 +107,16 @@ $ready = assetLabelsSchemaReady($conn);
         <label class="step-label" for="tagInput">2 · The tag going on it</label>
         <input class="big" id="tagInput" autocomplete="off" autocapitalize="characters" spellcheck="false"
                maxlength="64" placeholder="e.g. LT0001">
-        <p class="step-hint">Scan the pre-printed tag, or type it. Saving moves straight back to step 1 for the next one.</p>
+        <p class="step-hint"><?php echo htmlspecialchars(t('asset-management.interface_labels.scan_the_pre_printed_tag_or_type_it_saving_m'), ENT_QUOTES, 'UTF-8'); ?></p>
         <div class="btn-row">
-            <button onclick="resetLoop()">Skip</button>
+            <button onclick="resetLoop()"><?php echo htmlspecialchars(t('asset-management.interface_labels.skip'), ENT_QUOTES, 'UTF-8'); ?></button>
             <button class="primary" onclick="saveTag()">Save &amp; next</button>
         </div>
         <div id="tagResult"></div>
     </div>
 
     <div class="card" id="doneCard" style="display:none;">
-        <label class="step-label">Tagged in this session</label>
+        <label class="step-label"><?php echo htmlspecialchars(t('asset-management.interface_labels.tagged_in_this_session'), ENT_QUOTES, 'UTF-8'); ?></label>
         <ul class="done-list" id="doneList"></ul>
     </div>
 <?php endif; ?>

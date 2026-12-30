@@ -2948,4 +2948,13 @@ return [
         'help_p12' => '<strong>Transfer</strong> on an item moves stock from one store to another - out of one, into the other, at the item\'s value, so the total never changes and the history says where it went. Undoing either half undoes both. A ticket takes from the store at its location, or the nearest one above it; under <strong>Where a ticket\'s consumables come from</strong> you can choose the first store instead. A store is switched off, never deleted, and only once its stock has been transferred elsewhere.',
         'help_p7' => '<strong>Differences</strong> shows what stock takes found missing or extra, month by month, in money or units, and the items that go missing most. Missing and extra are shown apart, so one never hides the other.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Assign asset tags',
+        'back_to_assets' => 'Back to Assets',
+        'serial_hostname_or_existing_tag' => 'Serial, hostname or existing tag',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Point a barcode scanner at the manufacturer\'s serial sticker, or type it. A scanner is just a keyboard — no setup needed.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Scan the pre-printed tag, or type it. Saving moves straight back to step 1 for the next one.',
+        'skip' => 'Skip',
+        'tagged_in_this_session' => 'Tagged in this session',
+    ],
 ];
