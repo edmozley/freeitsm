@@ -46,6 +46,11 @@ function sla_build_breach_email(array $merge, array $state, string $targetType, 
     $statusLine = $label($breach ? 'tickets.sla_email.over' : 'tickets.sla_email.remaining', [
         'time' => sla_format_minutes(abs((int)$target['remaining_minutes'])),
     ]);
+    // TRAP: the row labels below are BORROWED from the ticket queue's column
+    // headings and the preview panel (tickets.queue.columns.*, common.preview.*,
+    // tickets.list.unassigned) so every language already has them. Renaming one
+    // of those headings renames it in this email too; give the email its own
+    // sla_email.* key first if the two ever need to differ (PR #666 review).
     $assignee = $merge['analyst_name'] !== '' ? htmlspecialchars($merge['analyst_name']) : '<em>' . $label('tickets.list.unassigned') . '</em>';
 
     $body = '
