@@ -1393,6 +1393,14 @@
         overflow-x: auto;
         overscroll-behavior-x: contain;
         -webkit-overflow-scrolling: touch;
+        /* Mobile polish (Style Guide section 6): on the Domains table the page
+           itself came out 75px wider than the phone - something in the
+           scroller's header row still counted towards the page's width - so
+           the whole screen slid sideways. contain: paint keeps everything the
+           scroller holds inside it (the page measured 390px again). Safe here
+           because the table's popovers and dialogs are added to <body>, not
+           inside this box (data-table.js), so nothing fixed is clipped. */
+        contain: paint;
     }
     /* Let the table take the width it needs INSIDE the scroller instead of
        cramming every column into 360px — one word per line is not a table. */
@@ -8034,12 +8042,21 @@
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
         margin-bottom: 14px;
+        /* Mobile polish (Style Guide section 6): each tab's negative 2px bottom margin
+           (it sits on the strip's line) made the strip 2px taller than its
+           box, so it scrolled vertically too and wobbled under a thumb
+           (Techniques 12). No vertical scroll, and the line is an inset shadow
+           the active tab's own 2px underline paints over. */
+        overflow-y: hidden;
+        border-bottom: none;
+        box-shadow: inset 0 -2px 0 var(--border, #e0e0e0);
     }
     [data-mobile-module="lms"] .lms-tabs::-webkit-scrollbar { display: none; }
     [data-mobile-module="lms"] .lms-tab {
         flex: 0 0 auto;
         white-space: nowrap;
         min-height: 42px;
+        margin-bottom: 0;
     }
 
     /* `justify-content: space-between` on a row holding a heading and a button

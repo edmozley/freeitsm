@@ -1793,6 +1793,56 @@
 
         toolbar.appendChild(moreBtn);
         toolbar.appendChild(panel);
+        watchToolbarFit(toolbar, panel, moreBtn, KEEP);
+    }
+
+    // Mobile polish (2026-12-30, Ed's screenshot - a ninth button peeping at
+    // the right edge): the overflow above is built ONCE, but some buttons
+    // (Checklist, Watch, Forms) arrive after it from their own fetches and
+    // landed in the bar beside "...", so it was 416px wide on a 390px phone and
+    // "..." itself was cut off. Any action button that turns up later goes
+    // behind "..." too, and then the bar is trimmed by MEASURE until it fits.
+    // TRAP: moves only on a phone and only buttons that are direct children of
+    // this toolbar; the observer ignores its own moves (busy flag).
+    function watchToolbarFit(toolbar, panel, moreBtn, keep) {
+        var busy = false;
+        // Buttons moved later go BEFORE the ones moved at build time, so the
+        // menu keeps the bar's own order (Forward, Schedule, Audit, Export...).
+        var firstBuilt = panel.firstChild;
+        var seq = 0;
+        function fit() {
+            if (busy || !mq.matches || !toolbar.isConnected) return;
+            busy = true;
+            var shown = Array.prototype.filter.call(toolbar.children, function (el) {
+                return el.classList && el.classList.contains('action-btn') && el !== moreBtn;
+            });
+            // Each button's place in the bar, stamped the first time it is
+            // seen, so the moved ones can be put back in that order below.
+            shown.forEach(function (b) { if (!b.dataset.mOrd) b.dataset.mOrd = String(++seq); });
+            // Late arrivals past the first `keep` go into the panel, in order.
+            shown.slice(keep).forEach(function (b) {
+                b.addEventListener('click', function () { panel.style.display = 'none'; });
+                panel.insertBefore(b, firstBuilt && firstBuilt.parentNode === panel ? firstBuilt : null);
+            });
+            shown = shown.slice(0, keep);
+            // Then by width: never wider than the screen.
+            while (shown.length > 1 && toolbar.scrollWidth > toolbar.clientWidth + 1) {
+                var last = shown.pop();
+                last.addEventListener('click', function () { panel.style.display = 'none'; });
+                panel.insertBefore(last, panel.firstChild);
+            }
+            // The moved ones, in the bar's order, ahead of the build-time ones.
+            Array.prototype.filter.call(panel.children, function (el) { return !!el.dataset.mOrd; })
+                .sort(function (a, b) { return a.dataset.mOrd - b.dataset.mOrd; })
+                .forEach(function (b) { panel.insertBefore(b, firstBuilt && firstBuilt.parentNode === panel ? firstBuilt : null); });
+            // The "..." and its panel stay last - moved ONLY when out of place,
+            // because every move is a childList change this observer hears.
+            if (toolbar.lastChild !== panel) toolbar.appendChild(panel);
+            if (moreBtn.nextSibling !== panel) toolbar.insertBefore(moreBtn, panel);
+            busy = false;
+        }
+        fit();
+        if (window.MutationObserver) new MutationObserver(fit).observe(toolbar, { childList: true });
     }
 
     // ---- Audit history: its own full-screen sheet (LAYER 10) ---------------

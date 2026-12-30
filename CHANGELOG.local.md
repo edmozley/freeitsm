@@ -14,6 +14,9 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3831 | Domains, table views | Fix      | On a phone the Domains table page was 75px wider than the screen, so the whole page slid sideways; the shared table box now keeps everything it holds inside it (contain: paint), for every table view (mobile polish). |
+| 3830 | LMS               | Fix         | On a phone the Courses / Groups / Assignments / Progress tab strip also scrolled 2px up and down, so it wobbled under a thumb; it now only scrolls sideways and the active tab keeps its underline (mobile polish). |
+| 3829 | Tickets           | Fix         | On a phone an open ticket's bottom bar showed eight buttons plus a cut-off ... (416px on a 390px screen) because Checklist, Watch and Forms arrive after the bar is built; late buttons now go behind ... in the bar's own order and the bar is trimmed to fit the screen (mobile polish). |
 | 3828 | Knowledge         | Fix         | On a phone the Details layout's column headings stuck 12px below the top of the list, so rows showed through the gap above them while scrolling; they now sit flush (mobile polish). |
 | 3827 | Major incidents   | Improvement | On a phone the Link child tickets list fills the whole screen instead of stopping at 320px with half the screen empty, and each ticket shows its number and status on one line with the subject under it (mobile polish). |
 | 3826 | Access            | Improvement | On a phone Access services is one card per service (owner, groups, members, given by, with its buttons along the bottom) instead of a table that slid sideways under your thumb (mobile polish). |
