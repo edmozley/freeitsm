@@ -83,14 +83,14 @@ function storageAlertText(string $locale, string $event, array $values): array
     $tr = fn(string $key, array $args = []) => I18n::tFor($locale, 'common.bell.' . $key, $args);
     if ($event === 'location') {
         $message = $tr('location_body', $values);
-        if ($values['queued'] > 0) $message .= ' ' . $tr('queued', $values);
+        if (($values['queued'] ?? 0) > 0) $message .= ' ' . $tr('queued', $values);
     } else {
-        $outcome = $values['outcome'];
+        $outcome = (string)($values['outcome'] ?? '');
         if (in_array($outcome, ['old_copies_removed', 'finished_kept_old_copies', 'ended_same_location_nothing_deleted'], true)) {
             $values['outcome'] = $tr($outcome);
         }
         $message = $tr('move_body', $values);
-        if ($values['count'] > 0) $message .= ' ' . $tr('unfinished', $values);
+        if (($values['count'] ?? 0) > 0) $message .= ' ' . $tr('unfinished', $values);
     }
     return [$tr($event), $message];
 }
