@@ -1281,7 +1281,7 @@ async function moveTicketCompany(targetId) {
             showToast('Could not move ticket: ' + (data.error || 'unknown error'), 'error');
         }
     } catch (e) {
-        showToast('Failed to move ticket', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_move_ticket'), 'error');
     }
 }
 
@@ -2220,7 +2220,7 @@ async function loadEmails() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to load emails', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_load_emails'), 'error');
     }
 }
 
@@ -3873,16 +3873,16 @@ async function loadLinkProblemList() {
     list.innerHTML = '<div class="lp-empty">Loading…</div>';
     try {
         const data = await fetch('../api/problem-management/list.php?q=' + encodeURIComponent(q.trim())).then(r => r.json());
-        if (!data.success) { list.innerHTML = '<div class="lp-empty">' + escapeHtml(data.error || 'Failed to load') + '</div>'; return; }
+        if (!data.success) { list.innerHTML = '<div class="lp-empty">' + escapeHtml(data.error || window.t('tickets.inbox_ui.load_failed')) + '</div>'; return; }
         const createRow = `<div class="lp-row lp-create" onclick="createProblemFromIncident()">
-            <span class="lp-plus">＋</span><span>Create a new problem from this incident</span></div>`;
+            <span class="lp-plus">＋</span><span>${escapeHtml(window.t('tickets.inbox_ui.new_problem'))}</span></div>`;
         const open = (data.problems || []).filter(p => p.is_closed != 1);
         const rows = open.map(p => `<div class="lp-row" onclick="pickProblem(${p.id})">
             <span class="lp-num">${escapeHtml(p.problem_number || ('#' + p.id))}</span>
             <span class="lp-title">${escapeHtml(p.title || '')}</span>
             <span class="lp-status">${escapeHtml(p.status_name || '')}</span></div>`).join('');
-        list.innerHTML = createRow + (rows || '<div class="lp-empty">' + (q.trim() ? 'No matching open problems.' : 'No open problems yet — create one above.') + '</div>');
-    } catch (e) { list.innerHTML = '<div class="lp-empty">Failed to load problems</div>'; }
+        list.innerHTML = createRow + (rows || '<div class="lp-empty">' + (q.trim() ? escapeHtml(window.t('tickets.inbox_ui.no_match_problem')) : escapeHtml(window.t('tickets.inbox_ui.empty_problem'))) + '</div>');
+    } catch (e) { list.innerHTML = '<div class="lp-empty">' + escapeHtml(window.t('tickets.inbox_ui.load_problem_failed')) + '</div>'; }
 }
 /** Links the ticket to the problem that was clicked. */
 function pickProblem(problemId) { doLinkTicketProblem({ problem_id: problemId }); }
@@ -3894,9 +3894,9 @@ async function createProblemFromIncident() {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ title: title, description: '' })
         }).then(r => r.json());
-        if (!cr.success) { showToast('Could not create problem: ' + (cr.error || ''), 'error'); return; }
+        if (!cr.success) { showToast(window.t('tickets.inbox_ui.could_not_create_problem', { error: cr.error || '' }), 'error'); return; }
         doLinkTicketProblem({ problem_id: cr.id });
-    } catch (e) { showToast('Failed to create problem', 'error'); }
+    } catch (e) { showToast(window.t('tickets.inbox_ui.failed_to_create_problem'), 'error'); }
 }
 /** Links the dialog's ticket to a problem, closes the dialog and reloads the ticket if it is open. */
 async function doLinkTicketProblem(target) {
@@ -3907,11 +3907,11 @@ async function doLinkTicketProblem(target) {
         });
         const data = await res.json();
         if (data.success) {
-            showToast('Linked to problem', 'success');
+            showToast(window.t('tickets.inbox_ui.linked_to_problem'), 'success');
             closeLinkProblemModal();
             if (currentEmail && currentEmail.ticket_id == linkProblemTicketId) selectEmail(currentEmail.id, {refresh: true});
-        } else showToast('Could not link: ' + (data.error || 'unknown error'), 'error');
-    } catch (e) { showToast('Failed to link problem', 'error'); }
+        } else showToast(window.t('tickets.inbox_ui.could_not_link', { error: data.error || window.t('tickets.inbox_ui.unknown_error') }), 'error');
+    } catch (e) { showToast(window.t('tickets.inbox_ui.failed_to_link_problem'), 'error'); }
 }
 /** Removes the link between the open ticket and a problem, then reloads the ticket. */
 async function unlinkTicketFromProblem(problemId) {
@@ -3922,9 +3922,9 @@ async function unlinkTicketFromProblem(problemId) {
             body: JSON.stringify({ problem_id: problemId, ticket_id: currentEmail.ticket_id })
         });
         const data = await res.json();
-        if (data.success) { showToast('Unlinked', 'success'); selectEmail(currentEmail.id, {refresh: true}); }
-        else showToast(data.error || 'Failed', 'error');
-    } catch (e) { showToast('Failed', 'error'); }
+        if (data.success) { showToast(window.t('tickets.inbox_ui.unlinked'), 'success'); selectEmail(currentEmail.id, {refresh: true}); }
+        else showToast(data.error || window.t('tickets.inbox_ui.failed'), 'error');
+    } catch (e) { showToast(window.t('tickets.inbox_ui.failed'), 'error'); }
 }
 
 // Right-click "Link to change…" — targets whichever ticket was right-clicked,
@@ -3963,9 +3963,9 @@ async function loadLinkChangeList() {
     list.innerHTML = '<div class="lp-empty">Loading…</div>';
     try {
         const data = await fetch('../api/change-management/list.php?for_ticket=' + encodeURIComponent(linkChangeTicketId || '') + '&search=' + encodeURIComponent(q.trim())).then(r => r.json());
-        if (!data.success) { list.innerHTML = '<div class="lp-empty">' + escapeHtml(data.error || 'Failed to load') + '</div>'; return; }
+        if (!data.success) { list.innerHTML = '<div class="lp-empty">' + escapeHtml(data.error || window.t('tickets.inbox_ui.load_failed')) + '</div>'; return; }
         const createRow = `<div class="lp-row lp-create" onclick="createChangeFromIncident()">
-            <span class="lp-plus">＋</span><span>Create a new change from this ticket</span></div>`;
+            <span class="lp-plus">＋</span><span>${escapeHtml(window.t('tickets.inbox_ui.new_change'))}</span></div>`;
         const rows = (data.changes || []).map(c => {
             const ref = 'CHG-' + String(c.id).padStart(4, '0');
             return `<div class="lp-row" onclick="pickChange(${c.id})">
@@ -3973,8 +3973,8 @@ async function loadLinkChangeList() {
             <span class="lp-title">${escapeHtml(c.title || '')}</span>
             <span class="lp-status">${escapeHtml(c.status || '')}</span></div>`;
         }).join('');
-        list.innerHTML = createRow + (rows || '<div class="lp-empty">' + (q.trim() ? 'No matching changes.' : 'No changes yet — create one above.') + '</div>');
-    } catch (e) { list.innerHTML = '<div class="lp-empty">Failed to load changes</div>'; }
+        list.innerHTML = createRow + (rows || '<div class="lp-empty">' + (q.trim() ? escapeHtml(window.t('tickets.inbox_ui.no_match_change')) : escapeHtml(window.t('tickets.inbox_ui.empty_change'))) + '</div>');
+    } catch (e) { list.innerHTML = '<div class="lp-empty">' + escapeHtml(window.t('tickets.inbox_ui.load_change_failed')) + '</div>'; }
 }
 /** Links the ticket to the change that was clicked. */
 function pickChange(changeId) { doLinkTicketChange(changeId); }
@@ -3986,9 +3986,9 @@ async function createChangeFromIncident() {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ title: title })
         }).then(r => r.json());
-        if (!cr.success) { showToast('Could not create change: ' + (cr.error || ''), 'error'); return; }
+        if (!cr.success) { showToast(window.t('tickets.inbox_ui.could_not_create_change', { error: cr.error || '' }), 'error'); return; }
         doLinkTicketChange(cr.change_id);
-    } catch (e) { showToast('Failed to create change', 'error'); }
+    } catch (e) { showToast(window.t('tickets.inbox_ui.failed_to_create_change'), 'error'); }
 }
 /** Links the dialog's ticket to a change, closes the dialog and reloads the ticket if it is open. */
 async function doLinkTicketChange(changeId) {
@@ -3999,11 +3999,11 @@ async function doLinkTicketChange(changeId) {
         });
         const data = await res.json();
         if (data.success) {
-            showToast('Linked to change', 'success');
+            showToast(window.t('tickets.inbox_ui.linked_to_change'), 'success');
             closeLinkChangeModal();
             if (currentEmail && currentEmail.ticket_id == linkChangeTicketId) selectEmail(currentEmail.id, {refresh: true});
-        } else showToast('Could not link: ' + (data.error || 'unknown error'), 'error');
-    } catch (e) { showToast('Failed to link change', 'error'); }
+        } else showToast(window.t('tickets.inbox_ui.could_not_link', { error: data.error || window.t('tickets.inbox_ui.unknown_error') }), 'error');
+    } catch (e) { showToast(window.t('tickets.inbox_ui.failed_to_link_change'), 'error'); }
 }
 /** Removes the link between the open ticket and a change, then reloads the ticket. */
 async function unlinkTicketFromChange(changeId) {
@@ -4014,9 +4014,9 @@ async function unlinkTicketFromChange(changeId) {
             body: JSON.stringify({ change_id: changeId, ticket_id: currentEmail.ticket_id })
         });
         const data = await res.json();
-        if (data.success) { showToast('Unlinked', 'success'); selectEmail(currentEmail.id, {refresh: true}); }
-        else showToast(data.error || 'Failed', 'error');
-    } catch (e) { showToast('Failed', 'error'); }
+        if (data.success) { showToast(window.t('tickets.inbox_ui.unlinked'), 'success'); selectEmail(currentEmail.id, {refresh: true}); }
+        else showToast(data.error || window.t('tickets.inbox_ui.failed'), 'error');
+    } catch (e) { showToast(window.t('tickets.inbox_ui.failed'), 'error'); }
 }
 
 // ============================================================
@@ -4155,7 +4155,7 @@ async function undoMerge(mergeId) {
         });
         const data = await res.json();
         if (!data.success) {
-            showToast(data.error || 'Could not undo the merge', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.could_not_undo_the_merge'), 'error');
             return;
         }
         showToast(t('tickets.merge.undo_done').replace('%s', data.source_ticket_number || ''), 'success');
@@ -4163,7 +4163,7 @@ async function undoMerge(mergeId) {
         if (typeof loadFolderCounts === 'function') loadFolderCounts();
         selectEmailByTicketId(data.source_ticket_id);
     } catch (e) {
-        showToast('Could not undo the merge', 'error');
+        showToast(window.t('tickets.inbox_ui.could_not_undo_the_merge'), 'error');
     }
 }
 
@@ -4287,7 +4287,7 @@ function buildLinksSection(email, workspace = false) {
     // get out of the way when they do.
     const body = pills.length
         ? pills.join('')
-        : `<span class="links-strip-empty" id="linksStripEmpty">Not linked to anything yet</span>`;
+        : `<span class="links-strip-empty" id="linksStripEmpty">${escapeHtml(window.t('tickets.inbox_ui.empty'))}</span>`;
 
     return `<div class="problem-strip links-strip">
         <span class="problem-strip-label">Links</span>
@@ -4323,7 +4323,7 @@ function ticketModuleOn(key) {
 /** Shared by the reading pane's Links strip and the workspace action row. */
 function buildLinkActions() {
     return `        <div class="link-add-wrap">
-            <button class="problem-link-btn" onclick="toggleLinkAddMenu(event)">Link to… ▾</button>
+            <button class="problem-link-btn" onclick="toggleLinkAddMenu(event)">${escapeHtml(window.t('tickets.inbox_ui.menu'))} ▾</button>
             <div class="link-add-menu" id="linkAddMenu">
                 ${ticketModuleOn('problems') ? `<button type="button" onclick="linkAddChoose('problem')">Problem</button>` : ''}
                 ${ticketModuleOn('changes') ? `<button type="button" onclick="linkAddChoose('change')">Change</button>` : ''}
@@ -4989,11 +4989,11 @@ async function pickLinkTicket(targetId) {
         });
         const data = await res.json();
         if (data.success) {
-            showToast('Tickets linked', 'success');
+            showToast(window.t('tickets.inbox_ui.tickets_linked'), 'success');
             closeLinkTicketModal();
             if (currentEmail && currentEmail.ticket_id == linkTicketSourceId) selectEmail(currentEmail.id, {refresh: true});
         } else showToast(data.error || 'Could not link', 'error');
-    } catch (e) { showToast('Failed to link tickets', 'error'); }
+    } catch (e) { showToast(window.t('tickets.inbox_ui.failed_to_link_tickets'), 'error'); }
 }
 
 /** Removes a ticket-to-ticket link and refreshes the open ticket. */
@@ -5004,9 +5004,9 @@ async function unlinkTicketLink(linkId) {
             body: JSON.stringify({ link_id: linkId })
         });
         const data = await res.json();
-        if (data.success) { showToast('Unlinked', 'success'); if (currentEmail) selectEmail(currentEmail.id, {refresh: true}); }
-        else showToast(data.error || 'Failed', 'error');
-    } catch (e) { showToast('Failed', 'error'); }
+        if (data.success) { showToast(window.t('tickets.inbox_ui.unlinked'), 'success'); if (currentEmail) selectEmail(currentEmail.id, {refresh: true}); }
+        else showToast(data.error || window.t('tickets.inbox_ui.failed'), 'error');
+    } catch (e) { showToast(window.t('tickets.inbox_ui.failed'), 'error'); }
 }
 
 /**
@@ -5524,7 +5524,7 @@ async function assignDepartment() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to assign department', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_assign_department'), 'error');
     }
 }
 
@@ -5562,7 +5562,7 @@ async function assignTicketType() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to assign ticket type', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_assign_ticket_type'), 'error');
     }
 }
 
@@ -5604,14 +5604,14 @@ async function assignTeam() {
             // grouping the folders themselves are teams.
             loadFolderCounts();
         } else {
-            showToast(data.error || 'Failed', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.failed'), 'error');
             // Put the picker back to what the ticket actually holds rather than
             // leaving the screen showing a value the save refused.
             sel.value = currentEmail.assigned_team_id || '';
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed', 'error');
+        showToast(window.t('tickets.inbox_ui.failed'), 'error');
         sel.value = currentEmail.assigned_team_id || '';
     }
 }
@@ -5692,14 +5692,14 @@ async function assignClassificationField(selectId, field, auditLabel) {
             await logAudit(currentEmail.ticket_id, auditLabel, oldValue, newValue);
             currentEmail[field] = newId;
         } else {
-            showToast(data.error || 'Failed', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.failed'), 'error');
             // Put the picker back to what the ticket actually holds, rather than
             // leaving the screen showing a value the save refused.
             sel.value = currentEmail[field] || '';
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed', 'error');
+        showToast(window.t('tickets.inbox_ui.failed'), 'error');
         sel.value = currentEmail[field] || '';
     }
 }
@@ -5934,7 +5934,7 @@ async function assignStatus() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to assign status', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_assign_status'), 'error');
         select.value = oldValue;
     }
 }
@@ -6229,7 +6229,7 @@ async function assignPriority() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to assign priority', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_assign_priority'), 'error');
     }
 }
 
@@ -6311,7 +6311,7 @@ async function assignOrigin() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to assign origin', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_assign_origin'), 'error');
     }
 }
 
@@ -6380,7 +6380,7 @@ async function assignFirstTimeFix() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to assign first time fix', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_assign_first_time_fix'), 'error');
     }
 }
 
@@ -6409,7 +6409,7 @@ async function assignItTraining() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to assign IT training', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_assign_it_training'), 'error');
     }
 }
 
@@ -6439,14 +6439,14 @@ async function assignOwner() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to assign owner', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_assign_owner'), 'error');
     }
 }
 
 // Delete ticket
 async function requestCsatSurvey() {
     if (!currentEmail || !currentEmail.ticket_id) {
-        showToast('No ticket selected', 'error');
+        showToast(window.t('tickets.inbox_ui.no_ticket_selected'), 'error');
         return;
     }
     if (!(await showConfirm({ title: 'Confirm', message: 'Send a satisfaction survey email to the requester?', okLabel: 'OK', okClass: 'primary' }))) return;
@@ -6458,7 +6458,7 @@ async function requestCsatSurvey() {
         });
         const data = await res.json();
         if (data.success) {
-            showToast('Survey email sent.', 'error');
+            showToast(window.t('tickets.inbox_ui.survey_email_sent'), 'error');
         } else {
             showToast('Could not send survey: ' + (data.error || 'unknown error'), 'error');
         }
@@ -6472,7 +6472,7 @@ async function requestCsatSurvey() {
  */
 async function deleteTicket() {
     if (!currentEmail || !currentEmail.ticket_id) {
-        showToast('No ticket selected', 'error');
+        showToast(window.t('tickets.inbox_ui.no_ticket_selected'), 'error');
         return;
     }
 
@@ -6496,7 +6496,7 @@ async function deleteTicket() {
             // Clear reading pane
             document.getElementById('readingPane').innerHTML = '<div class="reading-pane-empty">Select an email to read</div>';
 
-            showToast('Moved to trash', 'success');
+            showToast(window.t('tickets.inbox_ui.moved_to_trash'), 'success');
             // Refresh folder counts and email list
             loadFolderCounts();
             loadEmails();
@@ -6505,7 +6505,7 @@ async function deleteTicket() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to delete ticket', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_delete_ticket'), 'error');
     }
 }
 
@@ -6518,14 +6518,14 @@ async function restoreTicketFromTrash(ticketId) {
         });
         const data = await res.json();
         if (data.success) {
-            showToast('Ticket restored', 'success');
+            showToast(window.t('tickets.inbox_ui.ticket_restored'), 'success');
             clearReadingPaneIfTicket(ticketId);
             loadFolderCounts();
             loadEmails();
         } else {
             showToast('Restore failed: ' + data.error, 'error');
         }
-    } catch (e) { showToast('Restore failed', 'error'); }
+    } catch (e) { showToast(window.t('tickets.inbox_ui.restore_failed'), 'error'); }
 }
 
 // Clear the reading pane if it's showing the given ticket (it just left the trash).
@@ -6553,14 +6553,14 @@ async function permanentlyDeleteFromTrash(ticketId, ticketNumber) {
         });
         const data = await res.json();
         if (data.success) {
-            showToast('Ticket permanently deleted', 'success');
+            showToast(window.t('tickets.inbox_ui.ticket_permanently_deleted'), 'success');
             clearReadingPaneIfTicket(ticketId);
             loadFolderCounts();
             loadEmails();
         } else {
             showToast('Delete failed: ' + data.error, 'error');
         }
-    } catch (e) { showToast('Delete failed', 'error'); }
+    } catch (e) { showToast(window.t('tickets.inbox_ui.delete_failed'), 'error'); }
 }
 
 // Who made a history entry. The endpoint says WHICH case it is (analyst /
@@ -8665,7 +8665,7 @@ async function saveNoteNow() {
     const noteText = box.text.trim();
 
     if (!noteText) {
-        showToast('Please enter a note', 'error');
+        showToast(window.t('tickets.inbox_ui.please_enter_a_note'), 'error');
         return;
     }
 
@@ -8767,7 +8767,7 @@ async function saveNoteNow() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to save note', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_save_note'), 'error');
     }
 }
 
@@ -9434,7 +9434,7 @@ async function undoSplit(splitId) {
         if (!data.success) {
             // These refusals explain themselves ("3 newer messages on X…"), so show
             // the server's wording rather than a generic failure.
-            showToast(data.error || 'Could not undo the split', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.could_not_undo_the_split'), 'error');
             return;
         }
         showToast(splitPlural(data.returned, 'tickets.split.undo_done').replace('%s', data.new_ticket_number), 'success');
@@ -9442,7 +9442,7 @@ async function undoSplit(splitId) {
         if (typeof loadFolderCounts === 'function') loadFolderCounts();
         selectEmailByTicketId(data.source_ticket_id);
     } catch (e) {
-        showToast('Could not undo the split', 'error');
+        showToast(window.t('tickets.inbox_ui.could_not_undo_the_split'), 'error');
     }
 }
 
@@ -9465,7 +9465,7 @@ async function confirmSplit() {
         });
         const data = await res.json();
         if (!data.success) {
-            showToast(data.error || 'Split failed', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.split_failed'), 'error');
             btn.disabled = false;
             return;
         }
@@ -9478,7 +9478,7 @@ async function confirmSplit() {
         // the one that now needs triage.
         selectEmailByTicketId(data.new_ticket_id);
     } catch (e) {
-        showToast('Split failed', 'error');
+        showToast(window.t('tickets.inbox_ui.split_failed'), 'error');
         btn.disabled = false;
     }
 }
@@ -9686,7 +9686,7 @@ async function confirmMerge() {
         });
         const data = await res.json();
         if (!data.success) {
-            showToast(data.error || 'Merge failed', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.merge_failed'), 'error');
             btn.disabled = false;
             return;
         }
@@ -9708,7 +9708,7 @@ async function confirmMerge() {
             selectEmailByTicketId(data.target_id);
         }
     } catch (e) {
-        showToast('Merge failed', 'error');
+        showToast(window.t('tickets.inbox_ui.merge_failed'), 'error');
         btn.disabled = false;
     }
 }
@@ -9854,7 +9854,7 @@ async function saveMergeSummary() {
         const data = await res.json();
         showToast(data.success ? t('tickets.merge.summary_saved') : (data.error || 'Could not save'), data.success ? 'success' : 'error');
     } catch (e) {
-        showToast('Could not save the summary', 'error');
+        showToast(window.t('tickets.inbox_ui.could_not_save_the_summary'), 'error');
     }
     closeMergeModal();
     selectEmailByTicketId(mergeResultTicketId);
@@ -10083,10 +10083,10 @@ async function submitSuggestReplyTemplate() {
             showToast(t('tickets.reply_modal.suggest_sent'), 'success');
             await loadReplyTemplatesForPicker(true);
         } else {
-            showToast(data.error || 'Error', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.error'), 'error');
         }
     } catch (e) {
-        showToast('Error', 'error');
+        showToast(window.t('tickets.inbox_ui.error'), 'error');
     }
 }
 
@@ -10112,7 +10112,7 @@ async function insertReplyTemplate(templateId) {
         });
         const data = await res.json();
         if (!data.success) {
-            showToast(data.error || 'Could not load template', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.could_not_load_template'), 'error');
             return;
         }
         // Inserted at the cursor, NOT replacing the draft: a canned response is
@@ -10121,7 +10121,7 @@ async function insertReplyTemplate(templateId) {
         emailEditor.insertContent(data.body);
         emailEditor.focus();
     } catch (e) {
-        showToast('Could not load template', 'error');
+        showToast(window.t('tickets.inbox_ui.could_not_load_template'), 'error');
     }
 }
 
@@ -10187,10 +10187,10 @@ async function savePersonalReplyTemplate() {
             closeSaveReplyTemplateModal();
             await loadReplyTemplatesForPicker(true);
         } else {
-            showToast(data.error || 'Could not save template', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.could_not_save_template'), 'error');
         }
     } catch (e) {
-        showToast('Could not save template', 'error');
+        showToast(window.t('tickets.inbox_ui.could_not_save_template'), 'error');
     }
 }
 
@@ -10217,10 +10217,10 @@ async function deleteMyReplyTemplate(id) {
             await loadReplyTemplatesForPicker(true);
             renderReplyTemplateMenu();
         } else {
-            showToast(data.error || 'Could not delete template', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.could_not_delete_template'), 'error');
         }
     } catch (e) {
-        showToast('Could not delete template', 'error');
+        showToast(window.t('tickets.inbox_ui.could_not_delete_template'), 'error');
     }
 }
 
@@ -10261,13 +10261,13 @@ function replyCleanupTextToHtml(text) {
 async function cleanupReplyDraft() {
     if (!emailEditor) return;
     if (!currentEmail || !currentEmail.ticket_id) {
-        showToast('No ticket loaded', 'error');
+        showToast(window.t('tickets.inbox_ui.no_ticket_loaded'), 'error');
         return;
     }
 
     const editorContent = emailEditor.getContent({ format: 'text' }).trim();
     if (editorContent === '') {
-        showToast('Type something first, then click Cleanup', 'error');
+        showToast(window.t('tickets.inbox_ui.type_something_first_then_click_cleanup'), 'error');
         return;
     }
 
@@ -10413,7 +10413,7 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             if (replyCleanupOriginalDraft !== null && emailEditor) {
                 emailEditor.setContent(replyCleanupOriginalDraft);
-                showToast('Restored your original draft', 'success');
+                showToast(window.t('tickets.inbox_ui.restored_your_original_draft'), 'success');
             }
             hideReplyCleanupUndoBar();
         });
@@ -10450,11 +10450,11 @@ async function sendEmailNow(andWait = false) {
 
     // Basic validation
     if (!to) {
-        showToast('Please enter a recipient email address', 'error');
+        showToast(window.t('tickets.inbox_ui.please_enter_a_recipient_email_address'), 'error');
         return;
     }
     if (!subject) {
-        showToast('Please enter a subject', 'error');
+        showToast(window.t('tickets.inbox_ui.please_enter_a_subject'), 'error');
         return;
     }
 
@@ -10501,7 +10501,7 @@ async function sendEmailNow(andWait = false) {
         }
 
         if (data.success) {
-            showToast('Email sent successfully!', 'success');
+            showToast(window.t('tickets.inbox_ui.email_sent_successfully'), 'success');
             replyDraft.sent = true;   // GH #563: gone, so closing must not keep it again
             closeEmailModal();
             // Refresh the current view to show the sent email
@@ -11099,7 +11099,7 @@ async function createNewTicket() {
         }
     }
     if (!subject) {
-        showToast('Please enter a subject', 'error');
+        showToast(window.t('tickets.inbox_ui.please_enter_a_subject'), 'error');
         return;
     }
 
@@ -11176,7 +11176,7 @@ async function createNewTicket() {
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to create ticket', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_create_ticket'), 'error');
     } finally {
         createBtn.disabled = false;
         createBtn.textContent = originalText;
@@ -11633,7 +11633,7 @@ async function performSearch() {
 
     // Validate at least one field
     if (!ticketNumber && !email && !subject) {
-        showToast('Please enter at least one search criterion', 'error');
+        showToast(window.t('tickets.inbox_ui.please_enter_at_least_one_search_criterion'), 'error');
         return;
     }
 
@@ -11863,7 +11863,7 @@ let scheduleTargetId = null;
 function openScheduleModal(ticketId, ticketRef, sched) {
     if (ticketId === undefined) {
         if (!currentEmail || !currentEmail.ticket_id) {
-            showToast('No ticket selected', 'error');
+            showToast(window.t('tickets.inbox_ui.no_ticket_selected'), 'error');
             return;
         }
         ticketId  = currentEmail.ticket_id;
@@ -11946,7 +11946,7 @@ async function saveSchedule() {
     const allDay = document.getElementById('scheduleAllDay').checked;
 
     if (!date || (!allDay && !time)) {
-        showToast('Please select both date and time', 'error');
+        showToast(window.t('tickets.inbox_ui.please_select_both_date_and_time'), 'error');
         return;
     }
 
@@ -11973,13 +11973,13 @@ async function saveSchedule() {
         if (data.success) {
             applyScheduleLocally(scheduleTargetId, workStart, workEnd, allDay ? 1 : 0);
             closeScheduleModal();
-            showToast('Work scheduled successfully', 'success');
+            showToast(window.t('tickets.inbox_ui.work_scheduled_successfully'), 'success');
         } else {
             showToast('Error scheduling: ' + data.error, 'error');
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to schedule work', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_schedule_work'), 'error');
     }
 }
 
@@ -12007,13 +12007,13 @@ async function clearSchedule() {
             // offering a duration for work that is no longer scheduled.
             applyScheduleLocally(scheduleTargetId, null, null, 0);
             closeScheduleModal();
-            showToast('Schedule cleared', 'error');
+            showToast(window.t('tickets.inbox_ui.schedule_cleared'), 'error');
         } else {
             showToast('Error clearing schedule: ' + data.error, 'error');
         }
     } catch (error) {
         console.error('Error:', error);
-        showToast('Failed to clear schedule', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_clear_schedule'), 'error');
     }
 }
 
@@ -12805,7 +12805,7 @@ async function setPriorityFromContext(priorityId) {
         loadEmails();
     } catch (error) {
         console.error('Error setting priority from context:', error);
-        showToast('Failed to set priority', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_set_priority'), 'error');
     }
 }
 
@@ -12884,7 +12884,7 @@ async function setDepartmentFromContext(departmentId) {
         loadEmails();
     } catch (error) {
         console.error('Error setting department from context:', error);
-        showToast('Failed to set department', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_set_department'), 'error');
     }
 }
 
@@ -12939,7 +12939,7 @@ async function moveToCompanyFromContext(tenantId) {
         loadFolderCounts();
         loadEmails();
     } catch (e) {
-        showToast('Failed to move ticket', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_move_ticket'), 'error');
     }
 }
 
@@ -13009,7 +13009,7 @@ async function setTypeFromContext(typeId) {
         loadEmails();
     } catch (error) {
         console.error('Error setting type from context:', error);
-        showToast('Failed to set type', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_set_type'), 'error');
     }
 }
 
@@ -13123,7 +13123,7 @@ async function setTeamFromContext(teamId) {
         });
         const data = await response.json();
         if (!data.success) {
-            showToast(data.error || 'Failed', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.failed'), 'error');
             return;
         }
         await logAudit(targetId, 'Team', oldLabel, newLabel);
@@ -13138,7 +13138,7 @@ async function setTeamFromContext(teamId) {
         loadFolderCounts();
         loadEmails();
     } catch (e) {
-        showToast('Failed', 'error');
+        showToast(window.t('tickets.inbox_ui.failed'), 'error');
     }
 }
 
@@ -13185,7 +13185,7 @@ async function setAssigneeFromContext(analystId) {
         loadEmails();
     } catch (error) {
         console.error('Error assigning ticket from context:', error);
-        showToast('Failed to assign ticket', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_assign_ticket'), 'error');
     }
 }
 
@@ -13227,7 +13227,7 @@ async function setStatusFromContext(statusName) {
         loadEmails();
     } catch (error) {
         console.error('Error setting status from context:', error);
-        showToast('Failed to set status', 'error');
+        showToast(window.t('tickets.inbox_ui.failed_to_set_status'), 'error');
     }
 }
 
@@ -14105,7 +14105,7 @@ function closeTrashContextMenu() {
 async function emptyTrash() {
     closeTrashContextMenu();
     const n = folderCounts.trash_count || 0;
-    if (n === 0) { showToast('Trash is already empty', 'info'); return; }
+    if (n === 0) { showToast(window.t('tickets.inbox_ui.trash_is_already_empty'), 'info'); return; }
     if (!(await showConfirm({
         title: 'Empty trash',
         message: `Permanently delete all ${n} ticket(s) in the trash, including their emails, attachments and notes? This cannot be undone.`,
@@ -14567,7 +14567,7 @@ async function saveContextTimeEntry() {
     const when    = document.getElementById('ctxTimeWhen').value;
 
     if (!minutes || minutes <= 0) {
-        showToast('Enter the number of minutes spent', 'error');
+        showToast(window.t('tickets.inbox_ui.enter_the_number_of_minutes_spent'), 'error');
         return;
     }
 
@@ -14786,7 +14786,7 @@ function wuRetryWithAnswers() {
         return val ? ('Q: ' + label + '\nA: ' + val) : '';
     }).filter(Boolean).join('\n\n');
 
-    if (!answers) { showToast('Answer at least one question first', 'error'); return; }
+    if (!answers) { showToast(window.t('tickets.inbox_ui.answer_at_least_one_question_first'), 'error'); return; }
 
     document.getElementById('wuStatus').textContent = 'Writing it up…';
     document.getElementById('wuContent').innerHTML = '';
@@ -14937,14 +14937,14 @@ async function wuSaveDraft() {
         const data = await res.json();
         if (!data.success) {
             if (btn) { btn.disabled = false; btn.textContent = 'Save'; }
-            showToast(data.error || 'Could not save', 'error');
+            showToast(data.error || window.t('tickets.inbox_ui.could_not_save'), 'error');
             return;
         }
         closeWriteUpModal();
-        showToast('Saved as a draft in Knowledge', 'success');
+        showToast(window.t('tickets.inbox_ui.saved_as_a_draft_in_knowledge'), 'success');
     } catch (e) {
         if (btn) { btn.disabled = false; btn.textContent = 'Save'; }
-        showToast('Could not save', 'error');
+        showToast(window.t('tickets.inbox_ui.could_not_save'), 'error');
     }
 }
 

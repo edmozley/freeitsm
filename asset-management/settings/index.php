@@ -4758,7 +4758,7 @@ $translationNamespaces = ['common', 'asset-management'];
             }
             tbody.innerHTML = cfData.fields.map(f => {
                 const scope = f.scope === 'company'
-                    ? ` <span class="cf-scope">(${escapeHtml(window.t('common.company') || 'company')})</span>` : '';
+                    ? ` <span class="cf-scope">(${escapeHtml(window.t('asset-management.field.company'))})</span>` : '';
                 const used = f.set_count > 0
                     ? cfT('cf_used_by', { n: f.set_count })
                     : `<span class="cf-empty" style="padding:0;">${cfT('cf_used_by_none')}</span>`;
