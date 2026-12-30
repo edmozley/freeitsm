@@ -3918,7 +3918,7 @@ return [
         'field_deputy_hint' => 'Dekker for eieren. En person i selskapet til dette kostnadsstedet, ikke eieren.',
         'field_observers' => 'Observatører',
         'field_observers_hint' => 'Personer-grupper som kan se hva som belastes dette kostnadsstedet - ordrer og forespørsler - men ikke godkjenne eller endre noe. Huk av flere hvis mer enn ett team følger det; et kostnadssted under dette observeres også.',
-        'observers_no_groups' => 'Det finnes ingen Personer-grupper ennå.',
+        'observers_no_groups' => 'Ingen grupper ennå - opprett dem i Saker -> Brukere -> Grupper, eller importer dem fra katalogen din.',
         'observer_left' => 'slått av',
         'observe_all_title' => 'Grupper som observerer alle kostnadssteder',
         'observe_all_hint' => 'For et team som Controlling som kan se alt som belastes et hvilket som helst kostnadssted - og ordrene og forespørslene uten kostnadssted, slik at hullene kan rettes.',

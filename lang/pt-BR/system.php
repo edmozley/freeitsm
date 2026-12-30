@@ -3918,7 +3918,7 @@ return [
         'field_deputy_hint' => 'Cobre o responsável. Uma pessoa da empresa deste centro de custo, que não seja o responsável.',
         'field_observers' => 'Observadores',
         'field_observers_hint' => 'Grupos de Pessoas que podem ver o que é cobrado neste centro de custo - pedidos e solicitações - mas não aprovar nem alterar nada. Marque vários se mais de uma equipe o acompanha; um centro de custo abaixo deste também é observado.',
-        'observers_no_groups' => 'Ainda não há grupos de Pessoas.',
+        'observers_no_groups' => 'Ainda não há grupos - crie-os em Tickets -> Usuários -> Grupos ou importe-os do seu diretório.',
         'observer_left' => 'desativado',
         'observe_all_title' => 'Grupos que observam todos os centros de custo',
         'observe_all_hint' => 'Para uma equipe como a de Controladoria, que pode ver tudo o que é cobrado em qualquer centro de custo - e os pedidos e solicitações sem centro de custo, para que as lacunas possam ser corrigidas.',

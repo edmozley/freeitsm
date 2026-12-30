@@ -3918,7 +3918,7 @@ return [
         'field_deputy_hint' => 'Dækker for ejeren. En person i dette omkostningssteds virksomhed, ikke ejeren.',
         'field_observers' => 'Observatører',
         'field_observers_hint' => 'Personer-grupper, der må se, hvad der bogføres på dette omkostningssted - ordrer og anmodninger - men ikke godkende eller ændre noget. Afkryds flere, hvis mere end ét team følger det; et omkostningssted under dette observeres også.',
-        'observers_no_groups' => 'Der er endnu ingen Personer-grupper.',
+        'observers_no_groups' => 'Ingen grupper endnu - opret dem under Sager -> Brugere -> Grupper, eller importér dem fra dit katalog.',
         'observer_left' => 'slået fra',
         'observe_all_title' => 'Grupper, der observerer alle omkostningssteder',
         'observe_all_hint' => 'Til et team som Controlling, der må se alt, der bogføres på et hvilket som helst omkostningssted - og ordrer og anmodninger uden omkostningssted, så hullerne kan rettes.',

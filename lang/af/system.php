@@ -3916,7 +3916,7 @@ return [
         'field_deputy_hint' => 'Staan in vir die eienaar. \'n Persoon in hierdie kostesentrum se maatskappy, nie die eienaar nie.',
         'field_observers' => 'Waarnemers',
         'field_observers_hint' => 'Mense-groepe wat mag sien wat teen hierdie kostesentrum gehef word - bestellings en versoeke - maar niks mag goedkeur of verander nie. Merk meer as een as meer as een span dit dophou; \'n kostesentrum onder hierdie een word ook waargeneem.',
-        'observers_no_groups' => 'Daar is nog geen Mense-groepe nie.',
+        'observers_no_groups' => 'Nog geen groepe nie - skep hulle in Kaartjies -> Gebruikers -> Groepe, of voer hulle uit jou gids in.',
         'observer_left' => 'afgeskakel',
         'observe_all_title' => 'Groepe wat elke kostesentrum waarneem',
         'observe_all_hint' => 'Vir \'n span soos Beheer wat alles mag sien wat teen enige kostesentrum gehef word - en die bestellings en versoeke sonder kostesentrum, sodat die gapings reggemaak kan word.',

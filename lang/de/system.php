@@ -3916,7 +3916,7 @@ return [
         'field_deputy_hint' => 'Vertritt die verantwortliche Person. Eine Person im Unternehmen dieser Kostenstelle, nicht die verantwortliche Person selbst.',
         'field_observers' => 'Beobachter',
         'field_observers_hint' => 'Personengruppen, die sehen dürfen, was auf diese Kostenstelle gebucht wird - Bestellungen und Anfragen -, aber nichts genehmigen oder ändern. Haken Sie mehrere an, wenn mehr als ein Team sie beobachtet; eine Kostenstelle darunter wird ebenfalls beobachtet.',
-        'observers_no_groups' => 'Es gibt noch keine Personengruppen.',
+        'observers_no_groups' => 'Noch keine Gruppen - legen Sie sie unter Tickets -> Benutzer -> Gruppen an oder importieren Sie sie aus Ihrem Verzeichnis.',
         'observer_left' => 'ausgeschaltet',
         'observe_all_title' => 'Gruppen, die alle Kostenstellen beobachten',
         'observe_all_hint' => 'Für ein Team wie das Controlling, das alles sehen darf, was auf eine beliebige Kostenstelle gebucht wird - und die Bestellungen und Anfragen ohne Kostenstelle, damit die Lücken geschlossen werden können.',

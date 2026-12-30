@@ -4376,7 +4376,7 @@ return [
         // 7.1: observers
         'field_observers'      => 'Observers',
         'field_observers_hint' => 'People groups who may see what is charged to this cost centre - orders and requests - but not approve or change anything. Tick several if more than one team watches it; a cost centre beneath this one is observed too.',
-        'observers_no_groups'  => 'There are no People groups yet.',
+        'observers_no_groups'  => 'No groups yet - make them in Tickets -> Users -> Groups, or import them from your directory.',
         'observer_left'        => 'switched off',
         'observe_all_title'    => 'Groups who observe every cost centre',
         'observe_all_hint'     => 'For a team such as Controlling that may see everything charged to any cost centre - and the orders and requests with no cost centre, so the gaps can be fixed.',

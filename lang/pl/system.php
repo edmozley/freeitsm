@@ -3918,7 +3918,7 @@ return [
         'field_deputy_hint' => 'Zastępuje właściciela. Osoba z firmy tego centrum kosztów, inna niż właściciel.',
         'field_observers' => 'Obserwatorzy',
         'field_observers_hint' => 'Grupy osób, które mogą widzieć, co jest księgowane na to centrum kosztów - zamówienia i zgłoszenia - ale niczego nie zatwierdzają ani nie zmieniają. Zaznacz kilka, jeśli obserwuje je więcej niż jeden zespół; centrum kosztów poniżej tego jest również obserwowane.',
-        'observers_no_groups' => 'Nie ma jeszcze żadnych grup osób.',
+        'observers_no_groups' => 'Brak grup - utwórz je w Zgłoszenia -> Użytkownicy -> Grupy lub zaimportuj z katalogu.',
         'observer_left' => 'wyłączona',
         'observe_all_title' => 'Grupy obserwujące każde centrum kosztów',
         'observe_all_hint' => 'Dla zespołu takiego jak Controlling, który może widzieć wszystko, co jest księgowane na dowolne centrum kosztów - oraz zamówienia i zgłoszenia bez centrum kosztów, aby można było uzupełnić braki.',

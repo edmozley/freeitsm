@@ -3916,7 +3916,7 @@ return [
         'field_deputy_hint' => 'Menggantikan pemilik. Seseorang di perusahaan pusat biaya ini, bukan pemiliknya.',
         'field_observers' => 'Pengamat',
         'field_observers_hint' => 'Grup People yang boleh melihat apa yang dibebankan ke pusat biaya ini - pesanan dan permintaan - tetapi tidak bisa menyetujui atau mengubah apa pun. Centang beberapa jika lebih dari satu tim memantaunya; pusat biaya di bawahnya juga ikut diamati.',
-        'observers_no_groups' => 'Belum ada grup People.',
+        'observers_no_groups' => 'Belum ada grup - buat di Tiket -> Pengguna -> Grup, atau impor dari direktori Anda.',
         'observer_left' => 'dinonaktifkan',
         'observe_all_title' => 'Grup yang mengamati semua pusat biaya',
         'observe_all_hint' => 'Untuk tim seperti Controlling yang boleh melihat semua yang dibebankan ke pusat biaya mana pun - serta pesanan dan permintaan tanpa pusat biaya, agar celahnya bisa diperbaiki.',

@@ -3916,7 +3916,7 @@ return [
         'field_deputy_hint' => 'Sostituisce il responsabile. Una persona dell\'azienda di questo centro di costo, diversa dal responsabile.',
         'field_observers' => 'Osservatori',
         'field_observers_hint' => 'Gruppi di Persone che possono vedere ciò che viene addebitato a questo centro di costo - ordini e richieste - ma non approvare né modificare nulla. Selezionane più di uno se più team lo seguono; anche un centro di costo sottostante viene osservato.',
-        'observers_no_groups' => 'Non ci sono ancora gruppi di Persone.',
+        'observers_no_groups' => 'Ancora nessun gruppo - creali in Ticket -> Utenti -> Gruppi, oppure importali dalla tua directory.',
         'observer_left' => 'disattivato',
         'observe_all_title' => 'Gruppi che osservano ogni centro di costo',
         'observe_all_hint' => 'Per un team come il Controlling che può vedere tutto ciò che viene addebitato a qualsiasi centro di costo - e gli ordini e le richieste senza centro di costo, così le lacune si possono correggere.',

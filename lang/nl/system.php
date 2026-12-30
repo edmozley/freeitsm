@@ -3916,7 +3916,7 @@ return [
         'field_deputy_hint' => 'Neemt het over van de eigenaar. Een persoon binnen het bedrijf van deze kostenplaats, niet de eigenaar.',
         'field_observers' => 'Waarnemers',
         'field_observers_hint' => 'Groepen uit Personen die mogen zien wat op deze kostenplaats wordt geboekt - orders en aanvragen - maar niets mogen goedkeuren of wijzigen. Vink er meerdere aan als meer dan één team meekijkt; een kostenplaats eronder wordt ook waargenomen.',
-        'observers_no_groups' => 'Er zijn nog geen groepen in Personen.',
+        'observers_no_groups' => 'Nog geen groepen - maak ze in Tickets -> Gebruikers -> Groepen, of importeer ze uit je directory.',
         'observer_left' => 'uitgeschakeld',
         'observe_all_title' => 'Groepen die elke kostenplaats waarnemen',
         'observe_all_hint' => 'Voor een team zoals Controlling dat alles mag zien wat op een kostenplaats wordt geboekt - en de orders en aanvragen zonder kostenplaats, zodat de hiaten kunnen worden hersteld.',

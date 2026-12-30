@@ -3918,7 +3918,7 @@ return [
         'field_deputy_hint' => 'Remplace le responsable. Une personne de l\'entreprise de ce centre de coûts, autre que le responsable.',
         'field_observers' => 'Observateurs',
         'field_observers_hint' => 'Groupes de Personnes qui peuvent voir ce qui est imputé à ce centre de coûts - commandes et demandes - mais sans rien approuver ni modifier. Cochez-en plusieurs si plus d\'une équipe le suit ; un centre de coûts placé sous celui-ci est aussi observé.',
-        'observers_no_groups' => 'Il n\'y a pas encore de groupes de Personnes.',
+        'observers_no_groups' => 'Aucun groupe pour l\'instant - créez-en dans Tickets -> Utilisateurs -> Groupes, ou importez-les depuis votre annuaire.',
         'observer_left' => 'désactivé',
         'observe_all_title' => 'Groupes qui observent tous les centres de coûts',
         'observe_all_hint' => 'Pour une équipe comme le Contrôle de gestion qui peut voir tout ce qui est imputé à n\'importe quel centre de coûts - ainsi que les commandes et demandes sans centre de coûts, pour pouvoir combler les manques.',

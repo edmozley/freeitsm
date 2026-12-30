@@ -3916,7 +3916,7 @@ return [
         'field_deputy_hint' => 'Sustituye al responsable. Una persona de la empresa de este centro de coste, que no sea el responsable.',
         'field_observers' => 'Observadores',
         'field_observers_hint' => 'Grupos de Personas que pueden ver lo que se carga a este centro de coste - órdenes y solicitudes - pero no aprobar ni cambiar nada. Marque varios si más de un equipo lo vigila; un centro de coste bajo este también queda observado.',
-        'observers_no_groups' => 'Todavía no hay grupos de Personas.',
+        'observers_no_groups' => 'Aún no hay grupos: créelos en Tickets -> Usuarios -> Grupos, o impórtelos desde su directorio.',
         'observer_left' => 'desactivado',
         'observe_all_title' => 'Grupos que observan todos los centros de coste',
         'observe_all_hint' => 'Para un equipo como Control de gestión que puede ver todo lo que se carga a cualquier centro de coste - y las órdenes y solicitudes sin centro de coste, para poder corregir los huecos.',
