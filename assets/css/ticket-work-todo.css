@@ -1,0 +1,51 @@
+/*
+ * The workspace's Work tab, "Everything to do" (GH #654) - see assets/js/ticket-work-todo.js.
+ * Every rule is under .twd-bar, .twd-body or a Work panel with .twd-on, so the Classic
+ * view and the classic reading pane are untouched. The switch and the side panel use the
+ * Links tab's own classes (.tlg-bar, .tlg-seg, .tlg-panel) - one look for both tabs.
+ */
+
+/* In this view the classic blocks are still filled by their loaders, but drawn here instead.
+   The open-task area (#twTaskArea) stays: a task opened in place shows under the list. */
+.twd-on > #ticketChecklistContainer,
+.twd-on > #twTicketForms,
+.twd-on > #twTaskList,
+.twd-on > .tw-empty { display: none !important; }
+
+.twd-body[hidden] { display: none; }
+.twd-body.has-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3, 12px); align-items: start; }
+.twd-panel[hidden] { display: none; }
+
+.twd-sec { border: thin solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface); margin-bottom: var(--space-3, 12px);
+           padding: var(--space-2, 8px) var(--space-3, 12px); }
+.twd-h { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text); }
+.twd-done > summary { cursor: pointer; margin: 0; }
+.twd-done[open] > summary { margin-bottom: var(--space-2, 8px); }
+
+.twd-list { list-style: none; margin: 0; padding: 0; }
+.twd-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1, 4px) var(--space-2, 8px); padding: var(--space-2, 8px) 0; }
+.twd-row + .twd-row { border-top: thin solid var(--border); }
+.twd-row.is-selected { background: var(--surface-hover); }
+.twd-row .btn { margin-left: auto; }
+.twd-link, .twd-title { color: var(--text); font-weight: 600; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.twd-link:hover { color: var(--accent); text-decoration: underline; }
+.twd-ref { color: var(--text-muted); font-weight: 400; }
+.twd-meta { flex: 1 1 100%; font-size: var(--font-size-sm, 12px); color: var(--text-muted); }
+.twd-row.is-done .twd-link, .twd-row.is-done .twd-title { font-weight: 400; color: var(--text-muted); }
+
+/* A checklist: its name, what is left, Show all - then the steps, answerable here. */
+.twd-chk + .twd-chk, .twd-chk-head + div { margin-top: var(--space-2, 8px); }
+.twd-chk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1, 4px) var(--space-2, 8px); }
+.twd-chk-title { font-weight: 600; color: var(--text); }
+.twd-chk-head .twd-meta { flex: 1 1 auto; }
+.twd-showall { margin-left: auto; border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--font-size-sm, 12px); cursor: pointer; padding: 0; }
+.twd-showall:hover { text-decoration: underline; }
+
+.twd-failed { font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin: 0 0 var(--space-2, 8px); }
+.twd-nothing { color: var(--text-muted); margin: var(--space-2, 8px) 0; }
+
+@media (max-width: 768px) {
+    .twd-body.has-panel { grid-template-columns: minmax(0, 1fr); }
+}
+.twd-failed .tlg-retry { border: thin solid var(--border); background: var(--surface); color: var(--accent); font: inherit; font-size: var(--font-size-sm, 12px);
+                         border-radius: var(--radius-md, 6px); padding: 0 var(--space-2, 8px); cursor: pointer; }

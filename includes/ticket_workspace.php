@@ -123,6 +123,14 @@ function ticketWorkspaceConfig(PDO $conn, int $analystId): array
         $stmt->execute([$analystId]);
         if ($stmt->fetchColumn() === 'grouped') $linksView = 'grouped';
     } catch (Throwable) { /* no preferences table yet: the badges, as before */ }
+    // GH #654: the Work tab - 'classic' (as before) or 'todo' ("Everything to do": open work
+    // first, completed work collapsed). A personal choice, saved from the tab itself.
+    $workView = 'classic';
+    try {
+        $stmt = $conn->prepare("SELECT preference_value FROM user_preferences WHERE analyst_id = ? AND preference_key = 'ticket_workspace_work'");
+        $stmt->execute([$analystId]);
+        if ($stmt->fetchColumn() === 'todo') $workView = 'todo';
+    } catch (Throwable) { /* no preferences table yet: the classic tab, as before */ }
     return ['mode' => ticketWorkspaceMode($conn)->value, 'personal' => $personal, 'ready' => ticketWorkspaceReady($conn),
-            'links_view' => $linksView];
+            'links_view' => $linksView, 'work_view' => $workView];
 }

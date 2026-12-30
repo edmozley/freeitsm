@@ -3830,6 +3830,7 @@ return [
             'ws_tasks'  => '<strong>Linked tasks open in place:</strong> click a task on the <strong>Work</strong> tab and its own editor opens there - checklists, forms, procedures, subtasks, comments and documents included. <strong>Open separately</strong> opens it in its own window as before; Ctrl-click does the same. You need access to Tasks to edit it.',
             // GH #650 (@Dr4inder): the Links tab grouped by kind of record.
             'ws_links'  => '<strong>The Links tab, grouped:</strong> choose <strong>Grouped</strong> at the top of the <strong>Links</strong> tab for a section per kind of record - tasks, changes, problems, tickets, configuration items, equipment and the rest - each with a count and the details that matter for it: a task\'s status, owner and subtasks, a change\'s status, risk and planned start, a configuration item\'s class. Open work comes first; many configuration items are grouped by class. <strong>+ Link</strong> adds another of that kind, and <strong>Unlink</strong> is in each row\'s <strong>&#8943;</strong> menu and asks first - the record itself is kept. <strong>Badges</strong> goes back to the strip. It is your own choice and is remembered; the reading pane always shows the strip.',
+            'ws_work'   => '<strong>The Work tab, everything to do:</strong> choose <strong>Everything to do</strong> at the top of the <strong>Work</strong> tab to see what is left, in order - open tasks; for each checklist only the mandatory steps still to do, ticked right there (<strong>Show all</strong> for the rest, and a short line when only optional steps remain); the open problems and changes with their status, known error, the change recorded as the fix and the risk (or <em>Risk not assessed</em>); forms still to fill in or resume. Everything finished is under <strong>Completed work</strong>, closed. Click a problem or change to read it beside the list. <strong>Classic</strong> goes back to the usual Work tab. It is your own choice and is remembered.',
             // GH #651 (@Dr4inder): a linked record opened beside the list.
             'ws_open'   => '<strong>Look without leaving the ticket:</strong> in the grouped Links tab, click a change, a problem or a configuration item and it opens beside the list - its status and details, and for a configuration item its properties, its relationships and the open work on it. Nothing in it can be changed there; <strong>Open in the CMDB</strong>, <strong>Open the change</strong> or <strong>Open the problem</strong> opens the full record in a new tab, as does a Ctrl-click or a middle-click on the row. <strong>Close</strong> or Esc goes back to the row you were on. It shows only what the record\'s own page would show you.',
             'ws_safe'   => '<strong>Nothing half-typed is lost:</strong> moving to another ticket, or switching the workspace off, with a reply, a note or a task change unsaved asks you first, and waits for anything still saving.',
@@ -4628,6 +4629,35 @@ return [
         'open_task'       => 'Open separately',
         'close_task'      => 'Close',
         // GH #650: the Links tab grouped by kind of record (assets/js/ticket-links-groups.js).
+        // GH #654: the Work tab's "Everything to do" view - open work first, completed work collapsed.
+        'work_view'       => [
+            'label'          => 'View',
+            'classic'        => 'Classic',
+            'todo'           => 'Everything to do',
+            'save_failed'    => 'Could not save how you like the Work tab.',
+            'tasks'          => 'Open tasks',
+            'checklists'     => 'Checklists',
+            'records'        => 'Problems and changes',
+            'forms'          => 'Forms',
+            'completed'      => 'Completed work',
+            'nothing'        => 'Nothing left to do on this ticket.',
+            'mandatory_left' => '{n} of {total} mandatory steps still to do',
+            'optional_left'  => '{n} optional steps remaining',
+            'optional_left_one' => '1 optional step remaining',
+            'show_all'       => 'Show all',
+            'show_less'      => 'Show less',
+            'all_done'       => 'All {n} steps completed',
+            'all_done_one'   => 'Its step is completed',
+            'unassigned'     => 'Unassigned',
+            'not_assessed'   => 'Risk not assessed',
+            'linked_fix'     => 'Linked fix',
+            'form_draft'     => 'Draft by {name}',
+            'form_not_started' => 'Not started yet',
+            'form_submitted' => 'Submitted',
+            'resume'         => 'Resume',
+            'fill'           => 'Fill in',
+            'review'         => 'Review',
+        ],
         'links_view'      => [
             'label'          => 'View',
             'grouped'        => 'Grouped',

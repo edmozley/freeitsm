@@ -362,6 +362,12 @@
      * (Checklists::assertClosureAllowed) is still the rule - it refuses "block" and records
      * "warn" - this only lets the screen ASK first, as the help promises.
      */
+    // GH #654: the forms on this ticket (a copy), for the Work tab's "Everything to do" view;
+    // null while another ticket's, or none, are loaded.
+    window.getTicketFormsList = (ticketId) => {
+        if (!state.enabled || String(state.ticketId) !== String(ticketId)) return null;
+        return state.forms.slice();
+    };
     window.getOutstandingTicketForms = (ticketId) => {
         if (!state.enabled || String(state.ticketId) !== String(ticketId)) return [];
         return state.forms.filter(f => f.is_required && !f.submission_id)

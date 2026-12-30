@@ -493,5 +493,19 @@ window.TicketLinksGroups = (function () {
         render();
     }
 
-    return {mount, render, view};
+    /**
+     * GH #654: the same side panel, for the Work tab's "Everything to do" view - one copy of
+     * the fetch and the markup, so the two can never drift. Resolves to the panel's HTML.
+     */
+    async function previewHtml(type, id, href) {
+        let p = null;
+        try {
+            const res = await fetch('../api/system/record_preview.php?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id) + '&detail=1');
+            const data = await res.json();
+            if (data && data.success) p = data.preview;
+        } catch (err) { /* shown as unavailable */ }
+        return panelHtml(type, p, href);
+    }
+
+    return {mount, render, view, previewHtml};
 })();

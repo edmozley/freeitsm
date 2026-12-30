@@ -276,6 +276,30 @@ try {
             $pq->execute([(int) $email['ticket_id']]);
         }
         $email['problems'] = $pq->fetchAll(PDO::FETCH_ASSOC);
+        // GH #654: the change RECORDED as each problem's fix (change_relations, related_type
+        // 'problem'), with its status, for the Work tab's "Everything to do" view - "Linked fix
+        // · Failed". Only a recorded link: nothing is inferred. One query for all of them.
+        if ($email['problems'] && moduleIsEnabled($conn, 'changes')) {
+            $ids = array_map(fn($p) => (int)$p['id'], $email['problems']);
+            $byProblem = [];
+            try {
+                $lq = $conn->prepare(
+                    "SELECT cr.related_id AS problem_id, c.id, c.title, cs.name AS status, cs.is_closed AS status_is_closed
+                     FROM change_relations cr
+                     JOIN changes c ON c.id = cr.change_id
+                     LEFT JOIN change_statuses cs ON cs.id = c.status_id
+                     WHERE cr.related_type = 'problem' AND cr.related_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")
+                     ORDER BY c.id"
+                );
+                $lq->execute($ids);
+                foreach ($lq->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                    $byProblem[(int)$r['problem_id']][] = ['id' => (int)$r['id'], 'title' => $r['title'], 'status' => $r['status'],
+                                                          'status_is_closed' => (int)$r['status_is_closed']];
+                }
+            } catch (Exception $e) { /* change tables not present yet */ }
+            foreach ($email['problems'] as &$p) { $p['linked_changes'] = $byProblem[(int)$p['id']] ?? []; }
+            unset($p);
+        }
     } catch (Exception $e) { /* module not installed yet */ }
 
     // Change Management: changes this incident is linked to (badge + link in the

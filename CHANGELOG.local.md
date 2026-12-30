@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3875 | Tickets | Feature | The ticket workspace's Work tab can show Everything to do - open tasks, the mandatory checklist steps still to do (tickable there), open problems and changes with their recorded fix and risk, forms needing input, and finished work folded under Completed work; Classic stays the default, a personal choice on the tab (#654, @Dr4inder). |
 | 3874 | Every module | Feature | The waffle menu's Modules tab starts with Home, which opens the home page with every module on one page - from any screen, in every language (#668, asked by @suzroth). |
 | 3873 | Tickets | Improvement | The Add note / Edit note dialog gives the note far more room (about 70% of the dialog instead of 42%): Code, Article and a single Attach button (From Computer / From Files) share one slim toolbar with the paste hint, files show as chips under the box, and Share with the requester sits in the footer beside Save, its explanation behind an (i) - the no-mailbox warning still always shows (Ed's request). |
 | 3872 | Translations | Improvement | The 879 strings added since 7.15.0 (the eleven pull requests from @Dr4inder, the mobile polish and today's fixes) are translated into all 22 maintained languages - every chunk verified against its English before merging, no existing translation changed. |

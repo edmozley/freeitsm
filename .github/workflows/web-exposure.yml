@@ -196,6 +196,9 @@ jobs:
       # GH #650: the ticket workspace's Links tab grouped by kind of record - wiring, default, strings. Files only.
       - name: ticket workspace links grouped
         run: php tests/ticket-workspace-links-groups.php
+      # GH #654: the Work tab's "Everything to do" - wiring, Classic default, the checklist's own step rows. Files only.
+      - name: ticket workspace work tab everything to do
+        run: php tests/ticket-workspace-work-todo.php
       # GH #645: the welcome tagline, Training at half width, the preview's own Light / Dark. No database.
       - name: portal designer tagline, training width and preview theme
         run: php tests/portal-designer-welcome-training.php
