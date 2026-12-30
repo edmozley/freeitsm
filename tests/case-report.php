@@ -75,9 +75,11 @@ try {
     $ins("INSERT INTO emails (ticket_id, subject, from_name, from_address, received_datetime, body_content, body_type, direction)
           VALUES (?, 'ZZ hello', 'ZZ Customer', 'zz@example.com', UTC_TIMESTAMP(), ?, 'html', 'Inbound')",
          [$ticketId, '<p>ZZ message body visible</p>' . $evil . '<a href="javascript:alert(2)">zz link</a>']);
+    $plainNote = "ZZ first line\r\n    indented line\r\n\r\n\tZZ second paragraph <value> & more";
+    $ins("INSERT INTO ticket_notes (ticket_id, analyst_id, note_text, is_internal) VALUES (?, 1, ?, 0)", [$ticketId, $plainNote]);
     $command = "printf '%s' '<script>ZZ</script>'\n\tcat < input > result && echo done";
     $ins("INSERT INTO ticket_notes (ticket_id, analyst_id, note_text, is_internal) VALUES (?, 1, ?, 0)",
-        [$ticketId, "ZZ shared note text\n```sh\n$command\n```\nZZ after command"]);
+        [$ticketId, "ZZ shared note text\n    ZZ before command\n```sh\n$command\n```\nZZ after command\n\n    ZZ last line"]);
     $ins("INSERT INTO ticket_notes (ticket_id, analyst_id, note_text, is_internal) VALUES (?, 1, ?, 1)",
         [$ticketId, "ZZ internal secret note\n```\nZZ private command\n```"]);
 
@@ -150,6 +152,10 @@ try {
     ok('no javascript: link survives', !str_contains($html, 'javascript:alert'));
     ok('the subject is escaped, not rendered', str_contains($html, '&lt;b&gt;subject&lt;/b&gt;'));
     ok('the shared note is there', str_contains($html, 'ZZ shared note text'));
+    ok('plain notes preserve CRLF, indentation, blank lines and literal markup', str_contains($html,
+        '<div class="cr-note-text">' . htmlspecialchars($plainNote, ENT_QUOTES, 'UTF-8') . '</div>'));
+    ok('mixed notes retain whitespace on both sides of code', str_contains($html, "ZZ shared note text\n    ZZ before command\n")
+        && str_contains($html, "ZZ after command\n\n    ZZ last line"));
     ok('the shared command is escaped, with whitespace intact', str_contains($html,
         '<pre class="cr-note-code"><code>' . htmlspecialchars($command, ENT_QUOTES, 'UTF-8') . '</code></pre>'));
     ok('the command cannot add HTML and the following text remains', !str_contains($html, '<script>ZZ</script>') && str_contains($html, 'ZZ after command'));
@@ -168,7 +174,7 @@ try {
     ok('it appears', str_contains($withInternal, 'ZZ internal secret note'));
     ok('the internal command renders when included', str_contains($withInternal, '<code>ZZ private command</code>'));
     $noNotes = render(CaseReport::forTicket($conn, $ticketId, 1, CaseReport::options(['set' => 1, 's' => ['conversation'], 'internal' => 1])));
-    ok('disabling notes also excludes all note code', !str_contains($noNotes, 'ZZ private command') && !str_contains($noNotes, 'ZZ after command')
+    ok('disabling notes also excludes all note code', !str_contains($noNotes, 'ZZ private command') && !str_contains($noNotes, 'ZZ first line') && !str_contains($noNotes, 'ZZ after command')
         && !str_contains($noNotes, '<pre class="cr-note-code">'));
 
     echo "Optional records in a ticket report\n";

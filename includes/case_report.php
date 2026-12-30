@@ -202,12 +202,15 @@ final class CaseReport
         return sanitiseUserHtml($body);
     }
 
-    /** Preserve existing reports for ordinary notes. Shell redirection, HTML
-     * examples and indentation must survive verbatim inside code blocks. */
+    /**
+     * Ticket notes are plain text, unlike email. Preserve the same whitespace
+     * and literal angle brackets as the ticket reader, including around code.
+     */
     public static function noteBody(?string $text): string
     {
-        return noteMapParts((string)$text, fn($part) => self::body($part),
-            fn($code) => '<pre class="cr-note-code"><code>' . htmlspecialchars($code, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code></pre>');
+        $escape = fn($part) => htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        return noteMapParts((string)$text, $escape,
+            fn($code) => '<pre class="cr-note-code"><code>' . $escape($code) . '</code></pre>');
     }
 
     // ── Building blocks ────────────────────────────────────────────────────
