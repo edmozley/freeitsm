@@ -17,6 +17,14 @@
  *  - Settings/dashboard/calendar/rota/users/help pages
  */
 return [
+    'help_equipment' => [
+        'equipment_subheading_1' => 'Linking the equipment a ticket is about',
+        'equipment_p_1' => 'Equipment is recorded in the <strong>Links</strong> bar at the top of the ticket, alongside problems, changes and related tickets &mdash; each item is a pill marked &#128187;. Choose <strong>Link to&hellip; &rarr; Equipment</strong> and the picker opens already showing whatever is assigned to the person who raised the ticket &mdash; for &ldquo;my monitor is flickering&rdquo;, that is almost always the answer, and it is one click.',
+        'equipment_p_2' => 'Start typing and it searches the whole estate instead. As well as hostname, make, model, serial number and asset tag, <strong>it searches the location</strong>. That matters more than it sounds: when somebody reports the screen in a meeting room, nobody involved knows its hostname &mdash; they know where it is. Searching &ldquo;meeting room 3&rdquo; finds it, provided your assets have locations set.',
+        'equipment_p_3' => 'Hover a pill to see the make, model, serial number and location, so the device is identified without a round of questions. Click it to open the asset, or use the &times; to unlink. CMDB objects sit in the same bar marked &#128451; and are attached the same way &mdash; they are kept visibly separate because they are different things: a broken mouse is an asset and will never be a configuration item.',
+        'equipment_p_4' => 'Requesters can link equipment themselves when raising a ticket in the self-service portal, but only equipment assigned to <em>them</em>. Shared items &mdash; meeting room screens, printers, anything nobody holds &mdash; can only be attached by an analyst, so expect to add those yourself when a ticket describes one.',
+    ],
+
     // The ticket table (PR #213): the list shown as a paginated table, and who may
     // export it. See includes/ticket_list.php and assets/js/tickets-table.js.
     // Tickets -> Settings -> General -> A reply without a ticket number (GH #120); the choices are TicketThreadReplies.
