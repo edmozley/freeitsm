@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3824 | Purchase orders   | Improvement | On a phone the purchase order list is one card per order (number and status pill, title, then labelled supplier/date/total/waiting, then Open), the search box stays and every other filter moves into a Filter sheet opened from a new bottom task bar that shows how many filters are on; built as shared pieces (mobile.js MOBILE POLISH, mobile.css LAYER POLISH) any list page can switch on; desktop unchanged. |
 | 3823 | Tickets           | Improvement | On a phone the ticket list gets a bottom task bar (Folders, Search, Filter, Refresh, Messages/Table) and New moves to the right of the list's title row, so the separate Inbox/New and Folders rows are gone (the first ticket starts 161px higher); an open ticket no longer shows the Inbox/New row; desktop unchanged (mobile polish). |
 
 

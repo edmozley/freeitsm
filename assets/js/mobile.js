@@ -6706,3 +6706,212 @@
         }
     });
 })();
+
+/* ============================================================================
+   MOBILE POLISH - the shared phone pieces (2026-12-30, the Mobile Style Guide)
+
+   Three pieces every list page can switch on from the PAGES list below, so a
+   module gets the same look as every other one instead of a copy of its own:
+
+     taskbar  - a bottom task bar of icons (Style Guide section 3)
+     filters  - every filter except search moves into a sheet opened by a
+                Filter icon in the task bar, with a count when any are on (4)
+     cards    - a wide table becomes one card per row, in the mockup's shape:
+                reference + status pill, title, a two-column grid of
+                label / value, then "Open ->" (5)
+
+   🔴 Desktop never changes (the guide's first rule):
+     - nothing happens unless matchMedia matches, and leaving phone width puts
+       every moved control back where it was and takes every class off;
+     - the bar and the sheet are hidden with the hidden attribute / an inline
+       display, not by CSS, so a stale cached stylesheet cannot show them;
+     - every label comes from the page itself or a common.* string that is
+       already translated (common.filter, common.close, common.open).
+   TRAP: the filter controls are MOVED, never copied - their ids, listeners
+   and values stay theirs, so the page's own code keeps working untouched. A
+   copy would need syncing both ways and would drift.
+   ========================================================================== */
+(function () {
+    'use strict';
+    var mq = window.matchMedia('(max-width: 768px)');
+
+    // One entry per page. "on" is a selector only that page has.
+    //   filters.from   the box the controls live in on desktop
+    //   filters.move   the controls (or groups) that go into the sheet, in order
+    //   filters.ignore controls that only qualify another (not counted as "on")
+    //   cards.box      the element the page re-renders the table into
+    //   cards.ref / title / status / fields   column indexes (header row, 0-based)
+    var PAGES = [
+        { on: '.po-wrap #poList',
+          filters: { from: '.po-top', move: ['#poStatus', '#poDirection', '#poCostCentre', '.po-dates'], ignore: ['#poDateField'] },
+          cards: { box: '#poList', table: 'table.po-table', ref: 0, title: 1, status: 5, fields: [2, 3, 4, 6] } }
+    ];
+
+    var page = null;
+    for (var i = 0; i < PAGES.length; i++) {
+        if (document.querySelector(PAGES[i].on)) { page = PAGES[i]; break; }
+    }
+    if (!page) return;
+
+    function tr(key, fallback) {
+        if (typeof window.t !== 'function') return fallback;
+        var v = window.t(key);
+        return (!v || v === key) ? fallback : v;
+    }
+    function svg(inner) {
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+    }
+
+    // ---- the task bar ----
+    var bar = document.createElement('nav');
+    bar.className = 'mobile-taskbar mobile-taskbar-shared';
+    bar.hidden = true;
+    document.body.appendChild(bar);
+
+    function addBtn(icon, label, onClick) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mobile-taskbar-btn';
+        b.setAttribute('aria-label', label);
+        b.innerHTML = icon + '<span class="mobile-taskbar-label"></span>';
+        b.querySelector('.mobile-taskbar-label').textContent = label;
+        b.addEventListener('click', onClick);
+        bar.appendChild(b);
+        return b;
+    }
+
+    // ---- the filter sheet ----
+    var sheet = null, moved = [], filterBtn = null, defaults = [];
+    if (page.filters) {
+        var fLabel = tr('common.filter', 'Filter');
+        sheet = document.createElement('div');
+        sheet.className = 'mobile-sheet mobile-sheet-filters';
+        sheet.style.display = 'none';
+        sheet.setAttribute('role', 'dialog');
+        sheet.setAttribute('aria-label', fLabel);
+        sheet.innerHTML = '<div class="ms-head"><span class="ms-title"></span><button type="button" class="ms-close"></button></div><div class="ms-body"></div>';
+        sheet.querySelector('.ms-title').textContent = fLabel;
+        sheet.querySelector('.ms-close').textContent = tr('common.close', 'Close');
+        sheet.querySelector('.ms-close').addEventListener('click', closeSheet);
+        document.body.appendChild(sheet);
+
+        filterBtn = addBtn(svg('<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>'), fLabel, function () {
+            sheet.style.display = 'flex';
+        });
+        var badge = document.createElement('span');
+        badge.className = 'mobile-taskbar-badge';
+        badge.hidden = true;
+        filterBtn.appendChild(badge);
+
+        // What "off" looks like for each control, read once from the page, so
+        // the count says how many filters are really narrowing the list.
+        page.filters.move.forEach(function (sel) {
+            var el = document.querySelector(sel);
+            if (!el) return;
+            var ctls = el.matches('select, input') ? [el] : Array.prototype.slice.call(el.querySelectorAll('select, input'));
+            ctls.forEach(function (c) {
+                if (page.filters.ignore && page.filters.ignore.some(function (s) { return c.matches(s); })) return;
+                defaults.push({ el: c, off: c.tagName === 'SELECT' ? (c.options[0] ? c.options[0].value : '') : '' });
+            });
+        });
+        document.addEventListener('change', syncCount, true);
+    }
+    function closeSheet() { if (sheet) sheet.style.display = 'none'; syncCount(); }
+    function syncCount() {
+        if (!filterBtn) return;
+        var n = defaults.filter(function (d) { return d.el.value !== d.off; }).length;
+        var b = filterBtn.querySelector('.mobile-taskbar-badge');
+        b.textContent = n ? String(n) : '';
+        b.hidden = !n;
+    }
+
+    // Move the controls into the sheet (phone) or back to where they were
+    // (desktop), each one returning to its own placeholder.
+    function placeFilters(phone) {
+        if (!sheet) return;
+        var body = sheet.querySelector('.ms-body');
+        if (phone && !moved.length) {
+            page.filters.move.forEach(function (sel) {
+                var el = document.querySelector(sel);
+                if (!el) return;
+                var mark = document.createComment('mobile-filter');
+                el.parentNode.insertBefore(mark, el);
+                moved.push({ el: el, mark: mark });
+                var row = document.createElement('div');
+                row.className = 'mobile-filter-row';
+                row.appendChild(el);
+                body.appendChild(row);
+            });
+        } else if (!phone && moved.length) {
+            moved.forEach(function (m) {
+                var row = m.el.parentNode;
+                m.mark.parentNode.insertBefore(m.el, m.mark);
+                m.mark.parentNode.removeChild(m.mark);
+                if (row && row.className === 'mobile-filter-row') row.parentNode.removeChild(row);
+            });
+            moved = [];
+            sheet.style.display = 'none';
+        }
+        syncCount();
+    }
+
+    // ---- the cards ----
+    function headText(th) {
+        var text = '';
+        for (var k = 0; k < th.childNodes.length; k++) {
+            if (th.childNodes[k].nodeType === 3) text += th.childNodes[k].nodeValue;
+            else if (th.childNodes[k].nodeType === 1 && !th.childNodes[k].matches('.sort-arrow, svg')) text += th.childNodes[k].textContent;
+        }
+        return text.replace(/\s+/g, ' ').trim();
+    }
+    function cardify() {
+        var c = page.cards;
+        if (!c) return;
+        var box = document.querySelector(c.box);
+        var table = box && box.querySelector(c.table);
+        if (!box) return;
+        box.classList.toggle('m-cards-box', !!table && mq.matches);
+        if (!table) return;
+        if (!mq.matches) {
+            table.classList.remove('m-cards');
+            return;
+        }
+        if (table.classList.contains('m-cards') && table.getAttribute('data-m-rows') === String(table.tBodies[0] ? table.tBodies[0].rows.length : 0)) return;
+        var heads = table.tHead && table.tHead.rows[0] ? table.tHead.rows[0].cells : [];
+        var open = tr('common.open', 'Open');
+        table.classList.add('m-cards');
+        var rows = table.tBodies[0] ? table.tBodies[0].rows : [];
+        for (var r = 0; r < rows.length; r++) {
+            var row = rows[r];
+            if (row.cells.length !== heads.length) continue;   // an empty / loading row
+            row.setAttribute('data-m-open', open);
+            for (var k = 0; k < row.cells.length; k++) {
+                var cell = row.cells[k];
+                var role = k === c.ref ? 'm-card-ref' : k === c.title ? 'm-card-title' : k === c.status ? 'm-card-status'
+                         : c.fields.indexOf(k) !== -1 ? 'm-card-field' : 'm-card-hide';
+                cell.classList.add(role);
+                if (role === 'm-card-field') {
+                    // 🔴 never a label on an empty cell (Techniques 21)
+                    if ((cell.textContent || '').trim()) cell.setAttribute('data-mobile-label', headText(heads[k]));
+                    else cell.classList.add('m-card-empty');
+                }
+            }
+        }
+        table.setAttribute('data-m-rows', String(rows.length));
+    }
+    if (page.cards && window.MutationObserver) {
+        var cbox = document.querySelector(page.cards.box);
+        if (cbox) new MutationObserver(function () { cardify(); }).observe(cbox, { childList: true, subtree: true });
+    }
+
+    function sync() {
+        var phone = mq.matches;
+        bar.hidden = !phone || !bar.children.length;
+        document.body.classList.toggle('has-polish-taskbar', phone && !bar.hidden);
+        placeFilters(phone);
+        cardify();
+    }
+    sync();
+    if (mq.addEventListener) mq.addEventListener('change', sync);
+    else if (mq.addListener) mq.addListener(sync);
+})();

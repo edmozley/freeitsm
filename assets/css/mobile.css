@@ -240,9 +240,12 @@
     /* The task bar: the last flex child of the 100dvh body column, so it sits
        at the bottom with no position: fixed (and no guessed height). Only on
        the list pane - the open ticket has its own bar (LAYER 5). */
-    body.has-mobile-taskbar:not(.ticket-table-mode)[data-mobile-pane="list"] .mobile-taskbar {
-        display: flex;
+    body.has-mobile-taskbar:not(.ticket-table-mode)[data-mobile-pane="list"] .mobile-taskbar,
+    body.has-polish-taskbar > .mobile-taskbar-shared:not([hidden]) { display: flex; }
+    /* The look, shared by the inbox's bar and the POLISH layer's (end of file). */
+    .mobile-taskbar {
         flex-shrink: 0;
+        position: relative;
         padding: var(--space-1, 4px) var(--space-2, 8px);
         padding-bottom: calc(var(--space-1, 4px) + env(safe-area-inset-bottom, 0px));
         border-top: 1px solid var(--border, #e0e0e0);
@@ -16675,5 +16678,134 @@
     body[data-mobile-page="tasks-board"] .m-fsheet .sidebar-check { font-size: 15px; min-height: 36px; display: flex; align-items: center; gap: 10px; }
     body[data-mobile-page="tasks-board"] .tasks-container--views > .tasks-main {
         padding-bottom: var(--m-bar-h-tasks, 64px);
+    }
+}
+
+/* ============================================================================
+   LAYER POLISH — the shared phone pieces (Mobile Style Guide, 2026-12-30)
+   Built by the MOBILE POLISH block at the end of mobile.js; a page switches
+   them on from its PAGES list. The task bar's own look is in LAYER 2b, shared
+   with the Tickets inbox.
+   ========================================================================== */
+@media (max-width: 768px) {
+
+    /* ---- the Filter button's count ---- */
+    .mobile-taskbar-badge {
+        position: absolute;
+        top: var(--space-1, 4px);
+        left: calc(50% + 6px);
+        min-width: 18px;
+        height: 18px;
+        padding: 0 var(--space-1, 4px);
+        box-sizing: border-box;
+        border-radius: var(--radius-pill, 999px);
+        background: var(--accent, #0078d4);
+        color: var(--on-accent, #fff);
+        font-size: var(--font-size-xs, 11px);
+        font-weight: 700;
+        line-height: 18px;
+        text-align: center;
+    }
+    .mobile-taskbar-badge[hidden] { display: none; }
+    .mobile-taskbar-btn { position: relative; }
+
+    /* ---- the filter sheet: one control per row, full width, 16px so iOS
+       does not zoom on focus ---- */
+    .mobile-sheet-filters .ms-body { display: flex; flex-direction: column; gap: var(--space-3, 12px); }
+    .mobile-filter-row,
+    .mobile-filter-row > * { width: 100%; min-width: 0; box-sizing: border-box; }
+    .mobile-filter-row select,
+    .mobile-filter-row input,
+    .mobile-filter-row .di-text {
+        width: 100%;
+        min-height: 44px;
+        font-size: var(--font-size-xl, 16px);
+        box-sizing: border-box;
+    }
+    /* A group (From / To on a date) stacks, each label over its box. */
+    .mobile-filter-row > span,
+    .mobile-filter-row > div { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3, 12px); }
+    .mobile-filter-row label { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1, 4px); }
+    .mobile-filter-row .di-wrap { width: 100%; }
+
+    /* ---- cards (Style Guide section 5, the mockup) ---- */
+    .m-cards-box { background: none; border: none; border-radius: 0; overflow: visible; }
+    table.m-cards,
+    table.m-cards > tbody { display: block; width: 100%; }
+    table.m-cards > thead { display: none; }
+    table.m-cards > tbody > tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: var(--space-3, 12px) var(--space-4, 16px);
+        margin-bottom: var(--space-3, 12px);
+        padding: var(--space-4, 16px);
+        border: 1px solid var(--border, #e0e0e0);
+        border-radius: var(--radius-xl, 10px);
+        background: var(--surface, #fff);
+        cursor: pointer;
+    }
+    table.m-cards > tbody > tr > td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        border: none;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+    table.m-cards td.m-card-hide,
+    table.m-cards td.m-card-empty { display: none; }
+    table.m-cards td.m-card-ref { grid-column: 1; grid-row: 1; font-weight: 600; }
+    table.m-cards td.m-card-ref a { color: var(--accent, #0078d4); }
+    table.m-cards td.m-card-status { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; }
+    table.m-cards td.m-card-status > * {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1, 4px);
+        padding: var(--space-1, 4px) var(--space-3, 12px);
+        border-radius: var(--radius-pill, 999px);
+        background: var(--surface-hover, #f0f0f0);
+        font-size: var(--font-size-sm, 12px);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    table.m-cards td.m-card-title {
+        grid-column: 1 / -1;
+        padding-bottom: var(--space-3, 12px);
+        border-bottom: 1px solid var(--border-soft, #eee);
+        font-size: var(--font-size-xl, 16px);
+        font-weight: 600;
+        color: var(--text, #333);
+    }
+    table.m-cards td.m-card-field[data-mobile-label]::before {
+        content: attr(data-mobile-label);
+        display: block;
+        margin-bottom: var(--space-1, 4px);
+        font-size: var(--font-size-xs, 11px);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted, #555);
+    }
+    table.m-cards td.m-card-field.num { text-align: left; }
+    /* The "Open ->" line: the row's own ::after, a grid item of its own. */
+    table.m-cards > tbody > tr[data-m-open]::after {
+        content: attr(data-m-open) "\00a0\2192";
+        grid-column: 1 / -1;
+        padding-top: var(--space-3, 12px);
+        border-top: 1px solid var(--border-soft, #eee);
+        font-size: var(--font-size-md, 13px);
+        color: var(--accent, #0078d4);
+        text-align: right;
+    }
+}
+@media (max-width: 768px) {
+    /* Purchase orders (POLISH): the search box stays on the page (Style Guide
+       section 4) at full width - desktop gives it a 300px minimum. */
+    .po-wrap .po-top input[type=search] {
+        flex: 1 1 100%;
+        min-width: 0;
+        width: 100%;
+        min-height: 44px;
+        font-size: var(--font-size-xl, 16px);
     }
 }
