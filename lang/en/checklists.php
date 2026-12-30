@@ -134,6 +134,7 @@ return [
 
     // The checklist panel on a ticket (checklists/ticket_view.js).
     'panel' => [
+        'note_required' => 'Note required',
         'suggested_role' => 'Suggested Role',
         'title'            => 'Checklist',
         'none_attached'    => 'None attached to this ticket.',
