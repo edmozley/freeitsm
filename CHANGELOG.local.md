@@ -14,6 +14,11 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3840 | Changes, Problems | Improvement | On a phone Changes and Problems get a search box at the top that narrows the list as you type, and the task bar's Search (their advanced search by number and title) opens with those words already filled in - the Mobile Style Guide's new search rule: a box at the top, the advanced search on the task bar (mobile polish round 2). |
+| 3839 | Settings, Access, Watchtower, Checklists | Fix | On a phone every settings tab bar is one sideways strip (Access and Checklists settings wrapped theirs into two rows), no drop-down is wider than its box (Access settings slid 42px sideways), Watchtower settings no longer slides, and Checklists settings' heading is off the screen's edge (mobile polish round 2). |
+| 3838 | Calendar | Improvement | On a phone the Categories row across the top is a Filter icon on the same bottom task bar as every other module (mobile polish round 2). |
+| 3837 | Starters, Changes, Problems, People, Assets | Improvement | On a phone the filters that filled the first screen move into the shared Filter sheet with a count (Starters' Kind and Status, the Changes and Problems statuses, People's Show / Company / Group, Assets' Show retired and Group by type); search stays; Changes and Problems get Search on the task bar, Assets Scan and Assign tags, and People's New sits beside the search box (mobile polish round 2). |
+| 3836 | Mobile, every module | Improvement | On a phone the action row's buttons other than New (Domains' Paste list and Import CSV, LMS's Upload, Workflows' Run order and New from template, Service status's Plan, War room's New message) sit behind a ⋯ beside New instead of a full-width row of their own - the row is 57px, not 109-117 (mobile polish round 2). |
 
 
 

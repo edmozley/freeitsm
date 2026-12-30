@@ -54,7 +54,7 @@ $helpMultiCompany = isMultiTenant(connectToDatabase());
     <!-- Mobile layer LAST, after this page's own stylesheet AND its inline
          <style> block, or a rule at equal specificity loses on document order
          (Techniques §9). -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=208">
 </head>
 <body data-mobile-module="workflow" data-mobile-page="wf-help">
     <?php include 'includes/header.php'; ?>
@@ -427,6 +427,6 @@ $helpMultiCompany = isMultiTenant(connectToDatabase());
         });
     })();
     </script>
-    <script src="../assets/js/mobile.js?v=87"></script>
+    <script src="../assets/js/mobile.js?v=92"></script>
 </body>
 </html>

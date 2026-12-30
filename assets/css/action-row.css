@@ -86,6 +86,12 @@
 .action-row-btn-primary:disabled:hover { background: var(--accent, #0078d4); border-color: var(--accent, #0078d4); }
 .action-row-btn:not(.action-row-btn-primary):disabled:hover { border-color: var(--border, #e0e0e0); color: var(--text, #333); }
 
+/* Mobile polish round 2: the phone's "..." for the row's other buttons
+   (mobile.js ACTION ROW "..."). Hidden at source - only the phone block below
+   ever shows it, so desktop cannot. */
+.action-row-more,
+.action-row-more-panel { display: none; }
+
 /* A search box in the row (the 'extra' option) for a page without its own
    .search-box style - CMDB. */
 .action-row-search {
@@ -164,6 +170,48 @@
         flex: 1 1 0;
         justify-content: center;
     }
+    /* Mobile polish round 2 (Style Guide rule 1, no single-button rows): the
+       other buttons sit behind "..." beside New instead of on a line of their
+       own. has-more is set by mobile.js only at phone width. */
+    .action-row { position: relative; }
+    .action-row.has-more .action-row-btn:not(.action-row-btn-primary):not(.action-row-more) { display: none; }
+    .action-row.has-more::after { display: none; }
+    .action-row.has-more .action-row-more:not([hidden]) {
+        display: inline-flex;
+        order: 2;
+        flex: 0 0 auto;
+        min-width: 44px;
+        min-height: 40px;
+        padding: 0 var(--space-3, 12px);
+        justify-content: center;
+        font-size: var(--font-size-2xl, 18px);
+        line-height: 1;
+    }
+    .action-row-more-panel:not([hidden]) {
+        display: flex;
+        top: calc(100% - var(--space-1, 4px));
+        bottom: auto;
+        right: var(--space-3, 12px);
+    }
+    .action-row-more-item {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 var(--space-3, 12px);
+        border: none;
+        border-radius: var(--radius-sm, 4px);
+        background: none;
+        color: var(--text, #333);
+        font: inherit;
+        font-size: var(--font-size-lg, 14px);
+        text-align: left;
+        cursor: pointer;
+    }
+    .action-row-more-item:hover,
+    .action-row-more-item:active { background: var(--surface-hover, #f3f4f6); }
+    .action-row-more-item:disabled { opacity: 0.5; cursor: not-allowed; }
+
     .action-row-actions > input,
     .action-row-actions > .search-box,
     .action-row-actions > .action-row-search {

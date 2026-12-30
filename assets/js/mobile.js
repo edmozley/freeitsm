@@ -312,17 +312,24 @@
             return (!v || v === key) ? fallback : v;
         }
 
-        // ---- sub-bar: the Categories sheet. New event is in the action row
-        // above (#185), which stays on screen on a phone. ----
-        var bar = document.createElement('div');
-        bar.className = 'mobile-subbar';
-        bar.style.display = 'none';          // @media CSS can't hide injected chrome
+        // ---- the Categories sheet behind a Filter icon on the shared task bar.
+        // New event is in the action row above (#185), which stays on screen.
+        // Mobile polish round 2 (2026-12-30): this was a "⚙ Categories" row of
+        // its own across the top - a row holding one control (Style Guide rule
+        // 1) and a filter not behind the Filter icon (rule 4). Same classes as
+        // the POLISH layer's bar, so it looks and sits exactly like it. ----
         var optLabel = tr('calendar.sidebar.categories', 'Categories');
+        var filterLabel = tr('common.filter', 'Filter');
+        var bar = document.createElement('nav');
+        bar.className = 'mobile-taskbar mobile-taskbar-shared';
+        bar.hidden = true;                   // shown by syncCalendarBar() at phone width only
         bar.innerHTML =
-            '<button type="button" class="msb-calopts">⚙ <span></span></button>';
-        bar.querySelector('.msb-calopts span').textContent = optLabel;
+            '<button type="button" class="mobile-taskbar-btn msb-calopts">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>' +
+            '<span class="mobile-taskbar-label"></span></button>';
+        bar.querySelector('.mobile-taskbar-label').textContent = filterLabel;
         bar.querySelector('.msb-calopts').setAttribute('aria-label', optLabel);
-        container.parentNode.insertBefore(bar, container);
+        document.body.appendChild(bar);
 
         // ---- sheet chrome (LAYER 7's .mobile-sheet, built twice) ----
         /**
@@ -561,7 +568,8 @@
          */
         function syncCalendarBar() {
             var on = mq.matches;
-            bar.style.display = on ? 'flex' : 'none';
+            bar.hidden = !on;
+            document.body.classList.toggle('has-polish-taskbar', on);
             var vb = document.querySelector('.mobile-views-btn');
             if (vb) vb.style.display = on ? '' : 'none';
             if (!on) {
@@ -6811,6 +6819,36 @@
           filters: { from: '.mi-bar', move: ['#miStatus'] },
           cards: { box: '#miList', table: 'table.mi-table', ref: 0, title: 1, status: 2, fields: [3, 4, 5], tapOpens: true } },
         // Access services: no reference and no status; the last column is the row's buttons.
+        // Round 2: Starters & leavers - the Kind and Status lists (with their
+        // headings) filled the whole first screen; the search box stays.
+        { on: '.jml-layout #jmlKinds',
+          filters: { from: '.jml-sidebar', move: ['.jml-sidebar > h3:nth-of-type(2)', '#jmlKinds', '.jml-sidebar > h3:nth-of-type(3)', '#jmlStatuses'] } },
+        // Round 2: Changes - Search on a row of its own, then the status chips.
+        // Search goes to the task bar, the statuses into the Filter sheet.
+        { on: '.changes-container #statusFilterList',
+          buttons: [{ icon: 'search', proxy: '.changes-sidebar .search-btn' }],
+          quickSearch: { before: '#changeList', items: '#changeList .change-card', carry: '#searchChangeTitle' },
+          filters: { from: '.changes-sidebar', move: ['.changes-sidebar .sidebar-section:nth-child(2)'] },
+          hide: ['.changes-sidebar'] },
+        // Round 2: Problems - the same shape.
+        { on: '.pm-container #pmStatusFilters',
+          buttons: [{ icon: 'search', proxy: '.pm-sidebar .search-btn' }],
+          quickSearch: { before: '#pmList', items: '#pmList .pm-card', carry: '#pmSearchTitle' },
+          filters: { from: '.pm-sidebar', move: ['.pm-sidebar > h3', '#pmStatusFilters'] },
+          hide: ['.pm-sidebar'] },
+        // Round 2: People - the Show / Company / Group drop-downs into the sheet,
+        // and New from a row of its own to beside the search box.
+        { on: '.ppl-layout #pplRows',
+          filters: { from: '.ppl-sidebar', move: ['#pplStatus', '#pplCompany', '#pplGroupFind', '#pplGroup'] },
+          pin: [{ el: '.ppl-list-head > .ppl-btn-primary', into: '.ppl-sidebar' }],
+          hide: ['.ppl-list-head'] },
+        // Round 2: Assets - Scan and Assign tags (jobs done with a phone in hand)
+        // become task-bar icons; Show retired and Group by type go into the sheet.
+        { on: '.assets-list-header #assetSearch',
+          buttons: [{ icon: 'scan', proxy: '.asset-count-row a[href="scanner.php"]' },
+                    { icon: 'tag', proxy: '.asset-count-row a[href="assign-tags.php"]' }],
+          filters: { from: '.asset-count-row', move: ['.asset-count-row > label:nth-of-type(1)', '.asset-count-row > label:nth-of-type(2)'] },
+          hide: ['.asset-count-row'] },
         { on: '.access-container #asTable',
           cards: { box: '#asBody', table: '#asTable', ref: -1, title: 0, status: -1, fields: [1, 2, 3, 4], actions: 5, tapOpens: true } }
     ];
@@ -6848,6 +6886,62 @@
         return b;
     }
 
+    // ---- task-bar icons that press one of the page's own buttons (round 2) ----
+    //   buttons: [{ icon: 'search', proxy: '<selector of the page's button>' }]
+    //   The label is the button's own words, so it is already translated.
+    var ICONS = {
+        search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+        scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>',
+        tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>'
+    };
+    (page.buttons || []).forEach(function (bd) {
+        var src = document.querySelector(bd.proxy);
+        if (!src) return;
+        addBtn(svg(ICONS[bd.icon] || ''), (src.textContent || '').trim(), function () {
+            var el = document.querySelector(bd.proxy);
+            if (el) el.click();
+            // Style Guide rule 9: what was typed in the quick search is already in
+            // the advanced search when it opens - never typed twice.
+            if (bd.icon === 'search' && qsInput && qsInput.value && page.quickSearch && page.quickSearch.carry) {
+                var f = document.querySelector(page.quickSearch.carry);
+                if (f && !f.value) { f.value = qsInput.value; f.dispatchEvent(new Event('input', { bubbles: true })); }
+            }
+        });
+    });
+
+    // ---- quick search (round 2, Style Guide rule 9) ----
+    //   quickSearch: { before: '<the list>', items: '<each item>', carry: '<advanced search's field>' }
+    //   For a list with no search box of its own (Changes, Problems): a box at the
+    //   top that narrows the items already on screen by their words. Nothing new
+    //   is asked of the server, and on desktop the box is hidden and every item
+    //   shown again. The advanced search stays on the task bar's Search icon.
+    var qsInput = null, qsWrap = null;
+    function qsApply() {
+        if (!page.quickSearch) return;
+        var q = mq.matches && qsInput ? qsInput.value.trim().toLowerCase() : '';
+        Array.prototype.forEach.call(document.querySelectorAll(page.quickSearch.items), function (it) {
+            it.classList.toggle('m-qs-out', !!q && (it.textContent || '').toLowerCase().indexOf(q) === -1);
+        });
+    }
+    if (page.quickSearch) {
+        var qsBefore = document.querySelector(page.quickSearch.before);
+        if (qsBefore) {
+            qsWrap = document.createElement('div');
+            qsWrap.className = 'm-quick-search';
+            qsWrap.hidden = true;
+            qsInput = document.createElement('input');
+            qsInput.type = 'search';
+            qsInput.autocomplete = 'off';
+            qsInput.placeholder = tr('common.search', 'Search');
+            qsInput.setAttribute('aria-label', qsInput.placeholder);
+            qsInput.addEventListener('input', qsApply);
+            qsWrap.appendChild(qsInput);
+            qsBefore.parentNode.insertBefore(qsWrap, qsBefore);
+            // The page redraws its list (a filter, a reload) - narrow the new one too.
+            if (window.MutationObserver) new MutationObserver(qsApply).observe(qsBefore, { childList: true });
+        }
+    }
+
     // ---- the filter sheet ----
     var sheet = null, moved = [], filterBtn = null, defaults = [];
     if (page.filters) {
@@ -6876,6 +6970,13 @@
         page.filters.move.forEach(function (sel) {
             var el = document.querySelector(sel);
             if (!el) return;
+            // Round 2: a LIST of choices (Starters' Kind and Status - one item
+            // carries .active) is "on" when another item is active than the one
+            // the page first drew active.
+            if (!el.matches('select, input') && el.querySelector(':scope > .active')) {
+                defaults.push({ list: el, off: pickSig(el) });
+                return;
+            }
             var ctls = el.matches('select, input') ? [el] : Array.prototype.slice.call(el.querySelectorAll('select, input'));
             ctls.forEach(function (c) {
                 if (page.filters.ignore && page.filters.ignore.some(function (s) { return c.matches(s); })) return;
@@ -6885,11 +6986,26 @@
             });
         });
         document.addEventListener('change', syncCount, true);
+        // A list item is chosen by a click, not a change; count after the page's own handler.
+        if (defaults.some(function (d) { return d.list; })) {
+            document.addEventListener('click', function () { setTimeout(syncCount, 0); }, true);
+        }
     }
     function closeSheet() { if (sheet) sheet.style.display = 'none'; syncCount(); }
+    /* Which item of a list is chosen, by its data-* values (or its words) - not the
+       element itself, because Changes and Problems redraw their lists. */
+    function pickSig(list) {
+        var a = list.querySelector(':scope > .active');
+        if (!a) return '';
+        var d = JSON.stringify(Object.assign({}, a.dataset));
+        return d !== '{}' ? d : (a.textContent || '').trim();
+    }
     function syncCount() {
         if (!filterBtn) return;
-        var n = defaults.filter(function (d) { return d.box ? d.el.checked !== d.off : d.el.value !== d.off; }).length;
+        var n = defaults.filter(function (d) {
+            if (d.list) return pickSig(d.list) !== d.off;
+            return d.box ? d.el.checked !== d.off : d.el.value !== d.off;
+        }).length;
         var b = filterBtn.querySelector('.mobile-taskbar-badge');
         b.textContent = n ? String(n) : '';
         b.hidden = !n;
@@ -6901,8 +7017,11 @@
         if (!sheet) return;
         var body = sheet.querySelector('.ms-body');
         if (phone && !moved.length) {
-            page.filters.move.forEach(function (sel) {
-                var el = document.querySelector(sel);
+            /* TRAP (round 2): find EVERY control before moving ANY. Positional
+               selectors ("the third h3", "the second label") stop matching once an
+               earlier sibling has gone - Starters kept its Status heading and Assets
+               lost its second tick box. */
+            page.filters.move.map(function (sel) { return document.querySelector(sel); }).forEach(function (el) {
                 if (!el) return;
                 var mark = document.createComment('mobile-filter');
                 el.parentNode.insertBefore(mark, el);
@@ -6986,12 +7105,138 @@
         });
     }
 
+    /* pin (round 2): one of the page's own buttons moved to another place on a
+       phone - People's New, from a row of its own to beside the search box (the
+       Style Guide's rule 2, New at the top right) - and put back, by its
+       placeholder, at desktop width. MOVED, like the filters, never copied. */
+    var pinned = [];
+    function placePins(phone) {
+        if (phone && !pinned.length) {
+            (page.pin || []).forEach(function (pd) {
+                var el = document.querySelector(pd.el), into = document.querySelector(pd.into);
+                if (!el || !into) return;
+                var mark = document.createComment('mobile-pin');
+                el.parentNode.insertBefore(mark, el);
+                into.appendChild(el);
+                pinned.push({ el: el, mark: mark });
+            });
+        } else if (!phone && pinned.length) {
+            pinned.forEach(function (m) { m.mark.parentNode.insertBefore(m.el, m.mark); m.mark.parentNode.removeChild(m.mark); });
+            pinned = [];
+        }
+    }
+
     function sync() {
         var phone = mq.matches;
+        placePins(phone);
+        // Boxes whose contents moved to the sheet or the bar (round 2) - the class
+        // only means anything inside mobile.css's phone block, and comes off here.
+        (page.hide || []).forEach(function (sel) {
+            Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { el.classList.toggle('m-polish-hide', phone); });
+        });
         bar.hidden = !phone || !bar.children.length;
         document.body.classList.toggle('has-polish-taskbar', phone && !bar.hidden);
+        if (qsWrap) qsWrap.hidden = !phone;
+        qsApply();
         placeFilters(phone);
         cardify();
+    }
+    sync();
+    if (mq.addEventListener) mq.addEventListener('change', sync);
+    else if (mq.addListener) mq.addListener(sync);
+})();
+
+/* ==========================================================================
+   ACTION ROW "..." - the row's other buttons behind one button (mobile polish,
+   round 2, 2026-12-30)
+
+   The Mobile Style Guide's rule 1: no row holds a single control. On a phone
+   the action row's buttons other than New (Domains' Paste list and Import CSV,
+   LMS's Upload, Workflows' Run order, Service status's Plan, War room's New
+   message) used to drop to a full-width line of their own under the title -
+   a row of one or two buttons, pushing the page down. They now sit behind a
+   "..." button beside New, in the same panel as the open ticket's bar.
+
+   🔴 Desktop never changes: the "..." is hidden at source (action-row.css),
+   the class that hides the buttons is set only while matchMedia matches and
+   taken off when it stops, and the original buttons are never moved - the
+   menu CLICKS them, so their own handlers, links and disabled states stay
+   theirs. TRAP: read the buttons when the menu opens, not once - LMS shows and
+   hides its Assign button as the tab changes (the hidden attribute).
+   ========================================================================== */
+(function () {
+    'use strict';
+    var mq = window.matchMedia('(max-width: 768px)');
+    var row = document.querySelector('body > .action-row');
+    if (!row) return;
+    var actions = row.querySelector('.action-row-actions');
+    if (!actions) return;
+    var SEL = '.action-row-btn:not(.action-row-btn-primary):not(.action-row-more)';
+    if (!actions.querySelector(SEL)) return;
+
+    var label = (window.t && window.t('common.action_row.more')) || 'More actions';
+    if (label === 'common.action_row.more') label = 'More actions';
+    var more = null, panel = null;
+
+    /** The row's other buttons that are showing right now. */
+    function others() {
+        return Array.prototype.filter.call(actions.querySelectorAll(SEL), function (b) { return !b.hidden; });
+    }
+    function close() {
+        if (!panel || panel.hidden) return;
+        panel.hidden = true;
+        more.setAttribute('aria-expanded', 'false');
+    }
+    function open() {
+        panel.innerHTML = '';
+        others().forEach(function (b) {
+            var item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'action-row-more-item';
+            item.textContent = (b.textContent || '').trim() || b.getAttribute('aria-label') || '';
+            item.disabled = !!b.disabled;
+            item.addEventListener('click', function () { close(); b.click(); });
+            panel.appendChild(item);
+        });
+        panel.hidden = false;
+        more.setAttribute('aria-expanded', 'true');
+    }
+    function build() {
+        more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'action-row-btn action-row-more';
+        more.textContent = '\u22EF';
+        more.title = label;
+        more.setAttribute('aria-label', label);
+        more.setAttribute('aria-haspopup', 'true');
+        more.setAttribute('aria-expanded', 'false');
+        more.addEventListener('click', function (e) { e.stopPropagation(); if (panel.hidden) open(); else close(); });
+        panel = document.createElement('div');
+        panel.className = 'mobile-more-panel action-row-more-panel';
+        panel.hidden = true;
+        var primary = actions.querySelector('.action-row-btn-primary');
+        actions.insertBefore(more, primary || null);
+        row.appendChild(panel);
+        document.addEventListener('click', function (e) {
+            if (panel.hidden || e.target.closest('.action-row-more-panel')) return;
+            close();
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+        // A page that shows or hides one of the buttons later (LMS's Assign).
+        if (window.MutationObserver) new MutationObserver(function () {
+            // Only when it changes: the "..." is inside what this watches, so
+            // setting hidden to the value it already has would wake it again.
+            var h = !others().length;
+            if (mq.matches && more.hidden !== h) more.hidden = h;
+        }).observe(actions, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
+    }
+    function sync() {
+        var phone = mq.matches;
+        if (phone && !more) build();
+        if (!more) return;
+        row.classList.toggle('has-more', phone);
+        more.hidden = !phone || !others().length;
+        if (!phone) close();
     }
     sync();
     if (mq.addEventListener) mq.addEventListener('change', sync);

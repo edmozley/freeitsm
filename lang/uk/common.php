@@ -40,6 +40,7 @@ return [
     ],
     'action_row' => [
         'new' => 'Нова',
+        'more' => 'Інші дії',
     ],
     'ticket_fields' => [
         'not_set' => 'Не вказано',

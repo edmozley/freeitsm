@@ -36,7 +36,7 @@ $translationNamespaces = ['common', 'domains'];
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/domains.css?v=10">
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=208">
 </head>
 <body data-mobile-module="domains" data-mobile-page="domains-accounts">
     <?php include '../includes/header.php'; ?>
@@ -155,6 +155,6 @@ $translationNamespaces = ['common', 'domains'];
         });
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=87"></script>
+    <script src="../../assets/js/mobile.js?v=92"></script>
 </body>
 </html>

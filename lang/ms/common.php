@@ -40,6 +40,7 @@ return [
     ],
     'action_row' => [
         'new' => 'Baharu',
+        'more' => 'Tindakan lain',
     ],
     'ticket_fields' => [
         'not_set' => 'Tidak ditetapkan',

@@ -233,7 +233,7 @@ function mcScheduleFields(string $p): void
            .btn primaries. Toggle switch base styles live in inbox.css. */
         body { --accent: var(--mc-accent, #00acc1); --accent-hover: var(--mc-accent-hover, #00838f); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=208">
 </head>
 <body data-mobile-page="settings">
     <?php include '../includes/header.php'; ?>
@@ -1309,6 +1309,6 @@ function mcScheduleFields(string $p): void
             loadGroups();
         });
     </script>
-    <script src="../../assets/js/mobile.js?v=87"></script>
+    <script src="../../assets/js/mobile.js?v=92"></script>
 </body>
 </html>

@@ -34,7 +34,7 @@ $translationNamespaces = ['common', 'reporting'];
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=208">
 </head>
 <body data-mobile-module="reporting" data-mobile-page="rep-packs">
     <?php include '../includes/header.php'; ?>
@@ -136,6 +136,6 @@ $translationNamespaces = ['common', 'reporting'];
 
     <script>window.RP_API = '../../api/reporting/packs/';</script>
     <script src="../../assets/js/report-packs/list.js?v=2"></script>
-    <script src="../../assets/js/mobile.js?v=87"></script>
+    <script src="../../assets/js/mobile.js?v=92"></script>
 </body>
 </html>

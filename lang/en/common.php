@@ -45,6 +45,8 @@ return [
     // One word on the button; the tooltip names the thing.
     'action_row' => [
         'new' => 'New',
+        // On a phone the row's other buttons fold behind one button (mobile.js, mobile polish).
+        'more' => 'More actions',
     ],
     // Custom ticket fields (#179) as the inbox and the portal draw them
     // (assets/js/ticket-fields.js).

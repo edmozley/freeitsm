@@ -16919,3 +16919,157 @@
     table.m-cards td.m-card-actions > * { min-height: 40px; }
     .access-container .asv-toolbar input[type=search] { width: 100%; min-width: 0; min-height: 44px; font-size: var(--font-size-xl, 16px); box-sizing: border-box; }
 }
+@media (max-width: 768px) {
+    /* POLISH round 2 (2026-12-30): a box whose contents moved into the Filter
+       sheet or the task bar (mobile.js PAGES "hide"). The class is only set at
+       phone width, and only means anything inside this block. */
+    .m-polish-hide { display: none !important; }
+
+    /* Lists of choices in the Filter sheet (Starters' Kind and Status, the
+       Changes and Problems statuses): one full-width row per choice, with its
+       count, instead of the sideways chip strip they are on the page itself. */
+    .mobile-sheet-filters .status-filter-list,
+    .mobile-sheet-filters #pmStatusFilters,
+    .mobile-sheet-filters .jml-views {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        overflow: visible;
+        gap: 0;
+    }
+    .mobile-sheet-filters .status-filter,
+    .mobile-sheet-filters .pm-filter,
+    .mobile-sheet-filters .jml-views li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        padding: 0 var(--space-3, 12px);
+        white-space: normal;
+        box-sizing: border-box;
+    }
+    /* A list's heading moved with it (Starters, Problems) keeps a heading's look. */
+    .mobile-sheet-filters .mobile-filter-row > h3,
+    .mobile-sheet-filters .sidebar-section > h3 {
+        margin: var(--space-3, 12px) 0 var(--space-1, 4px);
+        font-size: var(--font-size-sm, 12px);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-dim, #888);
+    }
+    /* Starters keeps only its search box at the top: its "Search" heading is
+       a label for a box that already says what it is. */
+    .jml-sidebar > h3:first-child { display: none; }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2: People's search box and New share the top line (New
+       pinned there by mobile.js); the drop-downs are in the Filter sheet. */
+    body[data-mobile-page="people-list"] .ppl-sidebar #pplSearch { flex: 1 1 0; }
+    body[data-mobile-page="people-list"] .ppl-sidebar > .ppl-btn-primary {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+    }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2: EVERY settings tab bar is one sideways strip, not only on
+       pages whose body says data-mobile-page="settings" - Access and Checklists
+       settings wrapped theirs into two rows of boxes. Recognised by the shared
+       renderer's own markup (each tab carries data-capability), so a settings
+       page added later is covered without remembering an attribute. */
+    .tabs:has(> .tab[data-capability]) {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .tabs:has(> .tab[data-capability])::-webkit-scrollbar { display: none; }
+    .tabs:has(> .tab[data-capability]) > .tab {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        min-height: 42px;
+    }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2: the shared task bar stays at the bottom of the SCREEN on
+       a page whose whole document scrolls too (Starters) - there it is the last
+       thing in the page, so without this it sat below the list. Harmless on the
+       column pages, where it is already the last row of a 100dvh body. */
+    body.has-polish-taskbar > .mobile-taskbar-shared {
+        position: sticky;
+        bottom: 0;
+        z-index: 50;
+    }
+    /* A tick box moved into the Filter sheet (Assets' Show retired and Group by
+       type) sits beside its words on one line, not as a full-width square. */
+    .mobile-filter-row label:has(> input[type="checkbox"]) {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-3, 12px);
+        min-height: 44px;
+        font-size: var(--font-size-lg, 14px);
+    }
+    .mobile-filter-row label > input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        min-height: 0;
+        flex: 0 0 auto;
+        margin: 0;
+    }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2 - wobble: a native drop-down is as wide as its longest
+       option, so one long option ("Remove them from the group and record why"
+       on Access -> Settings) pushed the whole page sideways. On a phone no
+       drop-down is wider than the box it is in; the open list still shows the
+       full text. */
+    select { max-width: 100%; }
+    /* Watchtower -> Settings: the words beside each tick box are a flex item,
+       and a flex item will not shrink below its longest line without this. */
+    .wt-opt > * { min-width: 0; }
+    .wt-opt-desc { overflow-wrap: anywhere; }
+}
+@media (max-width: 768px) {
+    /* Watchtower -> Settings, inside the reorder list's narrow label column
+       (grip, number and two 40px arrows take the rest): less padding gives the
+       words room, and a name that is one long string may break rather than
+       push the page sideways. */
+    .rl-label .wt-opt { padding: var(--space-2, 8px) var(--space-2, 8px); gap: var(--space-2, 8px); }
+    .wt-opt-name { overflow-wrap: anywhere; }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2: Checklists -> Settings marks its body differently
+       (data-mobile-page="checklists-settings"), so it missed the settings
+       container's padding and its heading sat against the screen's edge.
+       Same padding as every other settings page. */
+    body[data-mobile-page="checklists-settings"] .container {
+        padding: var(--space-2, 8px) var(--space-3, 12px) var(--space-3, 12px);
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2 - Style Guide rule 9: the quick search box at the top of a
+       list that had only an advanced search (Changes, Problems), built by
+       mobile.js PAGES quickSearch. The same look as every list's search box. */
+    .m-quick-search { margin: 0 0 var(--space-3, 12px); }
+    .m-quick-search input {
+        width: 100%;
+        min-height: 44px;
+        padding: var(--space-2, 8px) var(--space-3, 12px);
+        border: 1px solid var(--border, #d1d5db);
+        border-radius: var(--radius-md, 6px);
+        background: var(--surface, #fff);
+        color: var(--text, #333);
+        font: inherit;
+        font-size: var(--font-size-xl, 16px);
+        box-sizing: border-box;
+    }
+    .m-quick-search input:focus { outline: none; border-color: var(--accent, #0078d4); }
+    .m-qs-out { display: none !important; }
+}

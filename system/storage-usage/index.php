@@ -102,7 +102,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
             table.st tfoot td:empty { display: none; }
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=208">
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
 </head>
@@ -237,6 +237,6 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         if (!rows.length) finishOne(); else for (let i = 0; i < 3; i++) worker();
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=87"></script>
+    <script src="../../assets/js/mobile.js?v=92"></script>
 </body>
 </html>

@@ -40,6 +40,7 @@ return [
     ],
     'action_row' => [
         'new' => 'Νέο',
+        'more' => 'Περισσότερες ενέργειες',
     ],
     'ticket_fields' => [
         'not_set' => 'Δεν ορίστηκε',

@@ -96,7 +96,7 @@ $link = function (?string $url) use ($path_prefix): string { return $url === nul
             table.so-bans { white-space: normal !important; }
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=208">
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
 </head>
@@ -179,6 +179,6 @@ $link = function (?string $url) use ($path_prefix): string { return $url === nul
     // Ban end times in the reader's zone and format (tz.js).
     document.querySelectorAll('.so-when[data-utc]').forEach(td => { if (td.dataset.utc && window.fmtDateTime) td.textContent = fmtDateTime(td.dataset.utc); });
     </script>
-    <script src="../../assets/js/mobile.js?v=87"></script>
+    <script src="../../assets/js/mobile.js?v=92"></script>
 </body>
 </html>

@@ -40,6 +40,7 @@ return [
     ],
     'action_row' => [
         'new' => 'Neu',
+        'more' => 'Weitere Aktionen',
     ],
     'ticket_fields' => [
         'not_set' => 'Nicht festgelegt',

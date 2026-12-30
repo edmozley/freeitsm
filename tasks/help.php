@@ -55,7 +55,7 @@ $translationNamespaces = ['common', 'tasks'];
             --on-accent:    var(--tsk-on-accent);
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=208">
 </head>
 <body>
     <?php include 'includes/header.php'; ?>
@@ -666,6 +666,6 @@ $translationNamespaces = ['common', 'tasks'];
             });
         });
     </script>
-    <script src="../assets/js/mobile.js?v=87"></script>
+    <script src="../assets/js/mobile.js?v=92"></script>
 </body>
 </html>

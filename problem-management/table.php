@@ -38,7 +38,7 @@ $translationNamespaces = ['common', 'problem-management'];
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/data-table.css?v=7">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=208">
     <style>
         /* The module red for the shared parts (buttons, focus rings), as on the list page. */
         body { --accent: var(--pm-accent, #dc2626); --accent-hover: var(--pm-accent-hover, #b91c1c); --on-accent: var(--pm-on-accent, #fff); }
@@ -61,6 +61,6 @@ $translationNamespaces = ['common', 'problem-management'];
 
     <script src="../assets/js/data-table.js?v=11"></script>
     <script src="../assets/js/problem-table.js?v=1"></script>
-    <script src="../assets/js/mobile.js?v=87"></script>
+    <script src="../assets/js/mobile.js?v=92"></script>
 </body>
 </html>

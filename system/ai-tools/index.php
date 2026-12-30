@@ -86,7 +86,7 @@ $firstSentence = function (string $d): string {
         .atl-saved { font-size: var(--font-size-md, 13px); color: var(--success-text); }
         .atl-error { color: var(--danger-text); font-size: var(--font-size-md, 13px); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=208">
 </head>
 <body data-mobile-module="system" data-mobile-page="ai-tools">
     <?php include '../includes/header.php'; ?>
@@ -171,6 +171,6 @@ $firstSentence = function (string $d): string {
         });
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=87"></script>
+    <script src="../../assets/js/mobile.js?v=92"></script>
 </body>
 </html>

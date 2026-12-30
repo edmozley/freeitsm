@@ -47,7 +47,7 @@ $mayWrite = analystCanWriteModule($conn, (int)$_SESSION['analyst_id'], 'assets')
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/money.js?v=1"></script>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=208">
 </head>
 <body>
     <?php include '../includes/header.php'; ?>
