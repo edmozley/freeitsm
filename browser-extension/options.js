@@ -22,19 +22,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('cardList').addEventListener('change', async () => {
         const hiddenCards = Array.from(document.querySelectorAll('#cardList input[data-card]')).filter(c => !c.checked).map(c => c.dataset.card);
         await chrome.storage.sync.set({ hiddenCards });
-        showStatus('Cards saved.', 'success');
+        showStatus(setupMessage('cards_saved'), 'success');
     });
 
     // Connect: FreeITSM makes this person's own key and hands it back to connected.html.
     document.getElementById('connectBtn').addEventListener('click', async () => {
         const serverUrl = document.getElementById('serverUrl').value.trim().replace(/\/+$/, '');
         if (!serverUrl) {
-            showStatus('Enter your FreeITSM address first.', 'error');
+            showStatus(setupMessage('enter_address'), 'error');
             return;
         }
         // TRAP: the permission request must be the first await (it needs the click).
         if (!await requestServerAccess(serverUrl)) {
-            showStatus('Enter a full address such as https://helpdesk.example.com, and choose Allow when the browser asks for access to it.', 'error');
+            showStatus(setupMessage('allow_access'), 'error');
             return;
         }
         const state = randomState();
@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const url = serverUrl + '/watchtower/connect.php?return=' + encodeURIComponent(chrome.runtime.getURL('connected.html'))
             + '&state=' + encodeURIComponent(state) + '&browser=' + encodeURIComponent(browser);
         chrome.tabs.create({ url });
-        showStatus('Finish in the FreeITSM tab: click Allow.', 'testing');
+        showStatus(setupMessage('finish_connect'), 'testing');
     });
 
     // Toggle API key visibility
@@ -59,22 +59,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         const pollInterval = parseInt(document.getElementById('pollInterval').value, 10);
 
         if (!serverUrl) {
-            showStatus('Please enter a server URL.', 'error');
+            showStatus(setupMessage('enter_url'), 'error');
             return;
         }
 
         if (!apiKey) {
-            showStatus('Please enter an API key.', 'error');
+            showStatus(setupMessage('enter_key'), 'error');
             return;
         }
 
         if (!await requestServerAccess(serverUrl)) {
-            showStatus('Not saved: enter a full address such as https://helpdesk.example.com, and choose Allow when the browser asks for access to it.', 'error');
+            showStatus(setupMessage('save_access'), 'error');
             return;
         }
 
         await chrome.storage.sync.set({ serverUrl, apiKey, pollInterval, scope: document.getElementById('scope').value });
-        showStatus('Settings saved.' + httpWarning(serverUrl), 'success');
+        showStatus(setupMessage('saved') + httpWarning(serverUrl), 'success');
     });
 
     // Test connection
@@ -83,16 +83,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         const apiKey = document.getElementById('apiKey').value.trim();
 
         if (!serverUrl || !apiKey) {
-            showStatus('Enter both server URL and API key before testing.', 'error');
+            showStatus(setupMessage('enter_both'), 'error');
             return;
         }
 
         if (!await requestServerAccess(serverUrl)) {
-            showStatus('Enter a full address such as https://helpdesk.example.com, and choose Allow when the browser asks for access to it.', 'error');
+            showStatus(setupMessage('allow_access'), 'error');
             return;
         }
 
-        showStatus('Testing connection...', 'testing');
+        showStatus(setupMessage('testing'), 'testing');
 
         const url = serverUrl + '/api/watchtower/get_dashboard_ext.php?scope=' + encodeURIComponent(document.getElementById('scope').value);
 
@@ -103,36 +103,36 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
 
             if (response.status === 401) {
-                showStatus('Failed: API key missing or not sent correctly.', 'error');
+                showStatus(setupMessage('key_missing'), 'error');
                 return;
             }
 
             if (response.status === 403) {
                 // The server says why (an agent's key, an old shared key past its date, not allowed).
                 const body = await response.json().catch(() => ({}));
-                showStatus('Failed: ' + (body.error || 'Invalid or revoked API key.'), 'error');
+                showStatus(setupMessage('failed', body.error || setupMessage('key_invalid')), 'error');
                 return;
             }
 
             if (response.status === 429) {
-                showStatus('Rate limited. The connection works, but too many requests were sent.', 'error');
+                showStatus(setupMessage('rate_limited'), 'error');
                 return;
             }
 
             if (!response.ok) {
-                showStatus('Failed: Server returned HTTP ' + response.status, 'error');
+                showStatus(setupMessage('http_error', response.status), 'error');
                 return;
             }
 
             const data = await response.json();
 
             if (data.success) {
-                showStatus('Connection successful! Watchtower data received.', 'success');
+                showStatus(setupMessage('test_success'), 'success');
             } else {
-                showStatus('Connected, but server returned an error: ' + (data.error || 'Unknown'), 'error');
+                showStatus(setupMessage('server_error', data.error || setupMessage('unknown')), 'error');
             }
         } catch (err) {
-            showStatus('Connection failed: ' + err.message, 'error');
+            showStatus(setupMessage('connection_failed', err.message), 'error');
         }
     });
 });
@@ -169,7 +169,7 @@ async function renderCardList() {
     if (!cards) {
         const p = document.createElement('div');
         p.className = 'empty';
-        p.textContent = 'Connect to a FreeITSM 6.1 or later to choose cards.';
+        p.textContent = setupMessage('choose_cards');
         box.appendChild(p);
         return;
     }
@@ -202,7 +202,7 @@ function randomState() {
 /** Warning shown with the save message when the server address is plain http. */
 function httpWarning(serverUrl) {
     return serverUrl.toLowerCase().startsWith('http://')
-        ? ' Warning: this address is not https, so your API key travels unencrypted.'
+        ? ' ' + setupMessage('http_warning')
         : '';
 }
 

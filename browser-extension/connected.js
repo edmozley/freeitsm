@@ -18,19 +18,19 @@
     const fresh = pendingConnect && (Date.now() - pendingConnect.at) < 30 * 60 * 1000;
 
     if (!fresh || !params.get('state') || params.get('state') !== pendingConnect.state) {
-        say('This did not come from a Connect started in the extension settings, so nothing was changed. Open the settings and click Connect again.', 'bad');
+        say(setupMessage('bad_state'), 'bad');
         return;
     }
     if (params.get('cancelled')) {
-        say('Not connected - you chose Cancel. You can close this tab.', '');
+        say(setupMessage('cancelled'), '');
         return;
     }
     const key = params.get('key') || '';
     if (!/^fext_[0-9a-f]{48}$/.test(key)) {
-        say('FreeITSM did not send a connection. Open the settings and click Connect again.', 'bad');
+        say(setupMessage('invalid_connection'), 'bad');
         return;
     }
     await chrome.storage.sync.set({ serverUrl: pendingConnect.serverUrl, apiKey: key, scope: pendingConnect.scope || 'mine' });
     chrome.runtime.sendMessage({ action: 'refresh' });
-    say('Connected. Your Watchtower summary is in the toolbar - you can close this tab.', 'ok');
+    say(setupMessage('connected'), 'ok');
 })();

@@ -1,5 +1,6 @@
 {
   "manifest_version": 3,
+  "default_locale": "en",
   "name": "FreeITSM Watchtower",
   "version": "1.2.0",
   "description": "Your FreeITSM Watchtower in the browser toolbar - every card, clickable, for your own account",
