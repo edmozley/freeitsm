@@ -462,34 +462,33 @@ $translationNamespaces = ['common', 'knowledge'];
                  line on the bill — but it falls back to the chat key above if
                  left blank, so nobody has to configure two things to get going
                  (see writeupAiConfig() in includes/knowledge/writeup_ai.php). -->
-            <h3 style="font-size: var(--font-size-xl, 16px); margin: 25px 0 15px 0; padding-top: var(--space-5, 20px); border-top: 1px solid var(--border, #e0e0e0);">Assistant</h3>
+            <h3 style="font-size: var(--font-size-xl, 16px); margin: 25px 0 15px 0; padding-top: var(--space-5, 20px); border-top: 1px solid var(--border, #e0e0e0);"><?php echo htmlspecialchars(t('knowledge.assistant.heading'), ENT_QUOTES, 'UTF-8'); ?></h3>
             <p style="color: var(--text-muted, #666); margin-bottom: 15px; font-size: var(--font-size-md, 13px);">
-                Finds the questions your service desk keeps answering that the knowledge base
-                does not cover, and drafts the article. Leave the key blank to reuse the one above.
+                    <?php echo htmlspecialchars(t('knowledge.assistant_ui.summary'), ENT_QUOTES, 'UTF-8'); ?>
             </p>
             <?php renderAiSettingsPanel('knowledge_writeup'); ?>
 
-            <h4 style="font-size: var(--font-size-lg, 14px); margin: 22px 0 var(--space-3, 12px) 0;">When the assistant speaks up</h4>
+            <h4 style="font-size: var(--font-size-lg, 14px); margin: 22px 0 var(--space-3, 12px) 0;"><?php echo htmlspecialchars(t('knowledge.assistant_ui.thresholds'), ENT_QUOTES, 'UTF-8'); ?></h4>
             <form id="assistantSettingsForm">
                 <div class="form-group">
-                    <label for="gapMinCluster">Ask the same question this many times before suggesting an article</label>
+                    <label for="gapMinCluster"><?php echo htmlspecialchars(t('knowledge.assistant_ui.frequency'), ENT_QUOTES, 'UTF-8'); ?></label>
                     <input type="number" id="gapMinCluster" min="2" max="50" step="1">
-                    <small>Lower it if you want an article for anything that comes up twice; raise it on a busy desk.</small>
+                    <small><?php echo htmlspecialchars(t('knowledge.assistant_ui.frequency_help'), ENT_QUOTES, 'UTF-8'); ?></small>
                 </div>
                 <div class="form-group">
-                    <label for="gapLookback">How far back to read (days)</label>
+                    <label for="gapLookback"><?php echo htmlspecialchars(t('knowledge.assistant_ui.lookback'), ENT_QUOTES, 'UTF-8'); ?></label>
                     <input type="number" id="gapLookback" min="7" max="730" step="1">
-                    <small>Older than this and the answer has usually changed anyway.</small>
+                    <small><?php echo htmlspecialchars(t('knowledge.assistant_ui.lookback_help'), ENT_QUOTES, 'UTF-8'); ?></small>
                 </div>
                 <div class="form-group">
-                    <label for="gapArticleThreshold">How close an existing article must be to count as covering a ticket</label>
+                    <label for="gapArticleThreshold"><?php echo htmlspecialchars(t('knowledge.assistant_ui.coverage'), ENT_QUOTES, 'UTF-8'); ?></label>
                     <input type="number" id="gapArticleThreshold" min="0.3" max="0.95" step="0.01">
-                    <small>Higher means stricter, so more tickets are treated as gaps. 0.75 is a sensible default. Only used when an OpenAI key is set.</small>
+                    <small><?php echo htmlspecialchars(t('knowledge.assistant_ui.coverage_help'), ENT_QUOTES, 'UTF-8'); ?></small>
                 </div>
                 <div class="form-group">
-                    <label for="gapClusterThreshold">How alike two tickets must be to count as the same question</label>
+                    <label for="gapClusterThreshold"><?php echo htmlspecialchars(t('knowledge.assistant_ui.similarity'), ENT_QUOTES, 'UTF-8'); ?></label>
                     <input type="number" id="gapClusterThreshold" min="0.5" max="0.99" step="0.01">
-                    <small>Higher means tighter groups. Too low and unrelated tickets get lumped together. Only used when an OpenAI key is set.</small>
+                    <small><?php echo htmlspecialchars(t('knowledge.assistant_ui.similarity_help'), ENT_QUOTES, 'UTF-8'); ?></small>
                 </div>
                 <?php /* Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026). */ ?>
                 <div class="form-group">
@@ -508,7 +507,7 @@ $translationNamespaces = ['common', 'knowledge'];
                     </select>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('common.save'), ENT_QUOTES, 'UTF-8'); ?></button>
                 </div>
             </form>
 
@@ -977,7 +976,7 @@ $translationNamespaces = ['common', 'knowledge'];
             try {
                 const r = await fetch('../../api/knowledge/permission_model.php?action=preview&model=' + encodeURIComponent(model));
                 const d = await r.json();
-                if (!d.success) { box.textContent = d.error || 'Could not work out what this would change.'; return; }
+                if (!d.success) { box.textContent = d.error || window.t('knowledge.assistant_ui.preview_failed'); return; }
 
                 if (!d.gain && !d.lose) {
                     box.textContent = '<?php echo addslashes(t('knowledge.settings.perm_preview_none')); ?>';
@@ -995,7 +994,7 @@ $translationNamespaces = ['common', 'knowledge'];
                 }
                 btn.style.display = '';
             } catch (e) {
-                box.textContent = 'Could not work out what this would change.';
+                box.textContent = window.t('knowledge.assistant_ui.preview_failed');
             }
         }
 
@@ -1008,12 +1007,12 @@ $translationNamespaces = ['common', 'knowledge'];
                     body: JSON.stringify({ action: 'set', model: chosen.value })
                 });
                 const d = await r.json();
-                if (!d.success) { showToast(d.error || 'Could not save', 'error'); return; }
+                if (!d.success) { showToast(d.error || window.t('knowledge.assistant_ui.save_failed'), 'error'); return; }
                 permModelCurrent = d.model;
                 document.getElementById('permModelPreview').style.display = 'none';
                 document.getElementById('permModelApply').style.display = 'none';
                 showToast('<?php echo addslashes(t('knowledge.settings.perm_saved')); ?>', 'success');
-            } catch (e) { showToast('Could not save', 'error'); }
+            } catch (e) { showToast(window.t('knowledge.assistant_ui.save_failed'), 'error'); }
         }
 
         document.addEventListener('DOMContentLoaded', loadPermModel);
@@ -1270,10 +1269,10 @@ $translationNamespaces = ['common', 'knowledge'];
                 try {
                     const d = await (await fetch(API_BASE + 'ai_rules.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ rules: box.value }) })).json();
-                    if (!d.success) { showToast(d.error || 'Could not save', 'error'); return; }
+                    if (!d.success) { showToast(d.error || window.t('knowledge.assistant_ui.save_failed'), 'error'); return; }
                     box.value = d.rules || '';
                     showToast(<?php echo json_encode(t('knowledge.settings.ai_rules_saved')); ?>, 'success');
-                } catch (err) { showToast('Could not save', 'error'); }
+                } catch (err) { showToast(window.t('knowledge.assistant_ui.save_failed'), 'error'); }
             });
         })();
 
@@ -1373,12 +1372,12 @@ $translationNamespaces = ['common', 'knowledge'];
                             const el = document.getElementById(id);
                             if (el && data.saved[key] !== undefined) el.value = data.saved[key];
                         });
-                        showToast('Saved', 'success');
+                        showToast(window.t('common.saved'), 'success');
                     } else {
-                        showToast(data.error || 'Could not save', 'error');
+                        showToast(data.error || window.t('knowledge.assistant_ui.save_failed'), 'error');
                     }
                 } catch (err) {
-                    showToast('Could not save', 'error');
+                    showToast(window.t('knowledge.assistant_ui.save_failed'), 'error');
                 }
             });
         })();

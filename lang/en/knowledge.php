@@ -200,7 +200,23 @@ return [
         'pdf_page_of' => 'Page {page} of {pages}',
     ],
 
+    'assistant_ui' => [
+        'assistant_tip' => 'What the knowledge base is missing',
+        'thresholds' => 'When the assistant speaks up',
+        'frequency' => 'Ask the same question this many times before suggesting an article',
+        'frequency_help' => 'Lower it if you want an article for anything that comes up twice; raise it on a busy desk.',
+        'lookback' => 'How far back to read (days)',
+        'lookback_help' => 'Older than this and the answer has usually changed anyway.',
+        'coverage' => 'How close an existing article must be to count as covering a ticket',
+        'coverage_help' => 'Higher means stricter, so more tickets are treated as gaps. 0.75 is a sensible default. Only used when an OpenAI key is set.',
+        'similarity' => 'How alike two tickets must be to count as the same question',
+        'similarity_help' => 'Higher means tighter groups. Too low and unrelated tickets get lumped together. Only used when an OpenAI key is set.',
+        'summary' => 'Finds the questions your service desk keeps answering that the knowledge base does not cover, and drafts the article. Leave the key blank to reuse the one above.',
+        'preview_failed' => 'Could not work out what this would change.',
+        'save_failed' => 'Could not save',
+    ],
     'bulk' => [
+        'failed' => 'Could not change the audience for the selected articles',
         'select_title' => 'Select this article',
         'selected'     => '{count} articles selected',
         'selected_one' => '1 article selected',

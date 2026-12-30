@@ -289,16 +289,16 @@ function renderTicketChecklistsInline(ticketId) {
         } else if (nextPendingItem) {
             const isMand = (nextPendingItem.is_mandatory == 1 || nextPendingItem.is_mandatory === true || nextPendingItem.is_mandatory === '1');
             const reqInputBadge = (nextPendingItem.requires_input == 1) ? `<span style="font-size: var(--font-size-xs, 11px); background: #e0e7ff; color: #3730a3; padding: 1px 5px; border-radius: 3px; margin-left: 6px;">📝 Note required</span>` : '';
-            const roleBadge = nextPendingItem.suggested_role ? `<span style="font-size: var(--font-size-xs, 11px); background: rgba(13,148,136,0.1); color: #0d9488; font-weight: 600; padding: 1px 6px; border-radius: var(--radius-sm, 4px); white-space: nowrap; margin-left: 6px;" title="Suggested Role"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 3px; display: inline-block; vertical-align: -1px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>${escapeHtml(nextPendingItem.suggested_role)}</span>` : '';
+            const roleBadge = nextPendingItem.suggested_role ? `<span style="font-size: var(--font-size-xs, 11px); background: rgba(13,148,136,0.1); color: #0d9488; font-weight: 600; padding: 1px 6px; border-radius: var(--radius-sm, 4px); white-space: nowrap; margin-left: 6px;" title="${escapeHtml(chkT('checklists.panel.suggested_role', 'Suggested Role'))}"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 3px; display: inline-block; vertical-align: -1px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>${escapeHtml(nextPendingItem.suggested_role)}</span>` : '';
             
             html += `
                 <div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 0;">
                     <label style="display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); cursor: pointer; color: var(--text, #1e293b); flex: 1;">
                         <input type="checkbox" onchange="handleStepCheckboxChange(${ticketId}, ${nextPendingItem.id}, this, false)" style="cursor: pointer; width: 15px; height: 15px; accent-color: var(--primary, #2563eb);">
                         <span>
-                            <strong style="color: var(--text-muted, #64748b); font-weight: normal; margin-right: var(--space-1, 4px);">Next:</strong>
+                            <strong style="color: var(--text-muted, #64748b); font-weight: normal; margin-right: var(--space-1, 4px);">${escapeHtml(chkT('checklists.panel.next', 'Next:'))}</strong>
                             ${escapeHtml(nextPendingItem.title)}
-                            ${isMand ? '<span style="color: #ef4444; margin-left: 2px; font-weight: bold;" title="Mandatory">*</span>' : ''}
+                            ${isMand ? '<span style="color: #ef4444; margin-left: 2px; font-weight: bold;" title="' + escapeHtml(chkT('checklists.editor.mandatory', 'Mandatory')) + '">*</span>' : ''}
                             ${roleBadge}
                             ${reqInputBadge}
                         </span>
@@ -331,7 +331,7 @@ function checklistStepRowHtml(ticketId, it, reopenPopout) {
     const completedMeta = isChecked && it.completed_by_name ? `<div style="font-size: var(--font-size-xs, 11px); color: var(--text-muted, #64748b); margin-left: var(--space-6, 24px);">Completed by ${escapeHtml(it.completed_by_name)}${completedDate ? ' on ' + escapeHtml(completedDate) : ''}</div>` : '';
     const responseMeta = it.response_value ? `<div style="font-size: var(--font-size-xs, 11px); color: #3730a3; background: #eef2ff; padding: 3px var(--space-2, 8px); border-radius: var(--radius-sm, 4px); margin-left: var(--space-6, 24px); margin-top: 2px; border-left: 2px solid #6366f1;"><strong>Input:</strong> ${escapeHtml(it.response_value)}</div>` : '';
     const reqBadge = (!isChecked && it.requires_input == 1) ? `<span style="font-size: var(--font-size-xs, 11px); background: #e0e7ff; color: #3730a3; padding: 1px 5px; border-radius: 3px; margin-left: 6px;">📝 Note required</span>` : '';
-    const roleBadge = it.suggested_role ? `<span style="font-size: var(--font-size-xs, 11px); background: rgba(13,148,136,0.1); color: #0d9488; font-weight: 600; padding: 1px 6px; border-radius: var(--radius-sm, 4px); white-space: nowrap; margin-left: 6px;" title="Suggested Role"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 3px; display: inline-block; vertical-align: -1px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>${escapeHtml(it.suggested_role)}</span>` : '';
+    const roleBadge = it.suggested_role ? `<span style="font-size: var(--font-size-xs, 11px); background: rgba(13,148,136,0.1); color: #0d9488; font-weight: 600; padding: 1px 6px; border-radius: var(--radius-sm, 4px); white-space: nowrap; margin-left: 6px;" title="${escapeHtml(chkT('checklists.panel.suggested_role', 'Suggested Role'))}"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 3px; display: inline-block; vertical-align: -1px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>${escapeHtml(it.suggested_role)}</span>` : '';
 
     return `
         <div style="padding: var(--space-1, 4px) 0;">
@@ -340,7 +340,7 @@ function checklistStepRowHtml(ticketId, it, reopenPopout) {
                 <div style="flex: 1;">
                     <span style="${isChecked ? 'text-decoration: line-through; color: var(--text-muted, #94a3b8);' : ''}">
                         ${escapeHtml(it.title)}
-                        ${isMand ? '<span style="color: #ef4444; font-weight: bold; margin-left: 2px;" title="Mandatory">*</span>' : ''}
+                        ${isMand ? '<span style="color: #ef4444; font-weight: bold; margin-left: 2px;" title="' + escapeHtml(chkT('checklists.editor.mandatory', 'Mandatory')) + '">*</span>' : ''}
                         ${roleBadge}
                         ${reqBadge}
                     </span>
@@ -399,7 +399,7 @@ function checklistResultStepRowHtml(ticketId, it, reopenPopout) {
         <div style="padding: var(--space-1, 4px) 0 var(--space-1, 4px) var(--space-6, 24px); font-size: var(--font-size-md, 13px); color: var(--text, #1e293b);">
             <div>
                 ${escapeHtml(it.title)}
-                ${isMand ? '<span style="color: #ef4444; font-weight: bold; margin-left: 2px;" title="Mandatory">*</span>' : ''}
+                ${isMand ? '<span style="color: #ef4444; font-weight: bold; margin-left: 2px;" title="' + escapeHtml(chkT('checklists.editor.mandatory', 'Mandatory')) + '">*</span>' : ''}
                 ${it.suggested_role ? `<span style="font-size: var(--font-size-xs, 11px); background: rgba(13,148,136,0.1); color: #0d9488; font-weight: 600; padding: 1px 6px; border-radius: var(--radius-sm, 4px); margin-left: 6px;">${escapeHtml(it.suggested_role)}</span>` : ''}
             </div>
             ${checklistStepDescHtml(it)}

@@ -4411,7 +4411,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
                     })).json();
                     showToast(d.success ? T('saved') : (d.error || 'Failed'), d.success ? 'success' : 'error');
-                } catch (e) { showToast('Failed', 'error'); }
+                } catch (e) { showToast(window.t('tickets.settings_ui.failed'), 'error'); }
             });
         })();
 
@@ -4430,7 +4430,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     })).json();
                     if (d.success) showToast(window.t('tickets.settings.categories.picker_saved'), 'success');
                     else showToast('Error: ' + d.error, 'error');
-                } catch (e) { showToast('Failed to save settings', 'error'); }
+                } catch (e) { showToast(window.t('tickets.settings_ui.failed_to_save_settings'), 'error'); }
             });
         })();
 
@@ -4449,7 +4449,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     })).json();
                     if (d.success) showToast(window.t('tickets.settings.categories.wf_match_saved'), 'success');
                     else showToast('Error: ' + d.error, 'error');
-                } catch (e) { showToast('Failed to save settings', 'error'); }
+                } catch (e) { showToast(window.t('tickets.settings_ui.failed_to_save_settings'), 'error'); }
             });
         })();
 
@@ -4471,7 +4471,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     })).json();
                     if (d.success) showToast(window.t('tickets.settings.custom_fields.portal_answers_saved'), 'success');
                     else showToast('Error: ' + d.error, 'error');
-                } catch (e) { showToast('Failed to save settings', 'error'); }
+                } catch (e) { showToast(window.t('tickets.settings_ui.failed_to_save_settings'), 'error'); }
             });
         });
 
@@ -4702,7 +4702,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
         function renderTicketStatuses(statuses) {
             const tbody = document.getElementById('statuses-list');
             if (!statuses || statuses.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No statuses found</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">' + escapeHtml(window.t('tickets.settings_ui.no_statuses')) + '</td></tr>';
                 return;
             }
             tbody.innerHTML = statuses.map(s => {
@@ -4887,7 +4887,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
         function renderRotaLocations(locations) {
             const tbody = document.getElementById('rota-locations-list');
             if (!locations || locations.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No rota locations found</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">' + escapeHtml(window.t('tickets.settings_ui.no_rota_locations')) + '</td></tr>';
                 return;
             }
             tbody.innerHTML = locations.map(l => {
@@ -5029,7 +5029,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             const tbody = document.getElementById('departments-list');
 
             if (departments.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No departments found</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">' + escapeHtml(window.t('tickets.settings_ui.no_departments')) + '</td></tr>';
                 return;
             }
 
@@ -5110,7 +5110,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             // context where you manage the shared defaults themselves (as before).
             const types = (data && data.ticket_types) ? data.ticket_types : [];
             if (types.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No ticket types found</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">' + escapeHtml(window.t('tickets.settings_ui.no_ticket_types')) + '</td></tr>';
                 return;
             }
             tbody.innerHTML = types.map(ticketTypeRowEditable).join('');
@@ -5168,10 +5168,10 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     showToast(hidden ? 'Hidden from this company' : 'Shown for this company', 'success');
                     loadTicketTypes();
                 } else {
-                    showToast(data.error || 'Could not update', 'error');
+                    showToast(data.error || window.t('tickets.settings_ui.could_not_update'), 'error');
                 }
             } catch (error) {
-                showToast('Could not update', 'error');
+                showToast(window.t('tickets.settings_ui.could_not_update'), 'error');
             }
         }
 
@@ -5201,7 +5201,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
             const origins = (data && data.origins) ? data.origins : [];
             if (origins.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No ticket origins found</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">' + escapeHtml(window.t('tickets.settings_ui.no_ticket_origins')) + '</td></tr>';
                 return;
             }
             tbody.innerHTML = origins.map(ticketOriginRowEditable).join('');
@@ -5253,10 +5253,10 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     showToast(hidden ? 'Hidden from this company' : 'Shown for this company', 'success');
                     loadTicketOrigins();
                 } else {
-                    showToast(data.error || 'Could not update', 'error');
+                    showToast(data.error || window.t('tickets.settings_ui.could_not_update'), 'error');
                 }
             } catch (error) {
-                showToast('Could not update', 'error');
+                showToast(window.t('tickets.settings_ui.could_not_update'), 'error');
             }
         }
 
@@ -5269,7 +5269,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             if (!tbody) return;
 
             if (teamsList.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No teams found. Click "Add" to create your first team.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">' + escapeHtml(window.t('tickets.settings_ui.no_teams')) + '</td></tr>';
                 return;
             }
 
@@ -5435,7 +5435,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 const data = await response.json();
 
                 if (data.success) {
-                    showToast('Deleted', 'success');
+                    showToast(window.t('tickets.settings_ui.deleted'), 'success');
                     if (type === 'department') {
                         loadDepartments();
                     } else if (type === 'ticket-type') {
@@ -5458,7 +5458,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showToast('Failed to delete item', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_delete_item'), 'error');
             }
         }
 
@@ -5553,7 +5553,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
                 if (data.success) {
                     closeTeamAssignmentModal();
-                    showToast('Saved', 'success');
+                    showToast(window.t('tickets.settings_ui.saved'), 'success');
                     // Clear cache and reload. Only department assignment happens
                     // here now — analyst→team assignment moved to System → Analysts.
                     delete departmentTeams[entityId];
@@ -5565,7 +5565,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showToast('Failed to save team assignments', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_save_team_assignments'), 'error');
             }
         });
 
@@ -5639,7 +5639,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
                 if (data.success) {
                     closeModal();
-                    showToast('Saved', 'success');
+                    showToast(window.t('tickets.settings_ui.saved'), 'success');
                     if (data.raised > 0) {
                         showToast(t('tickets.settings.dept_confidential.raised', { count: data.raised }), 'info', 6000);
                     }
@@ -5665,7 +5665,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showToast('Failed to save', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_save'), 'error');
             }
         });
 
@@ -5733,7 +5733,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 } else {
                     showToast('Error: ' + (data.error || ''), 'error');
                 }
-            } catch (e) { showToast('Failed to save base URL', 'error'); }
+            } catch (e) { showToast(window.t('tickets.settings_ui.failed_to_save_base_url'), 'error'); }
         }
 
         function renderChannels(list) {
@@ -5829,7 +5829,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(a.href), 1000);
             } catch (e) {
-                showToast('Failed to create the Teams package', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_create_the_teams_package'), 'error');
             }
         }
 
@@ -5941,7 +5941,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             const original = btn ? btn.innerHTML : '';
             if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; }
             const out = document.getElementById('channelsResult');
-            showToast('Running channel tests… (reachability can take a few seconds)', 'info');
+            showToast(window.t('tickets.settings_ui.running_channel_tests_reachability_can_take_a_few_seconds'), 'info');
             if (out) {
                 out.innerHTML = '<div style="padding:10px var(--space-3, 12px);color:var(--text-muted, #555);">Running channel tests…</div>';
                 out.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -5975,7 +5975,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 }
                 showToast(failed === 0 ? 'All channel tests passed ✓' : `${failed} of ${keys.length} checks failed — see details above the table`, failed === 0 ? 'success' : 'error');
             } catch (e) {
-                showToast('Channel test request failed', 'error');
+                showToast(window.t('tickets.settings_ui.channel_test_request_failed'), 'error');
                 if (out) out.innerHTML = `<div style="padding:10px var(--space-3, 12px);background:var(--danger-bg, #fef2f2);border:1px solid var(--danger-border, #fecaca);border-radius:var(--radius-lg, 8px);color:var(--danger-text, #b91c1c);">Channel test request failed.</div>`;
             } finally {
                 if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.innerHTML = original; }
@@ -5990,9 +5990,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     body: JSON.stringify({ id })
                 });
                 const data = await res.json();
-                if (data.success) { showToast('Channel deleted', 'success'); loadChannels(); }
+                if (data.success) { showToast(window.t('tickets.settings_ui.channel_deleted'), 'success'); loadChannels(); }
                 else showToast('Error: ' + (data.error || ''), 'error');
-            } catch (e) { showToast('Failed to delete channel', 'error'); }
+            } catch (e) { showToast(window.t('tickets.settings_ui.failed_to_delete_channel'), 'error'); }
         }
 
         document.getElementById('channelForm')?.addEventListener('submit', async function(e) {
@@ -6031,7 +6031,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 teams_tenant_id: document.getElementById('channelTeamsTenantId').value.trim(),
                 teams_app_secret: document.getElementById('channelTeamsAppSecret').value
             };
-            if (!payload.name) { showToast('Name is required', 'error'); return; }
+            if (!payload.name) { showToast(window.t('tickets.settings_ui.name_is_required'), 'error'); return; }
             try {
                 const res = await fetch(MSG_API + 'save_channel.php', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -6058,7 +6058,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 } else {
                     showToast('Error: ' + (data.error || ''), 'error');
                 }
-            } catch (err) { showToast('Failed to save channel', 'error'); }
+            } catch (err) { showToast(window.t('tickets.settings_ui.failed_to_save_channel'), 'error'); }
         });
 
         // ---- Web chat widgets ------------------------------------------------
@@ -6230,9 +6230,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     body: JSON.stringify({ id })
                 });
                 const data = await res.json();
-                if (data.success) { showToast('Widget deleted', 'success'); loadWidgets(); }
+                if (data.success) { showToast(window.t('tickets.settings_ui.widget_deleted'), 'success'); loadWidgets(); }
                 else showToast('Error: ' + (data.error || ''), 'error');
-            } catch (e) { showToast('Failed to delete widget', 'error'); }
+            } catch (e) { showToast(window.t('tickets.settings_ui.failed_to_delete_widget'), 'error'); }
         }
 
         document.getElementById('widgetForm')?.addEventListener('submit', async function(e) {
@@ -6261,7 +6261,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ai_label: document.getElementById('widgetAiLabel').checked,
                 end_chat_status_id: parseInt(document.getElementById('widgetEndStatus').value, 10) || null
             };
-            if (!payload.name) { showToast('Name is required', 'error'); return; }
+            if (!payload.name) { showToast(window.t('tickets.settings_ui.name_is_required'), 'error'); return; }
             try {
                 const res = await fetch(WEBCHAT_API + 'save_widget.php', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -6286,7 +6286,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 } else {
                     showToast('Error: ' + (data.error || ''), 'error');
                 }
-            } catch (err) { showToast('Failed to save widget', 'error'); }
+            } catch (err) { showToast(window.t('tickets.settings_ui.failed_to_save_widget'), 'error'); }
         });
 
         // ===== Messaging templates =====
@@ -6377,9 +6377,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     body: JSON.stringify({ id })
                 });
                 const data = await res.json();
-                if (data.success) { showToast('Template deleted', 'success'); loadMsgTemplates(); }
+                if (data.success) { showToast(window.t('tickets.settings_ui.template_deleted'), 'success'); loadMsgTemplates(); }
                 else showToast('Error: ' + (data.error || ''), 'error');
-            } catch (e) { showToast('Failed to delete template', 'error'); }
+            } catch (e) { showToast(window.t('tickets.settings_ui.failed_to_delete_template'), 'error'); }
         }
 
         document.getElementById('msgTemplateForm')?.addEventListener('submit', async function(e) {
@@ -6393,7 +6393,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 body: document.getElementById('msgTemplateBody').value.trim(),
                 is_active: document.getElementById('msgTemplateActive').checked
             };
-            if (!payload.name || !payload.provider_ref || !payload.body) { showToast('Name, reference and body are required', 'error'); return; }
+            if (!payload.name || !payload.provider_ref || !payload.body) { showToast(window.t('tickets.settings_ui.name_reference_and_body_are_required'), 'error'); return; }
             try {
                 const res = await fetch(MSG_API + 'save_template.php', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -6402,7 +6402,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 const data = await res.json();
                 if (data.success) { showToast(data.message || 'Saved', 'success'); closeMsgTemplateModal(); loadMsgTemplates(); }
                 else showToast('Error: ' + (data.error || ''), 'error');
-            } catch (err) { showToast('Failed to save template', 'error'); }
+            } catch (err) { showToast(window.t('tickets.settings_ui.failed_to_save_template'), 'error'); }
         });
 
         // ── Oversized emails (GH #170) ─────────────────────────────────────
@@ -7279,14 +7279,14 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 const data = await response.json();
 
                 if (data.success) {
-                    showToast('Mailbox signed out', 'success');
+                    showToast(window.t('tickets.settings_ui.mailbox_signed_out'), 'success');
                     loadMailboxes();
                 } else {
                     showToast('Error: ' + data.error, 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showToast('Failed to logout mailbox', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_logout_mailbox'), 'error');
             }
         }
 
@@ -7462,14 +7462,14 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     }
 
                     closeMailboxModal();
-                    showToast('Mailbox saved', 'success');
+                    showToast(window.t('tickets.settings_ui.mailbox_saved'), 'success');
                     loadMailboxes();
                 } else {
                     showToast('Error saving mailbox: ' + data.error, 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showToast('Failed to save mailbox', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_save_mailbox'), 'error');
             }
         });
 
@@ -7482,7 +7482,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
             // Validate
             if (type === 'email' && !value.includes('@')) {
-                showToast('Please enter a valid email address', 'warning');
+                showToast(window.t('tickets.settings_ui.please_enter_a_valid_email_address'), 'warning');
                 return;
             }
             if (type === 'domain' && value.includes('@')) {
@@ -7492,7 +7492,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
             // Check for duplicates
             if (whitelistEntries.some(e => e.entry_type === type && e.entry_value === value)) {
-                showToast('Entry already exists', 'warning');
+                showToast(window.t('tickets.settings_ui.entry_already_exists'), 'warning');
                 return;
             }
 
@@ -7602,7 +7602,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 await loadMailboxes();
                 showMailboxProblems(mailboxId);
             } catch (e) {
-                showToast('Failed to update', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_update'), 'error');
             }
         }
 
@@ -7765,7 +7765,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 }
 
                 if (data.entries.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-faint, #999);">No activity found</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-faint, #999);">' + escapeHtml(window.t('tickets.settings_ui.no_activity')) + '</td></tr>';
                     document.getElementById('activityPagination').innerHTML = '';
                     return;
                 }
@@ -8003,12 +8003,12 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast('CSAT settings saved', 'success');
+                    showToast(window.t('tickets.settings_ui.csat_settings_saved'), 'success');
                 } else {
                     showToast('Error: ' + (data.error || 'Save failed'), 'error');
                 }
             } catch (err) {
-                showToast('Failed to save settings', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_save_settings'), 'error');
             }
         });
 
@@ -8029,13 +8029,13 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast('Reply Cleanup settings saved', 'success');
+                    showToast(window.t('tickets.settings_ui.reply_cleanup_settings_saved'), 'success');
                     loadReplyCleanupSettings();
                 } else {
                     showToast('Error: ' + data.error, 'error');
                 }
             } catch (err) {
-                showToast('Failed to save settings', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_save_settings'), 'error');
             }
         });
 
@@ -8257,7 +8257,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     const data = await response.json();
                     showToast(data.success ? t('tickets.settings.indexing.saved') : ('Error: ' + data.error), data.success ? 'success' : 'error');
                 } catch (err) {
-                    showToast('Failed to save settings', 'error');
+                    showToast(window.t('tickets.settings_ui.failed_to_save_settings'), 'error');
                 }
             });
         }
@@ -8281,7 +8281,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     const data = await response.json();
                     showToast(data.success ? t('tickets.settings.merge.saved') : ('Error: ' + data.error), data.success ? 'success' : 'error');
                 } catch (err) {
-                    showToast('Failed to save settings', 'error');
+                    showToast(window.t('tickets.settings_ui.failed_to_save_settings'), 'error');
                 }
             });
         }
@@ -8318,7 +8318,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     const data = await response.json();
                     showToast(data.success ? 'Settings saved' : ('Error: ' + data.error), data.success ? 'success' : 'error');
                 } catch (err) {
-                    showToast('Failed to save settings', 'error');
+                    showToast(window.t('tickets.settings_ui.failed_to_save_settings'), 'error');
                 }
             });
         }
@@ -8562,12 +8562,12 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 const data = await response.json();
 
                 if (data.success) {
-                    showToast('Settings saved', 'success');
+                    showToast(window.t('tickets.settings_ui.settings_saved'), 'success');
                 } else {
                     showToast('Error: ' + data.error, 'error');
                 }
             } catch (error) {
-                showToast('Failed to save settings', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_save_settings'), 'error');
             }
         });
 
@@ -9073,13 +9073,13 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await response.json();
                 if (data.success) {
-                    showToast('Template deleted', 'success');
+                    showToast(window.t('tickets.settings_ui.template_deleted'), 'success');
                     loadEmailTemplates();
                 } else {
                     showToast('Error: ' + data.error, 'error');
                 }
             } catch (error) {
-                showToast('Failed to delete template', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_delete_template'), 'error');
             }
         }
 
@@ -9400,7 +9400,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     showToast('Error: ' + data.error, 'error');
                 }
             } catch (e) {
-                showToast('Error', 'error');
+                showToast(window.t('tickets.settings_ui.error'), 'error');
             }
         }
 
@@ -9409,7 +9409,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             // changed it in the meantime.
             const response = await fetch(API_BASE + 'get_reply_templates.php?all=1');
             const data = await response.json();
-            if (!data.success) { showToast('Could not load template', 'error'); return; }
+            if (!data.success) { showToast(window.t('tickets.settings_ui.could_not_load_template'), 'error'); return; }
             replyTemplatesCache = data.templates;
             const tpl = replyTemplatesCache.find(x => x.id == id);
             if (tpl) openReplyTemplateModal(tpl);
@@ -9438,7 +9438,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     showToast('Error: ' + data.error, 'error');
                 }
             } catch (error) {
-                showToast('Failed to delete template', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_delete_template'), 'error');
             }
         }
 
@@ -9485,7 +9485,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                             showToast('Error: ' + data.error, 'error');
                         }
                     } catch (error) {
-                        showToast('Error', 'error');
+                        showToast(window.t('tickets.settings_ui.error'), 'error');
                     }
                     return;
                 }
@@ -9517,7 +9517,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         showToast('Error: ' + data.error, 'error');
                     }
                 } catch (error) {
-                    showToast('Failed to save template', 'error');
+                    showToast(window.t('tickets.settings_ui.failed_to_save_template'), 'error');
                 }
             });
         }
@@ -9565,14 +9565,14 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await response.json();
                 if (data.success) {
-                    showToast('Template saved', 'success');
+                    showToast(window.t('tickets.settings_ui.template_saved'), 'success');
                     closeTemplateModal();
                     loadEmailTemplates();
                 } else {
                     showToast('Error: ' + data.error, 'error');
                 }
             } catch (error) {
-                showToast('Failed to save template', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_save_template'), 'error');
             }
         });
 
@@ -9679,14 +9679,14 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await response.json();
                 if (data.success) {
-                    showToast('Shift saved', 'success');
+                    showToast(window.t('tickets.settings_ui.shift_saved'), 'success');
                     closeRotaShiftModal();
                     loadRotaShifts();
                 } else {
                     showToast('Error: ' + data.error, 'error');
                 }
             } catch (error) {
-                showToast('Failed to save shift', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_save_shift'), 'error');
             }
         });
 
@@ -9707,13 +9707,13 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await response.json();
                 if (data.success) {
-                    showToast('Shift deleted', 'success');
+                    showToast(window.t('tickets.settings_ui.shift_deleted'), 'success');
                     loadRotaShifts();
                 } else {
                     showToast('Error: ' + data.error, 'error');
                 }
             } catch (error) {
-                showToast('Failed to delete shift', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_delete_shift'), 'error');
             }
         }
 
@@ -9741,12 +9741,12 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await response.json();
                 if (data.success) {
-                    showToast('Setting saved', 'success');
+                    showToast(window.t('tickets.settings_ui.setting_saved'), 'success');
                 } else {
                     showToast('Error: ' + data.error, 'error');
                 }
             } catch (error) {
-                showToast('Failed to save setting', 'error');
+                showToast(window.t('tickets.settings_ui.failed_to_save_setting'), 'error');
             }
         }
 
@@ -9824,7 +9824,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await res.json();
                 if (!data.success) throw new Error(data.error || 'save failed');
-                showToast('SLA settings saved', 'success');
+                showToast(window.t('tickets.settings_ui.sla_settings_saved'), 'success');
                 // Refresh local copy from server (normalised values)
                 loadSlaTab();
             } catch (e) {
@@ -9883,7 +9883,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await res.json();
                 if (!data.success) throw new Error(data.error || 'save failed');
-                showToast('Priority SLA saved', 'success');
+                showToast(window.t('tickets.settings_ui.priority_sla_saved'), 'success');
                 loadSlaTab();
             } catch (e) {
                 showToast('Failed to save: ' + e.message, 'error');
@@ -10084,9 +10084,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
         function addSlaHoliday() {
             const date = document.getElementById('slaCalendarHolidayDate').value;
             const name = document.getElementById('slaCalendarHolidayName').value.trim();
-            if (!date) { showToast('Pick a date first', 'error'); return; }
+            if (!date) { showToast(window.t('tickets.settings_ui.pick_a_date_first'), 'error'); return; }
             if (slaModalHolidays.some(h => h.holiday_date === date)) {
-                showToast('That date is already in the list', 'error');
+                showToast(window.t('tickets.settings_ui.that_date_is_already_in_the_list'), 'error');
                 return;
             }
             slaModalHolidays.push({ holiday_date: date, name });
@@ -10136,7 +10136,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     });
                     const data = await res.json();
                     if (!data.success) throw new Error(data.error || 'save failed');
-                    showToast('Calendar saved', 'success');
+                    showToast(window.t('tickets.settings_ui.calendar_saved'), 'success');
                     closeSlaCalendarModal();
                     loadSlaTab();
                 } catch (e) {
@@ -10162,7 +10162,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await res.json();
                 if (!data.success) throw new Error(data.error || 'delete failed');
-                showToast('Calendar deleted', 'success');
+                showToast(window.t('tickets.settings_ui.calendar_deleted'), 'success');
                 closeSlaCalendarModal();
                 loadSlaTab();
             } catch (e) {
@@ -10294,7 +10294,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await res.json();
                 if (!data.success) throw new Error(data.error || 'save failed');
-                showToast('Rule saved', 'success');
+                showToast(window.t('tickets.settings_ui.rule_saved'), 'success');
                 closeSlaNotifModal();
                 loadSlaNotifRules();
             } catch (e) {
@@ -10317,7 +10317,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await res.json();
                 if (!data.success) throw new Error(data.error || 'delete failed');
-                showToast('Rule deleted', 'success');
+                showToast(window.t('tickets.settings_ui.rule_deleted'), 'success');
                 loadSlaNotifRules();
             } catch (e) {
                 showToast(e.message, 'error');
@@ -10498,7 +10498,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 });
                 const data = await res.json();
                 if (!data.success) {
-                    showToast(data.error || 'Could not save', 'error');
+                    showToast(data.error || window.t('tickets.settings_ui.could_not_save'), 'error');
                     return;
                 }
                 // A reset changes the radios, because the answer comes back from
@@ -10633,7 +10633,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     showToast(d.success ? <?php echo json_encode(t('tickets.settings.time_tracking.saved')); ?>
                                         : (d.error || 'Failed'), d.success ? 'success' : 'error');
                 } catch (e) {
-                    showToast('Failed', 'error');
+                    showToast(window.t('tickets.settings_ui.failed'), 'error');
                 }
                 this.disabled = !ttLoaded;
             });
@@ -10838,7 +10838,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     const d = await r.json();
                     showToast(d.success ? T.settingsSaved : (d.error || 'Failed'), d.success ? 'success' : 'error');
                 } catch (e) {
-                    showToast('Failed', 'error');
+                    showToast(window.t('tickets.settings_ui.failed'), 'error');
                 }
                 this.disabled = !loaded;
             });
@@ -10919,11 +10919,11 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         body: JSON.stringify(payload)
                     });
                     const d = await r.json();
-                    if (!d.success) { showToast(d.error || 'Failed', 'error'); return; }
+                    if (!d.success) { showToast(d.error || window.t('tickets.settings_ui.failed'), 'error'); return; }
                     closeCategory();
                     showToast(T.saved, 'success');
                     await load();
-                } catch (err) { showToast('Failed', 'error'); }
+                } catch (err) { showToast(window.t('tickets.settings_ui.failed'), 'error'); }
             });
 
             // ── The resolution code dialog ───────────────────────────────────
@@ -10957,11 +10957,11 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         body: JSON.stringify(payload)
                     });
                     const d = await r.json();
-                    if (!d.success) { showToast(d.error || 'Failed', 'error'); return; }
+                    if (!d.success) { showToast(d.error || window.t('tickets.settings_ui.failed'), 'error'); return; }
                     closeCode();
                     showToast(T.saved, 'success');
                     await load();
-                } catch (err) { showToast('Failed', 'error'); }
+                } catch (err) { showToast(window.t('tickets.settings_ui.failed'), 'error'); }
             });
 
             // ── Row actions. Delegated, so a re-render never loses them. ──────
@@ -10977,7 +10977,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     // tickets still using it), so show its words, not a generic one.
                     showToast(d.success ? T.deleted : (d.error || 'Failed'), d.success ? 'success' : 'error');
                     if (d.success) await load();
-                } catch (e) { showToast('Failed', 'error'); }
+                } catch (e) { showToast(window.t('tickets.settings_ui.failed'), 'error'); }
             }
 
             $('tcCategoryList').addEventListener('click', function (e) {
@@ -11026,7 +11026,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             if (chkSaveBtn) {
                 chkSaveBtn.addEventListener('click', async function () {
                     const picked = document.querySelector('input[name="chkClosureMode"]:checked');
-                    if (!picked) { showToast('Choose an option first', 'error'); return; }
+                    if (!picked) { showToast(window.t('tickets.settings_ui.choose_an_option_first'), 'error'); return; }
                     this.disabled = true;
                     try {
                         const r = await fetch(API_BASE + 'save_checklist_settings.php', {
@@ -11041,7 +11041,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         const d = await r.json();
                         showToast(d.success ? T.settingsSaved : (d.error || 'Failed'), d.success ? 'success' : 'error');
                     } catch (e) {
-                        showToast('Failed', 'error');
+                        showToast(window.t('tickets.settings_ui.failed'), 'error');
                     }
                     this.disabled = false;
                 });
@@ -11102,7 +11102,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         }
                         showToast(d.success ? T.settingsSaved : (d.error || 'Failed'), d.success ? 'success' : 'error');
                     } catch (e) {
-                        showToast('Failed', 'error');
+                        showToast(window.t('tickets.settings_ui.failed'), 'error');
                     }
                     this.disabled = false;
                 });

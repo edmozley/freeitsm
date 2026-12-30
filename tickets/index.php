@@ -91,6 +91,11 @@ if ($miTicket['on']) {
 // Note images open in the Files viewer (GH #226), so it needs its own strings -
 // the window buttons, the zoom tools and Download - but not the rest of Files'.
 $jsTranslations = I18n::exportForJs($translationNamespaces);
+if ($ticketsModuleOn['checklists']) {
+    $checklistStrings = I18n::exportForJs(['checklists'])['checklists'];
+    $jsTranslations['checklists']['panel'] = $checklistStrings['panel'];
+    $jsTranslations['checklists']['editor']['mandatory'] = $checklistStrings['editor']['mandatory'];
+}
 $filesStrings = I18n::exportForJs(['files'])['files'] ?? [];
 $jsTranslations['files'] = array_intersect_key($filesStrings, array_flip(['wm', 'viewer', 'loading']))
     + ['ex' => ['download' => $filesStrings['ex']['download'] ?? 'Download']];
@@ -1113,20 +1118,20 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <!-- Context menu — Link CMDB Object modal (standalone, no ticket needs to be loaded) -->
     <div class="modal" id="ctxCmdbModal">
         <div class="modal-content" style="max-width: 520px;">
-            <div class="modal-header">Link CMDB object to <span id="ctxCmdbTicketRef"></span></div>
+            <div class="modal-header"><?php echo htmlspecialchars(t('tickets.inbox_ui.cmdb_link'), ENT_QUOTES, 'UTF-8'); ?> <span id="ctxCmdbTicketRef"></span></div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label class="form-label">Search</label>
-                    <input type="text" class="form-input" id="ctxCmdbSearchInput" placeholder="Type to search any CMDB object…" autocomplete="off">
+                    <label class="form-label"><?php echo htmlspecialchars(t('common.search'), ENT_QUOTES, 'UTF-8'); ?></label>
+                    <input type="text" class="form-input" id="ctxCmdbSearchInput" placeholder="<?php echo htmlspecialchars(t('tickets.inbox_ui.cmdb_search'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off">
                 </div>
                 <div class="ctx-cmdb-results" id="ctxCmdbResults"></div>
                 <div class="form-group" style="margin-top: var(--space-3, 12px);">
-                    <label class="form-label" style="font-size: var(--font-size-sm, 12px); color: #666;">Recently linked (this session)</label>
-                    <div id="ctxCmdbSessionLog" style="font-size: var(--font-size-sm, 12px); color: #555;">None yet — pick from the search results above.</div>
+                    <label class="form-label" style="font-size: var(--font-size-sm, 12px); color: #666;"><?php echo htmlspecialchars(t('tickets.inbox_ui.cmdb_recent'), ENT_QUOTES, 'UTF-8'); ?></label>
+                    <div id="ctxCmdbSessionLog" style="font-size: var(--font-size-sm, 12px); color: #555;"><?php echo htmlspecialchars(t('tickets.inbox_ui.cmdb_none'), ENT_QUOTES, 'UTF-8'); ?></div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeContextCmdbModal()">Close</button>
+                <button class="btn btn-secondary" onclick="closeContextCmdbModal()"><?php echo htmlspecialchars(t('common.close'), ENT_QUOTES, 'UTF-8'); ?></button>
             </div>
         </div>
     </div>
@@ -1346,7 +1351,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/schedule.js?v=1"></script>
     <script src="../checklists/search_scoring.js?v=1"></script>
-    <script src="../checklists/ticket_view.js?v=16"></script>
+    <script src="../checklists/ticket_view.js?v=17"></script>
     <script src="../assets/js/ticket-fields.js?v=2"></script>
     <script src="../assets/js/ticket-workspace.js?v=7"></script>
     <script src="../assets/js/ticket-links-groups.js?v=2"></script>   <?php /* GH #650: the Links tab, grouped */ ?>
@@ -1375,7 +1380,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
     <script src="../assets/js/task-side-panel.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=254"></script>
+    <script src="../assets/js/inbox.js?v=255"></script>
     <?php if ($miTicket['on']): ?><script src="../assets/js/major-incident-ticket.js?v=2"></script><?php endif; ?>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
