@@ -1,0 +1,161 @@
+{
+    "settings_title": {
+        "message": "FreeITSM Watchtower — Indstillinger"
+    },
+    "settings_heading": {
+        "message": "Indstillinger for Watchtower"
+    },
+    "server_url": {
+        "message": "Server-URL"
+    },
+    "server_hint": {
+        "message": "Basis-URL'en til din FreeITSM-installation (uden afsluttende skråstreg)."
+    },
+    "connect": {
+        "message": "Forbind"
+    },
+    "connect_hint": {
+        "message": "Åbner FreeITSM i en ny fane: log ind, hvis du bliver bedt om det, og klik på Tillad. Udvidelsen viser derefter din egen Watchtower-oversigt - intet at kopiere."
+    },
+    "scope": {
+        "message": "Vis"
+    },
+    "mine": {
+        "message": "Mine"
+    },
+    "teams": {
+        "message": "Mine teams"
+    },
+    "all": {
+        "message": "Alt, jeg kan se"
+    },
+    "scope_hint": {
+        "message": "Hvis arbejde oversigten og mærket tæller - det samme valg som på siden Watchtower."
+    },
+    "cards": {
+        "message": "Kort"
+    },
+    "cards_hint": {
+        "message": "Slå et kort fra for at udelade det fra pop op-vinduet. Listen kommer fra dit FreeITSM, så nye kort dukker op her af sig selv. Ændringer gemmes med det samme."
+    },
+    "paste_key": {
+        "message": "Eller indsæt en nøgle"
+    },
+    "paste_hint": {
+        "message": "Kun hvis Forbind ikke virker i denne browser: opret en nøgle i FreeITSM under Indstillinger > Browserudvidelse, indsæt den her, og klik på Gem."
+    },
+    "poll_interval": {
+        "message": "Opdateringsinterval"
+    },
+    "every_1": {
+        "message": "Hvert minut"
+    },
+    "every_2": {
+        "message": "Hvert 2. minut"
+    },
+    "every_5": {
+        "message": "Hvert 5. minut"
+    },
+    "every_10": {
+        "message": "Hvert 10. minut"
+    },
+    "every_15": {
+        "message": "Hvert 15. minut"
+    },
+    "every_30": {
+        "message": "Hvert 30. minut"
+    },
+    "save": {
+        "message": "Gem"
+    },
+    "test": {
+        "message": "Test"
+    },
+    "paste_placeholder": {
+        "message": "Indsæt din API-nøgle her"
+    },
+    "toggle_key": {
+        "message": "Vis/skjul"
+    },
+    "connect_title": {
+        "message": "FreeITSM Watchtower - Forbind"
+    },
+    "connecting": {
+        "message": "Forbinder..."
+    },
+    "cards_saved": {
+        "message": "Kort gemt."
+    },
+    "enter_address": {
+        "message": "Indtast først adressen på dit FreeITSM."
+    },
+    "allow_access": {
+        "message": "Indtast en fuld adresse, f.eks. https://helpdesk.example.com, og vælg Tillad, når browseren beder om adgang til den."
+    },
+    "finish_connect": {
+        "message": "Afslut i FreeITSM-fanen: klik på Tillad."
+    },
+    "enter_url": {
+        "message": "Indtast en server-URL."
+    },
+    "enter_key": {
+        "message": "Indtast en API-nøgle."
+    },
+    "save_access": {
+        "message": "Ikke gemt: indtast en fuld adresse, f.eks. https://helpdesk.example.com, og vælg Tillad, når browseren beder om adgang til den."
+    },
+    "saved": {
+        "message": "Indstillinger gemt."
+    },
+    "enter_both": {
+        "message": "Indtast både server-URL og API-nøgle, før du tester."
+    },
+    "testing": {
+        "message": "Tester forbindelsen..."
+    },
+    "key_missing": {
+        "message": "Mislykkedes: API-nøglen mangler eller blev ikke sendt korrekt."
+    },
+    "rate_limited": {
+        "message": "Hastighedsbegrænset. Forbindelsen virker, men der blev sendt for mange anmodninger."
+    },
+    "test_success": {
+        "message": "Forbindelsen lykkedes! Watchtower-data modtaget."
+    },
+    "choose_cards": {
+        "message": "Forbind til FreeITSM 6.1 eller nyere for at vælge kort."
+    },
+    "failed": {
+        "message": "Mislykkedes: {detail}"
+    },
+    "key_invalid": {
+        "message": "Ugyldig eller tilbagekaldt API-nøgle."
+    },
+    "http_error": {
+        "message": "Mislykkedes: Serveren returnerede HTTP {detail}"
+    },
+    "server_error": {
+        "message": "Forbundet, men serveren returnerede en fejl: {detail}"
+    },
+    "unknown": {
+        "message": "Ukendt"
+    },
+    "connection_failed": {
+        "message": "Forbindelsen mislykkedes: {detail}"
+    },
+    "http_warning": {
+        "message": "Advarsel: denne adresse er ikke https, så din API-nøgle sendes ukrypteret."
+    },
+    "bad_state": {
+        "message": "Dette kom ikke fra en forbindelse startet i udvidelsens indstillinger, så intet blev ændret. Åbn indstillingerne, og klik på Forbind igen."
+    },
+    "cancelled": {
+        "message": "Ikke forbundet - du valgte Annullér. Du kan lukke denne fane."
+    },
+    "invalid_connection": {
+        "message": "FreeITSM sendte ingen forbindelse. Åbn indstillingerne, og klik på Forbind igen."
+    },
+    "connected": {
+        "message": "Forbundet. Din Watchtower-oversigt ligger i værktøjslinjen - du kan lukke denne fane."
+    }
+}

@@ -1,0 +1,161 @@
+{
+    "settings_title": {
+        "message": "FreeITSM Watchtower — Paramètres"
+    },
+    "settings_heading": {
+        "message": "Paramètres de Watchtower"
+    },
+    "server_url": {
+        "message": "URL du serveur"
+    },
+    "server_hint": {
+        "message": "L'URL de base de votre installation FreeITSM (sans barre oblique finale)."
+    },
+    "connect": {
+        "message": "Connecter"
+    },
+    "connect_hint": {
+        "message": "Ouvre FreeITSM dans un nouvel onglet : connectez-vous si demandé et cliquez sur Autoriser. L'extension affiche ensuite votre propre résumé Watchtower - rien à copier."
+    },
+    "scope": {
+        "message": "Afficher"
+    },
+    "mine": {
+        "message": "Les miens"
+    },
+    "teams": {
+        "message": "Mes équipes"
+    },
+    "all": {
+        "message": "Tout ce que je peux voir"
+    },
+    "scope_hint": {
+        "message": "Le travail de qui le résumé et le badge comptent - le même choix que sur la page Watchtower."
+    },
+    "cards": {
+        "message": "Cartes"
+    },
+    "cards_hint": {
+        "message": "Désactivez une carte pour l'exclure de la fenêtre contextuelle. La liste vient de votre FreeITSM : les nouvelles cartes apparaissent ici d'elles-mêmes. Les changements sont enregistrés immédiatement."
+    },
+    "paste_key": {
+        "message": "Ou collez une clé"
+    },
+    "paste_hint": {
+        "message": "Seulement si Connecter ne fonctionne pas dans ce navigateur : créez une clé dans FreeITSM sous Préférences > Extension de navigateur, collez-la ici et cliquez sur Enregistrer."
+    },
+    "poll_interval": {
+        "message": "Intervalle d'interrogation"
+    },
+    "every_1": {
+        "message": "Toutes les minutes"
+    },
+    "every_2": {
+        "message": "Toutes les 2 minutes"
+    },
+    "every_5": {
+        "message": "Toutes les 5 minutes"
+    },
+    "every_10": {
+        "message": "Toutes les 10 minutes"
+    },
+    "every_15": {
+        "message": "Toutes les 15 minutes"
+    },
+    "every_30": {
+        "message": "Toutes les 30 minutes"
+    },
+    "save": {
+        "message": "Enregistrer"
+    },
+    "test": {
+        "message": "Tester"
+    },
+    "paste_placeholder": {
+        "message": "Collez votre clé API ici"
+    },
+    "toggle_key": {
+        "message": "Afficher/masquer"
+    },
+    "connect_title": {
+        "message": "FreeITSM Watchtower - Connexion"
+    },
+    "connecting": {
+        "message": "Connexion en cours..."
+    },
+    "cards_saved": {
+        "message": "Cartes enregistrées."
+    },
+    "enter_address": {
+        "message": "Saisissez d'abord l'adresse de votre FreeITSM."
+    },
+    "allow_access": {
+        "message": "Saisissez une adresse complète telle que https://helpdesk.example.com, et choisissez Autoriser quand le navigateur demande l'accès à celle-ci."
+    },
+    "finish_connect": {
+        "message": "Terminez dans l'onglet FreeITSM : cliquez sur Autoriser."
+    },
+    "enter_url": {
+        "message": "Veuillez saisir une URL de serveur."
+    },
+    "enter_key": {
+        "message": "Veuillez saisir une clé API."
+    },
+    "save_access": {
+        "message": "Non enregistré : saisissez une adresse complète telle que https://helpdesk.example.com, et choisissez Autoriser quand le navigateur demande l'accès à celle-ci."
+    },
+    "saved": {
+        "message": "Paramètres enregistrés."
+    },
+    "enter_both": {
+        "message": "Saisissez l'URL du serveur et la clé API avant de tester."
+    },
+    "testing": {
+        "message": "Test de la connexion..."
+    },
+    "key_missing": {
+        "message": "Échec : clé API manquante ou mal transmise."
+    },
+    "rate_limited": {
+        "message": "Débit limité. La connexion fonctionne, mais trop de requêtes ont été envoyées."
+    },
+    "test_success": {
+        "message": "Connexion réussie ! Données Watchtower reçues."
+    },
+    "choose_cards": {
+        "message": "Connectez-vous à un FreeITSM 6.1 ou ultérieur pour choisir les cartes."
+    },
+    "failed": {
+        "message": "Échec : {detail}"
+    },
+    "key_invalid": {
+        "message": "Clé API non valide ou révoquée."
+    },
+    "http_error": {
+        "message": "Échec : le serveur a renvoyé HTTP {detail}"
+    },
+    "server_error": {
+        "message": "Connecté, mais le serveur a renvoyé une erreur : {detail}"
+    },
+    "unknown": {
+        "message": "Inconnu"
+    },
+    "connection_failed": {
+        "message": "Échec de la connexion : {detail}"
+    },
+    "http_warning": {
+        "message": "Avertissement : cette adresse n'est pas en https, votre clé API circule donc sans chiffrement."
+    },
+    "bad_state": {
+        "message": "Ceci ne provient pas d'une connexion lancée depuis les paramètres de l'extension : rien n'a été modifié. Ouvrez les paramètres et cliquez à nouveau sur Connecter."
+    },
+    "cancelled": {
+        "message": "Non connecté - vous avez choisi Annuler. Vous pouvez fermer cet onglet."
+    },
+    "invalid_connection": {
+        "message": "FreeITSM n'a pas envoyé de connexion. Ouvrez les paramètres et cliquez à nouveau sur Connecter."
+    },
+    "connected": {
+        "message": "Connecté. Votre résumé Watchtower est dans la barre d'outils - vous pouvez fermer cet onglet."
+    }
+}

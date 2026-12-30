@@ -1,0 +1,161 @@
+{
+    "settings_title": {
+        "message": "FreeITSM Watchtower — Pengaturan"
+    },
+    "settings_heading": {
+        "message": "Pengaturan Watchtower"
+    },
+    "server_url": {
+        "message": "URL server"
+    },
+    "server_hint": {
+        "message": "URL dasar instalasi FreeITSM Anda (tanpa garis miring di akhir)."
+    },
+    "connect": {
+        "message": "Hubungkan"
+    },
+    "connect_hint": {
+        "message": "Membuka FreeITSM di tab baru: masuk jika diminta dan klik Izinkan. Ekstensi lalu menampilkan ringkasan Watchtower Anda sendiri - tidak perlu menyalin apa pun."
+    },
+    "scope": {
+        "message": "Tampilkan"
+    },
+    "mine": {
+        "message": "Milik saya"
+    },
+    "teams": {
+        "message": "Tim saya"
+    },
+    "all": {
+        "message": "Semua yang dapat saya lihat"
+    },
+    "scope_hint": {
+        "message": "Pekerjaan siapa yang dihitung ringkasan dan lencana - pilihan yang sama seperti di halaman Watchtower."
+    },
+    "cards": {
+        "message": "Kartu"
+    },
+    "cards_hint": {
+        "message": "Nonaktifkan kartu agar tidak muncul di popup. Daftarnya berasal dari FreeITSM Anda, sehingga kartu baru muncul di sini dengan sendirinya. Perubahan langsung disimpan."
+    },
+    "paste_key": {
+        "message": "Atau tempel kunci"
+    },
+    "paste_hint": {
+        "message": "Hanya jika Hubungkan tidak berfungsi di browser ini: buat kunci di FreeITSM di bawah Preferensi > Ekstensi browser, tempel di sini, lalu klik Simpan."
+    },
+    "poll_interval": {
+        "message": "Interval polling"
+    },
+    "every_1": {
+        "message": "Setiap 1 menit"
+    },
+    "every_2": {
+        "message": "Setiap 2 menit"
+    },
+    "every_5": {
+        "message": "Setiap 5 menit"
+    },
+    "every_10": {
+        "message": "Setiap 10 menit"
+    },
+    "every_15": {
+        "message": "Setiap 15 menit"
+    },
+    "every_30": {
+        "message": "Setiap 30 menit"
+    },
+    "save": {
+        "message": "Simpan"
+    },
+    "test": {
+        "message": "Uji"
+    },
+    "paste_placeholder": {
+        "message": "Tempel API key Anda di sini"
+    },
+    "toggle_key": {
+        "message": "Tampilkan/sembunyikan"
+    },
+    "connect_title": {
+        "message": "FreeITSM Watchtower - Hubungkan"
+    },
+    "connecting": {
+        "message": "Menghubungkan..."
+    },
+    "cards_saved": {
+        "message": "Kartu tersimpan."
+    },
+    "enter_address": {
+        "message": "Masukkan alamat FreeITSM Anda terlebih dahulu."
+    },
+    "allow_access": {
+        "message": "Masukkan alamat lengkap seperti https://helpdesk.example.com, dan pilih Izinkan saat browser meminta akses ke alamat tersebut."
+    },
+    "finish_connect": {
+        "message": "Selesaikan di tab FreeITSM: klik Izinkan."
+    },
+    "enter_url": {
+        "message": "Masukkan URL server."
+    },
+    "enter_key": {
+        "message": "Masukkan API key."
+    },
+    "save_access": {
+        "message": "Tidak disimpan: masukkan alamat lengkap seperti https://helpdesk.example.com, dan pilih Izinkan saat browser meminta akses ke alamat tersebut."
+    },
+    "saved": {
+        "message": "Pengaturan tersimpan."
+    },
+    "enter_both": {
+        "message": "Masukkan URL server dan API key sebelum menguji."
+    },
+    "testing": {
+        "message": "Menguji koneksi..."
+    },
+    "key_missing": {
+        "message": "Gagal: API key tidak ada atau tidak dikirim dengan benar."
+    },
+    "rate_limited": {
+        "message": "Dibatasi lajunya. Koneksi berfungsi, tetapi terlalu banyak permintaan dikirim."
+    },
+    "test_success": {
+        "message": "Koneksi berhasil! Data Watchtower diterima."
+    },
+    "choose_cards": {
+        "message": "Hubungkan ke FreeITSM 6.1 atau yang lebih baru untuk memilih kartu."
+    },
+    "failed": {
+        "message": "Gagal: {detail}"
+    },
+    "key_invalid": {
+        "message": "API key tidak valid atau telah dicabut."
+    },
+    "http_error": {
+        "message": "Gagal: Server mengembalikan HTTP {detail}"
+    },
+    "server_error": {
+        "message": "Terhubung, tetapi server mengembalikan kesalahan: {detail}"
+    },
+    "unknown": {
+        "message": "Tidak diketahui"
+    },
+    "connection_failed": {
+        "message": "Koneksi gagal: {detail}"
+    },
+    "http_warning": {
+        "message": "Peringatan: alamat ini bukan https, sehingga API key Anda dikirim tanpa enkripsi."
+    },
+    "bad_state": {
+        "message": "Ini tidak berasal dari Hubungkan yang dimulai di pengaturan ekstensi, jadi tidak ada yang diubah. Buka pengaturan dan klik Hubungkan lagi."
+    },
+    "cancelled": {
+        "message": "Tidak terhubung - Anda memilih Batal. Anda dapat menutup tab ini."
+    },
+    "invalid_connection": {
+        "message": "FreeITSM tidak mengirim koneksi. Buka pengaturan dan klik Hubungkan lagi."
+    },
+    "connected": {
+        "message": "Terhubung. Ringkasan Watchtower Anda ada di toolbar - Anda dapat menutup tab ini."
+    }
+}

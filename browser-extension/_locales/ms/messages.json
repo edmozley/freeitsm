@@ -1,0 +1,161 @@
+{
+    "settings_title": {
+        "message": "FreeITSM Watchtower — Tetapan"
+    },
+    "settings_heading": {
+        "message": "Tetapan Watchtower"
+    },
+    "server_url": {
+        "message": "URL pelayan"
+    },
+    "server_hint": {
+        "message": "URL asas pemasangan FreeITSM anda (tanpa garis miring di hujung)."
+    },
+    "connect": {
+        "message": "Sambung"
+    },
+    "connect_hint": {
+        "message": "Membuka FreeITSM dalam tab baharu: log masuk jika diminta dan klik Benarkan. Sambungan pelayar kemudian menunjukkan ringkasan Watchtower anda sendiri - tiada apa-apa untuk disalin."
+    },
+    "scope": {
+        "message": "Tunjuk"
+    },
+    "mine": {
+        "message": "Saya"
+    },
+    "teams": {
+        "message": "Pasukan saya"
+    },
+    "all": {
+        "message": "Semua yang boleh saya lihat"
+    },
+    "scope_hint": {
+        "message": "Kerja siapa yang dikira oleh ringkasan dan lencana - pilihan yang sama seperti di halaman Watchtower."
+    },
+    "cards": {
+        "message": "Kad"
+    },
+    "cards_hint": {
+        "message": "Matikan kad untuk mengeluarkannya daripada popup. Senarai ini datang daripada FreeITSM anda, jadi kad baharu muncul di sini dengan sendirinya. Perubahan disimpan serta-merta."
+    },
+    "paste_key": {
+        "message": "Atau tampal kunci"
+    },
+    "paste_hint": {
+        "message": "Hanya jika Sambung tidak berfungsi dalam pelayar ini: buat kunci dalam FreeITSM di bawah Preferences > Browser extension, tampal di sini dan klik Simpan."
+    },
+    "poll_interval": {
+        "message": "Selang semakan"
+    },
+    "every_1": {
+        "message": "Setiap 1 minit"
+    },
+    "every_2": {
+        "message": "Setiap 2 minit"
+    },
+    "every_5": {
+        "message": "Setiap 5 minit"
+    },
+    "every_10": {
+        "message": "Setiap 10 minit"
+    },
+    "every_15": {
+        "message": "Setiap 15 minit"
+    },
+    "every_30": {
+        "message": "Setiap 30 minit"
+    },
+    "save": {
+        "message": "Simpan"
+    },
+    "test": {
+        "message": "Uji"
+    },
+    "paste_placeholder": {
+        "message": "Tampal kunci API anda di sini"
+    },
+    "toggle_key": {
+        "message": "Tunjuk/sembunyi"
+    },
+    "connect_title": {
+        "message": "FreeITSM Watchtower - Sambung"
+    },
+    "connecting": {
+        "message": "Menyambung..."
+    },
+    "cards_saved": {
+        "message": "Kad disimpan."
+    },
+    "enter_address": {
+        "message": "Masukkan alamat FreeITSM anda dahulu."
+    },
+    "allow_access": {
+        "message": "Masukkan alamat penuh seperti https://helpdesk.example.com, dan pilih Benarkan apabila pelayar meminta akses kepadanya."
+    },
+    "finish_connect": {
+        "message": "Selesaikan dalam tab FreeITSM: klik Benarkan."
+    },
+    "enter_url": {
+        "message": "Sila masukkan URL pelayan."
+    },
+    "enter_key": {
+        "message": "Sila masukkan kunci API."
+    },
+    "save_access": {
+        "message": "Tidak disimpan: masukkan alamat penuh seperti https://helpdesk.example.com, dan pilih Benarkan apabila pelayar meminta akses kepadanya."
+    },
+    "saved": {
+        "message": "Tetapan disimpan."
+    },
+    "enter_both": {
+        "message": "Masukkan URL pelayan dan kunci API sebelum menguji."
+    },
+    "testing": {
+        "message": "Menguji sambungan..."
+    },
+    "key_missing": {
+        "message": "Gagal: kunci API tiada atau tidak dihantar dengan betul."
+    },
+    "rate_limited": {
+        "message": "Had kadar dicapai. Sambungan berfungsi, tetapi terlalu banyak permintaan dihantar."
+    },
+    "test_success": {
+        "message": "Sambungan berjaya! Data Watchtower diterima."
+    },
+    "choose_cards": {
+        "message": "Sambungkan kepada FreeITSM 6.1 atau lebih baharu untuk memilih kad."
+    },
+    "failed": {
+        "message": "Gagal: {detail}"
+    },
+    "key_invalid": {
+        "message": "Kunci API tidak sah atau telah dibatalkan."
+    },
+    "http_error": {
+        "message": "Gagal: Pelayan memulangkan HTTP {detail}"
+    },
+    "server_error": {
+        "message": "Disambungkan, tetapi pelayan memulangkan ralat: {detail}"
+    },
+    "unknown": {
+        "message": "Tidak diketahui"
+    },
+    "connection_failed": {
+        "message": "Sambungan gagal: {detail}"
+    },
+    "http_warning": {
+        "message": "Amaran: alamat ini bukan https, jadi kunci API anda dihantar tanpa disulitkan."
+    },
+    "bad_state": {
+        "message": "Ini tidak datang daripada Sambung yang dimulakan dalam tetapan sambungan pelayar, jadi tiada apa-apa diubah. Buka tetapan dan klik Sambung semula."
+    },
+    "cancelled": {
+        "message": "Tidak disambungkan - anda memilih Batal. Anda boleh menutup tab ini."
+    },
+    "invalid_connection": {
+        "message": "FreeITSM tidak menghantar sambungan. Buka tetapan dan klik Sambung semula."
+    },
+    "connected": {
+        "message": "Disambungkan. Ringkasan Watchtower anda ada di bar alat - anda boleh menutup tab ini."
+    }
+}

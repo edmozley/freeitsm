@@ -1,0 +1,161 @@
+{
+    "settings_title": {
+        "message": "FreeITSM Watchtower — সেটিংস"
+    },
+    "settings_heading": {
+        "message": "Watchtower সেটিংস"
+    },
+    "server_url": {
+        "message": "সার্ভার URL"
+    },
+    "server_hint": {
+        "message": "আপনার FreeITSM ইনস্টলেশনের বেস URL (শেষে স্ল্যাশ ছাড়া)।"
+    },
+    "connect": {
+        "message": "সংযোগ করুন"
+    },
+    "connect_hint": {
+        "message": "FreeITSM একটি নতুন ট্যাবে খোলে: চাইলে সাইন ইন করে Allow ক্লিক করুন। এরপর এক্সটেনশন আপনার নিজের Watchtower সারসংক্ষেপ দেখায় - কিছু কপি করতে হয় না।"
+    },
+    "scope": {
+        "message": "দেখান"
+    },
+    "mine": {
+        "message": "আমার"
+    },
+    "teams": {
+        "message": "আমার দল"
+    },
+    "all": {
+        "message": "আমি যা দেখতে পারি সব"
+    },
+    "scope_hint": {
+        "message": "সারসংক্ষেপ ও ব্যাজ কার কাজ গণনা করবে - Watchtower পাতার মতোই পছন্দ।"
+    },
+    "cards": {
+        "message": "কার্ড"
+    },
+    "cards_hint": {
+        "message": "পপআপ থেকে বাদ দিতে কোনো কার্ড বন্ধ করুন। তালিকা আপনার FreeITSM থেকে আসে, তাই নতুন কার্ড নিজে থেকেই এখানে দেখা যায়। পরিবর্তন সঙ্গে সঙ্গে সংরক্ষিত হয়।"
+    },
+    "paste_key": {
+        "message": "অথবা একটি কী পেস্ট করুন"
+    },
+    "paste_hint": {
+        "message": "শুধু এই ব্রাউজারে সংযোগ কাজ না করলে: FreeITSM-এ Preferences > Browser extension-এ একটি কী তৈরি করে এখানে পেস্ট করুন ও সংরক্ষণ ক্লিক করুন।"
+    },
+    "poll_interval": {
+        "message": "পোল বিরতি"
+    },
+    "every_1": {
+        "message": "প্রতি ১ মিনিটে"
+    },
+    "every_2": {
+        "message": "প্রতি ২ মিনিটে"
+    },
+    "every_5": {
+        "message": "প্রতি ৫ মিনিটে"
+    },
+    "every_10": {
+        "message": "প্রতি ১০ মিনিটে"
+    },
+    "every_15": {
+        "message": "প্রতি ১৫ মিনিটে"
+    },
+    "every_30": {
+        "message": "প্রতি ৩০ মিনিটে"
+    },
+    "save": {
+        "message": "সংরক্ষণ"
+    },
+    "test": {
+        "message": "পরীক্ষা"
+    },
+    "paste_placeholder": {
+        "message": "এখানে আপনার API key পেস্ট করুন"
+    },
+    "toggle_key": {
+        "message": "দেখান/লুকান"
+    },
+    "connect_title": {
+        "message": "FreeITSM Watchtower - সংযোগ"
+    },
+    "connecting": {
+        "message": "সংযোগ হচ্ছে..."
+    },
+    "cards_saved": {
+        "message": "কার্ড সংরক্ষিত।"
+    },
+    "enter_address": {
+        "message": "আগে আপনার FreeITSM ঠিকানা লিখুন।"
+    },
+    "allow_access": {
+        "message": "https://helpdesk.example.com-এর মতো পূর্ণ ঠিকানা লিখুন, এবং ব্রাউজার অ্যাক্সেস চাইলে Allow বেছে নিন।"
+    },
+    "finish_connect": {
+        "message": "FreeITSM ট্যাবে শেষ করুন: Allow ক্লিক করুন।"
+    },
+    "enter_url": {
+        "message": "অনুগ্রহ করে একটি সার্ভার URL লিখুন।"
+    },
+    "enter_key": {
+        "message": "অনুগ্রহ করে একটি API key লিখুন।"
+    },
+    "save_access": {
+        "message": "সংরক্ষিত হয়নি: https://helpdesk.example.com-এর মতো পূর্ণ ঠিকানা লিখুন, এবং ব্রাউজার অ্যাক্সেস চাইলে Allow বেছে নিন।"
+    },
+    "saved": {
+        "message": "সেটিংস সংরক্ষিত।"
+    },
+    "enter_both": {
+        "message": "পরীক্ষার আগে সার্ভার URL ও API key দুটোই লিখুন।"
+    },
+    "testing": {
+        "message": "সংযোগ পরীক্ষা করা হচ্ছে..."
+    },
+    "key_missing": {
+        "message": "ব্যর্থ: API key অনুপস্থিত বা সঠিকভাবে পাঠানো হয়নি।"
+    },
+    "rate_limited": {
+        "message": "রেট সীমিত। সংযোগ কাজ করছে, তবে অনেক বেশি অনুরোধ পাঠানো হয়েছে।"
+    },
+    "test_success": {
+        "message": "সংযোগ সফল! Watchtower ডেটা পাওয়া গেছে।"
+    },
+    "choose_cards": {
+        "message": "কার্ড বেছে নিতে FreeITSM 6.1 বা পরবর্তী সংস্করণে সংযোগ করুন।"
+    },
+    "failed": {
+        "message": "ব্যর্থ: {detail}"
+    },
+    "key_invalid": {
+        "message": "অবৈধ বা প্রত্যাহার করা API key।"
+    },
+    "http_error": {
+        "message": "ব্যর্থ: সার্ভার HTTP {detail} ফেরত দিয়েছে"
+    },
+    "server_error": {
+        "message": "সংযুক্ত হয়েছে, কিন্তু সার্ভার একটি ত্রুটি ফেরত দিয়েছে: {detail}"
+    },
+    "unknown": {
+        "message": "অজানা"
+    },
+    "connection_failed": {
+        "message": "সংযোগ ব্যর্থ হয়েছে: {detail}"
+    },
+    "http_warning": {
+        "message": "সতর্কতা: এই ঠিকানা https নয়, তাই আপনার API key এনক্রিপ্ট ছাড়াই যায়।"
+    },
+    "bad_state": {
+        "message": "এটি এক্সটেনশন সেটিংস থেকে শুরু করা কোনো সংযোগ থেকে আসেনি, তাই কিছুই বদলানো হয়নি। সেটিংস খুলে আবার সংযোগ করুন ক্লিক করুন।"
+    },
+    "cancelled": {
+        "message": "সংযুক্ত হয়নি - আপনি বাতিল বেছেছেন। আপনি এই ট্যাব বন্ধ করতে পারেন।"
+    },
+    "invalid_connection": {
+        "message": "FreeITSM কোনো সংযোগ পাঠায়নি। সেটিংস খুলে আবার সংযোগ করুন ক্লিক করুন।"
+    },
+    "connected": {
+        "message": "সংযুক্ত হয়েছে। আপনার Watchtower সারসংক্ষেপ টুলবারে আছে - আপনি এই ট্যাব বন্ধ করতে পারেন।"
+    }
+}

@@ -1,0 +1,161 @@
+{
+    "settings_title": {
+        "message": "FreeITSM Watchtower — Impostazioni"
+    },
+    "settings_heading": {
+        "message": "Impostazioni di Watchtower"
+    },
+    "server_url": {
+        "message": "URL del server"
+    },
+    "server_hint": {
+        "message": "L'URL di base della tua installazione FreeITSM (senza barra finale)."
+    },
+    "connect": {
+        "message": "Connetti"
+    },
+    "connect_hint": {
+        "message": "Apre FreeITSM in una nuova scheda: accedi se richiesto e fai clic su Consenti. L'estensione mostra poi il tuo riepilogo Watchtower: non c'è nulla da copiare."
+    },
+    "scope": {
+        "message": "Mostra"
+    },
+    "mine": {
+        "message": "I miei"
+    },
+    "teams": {
+        "message": "I miei team"
+    },
+    "all": {
+        "message": "Tutto ciò che posso vedere"
+    },
+    "scope_hint": {
+        "message": "Di chi è il lavoro contato dal riepilogo e dal badge: la stessa scelta della pagina Watchtower."
+    },
+    "cards": {
+        "message": "Schede"
+    },
+    "cards_hint": {
+        "message": "Disattiva una scheda per escluderla dal popup. L'elenco arriva dal tuo FreeITSM, quindi le nuove schede compaiono qui da sole. Le modifiche vengono salvate subito."
+    },
+    "paste_key": {
+        "message": "Oppure incolla una chiave"
+    },
+    "paste_hint": {
+        "message": "Solo se Connetti non funziona in questo browser: crea una chiave in FreeITSM da Preferenze > Estensione del browser, incollala qui e fai clic su Salva."
+    },
+    "poll_interval": {
+        "message": "Intervallo di controllo"
+    },
+    "every_1": {
+        "message": "Ogni 1 minuto"
+    },
+    "every_2": {
+        "message": "Ogni 2 minuti"
+    },
+    "every_5": {
+        "message": "Ogni 5 minuti"
+    },
+    "every_10": {
+        "message": "Ogni 10 minuti"
+    },
+    "every_15": {
+        "message": "Ogni 15 minuti"
+    },
+    "every_30": {
+        "message": "Ogni 30 minuti"
+    },
+    "save": {
+        "message": "Salva"
+    },
+    "test": {
+        "message": "Prova"
+    },
+    "paste_placeholder": {
+        "message": "Incolla qui la tua API key"
+    },
+    "toggle_key": {
+        "message": "Mostra/nascondi"
+    },
+    "connect_title": {
+        "message": "FreeITSM Watchtower - Connessione"
+    },
+    "connecting": {
+        "message": "Connessione in corso..."
+    },
+    "cards_saved": {
+        "message": "Schede salvate."
+    },
+    "enter_address": {
+        "message": "Inserisci prima l'indirizzo di FreeITSM."
+    },
+    "allow_access": {
+        "message": "Inserisci un indirizzo completo come https://helpdesk.example.com e scegli Consenti quando il browser chiede l'accesso."
+    },
+    "finish_connect": {
+        "message": "Completa nella scheda di FreeITSM: fai clic su Consenti."
+    },
+    "enter_url": {
+        "message": "Inserisci l'URL del server."
+    },
+    "enter_key": {
+        "message": "Inserisci una API key."
+    },
+    "save_access": {
+        "message": "Non salvato: inserisci un indirizzo completo come https://helpdesk.example.com e scegli Consenti quando il browser chiede l'accesso."
+    },
+    "saved": {
+        "message": "Impostazioni salvate."
+    },
+    "enter_both": {
+        "message": "Inserisci sia l'URL del server sia la API key prima di provare."
+    },
+    "testing": {
+        "message": "Prova della connessione..."
+    },
+    "key_missing": {
+        "message": "Non riuscito: API key mancante o non inviata correttamente."
+    },
+    "rate_limited": {
+        "message": "Limite di richieste superato. La connessione funziona, ma sono state inviate troppe richieste."
+    },
+    "test_success": {
+        "message": "Connessione riuscita! Dati di Watchtower ricevuti."
+    },
+    "choose_cards": {
+        "message": "Connettiti a un FreeITSM 6.1 o successivo per scegliere le schede."
+    },
+    "failed": {
+        "message": "Non riuscito: {detail}"
+    },
+    "key_invalid": {
+        "message": "API key non valida o revocata."
+    },
+    "http_error": {
+        "message": "Non riuscito: il server ha restituito HTTP {detail}"
+    },
+    "server_error": {
+        "message": "Connesso, ma il server ha restituito un errore: {detail}"
+    },
+    "unknown": {
+        "message": "Sconosciuto"
+    },
+    "connection_failed": {
+        "message": "Connessione non riuscita: {detail}"
+    },
+    "http_warning": {
+        "message": "Avviso: questo indirizzo non è https, quindi la tua API key viaggia senza crittografia."
+    },
+    "bad_state": {
+        "message": "La richiesta non proviene da un Connetti avviato nelle impostazioni dell'estensione, quindi non è stato modificato nulla. Apri le impostazioni e fai di nuovo clic su Connetti."
+    },
+    "cancelled": {
+        "message": "Non connesso: hai scelto Annulla. Puoi chiudere questa scheda."
+    },
+    "invalid_connection": {
+        "message": "FreeITSM non ha inviato una connessione. Apri le impostazioni e fai di nuovo clic su Connetti."
+    },
+    "connected": {
+        "message": "Connesso. Il tuo riepilogo Watchtower è nella barra degli strumenti: puoi chiudere questa scheda."
+    }
+}

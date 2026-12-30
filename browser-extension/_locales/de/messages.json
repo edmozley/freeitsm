@@ -1,0 +1,161 @@
+{
+    "settings_title": {
+        "message": "FreeITSM Watchtower — Einstellungen"
+    },
+    "settings_heading": {
+        "message": "Watchtower-Einstellungen"
+    },
+    "server_url": {
+        "message": "Server-URL"
+    },
+    "server_hint": {
+        "message": "Die Basis-URL Ihrer FreeITSM-Installation (ohne abschließenden Schrägstrich)."
+    },
+    "connect": {
+        "message": "Verbinden"
+    },
+    "connect_hint": {
+        "message": "Öffnet FreeITSM in einem neuen Tab: melden Sie sich bei Bedarf an und klicken Sie auf Zulassen. Die Erweiterung zeigt dann Ihre eigene Watchtower-Übersicht - nichts zu kopieren."
+    },
+    "scope": {
+        "message": "Anzeigen"
+    },
+    "mine": {
+        "message": "Meine"
+    },
+    "teams": {
+        "message": "Meine Teams"
+    },
+    "all": {
+        "message": "Alles, was ich sehen kann"
+    },
+    "scope_hint": {
+        "message": "Wessen Arbeit die Übersicht und der Zähler am Symbol berücksichtigen - dieselbe Wahl wie auf der Watchtower-Seite."
+    },
+    "cards": {
+        "message": "Karten"
+    },
+    "cards_hint": {
+        "message": "Schalten Sie eine Karte aus, um sie aus dem Popup wegzulassen. Die Liste kommt aus Ihrem FreeITSM, neue Karten erscheinen hier also von selbst. Änderungen werden sofort gespeichert."
+    },
+    "paste_key": {
+        "message": "Oder Schlüssel einfügen"
+    },
+    "paste_hint": {
+        "message": "Nur wenn Verbinden in diesem Browser nicht funktioniert: Erstellen Sie in FreeITSM unter Einstellungen > Browsererweiterung einen Schlüssel, fügen Sie ihn hier ein und klicken Sie auf Speichern."
+    },
+    "poll_interval": {
+        "message": "Abfrageintervall"
+    },
+    "every_1": {
+        "message": "Jede Minute"
+    },
+    "every_2": {
+        "message": "Alle 2 Minuten"
+    },
+    "every_5": {
+        "message": "Alle 5 Minuten"
+    },
+    "every_10": {
+        "message": "Alle 10 Minuten"
+    },
+    "every_15": {
+        "message": "Alle 15 Minuten"
+    },
+    "every_30": {
+        "message": "Alle 30 Minuten"
+    },
+    "save": {
+        "message": "Speichern"
+    },
+    "test": {
+        "message": "Testen"
+    },
+    "paste_placeholder": {
+        "message": "API-Schlüssel hier einfügen"
+    },
+    "toggle_key": {
+        "message": "Anzeigen/ausblenden"
+    },
+    "connect_title": {
+        "message": "FreeITSM Watchtower - Verbinden"
+    },
+    "connecting": {
+        "message": "Verbindung wird hergestellt..."
+    },
+    "cards_saved": {
+        "message": "Karten gespeichert."
+    },
+    "enter_address": {
+        "message": "Geben Sie zuerst Ihre FreeITSM-Adresse ein."
+    },
+    "allow_access": {
+        "message": "Geben Sie eine vollständige Adresse wie https://helpdesk.example.com ein und wählen Sie Zulassen, wenn der Browser nach dem Zugriff darauf fragt."
+    },
+    "finish_connect": {
+        "message": "Schließen Sie den Vorgang im FreeITSM-Tab ab: Klicken Sie auf Zulassen."
+    },
+    "enter_url": {
+        "message": "Bitte geben Sie eine Server-URL ein."
+    },
+    "enter_key": {
+        "message": "Bitte geben Sie einen API-Schlüssel ein."
+    },
+    "save_access": {
+        "message": "Nicht gespeichert: Geben Sie eine vollständige Adresse wie https://helpdesk.example.com ein und wählen Sie Zulassen, wenn der Browser nach dem Zugriff darauf fragt."
+    },
+    "saved": {
+        "message": "Einstellungen gespeichert."
+    },
+    "enter_both": {
+        "message": "Geben Sie vor dem Testen Server-URL und API-Schlüssel ein."
+    },
+    "testing": {
+        "message": "Verbindung wird getestet..."
+    },
+    "key_missing": {
+        "message": "Fehlgeschlagen: API-Schlüssel fehlt oder wurde nicht korrekt gesendet."
+    },
+    "rate_limited": {
+        "message": "Anfragelimit erreicht. Die Verbindung funktioniert, aber es wurden zu viele Anfragen gesendet."
+    },
+    "test_success": {
+        "message": "Verbindung erfolgreich! Watchtower-Daten empfangen."
+    },
+    "choose_cards": {
+        "message": "Verbinden Sie sich mit FreeITSM 6.1 oder neuer, um Karten zu wählen."
+    },
+    "failed": {
+        "message": "Fehlgeschlagen: {detail}"
+    },
+    "key_invalid": {
+        "message": "Ungültiger oder widerrufener API-Schlüssel."
+    },
+    "http_error": {
+        "message": "Fehlgeschlagen: Server meldete HTTP {detail}"
+    },
+    "server_error": {
+        "message": "Verbunden, aber der Server meldete einen Fehler: {detail}"
+    },
+    "unknown": {
+        "message": "Unbekannt"
+    },
+    "connection_failed": {
+        "message": "Verbindung fehlgeschlagen: {detail}"
+    },
+    "http_warning": {
+        "message": "Warnung: Diese Adresse verwendet kein https, Ihr API-Schlüssel wird daher unverschlüsselt übertragen."
+    },
+    "bad_state": {
+        "message": "Dies kam nicht von einem in den Erweiterungseinstellungen gestarteten Verbinden, daher wurde nichts geändert. Öffnen Sie die Einstellungen und klicken Sie erneut auf Verbinden."
+    },
+    "cancelled": {
+        "message": "Nicht verbunden - Sie haben Abbrechen gewählt. Sie können diesen Tab schließen."
+    },
+    "invalid_connection": {
+        "message": "FreeITSM hat keine Verbindung gesendet. Öffnen Sie die Einstellungen und klicken Sie erneut auf Verbinden."
+    },
+    "connected": {
+        "message": "Verbunden. Ihre Watchtower-Übersicht finden Sie in der Symbolleiste - Sie können diesen Tab schließen."
+    }
+}
