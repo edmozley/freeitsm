@@ -53,7 +53,7 @@ $row = function (string $label, string $desc, string $control) {
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/projects.css?v=66">
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=210">
 </head>
 <body data-mobile-module="projects" data-mobile-page="settings">
     <?php include '../includes/header.php'; ?>
@@ -358,6 +358,6 @@ $row = function (string $label, string $desc, string $control) {
     <script src="../../assets/js/projects-settings.js?v=20"></script>
     <script src="../../assets/js/projects-numbering.js?v=3"></script>
     <script src="../../assets/js/ai-settings.js?v=6"></script>
-    <script src="../../assets/js/mobile.js?v=93"></script>
+    <script src="../../assets/js/mobile.js?v=94"></script>
 </body>
 </html>

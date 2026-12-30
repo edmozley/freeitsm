@@ -30,7 +30,7 @@ $translationNamespaces = ['common', 'change-management'];
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/change-management.css?v=26">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/task-side-panel.css?v=1">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=210">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo BASE_URL; ?>assets/js/tz.js?v=5"></script>
@@ -683,6 +683,6 @@ $translationNamespaces = ['common', 'change-management'];
     <script src="<?php echo BASE_URL; ?>assets/js/change-checklists.js?v=3"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/task-side-panel.js?v=1"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=59"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=93"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=94"></script>
 </body>
 </html>

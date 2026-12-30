@@ -106,7 +106,7 @@ foreach ($channels as $ch) {
     <link rel="stylesheet" href="../assets/css/war-room.css?v=15">
     <link rel="stylesheet" href="../assets/css/float-window.css?v=3"><!-- the shared file viewer (5.9.0) -->
     <link rel="stylesheet" href="../assets/css/files-picker.css?v=1">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=210">
     <style>
         /* Pin the shared accent to the module's amber so buttons and focus
            rings are on-brand, the same way every other module does it. */
@@ -250,6 +250,6 @@ foreach ($channels as $ch) {
     <!-- + -> Files (5.9.0): the Files picker, as Tickets uses it. -->
     <script src="../assets/js/files-picker.js?v=4"></script>
     <script src="../assets/js/war-room.js?v=16"></script>
-    <script src="../assets/js/mobile.js?v=93"></script>
+    <script src="../assets/js/mobile.js?v=94"></script>
 </body>
 </html>

@@ -71,7 +71,7 @@ $para = fn(string $k) => preg_replace(['/\*\*([^*]+)\*\*/', '/`([^`]+)`/'], ['<s
             --on-accent:    #ffffff;
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=210">
 </head>
 <body data-mobile-module="access" data-mobile-page="access-help">
     <?php include 'includes/header.php'; ?>
@@ -143,6 +143,6 @@ $para = fn(string $k) => preg_replace(['/\*\*([^*]+)\*\*/', '/`([^`]+)`/'], ['<s
         if (location.hash) goTo(location.hash.slice(1), 'auto');
         window.addEventListener('hashchange', () => goTo(location.hash.slice(1), 'smooth'));
     </script>
-    <script src="../assets/js/mobile.js?v=93"></script>
+    <script src="../assets/js/mobile.js?v=94"></script>
 </body>
 </html>

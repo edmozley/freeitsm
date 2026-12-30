@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3851 | Tickets, Changes, mobile | Fix | On a phone the Tickets calendar's Filter opened an empty Categories sheet (it borrowed the main Calendar's, and has no categories) - it now opens Mine / Everyone; the Change calendar's Filter sheet is titled Filter, not Categories, as it holds Status (mobile polish round 2). |
+| 3850 | Calendar, Changes, Tickets, Knowledge, mobile | Improvement | On a phone the calendars' Month / Week / Day row and the Tickets calendar's Mine / Everyone row leave the top of the screen: View and Filter on the task bar each open a small named popup (the shared one Knowledge's View now uses too), so the month starts under its name (mobile polish round 2). |
 | 3849 | Tickets | Improvement | On a phone the Folders pane has no rows above the folders: Back, Department, Team and Analyst are a bottom task bar, the chosen grouping lit (mobile polish). |
 | 3848 | Tickets, mobile | Fix | On a phone the owner's name on a ticket row was cut to four letters ("Mich", "Jame") with no ellipsis - capped at 34px on a flex box, which cannot show one; it now takes the room it needs and only a very long name ends with "..." (mobile polish round 2). |
 | 3847 | Assets, mobile | Fix | On a phone an empty strip sat between the Assets title and the search box - the sub-bar for an open asset (Back and the asset's number), blank on the list but keeping its padding and borders; a sub-bar holding only those goes on the list pane (Mobile Style Guide rule 14, no empty boxes). |

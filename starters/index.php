@@ -39,7 +39,7 @@ $tt = fn(string $k, array $p = []) => htmlspecialchars(t('starters.' . $k, $p));
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/starters.css?v=9">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=210">
 </head>
 <body data-mobile-module="starters" data-mobile-page="starters-cases">
     <?php include 'includes/header.php'; ?>
@@ -103,6 +103,6 @@ $tt = fn(string $k, array $p = []) => htmlspecialchars(t('starters.' . $k, $p));
     <script>window.JML_MULTI = <?php echo $multi ? 'true' : 'false'; ?>;</script>
     <script src="../assets/js/starters.js?v=3"></script>
     <script src="../assets/js/starters-list.js?v=2"></script>
-    <script src="../assets/js/mobile.js?v=93"></script>
+    <script src="../assets/js/mobile.js?v=94"></script>
 </body>
 </html>

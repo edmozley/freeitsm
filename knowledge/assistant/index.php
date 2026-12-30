@@ -139,7 +139,7 @@ $canAnalyse = analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_
         @media (max-width: 760px) { .ka-ba { grid-template-columns:1fr; } }
     </style>
     <!-- Mobile: LAYER 17g. -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=210">
 </head>
 <body>
 <?php require_once '../includes/header.php'; ?>
@@ -726,6 +726,6 @@ async function kaSaveDraft() {
     } catch (e) { /* the list still works without the status line */ }
 })();
 </script>
-    <script src="../../assets/js/mobile.js?v=93"></script>
+    <script src="../../assets/js/mobile.js?v=94"></script>
 </body>
 </html>

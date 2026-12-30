@@ -41,7 +41,7 @@ requireModuleAccess('system');
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/portal-designer.css?v=7">
     <link rel="stylesheet" href="../../assets/css/news-portal.css?v=1">
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=210">
 </head>
 <body data-mobile-module="system" data-mobile-page="portal-designer">
     <?php include '../includes/header.php'; ?>
@@ -120,6 +120,6 @@ requireModuleAccess('system');
     </div>
     <script src="../../assets/js/toast.js"></script>
     <script src="../../assets/js/portal-designer.js?v=14"></script>
-    <script src="../../assets/js/mobile.js?v=93"></script>
+    <script src="../../assets/js/mobile.js?v=94"></script>
 </body>
 </html>

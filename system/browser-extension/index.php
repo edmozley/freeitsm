@@ -69,7 +69,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.browser_extensio
         .bxe-empty { color: var(--text-muted); font-size: var(--font-size-md, 13px); }
         .bxe-wrap { overflow-x: auto; }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=210">
 </head>
 <body data-mobile-module="system" data-mobile-page="browser-extension">
     <?php include '../includes/header.php'; ?>
@@ -190,6 +190,6 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.browser_extensio
         fetch(API).then(r => r.json()).then(apply);
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=93"></script>
+    <script src="../../assets/js/mobile.js?v=94"></script>
 </body>
 </html>

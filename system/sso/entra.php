@@ -228,7 +228,7 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
         .back-link:hover { text-decoration: underline; }
         @media (max-width: 700px) { .prov-wrap.sys-page { padding: 14px var(--space-3, 12px) 50px; } }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=210">
 </head>
 <body data-mobile-module="system" data-mobile-page="sso-provider">
 <?php include '../includes/header.php'; ?>
@@ -833,6 +833,6 @@ const START_TAB = <?php echo json_encode($activeTab); ?>;
 if (START_TAB === 'history') loadRuns();
 if (START_TAB === 'groups') loadGroups();
 </script>
-    <script src="../../assets/js/mobile.js?v=93"></script>
+    <script src="../../assets/js/mobile.js?v=94"></script>
 </body>
 </html>

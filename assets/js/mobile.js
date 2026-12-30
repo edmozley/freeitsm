@@ -335,6 +335,67 @@
             tapping a day (which opens a blank New-event form) — that action
             moves to a button inside the agenda, pre-filled with the day.
        ================================================================== */
+    /* ==================================================================
+       BAR POPUP (mobile polish round 2, Ed): a small named list that opens
+       above a task-bar button - Knowledge's View, the calendars' View and the
+       Tickets calendar's Filter. One choice from a short set, so a small
+       window rather than a full-screen sheet. getItems() is asked each time
+       it opens, so the current choice is always the one marked. Phone-only:
+       it lives inside a task bar that only exists at phone width.
+       ================================================================== */
+    function mPolishPopup(bar, btn, getItems) {
+        var panel = document.createElement('div');
+        panel.className = 'mobile-more-panel kb-view-panel m-pop-panel';
+        panel.setAttribute('role', 'menu');
+        panel.hidden = true;
+        bar.appendChild(panel);
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        function close() { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var wasOpen = !panel.hidden;
+            // One popup open at a time.
+            document.querySelectorAll('.m-pop-panel').forEach(function (p) { p.hidden = true; });
+            document.querySelectorAll('[aria-haspopup="true"][aria-expanded="true"]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+            if (wasOpen) return;
+            panel.innerHTML = '';
+            getItems().forEach(function (it) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('role', 'menuitemradio');
+                b.setAttribute('aria-checked', it.current ? 'true' : 'false');
+                b.className = 'kb-view-item' + (it.current ? ' is-current' : '');
+                if (it.glyph != null) {
+                    var g = document.createElement('span');
+                    g.className = 'kb-view-glyph';
+                    g.setAttribute('aria-hidden', 'true');
+                    g.textContent = it.glyph;
+                    b.appendChild(g);
+                }
+                var s = document.createElement('span');
+                s.textContent = it.text;
+                b.appendChild(s);
+                b.addEventListener('click', function () { close(); it.pick(); });
+                panel.appendChild(b);
+            });
+            panel.hidden = false;
+            btn.setAttribute('aria-expanded', 'true');
+            // Sit above the button that opened it, kept inside the screen.
+            var pw = panel.offsetWidth, bw = bar.clientWidth;
+            var x = btn.offsetLeft + btn.offsetWidth / 2 - pw / 2;
+            panel.style.left = Math.max(8, Math.min(x, bw - pw - 8)) + 'px';
+            panel.style.right = 'auto';
+        });
+        document.addEventListener('click', function (e) {
+            if (!panel.hidden && !e.target.closest('.m-pop-panel')) close();
+        });
+        return { close: close };
+    }
+    // TRAP: a function declaration, not a var - initCalendarMobile() and initKnowledgeMobile() are
+    // called near the top of this IIFE, BEFORE a var here would be assigned (the View icon read "undefined").
+    function mIconView() { return '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>'; }
+
     function initCalendarMobile() {
         var container = document.querySelector('.calendar-container');
         if (!container) return;
@@ -367,7 +428,7 @@
             '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>' +
             '<span class="mobile-taskbar-label"></span></button>';
         bar.querySelector('.mobile-taskbar-label').textContent = filterLabel;
-        bar.querySelector('.msb-calopts').setAttribute('aria-label', optLabel);
+        bar.querySelector('.msb-calopts').setAttribute('aria-label', filterLabel);
         document.body.appendChild(bar);
 
         // ---- sheet chrome (LAYER 7's .mobile-sheet, built twice) ----
@@ -389,7 +450,8 @@
             document.body.appendChild(s);
             return s;
         }
-        var optsSheet = buildSheet('calopts', optLabel);
+        // Opened by Filter, so it says Filter (on Changes it holds Status, not categories).
+        var optsSheet = buildSheet('calopts', filterLabel);
         var daySheet  = buildSheet('calday', '');
 
         /* Opening a sheet pushes a history entry so the DEVICE BACK BUTTON
@@ -434,10 +496,66 @@
             var sb = optsSheet.querySelector('.calendar-sidebar');
             if (sb) container.insertBefore(sb, container.firstChild);
         }
-        bar.querySelector('.msb-calopts').addEventListener('click', function () {
-            sidebarIntoSheet();
-            openSheet(optsSheet);
-        });
+        /* Round 2 (Ed): what the Filter holds depends on the page. The Calendar
+           and Change calendars have a sidebar of ticks -> the sheet. The Tickets
+           calendar has no sidebar (it ran this code only because it has a
+           #calendarGrid, and opened an EMPTY sheet); its filter is Mine /
+           Everyone -> a small popup of the page's own buttons, clicked so
+           setScope() runs as on desktop. Nothing to filter -> no Filter. */
+        var calFilterBtn = bar.querySelector('.msb-calopts');
+        var calScopeOnBar = false, calViewOnBar = false;
+        var scopeBtns = Array.prototype.slice.call(container.querySelectorAll('.scope-toggle .view-btn[data-scope]'));
+        if (container.querySelector('.calendar-sidebar')) {
+            calFilterBtn.addEventListener('click', function () {
+                sidebarIntoSheet();
+                openSheet(optsSheet);
+            });
+        } else if (scopeBtns.length) {
+            var badge = document.createElement('span');
+            badge.className = 'mobile-taskbar-badge';
+            badge.hidden = true;
+            calFilterBtn.appendChild(badge);
+            // As Morning checks' All / Mine: "Mine" narrows what is shown, so it
+            // counts as one filter on.
+            var syncScopeBadge = function () {
+                var on = scopeBtns.some(function (b) { return b.dataset.scope === 'mine' && b.classList.contains('active'); });
+                badge.textContent = on ? '1' : '';
+                badge.hidden = !on;
+            };
+            mPolishPopup(bar, calFilterBtn, function () {
+                return scopeBtns.map(function (b) {
+                    return { text: b.textContent.trim(), current: b.classList.contains('active'),
+                             pick: function () { b.click(); syncScopeBadge(); } };
+                });
+            });
+            syncScopeBadge();
+            calScopeOnBar = true;
+        } else {
+            calFilterBtn.remove();
+        }
+
+        /* View (round 2, Ed - rule 10's amendment): Month / Week / Day is how the
+           calendar is shown, so it is a View button with a small named popup,
+           not a row of three across the top. The page's buttons stay (hidden on
+           a phone) and are clicked, so setView() runs as on desktop. */
+        var viewBtns = Array.prototype.slice.call(container.querySelectorAll('.view-toggle:not(.scope-toggle) .view-btn[data-view]'));
+        if (viewBtns.length) {
+            var vLabel = tr('common.settings_view.view', 'View');
+            var calViewBtn = document.createElement('button');
+            calViewBtn.type = 'button';
+            calViewBtn.className = 'mobile-taskbar-btn msb-calview';
+            calViewBtn.setAttribute('aria-label', vLabel);
+            calViewBtn.innerHTML = mIconView() + '<span class="mobile-taskbar-label"></span>';
+            calViewBtn.querySelector('.mobile-taskbar-label').textContent = vLabel;
+            bar.appendChild(calViewBtn);
+            mPolishPopup(bar, calViewBtn, function () {
+                return viewBtns.map(function (b) {
+                    return { text: b.textContent.trim(), current: b.classList.contains('active'),
+                             pick: function () { b.click(); } };
+                });
+            });
+            calViewOnBar = true;
+        }
 
         // ---- 3. agenda sheet for a tapped day ----
         var agendaDate = null;
@@ -609,9 +727,13 @@
             var on = mq.matches;
             bar.hidden = !on;
             document.body.classList.toggle('has-polish-taskbar', on);
+            // Which header toggles now live on the bar (mobile.css hides them).
+            document.body.classList.toggle('m-cal-scope-on-bar', on && calScopeOnBar);
+            document.body.classList.toggle('m-cal-view-on-bar', on && calViewOnBar);
             var vb = document.querySelector('.mobile-views-btn');
             if (vb) vb.style.display = on ? '' : 'none';
             if (!on) {
+                bar.querySelectorAll('.m-pop-panel').forEach(function (p) { p.hidden = true; });
                 document.body.classList.remove('mobile-views-open');
                 hideSheets();
                 sidebarBackToPage();
@@ -1253,38 +1375,18 @@
             vb.type = 'button';
             vb.className = 'mobile-taskbar-btn kb-view-btn';
             vb.setAttribute('aria-label', vLabel);
-            vb.setAttribute('aria-haspopup', 'true');
-            vb.setAttribute('aria-expanded', 'false');
             // A layout icon, not the current view's glyph: List's is a ☰, which
             // would read as the module's menu.
-            vb.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span class="mobile-taskbar-label"></span>';
+            vb.innerHTML = mIconView() + '<span class="mobile-taskbar-label"></span>';
             vb.querySelector('.mobile-taskbar-label').textContent = vLabel;
             kbTb.appendChild(vb);
-            var vPanel = document.createElement('div');
-            vPanel.className = 'mobile-more-panel kb-view-panel';
-            vPanel.hidden = true;
-            kbTb.appendChild(vPanel);
-            var kbViewSync = function () {};
-            var kbViewClose = function () { vPanel.hidden = true; vb.setAttribute('aria-expanded', 'false'); };
-            vb.addEventListener('click', function (e) {
-                e.stopPropagation();
-                if (!vPanel.hidden) { kbViewClose(); return; }
-                vPanel.innerHTML = '';
-                kbViewBtns.forEach(function (b) {
-                    var it = document.createElement('button');
-                    it.type = 'button';
-                    it.className = 'kb-view-item' + (b.classList.contains('active') ? ' is-current' : '');
-                    it.innerHTML = '<span class="kb-view-glyph" aria-hidden="true"></span><span></span>';
-                    it.firstChild.textContent = b.textContent.trim();
-                    it.lastChild.textContent = b.getAttribute('title') || '';
-                    it.addEventListener('click', function () { kbViewClose(); b.click(); kbViewSync(); });
-                    vPanel.appendChild(it);
+            // The shared bar popup (as the calendars' View): each view's glyph and NAME.
+            mPolishPopup(kbTb, vb, function () {
+                return kbViewBtns.map(function (b) {
+                    return { glyph: b.textContent.trim(), text: b.getAttribute('title') || '',
+                             current: b.classList.contains('active'), pick: function () { b.click(); } };
                 });
-                vPanel.hidden = false;
-                vb.setAttribute('aria-expanded', 'true');
             });
-            document.addEventListener('click', function (e) { if (!vPanel.hidden && !e.target.closest('.kb-view-panel')) kbViewClose(); });
-            kbViewSync();
         }
         document.body.appendChild(kbTb);
         function kbTagCount() {

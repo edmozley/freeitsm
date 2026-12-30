@@ -445,7 +445,7 @@ $translationNamespaces = ['common', 'tickets'];
             border-bottom: 1px solid var(--border, #e0e0e0);
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=210">
 </head>
 <body data-mobile-page="tickets-users">
     <?php include 'includes/header.php'; ?>
@@ -1366,6 +1366,6 @@ $translationNamespaces = ['common', 'tickets'];
             results.classList.remove('open');
         });
     </script>
-    <script src="../assets/js/mobile.js?v=93"></script>
+    <script src="../assets/js/mobile.js?v=94"></script>
 </body>
 </html>

@@ -98,6 +98,6 @@ $path_prefix = '../';
         apply();
     })();
     </script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=93"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=94"></script>
 </body>
 </html>

@@ -82,7 +82,7 @@ $translationNamespaces = ['common', 'tickets'];
         .triage-email-summary { font-size: var(--font-size-sm, 12px); color: var(--text-muted); background: var(--surface-2); border-radius: var(--radius-md, 6px); padding: 10px var(--space-3, 12px); margin-bottom: var(--space-4, 16px); }
         .freemail-note { font-size: var(--font-size-sm, 12px); color: var(--warning-text); margin-bottom: var(--space-3, 12px); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=210">
 </head>
 <body data-mobile-page="tickets-triage">
     <?php include '../includes/header.php'; ?>
@@ -318,6 +318,6 @@ $translationNamespaces = ['common', 'tickets'];
         loadTriage();
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=93"></script>
+    <script src="../../assets/js/mobile.js?v=94"></script>
 </body>
 </html>

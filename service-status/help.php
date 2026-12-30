@@ -54,7 +54,7 @@ $translationNamespaces = ['common', 'service-status'];
         .help-dot.major-outage { background: var(--danger-accent, #ef4444); }
     </style>
     <!-- Mobile: LAYER 16h — the guide body is already responsive; this adds the app shell. -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=209">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=210">
 </head>
 <body>
     <?php include 'includes/header.php'; ?>
@@ -433,6 +433,6 @@ $translationNamespaces = ['common', 'service-status'];
             });
         });
     </script>
-    <script src="../assets/js/mobile.js?v=93"></script>
+    <script src="../assets/js/mobile.js?v=94"></script>
 </body>
 </html>

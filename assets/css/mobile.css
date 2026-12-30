@@ -17333,3 +17333,11 @@
     /* The list pane's rule shows every .mobile-taskbar - not this one. */
     body:not([data-mobile-pane="folders"]) > .tk-folders-bar { display: none !important; }
 }
+@media (max-width: 768px) {
+    /* Calendars (mobile polish round 2, Ed): Month / Week / Day and the
+       Tickets calendar's Mine / Everyone are on the task bar (View and Filter,
+       each a small popup), so their rows leave the top and the grid starts
+       under the month's name. The body classes are set only at phone width. */
+    body.m-cal-view-on-bar .calendar-container .view-toggle:not(.scope-toggle),
+    body.m-cal-scope-on-bar .calendar-container .scope-toggle { display: none !important; }
+}
