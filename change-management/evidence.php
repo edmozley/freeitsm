@@ -109,8 +109,15 @@ $rich = function ($html, string $format = 'html') use ($e, $word) {
     return $format === 'html' ? sanitiseUserHtml((string)$html) : nl2br($e($html));
 };
 $ref = 'CHG-' . str_pad((string)$changeId, 4, '0', STR_PAD_LEFT);
-$fieldLabel = fn($k) => isset(ChangeRevisions::FIELDS[$k]) || $k === 'comment'
-    ? t('change-management.evidence.field_' . $k) : $k;
+// TRAP: a field added to ChangeRevisions::FIELDS before its translation exists
+// must print its own label, never the raw key - t() hands back the key when it
+// finds nothing (PR #663 review, 2026-12-30).
+$fieldLabel = function ($k) {
+    if (!isset(ChangeRevisions::FIELDS[$k]) && $k !== 'comment') return $k;
+    $key = 'change-management.evidence.field_' . $k;
+    $text = t($key);
+    return ($text === $key && isset(ChangeRevisions::FIELDS[$k][1])) ? ChangeRevisions::FIELDS[$k][1] : $text;
+};
 ?><!doctype html>
 <html lang="<?php echo htmlspecialchars(class_exists('I18n') ? I18n::getLocale() : 'en'); ?>">
 <head>

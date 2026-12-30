@@ -2436,7 +2436,8 @@ final class PurchaseOrdersService
         $view = approvalView($conn, 'purchase_order', $id);
         $reg = $conn->prepare("SELECT registered_by_analyst_id FROM purchase_orders WHERE id = ?");
         $reg->execute([$id]);
-        $actor = (int)$a['sent_by_analyst_id'] ?: (int)$reg->fetchColumn();
+        $registrantId = (int)$reg->fetchColumn();
+        $actor = (int)$a['sent_by_analyst_id'] ?: $registrantId;
         $data = [
             'kind' => 'purchase_order', 'outcome' => $a['status'],
             'number' => $po['number'], 'title' => $po['title'], 'direction' => $po['direction'], 'party' => $po['party'],
@@ -2455,11 +2456,23 @@ final class PurchaseOrdersService
         // TRAP: this is an immutable record. Freeze the wording as well as the
         // values. A later translation or a different viewer must not change its
         // HTML when the record is reproduced from record_data.
+        // TRAP: the language is the REGISTRANT's saved interface language (English
+        // if they have none), never the language of whoever's request finished the
+        // approval - that could be any approver, a portal user, the REST API or the
+        // AI, so the same kind of record would come out in a different language each
+        // time (PR #663 review, 2026-12-30). The page's own language is switched only
+        // for the export and always put back.
         require_once __DIR__ . '/../i18n.php';
-        $locale = I18n::getLocale();
+        $locale = self::recordLocale($conn, $registrantId);
         if ($locale !== 'en') {
             $data['locale'] = $locale;
-            $data['labels'] = I18n::exportForJs(['purchase-orders'])['purchase-orders']['record_html'];
+            $was = I18n::getLocale();
+            I18n::setLocale($locale);
+            try {
+                $data['labels'] = I18n::exportForJs(['purchase-orders'])['purchase-orders']['record_html'];
+            } finally {
+                I18n::setLocale($was);
+            }
         }
         $html = self::approvalRecordHtml($data);
         $sha = hash('sha256', $html);
@@ -2483,6 +2496,20 @@ final class PurchaseOrdersService
     }
 
     /** The record as a page: plain, printable, every value escaped, no script. Times are UTC. */
+    /**
+     * The language a signed-approval record is written in: the PO registrant's
+     * saved interface language, English when they have none or it is not one we
+     * support (see the TRAP in writeApprovalRecord()).
+     */
+    public static function recordLocale(PDO $conn, int $registrantId): string
+    {
+        if ($registrantId <= 0) return 'en';
+        require_once __DIR__ . '/../i18n.php';
+        require_once __DIR__ . '/notifications.php';
+        $locale = (string)(NotificationsService::languages($conn, [$registrantId])[$registrantId] ?? 'en');
+        return array_key_exists($locale, I18n::getSupportedLocales()) ? $locale : 'en';
+    }
+
     public static function approvalRecordHtml(array $d): string
     {
         $e = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };

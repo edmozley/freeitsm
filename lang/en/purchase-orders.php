@@ -1477,6 +1477,11 @@ return [
             'd12d'  => 'Rejected POs are never counted, and different currencies are shown as separate figures.',
         ],
     ],
+    // TRAP: an ENGLISH signed-approval record stores no labels - it is rebuilt
+    // from the original literals in PurchaseOrdersService::approvalRecordHtml(),
+    // byte for byte, so its fingerprint never changes. Editing these English
+    // values changes nothing on English records; they are the source for the
+    // other languages, which freeze them into the record when it is written.
     'record_html' => [
         'approved' => 'Approved',
         'rejected' => 'Rejected',
