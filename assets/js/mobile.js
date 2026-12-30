@@ -5681,14 +5681,21 @@
         sheet.appendChild(sheetBody);
         document.body.appendChild(sheet);
 
+        /* Round 2 (Ed, 30 Dec): the SHARED task bar, not a bar of its own - the
+           action row's Paste list and Import CSV join it (the ACTION ROW layer
+           finds it by these classes), Filter one button among them. The
+           current view's name stays in the button's accessible name; on a bar
+           of icons it no longer fits as text (it was "Filter · All domains"). */
         bar = document.createElement('div');
-        bar.className = 'dom-fbar';
+        bar.setAttribute('role', 'toolbar');
+        bar.className = 'mobile-taskbar mobile-taskbar-shared dom-fbar';
         var open = document.createElement('button');
         open.type = 'button';
-        open.className = 'dom-fbar-btn';
-        open.innerHTML = ICONS.filter + '<span>' + tr('common.filter', 'Filters') + '</span>';
+        open.className = 'mobile-taskbar-btn dom-fbar-btn';
+        open.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span class="mobile-taskbar-label">' + tr('common.filter', 'Filters') + '</span>';
         viewLabel = document.createElement('span');
         viewLabel.className = 'dom-fbar-view';
+        viewLabel.hidden = true;
         open.appendChild(viewLabel);
         open.addEventListener('click', function () { setOpen(true); });
         bar.appendChild(open);
@@ -5753,7 +5760,8 @@
     /** Records the Domains register filter footer's height in --dom-bar-h so the list is not hidden behind it. */
     function reserve() {
         if (!bar) return;
-        document.body.style.setProperty('--dom-bar-h', Math.ceil(bar.getBoundingClientRect().height) + 'px');
+        // The shared bar sits in the page's flow (sticky), not over the list.
+        document.body.style.setProperty('--dom-bar-h', '0px');
     }
 
     /**
@@ -5765,12 +5773,14 @@
             build();
             place(true);
             bar.style.display = '';
+            document.body.classList.add('has-polish-taskbar');
             sheet.style.display = '';
             if (!document.body.getAttribute('data-dom-sheet')) setOpen(false);
             reserve();
         } else {
             place(false);
             if (bar) bar.style.display = 'none';
+            document.body.classList.remove('has-polish-taskbar');
             if (sheet) sheet.style.display = 'none';
             document.body.removeAttribute('data-dom-sheet');
             document.body.style.removeProperty('--dom-bar-h');
@@ -7520,22 +7530,26 @@
 })();
 
 /* ==========================================================================
-   ACTION ROW "..." - the row's other buttons behind one button (mobile polish,
+   ACTION ROW - the row's other buttons go on the TASK BAR (mobile polish,
    round 2, 2026-12-30)
 
-   The Mobile Style Guide's rule 1: no row holds a single control. On a phone
-   the action row's buttons other than New (Domains' Paste list and Import CSV,
-   LMS's Upload, Workflows' Run order, Service status's Plan, War room's New
-   message) used to drop to a full-width line of their own under the title -
-   a row of one or two buttons, pushing the page down. They now sit behind a
-   "..." button beside New, in the same panel as the open ticket's bar.
+   On a phone the action row's buttons other than New (Domains' Paste list and
+   Import CSV, LMS's Upload, Workflows' Run order and Templates, Service
+   status's Plan, War room's New message) used to drop to a line of their own
+   under the title (Style Guide rule 1: no single-button rows). They first
+   went behind a "..." beside New; then Ed (asked, "Yes I think it should"):
+   every screen has a task bar (rule 3) and the screen's tools live there
+   (rule 10), so each one is a labelled button ON THE BAR - the page's own bar
+   if it has one, the shared bar if not - and the action row is the title, its
+   count and New. A bar of more than five buttons puts the rest behind a "..."
+   on the bar itself.
 
-   🔴 Desktop never changes: the "..." is hidden at source (action-row.css),
-   the class that hides the buttons is set only while matchMedia matches and
-   taken off when it stops, and the original buttons are never moved - the
-   menu CLICKS them, so their own handlers, links and disabled states stay
-   theirs. TRAP: read the buttons when the menu opens, not once - LMS shows and
-   hides its Assign button as the tab changes (the hidden attribute).
+   🔴 Desktop never changes: everything is built only while matchMedia
+   matches; the class that hides the row's buttons is set only then and taken
+   off when it stops; the original buttons are never moved - the bar CLICKS
+   them, so their own handlers, links and disabled states stay theirs.
+   TRAP: their hidden / disabled state is read live, not once - LMS shows and
+   hides buttons as its tab changes (the hidden attribute).
    ========================================================================== */
 (function () {
     'use strict';
@@ -7544,76 +7558,134 @@
     if (!row) return;
     var actions = row.querySelector('.action-row-actions');
     if (!actions) return;
-    var SEL = '.action-row-btn:not(.action-row-btn-primary):not(.action-row-more)';
-    if (!actions.querySelector(SEL)) return;
+    var SEL = '.action-row-btn:not(.action-row-btn-primary)';
+    var src = Array.prototype.slice.call(actions.querySelectorAll(SEL));
+    if (!src.length) return;
 
-    var label = (window.t && window.t('common.action_row.more')) || 'More actions';
-    if (label === 'common.action_row.more') label = 'More actions';
-    var more = null, panel = null;
+    var MAX = 5;                                  // buttons on one bar before "..."
+    var moreLabel = (window.t && window.t('common.action_row.more')) || 'More actions';
+    if (moreLabel === 'common.action_row.more') moreLabel = 'More actions';
 
-    /** The row's other buttons that are showing right now. */
-    function others() {
-        return Array.prototype.filter.call(actions.querySelectorAll(SEL), function (b) { return !b.hidden; });
+    /* An icon per job, matched on what the button DOES (its id, handler or
+       link), never on its translated words. A new button gets the plain dot
+       until it is given one here. */
+    var ICONS = [
+        [/AddMany|add_many|paste/i, '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="14" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="19" y1="15" x2="19" y2="21"/><line x1="16" y1="18" x2="22" y2="18"/>'],
+        [/Import|Upload/i, '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'],
+        [/Planned/i, '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'],
+        [/NewDm|message/i, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'],
+        [/openOrder/i, '<line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>'],
+        [/Templates/i, '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>']
+    ];
+    var DOT = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/>';
+    function svg(p) {
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     }
-    function close() {
-        if (!panel || panel.hidden) return;
-        panel.hidden = true;
-        more.setAttribute('aria-expanded', 'false');
+    function iconFor(b) {
+        var key = (b.id || '') + ' ' + (b.getAttribute('onclick') || '') + ' ' + (b.getAttribute('href') || '');
+        for (var i = 0; i < ICONS.length; i++) if (ICONS[i][0].test(key)) return ICONS[i][1];
+        return DOT;
     }
-    function open() {
-        panel.innerHTML = '';
-        others().forEach(function (b) {
-            var item = document.createElement('button');
-            item.type = 'button';
-            item.className = 'action-row-more-item';
-            item.textContent = (b.textContent || '').trim() || b.getAttribute('aria-label') || '';
-            item.disabled = !!b.disabled;
-            item.addEventListener('click', function () { close(); b.click(); });
-            panel.appendChild(item);
-        });
-        panel.hidden = false;
-        more.setAttribute('aria-expanded', 'true');
+    function words(b) { return (b.textContent || '').trim() || b.getAttribute('aria-label') || ''; }
+
+    var bar = null, own = false, mine = [], moreBtn = null, panel = null;
+
+    function closePanel() {
+        if (panel && !panel.hidden) { panel.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); }
     }
     function build() {
-        more = document.createElement('button');
-        more.type = 'button';
-        more.className = 'action-row-btn action-row-more';
-        more.textContent = '\u22EF';
-        more.title = label;
-        more.setAttribute('aria-label', label);
-        more.setAttribute('aria-haspopup', 'true');
-        more.setAttribute('aria-expanded', 'false');
-        more.addEventListener('click', function (e) { e.stopPropagation(); if (panel.hidden) open(); else close(); });
-        panel = document.createElement('div');
-        panel.className = 'mobile-more-panel action-row-more-panel';
-        panel.hidden = true;
-        var primary = actions.querySelector('.action-row-btn-primary');
-        actions.insertBefore(more, primary || null);
-        row.appendChild(panel);
-        document.addEventListener('click', function (e) {
-            if (panel.hidden || e.target.closest('.action-row-more-panel')) return;
-            close();
+        // The page's own task bar if it has one; the shared one otherwise
+        // (a div, never a nav - style.css gives nav a display, Code traps).
+        bar = document.querySelector('body > .mobile-taskbar-shared, body > .mobile-taskbar');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.setAttribute('role', 'toolbar');
+            bar.className = 'mobile-taskbar mobile-taskbar-shared';
+            bar.hidden = true;
+            document.body.appendChild(bar);
+            own = true;
+        }
+        src.forEach(function (b) {
+            var nb = document.createElement('button');
+            nb.type = 'button';
+            nb.className = 'mobile-taskbar-btn m-ar-btn';
+            nb.setAttribute('aria-label', b.getAttribute('aria-label') || words(b));
+            nb.innerHTML = svg(iconFor(b)) + '<span class="mobile-taskbar-label"></span>';
+            nb.querySelector('.mobile-taskbar-label').textContent = words(b);
+            nb.addEventListener('click', function () { b.click(); });
+            bar.appendChild(nb);
+            mine.push({ src: b, btn: nb });
         });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-        // A page that shows or hides one of the buttons later (LMS's Assign).
-        if (window.MutationObserver) new MutationObserver(function () {
-            // Only when it changes: the "..." is inside what this watches, so
-            // setting hidden to the value it already has would wake it again.
-            var h = !others().length;
-            if (mq.matches && more.hidden !== h) more.hidden = h;
-        }).observe(actions, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
+        moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'mobile-taskbar-btn m-ar-more';
+        moreBtn.setAttribute('aria-label', moreLabel);
+        moreBtn.setAttribute('aria-haspopup', 'true');
+        moreBtn.setAttribute('aria-expanded', 'false');
+        moreBtn.innerHTML = svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>') + '<span class="mobile-taskbar-label"></span>';
+        moreBtn.querySelector('.mobile-taskbar-label').textContent = moreLabel;
+        bar.appendChild(moreBtn);
+        panel = document.createElement('div');
+        panel.className = 'mobile-more-panel action-row-more-panel m-ar-panel';
+        panel.hidden = true;
+        bar.appendChild(panel);
+        moreBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (!panel.hidden) { closePanel(); return; }
+            panel.innerHTML = '';
+            mine.filter(function (m) { return m.over && !m.src.hidden; }).forEach(function (m) {
+                var it = document.createElement('button');
+                it.type = 'button';
+                it.className = 'action-row-more-item';
+                it.textContent = words(m.src);
+                it.disabled = !!m.src.disabled;
+                it.addEventListener('click', function () { closePanel(); m.src.click(); });
+                panel.appendChild(it);
+            });
+            panel.hidden = false;
+            moreBtn.setAttribute('aria-expanded', 'true');
+        });
+        document.addEventListener('click', function (e) { if (panel && !panel.hidden && !e.target.closest('.m-ar-panel')) closePanel(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+        if (window.MutationObserver) new MutationObserver(place).observe(actions, { attributes: true, subtree: true, attributeFilter: ['hidden', 'disabled'] });
+    }
+    /** Mirrors hidden / disabled, and splits the buttons between the bar and its "...". */
+    function place() {
+        if (!bar) return;
+        var phone = mq.matches;
+        var others = Array.prototype.filter.call(bar.children, function (c) {
+            return c.classList.contains('mobile-taskbar-btn') && !c.classList.contains('m-ar-btn') && !c.classList.contains('m-ar-more') && !c.hidden;
+        }).length;
+        var live = mine.filter(function (m) { return !m.src.hidden; });
+        var room = MAX - others;
+        var fit = live.length <= room ? live.length : Math.max(room - 1, 0);
+        mine.forEach(function (m) {
+            var i = live.indexOf(m);
+            m.over = i >= fit;
+            m.btn.hidden = !phone || i === -1 || m.over;
+            m.btn.disabled = !!m.src.disabled;
+        });
+        moreBtn.hidden = !phone || live.length <= fit;
+        if (moreBtn.hidden) closePanel();
     }
     function sync() {
         var phone = mq.matches;
-        if (phone && !more) build();
-        if (!more) return;
+        if (phone && !bar) build();
+        if (!bar) return;
         row.classList.toggle('has-more', phone);
-        more.hidden = !phone || !others().length;
-        if (!phone) close();
+        if (own) {
+            bar.hidden = !phone;
+            document.body.classList.toggle('has-polish-taskbar', phone);
+        }
+        place();
+        if (!phone) closePanel();
     }
-    sync();
-    if (mq.addEventListener) mq.addEventListener('change', sync);
-    else if (mq.addListener) mq.addListener(sync);
+    // After this script has run: some pages' own bars are built further down.
+    setTimeout(function () {
+        sync();
+        if (mq.addEventListener) mq.addEventListener('change', sync);
+        else if (mq.addListener) mq.addListener(sync);
+    }, 0);
 })();
 
 /* ==========================================================================

@@ -165,7 +165,7 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
             .ac-toolbar input[type=search] { width: 100%; }
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=213">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
 </head>
 <body data-mobile-module="system" data-mobile-page="accounts">
     <?php include '../includes/header.php'; ?>
@@ -839,6 +839,6 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
         load();
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=97"></script>
+    <script src="../../assets/js/mobile.js?v=98"></script>
 </body>
 </html>

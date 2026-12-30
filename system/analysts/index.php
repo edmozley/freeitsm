@@ -254,7 +254,7 @@ try {
         .av-photo-hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=213">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
 </head>
 <body data-mobile-module="system" data-mobile-page="settings" data-mobile-shell="own">
     <div class="settings-shell">
@@ -1648,6 +1648,6 @@ try {
             if (editId > 0) editAnalyst(editId);
         });
     </script>
-    <script src="../../assets/js/mobile.js?v=97"></script>
+    <script src="../../assets/js/mobile.js?v=98"></script>
 </body>
 </html>

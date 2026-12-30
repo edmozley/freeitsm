@@ -89,6 +89,6 @@ $startPage = 'handbook/start';
         };
     </script>
     <script src="../../assets/js/engineering-wiki.js?v=6"></script>
-    <script src="../../assets/js/mobile.js?v=97"></script>
+    <script src="../../assets/js/mobile.js?v=98"></script>
 </body>
 </html>

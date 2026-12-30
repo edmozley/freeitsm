@@ -193,7 +193,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
     </style>
     <!-- Mobile layer: AFTER the page's own <style> so its @media rules win on ties (Techniques §9). -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=213">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
 </head>
 <body data-mobile-module="assets" data-mobile-page="assets-users">
 <?php include 'includes/header.php'; ?>
@@ -582,6 +582,6 @@ loadPeople('');
     if (n > 0) selectPerson(n);
 })();
 </script>
-<script src="../assets/js/mobile.js?v=97"></script>
+<script src="../assets/js/mobile.js?v=98"></script>
 </body>
 </html>

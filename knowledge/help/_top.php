@@ -96,7 +96,7 @@ $translationNamespaces = ['common', 'knowledge'];
     </style>
     <!-- Mobile layer. Linked AFTER this page's inline <style> on purpose: the
          mobile rules must win on equal specificity. -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=213">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/header.php'; ?>

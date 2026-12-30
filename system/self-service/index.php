@@ -114,7 +114,7 @@ requireModuleAccess('system');
            Remove showed with no logo to remove. */
         .ssp-logo-row [hidden] { display: none !important; }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=213">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=214">
 </head>
 <body data-mobile-module="system" data-mobile-page="self-service">
     <?php include '../includes/header.php'; ?>
@@ -587,6 +587,6 @@ requireModuleAccess('system');
         sspLoad();
     });
     </script>
-    <script src="../../assets/js/mobile.js?v=97"></script>
+    <script src="../../assets/js/mobile.js?v=98"></script>
 </body>
 </html>

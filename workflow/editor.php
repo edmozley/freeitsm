@@ -140,7 +140,7 @@ if ($wfCompanyPicker) {
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/workflow.css?v=15">
     <!-- Mobile layer LAST, after workflow.css (Techniques §9). -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=213">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../assets/js/tz.js?v=5"></script>
@@ -482,6 +482,6 @@ if ($wfCompanyPicker) {
     </script>
     <script src="../checklists/search_scoring.js?v=1"></script>
     <script src="../assets/js/workflow-editor.js?v=33"></script>
-    <script src="../assets/js/mobile.js?v=97"></script>
+    <script src="../assets/js/mobile.js?v=98"></script>
 </body>
 </html>

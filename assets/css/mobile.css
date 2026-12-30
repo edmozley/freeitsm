@@ -14360,35 +14360,8 @@
         -webkit-overflow-scrolling: touch;
         padding: var(--space-3, 12px) var(--space-3, 12px) calc(var(--dom-bar-h, 64px) + 12px);
     }
-    body[data-mobile-page="domains-register"] .dom-fbar {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 1200;
-        display: flex;
-        padding: var(--space-2, 8px) var(--space-3, 12px) calc(8px + env(safe-area-inset-bottom));
-        background: var(--surface, #fff);
-        border-top: 1px solid var(--border, #ddd);
-    }
-    body[data-mobile-page="domains-register"] .dom-fbar-btn {
-        flex: 1 1 auto;
-        min-width: 0;
-        min-height: 46px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: var(--space-2, 8px);
-        border: 1px solid var(--border, #ddd);
-        border-radius: var(--radius-lg, 8px);
-        background: var(--surface, #fff);
-        color: var(--text, #1e293b);
-        font: inherit;
-        font-size: var(--font-size-lg, 14px);
-        font-weight: 600;
-        cursor: pointer;
-    }
-    body[data-mobile-page="domains-register"] .dom-fbar-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    /* Round 2 (Ed): the Filter bar is the shared task bar now (mobile.js gives it
+       the shared classes), so its own fixed strip and big outlined button go. */
     /* The current view rides on the button, so you can see what the list is
        showing without opening the sheet - harvested from the view's own
        button, so no new string. */
@@ -17152,4 +17125,14 @@
        under the month's name. The body classes are set only at phone width. */
     body.m-cal-view-on-bar .calendar-container .view-toggle:not(.scope-toggle),
     body.m-cal-scope-on-bar .calendar-container .scope-toggle { display: none !important; }
+}
+@media (max-width: 768px) {
+    /* The action row's other buttons on the task bar (round 2, Ed): past five
+       buttons the rest are behind a "..." on the bar, whose list opens above it. */
+    .mobile-taskbar .m-ar-panel:not([hidden]) {
+        display: flex;
+        top: auto;
+        bottom: calc(100% + var(--space-1, 4px));
+        right: var(--space-2, 8px);
+    }
 }

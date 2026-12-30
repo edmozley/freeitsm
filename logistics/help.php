@@ -138,7 +138,7 @@ function helpBody(string $id, array $keys): string
             --on-accent:    var(--lgx-on-accent, #fff);
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=213">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
 </head>
 <body data-mobile-module="logistics" data-mobile-page="logistics-help">
     <?php include 'includes/header.php'; ?>
@@ -195,6 +195,6 @@ function helpBody(string $id, array $keys): string
             if (el) helpMain.scrollTo({ top: helpMain.scrollTop + (el.getBoundingClientRect().top - helpMain.getBoundingClientRect().top) - 20, behavior: 'smooth' });
         }));
     </script>
-    <script src="../assets/js/mobile.js?v=97"></script>
+    <script src="../assets/js/mobile.js?v=98"></script>
 </body>
 </html>

@@ -213,7 +213,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
     <?php if ($showPos): ?><link rel="stylesheet" href="../../../assets/css/po-links.css?v=1"><?php endif; ?>
-    <link rel="stylesheet" href="../../../assets/css/mobile.css?v=213">
+    <link rel="stylesheet" href="../../../assets/css/mobile.css?v=214">
 </head>
 <body data-mobile-module="contracts" data-mobile-page="contracts-supplier">
     <?php include '../../includes/header.php'; ?>
@@ -728,6 +728,6 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     })();
     </script>
     <?php endif; ?>
-    <script src="../../../assets/js/mobile.js?v=97"></script>
+    <script src="../../../assets/js/mobile.js?v=98"></script>
 </body>
 </html>

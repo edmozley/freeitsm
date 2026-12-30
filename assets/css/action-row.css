@@ -173,9 +173,10 @@
         flex: 1 1 0;
         justify-content: center;
     }
-    /* Mobile polish round 2 (Style Guide rule 1, no single-button rows): the
-       other buttons sit behind "..." beside New instead of on a line of their
-       own. has-more is set by mobile.js only at phone width. */
+    /* Mobile polish round 2: the other buttons are on the TASK BAR (Ed,
+       30 Dec - rules 3 and 10), not on a line of their own. has-more is set
+       by mobile.js only at phone width; the .action-row-more rules below
+       are left from the first version (a "..." beside New), now unused. */
     .action-row { position: relative; }
     .action-row.has-more .action-row-btn:not(.action-row-btn-primary):not(.action-row-more) { display: none; }
     .action-row.has-more::after { display: none; }
