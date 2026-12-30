@@ -105,8 +105,8 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
         overflow-wrap: anywhere;
         tab-size: 4;
         box-sizing: border-box;
-        border-left: 3px solid #87909c;
-        background: #f5f6f8;
+        border-left: 3px solid var(--accent);
+        background: var(--surface-2, #f5f6f8);
         padding: var(--space-2, 8px);
         margin: var(--space-2, 8px) 0;
     }
