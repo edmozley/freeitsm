@@ -75,7 +75,7 @@ if ($miTicket['on']) {
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=117">
-    <link rel="stylesheet" href="../assets/css/note-code.css?v=1">
+    <link rel="stylesheet" href="../assets/css/note-code.css?v=2">
     <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
@@ -1362,7 +1362,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/float-window.js?v=3"></script>
     <script src="../assets/js/files-icons.js?v=4"></script>
     <script src="../assets/js/files-viewer.js?v=13"></script>
-    <script src="../assets/js/note-images.js?v=4"></script>
+    <script src="../assets/js/note-images.js?v=5"></script>
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/save-to-files.js?v=3"></script>
     <script src="../assets/js/files-picker.js?v=4"></script>

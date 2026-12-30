@@ -207,6 +207,7 @@
             }
             action('continue', function () { resume(false); });
             action('plain', function () { resume(true); });
+            block.noteResume = resume;
             return block;
         }
 
@@ -335,6 +336,19 @@
         });
 
         el.addEventListener('input', syncEmpty);
+        // Clicking the empty space below a code block that ends the note does
+        // what Continue does - you click where you want to type, as in other
+        // editors (Ed, 30 Dec 2026). Below that block the browser has no caret
+        // stop of its own, so without this the click did nothing.
+        el.addEventListener('mousedown', function (e) {
+            if (e.target !== el) return;
+            var last = el.lastChild;
+            while (last && ((last.nodeType === 3 && !last.textContent.trim()) || last.nodeName === 'BR')) last = last.previousSibling;
+            if (!last || last.nodeType !== 1 || !last.classList.contains('note-code-edit') || typeof last.noteResume !== 'function') return;
+            if (e.clientY <= last.getBoundingClientRect().bottom) return;
+            e.preventDefault();
+            last.noteResume(false);
+        });
 
         /**
          * The box as {text, images: [{key, file}]}. Line breaks come from

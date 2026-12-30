@@ -181,7 +181,7 @@ $translationNamespaces = ['common', 'tasks'];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('tasks')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/tasks.css?v=69">
 <?php
 // The article browser needs Knowledge's picker strings, not the rest of Knowledge's.

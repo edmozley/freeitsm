@@ -36,7 +36,7 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('logistics.
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('logistics', t('logistics.nav.dashboard'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/logistics.css?v=8">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">

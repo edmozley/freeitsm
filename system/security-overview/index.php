@@ -45,7 +45,7 @@ $link = function (?string $url) use ($path_prefix): string { return $url === nul
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('system', t('system.secover.heading'))); ?></title>
     <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/inbox.css?v=99">
     <style>
         body {
             --accent: var(--sys-accent, #546e7a);

@@ -27,7 +27,7 @@ $translationNamespaces = ['common', 'change-management'];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('changes')); ?></title>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/change-management.css?v=26">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/task-side-panel.css?v=1">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=214">

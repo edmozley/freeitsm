@@ -52,7 +52,7 @@ try {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('system', t('tickets.settings.headings.analysts'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../../assets/css/grouped-list.css?v=1">
     <link rel="stylesheet" href="../../assets/css/person-photo.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>

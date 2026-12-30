@@ -62,7 +62,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
     <link rel="stylesheet" href="../assets/css/record-preview.css?v=1">
     <script src="../assets/js/record-preview.js?v=4"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/domain-links.css?v=1">
     <link rel="stylesheet" href="../assets/css/contract-dp.css?v=1">
     <link rel="stylesheet" href="../assets/css/project-links.css?v=1">

@@ -49,7 +49,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
           require_once '../includes/form_debug.php';
           echo formDebugTags(connectToDatabase(), (int)$_SESSION['analyst_id'], 'fill', '../api/forms/', '../assets/js/'); ?>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <!-- Presentation shared with the portal and the builder preview: blocks
          (notes, images) and label position. A notice panel and a picture have no
          reason to look different in the three places; an INPUT does. -->

@@ -36,7 +36,7 @@ $translationNamespaces = ['common', 'problem-management'];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('problems', t('problem-management.nav.table'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/data-table.css?v=7">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
     <style>

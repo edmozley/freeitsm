@@ -52,7 +52,7 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('system', t('system.db_verify.heading'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=99">
     <style>
         /* System module accent (blue-grey) */
         body {

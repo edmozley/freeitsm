@@ -38,7 +38,7 @@ $translationNamespaces = ['common', 'domains'];
     <?php echo Money::scriptTag(); ?>
     <script src="../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/domains.css?v=10">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=214">
 </head>

@@ -105,7 +105,7 @@ if (!settingsTabVisible($chkTabs, $activeTab)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('checklists', t('checklists.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=99">
     <style>
         /* Full-width settings shell — the same one tickets/settings and LMS use.
          * ⚠️ Dropping max-width alone is NOT enough: inbox.css sets

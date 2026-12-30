@@ -4138,6 +4138,21 @@ body .tox-tinymce-aux {
 /* GH #467: the note's Article button and its search box (the strip picker's look). */
 .note-article-row { margin-top: var(--space-2, 8px); }
 .note-article-row .strip-picker { margin-top: 6px; }
+/* The note's article list opens UPWARDS, over the note box, like a menu. The
+   desktop dialog is a fixed height (see #noteModal above), so a list in the
+   flow had nowhere to go: with a long list it spilled over the share switch,
+   which then showed through it (Ed, 30 Dec 2026). Downwards it was cut off by
+   the dialog's footer; above it there is the whole note box. */
+.note-article-row .strip-picker-results {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 100%;
+    margin: 0 0 var(--space-1, 4px);
+    z-index: 30;
+    box-shadow: var(--shadow-2);
+}
 .note-article-row .strip-picker[hidden], .note-article-row [hidden] { display: none; }
 .strip-picker-host[hidden] { display: none; }
 .strip-picker { position: relative; }

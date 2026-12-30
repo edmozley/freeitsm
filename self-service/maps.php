@@ -117,7 +117,7 @@ define('NM_EDITOR_SHELL', true);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(t('self-service.maps.title') . ' - ' . t('self-service.portal')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=34">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
 <?php include __DIR__ . '/../network-mapper/includes/editor_styles.php'; ?>
 </head>
 <body class="module-read-only nm-portal">

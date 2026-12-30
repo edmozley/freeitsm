@@ -14,6 +14,7 @@
     color: var(--text, #333);
     white-space: normal;
     overflow: hidden;
+    position: relative;   /* anchors the Copy button in the corner */
 }
 .note-code pre,
 .note-code textarea {
@@ -30,8 +31,10 @@
     overflow-wrap: normal;
     tab-size: 4;
     border: none;
-    resize: vertical;
 }
+/* Only the editor's box can be resized - a resize grip on a note you are
+   reading is a handle that does nothing useful (Ed, 30 Dec 2026). */
+.note-code textarea { resize: vertical; }
 .note-code code {
     font: inherit;
     white-space: inherit;
@@ -54,10 +57,17 @@
     text-decoration: underline;
     color: var(--accent, #2563eb);
 }
+/* Copy sits in the top-right corner OVER the code, not on a line of its own
+   above it - that line read as an empty first line of the code (Ed, 30 Dec
+   2026). The first line of code is kept clear of it. */
 .note-code .note-code-copy {
-    display: block;
-    margin-left: auto;
+    position: absolute;
+    top: var(--space-1, 4px);
+    right: var(--space-1, 4px);
+    background: var(--surface-2, #f6f7f9);
+    border-radius: var(--radius-sm, 4px);
 }
+.note-code .note-code-copy + pre { padding-right: 5em; }
 @media print {
     .note-code .note-code-copy { display: none; }
     .note-code pre { white-space: pre-wrap; overflow-wrap: anywhere; }

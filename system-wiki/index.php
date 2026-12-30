@@ -30,7 +30,7 @@ $translationNamespaces = ['common', 'system-wiki'];
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <style>
         /* Module accent (red) — pinned so shared components pick it up */
         body { --accent: var(--wiki-accent, #c62828); }

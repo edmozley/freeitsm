@@ -24,9 +24,9 @@ $needsRecorder = true;
 $pageHead = '<link rel="stylesheet" href="../assets/css/ticket-fields.css?v=2">'
           . '<script src="../assets/js/ticket-fields.js?v=2"></script>'
           // Pictures pasted into a shared note sit in its text (GH #224).
-          . '<link rel="stylesheet" href="../assets/css/note-code.css?v=1">'
+          . '<link rel="stylesheet" href="../assets/css/note-code.css?v=2">'
           . '<script src="../assets/js/clipboard.js?v=1"></script>'
-          . '<script src="../assets/js/note-images.js?v=4"></script>';
+          . '<script src="../assets/js/note-images.js?v=5"></script>';
 
 // Which list: the person's own tickets, or - for a manager - their team's
 // (discussion #62). Whether they really manage anybody is the endpoint's answer

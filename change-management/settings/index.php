@@ -44,7 +44,7 @@ $translationNamespaces = ['common', 'change-management'];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('changes', t('change-management.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=99">
     <style>
         /* GH #652: a change type's completion checks in the lookup dialog. */
         .cc-rules { display: grid; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); }

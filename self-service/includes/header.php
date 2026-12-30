@@ -356,7 +356,7 @@ try {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($pageTitle); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=34">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/self-service.css?v=36">
 <?php if ($ssStyleClasses): ?>
     <!-- The design's style (GH #604, stage 3). Only fetched when one is chosen. -->

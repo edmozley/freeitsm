@@ -48,7 +48,7 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('news.' . $
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('news', t('news.editor.untitled'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=35">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/news.css?v=3">
     <link rel="stylesheet" href="../assets/css/news-story.css?v=1">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=214">

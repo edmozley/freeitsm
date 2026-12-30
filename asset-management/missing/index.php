@@ -33,7 +33,7 @@ $ready = AssetCompleteness::ready($conn);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('assets', t('asset-management.missing.title'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
-    <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=99">
     <style>
         .mi-wrap { height: calc(100vh - 48px); overflow-y: auto; width: 100%; box-sizing: border-box; padding: var(--space-6, 24px) var(--space-8, 32px) 40px; }
         .mi-intro { color: var(--text-muted, #666); margin: 0 0 var(--space-4, 16px); max-width: none; }
