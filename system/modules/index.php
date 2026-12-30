@@ -129,32 +129,32 @@ $translationNamespaces = ['common', 'system'];
 
             <!-- Availability (GH #217): switch a module off for the whole install -->
             <div class="panel">
-                <h2 id="availability">Availability</h2>
-                <p class="avail-intro">Switch a module off for the <strong>whole installation</strong> if you do not use it. It disappears for everyone, administrators included - from the menus, from other modules' buttons and links, from the REST API, from workflows and from scheduled jobs. <strong>Nothing is deleted</strong>: switch it back on and it returns exactly as it was, with everyone's access unchanged.</p>
+                <h2 id="availability"><?php echo htmlspecialchars(t('system.interface_labels.availability'), ENT_QUOTES, 'UTF-8'); ?></h2>
+                <p class="avail-intro"><?php echo strtr(htmlspecialchars(t('system.interface_labels.availability_help'), ENT_QUOTES, 'UTF-8'), ['&lt;strong&gt;' => '<strong>', '&lt;/strong&gt;' => '</strong>']); ?></p>
                 <div class="avail-grid" id="availGrid"></div>
-                <h3 class="avail-sub">Ticket features</h3>
-                <p class="avail-intro">Parts of Tickets you can switch off on their own. Tickets keeps working without any of them.</p>
+                <h3 class="avail-sub"><?php echo htmlspecialchars(t('system.interface_labels.ticket_features'), ENT_QUOTES, 'UTF-8'); ?></h3>
+                <p class="avail-intro"><?php echo htmlspecialchars(t('system.interface_labels.parts_of_tickets_you_can_switch_off_on_their'), ENT_QUOTES, 'UTF-8'); ?></p>
                 <div class="avail-grid" id="availFeatures"></div>
             </div>
 
             <!-- Conflict policy -->
             <div class="panel">
-                <h2 id="conflicts">When grants conflict</h2>
-                <label class="mode-opt"><input type="radio" name="permMode" value="most" onchange="setMode('most')"> <strong>Most permissive</strong> &mdash; an analyst can use a module if <em>any</em> of their teams, or their own access, grants it. (Recommended default.)</label>
-                <label class="mode-opt"><input type="radio" name="permMode" value="least" onchange="setMode('least')"> <strong>Least permissive (strict)</strong> &mdash; an analyst can use a module only if their own access <em>and every team they're in</em> grant it.</label>
+                <h2 id="conflicts"><?php echo htmlspecialchars(t('system.interface_labels.when_grants_conflict'), ENT_QUOTES, 'UTF-8'); ?></h2>
+                <label class="mode-opt"><input type="radio" name="permMode" value="most" onchange="setMode('most')"> <strong><?php echo htmlspecialchars(t('system.interface_labels.most_permissive'), ENT_QUOTES, 'UTF-8'); ?></strong> &mdash; an analyst can use a module if <em><?php echo htmlspecialchars(t('system.interface_labels.any'), ENT_QUOTES, 'UTF-8'); ?></em> <?php echo htmlspecialchars(t('system.interface_labels.of_their_teams_or_their_own_access_grants_it'), ENT_QUOTES, 'UTF-8'); ?></label>
+                <label class="mode-opt"><input type="radio" name="permMode" value="least" onchange="setMode('least')"> <strong><?php echo htmlspecialchars(t('system.interface_labels.least_permissive_strict'), ENT_QUOTES, 'UTF-8'); ?></strong> &mdash; an analyst can use a module only if their own access <em><?php echo htmlspecialchars(t('system.interface_labels.and_every_team_they_re_in'), ENT_QUOTES, 'UTF-8'); ?></em> <?php echo htmlspecialchars(t('system.interface_labels.grant_it'), ENT_QUOTES, 'UTF-8'); ?></label>
                 <div id="strictExplainer" class="strict-explainer" style="display:none;">
-                    <strong>&#9888; Strict mode is ON.</strong> An analyst can open a module <strong>only if their own access and every team they belong to allow it</strong>. Granting a module to a person will <strong>not</strong> give them access if any of their teams lacks it &mdash; and a team with <strong>no modules</strong> granted removes access to <strong>everything</strong> for its members. Use the effective-access checker below to see exactly what anyone can reach.
+                    <strong>&#9888; Strict mode is ON.</strong> An analyst can open a module <strong><?php echo htmlspecialchars(t('system.interface_labels.only_if_their_own_access_and_every_team_they'), ENT_QUOTES, 'UTF-8'); ?></strong>. Granting a module to a person will <strong><?php echo htmlspecialchars(t('system.interface_labels.not'), ENT_QUOTES, 'UTF-8'); ?></strong> give them access if any of their teams lacks it &mdash; and a team with <strong><?php echo htmlspecialchars(t('system.interface_labels.no_modules'), ENT_QUOTES, 'UTF-8'); ?></strong> granted removes access to <strong><?php echo htmlspecialchars(t('system.interface_labels.everything'), ENT_QUOTES, 'UTF-8'); ?></strong> for its members. Use the effective-access checker below to see exactly what anyone can reach.
                 </div>
             </div>
 
             <!-- Access level: grant / revoke all-module access without leaving this screen -->
             <div class="panel">
-                <h2 id="access-level">Access level</h2>
-                <p style="color:var(--text-muted,#666);font-size:var(--font-size-md, 13px);margin:0 0 var(--space-2, 8px);">Turn <strong>all modules</strong> on or off for a team or analyst right here. <strong>Off</strong> = restrict them to specific modules, which you then grant in the table below.</p>
+                <h2 id="access-level"><?php echo htmlspecialchars(t('system.interface_labels.access_level'), ENT_QUOTES, 'UTF-8'); ?></h2>
+                <p style="color:var(--text-muted,#666);font-size:var(--font-size-md, 13px);margin:0 0 var(--space-2, 8px);">Turn <strong><?php echo htmlspecialchars(t('system.interface_labels.all_modules'), ENT_QUOTES, 'UTF-8'); ?></strong> on or off for a team or analyst right here. <strong><?php echo htmlspecialchars(t('system.interface_labels.off'), ENT_QUOTES, 'UTF-8'); ?></strong> = restrict them to specific modules, which you then grant in the table below.</p>
                 <input type="text" id="lvlFilter" class="lvl-filter" placeholder="Filter by name&hellip;" onkeyup="renderAccessLevels()">
                 <div class="lvl-cols">
                     <div class="lvl-col">
-                        <h4>Teams</h4>
+                        <h4><?php echo htmlspecialchars(t('system.interface_labels.teams'), ENT_QUOTES, 'UTF-8'); ?></h4>
                         <div class="lvl-list" id="lvlTeams"></div>
                     </div>
                     <div class="lvl-col">

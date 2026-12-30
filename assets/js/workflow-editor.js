@@ -223,7 +223,7 @@ const WFE = (() => {
             setStatus('saved');
             showTemplateGaps(workflow.id);
         } catch (e) {
-            window.showToast('Load failed', 'error');
+            window.showToast(window.t('workflow.interface_labels.load_failed'), 'error');
         }
     }
 
@@ -407,7 +407,7 @@ const WFE = (() => {
         if (n.kind === 'trigger') {
             const label = window.WF_TRIGGERS[triggerEvent] || triggerEvent || 'Pick a trigger';
             return `
-                <div class="wf-node-kind">Trigger</div>
+                <div class="wf-node-kind">${wfEsc(window.t('workflow.interface_labels.trigger'))}</div>
                 <div class="wf-node-title">${escHtml(label)}</div>
             `;
         }
@@ -436,7 +436,7 @@ const WFE = (() => {
                 valueStr = labelFor(n.value);
             }
             return `
-                <div class="wf-node-kind">Condition</div>
+                <div class="wf-node-kind">${wfEsc(window.t('workflow.interface_labels.condition'))}</div>
                 <div class="wf-node-title">${escHtml(fieldShort)} <em style="color:#888; font-style: normal; font-weight: 400;">${escHtml(op)}</em></div>
                 <div class="wf-node-sub">${escHtml(valueStr)}</div>
             `;
@@ -486,7 +486,7 @@ const WFE = (() => {
             }
             if (snippet.length > 60) snippet = snippet.slice(0, 60) + '…';
             return `
-                <div class="wf-node-kind">Action</div>
+                <div class="wf-node-kind">${wfEsc(window.t('workflow.interface_labels.action'))}</div>
                 <div class="wf-node-title">${escHtml(label)}</div>
                 ${snippet ? '<div class="wf-node-sub">' + escHtml(snippet) + '</div>' : ''}
             `;

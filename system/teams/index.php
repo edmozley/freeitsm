@@ -237,11 +237,11 @@ $translationNamespaces = ['common', 'tickets'];
     <!-- Team company-access modal (multi-company installs only) -->
     <div class="modal" id="teamCompaniesModal">
         <div class="modal-content sys-modal">
-            <div class="modal-header sys-modal-head" id="teamCompaniesTitle">Company access</div>
+            <div class="modal-header sys-modal-head" id="teamCompaniesTitle"><?php echo htmlspecialchars(t('system.interface_labels.company_access'), ENT_QUOTES, 'UTF-8'); ?></div>
             <form id="teamCompaniesForm" class="sys-modal-form">
                 <div class="sys-modal-body">
                 <input type="hidden" id="companiesTeamId">
-                <p style="margin-bottom: 15px; color: var(--text-muted, #666);">Choose which companies this team can access. It's <strong>added to</strong> each member's own access — it never removes access they already have.</p>
+                <p style="margin-bottom: 15px; color: var(--text-muted, #666);"><?php echo strtr(htmlspecialchars(t('system.interface_labels.company_access_help'), ENT_QUOTES, 'UTF-8'), ['&lt;strong&gt;' => '<strong>', '&lt;/strong&gt;' => '</strong>']); ?></p>
                 <div class="form-group">
                     <label class="toggle-label">
                         <span class="toggle-switch">
@@ -307,7 +307,7 @@ $translationNamespaces = ['common', 'tickets'];
                 }
             } catch (error) {
                 console.error('Error loading teams:', error);
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: red;">Failed to load teams.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: red;">' + escapeHtml(window.t('common.interface_labels.failed_to_load_teams')) + '</td></tr>';
             }
         }
 

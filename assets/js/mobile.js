@@ -232,6 +232,23 @@
     // the inbox wiring below would inject a Folders button onto a flat page.
     if (!mc || !document.querySelector('.email-list-container')) return;
 
+    /** Only the asset and ticket panes inject these controls. Set both names as
+     * text and leave the original markup in place on hosts without i18n. */
+    function translateSubBar(container) {
+        if (typeof window.t !== 'function') return;
+        function label(selector, key, prefix) {
+            var el = container.querySelector(selector);
+            var text = window.t(key);
+            if (!el || !text || text === key) return;
+            el.setAttribute('aria-label', text);
+            if (prefix) el.textContent = prefix + text;
+        }
+        label('.msb-back', 'common.back', '‹ ');
+        label('.msb-folders', 'common.interface_labels.folders', '☰ ');
+        label('.msb-ref', container.querySelector('.msb-folders')
+            ? 'common.interface_labels.ticket_ref' : 'common.interface_labels.asset');
+    }
+
     /**
      * Wires the Assets page for phones - a list/detail pane stack with a Back sub-bar showing the open
      * asset's name.
@@ -263,6 +280,7 @@
         aBar.innerHTML =
             '<button type="button" class="msb-back" aria-label="Back">‹ Back</button>' +
             '<span class="msb-ref" aria-label="Asset"></span>';
+        translateSubBar(aBar);
         mc.parentNode.insertBefore(aBar, mc);
 
         aBar.querySelector('.msb-back').addEventListener('click', function () {
@@ -1760,6 +1778,7 @@
         '<button type="button" class="msb-back" aria-label="Back">‹ Back</button>' +
         '<button type="button" class="msb-folders" aria-label="Folders">☰ Folders</button>' +
         '<span class="msb-ref" aria-label="Ticket reference"></span>';
+    translateSubBar(bar);
     mc.parentNode.insertBefore(bar, mc);
 
     bar.querySelector('.msb-back').addEventListener('click', function () {

@@ -769,7 +769,7 @@ function renderWaffleMenuPanel($modules, $current_module, $path_prefix) {
                   data-title-modules="<?php echo htmlspecialchars(t('common.waffle.title')); ?>"
                   data-title-recent="<?php echo htmlspecialchars(t('common.waffle.tab_recent')); ?>"
                   data-title-links="<?php echo htmlspecialchars(t('common.waffle.tab_links')); ?>"><?php echo htmlspecialchars(t('common.waffle.title')); ?></span>
-            <button type="button" class="waffle-close" onclick="closeWaffleMenu()" aria-label="Close">&times;</button>
+            <button type="button" class="waffle-close" onclick="closeWaffleMenu()" aria-label="<?php echo htmlspecialchars(t('common.close'), ENT_QUOTES, 'UTF-8'); ?>">&times;</button>
         </div>
         <!--
             Two panes: the module launcher this drawer has always been, and the
@@ -1698,7 +1698,7 @@ function renderWarRoomAlerts($path_prefix) {
     </style>
 
     <div class="wra-wrap">
-        <button class="wra-btn" id="wraBtn" type="button" aria-label="War room notifications">
+        <button class="wra-btn" id="wraBtn" type="button" aria-label="<?php echo htmlspecialchars(t('common.interface_labels.war_room_notifications'), ENT_QUOTES, 'UTF-8'); ?>">
             <!-- Speech bubble, not a bell: the global notification bell (discussion
                  #55) now sits beside this one, and two identical bells in the same
                  header is a puzzle rather than a UI. This one is chat, and reads
@@ -1707,7 +1707,7 @@ function renderWarRoomAlerts($path_prefix) {
             <span class="wra-count" id="wraCount">0</span>
         </button>
         <div class="wra-panel" id="wraPanel">
-            <div class="wra-head" id="wraHead">War room</div>
+            <div class="wra-head" id="wraHead"><?php echo htmlspecialchars(t('common.interface_labels.war_room'), ENT_QUOTES, 'UTF-8'); ?></div>
             <div id="wraList"></div>
         </div>
     </div>
@@ -2717,7 +2717,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             mfaEnabled = data.success && data.mfa_enabled;
             renderMfaContent();
         } catch (e) {
-            document.getElementById('mfaContent').innerHTML = '<p>Failed to load MFA status</p>';
+            document.getElementById('mfaContent').innerHTML = '<p>' + keptEsc(window.t('common.interface_labels.failed_to_load_mfa_status')) + '</p>';
         }
     }
 
@@ -2726,31 +2726,31 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         if (mfaEnabled) {
             container.innerHTML = `
                 <div class="mfa-status-card enabled">
-                    <div class="mfa-status-title" style="color:var(--success-text);">MFA is enabled</div>
-                    <div class="mfa-status-desc">Your account is protected with a time-based one-time password (TOTP). You will be asked for a code from your authenticator app each time you log in.</div>
+                    <div class="mfa-status-title" style="color:var(--success-text);">${keptEsc(window.t('common.interface_labels.mfa_is_enabled'))}</div>
+                    <div class="mfa-status-desc">${keptEsc(window.t('common.interface_labels.your_account_is_protected_with_a_time_based'))}</div>
                 </div>
                 <div class="mfa-disable-area">
-                    <p style="font-size:var(--font-size-md, 13px);color:var(--text-muted);margin:0 0 var(--space-3, 12px) 0;">To disable MFA, enter your password below:</p>
+                    <p style="font-size:var(--font-size-md, 13px);color:var(--text-muted);margin:0 0 var(--space-3, 12px) 0;">${keptEsc(window.t('common.interface_labels.to_disable_mfa_enter_your_password_below'))}</p>
                     <div class="acct-form-group">
-                        <input type="password" class="acct-form-input" id="mfaDisablePw" placeholder="Enter your password">
+                        <input type="password" class="acct-form-input" id="mfaDisablePw" placeholder="${keptEsc(window.t('common.interface_labels.enter_your_password'))}">
                     </div>
-                    <button class="acct-btn acct-btn-danger" onclick="disableMfa()">Disable MFA</button>
+                    <button class="acct-btn acct-btn-danger" onclick="disableMfa()">${keptEsc(window.t('common.interface_labels.disable_mfa'))}</button>
                 </div>
             `;
         } else {
             container.innerHTML = `
                 <div class="mfa-status-card not-enabled">
-                    <div class="mfa-status-title">MFA is not enabled</div>
-                    <div class="mfa-status-desc">Add an extra layer of security by setting up a time-based one-time password (TOTP) with an authenticator app like Google Authenticator or Microsoft Authenticator.</div>
+                    <div class="mfa-status-title">${keptEsc(window.t('common.interface_labels.mfa_is_not_enabled'))}</div>
+                    <div class="mfa-status-desc">${keptEsc(window.t('common.interface_labels.add_an_extra_layer_of_security_by_setting_up'))}</div>
                 </div>
-                <button class="acct-btn acct-btn-primary" onclick="startMfaSetup()">Set Up MFA</button>
+                <button class="acct-btn acct-btn-primary" onclick="startMfaSetup()">${keptEsc(window.t('common.interface_labels.set_up_mfa'))}</button>
             `;
         }
     }
 
     async function startMfaSetup() {
         const container = document.getElementById('mfaContent');
-        container.innerHTML = '<p style="color:var(--text-dim);">Generating secret...</p>';
+        container.innerHTML = '<p style="color:var(--text-dim);">' + keptEsc(window.t('common.interface_labels.generating_secret')) + '</p>';
 
         try {
             const resp = await fetch(_pathPrefix + 'api/myaccount/setup_mfa.php', {
@@ -2773,27 +2773,27 @@ function renderHeaderRight($analyst_name, $path_prefix) {
                 qr.make();
                 qrHtml = qr.createImgTag(5, 0);
             } catch (e) {
-                qrHtml = '<p style="color:#c62828;">QR generation failed. Use the manual key below.</p>';
+                qrHtml = '<p style="color:#c62828;">' + keptEsc(window.t('common.interface_labels.qr_generation_failed_use_the_manual_key_belo')) + '</p>';
             }
 
             container.innerHTML = `
-                <p style="font-size:var(--font-size-md, 13px);color:var(--text);margin:0 0 var(--space-4, 16px) 0;"><strong>Step 1:</strong> Scan this QR code with your authenticator app</p>
+                <p style="font-size:var(--font-size-md, 13px);color:var(--text);margin:0 0 var(--space-4, 16px) 0;"><strong>${keptEsc(window.t('common.interface_labels.step_1'))}</strong> ${keptEsc(window.t('common.interface_labels.scan_this_qr_code_with_your_authenticator_ap'))}</p>
                 <div class="qr-container">${qrHtml}</div>
                 <div class="secret-display">
                     <code>${data.secret}</code>
-                    <p>Or enter this key manually in your authenticator app</p>
+                    <p>${keptEsc(window.t('common.interface_labels.or_enter_this_key_manually_in_your_authentic'))}</p>
                 </div>
-                <p style="font-size:var(--font-size-md, 13px);color:var(--text);margin:0 0 var(--space-3, 12px) 0;"><strong>Step 2:</strong> Enter the 6-digit code from your app to verify</p>
+                <p style="font-size:var(--font-size-md, 13px);color:var(--text);margin:0 0 var(--space-3, 12px) 0;"><strong>${keptEsc(window.t('common.interface_labels.step_2'))}</strong> ${keptEsc(window.t('common.interface_labels.enter_the_6_digit_code_from_your_app_to_veri'))}</p>
                 <div class="verify-row">
                     <div class="acct-form-group">
                         <input type="text" class="acct-form-input otp-input" id="mfaVerifyCode" maxlength="6" placeholder="000000" inputmode="numeric" autocomplete="one-time-code">
                     </div>
-                    <button class="acct-btn acct-btn-primary" id="mfaVerifyBtn" onclick="verifyMfaSetup()" style="margin-bottom:0;height:40px;">Verify</button>
+                    <button class="acct-btn acct-btn-primary" id="mfaVerifyBtn" onclick="verifyMfaSetup()" style="margin-bottom:0;height:40px;">${keptEsc(window.t('common.interface_labels.verify'))}</button>
                 </div>
             `;
             setTimeout(() => document.getElementById('mfaVerifyCode').focus(), 100);
         } catch (e) {
-            showMfaMsg('Failed to start MFA setup', 'error');
+            showMfaMsg(window.t('common.interface_labels.failed_to_start_mfa_setup'), 'error');
             renderMfaContent();
         }
     }
@@ -2801,7 +2801,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
     async function verifyMfaSetup() {
         const code = document.getElementById('mfaVerifyCode').value.trim();
         if (!code || code.length !== 6) {
-            showMfaMsg('Please enter a 6-digit code', 'error');
+            showMfaMsg(window.t('common.interface_labels.please_enter_a_6_digit_code'), 'error');
             return;
         }
 
@@ -2816,7 +2816,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             });
             const data = await resp.json();
             if (data.success) {
-                showMfaMsg('MFA has been enabled successfully', 'success');
+                showMfaMsg(window.t('common.interface_labels.mfa_has_been_enabled_successfully'), 'success');
                 mfaEnabled = true;
                 loadMfaBadge();
                 setTimeout(() => {
@@ -2828,7 +2828,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
                 btn.disabled = false;
             }
         } catch (e) {
-            showMfaMsg('Verification failed', 'error');
+            showMfaMsg(window.t('common.interface_labels.verification_failed'), 'error');
             btn.disabled = false;
         }
     }
@@ -2836,7 +2836,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
     async function disableMfa() {
         const pw = document.getElementById('mfaDisablePw').value;
         if (!pw) {
-            showMfaMsg('Password is required', 'error');
+            showMfaMsg(window.t('common.interface_labels.password_is_required'), 'error');
             return;
         }
 
@@ -2848,7 +2848,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             });
             const data = await resp.json();
             if (data.success) {
-                showMfaMsg('MFA has been disabled', 'success');
+                showMfaMsg(window.t('common.interface_labels.mfa_has_been_disabled'), 'success');
                 mfaEnabled = false;
                 loadMfaBadge();
                 setTimeout(() => {
@@ -2859,7 +2859,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
                 showMfaMsg(data.error, 'error');
             }
         } catch (e) {
-            showMfaMsg('Failed to disable MFA', 'error');
+            showMfaMsg(window.t('common.interface_labels.failed_to_disable_mfa'), 'error');
         }
     }
 

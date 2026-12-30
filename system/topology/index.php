@@ -105,19 +105,19 @@ if (!isset($_SESSION['analyst_id'])) {
 
     <div class="topo-wrap sys-page">
         <div class="sys-page-head"><div>
-            <h1 class="sys-title">Topology</h1>
-            <p class="sys-subtitle">How your companies, mailboxes, domains, sign-in providers, analysts and requesters fit together. Read-only — click a section's link to manage it.</p>
+            <h1 class="sys-title"><?php echo htmlspecialchars(t('system.interface_labels.topology'), ENT_QUOTES, 'UTF-8'); ?></h1>
+            <p class="sys-subtitle"><?php echo htmlspecialchars(t('system.interface_labels.how_your_companies_mailboxes_domains_sign_in'), ENT_QUOTES, 'UTF-8'); ?></p>
         </div></div>
 
         <div class="topo-totals" id="topoTotals"></div>
 
         <div class="topo-toolbar">
-            <div class="topo-search"><input type="text" id="topoSearch" placeholder="Filter companies…" autocomplete="off"></div>
-            <button class="topo-btn" id="topoExpand">Expand all</button>
-            <button class="topo-btn" id="topoCollapse">Collapse all</button>
+            <div class="topo-search"><input type="text" id="topoSearch" placeholder="<?php echo htmlspecialchars(t('system.interface_labels.filter_companies'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off"></div>
+            <button class="topo-btn" id="topoExpand"><?php echo htmlspecialchars(t('system.interface_labels.expand_all'), ENT_QUOTES, 'UTF-8'); ?></button>
+            <button class="topo-btn" id="topoCollapse"><?php echo htmlspecialchars(t('system.interface_labels.collapse_all'), ENT_QUOTES, 'UTF-8'); ?></button>
         </div>
 
-        <div id="topoTree" class="tree"><div class="topo-loading">Loading…</div></div>
+        <div id="topoTree" class="tree"><div class="topo-loading"><?php echo htmlspecialchars(t('system.interface_labels.loading'), ENT_QUOTES, 'UTF-8'); ?></div></div>
     </div>
 
     <script>

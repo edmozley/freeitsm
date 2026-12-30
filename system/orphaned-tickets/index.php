@@ -104,18 +104,18 @@ if (!isset($_SESSION['analyst_id'])) {
         <?php /* Orphaned tickets lives under Maintenance (GH #263); its URL stays. */ ?>
         <a class="orph-back" href="../maintenance/">&larr; <?php echo htmlspecialchars(t('system.maintenance.back')); ?></a>
         <div class="sys-page-head"><div>
-            <h1 class="sys-title">Orphaned tickets</h1>
+            <h1 class="sys-title"><?php echo htmlspecialchars(t('system.interface_labels.orphaned_tickets'), ENT_QUOTES, 'UTF-8'); ?></h1>
             <p class="sys-subtitle">Tickets assigned to a department that no longer exists. They're hidden from every team's queue (they're neither "no department" nor in anyone's departments), so reassign them to a real department — or to "No department" — to make them visible again.</p>
         </div></div>
 
         <div class="orph-bulkbar" id="bulkBar">
-            <span class="sel" id="selCount">0 selected</span>
+            <span class="sel" id="selCount"><?php echo htmlspecialchars(t('system.interface_labels.0_selected'), ENT_QUOTES, 'UTF-8'); ?></span>
             <span>→</span>
             <select class="orph-select" id="bulkDept"></select>
-            <button class="orph-btn" id="bulkAssign">Assign selected</button>
+            <button class="orph-btn" id="bulkAssign"><?php echo htmlspecialchars(t('system.interface_labels.assign_selected'), ENT_QUOTES, 'UTF-8'); ?></button>
         </div>
 
-        <div id="orphBody"><div class="orph-loading">Loading…</div></div>
+        <div id="orphBody"><div class="orph-loading"><?php echo htmlspecialchars(t('system.interface_labels.loading'), ENT_QUOTES, 'UTF-8'); ?></div></div>
     </div>
 
     <script>
