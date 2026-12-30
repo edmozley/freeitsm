@@ -14,6 +14,10 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3828 | Knowledge         | Fix         | On a phone the Details layout's column headings stuck 12px below the top of the list, so rows showed through the gap above them while scrolling; they now sit flush (mobile polish). |
+| 3827 | Major incidents   | Improvement | On a phone the Link child tickets list fills the whole screen instead of stopping at 320px with half the screen empty, and each ticket shows its number and status on one line with the subject under it (mobile polish). |
+| 3826 | Access            | Improvement | On a phone Access services is one card per service (owner, groups, members, given by, with its buttons along the bottom) instead of a table that slid sideways under your thumb (mobile polish). |
+| 3825 | Logistics, News, Major incidents | Improvement | On a phone the shipment, story and major incident lists are cards, the search box stays and the other filters move into a Filter sheet behind a bottom task bar with a count, using the shared pieces from Purchase orders (mobile polish). |
 | 3824 | Purchase orders   | Improvement | On a phone the purchase order list is one card per order (number and status pill, title, then labelled supplier/date/total/waiting, then Open), the search box stays and every other filter moves into a Filter sheet opened from a new bottom task bar that shows how many filters are on; built as shared pieces (mobile.js MOBILE POLISH, mobile.css LAYER POLISH) any list page can switch on; desktop unchanged. |
 | 3823 | Tickets           | Improvement | On a phone the ticket list gets a bottom task bar (Folders, Search, Filter, Refresh, Messages/Table) and New moves to the right of the list's title row, so the separate Inbox/New and Folders rows are gone (the first ticket starts 161px higher); an open ticket no longer shows the Inbox/New row; desktop unchanged (mobile polish). |
 

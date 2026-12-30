@@ -2182,6 +2182,13 @@
        that JS hasn't run. `> ` so the copy inside the sheet is unaffected. */
     .knowledge-container > .knowledge-sidebar { display: none; }
     .knowledge-main { padding: var(--space-3, 12px); min-width: 0; }
+    /* TRAP: sticky pins to the scroller's CONTENT box, below its padding-top,
+       so the Details layout's column headings (top: 0) stuck 12px down and the
+       rows scrolled past in the strip above them (Ed's screenshot, Mobile Style
+       Guide section 7). Pin them up by the padding - the move knowledge.css
+       already makes for .article-content-header on desktop. Keep in step with
+       .knowledge-main's padding-top above. */
+    .kb-details-head { top: calc(-1 * var(--space-3, 12px)); }
 
     /* The sub-bar carries the real `#articleSearch` input, moved here — so it
        keeps its id and its `onkeyup="debounceSearch()"`. 16px because it is a
@@ -16757,7 +16764,8 @@
     table.m-cards td.m-card-ref { grid-column: 1; grid-row: 1; font-weight: 600; }
     table.m-cards td.m-card-ref a { color: var(--accent, #0078d4); }
     table.m-cards td.m-card-status { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; }
-    table.m-cards td.m-card-status > * {
+    table.m-cards td.m-card-status { white-space: nowrap; }
+    table.m-cards td.m-card-status > .po-status {
         display: inline-flex;
         align-items: center;
         gap: var(--space-1, 4px);
@@ -16786,7 +16794,7 @@
         text-transform: uppercase;
         color: var(--text-muted, #555);
     }
-    table.m-cards td.m-card-field.num { text-align: left; }
+    table.m-cards > tbody > tr > td.m-card-field { text-align: left !important; }
     /* The "Open ->" line: the row's own ::after, a grid item of its own. */
     table.m-cards > tbody > tr[data-m-open]::after {
         content: attr(data-m-open) "\00a0\2192";
@@ -16808,4 +16816,89 @@
         min-height: 44px;
         font-size: var(--font-size-xl, 16px);
     }
+}
+@media (max-width: 768px) {
+    /* POLISH cards with no reference column (News): the title takes the
+       reference's place on the top line, beside the status pill. */
+    table.m-cards.m-cards-noref > tbody > tr { position: relative; }
+    table.m-cards.m-cards-noref td.m-card-title { grid-column: 1 / -1; grid-row: 1; }
+    table.m-cards.m-cards-noref:not(.m-cards-nostatus) td.m-card-title { padding-right: calc(var(--space-8, 32px) * 3); }
+    table.m-cards.m-cards-noref td.m-card-status {
+        position: absolute;
+        top: var(--space-4, 16px);
+        right: var(--space-4, 16px);
+    }
+    /* A secondary line inside the reference or title cell (a sub-title, a
+       ticket number) reads as a sub-line, not as part of the reference. */
+    table.m-cards td.m-card-ref > div,
+    table.m-cards td.m-card-ref > span[class$="-sub"],
+    table.m-cards td.m-card-title > div,
+    table.m-cards td.m-card-title > span[class$="-sub"] {
+        display: block;
+        margin-top: var(--space-1, 4px);
+        font-size: var(--font-size-md, 13px);
+        font-weight: 400;
+        color: var(--text-muted, #555);
+    }
+    /* The search box stays on the page at full width (Style Guide section 4). */
+    .lg-wrap .lg-bar input[type=search],
+    .nw-wrap .nw-bar input[type=search],
+    .mi-wrap .mi-bar input[type=search] {
+        flex: 1 1 100%;
+        min-width: 0;
+        width: 100%;
+        min-height: 44px;
+        font-size: var(--font-size-xl, 16px);
+    }
+}
+@media (max-width: 768px) {
+    /* POLISH (Style Guide section 8): a list inside a full-screen dialog
+       uses the dialog's whole height. Desktop caps these lists (320px for
+       Major incidents' "Link tickets") so the dialog stays a dialog; on a
+       phone the dialog IS the screen, so the cap left half of it empty.
+       Add a picker's list class here to give it the same. */
+    .modal-content > .modal-body:has(> .mi-pick-list) {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+    .modal-body > .mi-pick-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+    }
+    /* Each ticket: number and status on the top line, the subject under it,
+       instead of the number wrapping onto three lines. The subject is a bare
+       text node, so it lands in the free cell under the number by itself. */
+    .mi-pick {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        column-gap: var(--space-3, 12px);
+        row-gap: var(--space-1, 4px);
+        min-height: 44px;
+    }
+    .mi-pick > input { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+    .mi-pick > strong { grid-column: 2; grid-row: 1; white-space: nowrap; }
+    .mi-pick > .mi-dim { grid-column: 3; grid-row: 1; justify-self: end; }
+}
+@media (max-width: 768px) {
+    /* POLISH cards with neither a reference nor a status (Access services):
+       the title has the whole top line. */
+    table.m-cards.m-cards-noref.m-cards-nostatus td.m-card-title { grid-column: 1 / -1; }
+    /* A card whose row is not a link is not a button either. */
+    table.m-cards > tbody > tr:not([data-m-open]) { cursor: default; }
+    /* The row's own buttons, kept along the bottom of the card. */
+    table.m-cards td.m-card-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--space-2, 8px);
+        padding-top: var(--space-3, 12px);
+        border-top: 1px solid var(--border-soft, #eee);
+    }
+    table.m-cards td.m-card-actions:empty { display: none; }
+    table.m-cards td.m-card-actions > * { min-height: 40px; }
+    .access-container .asv-toolbar input[type=search] { width: 100%; min-width: 0; min-height: 44px; font-size: var(--font-size-xl, 16px); box-sizing: border-box; }
 }

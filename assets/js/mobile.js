@@ -6740,11 +6740,29 @@
     //   filters.move   the controls (or groups) that go into the sheet, in order
     //   filters.ignore controls that only qualify another (not counted as "on")
     //   cards.box      the element the page re-renders the table into
-    //   cards.ref / title / status / fields   column indexes (header row, 0-based)
+    //   cards.ref / title / status / fields   column indexes (header row, 0-based;
+    //                  -1 = the table has none)
+    //   cards.actions  the column of row buttons - kept, as a row along the bottom
+    //   cards.open     the card opens the record (shows "Open ->"); tapOpens = and
+    //                  this layer does the opening, by the row's first link
     var PAGES = [
         { on: '.po-wrap #poList',
           filters: { from: '.po-top', move: ['#poStatus', '#poDirection', '#poCostCentre', '.po-dates'], ignore: ['#poDateField'] },
-          cards: { box: '#poList', table: 'table.po-table', ref: 0, title: 1, status: 5, fields: [2, 3, 4, 6] } }
+          cards: { box: '#poList', table: 'table.po-table', ref: 0, title: 1, status: 5, fields: [2, 3, 4, 6], open: true } },
+        // Logistics: the shipment's title rides in the reference cell, so no title column.
+        { on: '.lg-wrap #lgList',
+          filters: { from: '.lg-bar', move: ['#lgState', '#lgDirection', '.lg-check'] },
+          cards: { box: '#lgList', table: 'table.lg-table', ref: 0, title: -1, status: 5, fields: [1, 2, 3, 4, 6, 7], tapOpens: true } },
+        // News: no reference - the story's title leads, its state beside it.
+        { on: '.nw-wrap #nwList',
+          filters: { from: '.nw-bar', move: ['#nwState', '#nwTopic'] },
+          cards: { box: '#nwList', table: 'table.nw-table', ref: -1, title: 0, status: 1, fields: [2, 3, 4, 5, 6], tapOpens: true } },
+        { on: '.mi-wrap #miList',
+          filters: { from: '.mi-bar', move: ['#miStatus'] },
+          cards: { box: '#miList', table: 'table.mi-table', ref: 0, title: 1, status: 2, fields: [3, 4, 5], tapOpens: true } },
+        // Access services: no reference and no status; the last column is the row's buttons.
+        { on: '.access-container #asTable',
+          cards: { box: '#asBody', table: '#asTable', ref: -1, title: 0, status: -1, fields: [1, 2, 3, 4], actions: 5, tapOpens: true } }
     ];
 
     var page = null;
@@ -6811,7 +6829,9 @@
             var ctls = el.matches('select, input') ? [el] : Array.prototype.slice.call(el.querySelectorAll('select, input'));
             ctls.forEach(function (c) {
                 if (page.filters.ignore && page.filters.ignore.some(function (s) { return c.matches(s); })) return;
-                defaults.push({ el: c, off: c.tagName === 'SELECT' ? (c.options[0] ? c.options[0].value : '') : '' });
+                // A tickbox is 'off' as the page first drew it (Logistics' Open only starts
+                // ticked); a dropdown when on its first option; a box when empty.
+                defaults.push({ el: c, box: c.type === 'checkbox', off: c.type === 'checkbox' ? c.checked : (c.tagName === 'SELECT' ? (c.options[0] ? c.options[0].value : '') : '') });
             });
         });
         document.addEventListener('change', syncCount, true);
@@ -6819,7 +6839,7 @@
     function closeSheet() { if (sheet) sheet.style.display = 'none'; syncCount(); }
     function syncCount() {
         if (!filterBtn) return;
-        var n = defaults.filter(function (d) { return d.el.value !== d.off; }).length;
+        var n = defaults.filter(function (d) { return d.box ? d.el.checked !== d.off : d.el.value !== d.off; }).length;
         var b = filterBtn.querySelector('.mobile-taskbar-badge');
         b.textContent = n ? String(n) : '';
         b.hidden = !n;
@@ -6873,21 +6893,24 @@
         box.classList.toggle('m-cards-box', !!table && mq.matches);
         if (!table) return;
         if (!mq.matches) {
-            table.classList.remove('m-cards');
+            table.classList.remove('m-cards', 'm-cards-noref', 'm-cards-nostatus');
             return;
         }
         if (table.classList.contains('m-cards') && table.getAttribute('data-m-rows') === String(table.tBodies[0] ? table.tBodies[0].rows.length : 0)) return;
         var heads = table.tHead && table.tHead.rows[0] ? table.tHead.rows[0].cells : [];
         var open = tr('common.open', 'Open');
         table.classList.add('m-cards');
+        table.classList.toggle('m-cards-noref', c.ref < 0);
+        table.classList.toggle('m-cards-nostatus', c.status < 0);
         var rows = table.tBodies[0] ? table.tBodies[0].rows : [];
         for (var r = 0; r < rows.length; r++) {
             var row = rows[r];
             if (row.cells.length !== heads.length) continue;   // an empty / loading row
-            row.setAttribute('data-m-open', open);
+            if (c.open || c.tapOpens) row.setAttribute('data-m-open', open);
             for (var k = 0; k < row.cells.length; k++) {
                 var cell = row.cells[k];
                 var role = k === c.ref ? 'm-card-ref' : k === c.title ? 'm-card-title' : k === c.status ? 'm-card-status'
+                         : k === c.actions ? 'm-card-actions'
                          : c.fields.indexOf(k) !== -1 ? 'm-card-field' : 'm-card-hide';
                 cell.classList.add(role);
                 if (role === 'm-card-field') {
@@ -6902,6 +6925,15 @@
     if (page.cards && window.MutationObserver) {
         var cbox = document.querySelector(page.cards.box);
         if (cbox) new MutationObserver(function () { cardify(); }).observe(cbox, { childList: true, subtree: true });
+        // A card says "Open ->", so the whole card opens the record - by
+        // clicking the row's own first link, for pages whose rows have no click
+        // handler of their own (Purchase orders has one, so it is not set there).
+        if (cbox && page.cards.tapOpens) cbox.addEventListener('click', function (e) {
+            if (!mq.matches || e.target.closest('a, button, input, select, label')) return;
+            var row = e.target.closest('table.m-cards > tbody > tr');
+            var link = row && row.querySelector('a[href]');
+            if (link) link.click();
+        });
     }
 
     function sync() {
