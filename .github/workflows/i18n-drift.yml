@@ -70,3 +70,14 @@ jobs:
           else
             echo "::warning title=i18n drift::English strings added since the last release tag are missing from locales that were current. Not a build failure - but RELEASING.md will ask about it before the next tag."
           fi
+
+      # PR #667: the browser extension carries its own copy of the setup strings
+      # (browser-extension/_locales). After a translation pass they must be
+      # regenerated with scripts/gen_extension_locales.php - this says when not.
+      - name: Browser extension setup strings are up to date
+        run: |
+          if php scripts/gen_extension_locales.php --check; then
+            echo "The extension's _locales match lang/*/watchtower.php."
+          else
+            echo "::warning title=Extension locales stale::Run php scripts/gen_extension_locales.php and commit browser-extension/_locales before packaging the extension."
+          fi

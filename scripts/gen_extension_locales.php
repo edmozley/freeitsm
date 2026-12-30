@@ -7,6 +7,11 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *   php scripts/gen_extension_locales.php
  * before packaging browser-extension/. Use --check to detect stale copies.
  */
+// The locale folders Chrome accepts (developer.chrome.com, "Locale-specific messages").
+const CHROME_LOCALES = ['ar', 'am', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'en_AU', 'en_GB', 'en_US',
+    'es', 'es_419', 'et', 'fa', 'fi', 'fil', 'fr', 'gu', 'he', 'hi', 'hr', 'hu', 'id', 'it', 'ja', 'kn', 'ko',
+    'lt', 'lv', 'ml', 'mr', 'ms', 'nl', 'no', 'pl', 'pt_BR', 'pt_PT', 'ro', 'ru', 'sk', 'sl', 'sr', 'sv', 'sw',
+    'ta', 'te', 'th', 'tr', 'uk', 'vi', 'zh_CN', 'zh_TW'];
 $check = in_array('--check', $argv, true);
 $root = dirname(__DIR__);
 $english = (require $root . '/lang/en/watchtower.php')['extension_setup'];
@@ -18,6 +23,13 @@ foreach (glob($root . '/lang/*/watchtower.php') as $source) {
 
     // Chrome uses underscores for regional locales and "no" for Norwegian.
     $folder = $locale === 'nb' ? 'no' : str_replace('-', '_', $locale);
+    // TRAP: only folders Chrome knows. FreeITSM has languages Chrome does not (af,
+    // nn, pa); a folder it does not recognise is at best ignored and risks a load
+    // or Web Store error, so those languages use the English copy (PR #667 review).
+    if (!in_array($folder, CHROME_LOCALES, true)) {
+        if ($check) fwrite(STDERR, "Skipped $locale: Chrome has no '$folder' locale\n");
+        continue;
+    }
     $messages = [];
     foreach ($english as $key => $original) {
         // Missing keys fall back to default_locale in the browser.
