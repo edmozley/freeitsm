@@ -2452,6 +2452,15 @@ final class PurchaseOrdersService
             }, $view['signoffs']) : [],
             'written_utc' => gmdate('Y-m-d H:i:s'),
         ];
+        // TRAP: this is an immutable record. Freeze the wording as well as the
+        // values. A later translation or a different viewer must not change its
+        // HTML when the record is reproduced from record_data.
+        require_once __DIR__ . '/../i18n.php';
+        $locale = I18n::getLocale();
+        if ($locale !== 'en') {
+            $data['locale'] = $locale;
+            $data['labels'] = I18n::exportForJs(['purchase-orders'])['purchase-orders']['record_html'];
+        }
         $html = self::approvalRecordHtml($data);
         $sha = hash('sha256', $html);
         $tmp = tempnam(sys_get_temp_dir(), 'porec');
@@ -2477,30 +2486,47 @@ final class PurchaseOrdersService
     public static function approvalRecordHtml(array $d): string
     {
         $e = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+        // Earlier records have no labels. Their original spelling, punctuation
+        // and spacing are part of the recorded file's fingerprint.
+        $label = static fn(string $key, string $original) => $d['labels'][$key] ?? $original;
         $row = function ($k, $v) use ($e) { return $v === null || $v === '' ? '' : '<tr><th>' . $e($k) . '</th><td>' . $e($v) . '</td></tr>'; };
-        $outcome = $d['outcome'] === 'approved' ? 'Approved' : 'Rejected';
-        $h = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' . $e(($d['outcome'] === 'approved' ? 'Signed approval - ' : 'Rejected - ') . $d['number']) . '</title>'
+        $outcome = $d['outcome'] === 'approved' ? $label('approved', 'Approved') : $label('rejected', 'Rejected');
+        $h = '<!DOCTYPE html><html lang="' . $e($d['locale'] ?? 'en') . '"><head><meta charset="utf-8"><title>' . $e(($d['outcome'] === 'approved' ? $label('signed', 'Signed approval') . ' - ' : $label('rejected', 'Rejected') . ' - ') . $d['number']) . '</title>'
            . '<style>body{font-family:Arial,Helvetica,sans-serif;color:#222;max-width:820px;margin:24px auto;padding:0 16px}h1{font-size:20px}'
            . 'table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top;font-size:13px}'
            . 'th{color:#555;width:30%}.so th{width:auto;background:#f3f3f3}.foot{color:#666;font-size:12px;margin-top:24px}</style></head><body>'
-           . '<h1>' . $e($outcome . ': purchase order ' . $d['number']) . '</h1>'
-           . '<table>' . $row('Title', $d['title']) . $row('Direction', $d['direction']) . $row('From / to', $d['party'])
-           . $row('Their reference', $d['their_reference']) . $row('PO date', $d['po_date'])
-           . $row('Total', $d['total'] !== null ? number_format((float)$d['total'], 2) . ' ' . $d['currency'] : '')
-           . $row('Category', $d['category']) . $row('Cost centre', $d['cost_centre']) . $row('Requested by', $d['requested_by'])
-           . $row('Registered by', $d['registered_by']) . $row('Approval chain', $d['chain'])
-           . $row('Sent for approval (UTC)', $d['started_utc']) . $row($outcome . ' (UTC)', $d['finished_utc']) . '</table>'
-           . '<h2>Steps</h2><table>';
-        foreach ($d['steps'] as $s) $h .= $row('Step ' . $s['no'] . ($s['name'] !== '' ? ': ' . $s['name'] : ''), $s['state'] . ($s['skip_detail'] ? ' - ' . $s['skip_detail'] : ''));
-        $h .= '</table><h2>Sign-offs</h2><table class="so"><tr><th>When (UTC)</th><th>Step</th><th>Decision</th><th>By</th><th>Signed as</th><th>IP address</th><th>Note</th></tr>';
+           . '<h1>' . $e($outcome . ': ' . $label('purchase_order', 'purchase order') . ' ' . $d['number']) . '</h1>'
+           . '<table>' . $row($label('title', 'Title'), $d['title']) . $row($label('direction', 'Direction'), $d['direction']) . $row($label('from_to', 'From / to'), $d['party'])
+           . $row($label('their_reference', 'Their reference'), $d['their_reference']) . $row($label('po_date', 'PO date'), $d['po_date'])
+           . $row($label('total', 'Total'), $d['total'] !== null ? number_format((float)$d['total'], 2) . ' ' . $d['currency'] : '')
+           . $row($label('category', 'Category'), $d['category']) . $row($label('cost_centre', 'Cost centre'), $d['cost_centre']) . $row($label('requested_by', 'Requested by'), $d['requested_by'])
+           . $row($label('registered_by', 'Registered by'), $d['registered_by']) . $row($label('approval_chain', 'Approval chain'), $d['chain'])
+           . $row($label('sent_for_approval_utc', 'Sent for approval (UTC)'), $d['started_utc']) . $row($outcome . ' (UTC)', $d['finished_utc']) . '</table>'
+           . '<h2>' . $e($label('steps', 'Steps')) . '</h2><table>';
+        foreach ($d['steps'] as $s) {
+            $step = $label('step', 'Step') . ' ' . $s['no'] . ($s['name'] !== '' ? ': ' . $s['name'] : '');
+            $state = $label('state_' . $s['state'], $s['state']);
+            $h .= $row($step, $state . ($s['skip_detail'] ? ' - ' . $s['skip_detail'] : ''));
+        }
+        $columns = [
+            $label('when_utc', 'When (UTC)'), $label('step', 'Step'), $label('decision', 'Decision'),
+            $label('by', 'By'), $label('signed_as', 'Signed as'), $label('ip_address', 'IP address'), $label('note', 'Note'),
+        ];
+        $h .= '</table><h2>' . $e($label('sign_offs', 'Sign-offs')) . '</h2><table class="so"><tr><th>'
+            . implode('</th><th>', array_map($e, $columns)) . '</th></tr>';
         foreach ($d['signoffs'] as $x) {
-            $h .= '<tr><td>' . $e($x['when_utc']) . '</td><td>' . $e('Step ' . $x['step_no'] . ($x['step'] !== '' ? ': ' . $x['step'] : '') . ' (round ' . $x['round'] . ')')
-                . '</td><td>' . $e(ucfirst($x['decision']) . ($x['override'] ? ' (override)' : '')) . '</td><td>' . $e($x['who']) . '</td><td>' . $e($x['typed_name'])
+            $h .= '<tr><td>' . $e($x['when_utc']) . '</td><td>' . $e($label('step', 'Step') . ' ' . $x['step_no'] . ($x['step'] !== '' ? ': ' . $x['step'] : '') . ' (' . $label('round', 'round') . ' ' . $x['round'] . ')')
+                . '</td><td>' . $e($label($x['decision'], ucfirst($x['decision'])) . ($x['override'] ? ' (' . $label('override', 'override') . ')' : '')) . '</td><td>' . $e($x['who']) . '</td><td>' . $e($x['typed_name'])
                 . '</td><td>' . $e($x['ip']) . '</td><td>' . $e($x['comment']) . '</td></tr>';
         }
-        $h .= '</table><p class="foot">Written by FreeITSM at ' . $e($d['written_utc']) . ' UTC, when the approval ended. Each sign-off is a recorded sign-off '
-            . '(the name typed, the date and time and the IP address), not a legally qualified electronic signature. This page is kept, unchanged, in the '
-            . 'purchase order\'s documents; its SHA-256 fingerprint is shown on the purchase order.</p></body></html>';
+        if (isset($d['labels']['footer'])) {
+            $footer = $e(str_replace('{time}', (string)$d['written_utc'], $d['labels']['footer']));
+            $h .= '</table><p class="foot">' . $footer . '</p></body></html>';
+        } else {
+            $h .= '</table><p class="foot">Written by FreeITSM at ' . $e($d['written_utc']) . ' UTC, when the approval ended. Each sign-off is a recorded sign-off '
+                . '(the name typed, the date and time and the IP address), not a legally qualified electronic signature. This page is kept, unchanged, in the '
+                . 'purchase order\'s documents; its SHA-256 fingerprint is shown on the purchase order.</p></body></html>';
+        }
         return $h;
     }
 
