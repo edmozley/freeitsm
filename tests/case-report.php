@@ -75,8 +75,11 @@ try {
     $ins("INSERT INTO emails (ticket_id, subject, from_name, from_address, received_datetime, body_content, body_type, direction)
           VALUES (?, 'ZZ hello', 'ZZ Customer', 'zz@example.com', UTC_TIMESTAMP(), ?, 'html', 'Inbound')",
          [$ticketId, '<p>ZZ message body visible</p>' . $evil . '<a href="javascript:alert(2)">zz link</a>']);
-    $ins("INSERT INTO ticket_notes (ticket_id, analyst_id, note_text, is_internal) VALUES (?, 1, 'ZZ shared note text', 0)", [$ticketId]);
-    $ins("INSERT INTO ticket_notes (ticket_id, analyst_id, note_text, is_internal) VALUES (?, 1, 'ZZ internal secret note', 1)", [$ticketId]);
+    $command = "printf '%s' '<script>ZZ</script>'\n\tcat < input > result && echo done";
+    $ins("INSERT INTO ticket_notes (ticket_id, analyst_id, note_text, is_internal) VALUES (?, 1, ?, 0)",
+        [$ticketId, "ZZ shared note text\n```sh\n$command\n```\nZZ after command"]);
+    $ins("INSERT INTO ticket_notes (ticket_id, analyst_id, note_text, is_internal) VALUES (?, 1, ?, 1)",
+        [$ticketId, "ZZ internal secret note\n```\nZZ private command\n```"]);
 
     $taskId = $ins("INSERT INTO tasks (title, description, ticket_id, created_by_id) VALUES ('ZZ parent task', ?, ?, 1)", ['<p>ZZ task description</p>' . $evil, $ticketId]);
     $subId  = $ins("INSERT INTO tasks (title, parent_task_id, ticket_id, created_by_id) VALUES ('ZZ subtask', ?, ?, 1)", [$taskId, $ticketId]);
@@ -147,6 +150,10 @@ try {
     ok('no javascript: link survives', !str_contains($html, 'javascript:alert'));
     ok('the subject is escaped, not rendered', str_contains($html, '&lt;b&gt;subject&lt;/b&gt;'));
     ok('the shared note is there', str_contains($html, 'ZZ shared note text'));
+    ok('the shared command is escaped, with whitespace intact', str_contains($html,
+        '<pre class="cr-note-code"><code>' . htmlspecialchars($command, ENT_QUOTES, 'UTF-8') . '</code></pre>'));
+    ok('the command cannot add HTML and the following text remains', !str_contains($html, '<script>ZZ</script>') && str_contains($html, 'ZZ after command'));
+    ok('an internal command is hidden by default', !str_contains($html, 'ZZ private command'));
     ok('the internal note is NOT there by default', !str_contains($html, 'ZZ internal secret note'));
     ok('...and it is counted as left out', ($r['hidden']['internal_notes'] ?? 0) === 1, (string)($r['hidden']['internal_notes'] ?? 'null'));
     ok('...and the report says so', str_contains($html, 'Internal notes are not included (1 left out)'));
@@ -159,6 +166,10 @@ try {
     echo "Control: the internal note when it is ticked in\n";
     $withInternal = render(CaseReport::forTicket($conn, $ticketId, 1, CaseReport::options(['set' => 1, 's' => CaseReport::SECTIONS, 'internal' => 1])));
     ok('it appears', str_contains($withInternal, 'ZZ internal secret note'));
+    ok('the internal command renders when included', str_contains($withInternal, '<code>ZZ private command</code>'));
+    $noNotes = render(CaseReport::forTicket($conn, $ticketId, 1, CaseReport::options(['set' => 1, 's' => ['conversation'], 'internal' => 1])));
+    ok('disabling notes also excludes all note code', !str_contains($noNotes, 'ZZ private command') && !str_contains($noNotes, 'ZZ after command')
+        && !str_contains($noNotes, '<pre class="cr-note-code">'));
 
     echo "Optional records in a ticket report\n";
     $report = function (array $q) use ($conn, $ticketId): string {

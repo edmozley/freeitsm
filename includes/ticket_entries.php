@@ -207,7 +207,8 @@ final class TicketEntries
     {
         require_once __DIR__ . '/note_images.php';
         require_once __DIR__ . '/knowledge/ticket_articles.php';
-        preg_match_all('/\[image:(new-\d+)\]/', $text, $pending);
+        $prose = noteProse($text);
+        preg_match_all('/\[image:(new-\d+)\]/', $prose, $pending);
         $keys = array_unique($pending[1]);
         if (array_diff($keys, array_keys($images)) || array_diff(array_keys($images), $keys)) {
             throw new ServiceError('validation', 'invalid_field', 'A pasted picture is missing. Paste it again.');
@@ -227,8 +228,9 @@ final class TicketEntries
             if ($original === false) {
                 throw new ServiceError('conflict', 'entry_deleted', 'This entry has been deleted.');
             }
-            preg_match_all(NOTE_IMAGE_MARKER_RE, $original, $before);
-            preg_match_all(NOTE_IMAGE_MARKER_RE, $text, $after);
+            $originalProse = noteProse($original);
+            preg_match_all(NOTE_IMAGE_MARKER_RE, $originalProse, $before);
+            preg_match_all(NOTE_IMAGE_MARKER_RE, $prose, $after);
             if ($images) {
                 if (count(array_unique($after[1])) + count($images) > NOTE_IMAGE_MAX) {
                     throw new ServiceError('validation', 'invalid_field', 'A note can hold at most ' . NOTE_IMAGE_MAX . ' pictures.');
@@ -270,7 +272,7 @@ final class TicketEntries
         }
 
         // Record only newly added article references, not a link someone deliberately unlinked.
-        $added = array_diff(ticketArticleIdsInHtml($text), ticketArticleIdsInHtml($original));
+        $added = array_diff(ticketArticleIdsInHtml($prose), ticketArticleIdsInHtml($originalProse));
         ticketArticlesRecord($conn, $ticketId, $added, 'note', $ctx->actorId);
     }
 

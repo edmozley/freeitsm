@@ -33,6 +33,7 @@ require_once __DIR__ . '/tenancy.php';
 require_once __DIR__ . '/html_sanitise.php';
 require_once __DIR__ . '/ticket_sensitivity.php';
 require_once __DIR__ . '/documents.php';
+require_once __DIR__ . '/note_code.php';
 require_once __DIR__ . '/task_evidence.php';
 require_once __DIR__ . '/services/ticket_fields.php';
 require_once __DIR__ . '/services/task_forms.php';
@@ -199,6 +200,14 @@ final class CaseReport
         if (trim($body) === '') return '';
         if (strtolower($type) === 'text') return nl2br(htmlspecialchars($body, ENT_QUOTES, 'UTF-8'));
         return sanitiseUserHtml($body);
+    }
+
+    /** Preserve existing reports for ordinary notes. Shell redirection, HTML
+     * examples and indentation must survive verbatim inside code blocks. */
+    public static function noteBody(?string $text): string
+    {
+        return noteMapParts((string)$text, fn($part) => self::body($part),
+            fn($code) => '<pre class="cr-note-code"><code>' . htmlspecialchars($code, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code></pre>');
     }
 
     // ── Building blocks ────────────────────────────────────────────────────

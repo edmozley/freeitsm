@@ -20,6 +20,7 @@
 
 require_once __DIR__ . '/uploads.php';
 require_once __DIR__ . '/documents.php';
+require_once __DIR__ . '/note_code.php';
 
 /** The marker a saved note carries for a picture. */
 const NOTE_IMAGE_MARKER_RE = '/\[image:(\d+)\]/';
@@ -36,7 +37,7 @@ const NOTE_IMAGE_MAX = 20;
  */
 function noteImagesPlainText(string $text): string
 {
-    return preg_replace(NOTE_IMAGE_MARKER_RE, '[image]', $text);
+    return noteMapParts($text, fn($part) => preg_replace(NOTE_IMAGE_MARKER_RE, '[image]', $part));
 }
 
 /**
@@ -128,8 +129,9 @@ function noteImagesDiscard(PDO $conn, array $docIds): void
 /** The note's text with each browser key ("[image:new-1]") swapped for its document id. */
 function noteImagesRewriteMarkers(string $text, array $docIds): string
 {
+    $markers = [];
     foreach ($docIds as $key => $id) {
-        $text = str_replace('[image:' . $key . ']', '[image:' . $id . ']', $text);
+        $markers['[image:' . $key . ']'] = '[image:' . $id . ']';
     }
-    return $text;
+    return noteMapParts($text, fn($part) => strtr($part, $markers));
 }

@@ -179,6 +179,17 @@ try {
     check('the edit box gets the stored text', $code === 200 && ($j['text'] ?? '') === "$tag mine, corrected", json_encode($j));
     check('the editor receives the existing visibility', ($j['is_internal'] ?? null) === true);
 
+    $literal = "```sh\nprintf '[image:new-1] [image:42]'\n```";
+    $changed = $http('api/tickets/ticket_entry.php', $asOwn, [
+        'action' => 'edit', 'ticket_id' => $t1, 'kind' => 'note', 'id' => $nOwn, 'text' => $literal,
+    ]);
+    check('a code sample needs no picture upload', !empty($changed[1]['success'])
+        && TicketEntries::text($conn, $cx($own), $t1, 'note', $nOwn)['text'] === $literal);
+    check('only real picture markers change in storage or mail',
+        noteImagesRewriteMarkers("$literal\n[image:new-1]", ['new-1' => 72]) === "$literal\n[image:72]"
+        && noteImagesPlainText("$literal\n[image:72]") === "$literal\n[image]");
+    TicketEntries::edit($conn, $cx($own), $t1, 'note', $nOwn, "$tag mine, corrected");
+
     // Use real multipart uploads. Even a rejected upload must leave the note
     // and its documents untouched. Register any files we create before checks.
     $png = $made['files'][] = tempnam(sys_get_temp_dir(), 'zz_note_');
