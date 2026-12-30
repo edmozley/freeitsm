@@ -119,7 +119,9 @@ function knowledgeFeedbackTellOwner(PDO $conn, int $articleId, array $who, strin
             'entity_type' => 'knowledge_article',
             'entity_id'   => $articleId,
             'title'       => (string)$row['title'],
-            'body'        => ($what === 'outdated' ? 'Reported as outdated: ' : 'Not helpful: ') . mb_substr($comment, 0, 300),
+            'body' => I18n::tFor(NotificationsService::languages($conn, [$row['tell']])[$row['tell']] ?? 'en',
+                $what === 'outdated' ? 'common.bell.outdated' : 'common.bell.unhelpful',
+                ['comment' => mb_substr($comment, 0, 300)]),
             'actor_id'    => !empty($who['analyst_id']) ? (int)$who['analyst_id'] : 0,
             'reason'      => 'owner',
         ]);

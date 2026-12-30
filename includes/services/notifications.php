@@ -39,8 +39,52 @@
 require_once __DIR__ . '/../service_context.php';
 require_once __DIR__ . '/../entity_links.php';   // entityLink() — the one record→URL map
 
+require_once __DIR__ . '/../i18n.php';
+
 class NotificationsService
 {
+    /**
+     * Bell titles and details are snapshots, sometimes sent by cron. Read the
+     * recipients' choices in one go. Never inherit the person doing the work's
+     * language. As for task assignment mail, there is no browser fallback here.
+     *
+     * @return array<int,string> analyst id => saved interface language
+     */
+    public static function languages(PDO $conn, array $analystIds): array
+    {
+        $ids = array_unique(array_map('intval', $analystIds));
+        if (!$ids) return [];
+        try {
+            $marks = implode(',', array_fill(0, count($ids), '?'));
+            $st = $conn->prepare("SELECT analyst_id, preference_value FROM user_preferences
+                WHERE preference_key = 'interface_language' AND analyst_id IN ($marks)");
+            $st->execute(array_values($ids));
+            return $st->fetchAll(PDO::FETCH_KEY_PAIR);
+        } catch (Throwable $e) {
+            // A missing preference table on an older install must not lose an alert.
+            error_log('[notifications] Could not read recipient languages: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /** Portal ids belong to a separate table, even when an analyst has the same number. */
+    public static function portalLanguage(PDO $conn, int $userId): string
+    {
+        require_once __DIR__ . '/../portal_preferences.php';
+        return (string)portalPrefGet($conn, $userId, PORTAL_LANGUAGE_KEY, 'en');
+    }
+
+    /** Catalogue requests and purchase orders share the same bell wording. */
+    public static function stepText(string $locale, ?array $step, bool $reminder): string
+    {
+        $text = '';
+        if ($step) {
+            $text = I18n::tFor($locale, 'common.bell.step', ['n' => $step['position'], 'total' => $step['count']]);
+            if ($step['name'] !== '') $text .= ': ' . $step['name'];
+        }
+        return $reminder ? trim(I18n::tFor($locale, 'common.bell.reminder', ['step' => $text])) : $text;
+    }
+
     /**
      * How long a repeat event folds into the existing row rather than making a
      * new one. Long enough to absorb "status, then priority, then a note" as one

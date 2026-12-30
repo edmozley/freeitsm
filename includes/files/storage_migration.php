@@ -199,8 +199,7 @@ function storageMigrateEnd(PDO $conn, string $what, string $from, ?int $actorId 
     filesAudit($conn, $actorId ?? 0, 'settings', ['path' => '(Settings: storage)'], $audit);
     // Storage series N1: administrators are told a move ended (and whether old copies went).
     require_once __DIR__ . '/../storage/notify.php';
-    $how = ['old_copies_removed' => 'the old copies were removed', 'finished_kept_old_copies' => 'the old copies were kept',
-            'ended_same_location_nothing_deleted' => 'the old and new places turned out to be one, so nothing was deleted'][$what] ?? $what;
-    storageNotifyAdmins($conn, $unfinished ? 'Files storage move: finished files cleared' : 'Files storage move finished',
-        "Moving Files from $from: $how." . ($unfinished ? " Files still to copy: $unfinished." : ''), 'files_storage', $actorId);
+    storageNotifyAdmins($conn, $unfinished ? 'partial_move' : 'move', [
+        'from' => $from, 'outcome' => $what, 'count' => $unfinished,
+    ], 'files_storage', $actorId);
 }

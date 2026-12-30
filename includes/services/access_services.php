@@ -216,7 +216,7 @@ class AccessServicesService
                 NotificationsService::notify($conn, [
                     'portal_user_id' => $uid, 'event_type' => 'access.emergency_add', 'entity_type' => 'access_service_owned',
                     'entity_id' => $serviceId, 'entity_ref' => $person, 'title' => (string)($svc['name'] ?? ''),   // the ref names who was added
-                    'body' => t('access.emergency.body', ['person' => $person, 'by' => $actor->actorName ?: '-', 'reason' => $reason]),
+                    'body' => I18n::tFor(NotificationsService::portalLanguage($conn, $uid), 'access.emergency.body', ['person' => $person, 'by' => $actor->actorName ?: '-', 'reason' => $reason]),
                     'actor_name' => $actor->actorName ?: null,
                 ]);
             }
@@ -1744,7 +1744,7 @@ class AccessServicesService
                 'portal_user_id' => (int)$g['user_id'], 'event_type' => 'access.given', 'entity_type' => 'access_grant',
                 'entity_id' => (int)$g['id'], 'entity_ref' => '#' . (int)$g['submission_id'],
                 'title' => (string)$r['service_name'],
-                'body' => t('access.given.body', ['requester' => (string)$r['requester'], 'request' => (int)$g['submission_id']]),
+                'body' => I18n::tFor(NotificationsService::portalLanguage($conn, (int)$g['user_id']), 'access.given.body', ['requester' => (string)$r['requester'], 'request' => (int)$g['submission_id']]),
                 'actor_user_id' => (int)$r['submitted_by_user_id'], 'actor_name' => (string)$r['requester'],
             ]);
         } catch (Throwable $e) {
@@ -2110,10 +2110,13 @@ class AccessServicesService
             }
             if (!empty($c['triggered_by_analyst_id'])) $who[] = (int)$c['triggered_by_analyst_id'];
             $what = ($c['action'] ?? 'add') === 'remove' ? 'remove' : 'add';
-            $title = trim(($c['person_name'] ?? '') !== ''
-                ? "Could not $what " . $c['person_name'] . ($what === 'add' ? ' to ' : ' from ') . $name
-                : "An access change failed: $name");
+            $languages = NotificationsService::languages($conn, $who);
+            if (($c['person_name'] ?? '') === '') $what = 'failed';
             foreach (array_unique($who) as $aid) {
+                $locale = $languages[$aid] ?? 'en';
+                $title = I18n::tFor($locale, 'common.bell.' . $what, [
+                    'name' => $c['person_name'] ?? '', 'service' => $name,
+                ]);
                 NotificationsService::notify($conn, [
                     'analyst_id'  => $aid,
                     'event_type'  => 'access.change_failed',
@@ -2121,7 +2124,7 @@ class AccessServicesService
                     'entity_id'   => $serviceId,
                     'title'       => $title,
                     'body'        => mb_substr($message, 0, 480),
-                    'actor_name'  => 'Access services',
+                    'actor_name'  => I18n::tFor($locale, 'common.bell.access'),
                 ]);
             }
         } catch (Throwable $e) {

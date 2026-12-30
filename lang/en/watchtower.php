@@ -522,4 +522,10 @@ return [
         'prefs_key_once'    => 'Copy this key into the extension settings now - it is shown only once.',
         'unknown_extension' =>'This is not the published FreeITSM extension (its id is {id}). Only allow it if your IT team installed it for you.',
     ],
+    'bell' => [
+        'unread' => '{n} unread',
+        'all_read' => 'All read',
+        'empty' => 'Nothing in your bell.',
+        'note' => 'Mark them read from the bell in FreeITSM.',
+    ],
 ];

@@ -217,11 +217,13 @@ function portalRegistrationTellAdmins(PDO $conn, string $email): void
         // The bell words the event itself (common.notifications.event.portal.registration_pending,
         // in the administrator's own language); title and body are data - the
         // page's name, as help.unanswered does, and the address.
-        foreach ($conn->query("SELECT id FROM analysts WHERE is_admin = 1 AND COALESCE(is_active, 1) = 1")->fetchAll(PDO::FETCH_COLUMN) as $id) {
+        $admins = $conn->query("SELECT id FROM analysts WHERE is_admin = 1 AND COALESCE(is_active, 1) = 1")->fetchAll(PDO::FETCH_COLUMN);
+        $languages = NotificationsService::languages($conn, $admins);
+        foreach ($admins as $id) {
             NotificationsService::notify($conn, [
                 'analyst_id' => (int)$id, 'event_type' => 'portal.registration_pending',
                 'entity_type' => 'portal_registration', 'entity_id' => 1,
-                'title' => 'Portal sign-ups',
+                'title' => I18n::tFor($languages[$id] ?? 'en', 'system.security.reg_heading'),
                 'body'  => mb_substr($email, 0, 500),
                 'actor_name' => null,
             ]);

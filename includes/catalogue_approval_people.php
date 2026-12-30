@@ -534,7 +534,7 @@ function catalogueTellApprovers(PDO $conn, array $sub, bool $reminder = false): 
     require_once __DIR__ . '/services/notifications.php';
     $p = catalogueStepProgress($sub);
     $stepText = $p ? 'Step ' . $p['position'] . ' of ' . $p['count'] . ($p['name'] !== '' ? ': ' . $p['name'] : '') : '';
-    $body = $reminder ? trim('Reminder. ' . $stepText) : $stepText;
+
 
     $staff = []; $people = [];
     if (!empty($sub['approver_kind'])) {
@@ -546,8 +546,10 @@ function catalogueTellApprovers(PDO $conn, array $sub, bool $reminder = false): 
             ? [] : [(int)$sub['approver_id']];
     }
     $told = [];
+    $languages = NotificationsService::languages($conn, $staff);
     foreach (array_unique($staff) as $aid) {
         if (!NotificationsService::typeEnabled($conn, $aid, 'catalogue_request.awaiting')) continue;
+        $body = NotificationsService::stepText($languages[$aid] ?? 'en', $p ?: null, $reminder);
         if (NotificationsService::notify($conn, [
             'analyst_id' => $aid, 'event_type' => 'catalogue_request.awaiting', 'entity_type' => 'catalogue_request',
             'entity_id' => (int)$sub['id'], 'entity_ref' => '#' . (int)$sub['id'],
@@ -556,6 +558,7 @@ function catalogueTellApprovers(PDO $conn, array $sub, bool $reminder = false): 
     }
     foreach (array_unique($people) as $uid) {
         try {
+            $body = NotificationsService::stepText(NotificationsService::portalLanguage($conn, $uid), $p ?: null, $reminder);
             if (NotificationsService::notify($conn, [
                 'portal_user_id' => $uid, 'event_type' => 'catalogue_request.awaiting', 'entity_type' => 'catalogue_request',
                 'entity_id' => (int)$sub['id'], 'entity_ref' => '#' . (int)$sub['id'],
