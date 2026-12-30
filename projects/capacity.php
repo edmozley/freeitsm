@@ -33,7 +33,7 @@ $translationNamespaces = ['common', 'projects'];
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/projects.css?v=66">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=210">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=211">
 </head>
 <body data-mobile-module="projects" data-mobile-page="projects-capacity">
     <?php include 'includes/header.php'; ?>
@@ -56,6 +56,6 @@ $translationNamespaces = ['common', 'projects'];
 
     <script src="../assets/js/projects.js?v=14"></script>
     <script src="../assets/js/projects-capacity.js?v=4"></script>
-    <script src="../assets/js/mobile.js?v=94"></script>
+    <script src="../assets/js/mobile.js?v=95"></script>
 </body>
 </html>

@@ -91,7 +91,7 @@ $t = fn(string $k) => htmlspecialchars(t('system.integrations.' . $k));
         .zbx-act-error { color:var(--danger-text,#991b1b); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=210">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=211">
     <?php echo Tz::scriptTag(); ?>
 </head>
 <body data-mobile-module="system" data-mobile-page="integrations-zabbix">
@@ -384,6 +384,6 @@ $t = fn(string $k) => htmlspecialchars(t('system.integrations.' . $k));
     })();
     </script>
     <script src="../../assets/js/tz.js?v=5"></script>
-    <script src="../../assets/js/mobile.js?v=94"></script>
+    <script src="../../assets/js/mobile.js?v=95"></script>
 </body>
 </html>

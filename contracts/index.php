@@ -191,7 +191,7 @@ $translationNamespaces = ['common', 'contracts'];
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
     <link rel="stylesheet" href="../assets/css/contract-dp.css?v=1">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=210">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=211">
 </head>
 <body data-mobile-module="contracts" data-mobile-page="contracts-list">
     <?php include 'includes/header.php'; ?>
@@ -591,6 +591,6 @@ $translationNamespaces = ['common', 'contracts'];
             return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
     </script>
-    <script src="../assets/js/mobile.js?v=94"></script>
+    <script src="../assets/js/mobile.js?v=95"></script>
 </body>
 </html>

@@ -67,7 +67,7 @@ $translationNamespaces = ['common', 'war-room'];
         }
     </style>
     <!-- Mobile: LAYER 16h — the guide body is already responsive; this adds the app shell. -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=210">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=211">
 </head>
 <body data-mobile-module="war-room" data-mobile-page="war-room-help">
     <?php include 'includes/header.php'; ?>
@@ -482,6 +482,6 @@ $translationNamespaces = ['common', 'war-room'];
             });
         });
     </script>
-    <script src="../assets/js/mobile.js?v=94"></script>
+    <script src="../assets/js/mobile.js?v=95"></script>
 </body>
 </html>

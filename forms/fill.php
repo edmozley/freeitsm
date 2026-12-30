@@ -376,7 +376,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
         .fill-task-banner { margin: -4px 0 14px; padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px);
             background: var(--accent-soft, #eef4ff); color: var(--text, #333); border: 1px solid var(--border, #ddd); }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=210">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=211">
 </head>
 <body<?php echo $embed ? ' class="fill-embed"' : ''; ?>>
     <?php if (!$embed) include 'includes/header.php'; ?>
@@ -1233,6 +1233,6 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
     </script>
     <!-- Mobile layer. Adds the views hamburger and the module drawer on a phone.
          Loaded last so it can wrap the page's own globals rather than edit them. -->
-    <script src="../assets/js/mobile.js?v=94"></script>
+    <script src="../assets/js/mobile.js?v=95"></script>
 </body>
 </html>

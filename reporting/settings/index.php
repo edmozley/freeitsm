@@ -83,7 +83,7 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
         .rs-switch.rs-gap { margin-top: 10px; }
         .rs-saved { font-size: var(--font-size-md, 13px); color: var(--success-text, #155724); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=210">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=211">
 </head>
 <body data-mobile-module="reporting" data-mobile-page="settings">
     <div class="settings-shell">
@@ -253,6 +253,6 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
     </script>
     <?php endif; ?>
     <?php if ($mayAi): ?><script src="../../assets/js/ai-settings.js?v=6"></script><?php endif; ?>
-    <script src="../../assets/js/mobile.js?v=94"></script>
+    <script src="../../assets/js/mobile.js?v=95"></script>
 </body>
 </html>

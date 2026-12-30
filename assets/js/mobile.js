@@ -5800,17 +5800,14 @@
 
    The page is a sidebar (search, the five figures, quick links, New contract)
    stacked over the contract cards, so the cards started a screen and a half
-   down. On a phone it becomes two views and a footer, the tickets rota's
-   switcher shape (fixed, bottom, z-index 1200, env() for the home indicator):
+   down. On a phone it becomes two views, switched from the shared task bar:
 
      Overview   the figures and quick links (the sidebar)
-     Contracts  the list on its own
-     Search     the page's own search modal (openSearchModal)
-     Add        the sidebar's New contract link (edit.php)
-     Filter     a sheet built FROM the page's #partyFilter options; picking
-                one sets the real select and fires its change, so
-                loadContracts() does the work exactly as on desktop. A dot on
-                the button says a filter is on while the select is hidden.
+     Contracts  the list on its own - with a quick search box at its top and
+                the shared Filter sheet (MOBILE POLISH PAGES), round 2
+
+   Until round 2 this was a footer of its own with Search (a one-box panel, not
+   an advanced search) and a Filter sheet that knew only the party drop-down.
 
    The view is ONE attribute on <body>; CSS does the hiding. Which view you
    were on is remembered per browser (a convenience, so wrapped in try).
@@ -5839,79 +5836,30 @@
     }
     /** Wraps SVG path markup in a stroked 24px icon for the Contracts list phone footer. */
     var SVG = function (p) {
-        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+        return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     };
+    /* Round 2 (Ed): Search and Filter left this layer - Search was one text box
+       in a panel (no advanced search, Style Guide rule 9), so the list has a
+       quick search box at the top; Filter is the shared sheet (MOBILE POLISH
+       PAGES), which also takes the data-protection tick. Overview / Contracts
+       are buttons on that SAME shared bar - no second bar of this page's own. */
     var ITEMS = [
         { id: 'overview', label: tr('contracts.list.overview', 'Overview'),
           icon: SVG('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>') },
         { id: 'list', label: tr('contracts.nav.contracts', 'Contracts'),
-          icon: SVG('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>') },
-        { id: 'search', label: tr('common.search', 'Search'),
-          icon: SVG('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>') },
-        // New contract is in the action row at the top of the page (#185).
-        { id: 'filter', label: tr('common.filter', 'Filter'),
-          icon: SVG('<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>') }
+          icon: SVG('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>') }
     ];
-
-    var bar = document.createElement('nav');
-    bar.className = 'ctr-mbar';
-    bar.style.display = 'none';
     var btns = {};
     ITEMS.forEach(function (it) {
         var b = document.createElement('button');
         b.type = 'button';
-        b.className = 'ctr-mbar-btn';
-        b.setAttribute('data-act', it.id);
-        b.innerHTML = it.icon + '<span>' + esc(it.label) + '</span>';
-        b.addEventListener('click', function () { act(it.id); });
-        bar.appendChild(b);
+        b.className = 'mobile-taskbar-btn';
+        b.setAttribute('aria-label', it.label);
+        b.innerHTML = it.icon + '<span class="mobile-taskbar-label">' + esc(it.label) + '</span>';
+        b.addEventListener('click', function () { setView(it.id); });
         btns[it.id] = b;
     });
-    document.body.appendChild(bar);
-
-    // The filter sheet: one row per option of the real select.
-    var sheet = document.createElement('div');
-    sheet.className = 'ctr-filter-sheet';
-    sheet.style.display = 'none';
-    document.body.appendChild(sheet);
-
-    /**
-     * Builds the Contracts list filter sheet with one option per entry in the real party filter, marking
-     * the current one.
-     */
-    function buildSheet() {
-        if (!select) return;
-        var title = select.getAttribute('aria-label') || tr('common.filter', 'Filter');
-        var html = '<div class="cfs-panel" role="dialog" aria-label="' + esc(title) + '">' +
-                   '<div class="cfs-head"><span>' + esc(title) + '</span>' +
-                   '<button type="button" class="cfs-close">' + esc(tr('common.close', 'Close')) + '</button></div>';
-        Array.prototype.forEach.call(select.options, function (o, i) {
-            html += '<button type="button" class="cfs-opt' + (o.value === select.value ? ' on' : '') +
-                    '" data-i="' + i + '">' + esc(o.textContent) + '</button>';
-        });
-        sheet.innerHTML = html + '</div>';
-        sheet.querySelector('.cfs-close').addEventListener('click', closeSheet);
-        Array.prototype.forEach.call(sheet.querySelectorAll('.cfs-opt'), function (el) {
-            el.addEventListener('click', function () {
-                select.selectedIndex = parseInt(el.getAttribute('data-i'), 10);
-                select.dispatchEvent(new Event('change', { bubbles: true }));
-                syncDot();
-                closeSheet();
-                setView('list');
-            });
-        });
-    }
-    /** Rebuilds and opens the Contracts list filter sheet. */
-    function openSheet() { buildSheet(); sheet.style.display = 'flex'; }
-    /** Hides the Contracts list filter sheet. */
-    function closeSheet() { sheet.style.display = 'none'; }
-    sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
-
-    /** Shows a dot on the Contracts list Filter footer button while a party filter is set. */
-    function syncDot() {
-        btns.filter.classList.toggle('has-dot', !!(select && select.value));
-    }
 
     /**
      * Switches the Contracts list phone view between Overview and Contracts, remembers it in localStorage
@@ -5919,45 +5867,44 @@
      */
     function setView(v) {
         document.body.setAttribute('data-contracts-view', v);
-        btns.overview.setAttribute('aria-pressed', v === 'overview' ? 'true' : 'false');
-        btns.list.setAttribute('aria-pressed', v === 'list' ? 'true' : 'false');
+        ['overview', 'list'].forEach(function (k) {
+            btns[k].classList.toggle('is-on', v === k);
+            btns[k].setAttribute('aria-pressed', v === k ? 'true' : 'false');
+        });
         try { localStorage.setItem(KEY, v); } catch (e) {}
         window.scrollTo(0, 0);
         var lay = document.querySelector('.contracts-layout');
         if (lay) lay.scrollTop = 0;
     }
 
-    /**
-     * Runs a Contracts list phone footer action - switch view, open the search modal or open the
-     * filter sheet.
-     */
-    function act(id) {
-        if (id === 'overview' || id === 'list') setView(id);
-        else if (id === 'search' && typeof window.openSearchModal === 'function') window.openSearchModal();
-        else if (id === 'filter') openSheet();
-    }
+    // Picking a filter (in the shared sheet) shows the list it filtered.
+    [select, document.getElementById('dpOpenFilter')].forEach(function (el) {
+        if (el) el.addEventListener('change', function () { if (mq.matches) setView('list'); });
+    });
 
     /**
-     * Shows the Contracts list phone footer at phone width with the remembered view, or on desktop clears
-     * the view and closes the filter sheet.
+     * Shows the Contracts views at phone width with the remembered one, or on desktop clears the view.
      */
     function sync() {
         if (mq.matches) {
             var v = 'overview';
             try { v = localStorage.getItem(KEY) || 'overview'; } catch (e) {}
             setView(v === 'list' ? 'list' : 'overview');
-            bar.style.display = '';
-            syncDot();
-            if (!select) btns.filter.style.display = 'none';
         } else {
             document.body.removeAttribute('data-contracts-view');
-            bar.style.display = 'none';
-            closeSheet();
         }
     }
-    sync();
-    if (mq.addEventListener) { mq.addEventListener('change', sync); }
-    else if (mq.addListener) { mq.addListener(sync); }
+    // The shared bar is built by the MOBILE POLISH block further down this file,
+    // so the two buttons go in once this script has finished running.
+    setTimeout(function () {
+        var bar = document.querySelector('body > .mobile-taskbar-shared');
+        if (!bar) return;
+        bar.insertBefore(btns.list, bar.firstChild);
+        bar.insertBefore(btns.overview, btns.list);
+        sync();
+        if (mq.addEventListener) { mq.addEventListener('change', sync); }
+        else if (mq.addListener) { mq.addListener(sync); }
+    }, 0);
 })();
 
 /* ==========================================================================
@@ -7082,6 +7029,22 @@
           filters: { from: '.date-selector-container', move: ['#mcFilter'] },
           hide: ['label[for="checkDate"]', '.date-selector-container .btn-today', '.date-selector-container .btn-pdf'],
           vh: ['#checkDate'] },
+        // Round 2 (Ed: "a task bar to switch between applications, components etc"):
+        // Software - Applications / Components / All switch between lists, so they
+        // ARE the task bar (as the Folders pane's Department / Team / Analyst); the
+        // strip, which wobbled 17px sideways, leaves the top. The count is in the title.
+        // Round 2 (Ed: "repetition in heading and no quick search bar ... the search
+        // button does not give advanced search"): Contracts. Its search was one text
+        // box in a panel - no advanced search, so no Search icon (rule 9): a quick
+        // search box at the top of the list instead. Both filters into the sheet (the
+        // data-protection tick had no way in on a phone). Overview / Contracts join
+        // this bar from the Contracts layer (they switch views, not lists).
+        { on: '.contracts-main #contractsList',
+          quickSearch: { before: '.contracts-main > .section-card', items: '#contractsList > tr', watch: '#contractsList' },
+          filters: { from: '.contracts-main .section-header', move: ['#partyFilter', '.contracts-main .dp-filter'] } },
+        { on: '.software-container .filter-tabs',
+          tabs: { from: '.software-container .filter-tabs .filter-tab', icons: ['app', 'box', 'layers'] },
+          hide: ['.software-container .filter-tabs'] },
         { on: '.access-container #asTable',
           cards: { box: '#asBody', table: '#asTable', ref: -1, title: 0, status: -1, fields: [1, 2, 3, 4], actions: 5, tapOpens: true } }
     ];
@@ -7132,7 +7095,10 @@
         tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
         calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
         clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
-        pdf: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>'
+        pdf: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>',
+        app: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="7" y1="6.5" x2="7.01" y2="6.5"/><line x1="10" y1="6.5" x2="10.01" y2="6.5"/>',
+        box: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+        layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'
     };
     (page.buttons || []).forEach(function (bd) {
         var src = document.querySelector(bd.proxy);
@@ -7155,6 +7121,32 @@
             }
         });
     });
+
+    // ---- tabs on the task bar (round 2, Ed - Software) ----
+    //   tabs: { from: '<each of the page's tab buttons>', icons: ['app', 'box', ...] }
+    //   A strip that switches between LISTS (not a filter narrowing one list) is
+    //   the bar itself: one button per tab, the current one lit, each clicking the
+    //   page's own tab so its handler runs as on desktop. Hide the strip with
+    //   `hide`. The label is the tab's own words, without its count badge.
+    if (page.tabs) {
+        var tabSrc = Array.prototype.slice.call(document.querySelectorAll(page.tabs.from));
+        var tabSync = function () {
+            tabBtns.forEach(function (b, i) {
+                var on = tabSrc[i].classList.contains('active');
+                b.classList.toggle('is-on', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+        };
+        var tabBtns = tabSrc.map(function (t, i) {
+            var words = Array.prototype.filter.call(t.childNodes, function (n) { return n.nodeType === 3; })
+                .map(function (n) { return n.textContent; }).join(' ').trim() || t.textContent.trim();
+            return addBtn(svg(ICONS[(page.tabs.icons || [])[i]] || ''), words, function () { t.click(); tabSync(); });
+        });
+        tabSync();
+        if (window.MutationObserver) tabSrc.forEach(function (t) {
+            new MutationObserver(tabSync).observe(t, { attributes: true, attributeFilter: ['class'] });
+        });
+    }
 
     // ---- quick search (round 2, Style Guide rule 9) ----
     //   quickSearch: { before: '<the list>', items: '<each item>', carry: '<advanced search's field>' }
@@ -7185,7 +7177,9 @@
             qsWrap.appendChild(qsInput);
             qsBefore.parentNode.insertBefore(qsWrap, qsBefore);
             // The page redraws its list (a filter, a reload) - narrow the new one too.
-            if (window.MutationObserver) new MutationObserver(qsApply).observe(qsBefore, { childList: true });
+            // watch: where the rows are redrawn, when that is not `before` itself (Contracts' tbody).
+            var qsWatch = page.quickSearch.watch ? document.querySelector(page.quickSearch.watch) : qsBefore;
+            if (window.MutationObserver && qsWatch) new MutationObserver(qsApply).observe(qsWatch, { childList: true });
         }
     }
 

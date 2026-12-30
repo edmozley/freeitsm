@@ -81,7 +81,7 @@ $fileDir = aiActivityFileDir();
         .aia-text { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: var(--font-size-sm, 12px); background: var(--surface-hover); border-radius: var(--radius-md, 6px); padding: var(--space-3, 12px); max-height: 260px; overflow-y: auto; color: var(--text); }
         .aia-text-label { font-weight: 600; margin: var(--space-3, 12px) 0 var(--space-1, 4px); color: var(--text); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=210">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=211">
 </head>
 <body data-mobile-module="system" data-mobile-page="ai-activity">
     <?php include '../includes/header.php'; ?>
@@ -270,6 +270,6 @@ $fileDir = aiActivityFileDir();
     })();
     </script>
     <?php endif; ?>
-    <script src="../../assets/js/mobile.js?v=94"></script>
+    <script src="../../assets/js/mobile.js?v=95"></script>
 </body>
 </html>

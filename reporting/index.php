@@ -132,7 +132,7 @@ $translationNamespaces = ['common', 'reporting'];
     </style>
     <!-- Mobile layer LAST, after this page's own <style> block, or a rule at
          equal specificity loses on document order (Techniques §9). -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=210">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=211">
 </head>
 <body data-mobile-module="reporting" data-mobile-page="rep-landing">
     <?php include 'includes/header.php'; ?>
@@ -192,6 +192,6 @@ $translationNamespaces = ['common', 'reporting'];
             </div>
         </div>
     </div>
-    <script src="../assets/js/mobile.js?v=94"></script>
+    <script src="../assets/js/mobile.js?v=95"></script>
 </body>
 </html>

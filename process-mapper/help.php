@@ -59,7 +59,7 @@ $translationNamespaces = ['common', 'process-mapper'];
         }
     </style>
     <!-- Mobile layer: linked AFTER this page's own CSS so its @media rules win on ties. -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=210">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=211">
 </head>
 <body data-mobile-module="process-mapper">
     <?php include 'includes/header.php'; ?>
@@ -492,6 +492,6 @@ $translationNamespaces = ['common', 'process-mapper'];
             });
         });
     </script>
-    <script src="../assets/js/mobile.js?v=94"></script>
+    <script src="../assets/js/mobile.js?v=95"></script>
 </body>
 </html>
