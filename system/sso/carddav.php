@@ -216,7 +216,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
         @media (max-width: 700px) { .prov-wrap.sys-page { padding: 14px var(--space-3, 12px) 50px; } }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=211">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=212">
 </head>
 <body data-mobile-module="system" data-mobile-page="sso-carddav">
 <?php include '../includes/header.php'; ?>

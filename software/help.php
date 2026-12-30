@@ -44,7 +44,7 @@ $translationNamespaces = ['common', 'software'];
             --on-accent:    var(--sw-on-accent);
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=211">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=212">
 </head>
 <body>
     <?php include 'includes/header.php'; ?>
@@ -478,6 +478,6 @@ $translationNamespaces = ['common', 'software'];
             });
         });
     </script>
-    <script src="../assets/js/mobile.js?v=95"></script>
+    <script src="../assets/js/mobile.js?v=96"></script>
 </body>
 </html>

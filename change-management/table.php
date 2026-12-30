@@ -38,7 +38,7 @@ $translationNamespaces = ['common', 'change-management'];
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/change-management.css?v=20">
     <link rel="stylesheet" href="../assets/css/data-table.css?v=7">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=211">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=212">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../assets/js/tz.js?v=5"></script>
@@ -64,6 +64,6 @@ $translationNamespaces = ['common', 'change-management'];
     <script src="../assets/js/change-risk.js?v=1"></script>
     <?php require_once '../includes/changes/field_labels.php'; echo changeFieldLabelsScript(connectToDatabase()); /* GH #435: fields' own names */ ?>
     <script src="../assets/js/change-table.js?v=9"></script>
-    <script src="../assets/js/mobile.js?v=95"></script>
+    <script src="../assets/js/mobile.js?v=96"></script>
 </body>
 </html>

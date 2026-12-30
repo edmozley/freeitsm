@@ -34,7 +34,7 @@ $translationNamespaces = ['common', 'tasks'];
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=211">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=212">
 </head>
 <body data-analyst-id="<?php echo $_SESSION['analyst_id'] ?? ''; ?>"<?php echo $tasksReadOnly ? ' class="module-read-only"' : ''; ?>>
     <?php include '../includes/header.php'; ?>
@@ -136,6 +136,6 @@ $translationNamespaces = ['common', 'tasks'];
     <script src="../../assets/js/tasks-quick-panel.js?v=5"></script>
     <script src="../../assets/js/tasks-hover-card.js?v=1"></script>
     <script src="../../assets/js/tasks-timeline.js?v=14"></script>
-    <script src="../../assets/js/mobile.js?v=95"></script>
+    <script src="../../assets/js/mobile.js?v=96"></script>
 </body>
 </html>

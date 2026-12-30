@@ -42,7 +42,7 @@ $ready = ConsumablesService::ready($conn);
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/money.js?v=1"></script>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=211">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=212">
 </head>
 <body>
     <?php include '../includes/header.php'; ?>

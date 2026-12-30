@@ -45,7 +45,7 @@ $S = fn(string $k, array $p = []) => htmlspecialchars(t('access.settings.' . $k,
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/forms-access-services.css?v=4">
     <link rel="stylesheet" href="../../assets/css/access.css?v=18">
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=211">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=212">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -198,6 +198,6 @@ $S = fn(string $k, array $p = []) => htmlspecialchars(t('access.settings.' . $k,
         </div>
     </div>
 
-    <script src="../../assets/js/mobile.js?v=95"></script>
+    <script src="../../assets/js/mobile.js?v=96"></script>
 </body>
 </html>

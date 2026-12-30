@@ -80,7 +80,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         .dmp-pick select { padding: 6px 10px; }
         .dmp-split { border-top: 1px solid var(--border-soft, #f0f0f0); margin-top: var(--space-4, 16px); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=211">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=212">
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
 </head>
@@ -151,6 +151,6 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         show();
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=95"></script>
+    <script src="../../assets/js/mobile.js?v=96"></script>
 </body>
 </html>

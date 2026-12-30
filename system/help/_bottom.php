@@ -45,6 +45,6 @@
             });
         })();
     </script>
-    <script src="../../assets/js/mobile.js?v=95"></script>
+    <script src="../../assets/js/mobile.js?v=96"></script>
 </body>
 </html>

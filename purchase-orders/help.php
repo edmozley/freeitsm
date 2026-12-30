@@ -135,7 +135,7 @@ function helpBody(string $id, array $keys): string
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/help.css?v=6">
     <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=32">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=211">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=212">
 </head>
 <body data-mobile-module="purchase-orders" data-mobile-page="purchase-orders-help">
     <?php include 'includes/header.php'; ?>
@@ -192,6 +192,6 @@ function helpBody(string $id, array $keys): string
             if (el) helpMain.scrollTo({ top: helpMain.scrollTop + (el.getBoundingClientRect().top - helpMain.getBoundingClientRect().top) - 20, behavior: 'smooth' });
         }));
     </script>
-    <script src="../assets/js/mobile.js?v=95"></script>
+    <script src="../assets/js/mobile.js?v=96"></script>
 </body>
 </html>

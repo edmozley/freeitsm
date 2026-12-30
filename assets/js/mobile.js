@@ -3048,7 +3048,9 @@
 
 /* ====================================================================
    CONTRACTS — Overview / directory on the suppliers and contacts
-   screens, with a search pinned to the bottom  (#1377, Ed's request)
+   screens  (#1377, Ed's request; round 2 moved the switch to the shared
+   task bar, the search to the top, and made the figures tappable - see
+   the note inside the IIFE)
 
    ITS OWN top-level IIFE, for the reason the blocks above document.
 
@@ -3082,9 +3084,27 @@
    page at all and there is no desktop render to re-check.
    ==================================================================== */
 (function () {
+    /* Mobile polish round 2 (Ed, 2026-12-30: "In contracts->suppliers there is
+       no task bar and also you can't scroll or tap on any of the numbers"):
+         - Overview / Suppliers (or Contacts) are the SHARED task bar at the
+           bottom, not a switch across the top;
+         - the search is a quick search box at the top of the list (Style
+           Guide rule 9) - it was a bar pinned to the bottom (#1377, before
+           rule 9), standing where every other module has its task bar;
+         - each figure is TAPPABLE on a phone: it opens the list filtered to
+           that group and status, with a chip saying so (x clears it), and
+           "All" opens the whole list. The Overview shows only the figures
+           (Ed, polish pass 2), so the figures had to lead somewhere.
+       group/status: the cells a figure counts. A figure's words are the
+       cell's words, except the "none" groups (Uncategorised, No status, No
+       supplier), whose rows show "-". */
     var PAGES = {
-        'contracts-suppliers': { list: 'suppliersList', label: 'contracts.nav.suppliers' },
-        'contracts-contacts':  { list: 'contactsList',  label: 'contracts.nav.contacts'  }
+        'contracts-suppliers': { list: 'suppliersList', label: 'contracts.nav.suppliers',
+            group: 2, groupNone: 'contracts.suppliers.uncategorised',
+            status: 3, statusNone: 'contracts.suppliers.no_status' },
+        'contracts-contacts':  { list: 'contactsList',  label: 'contracts.nav.contacts',
+            group: 4, groupNone: 'contracts.list.no_supplier',
+            status: 5, statusNone: null }
     };
 
     var cfg = PAGES[document.body.getAttribute('data-mobile-page')];
@@ -3092,12 +3112,13 @@
 
     var tbody = document.getElementById(cfg.list);
     var main  = document.querySelector('.contracts-main');
+    var side  = document.querySelector('.contracts-sidebar');
     if (!tbody || !main) return;
 
     var mq = window.matchMedia('(max-width: 768px)');
 
     /**
-     * Translates a key for the Contracts suppliers/contacts directory view, falling back to the given
+     * Translates a key for the Contracts suppliers/contacts phone views, falling back to the given
      * English when the key is missing.
      */
     function t(key, fallback) {
@@ -3105,65 +3126,83 @@
         var got = window.t(key);
         return (got && got !== key) ? got : fallback;
     }
+    function svg(p) {
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+    }
 
-    /* ---- the switch ------------------------------------------------ */
-    var sw = document.createElement('div');
-    sw.className = 'con-viewswitch';
-    sw.style.display = 'none';        // the corollary: injected chrome is
-                                      // hidden until syncChrome() reveals it
-    var bOverview  = document.createElement('button');
-    var bDirectory = document.createElement('button');
-    bOverview.type = bDirectory.type = 'button';
-    bOverview.className  = 'con-vs-btn';
-    bDirectory.className = 'con-vs-btn';
-    bOverview.textContent  = t('contracts.list.overview', 'Overview');
-    bDirectory.textContent = t(cfg.label, 'Directory');
-    sw.appendChild(bOverview);
-    sw.appendChild(bDirectory);
-    /* ⚠️ ABOVE the figures, not between them and the list. It went in before
-       `.contracts-main` first, which put it after the strip — so the control
-       that decides whether the strip is showing sat underneath the strip. A
-       switch belongs above everything it switches. `.contracts-layout` is the
-       flex column holding both panes, so its first child is the top of the
-       page proper. */
-    var layout = document.querySelector('.contracts-layout');
-    if (layout) { layout.insertBefore(sw, layout.firstChild); }
-    else { main.parentNode.insertBefore(sw, main); }
-
-    /* ---- the search bar -------------------------------------------- */
+    /* ---- the task bar (the shared one's classes - a div, never a nav:
+       style.css gives nav a display that beats [hidden], Code traps) ---- */
     var bar = document.createElement('div');
-    bar.className = 'con-dirsearch';
-    bar.style.display = 'none';
+    bar.setAttribute('role', 'toolbar');
+    bar.className = 'mobile-taskbar mobile-taskbar-shared';
+    bar.hidden = true;
+    function addBtn(icon, label, fn) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mobile-taskbar-btn';
+        b.setAttribute('aria-label', label);
+        b.innerHTML = svg(icon) + '<span class="mobile-taskbar-label"></span>';
+        b.querySelector('.mobile-taskbar-label').textContent = label;
+        b.addEventListener('click', fn);
+        bar.appendChild(b);
+        return b;
+    }
+    var bOverview = addBtn('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+        t('contracts.list.overview', 'Overview'), function () { setView('overview'); });
+    var bDirectory = addBtn('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+        t(cfg.label, 'Directory'), function () { setView('directory'); });
+    document.body.appendChild(bar);
+
+    /* ---- the quick search box, and the chip of a tapped figure ---- */
+    var qs = document.createElement('div');
+    qs.className = 'm-quick-search con-qs';
+    qs.hidden = true;
     var input = document.createElement('input');
     input.type = 'search';
-    input.className = 'con-ds-input';
     input.setAttribute('autocomplete', 'off');
-    // `common.search` = "Search" — already translated everywhere.
     input.placeholder = t('common.search', 'Search');
-    // The switch's own label names the set being searched, so the input
-    // does not repeat it; but a screen reader has no switch in view.
-    input.setAttribute('aria-label', bDirectory.textContent + ' — ' + input.placeholder);
-    bar.appendChild(input);
-    document.body.appendChild(bar);
+    input.setAttribute('aria-label', bDirectory.getAttribute('aria-label') + ' - ' + input.placeholder);
+    qs.appendChild(input);
+    /* New, beside the search box (Style Guide rule 2, People's shape): the
+       page's "+ Add" link lives in a sidebar section hidden on a phone, and
+       this page has no action row - so a phone could not add one at all. */
+    var addLink = document.querySelector('.contracts-sidebar .sidebar-add-btn');
+    if (addLink) {
+        var nb = document.createElement('button');
+        nb.type = 'button';
+        nb.className = 'btn btn-primary con-qs-new';
+        nb.textContent = t('common.action_row.new', 'New');
+        nb.setAttribute('title', (addLink.textContent || '').replace(/^\s*\+\s*/, '').trim());
+        nb.addEventListener('click', function () { addLink.click(); });
+        qs.appendChild(nb);
+    }
+    var chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'con-fig-chip';
+    chip.hidden = true;
+    qs.appendChild(chip);
+    main.insertBefore(qs, main.firstChild);
 
     /* ---- filtering -------------------------------------------------
        Reads the rendered rows rather than the data behind them, so it
-       cannot get out of step with renderSuppliers()/renderContacts() and
-       needs nothing from either. */
+       cannot get out of step with renderSuppliers()/renderContacts(). */
     var empty = null;
+    var fig = null;                     // { group, status, text } of a tapped figure
 
     /** Tells a real Contracts supplier or contact row from the single-cell loading, empty or error row. */
     function rowIsRecord(tr) {
-        // ⚠️ The loading / empty / error row is a single `<td colspan>`.
-        // Filtering it would hide the page's own message and leave a
-        // blank panel — §11's empty-state warning, in a new place.
+        // ⚠️ The loading / empty / error row is a single `<td colspan>`; hiding
+        // it would leave a blank panel instead of the page's own message.
         return tr.cells.length > 1;
     }
+    function cellIs(tr, col, word, noneKey) {
+        var c = tr.cells[col];
+        var v = c ? (c.textContent || '').trim() : '';
+        if (v === word) return true;
+        return v === '-' && !!noneKey && word === t(noneKey, '');
+    }
 
-    /**
-     * Filters the Contracts suppliers or contacts list by the directory search text and shows a no-results
-     * line when nothing matches.
-     */
+    /** Filters the list by the search words and the tapped figure, with a no-results line. */
     function filter() {
         var q = (input.value || '').trim().toLowerCase();
         var rows = tbody.rows, shown = 0, any = false;
@@ -3171,6 +3210,8 @@
             if (!rowIsRecord(rows[i])) continue;
             any = true;
             var hit = !q || (rows[i].textContent || '').toLowerCase().indexOf(q) !== -1;
+            if (hit && fig) hit = cellIs(rows[i], cfg.group, fig.group, cfg.groupNone)
+                               && cellIs(rows[i], cfg.status, fig.status, cfg.statusNone);
             rows[i].style.display = hit ? '' : 'none';
             if (hit) shown++;
         }
@@ -3180,58 +3221,71 @@
             empty.textContent = t('contracts.list.no_results', 'No results found');
             tbody.parentNode.parentNode.appendChild(empty);
         }
-        empty.style.display = (any && q && shown === 0) ? 'block' : 'none';
+        empty.style.display = (any && (q || fig) && shown === 0) ? 'block' : 'none';
     }
 
-    /** Shows every Contracts suppliers or contacts row again and hides the no-results line. */
+    /** Shows every row again and hides the no-results line. */
     function clearFilter() {
         var rows = tbody.rows;
         for (var i = 0; i < rows.length; i++) rows[i].style.display = '';
         if (empty) empty.style.display = 'none';
     }
 
+    function setFig(f) {
+        fig = f;
+        chip.hidden = !f;
+        if (f) chip.textContent = f.text + '  \u00d7';
+        if (f) chip.setAttribute('aria-label', f.text + ' - ' + t('common.clear', 'Clear'));
+    }
+    chip.addEventListener('click', function () { setFig(null); filter(); });
+
+    /* A tap on a figure: delegated, because renderOverview() rebuilds them. */
+    if (side) side.addEventListener('click', function (e) {
+        if (!mq.matches) return;
+        if (e.target.closest('.sidebar-total')) { setFig(null); input.value = ''; setView('directory'); return; }
+        var st = e.target.closest('.sidebar-stat');
+        if (!st || !side.contains(st)) return;
+        var h = st.previousElementSibling;
+        while (h && h.tagName !== 'H4') h = h.previousElementSibling;
+        var status = ((st.querySelector('span') || {}).textContent || '').trim();
+        var group = h ? (h.textContent || '').trim() : '';
+        input.value = '';
+        setFig({ group: group, status: status, text: group + ' \u00b7 ' + status });
+        setView('directory');
+    });
+
     /* ---- view state ------------------------------------------------- */
     function setView(v) {
         document.body.setAttribute('data-contracts-view', v);
-        bOverview.classList.toggle('active',  v === 'overview');
-        bDirectory.classList.toggle('active', v === 'directory');
-        bOverview.setAttribute('aria-pressed',  v === 'overview'  ? 'true' : 'false');
-        bDirectory.setAttribute('aria-pressed', v === 'directory' ? 'true' : 'false');
-        if (v === 'directory') { filter(); }
+        [[bOverview, 'overview'], [bDirectory, 'directory']].forEach(function (p) {
+            p[0].classList.toggle('is-on', v === p[1]);
+            p[0].setAttribute('aria-pressed', v === p[1] ? 'true' : 'false');
+        });
+        if (v === 'directory') { filter(); main.scrollTop = 0; }
         else { clearFilter(); }
     }
-
-    bOverview.addEventListener('click',  function () { setView('overview'); });
-    bDirectory.addEventListener('click', function () { setView('directory'); });
     input.addEventListener('input', filter);
 
     /* The list is rebuilt by the page's own renderer after every fetch,
-       which would undo the row-level `display` the filter sets. Observing
-       is one line and cannot get out of step with call sites this file
-       does not own — 27c's reasoning, and it applies to a filter exactly
-       as it does to a label. */
+       which would undo the row-level `display` the filter sets. */
     if (window.MutationObserver) {
         new MutationObserver(function () {
             if (mq.matches && document.body.getAttribute('data-contracts-view') === 'directory') filter();
         }).observe(tbody, { childList: true, subtree: true });
     }
 
-    /* ---- and it all goes away above 768px --------------------------
-       Injected chrome must be hidden off-mobile, and the body attribute
-       has to go with it or a desktop resize would leave the page in a
-       view whose CSS no longer exists — the strip would stay hidden with
-       no switch left to bring it back. The Calendar round set the
-       precedent for restoring rather than converting one way (LAYER 16),
-       and this is the case that makes it non-optional. */
+    /* ---- and it all goes away above 768px: the body attribute too, or a
+       desktop resize would leave the page in a view whose CSS is gone. */
     function syncChrome() {
-        if (mq.matches) {
-            sw.style.display = '';
+        var on = mq.matches;
+        bar.hidden = !on;
+        qs.hidden = !on;
+        document.body.classList.toggle('has-polish-taskbar', on);
+        if (on) {
             if (!document.body.getAttribute('data-contracts-view')) setView('overview');
-            bar.style.display = '';
         } else {
-            sw.style.display = 'none';
-            bar.style.display = 'none';
             document.body.removeAttribute('data-contracts-view');
+            setFig(null);
             clearFilter();
         }
     }

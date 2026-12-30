@@ -7504,7 +7504,7 @@
     body[data-mobile-page="settings"] .container { margin-top: 0; margin-bottom: 0; }
 
     /* --------------------------------------------------------------------
-       28q — Overview / directory on suppliers and contacts (Ed, polish
+       28q — Overview / directory on suppliers and contacts (Ed, polish ROUND 2 moved the switch to the shared task bar and the search to the top - see below;
        pass 2), and a search pinned to the bottom of the directory.
 
        The switch and the search bar are INJECTED by mobile.js, so there is
@@ -7516,41 +7516,6 @@
        LAYER 2 uses for the pane stack, so the whole of this is CSS reacting
        to a single state.
        -------------------------------------------------------------------- */
-
-    /* A segmented control, not tabs: two views of one screen, the shape the
-       Watchtower Mine/My team/Everyone toggle already uses. Sits above the
-       content so it reads as a property of the page rather than of the list
-       card underneath it. */
-    .con-viewswitch {
-        display: flex;
-        gap: 6px;
-        padding: 10px var(--space-3, 12px) 0;
-        flex: 0 0 auto;
-    }
-    .con-vs-btn {
-        flex: 1 1 0;
-        min-width: 0;
-        min-height: 42px;
-        padding: 9px 10px;
-        font: inherit;
-        font-size: var(--font-size-lg, 14px);
-        border: 1px solid var(--border, #ddd);
-        border-radius: var(--radius-lg, 8px);
-        background: var(--surface, #fff);
-        color: var(--text-muted, #666);
-        cursor: pointer;
-        /* A translated label can be long ("Lieferanten", "Contactpersonen");
-           it shrinks rather than widening the control past the screen. */
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-    .con-vs-btn.active {
-        background: var(--con-accent, #f59e0b);
-        border-color: var(--con-accent, #f59e0b);
-        color: #fff;
-        font-weight: 600;
-    }
 
     /* ---- OVERVIEW: the figures, and only the figures ----
        Ed, on seeing the first version: "please make the overview for suppliers
@@ -7596,11 +7561,6 @@
     /* The figures are orientation, and in this view you have chosen to go
        looking instead — the same argument 28m makes for a detail page. */
     body[data-contracts-view="directory"] .contracts-sidebar { display: none; }
-    /* Room for the search bar, which floats over the page like the action
-       bars in 28j/28k and needs the last row to be able to scroll clear. */
-    body[data-contracts-view="directory"] .contracts-main {
-        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-    }
     /* The card loses its own chrome — in this view it IS the screen, and a
        heading that repeats the switch button above it is a wasted row. */
     body[data-contracts-view="directory"] .contracts-main .section-card {
@@ -7610,53 +7570,33 @@
     }
     body[data-contracts-view="directory"] .contracts-main .section-header { display: none; }
 
-    /* ---- the search bar ---- */
-    /* Hidden until the directory is showing: in overview it would be a
-       control that filters a list the eye has not gone looking through yet,
-       and it would sit on top of the figures. */
-    .con-dirsearch { display: none; }
-    body[data-contracts-view="directory"] .con-dirsearch {
-        display: block;
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 1200;
-        padding: var(--space-2, 8px) var(--space-3, 12px);
-        padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    /* Round 2 (Ed): the switch and the bottom search bar are gone - Overview /
+       the list are the shared task bar, the search a quick search box at the
+       top of the list (.con-qs), and a tapped figure shows as a chip. */
+    .con-qs { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); }
+    .con-qs input { flex: 1 1 0; min-width: 0; order: 1; }
+    .con-qs-new { flex: 0 0 auto; order: 1; min-height: 40px; }
+    /* A zero-height full-width item: the chip always starts its own line. */
+    .con-qs::after { content: ""; flex: 0 0 100%; height: 0; order: 2; }
+    .con-fig-chip { order: 3; }
+    .con-qs[hidden], .con-fig-chip[hidden] { display: none; }
+    body[data-contracts-view="overview"] .con-qs { display: none; }
+    .con-fig-chip {
+        border: 1px solid var(--con-accent, #f59e0b);
+        border-radius: var(--radius-full, 999px);
         background: var(--surface, #fff);
-        border-top: 1px solid var(--border, #e0e0e0);
-        box-shadow: 0 -2px 8px var(--shadow, rgba(0, 0, 0, 0.12));
-    }
-    .con-ds-input {
-        width: 100%;
-        min-height: 46px;
-        box-sizing: border-box;
-        padding: 10px 14px;
-        border: 1px solid var(--border, #ddd);
-        border-radius: var(--radius-xl, 10px);
-        background: var(--surface-2, #f7f7f8);
         color: var(--text, #333);
-        /* 🔴 16px, and not for looks: under it iOS zooms on focus, the page
-           spills wide, Safari reflows to a desktop-width layout and the whole
-           `max-width: 768px` block stops matching (iOS lesson #1). A search
-           field is the single most-focused control on the screen, so this is
-           the worst possible place to get it wrong. */
-        font-size: 16px;
-        font-family: inherit;
+        font: inherit;
+        font-size: var(--font-size-md, 13px);
+        padding: var(--space-1, 4px) var(--space-3, 12px);
+        min-height: 32px;
+        cursor: pointer;
     }
-    .con-ds-input:focus {
-        outline: none;
-        border-color: var(--con-accent, #f59e0b);
-    }
-    /* ⚠️ KNOWN ROUGH EDGE, and Ed asked for the bar at the bottom knowing a
-       phone keyboard exists. The on-screen keyboard OVERLAYS a fixed element
-       rather than resizing it (iOS lesson #3), so while typing the bar can
-       sit behind the keyboard. A `visualViewport` handler was tried during
-       the Tickets round and made things worse, and was reverted; it is the
-       rollout's top outstanding rough edge rather than something specific to
-       this bar. Recorded here so the next person does not re-try the naive
-       fix. */
+    /* The figures open the list - say so to the finger. */
+    body[data-contracts-view="overview"] .contracts-sidebar .sidebar-stat,
+    body[data-contracts-view="overview"] .contracts-sidebar .sidebar-total { cursor: pointer; }
+    body[data-contracts-view="overview"] .contracts-sidebar .sidebar-stat:active,
+    body[data-contracts-view="overview"] .contracts-sidebar .sidebar-total:active { background: var(--surface-hover, #f3f4f6); }
 
     .con-ds-empty {
         display: none;

@@ -206,7 +206,7 @@ $overrideFile = "services:\n  app:\n    ports:\n      - \"8443:443\"\n    volume
         }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=211">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=212">
 </head>
 <body data-mobile-module="system" data-mobile-page="docker">
     <?php include '../includes/header.php'; ?>
@@ -447,7 +447,7 @@ $overrideFile = "services:\n  app:\n    ports:\n      - \"8443:443\"\n    volume
         });
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=95"></script>
+    <script src="../../assets/js/mobile.js?v=96"></script>
     <script>
     // Behind a reverse proxy -> Test (GH #410). Read-only: asks the server what it recorded
     // for this very request and explains it. Everything shown is set with textContent.
