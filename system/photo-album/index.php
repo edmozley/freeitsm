@@ -127,7 +127,7 @@ $paT = fn(string $k) => t('system.photo_album.' . $k);
             .pa-stage { min-height: 240px; }
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=208">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=209">
 </head>
 <body data-mobile-module="system" data-mobile-page="photo-album">
     <?php include '../includes/header.php'; ?>
@@ -886,6 +886,6 @@ $paT = fn(string $k) => t('system.photo_album.' . $k);
         loadAlbum();
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=92"></script>
+    <script src="../../assets/js/mobile.js?v=93"></script>
 </body>
 </html>

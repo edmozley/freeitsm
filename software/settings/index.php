@@ -380,7 +380,7 @@ $translationNamespaces = ['common', 'software'];
             gap: 10px;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=208">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=209">
 </head>
 <body data-mobile-page="settings">
     <?php include '../includes/header.php'; ?>
@@ -727,6 +727,6 @@ $translationNamespaces = ['common', 'software'];
         }
 
     </script>
-    <script src="../../assets/js/mobile.js?v=92"></script>
+    <script src="../../assets/js/mobile.js?v=93"></script>
 </body>
 </html>

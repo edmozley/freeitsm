@@ -80,7 +80,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         .fh-error { color: var(--danger-text, #c0392b); font-size: var(--font-size-md, 13px); }
         .fh-note { font-size: var(--font-size-sm, 12px); color: var(--text-faint, #999); margin-top: 10px; }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=208">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=209">
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
 </head>
@@ -145,6 +145,6 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
             <p class="fh-note"><?php echo $e('count', ['n' => count($rows)]); ?></p>
         <?php endif; ?>
     </div>
-    <script src="../../assets/js/mobile.js?v=92"></script>
+    <script src="../../assets/js/mobile.js?v=93"></script>
 </body>
 </html>

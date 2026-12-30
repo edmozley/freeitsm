@@ -326,7 +326,7 @@ $translationNamespaces = ['common', 'change-management'];
         .modal-header { padding: 0; border-bottom: none; margin-bottom: var(--space-5, 20px); font-size: var(--font-size-3xl, 20px); font-weight: 600; color: var(--text, #333); }
         .modal-actions { margin-top: var(--space-5, 20px); }
     </style>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=208">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=209">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -1901,6 +1901,6 @@ $translationNamespaces = ['common', 'change-management'];
         }
 
     </script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=92"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=93"></script>
 </body>
 </html>

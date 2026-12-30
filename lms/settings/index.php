@@ -100,7 +100,7 @@ $translationNamespaces = ['common', 'lms'];
         .rem-preview strong { font-size: 1.05em; }
     </style>
     <!-- Mobile layer: linked AFTER this page's own CSS so its @media rules win on ties. -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=208">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=209">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo BASE_URL; ?>assets/js/tz.js?v=5"></script>
@@ -379,6 +379,6 @@ $translationNamespaces = ['common', 'lms'];
         if (want && document.getElementById('tab-' + want)) lmsSettingsTab(want);
     })();
     </script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=92"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=93"></script>
 </body>
 </html>

@@ -462,7 +462,7 @@ $translationNamespaces = ['common', 'software'];
             font-size: var(--font-size-lg, 14px);
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=208">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=209">
 </head>
 <body>
     <?php include 'includes/header.php'; ?>
@@ -931,6 +931,6 @@ $translationNamespaces = ['common', 'software'];
             return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
     </script>
-    <script src="../assets/js/mobile.js?v=92"></script>
+    <script src="../assets/js/mobile.js?v=93"></script>
 </body>
 </html>

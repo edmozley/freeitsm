@@ -81,7 +81,7 @@ $m = fn(string $k) => t('system.managers.' . $k);
         .mg-pager { display: flex; align-items: center; gap: 10px; margin-top: var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
         .mg-empty { padding: var(--space-5, 20px) 10px; color: var(--text-muted, #888); font-size: var(--font-size-md, 13px); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=208">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=209">
 </head>
 <body data-mobile-module="system" data-mobile-page="managers">
     <?php include '../includes/header.php'; ?>
@@ -303,6 +303,6 @@ $m = fn(string $k) => t('system.managers.' . $k);
         loadOverview();
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=92"></script>
+    <script src="../../assets/js/mobile.js?v=93"></script>
 </body>
 </html>

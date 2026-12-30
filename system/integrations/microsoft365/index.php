@@ -165,7 +165,7 @@ if ($isAdmin) {
         .btn-secondary { background: var(--sys-accent-soft, #eceff1); color: var(--sys-accent-hover, #455a64); }
         .ms-note { font-size: var(--font-size-md, 13px); color: var(--text-faint, #999); margin: 10px 0 0; }
     </style>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=208">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=209">
 </head>
 <body>
     <?php include __DIR__ . '/../../includes/header.php'; ?>
@@ -264,6 +264,6 @@ if ($isAdmin) {
         </section>
         <?php endif; ?>
     </div>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=92"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=93"></script>
 </body>
 </html>

@@ -48,7 +48,7 @@ $projectId = (int)($_GET['id'] ?? 0);
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/projects.css?v=66">
     <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=208">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=209">
 </head>
 <body data-mobile-module="projects" data-mobile-page="projects-view">
     <?php
@@ -826,6 +826,6 @@ $projectId = (int)($_GET['id'] ?? 0);
     <script src="../assets/js/task-side-panel.js?v=1"></script>
     <script src="../assets/js/projects-view.js?v=39"></script>
     <script src="../assets/js/projects-templates.js?v=2"></script>
-    <script src="../assets/js/mobile.js?v=92"></script>
+    <script src="../assets/js/mobile.js?v=93"></script>
 </body>
 </html>
