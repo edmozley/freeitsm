@@ -43,19 +43,32 @@
     function byId(id) { var fs = page.fields() || []; for (var i = 0; i < fs.length; i++) if (String(fs[i].id) === String(id)) return fs[i]; return null; }
     function push(ev) { ev.t = now(); ev.n = ++seq; rec.events.push(ev); }
 
-    /** Why a question is shown or hidden: each of its rules, the answer it looked at and the result. */
-    function reasons(f, values) {
+    /**
+     * Why a question is shown or hidden: each of its rules, the answer it looked at and
+     * the result. A rule on a HIDDEN question reads no answer (#659 - a hidden question
+     * counts as unanswered), so it is logged that way, never with the stale answer.
+     * If the question sits in a hidden section, that is said too.
+     */
+    function reasons(f, values, vis) {
         var vif = cfgOf(f).visible_if;
-        if (!vif || !Array.isArray(vif.rules) || !vif.rules.length) return null;
-        return {
-            match: vif.match === 'any' ? 'any' : 'all',
-            rules: vif.rules.map(function (r) {
-                var one = {}; one[r.field] = values[r.field];
-                return { question: label(r.field), op: r.op || 'equals', value: r.value,
-                         answer: values[r.field] === undefined ? null : values[r.field],
-                         holds: global.FormLogic.visibility([{ id: 0, field_type: 'text', config: { visible_if: { match: 'all', rules: [r] } } }], one)[0] };
-            })
-        };
+        var out = { match: vif && vif.match === 'any' ? 'any' : 'all', rules: [] };
+        if (vif && Array.isArray(vif.rules)) {
+            out.rules = vif.rules.map(function (r) {
+                var hiddenRef = vis && vis[r.field] === false;
+                var one = {}; if (!hiddenRef) one[r.field] = values[r.field];
+                var item = { question: label(r.field), op: r.op || 'equals', value: r.value,
+                             answer: hiddenRef || values[r.field] === undefined ? null : values[r.field],
+                             holds: global.FormLogic.visibility([{ id: 0, field_type: 'text', config: { visible_if: { match: 'all', rules: [r] } } }], one)[0] };
+                if (hiddenRef) item.question_hidden = true;
+                return item;
+            });
+        }
+        if (!out.rules.length) {
+            // No rule of its own: it hid with the section it sits in.
+            if (vis && vis[f.id] === false) return { in_hidden_section: true };
+            return null;
+        }
+        return out;
     }
 
     /** A step: what changed, what that showed or hid and why, then what the server thinks. */
@@ -88,7 +101,7 @@
         fields.forEach(function (f) {
             var was = prevVis[f.id], is = vis[f.id] !== false;
             if (was === undefined || was === is) return;
-            var item = { question: f.label, field_id: Number(f.id), why: reasons(f, values) };
+            var item = { question: f.label, field_id: Number(f.id), why: reasons(f, values, vis) };
             (is ? shown : hidden).push(item);
         });
         if (shown.length || hidden.length) push({ type: 'visibility', shown: shown, hidden: hidden });
@@ -145,7 +158,9 @@
             var url = typeof input === 'string' ? input : (input && input.url) || '';
             var body = init && typeof init.body === 'string' ? init.body : (init && init.body ? '[' + (init.body.constructor && init.body.constructor.name || 'body') + ']' : null);
             var p = origFetch.apply(this, arguments);
-            if (rec && url.indexOf('debug.php') === -1) {
+            // Not the recorder's own calls, and not the app's background heartbeat
+            // (pulse.php asks every few seconds whether there is anything new).
+            if (rec && url.indexOf('debug.php') === -1 && url.indexOf('pulse.php') === -1) {
                 var ev = { type: 'request', method: (init && init.method) || 'GET', url: url, body: body === null ? null : cut(body) };
                 push(ev);
                 p.then(function (res) {

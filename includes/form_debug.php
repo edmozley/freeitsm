@@ -90,5 +90,5 @@ function formDebugTags(PDO $conn, ?int $analystId, string $page, string $apiBase
     $css = dirname(rtrim($jsBase, '/')) . '/css/form-debug.css?v=1';
     return '<link rel="stylesheet" href="' . htmlspecialchars($css, ENT_QUOTES) . '">'
          . '<script>window.FORM_DEBUG = ' . json_encode($cfg, $flags) . ';</script>'
-         . '<script src="' . htmlspecialchars($jsBase, ENT_QUOTES) . 'form-debug.js?v=2"></script>';
+         . '<script src="' . htmlspecialchars($jsBase, ENT_QUOTES) . 'form-debug.js?v=3"></script>';
 }
