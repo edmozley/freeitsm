@@ -600,6 +600,25 @@ return [
         'mandatory_for_closure'        => 'Mandatory for closure',
     ],
 
+    // SLA notification emails. {strong} and {/strong} mark the emphasis in the banner.
+    'sla_email' => [
+        'response_breach_subject'    => '[SLA BREACH] {reference} — {priority} Response SLA breached',
+        'resolution_breach_subject'  => '[SLA BREACH] {reference} — {priority} Resolution SLA breached',
+        'response_warning_subject'   => '[SLA WARNING] {reference} — {priority} Response SLA approaching breach',
+        'resolution_warning_subject' => '[SLA WARNING] {reference} — {priority} Resolution SLA approaching breach',
+        'response_breach_headline'    => 'Response SLA has been {strong}breached{/strong} on this ticket.',
+        'resolution_breach_headline'  => 'Resolution SLA has been {strong}breached{/strong} on this ticket.',
+        'response_warning_headline'   => 'Response SLA is {strong}approaching breach{/strong} on this ticket.',
+        'resolution_warning_headline' => 'Resolution SLA is {strong}approaching breach{/strong} on this ticket.',
+        'response'   => 'Response SLA',
+        'resolution' => 'Resolution SLA',
+        'over'       => 'Over by {time}',
+        'remaining'  => '{time} remaining',
+        'target'     => 'Target {time}',
+        'elapsed'    => 'Elapsed {time}',
+        'footer'     => 'This is an automated SLA notification. Configure recipients under Tickets › Settings › SLA › Breach Notifications.',
+    ],
+
     // Closing a ticket with mandatory fields empty (Tickets → Settings →
     // Mandatory fields). 🔴 TRANSLATORS: warn_* is a WARNING - the ticket does
     // close. block_* is the refusal. The field names follow on their own lines.
