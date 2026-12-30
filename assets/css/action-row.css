@@ -91,6 +91,9 @@
    ever shows it, so desktop cannot. */
 .action-row-more,
 .action-row-more-panel { display: none; }
+/* Round 2 (Style Guide rule 13): a count the phone mirrors beside the title
+   from a list heading it hides (mobile.js PAGES titleCount). Hidden at source. */
+.m-title-count { display: none; }
 
 /* A search box in the row (the 'extra' option) for a page without its own
    .search-box style - CMDB. */

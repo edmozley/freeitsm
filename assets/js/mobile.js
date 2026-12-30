@@ -62,42 +62,76 @@
     // (table view / dashboard / settings / servers) alike, so it runs before
     // any page-specific branch rather than inside each one.
     // ------------------------------------------------------------------
+    /**
+     * The account menu into the waffle drawer on a phone (mobile polish round 2,
+     * Ed: "the nav bar is crowded in mobile"). The header held the waffle, the
+     * module's name, Talk, the mic, the bell, the avatar and the ☰ - and the
+     * module's name lost ("Morni..."). The avatar's menu (Preferences, Change
+     * password, MFA, devices, the portal, appearance, Sign out) is used now and
+     * then, so it becomes one row at the TOP of the waffle drawer - your initial,
+     * name and username - that opens the menu beneath it. Desktop keeps the
+     * avatar: the menu is MOVED back to its placeholder when the width leaves
+     * phone, and the class that hides the avatar only means anything in
+     * mobile.css's phone block.
+     */
+    var acctMark = null;
+    function syncAccountInWaffle() {
+        var menu = document.getElementById('userMenu');
+        var panel = document.getElementById('wafflePanel');
+        if (!menu || !panel) return;
+        var phone = mq.matches;
+        if (phone && !acctMark) {
+            acctMark = document.createComment('mobile-account');
+            menu.parentNode.insertBefore(acctMark, menu);
+            var head = panel.querySelector('.waffle-panel-header');
+            if (head) head.insertAdjacentElement('afterend', menu);
+            else panel.insertBefore(menu, panel.firstChild);
+            menu.classList.add('m-acct-in-waffle');
+            menu.classList.remove('active');
+            var mh = menu.querySelector('.user-menu-header');
+            var av = document.querySelector('.header .user-avatar');
+            if (mh && av && !mh.querySelector('.m-acct-avatar')) {
+                var a = document.createElement('span');
+                a.className = 'm-acct-avatar';
+                a.setAttribute('aria-hidden', 'true');
+                a.innerHTML = av.innerHTML;
+                mh.insertBefore(a, mh.firstChild);
+                mh.setAttribute('role', 'button');
+                mh.setAttribute('tabindex', '0');
+                mh.setAttribute('aria-expanded', 'false');
+                var flip = function () {
+                    if (!menu.classList.contains('m-acct-in-waffle')) return;
+                    var open = menu.classList.toggle('m-acct-open');
+                    mh.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    if (open && typeof window.loadMfaBadge === 'function') window.loadMfaBadge();
+                };
+                mh.addEventListener('click', flip);
+                mh.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+            }
+            document.body.classList.add('m-acct-moved');
+        } else if (!phone && acctMark) {
+            acctMark.parentNode.insertBefore(menu, acctMark);
+            acctMark.parentNode.removeChild(acctMark);
+            acctMark = null;
+            menu.classList.remove('m-acct-in-waffle', 'm-acct-open');
+            document.body.classList.remove('m-acct-moved');
+        }
+    }
+
     injectViewsHamburger();
+    syncAccountInWaffle();
     moveTenantIntoWaffle();
     syncMorningChecksControls();
 
     /**
-     * MORNING CHECKS (#1270) — the date picker, Today and Save to PDF move into
-     * the views drawer on a phone.
-     *
-     * Measured on a 640px screen before this: the controls took **231px** and
-     * the checks themselves got **177px**. The page is a checklist; the list is
-     * the point, and it was the smallest thing on screen.
-     *
-     * The date HEADING stays put — you have to know which morning you are
-     * looking at — and so does the All/Mine filter, which is 40px and changes
-     * what the list contains. Only the 178px block of controls moves.
-     *
-     * ⚠️ Moved BACK on the way to desktop, not merely re-hidden: the drawer is
-     * display:none above 768px, so a control left inside it would vanish
-     * entirely for anyone who rotates a tablet or resizes a window.
+     * MORNING CHECKS (#1270): on a phone the date picker, Today, Save to PDF and
+     * All / Mine used to move into the ☰ drawer, which holds the module's pages
+     * and nothing else. Since mobile polish round 2 they are the shared task bar
+     * and Filter sheet - a PAGES entry in the MOBILE POLISH block at the end of
+     * this file, like every other module. This stays as a no-op because the shell
+     * setup above calls it.
      */
-    function syncMorningChecksControls() {
-        var sel = document.querySelector('.date-selector-container');
-        var nav = document.querySelector('.header-nav');
-        var home = document.querySelector('.date-display');
-        if (!sel || !nav || !home) return;              // not this module
-
-        if (mq.matches) {
-            if (sel.parentElement !== nav) {
-                sel.classList.add('mc-in-drawer');
-                nav.appendChild(sel);
-            }
-        } else if (sel.parentElement === nav) {
-            sel.classList.remove('mc-in-drawer');
-            home.appendChild(sel);
-        }
-    }
+    function syncMorningChecksControls() {}
 
     /**
      * Shows the views button only at phone width and closes the views drawer when leaving it, then
@@ -108,6 +142,7 @@
         if (vb) vb.style.display = mq.matches ? '' : 'none';
         if (!mq.matches) document.body.classList.remove('mobile-views-open');
         syncMorningChecksControls();
+        syncAccountInWaffle();
     }
     syncShell();
     if (mq.addEventListener) { mq.addEventListener('change', syncShell); }
@@ -320,7 +355,11 @@
         // the POLISH layer's bar, so it looks and sits exactly like it. ----
         var optLabel = tr('calendar.sidebar.categories', 'Categories');
         var filterLabel = tr('common.filter', 'Filter');
-        var bar = document.createElement('nav');
+        // TRAP: a div, never a nav - style.css has nav:not(.app-sidebar):not(.header-nav)
+        // { display: flex }, which beats the hidden attribute and showed the bar on the
+        // DESKTOP of every page that loads style.css (found by the pixel proof on Morning checks).
+        var bar = document.createElement('div');
+        bar.setAttribute('role', 'toolbar');
         bar.className = 'mobile-taskbar mobile-taskbar-shared';
         bar.hidden = true;                   // shown by syncCalendarBar() at phone width only
         bar.innerHTML =
@@ -1178,6 +1217,83 @@
             sidebarIntoPlace();
             openSheet();
         });
+
+        /* ---- mobile polish round 2: the tags sheet behind a Filter icon on the
+           shared task bar (Style Guide rules 3, 4, 9) - the search box keeps the
+           sub-bar to itself, at full width, and "☰ Tags" leaves it (mobile.css
+           hides .msb-kbopts on a phone). The count is how many tags are chosen.
+           A div, never a nav (style.css gives nav a display - Code traps). Only
+           on the list: an article and the editor have bars of their own. ---- */
+        var kbTb = document.createElement('div');
+        kbTb.setAttribute('role', 'toolbar');
+        kbTb.className = 'mobile-taskbar mobile-taskbar-shared kb-taskbar';
+        kbTb.hidden = true;
+        var kbFl = tr('common.filter', 'Filter');
+        kbTb.innerHTML = '<button type="button" class="mobile-taskbar-btn">'
+            + '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>'
+            + '<span class="mobile-taskbar-label"></span><span class="mobile-taskbar-badge" hidden></span></button>';
+        kbTb.querySelector('.mobile-taskbar-label').textContent = kbFl;
+        kbTb.querySelector('button').setAttribute('aria-label', kbFl);
+        kbTb.querySelector('button').addEventListener('click', function () {
+            // The sheet is opened by Filter, so it says Filter (it holds the
+            // folders as well as the tags).
+            var st = sheet.querySelector('.ms-title');
+            if (st) st.textContent = kbFl;
+            sidebarIntoPlace(); openSheet();
+        });
+        /* View (Ed, round 2): List / Cards / Tree / Details were four bare icons on
+           the heading line; on a phone they are one "View" button on the bar - its
+           icon is the current view's - opening a small list with each view's NAME
+           (the buttons' own translated tooltips). The page's buttons stay where they
+           are, hidden on a phone, and are clicked, so setLayout() runs as on desktop. */
+        var kbViewBtns = Array.prototype.slice.call(document.querySelectorAll('.kb-layout-toggle .kb-layout-btn'));
+        if (kbViewBtns.length) {
+            var vLabel = tr('common.settings_view.view', 'View');
+            var vb = document.createElement('button');
+            vb.type = 'button';
+            vb.className = 'mobile-taskbar-btn kb-view-btn';
+            vb.setAttribute('aria-label', vLabel);
+            vb.setAttribute('aria-haspopup', 'true');
+            vb.setAttribute('aria-expanded', 'false');
+            // A layout icon, not the current view's glyph: List's is a ☰, which
+            // would read as the module's menu.
+            vb.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span class="mobile-taskbar-label"></span>';
+            vb.querySelector('.mobile-taskbar-label').textContent = vLabel;
+            kbTb.appendChild(vb);
+            var vPanel = document.createElement('div');
+            vPanel.className = 'mobile-more-panel kb-view-panel';
+            vPanel.hidden = true;
+            kbTb.appendChild(vPanel);
+            var kbViewSync = function () {};
+            var kbViewClose = function () { vPanel.hidden = true; vb.setAttribute('aria-expanded', 'false'); };
+            vb.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (!vPanel.hidden) { kbViewClose(); return; }
+                vPanel.innerHTML = '';
+                kbViewBtns.forEach(function (b) {
+                    var it = document.createElement('button');
+                    it.type = 'button';
+                    it.className = 'kb-view-item' + (b.classList.contains('active') ? ' is-current' : '');
+                    it.innerHTML = '<span class="kb-view-glyph" aria-hidden="true"></span><span></span>';
+                    it.firstChild.textContent = b.textContent.trim();
+                    it.lastChild.textContent = b.getAttribute('title') || '';
+                    it.addEventListener('click', function () { kbViewClose(); b.click(); kbViewSync(); });
+                    vPanel.appendChild(it);
+                });
+                vPanel.hidden = false;
+                vb.setAttribute('aria-expanded', 'true');
+            });
+            document.addEventListener('click', function (e) { if (!vPanel.hidden && !e.target.closest('.kb-view-panel')) kbViewClose(); });
+            kbViewSync();
+        }
+        document.body.appendChild(kbTb);
+        function kbTagCount() {
+            var n = document.querySelectorAll('.tag-filter.active').length;
+            var b = kbTb.querySelector('.mobile-taskbar-badge');
+            b.textContent = n ? String(n) : '';
+            b.hidden = !n;
+        }
+        document.addEventListener('click', function () { setTimeout(kbTagCount, 0); }, true);
         // Picking a tag filters the list behind the sheet; close it so you can
         // see what you just did.
         sheet.addEventListener('click', function (e) {
@@ -1373,6 +1489,9 @@
         function syncKnowledgeBar() {
             var on = mq.matches;
             bar.style.display = on ? 'flex' : 'none';
+            kbTb.hidden = !on;
+            document.body.classList.toggle('has-polish-taskbar', on);
+            kbTagCount();
             var vb = document.querySelector('.mobile-views-btn');
             if (vb) vb.style.display = on ? '' : 'none';
             syncBackLabel();
@@ -6828,12 +6947,14 @@
         { on: '.changes-container #statusFilterList',
           buttons: [{ icon: 'search', proxy: '.changes-sidebar .search-btn' }],
           quickSearch: { before: '#changeList', items: '#changeList .change-card', carry: '#searchChangeTitle' },
+          titleCount: { heading: '.change-list-header', count: '#changeCount' },
           filters: { from: '.changes-sidebar', move: ['.changes-sidebar .sidebar-section:nth-child(2)'] },
           hide: ['.changes-sidebar'] },
         // Round 2: Problems - the same shape.
         { on: '.pm-container #pmStatusFilters',
           buttons: [{ icon: 'search', proxy: '.pm-sidebar .search-btn' }],
           quickSearch: { before: '#pmList', items: '#pmList .pm-card', carry: '#pmSearchTitle' },
+          titleCount: { heading: '.pm-list-head h2', count: '#pmCount' },
           filters: { from: '.pm-sidebar', move: ['.pm-sidebar > h3', '#pmStatusFilters'] },
           hide: ['.pm-sidebar'] },
         // Round 2: People - the Show / Company / Group drop-downs into the sheet,
@@ -6849,6 +6970,16 @@
                     { icon: 'tag', proxy: '.asset-count-row a[href="assign-tags.php"]' }],
           filters: { from: '.asset-count-row', move: ['.asset-count-row > label:nth-of-type(1)', '.asset-count-row > label:nth-of-type(2)'] },
           hide: ['.asset-count-row'] },
+        // Round 2 (Ed: "consistency is key"): Morning checks - the date, Today and
+        // Save to PDF on the task bar, All / Mine behind Filter; they used to sit in
+        // the ☰ drawer, which holds the module's pages and nothing else.
+        { on: '.date-display #checkDate',
+          buttons: [{ icon: 'calendar', proxy: '#checkDate', labelFrom: 'label[for="checkDate"]' },
+                    { icon: 'clock', proxy: '.date-selector-container .btn-today' },
+                    { icon: 'pdf', proxy: '.date-selector-container .btn-pdf' }],
+          filters: { from: '.date-selector-container', move: ['#mcFilter'] },
+          hide: ['label[for="checkDate"]', '.date-selector-container .btn-today', '.date-selector-container .btn-pdf'],
+          vh: ['#checkDate'] },
         { on: '.access-container #asTable',
           cards: { box: '#asBody', table: '#asTable', ref: -1, title: 0, status: -1, fields: [1, 2, 3, 4], actions: 5, tapOpens: true } }
     ];
@@ -6869,7 +7000,11 @@
     }
 
     // ---- the task bar ----
-    var bar = document.createElement('nav');
+    // TRAP: a div, never a nav - style.css's nav:not(.app-sidebar):not(.header-nav)
+    // { display: flex } beats the hidden attribute: the bar showed on Morning checks'
+    // DESKTOP (the pixel proof caught it). role=toolbar is what it is anyway.
+    var bar = document.createElement('div');
+    bar.setAttribute('role', 'toolbar');
     bar.className = 'mobile-taskbar mobile-taskbar-shared';
     bar.hidden = true;
     document.body.appendChild(bar);
@@ -6892,14 +7027,24 @@
     var ICONS = {
         search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
         scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>',
-        tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>'
+        tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+        calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
+        pdf: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>'
     };
     (page.buttons || []).forEach(function (bd) {
         var src = document.querySelector(bd.proxy);
         if (!src) return;
-        addBtn(svg(ICONS[bd.icon] || ''), (src.textContent || '').trim(), function () {
+        var words = bd.labelFrom ? document.querySelector(bd.labelFrom) : src;
+        addBtn(svg(ICONS[bd.icon] || ''), ((words && words.textContent) || '').replace(/[:\s]+$/, '').trim(), function () {
             var el = document.querySelector(bd.proxy);
-            if (el) el.click();
+            if (!el) return;
+            // A date box opens its own picker (it is kept rendered for this - "vh" below).
+            if (el.matches('input[type="date"]') && typeof el.showPicker === 'function') {
+                try { el.showPicker(); } catch (e) { el.focus(); }
+            } else {
+                el.click();
+            }
             // Style Guide rule 9: what was typed in the quick search is already in
             // the advanced search when it opens - never typed twice.
             if (bd.icon === 'search' && qsInput && qsInput.value && page.quickSearch && page.quickSearch.carry) {
@@ -6973,7 +7118,7 @@
             // Round 2: a LIST of choices (Starters' Kind and Status - one item
             // carries .active) is "on" when another item is active than the one
             // the page first drew active.
-            if (!el.matches('select, input') && el.querySelector(':scope > .active')) {
+            if (!el.matches('select, input') && el.querySelector(':scope > .active, :scope > .is-on')) {
                 defaults.push({ list: el, off: pickSig(el) });
                 return;
             }
@@ -6990,12 +7135,17 @@
         if (defaults.some(function (d) { return d.list; })) {
             document.addEventListener('click', function () { setTimeout(syncCount, 0); }, true);
         }
+        // A control the page shows or hides later (the hidden attribute).
+        if (window.MutationObserver) page.filters.move.forEach(function (sel) {
+            var el = document.querySelector(sel);
+            if (el) new MutationObserver(syncCount).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+        });
     }
     function closeSheet() { if (sheet) sheet.style.display = 'none'; syncCount(); }
     /* Which item of a list is chosen, by its data-* values (or its words) - not the
        element itself, because Changes and Problems redraw their lists. */
     function pickSig(list) {
-        var a = list.querySelector(':scope > .active');
+        var a = list.querySelector(':scope > .active, :scope > .is-on');
         if (!a) return '';
         var d = JSON.stringify(Object.assign({}, a.dataset));
         return d !== '{}' ? d : (a.textContent || '').trim();
@@ -7006,6 +7156,10 @@
             if (d.list) return pickSig(d.list) !== d.off;
             return d.box ? d.el.checked !== d.off : d.el.value !== d.off;
         }).length;
+        // Nothing to filter (Morning checks hides All / Mine until a check is
+        // routed to someone): no Filter icon, rather than an empty sheet.
+        var els = page.filters.move.map(function (sel) { return document.querySelector(sel); }).filter(Boolean);
+        filterBtn.hidden = !!els.length && els.every(function (el) { return el.hidden; });
         var b = filterBtn.querySelector('.mobile-taskbar-badge');
         b.textContent = n ? String(n) : '';
         b.hidden = !n;
@@ -7126,13 +7280,48 @@
         }
     }
 
+    /* titleCount (round 2, Style Guide rule 13 - Ed: "do not duplicate text"):
+       the list's own heading that only repeats the action row's title is hidden
+       on a phone, and its count is shown beside the title in the action row -
+       "Changes — 15 changes", the shape Domains and Starters already have.
+         titleCount: { heading: '<the repeating heading>', count: '<the count>' }
+       The count is mirrored, not moved: the page keeps writing to its own
+       element. The span is hidden at source (action-row.css). */
+    var tcSpan = null;
+    function tcMirror() {
+        var c = page.titleCount && document.querySelector(page.titleCount.count);
+        if (tcSpan && c) tcSpan.textContent = (c.textContent || '').trim();
+    }
+    if (page.titleCount) {
+        var arTitle = document.querySelector('body > .action-row .action-row-title');
+        var tcSrc = document.querySelector(page.titleCount.count);
+        if (arTitle && tcSrc && !arTitle.querySelector('.action-row-count')) {
+            tcSpan = document.createElement('span');
+            tcSpan.className = 'action-row-count m-title-count';
+            arTitle.appendChild(document.createTextNode(' '));
+            arTitle.appendChild(tcSpan);
+            if (window.MutationObserver) new MutationObserver(tcMirror).observe(tcSrc, { childList: true, characterData: true, subtree: true });
+            tcMirror();
+        }
+    }
+
     function sync() {
         var phone = mq.matches;
         placePins(phone);
+        if (page.titleCount) {
+            [page.titleCount.heading, page.titleCount.count].forEach(function (sel) {
+                var el = document.querySelector(sel);
+                if (el) el.classList.toggle('m-polish-hide', phone && !!tcSpan);
+            });
+        }
         // Boxes whose contents moved to the sheet or the bar (round 2) - the class
         // only means anything inside mobile.css's phone block, and comes off here.
         (page.hide || []).forEach(function (sel) {
             Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { el.classList.toggle('m-polish-hide', phone); });
+        });
+        // vh: worked from the bar but still rendered (a date box's picker only opens then).
+        (page.vh || []).forEach(function (sel) {
+            Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { el.classList.toggle('m-polish-vh', phone); });
         });
         bar.hidden = !phone || !bar.children.length;
         document.body.classList.toggle('has-polish-taskbar', phone && !bar.hidden);
@@ -7241,4 +7430,62 @@
     sync();
     if (mq.addEventListener) mq.addEventListener('change', sync);
     else if (mq.addListener) mq.addListener(sync);
+})();
+
+/* ==========================================================================
+   SHORT DATES WHEN A LONG ONE WRAPS (mobile polish round 2, Style Guide rule 11)
+
+   Ed: "if there is a long form date that wraps on to a second line then make
+   it shorter - morning checks is a good example". Morning checks' heading,
+   "Today's checks - Wednesday 30 December 2026", took two lines on a phone.
+   When it wraps, it is rebuilt with the short form - "Wed 30 Dec 2026" -
+   through the same formatter (tz.js: the person's own date format and
+   language). Only when it wraps: a heading that fits keeps the long form.
+
+   🔴 Desktop never changes: nothing runs unless matchMedia matches; leaving
+   phone width re-runs the page's own dateChanged() text. The page's heading
+   is set by its own code (PHP, then dateChanged()); this only rewrites it
+   afterwards, so the page's logic is untouched.
+   ========================================================================== */
+(function () {
+    'use strict';
+    var h = document.getElementById('dateDisplayText');
+    var box = document.getElementById('checkDate');
+    if (!h || !box || typeof window.fmtNaiveWeekday !== 'function' || typeof window.fmtNaiveTemplate !== 'function') return;
+    var mq = window.matchMedia('(max-width: 768px)');
+    var busy = false;
+
+    /** Does the element take more than one line? */
+    function wraps(el) {
+        var lh = parseFloat(window.getComputedStyle(el).lineHeight) || (parseFloat(window.getComputedStyle(el).fontSize) * 1.3);
+        return el.getBoundingClientRect().height > lh * 1.5;
+    }
+    function shorten() {
+        if (busy || !mq.matches || !wraps(h) || typeof window.t !== 'function') return;
+        var v = box.value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+        var d = new Date(v + 'T00:00:00'), today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var short = window.fmtNaiveWeekday(d, true) + ' ' + window.fmtNaiveTemplate(d, 'D MON YYYY');
+        var key = d.getTime() === today.getTime() ? 'morning-checks.dashboard.todays_checks' : 'morning-checks.dashboard.checks_for';
+        busy = true;
+        h.textContent = window.t(key, { date: short });
+        busy = false;
+    }
+    if (window.MutationObserver) new MutationObserver(shorten).observe(h, { childList: true, characterData: true, subtree: true });
+    shorten();
+    window.addEventListener('resize', shorten);
+    // Leaving phone width: the long form again, exactly as the page writes it.
+    function sync() {
+        if (mq.matches) { shorten(); return; }
+        var v = box.value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || typeof window.t !== 'function') return;
+        var d = new Date(v + 'T00:00:00'), today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var key = d.getTime() === today.getTime() ? 'morning-checks.dashboard.todays_checks' : 'morning-checks.dashboard.checks_for';
+        busy = true;
+        h.textContent = window.t(key, { date: window.fmtNaiveWeekday(d) + ' ' + window.fmtNaiveTemplate(d, 'D MONTH YYYY') });
+        busy = false;
+    }
+    if (mq.addEventListener) mq.addEventListener('change', sync);
 })();

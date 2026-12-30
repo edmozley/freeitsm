@@ -17073,3 +17073,250 @@
     .m-quick-search input:focus { outline: none; border-color: var(--accent, #0078d4); }
     .m-qs-out { display: none !important; }
 }
+@media (max-width: 768px) {
+    /* POLISH round 2 - the module's pages behind the ☰ (one drawer, every
+       module): the list starts at the TOP, in the same place in every module.
+       It inherited the desktop header's centring, so it began 40-50% of the
+       way down and somewhere different in each. */
+    /* !important: every module's stylesheet centres it two classes deep
+       (.tickets-header .header-nav { justify-content: safe center }). */
+    .header-nav { justify-content: flex-start !important; }
+    /* Every page link full width and left-aligned - CMDB's Assistant carried a
+       desktop rule that pushed it to the right. */
+    .header-nav .nav-btn { margin-left: 0; margin-right: 0; width: 100%; box-sizing: border-box; }
+    /* Settings then Help are always the last two, as in most modules (CMDB
+       listed Assistant after Help). Phone only - the desktop header keeps its
+       own order. */
+    .header-nav .nav-btn[href*="/settings/"] { order: 1; }
+    .header-nav .nav-btn[href$="help.php"] { order: 2; }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2: a control worked from the task bar but still rendered
+       (Morning checks' date box - the picker only opens for a rendered box). */
+    .m-polish-vh {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+        overflow: hidden;
+    }
+}
+@media (max-width: 768px) {
+    /* A task-bar button that is a toggle (Morning checks' All / Mine): lit in
+       the module's accent while on. */
+    .mobile-taskbar-btn.is-on { color: var(--accent, #0078d4); }
+    .mobile-taskbar-btn.is-on .mobile-taskbar-label { font-weight: 600; }
+    .mobile-taskbar-btn[hidden] { display: none; }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2 (Ed: "the nav bar is crowded in mobile"): the account menu
+       lives at the top of the waffle drawer on a phone (mobile.js
+       syncAccountInWaffle), so the header loses the avatar and the module's
+       name gets the room. m-acct-moved is only ever set at phone width. */
+    body.m-acct-moved .header .user-avatar,
+    body.m-acct-moved .user-menu-overlay { display: none !important; }
+    .waffle-panel .user-menu.m-acct-in-waffle {
+        position: static;
+        flex-shrink: 0;
+        overflow: visible;
+        display: block;
+        min-width: 0;
+        max-width: none;
+        margin: 0 0 var(--space-3, 12px);
+        border: 1px solid var(--border, #e0e0e0);
+        border-radius: var(--radius-lg, 8px);
+        box-shadow: none;
+        background: var(--surface, #fff);
+    }
+    /* Closed, only the row with your initial and name shows. */
+    .m-acct-in-waffle:not(.m-acct-open) > :not(.user-menu-header) { display: none; }
+    .m-acct-in-waffle .user-menu-header {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        column-gap: var(--space-3, 12px);
+        align-items: center;
+        min-height: 56px;
+        cursor: pointer;
+    }
+    .m-acct-in-waffle .user-menu-header > .m-acct-avatar { grid-row: 1 / span 2; }
+    .m-acct-in-waffle .user-menu-header > .user-menu-name,
+    .m-acct-in-waffle .user-menu-header > .user-menu-username { grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .m-acct-in-waffle .user-menu-header::after {
+        content: '\203A';
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        font-size: var(--font-size-2xl, 18px);
+        color: var(--text-muted, #666);
+        transition: transform 0.15s;
+    }
+    .m-acct-in-waffle.m-acct-open .user-menu-header::after { transform: rotate(90deg); }
+    .m-acct-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: var(--surface-hover, #eef1f4);
+        color: var(--text, #333);
+        font-weight: 600;
+    }
+    .m-acct-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .m-acct-in-waffle .user-menu-item { min-height: 44px; }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2 - Knowledge (Ed's screenshot, 30 Dec 2026). */
+
+    /* The tags are behind the task bar's Filter now (mobile.js kbTb); the
+       sub-bar is the search box alone, full width. */
+    .mobile-subbar .msb-kbopts { display: none; }
+    .mobile-subbar .search-box { flex: 1 1 auto; width: 100%; min-width: 0; }
+    /* The bar is the LIST's: an article and the editor have bars of their own. */
+    body[data-kb-view]:not([data-kb-view="list"]) > .kb-taskbar { display: none !important; }
+
+    /* The list's heading - "Knowledge Articles", or the folder you are in - on
+       ONE line with its count and the view switcher, instead of two big lines
+       repeating the title row above it (rule 1). */
+    .article-list-header {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: var(--space-2, 8px);
+        margin-bottom: var(--space-2, 8px);
+    }
+    .article-list-header h2 {
+        flex: 0 1 auto;
+        min-width: 0;
+        margin: 0;
+        font-size: var(--font-size-xl, 16px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .article-list-header .article-count {
+        flex: 0 0 auto;
+        font-size: var(--font-size-md, 13px);
+        color: var(--text-dim, #888);
+        white-space: nowrap;
+    }
+    .article-list-header .kb-layout-toggle { margin-left: auto; flex: 0 0 auto; }
+
+    /* Details on a phone: one card per article (rule 5) - the name on a line of
+       its own, then author and date, then the tags - instead of five columns
+       that cut every value to three letters. The column header goes (its
+       sorting stays on desktop). */
+    .kb-details-head { display: none !important; }
+    .kb-details-row {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "sel name name"
+            ". auth date"
+            ". tags tags";
+        height: auto;
+        row-gap: var(--space-1, 4px);
+        padding: var(--space-3, 12px);
+        align-items: start;
+    }
+    .kb-details-row > :first-child { grid-area: sel; align-self: center; }
+    .kb-details-row .kb-details-name {
+        grid-area: name;
+        white-space: normal;
+        overflow: visible;
+        font-weight: 600;
+        font-size: var(--font-size-lg, 14px);
+    }
+    .kb-details-row .kb-details-author {
+        grid-area: auth;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--text-dim, #888);
+    }
+    .kb-details-row .kb-details-date { grid-area: date; color: var(--text-dim, #888); white-space: nowrap; }
+    .kb-details-row .kb-details-tags {
+        grid-area: tags;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-1, 4px);
+        overflow: visible;
+        max-height: none;
+    }
+    .kb-details-row .kb-details-tags:empty { display: none; }
+    /* A folder is its name and how many things it holds - no "—" cells. */
+    .kb-details-folder .kb-details-author,
+    .kb-details-folder .kb-details-date,
+    .kb-details-folder .kb-details-tags { display: none; }
+}
+@media (max-width: 768px) {
+    /* Knowledge's View on the task bar (round 2): the four icons leave the
+       heading line on a phone; the bar's View button opens them, named. */
+    .article-list-header .kb-layout-toggle { display: none; }
+    .kb-view-glyph { font-size: var(--font-size-2xl, 18px); line-height: 1; min-height: 22px; display: inline-flex; align-items: center; }
+    .kb-view-panel:not([hidden]) {
+        display: flex;
+        bottom: calc(100% + var(--space-1, 4px));
+        right: var(--space-2, 8px);
+        top: auto;
+    }
+    .kb-view-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3, 12px);
+        width: 100%;
+        min-height: 44px;
+        padding: 0 var(--space-3, 12px);
+        border: none;
+        border-radius: var(--radius-sm, 4px);
+        background: none;
+        color: var(--text, #333);
+        font: inherit;
+        font-size: var(--font-size-lg, 14px);
+        text-align: left;
+        cursor: pointer;
+    }
+    .kb-view-item.is-current { background: var(--surface-hover, #f3f4f6); font-weight: 600; }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2 (rule 12): the header's icons sit close together on a
+       phone, so the module's name keeps its room - with Talk, the mic and the
+       bell all present it was cut to "Kno...". */
+    .header-right { gap: var(--space-1, 4px) !important; }
+    .header-right > * { margin-left: 0 !important; margin-right: 0 !important; }
+    .module-title { flex-shrink: 0; max-width: 46vw; }
+}
+@media (max-width: 768px) {
+    /* Rule 13: the mirrored count beside the action row's title. */
+    .action-row-title .m-title-count { display: inline; }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2 (Ed: "a rogue gap between heading and search ... it should
+       not be there"): a sub-bar that holds only "‹ Back" and the open record's
+       number (Assets, and any page built the same way) is empty on the LIST,
+       where Back is hidden and there is no record - but kept its padding and
+       borders, a blank strip under the title. On the list it goes. */
+    body[data-mobile-pane="list"] .mobile-subbar:not(:has(> :not(.msb-back):not(.msb-ref))) { display: none !important; }
+}
+@media (max-width: 768px) {
+    /* POLISH round 2 (Ed: "the pills with names are being chopped"): the owner's
+       name in a ticket row was capped at 34px - "Mich", "Jame" - and, as an
+       inline-FLEX box, could not show an ellipsis, so it was simply cut. It
+       takes the room it needs now (the row has plenty), and only a name longer
+       than ~40% of the screen ends with "...". inline-block, because
+       text-overflow only works on a block container, never a flex one. */
+    .email-chip-agent:not(.is-initials) {
+        display: inline-block;
+        max-width: 40vw;
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+}
