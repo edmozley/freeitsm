@@ -8516,7 +8516,7 @@ function openNoteModal(edit = null) {
         hint.textContent = noMailbox
             ? t('tickets.note_modal.share_hint_no_mailbox')
             : t('tickets.note_modal.share_hint');
-        hint.style.color = noMailbox && !edit ? '#b45309' : '#666';
+        hint.style.color = noMailbox && !edit ? 'var(--warning-text)' : 'var(--text-muted)';
         if (edit) hint.textContent = t(edit.internal ? 'tickets.entries.edit_internal' : 'tickets.entries.edit_shared');
     }
 
