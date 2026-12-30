@@ -16,6 +16,7 @@
 
 require_once __DIR__ . '/sla.php';
 require_once __DIR__ . '/template_email.php';
+require_once __DIR__ . '/sla_email.php';
 require_once __DIR__ . '/encryption.php';
 
 /**
@@ -347,71 +348,45 @@ function sla_send_breach_email(PDO $conn, int $ticketId, array $state, string $t
         throw new Exception("could not build merge data for ticket $ticketId");
     }
 
-    $target = $state[$targetType];
-    $priority = $state['priority']['name'] ?? '';
-    $ticketRef = $merge['ticket_reference'];
-    $targetLabel = $targetType === 'response' ? 'Response' : 'Resolution';
-
-    if ($trigger === 'breach') {
-        $subject = "[SLA BREACH] $ticketRef &mdash; $priority $targetLabel SLA breached";
-        $headline = "$targetLabel SLA has been <strong>breached</strong> on this ticket.";
-    } else {
-        $subject = "[SLA WARNING] $ticketRef &mdash; $priority $targetLabel SLA approaching breach";
-        $headline = "$targetLabel SLA is <strong>approaching breach</strong> on this ticket.";
+    $firstError = null;
+    foreach (sla_group_recipients($conn, $recipients) as $locale => $addresses) {
+        [$subject, $body] = sla_build_breach_email($merge, $state, $targetType, $trigger, $locale);
+        try {
+            // Keep the existing mailbox routing and per-recipient send log.
+            internalTicketEmail($conn, $ticketId, $addresses, $subject, $body, 'sla');
+        } catch (Exception $e) {
+            // A failed send must not prevent later groups from being attempted.
+            $firstError = $firstError ?? $e;
+        }
     }
-    // Decode the &mdash; for the subject line (Graph/Gmail expect plain text subjects)
-    $subject = html_entity_decode($subject, ENT_QUOTES | ENT_HTML5);
-
-    $body = sla_build_breach_email_body($merge, $target, $targetLabel, $headline, $trigger);
-
-    // Mailbox choice, token refresh, the three providers and the per-recipient
-    // send log live in internalTicketEmail(), shared with the mandatory-fields
-    // closure alert. Logged per recipient: one address failing (a typo in an
-    // escalation list, say) should not read as the whole alert having failed.
-    internalTicketEmail($conn, $ticketId, $recipients, $subject, $body, 'sla');
+    if ($firstError) {
+        throw $firstError;
+    }
 }
 
 /**
- * Render the HTML body for a breach / warning email.
- *
- * @param array $merge  the ticket merge data from buildTicketMergeData()
- * @param array $target  that target's state: target_minutes, elapsed_minutes, remaining_minutes
- * @param string $targetLabel  'Response' or 'Resolution'
- * @param string $headline  the banner text - trusted HTML, written into the email as it is
- * @param string $trigger  'warning' or 'breach'; sets the banner colour and the status line
+ * Use the analyst's saved interface language, never the cron user's locale.
+ * The rule can also name arbitrary addresses. Only the original recipient
+ * list determines who receives mail, including when a preference is missing.
  */
-function sla_build_breach_email_body(array $merge, array $target, string $targetLabel, string $headline, string $trigger): string {
-    $bannerColour = $trigger === 'breach' ? '#dc2626' : '#f59e0b';
-    $statusLine = $trigger === 'breach'
-        ? "Over by " . sla_format_minutes(abs((int)$target['remaining_minutes']))
-        : sla_format_minutes((int)$target['remaining_minutes']) . " remaining";
-    $assignee = $merge['analyst_name'] !== '' ? htmlspecialchars($merge['analyst_name']) : '<em>Unassigned</em>';
+function sla_group_recipients(PDO $conn, array $recipients): array {
+    if (!$recipients) return [];
+    $marks = implode(',', array_fill(0, count($recipients), '?'));
+    try {
+        $stmt = $conn->prepare("
+            SELECT a.email, p.preference_value
+              FROM analysts a
+              LEFT JOIN user_preferences p ON p.analyst_id = a.id AND p.preference_key = 'interface_language'
+             WHERE a.is_active = 1 AND a.email IN ($marks)
+        ");
+        $stmt->execute(array_values($recipients));
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        // A missing preference table on an older install must not suppress alerts.
+        return ['en' => $recipients];
+    }
 
-    return '
-<div style="font-family: Arial, sans-serif; color: #333; line-height: 1.5; max-width: 600px;">
-    <div style="background:' . $bannerColour . ';color:white;padding:14px 18px;border-radius:4px 4px 0 0;font-weight:600;font-size:15px;">
-        ' . $headline . '
-    </div>
-    <div style="border:1px solid #e5e7eb;border-top:none;padding:18px;border-radius:0 0 4px 4px;">
-        <table style="width:100%;border-collapse:collapse;font-size:13px;">
-            <tr><td style="padding:4px 0;color:#666;width:140px;">Ticket</td><td><strong>' . htmlspecialchars($merge['ticket_reference']) . '</strong> &mdash; ' . htmlspecialchars($merge['ticket_subject']) . '</td></tr>
-            <tr><td style="padding:4px 0;color:#666;">Priority</td><td>' . htmlspecialchars($merge['ticket_priority']) . '</td></tr>
-            <tr><td style="padding:4px 0;color:#666;">Department</td><td>' . htmlspecialchars($merge['department_name']) . '</td></tr>
-            <tr><td style="padding:4px 0;color:#666;">Assignee</td><td>' . $assignee . '</td></tr>
-            <tr><td style="padding:4px 0;color:#666;">Requester</td><td>' . htmlspecialchars($merge['requester_name']) . '</td></tr>
-            <tr><td style="padding:4px 0;color:#666;">Created</td><td>' . htmlspecialchars($merge['created_date']) . '</td></tr>
-        </table>
-        <div style="margin-top:14px;padding:12px 14px;background:#f9fafb;border-radius:4px;font-size:13px;">
-            <strong>' . htmlspecialchars($targetLabel) . ' SLA</strong> &middot;
-            Target ' . sla_format_minutes((int)$target['target_minutes']) . ' &middot;
-            Elapsed ' . sla_format_minutes((int)$target['elapsed_minutes']) . ' &middot;
-            <strong style="color:' . $bannerColour . ';">' . $statusLine . '</strong>
-        </div>
-    </div>
-    <div style="margin-top:12px;font-size:11px;color:#999;">
-        This is an automated SLA notification. Configure recipients under Tickets &rsaquo; Settings &rsaquo; SLA &rsaquo; Breach Notifications.
-    </div>
-</div>';
+    return sla_group_by_language($recipients, $rows);
 }
 
 // ⚠️ sla_format_minutes() USED TO BE DECLARED HERE, and it is already declared
