@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Kuncupkan bar sisi menjadi jalur nipis 16px yang meluncur terbuka apabila kursor anda menghampirinya.',
     ],
     'panel' => [
+        'note_required' => 'Nota diperlukan',
+        'suggested_role' => 'Peranan Dicadangkan',
         'title' => 'Senarai Semak',
         'none_attached' => 'Tiada yang dilampirkan pada tiket ini.',
         'attach' => 'Lampirkan',

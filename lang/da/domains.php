@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Certifikat udløbet eller udløber inden for {days} dage',
         'remove' => 'Fjern dette filter',
     ],
+    'bell' => [
+        'changed' => 'ændret',
+        'new_name' => 'et certifikat til et nyt værtsnavn ({value})',
+        'new_issuer' => 'et certifikat fra en ny udsteder ({value})',
+        'review' => 'et accepteret fund ({finding}) skal gennemgås igen',
+        'certificate_expired' => 'certifikatet udløb for {days} dag(e) siden',
+        'certificate_today' => 'certifikatet udløber i dag',
+        'certificate_expires' => 'certifikatet udløber om {days} dag(e)',
+        'registration_expired' => 'registreringen udløb for {days} dag(e) siden',
+        'registration_today' => 'registreringen udløber i dag',
+        'registration_expires' => 'registreringen udløber om {days} dag(e)',
+    ],
 ];

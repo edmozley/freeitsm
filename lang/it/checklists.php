@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Riduci la barra laterale a una sottile striscia da 16px che si apre quando il cursore si avvicina.',
     ],
     'panel' => [
+        'note_required' => 'Nota obbligatoria',
+        'suggested_role' => 'Ruolo suggerito',
         'title' => 'Checklist',
         'none_attached' => 'Nessuna associata a questo ticket.',
         'attach' => 'Associa',

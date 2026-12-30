@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Vou die kantbalk in tot \'n dun 16px-strook wat oopgly wanneer jou wyser daarna nader beweeg.',
     ],
     'panel' => [
+        'note_required' => 'Nota word vereis',
+        'suggested_role' => 'Voorgestelde rol',
         'title' => 'Kontrolelys',
         'none_attached' => 'Geen aan hierdie kaartjie geheg nie.',
         'attach' => 'Heg aan',

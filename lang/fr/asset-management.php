@@ -2641,4 +2641,14 @@ return [
         'help_p12' => '<strong>Transférer</strong> sur un article déplace du stock d\'un dépôt à un autre - retiré de l\'un, ajouté à l\'autre, à la valeur de l\'article : le total ne change donc jamais et l\'historique indique où il est allé. Annuler une moitié annule les deux. Un ticket prélève dans le dépôt situé à son emplacement, ou le plus proche au-dessus ; sous <strong>D\'où viennent les consommables d\'un ticket</strong>, vous pouvez choisir le premier dépôt à la place. Un dépôt se désactive, ne se supprime jamais, et seulement une fois son stock transféré ailleurs.',
         'help_p7' => '<strong>Écarts</strong> montre ce que les inventaires ont trouvé de manquant ou en trop, mois par mois, en argent ou en unités, et les articles qui disparaissent le plus. Le manquant et le surplus sont affichés séparément, pour que l\'un ne masque jamais l\'autre.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Attribuer des étiquettes d\'actif',
+        'back_to_assets' => 'Retour aux actifs',
+        'serial_hostname_or_existing_tag' => 'Numéro de série, nom d\'hôte ou étiquette existante',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Pointez un lecteur de codes-barres sur l\'autocollant de série du fabricant, ou saisissez le numéro. Un lecteur n\'est qu\'un clavier — aucune configuration nécessaire.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Scannez l\'étiquette préimprimée, ou saisissez-la. L\'enregistrement revient directement à l\'étape 1 pour la suivante.',
+        'skip' => 'Ignorer',
+        'save_next' => 'Enregistrer et suivant',
+        'tagged_in_this_session' => 'Étiquetés pendant cette session',
+    ],
 ];

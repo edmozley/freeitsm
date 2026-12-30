@@ -2641,4 +2641,14 @@ return [
         'help_p12' => '<strong>Overfør</strong> på en vare flytter beholdning fra ett lager til et annet - ut av det ene, inn i det andre, til varens verdi, slik at totalen aldri endres og historikken viser hvor det tok veien. Å angre den ene halvdelen angrer begge. En sak tar fra lageret på sakens sted, eller det nærmeste over; under <strong>Hvor en saks forbruksvarer kommer fra</strong> kan du velge det første lageret i stedet. Et lager slås av, aldri slettes, og først når beholdningen er overført til et annet.',
         'help_p7' => '<strong>Avvik</strong> viser hva varetellinger fant manglende eller ekstra, måned for måned, i penger eller enheter, og varene som oftest mangler. Manglende og ekstra vises hver for seg, slik at det ene aldri skjuler det andre.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Tildel ressursmerker',
+        'back_to_assets' => 'Tilbake til Ressurser',
+        'serial_hostname_or_existing_tag' => 'Serienummer, vertsnavn eller eksisterende merke',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Pek en strekkodeskanner mot produsentens serienummeretikett, eller skriv det inn. En skanner er bare et tastatur — ingen oppsett nødvendig.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Skann det forhåndstrykte merket, eller skriv det inn. Lagring går rett tilbake til trinn 1 for neste.',
+        'skip' => 'Hopp over',
+        'save_next' => 'Lagre og neste',
+        'tagged_in_this_session' => 'Merket i denne økten',
+    ],
 ];

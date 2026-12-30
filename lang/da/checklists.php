@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Fold sidepanelet sammen til en tynd 16px stribe, der glider åben, når din markør nærmer sig den.',
     ],
     'panel' => [
+        'note_required' => 'Note påkrævet',
+        'suggested_role' => 'Foreslået rolle',
         'title' => 'Tjekliste',
         'none_attached' => 'Ingen vedhæftet denne sag.',
         'attach' => 'Vedhæft',

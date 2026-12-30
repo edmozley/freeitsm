@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Certificado caducado o que caduca en los próximos {days} días',
         'remove' => 'Quitar este filtro',
     ],
+    'bell' => [
+        'changed' => 'cambios',
+        'new_name' => 'un certificado para un nombre de host nuevo ({value})',
+        'new_issuer' => 'un certificado de un emisor nuevo ({value})',
+        'review' => 'un hallazgo aceptado ({finding}) está pendiente de revisión',
+        'certificate_expired' => 'el certificado caducó hace {days} día(s)',
+        'certificate_today' => 'el certificado caduca hoy',
+        'certificate_expires' => 'el certificado caduca en {days} día(s)',
+        'registration_expired' => 'el registro caducó hace {days} día(s)',
+        'registration_today' => 'el registro caduca hoy',
+        'registration_expires' => 'el registro caduca en {days} día(s)',
+    ],
 ];

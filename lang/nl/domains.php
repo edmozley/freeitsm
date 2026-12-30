@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Certificaat verlopen of verloopt binnen {days} dagen',
         'remove' => 'Dit filter verwijderen',
     ],
+    'bell' => [
+        'changed' => 'gewijzigd',
+        'new_name' => 'een certificaat voor een nieuwe hostnaam ({value})',
+        'new_issuer' => 'een certificaat van een nieuwe uitgever ({value})',
+        'review' => 'een geaccepteerde bevinding ({finding}) is toe aan herbeoordeling',
+        'certificate_expired' => 'certificaat {days} dag(en) geleden verlopen',
+        'certificate_today' => 'certificaat verloopt vandaag',
+        'certificate_expires' => 'certificaat verloopt over {days} dag(en)',
+        'registration_expired' => 'registratie {days} dag(en) geleden verlopen',
+        'registration_today' => 'registratie verloopt vandaag',
+        'registration_expires' => 'registratie verloopt over {days} dag(en)',
+    ],
 ];

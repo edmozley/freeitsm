@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Réduire le panneau en une fine bande de 16px qui s\'ouvre au passage du curseur.',
     ],
     'panel' => [
+        'note_required' => 'Note obligatoire',
+        'suggested_role' => 'Rôle suggéré',
         'title' => 'Liste de contrôle',
         'none_attached' => 'Aucune associée à ce ticket.',
         'attach' => 'Associer',

@@ -2641,4 +2641,14 @@ return [
         'help_p12' => '<strong>Transferir</strong> em um item move estoque de um almoxarifado para outro - sai de um, entra no outro, pelo valor do item, então o total nunca muda e o histórico mostra para onde foi. Desfazer qualquer uma das metades desfaz as duas. Um ticket retira do almoxarifado do seu local, ou do mais próximo acima dele; em <strong>De onde vêm os consumíveis de um ticket</strong> você pode escolher o primeiro almoxarifado. Um almoxarifado é desativado, nunca excluído, e somente depois que o estoque dele tiver sido transferido para outro.',
         'help_p7' => '<strong>Diferenças</strong> mostra o que as contagens de estoque encontraram em falta ou em excesso, mês a mês, em dinheiro ou unidades, e os itens que mais somem. Falta e excesso são mostrados separadamente, para que um nunca esconda o outro.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Atribuir etiquetas de ativo',
+        'back_to_assets' => 'Voltar para Ativos',
+        'serial_hostname_or_existing_tag' => 'Número de série, nome do host ou etiqueta existente',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Aponte um leitor de código de barras para o adesivo de número de série do fabricante ou digite-o. Um leitor é apenas um teclado — nenhuma configuração é necessária.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Leia a etiqueta pré-impressa ou digite-a. Ao salvar, você volta direto à etapa 1 para o próximo.',
+        'skip' => 'Ignorar',
+        'save_next' => 'Salvar e avançar',
+        'tagged_in_this_session' => 'Etiquetados nesta sessão',
+    ],
 ];

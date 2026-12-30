@@ -2641,4 +2641,14 @@ return [
         'help_p12' => '<strong>Overboeken</strong> bij een item verplaatst voorraad van het ene magazijn naar het andere - uit het ene, in het andere, tegen de waarde van het item, zodat het totaal nooit verandert en de geschiedenis laat zien waar het naartoe ging. Het ongedaan maken van één helft maakt beide ongedaan. Een ticket neemt uit het magazijn op zijn locatie, of het dichtstbijzijnde daarboven; onder <strong>Waar de verbruiksmaterialen van een ticket vandaan komen</strong> kun je in plaats daarvan het eerste magazijn kiezen. Een magazijn wordt uitgeschakeld, nooit verwijderd, en pas nadat de voorraad ergens anders naartoe is overgeboekt.',
         'help_p7' => '<strong>Verschillen</strong> toont wat voorraadtellingen te weinig of te veel vonden, per maand, in geld of eenheden, en de items die het vaakst zoekraken. Te weinig en te veel worden apart getoond, zodat het ene het andere nooit verbergt.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Assettags toewijzen',
+        'back_to_assets' => 'Terug naar Assets',
+        'serial_hostname_or_existing_tag' => 'Serienummer, hostnaam of bestaande tag',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Richt een barcodescanner op de serienummersticker van de fabrikant, of typ het nummer. Een scanner is gewoon een toetsenbord — instellen is niet nodig.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Scan de voorbedrukte tag, of typ hem. Na het opslaan ga je meteen terug naar stap 1 voor de volgende.',
+        'skip' => 'Overslaan',
+        'save_next' => 'Opslaan en volgende',
+        'tagged_in_this_session' => 'Getagd in deze sessie',
+    ],
 ];

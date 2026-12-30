@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'ഒരു കേസും പൊരുത്തപ്പെട്ടില്ല, അതിനാൽ Default',
         'nothing_to_do' => 'ഈ പാതയിൽ ചെയ്യാൻ ഒന്നുമില്ല.',
     ],
+    'interface_labels' => [
+        'condition' => 'കണ്ടീഷൻ',
+        'trigger' => 'ട്രിഗ്ഗർ',
+        'action' => 'പ്രവർത്തനം',
+        'load_failed' => 'ലോഡ് പരാജയപ്പെട്ടു',
+    ],
 ];

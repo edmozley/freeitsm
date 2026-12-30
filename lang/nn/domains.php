@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Sertifikat utgått eller går ut innan {days} dagar',
         'remove' => 'Fjern dette filteret',
     ],
+    'bell' => [
+        'changed' => 'endra',
+        'new_name' => 'eit sertifikat for eit nytt vertsnamn ({value})',
+        'new_issuer' => 'eit sertifikat frå ein ny utstedar ({value})',
+        'review' => 'eit godteke funn ({finding}) skal gjennomgåast',
+        'certificate_expired' => 'sertifikatet gjekk ut for {days} dag(ar) sidan',
+        'certificate_today' => 'sertifikatet går ut i dag',
+        'certificate_expires' => 'sertifikatet går ut om {days} dag(ar)',
+        'registration_expired' => 'registreringa gjekk ut for {days} dag(ar) sidan',
+        'registration_today' => 'registreringa går ut i dag',
+        'registration_expires' => 'registreringa går ut om {days} dag(ar)',
+    ],
 ];

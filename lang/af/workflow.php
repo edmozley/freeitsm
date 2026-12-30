@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'geen geval het gepas nie, dus Verstek',
         'nothing_to_do' => 'Niks om op hierdie pad te doen nie.',
     ],
+    'interface_labels' => [
+        'condition' => 'Voorwaarde',
+        'trigger' => 'Sneller',
+        'action' => 'Aksie',
+        'load_failed' => 'Laai het misluk',
+    ],
 ];

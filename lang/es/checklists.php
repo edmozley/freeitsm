@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Reduce la barra lateral a una franja fina de 16px que se despliega cuando el cursor se acerca.',
     ],
     'panel' => [
+        'note_required' => 'Nota obligatoria',
+        'suggested_role' => 'Rol sugerido',
         'title' => 'Lista de comprobación',
         'none_attached' => 'No hay ninguna adjuntada a este ticket.',
         'attach' => 'Adjuntar',
@@ -130,7 +132,6 @@ return [
         'remove_confirm' => '¿Quitar "{name}" de este ticket?',
         'remove_confirm_done' => '¿Quitar "{name}" de este ticket? Se eliminarán con ella {count} paso(s) completado(s) y su autoría.',
         'attached_elsewhere' => 'Lista de comprobación adjuntada',
-        // GH #271: results on ticket steps
         'next' => 'Siguiente:',
         'result_label' => 'Resultado',
         'result_pass' => 'Superado',

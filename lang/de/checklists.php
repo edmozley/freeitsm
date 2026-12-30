@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Die Seitenleiste zu einem schmalen 16px-Streifen einklappen, der sich öffnet, sobald sich der Mauszeiger nähert.',
     ],
     'panel' => [
+        'note_required' => 'Notiz erforderlich',
+        'suggested_role' => 'Vorgeschlagene Rolle',
         'title' => 'Checkliste',
         'none_attached' => 'Keine an dieses Ticket angehängt.',
         'attach' => 'Anhängen',
@@ -130,7 +132,6 @@ return [
         'remove_confirm' => '"{name}" von diesem Ticket entfernen?',
         'remove_confirm_done' => '"{name}" von diesem Ticket entfernen? {count} abgeschlossene(r) Schritt(e) und deren Zuordnung gehen damit verloren.',
         'attached_elsewhere' => 'Checkliste angehängt',
-        // GH #271: results on ticket steps
         'next' => 'Nächster:',
         'result_label' => 'Ergebnis',
         'result_pass' => 'Bestanden',

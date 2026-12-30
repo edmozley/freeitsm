@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'kein Fall traf zu, daher Standard',
         'nothing_to_do' => 'Auf diesem Pfad ist nichts zu tun.',
     ],
+    'interface_labels' => [
+        'condition' => 'Bedingung',
+        'trigger' => 'Auslöser',
+        'action' => 'Aktion',
+        'load_failed' => 'Laden fehlgeschlagen',
+    ],
 ];

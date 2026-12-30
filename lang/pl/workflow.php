@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'żaden przypadek nie pasował, więc Domyślnie',
         'nothing_to_do' => 'Na tej ścieżce nie ma nic do zrobienia.',
     ],
+    'interface_labels' => [
+        'condition' => 'Warunek',
+        'trigger' => 'Wyzwalacz',
+        'action' => 'Akcja',
+        'load_failed' => 'Ładowanie nie powiodło się',
+    ],
 ];

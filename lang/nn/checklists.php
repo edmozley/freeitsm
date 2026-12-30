@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Slå panelet saman til ei tynn 16px-stripe som sklir opp når musepeikaren nærmar seg henne.',
     ],
     'panel' => [
+        'note_required' => 'Notat er påkravd',
+        'suggested_role' => 'Føreslått rolle',
         'title' => 'Sjekkliste',
         'none_attached' => 'Ingen knytt til denne saka.',
         'attach' => 'Knyt til',

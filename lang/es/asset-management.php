@@ -2640,4 +2640,14 @@ return [
         'help_p12' => '<strong>Traspasar</strong> en un artículo mueve existencias de un almacén a otro: salen de uno y entran en el otro, al valor del artículo, así que el total nunca cambia y el historial dice adónde fue. Deshacer cualquiera de las dos mitades deshace ambas. Un ticket toma del almacén de su ubicación, o del más cercano por encima; en <strong>De dónde salen los consumibles de un ticket</strong> puede elegir el primer almacén en su lugar. Un almacén se desactiva, nunca se elimina, y solo cuando sus existencias se han traspasado a otro.',
         'help_p7' => '<strong>Diferencias</strong> muestra lo que los inventarios encontraron de menos o de más, mes a mes, en dinero o en unidades, y los artículos que más desaparecen. Lo que falta y lo que sobra se muestran por separado, para que lo uno nunca oculte lo otro.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Asignar etiquetas de activo',
+        'back_to_assets' => 'Volver a Activos',
+        'serial_hostname_or_existing_tag' => 'Número de serie, host o etiqueta actual',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Apunte un lector de códigos de barras a la etiqueta del número de serie del fabricante, o escríbalo. Un lector funciona como un teclado: no requiere configuración.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Escanee la etiqueta preimpresa o escríbala. Al guardar se vuelve directamente al paso 1 para el siguiente.',
+        'skip' => 'Omitir',
+        'save_next' => 'Guardar y seguir',
+        'tagged_in_this_session' => 'Etiquetados en esta sesión',
+    ],
 ];

@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Sertifikaat verval of verval binne {days} dae',
         'remove' => 'Verwyder hierdie filter',
     ],
+    'bell' => [
+        'changed' => 'verander',
+        'new_name' => '\'n sertifikaat vir \'n nuwe gasheernaam ({value})',
+        'new_issuer' => '\'n sertifikaat van \'n nuwe uitreiker ({value})',
+        'review' => '\'n aanvaarde bevinding ({finding}) moet hersien word',
+        'certificate_expired' => 'sertifikaat het {days} dag(e) gelede verval',
+        'certificate_today' => 'sertifikaat verval vandag',
+        'certificate_expires' => 'sertifikaat verval oor {days} dag(e)',
+        'registration_expired' => 'registrasie het {days} dag(e) gelede verval',
+        'registration_today' => 'registrasie verval vandag',
+        'registration_expires' => 'registrasie verval oor {days} dag(e)',
+    ],
 ];

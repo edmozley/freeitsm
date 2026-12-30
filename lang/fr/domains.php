@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Certificat expiré ou expirant dans les {days} prochains jours',
         'remove' => 'Retirer ce filtre',
     ],
+    'bell' => [
+        'changed' => 'modifié',
+        'new_name' => 'un certificat pour un nouveau nom d\'hôte ({value})',
+        'new_issuer' => 'un certificat d\'un nouvel émetteur ({value})',
+        'review' => 'un constat accepté ({finding}) est à réexaminer',
+        'certificate_expired' => 'certificat expiré depuis {days} jour(s)',
+        'certificate_today' => 'le certificat expire aujourd\'hui',
+        'certificate_expires' => 'le certificat expire dans {days} jour(s)',
+        'registration_expired' => 'enregistrement expiré depuis {days} jour(s)',
+        'registration_today' => 'l\'enregistrement expire aujourd\'hui',
+        'registration_expires' => 'l\'enregistrement expire dans {days} jour(s)',
+    ],
 ];

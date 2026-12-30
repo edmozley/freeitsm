@@ -2641,4 +2641,14 @@ return [
         'help_p12' => '<strong>Przesuń</strong> na pozycji przenosi zapasy z jednego magazynu do drugiego - wyjmuje z jednego, wkłada do drugiego, po wartości pozycji, więc suma się nie zmienia, a historia mówi, dokąd trafiły. Cofnięcie jednej połowy cofa obie. Zgłoszenie pobiera z magazynu w swojej lokalizacji lub najbliższego nadrzędnego; w sekcji <strong>Skąd pochodzą materiały eksploatacyjne zgłoszenia</strong> można wybrać zamiast tego pierwszy magazyn. Magazyn się wyłącza, nigdy nie usuwa, i to dopiero po przesunięciu jego zapasów gdzie indziej.',
         'help_p7' => '<strong>Różnice</strong> pokazują, co inwentaryzacje wykazały jako braki lub nadwyżki, miesiąc po miesiącu, w pieniądzach lub jednostkach, oraz pozycje, które giną najczęściej. Braki i nadwyżki są pokazane osobno, więc jedne nigdy nie ukrywają drugich.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Przydzielanie etykiet zasobów',
+        'back_to_assets' => 'Wróć do zasobów',
+        'serial_hostname_or_existing_tag' => 'Numer seryjny, nazwa hosta lub istniejąca etykieta',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Skieruj czytnik kodów kreskowych na naklejkę producenta z numerem seryjnym lub wpisz go. Czytnik działa jak zwykła klawiatura — nie wymaga konfiguracji.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Zeskanuj wydrukowaną wcześniej etykietę lub wpisz ją. Zapisanie od razu wraca do kroku 1 dla następnego zasobu.',
+        'skip' => 'Pomiń',
+        'save_next' => 'Zapisz i dalej',
+        'tagged_in_this_session' => 'Oznaczone w tej sesji',
+    ],
 ];

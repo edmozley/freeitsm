@@ -2641,4 +2641,14 @@ return [
         'help_p12' => '<strong>Oordrag</strong> op \'n item skuif voorraad van een stoorplek na \'n ander - uit die een, in die ander, teen die item se waarde, sodat die totaal nooit verander nie en die geskiedenis sê waarheen dit gegaan het. Om een helfte ongedaan te maak, maak beide ongedaan. \'n Kaartjie neem uit die stoorplek by sy ligging, of die naaste een daarbo; onder <strong>Waar \'n kaartjie se verbruiksgoedere vandaan kom</strong> kan jy eerder die eerste stoorplek kies. \'n Stoorplek word afgeskakel, nooit geskrap nie, en eers nadat sy voorraad elders heen oorgedra is.',
         'help_p7' => '<strong>Verskille</strong> wys wat voorraadopnames ontbrekend of ekstra gevind het, maand vir maand, in geld of eenhede, en die items wat die meeste soek raak. Ontbrekend en ekstra word apart gewys, sodat die een nooit die ander versteek nie.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Ken bate-etikette toe',
+        'back_to_assets' => 'Terug na Bates',
+        'serial_hostname_or_existing_tag' => 'Reeksnommer, gasheernaam of bestaande etiket',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Rig \'n strepieskode-skandeerder op die vervaardiger se reeksnommerplakker, of tik dit in. \'n Skandeerder is net \'n sleutelbord — geen opstelling nodig nie.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Skandeer die voorafgedrukte etiket, of tik dit in. Stoor gaan dadelik terug na stap 1 vir die volgende een.',
+        'skip' => 'Slaan oor',
+        'save_next' => 'Stoor en volgende',
+        'tagged_in_this_session' => 'In hierdie sessie geëtiketteer',
+    ],
 ];

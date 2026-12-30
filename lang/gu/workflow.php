@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'કોઈ કેસ મેળ ન ખાધો, તેથી Default',
         'nothing_to_do' => 'આ માર્ગ પર કરવા જેવું કંઈ નથી.',
     ],
+    'interface_labels' => [
+        'condition' => 'શરત',
+        'trigger' => 'ટ્રિગર',
+        'action' => 'ક્રિયા',
+        'load_failed' => 'લોડ નિષ્ફળ',
+    ],
 ];

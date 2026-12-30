@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'geen geval kwam overeen, dus Standaard',
         'nothing_to_do' => 'Niets te doen op dit pad.',
     ],
+    'interface_labels' => [
+        'condition' => 'Voorwaarde',
+        'trigger' => 'Trigger',
+        'action' => 'Actie',
+        'load_failed' => 'Laden mislukt',
+    ],
 ];

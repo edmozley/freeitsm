@@ -2641,4 +2641,14 @@ return [
         'help_p12' => '<strong>Trasferisci</strong> su un articolo sposta scorte da un magazzino a un altro - fuori da uno, dentro l\'altro, al valore dell\'articolo, così il totale non cambia mai e la cronologia dice dove sono andate. Annullare una delle due metà annulla entrambe. Un ticket preleva dal magazzino della sua sede, o dal più vicino sopra di essa; sotto <strong>Da dove arrivano i materiali di consumo di un ticket</strong> puoi scegliere invece il primo magazzino. Un magazzino si disattiva, non si elimina mai, e solo dopo che le sue scorte sono state trasferite altrove.',
         'help_p7' => '<strong>Differenze</strong> mostra ciò che gli inventari hanno trovato in meno o in più, mese per mese, in denaro o in unità, e gli articoli che mancano più spesso. Mancanze ed eccedenze sono mostrate separatamente, così una non nasconde mai l\'altra.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Assegna asset tag',
+        'back_to_assets' => 'Torna agli asset',
+        'serial_hostname_or_existing_tag' => 'Seriale, hostname o tag esistente',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Punta un lettore di codici a barre sull\'etichetta del numero di serie del produttore, oppure digitalo. Un lettore è solo una tastiera: non serve alcuna configurazione.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Scansiona l\'etichetta prestampata, oppure digitala. Salvando si torna subito al passaggio 1 per il successivo.',
+        'skip' => 'Salta',
+        'save_next' => 'Salva e avanti',
+        'tagged_in_this_session' => 'Etichettati in questa sessione',
+    ],
 ];

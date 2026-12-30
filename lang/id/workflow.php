@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'tidak ada kasus yang cocok, jadi Default',
         'nothing_to_do' => 'Tidak ada yang perlu dilakukan di jalur ini.',
     ],
+    'interface_labels' => [
+        'condition' => 'Kondisi',
+        'trigger' => 'Pemicu',
+        'action' => 'Tindakan',
+        'load_failed' => 'Gagal memuat',
+    ],
 ];

@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Ciutkan bilah samping menjadi strip tipis 16px yang terbuka saat kursor mendekatinya.',
     ],
     'panel' => [
+        'note_required' => 'Catatan wajib',
+        'suggested_role' => 'Peran yang disarankan',
         'title' => 'Daftar periksa',
         'none_attached' => 'Belum ada yang dilampirkan pada tiket ini.',
         'attach' => 'Lampirkan',

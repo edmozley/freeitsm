@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Sijil tamat tempoh atau akan tamat tempoh dalam {days} hari',
         'remove' => 'Buang penapis ini',
     ],
+    'bell' => [
+        'changed' => 'diubah',
+        'new_name' => 'sijil untuk nama hos baharu ({value})',
+        'new_issuer' => 'sijil daripada pengeluar baharu ({value})',
+        'review' => 'penemuan yang diterima ({finding}) perlu disemak',
+        'certificate_expired' => 'sijil tamat tempoh {days} hari lalu',
+        'certificate_today' => 'sijil tamat tempoh hari ini',
+        'certificate_expires' => 'sijil tamat tempoh dalam {days} hari',
+        'registration_expired' => 'pendaftaran tamat tempoh {days} hari lalu',
+        'registration_today' => 'pendaftaran tamat tempoh hari ini',
+        'registration_expires' => 'pendaftaran tamat tempoh dalam {days} hari',
+    ],
 ];

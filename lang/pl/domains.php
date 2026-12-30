@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Certyfikat wygasł lub wygasa w ciągu {days} dni',
         'remove' => 'Usuń ten filtr',
     ],
+    'bell' => [
+        'changed' => 'zmieniono',
+        'new_name' => 'certyfikat dla nowej nazwy hosta ({value})',
+        'new_issuer' => 'certyfikat od nowego wystawcy ({value})',
+        'review' => 'zaakceptowane ustalenie ({finding}) wymaga przeglądu',
+        'certificate_expired' => 'certyfikat wygasł (liczba dni temu: {days})',
+        'certificate_today' => 'certyfikat wygasa dzisiaj',
+        'certificate_expires' => 'certyfikat wygasa za (liczba dni): {days}',
+        'registration_expired' => 'rejestracja wygasła (liczba dni temu: {days})',
+        'registration_today' => 'rejestracja wygasa dzisiaj',
+        'registration_expires' => 'rejestracja wygasa za (liczba dni): {days}',
+    ],
 ];

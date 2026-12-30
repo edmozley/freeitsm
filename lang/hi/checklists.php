@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'साइडबार को एक पतली 16px पट्टी में सिकोड़ें, जो कर्सर पास आने पर खुल जाती है।',
     ],
     'panel' => [
+        'note_required' => 'टिप्पणी आवश्यक',
+        'suggested_role' => 'सुझाई गई भूमिका',
         'title' => 'Checklist',
         'none_attached' => 'इस टिकट पर कोई चेकलिस्ट नहीं जुड़ी है।',
         'attach' => 'Attach',

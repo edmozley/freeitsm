@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Certificato scaduto o in scadenza entro {days} giorni',
         'remove' => 'Rimuovi questo filtro',
     ],
+    'bell' => [
+        'changed' => 'modificato',
+        'new_name' => 'un certificato per un nuovo nome host ({value})',
+        'new_issuer' => 'un certificato di un nuovo emittente ({value})',
+        'review' => 'un rilievo accettato ({finding}) è da rivedere',
+        'certificate_expired' => 'certificato scaduto da {days} giorno/i',
+        'certificate_today' => 'il certificato scade oggi',
+        'certificate_expires' => 'il certificato scade tra {days} giorno/i',
+        'registration_expired' => 'registrazione scaduta da {days} giorno/i',
+        'registration_today' => 'la registrazione scade oggi',
+        'registration_expires' => 'la registrazione scade tra {days} giorno/i',
+    ],
 ];

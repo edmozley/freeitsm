@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'ingen tilfelle traff, så Standard',
         'nothing_to_do' => 'Ingenting å gjere på denne vegen.',
     ],
+    'interface_labels' => [
+        'condition' => 'Vilkår',
+        'trigger' => 'Utløysar',
+        'action' => 'Handling',
+        'load_failed' => 'Lastinga feila',
+    ],
 ];

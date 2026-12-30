@@ -2641,4 +2641,14 @@ return [
         'help_p12' => '<strong>Overfør</strong> på en vare flytter beholdning fra et lager til et andet - ud af det ene, ind i det andet, til varens værdi, så totalen aldrig ændrer sig, og historikken viser, hvor det blev af. Fortryder du den ene halvdel, fortrydes begge. En sag tager fra lageret på dens lokation eller det nærmeste ovenover; under <strong>Hvor en sags forbrugsvarer kommer fra</strong> kan du i stedet vælge det første lager. Et lager slås fra, aldrig slettes, og først når dets beholdning er overført et andet sted hen.',
         'help_p7' => '<strong>Differencer</strong> viser, hvad optællinger har fundet manglende eller i overskud, måned for måned, i penge eller enheder, og de varer, der oftest forsvinder. Mangler og overskud vises hver for sig, så det ene aldrig skjuler det andet.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Tildel aktivmærker',
+        'back_to_assets' => 'Tilbage til Aktiver',
+        'serial_hostname_or_existing_tag' => 'Serienummer, værtsnavn eller eksisterende mærke',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Ret en stregkodescanner mod producentens serienummermærkat, eller skriv nummeret. En scanner er bare et tastatur — ingen opsætning nødvendig.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Scan det fortrykte mærke, eller skriv det. Når du gemmer, går du direkte tilbage til trin 1 til det næste.',
+        'skip' => 'Spring over',
+        'save_next' => 'Gem og næste',
+        'tagged_in_this_session' => 'Mærket i denne session',
+    ],
 ];

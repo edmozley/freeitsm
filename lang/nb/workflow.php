@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'ingen tilfeller stemte, så Standard',
         'nothing_to_do' => 'Ingenting å gjøre på denne veien.',
     ],
+    'interface_labels' => [
+        'condition' => 'Betingelse',
+        'trigger' => 'Utløser',
+        'action' => 'Handling',
+        'load_failed' => 'Lasting mislyktes',
+    ],
 ];

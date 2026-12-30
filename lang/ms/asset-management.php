@@ -2641,4 +2641,14 @@ return [
         'help_p12' => '<strong>Pindah</strong> pada sesuatu item memindahkan stok dari satu stor ke stor lain - keluar dari satu, masuk ke yang lain, pada nilai item itu, jadi jumlahnya tidak pernah berubah dan sejarah menyatakan ke mana ia pergi. Membuat asal salah satu separuh akan membuat asal kedua-duanya. Tiket mengambil daripada stor di lokasinya, atau yang terdekat di atasnya; di bawah <strong>Dari mana barang guna habis tiket diambil</strong> anda boleh memilih stor pertama sebaliknya. Stor dimatikan, tidak pernah dipadam, dan hanya selepas stoknya dipindahkan ke tempat lain.',
         'help_p7' => '<strong>Perbezaan</strong> menunjukkan apa yang didapati hilang atau berlebihan oleh pengiraan stok, bulan demi bulan, dalam wang atau unit, dan item yang paling kerap hilang. Hilang dan lebihan dipaparkan berasingan, supaya satu tidak menyembunyikan yang lain.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Tugaskan tag aset',
+        'back_to_assets' => 'Kembali ke Aset',
+        'serial_hostname_or_existing_tag' => 'Siri, nama hos atau tag sedia ada',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Halakan pengimbas kod bar pada pelekat siri pengeluar, atau taip. Pengimbas hanyalah papan kekunci — tiada persediaan diperlukan.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Imbas tag yang telah dicetak, atau taip. Selepas disimpan, anda terus kembali ke langkah 1 untuk yang seterusnya.',
+        'skip' => 'Langkau',
+        'save_next' => 'Simpan & seterusnya',
+        'tagged_in_this_session' => 'Ditag dalam sesi ini',
+    ],
 ];

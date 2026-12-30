@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Zwiń panel boczny do cienkiego 16-pikselowego paska, który rozsuwa się, gdy zbliży się do niego kursor.',
     ],
     'panel' => [
+        'note_required' => 'Wymagana notatka',
+        'suggested_role' => 'Sugerowana rola',
         'title' => 'Lista kontrolna',
         'none_attached' => 'Żadna nie jest dołączona do tego zgłoszenia.',
         'attach' => 'Dołącz',

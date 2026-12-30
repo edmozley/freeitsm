@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'কোনো কেস মেলেনি, তাই Default',
         'nothing_to_do' => 'এই পথে করার কিছু নেই।',
     ],
+    'interface_labels' => [
+        'condition' => 'শর্ত',
+        'trigger' => 'ট্রিগার',
+        'action' => 'অ্যাকশন',
+        'load_failed' => 'লোড করা যায়নি',
+    ],
 ];

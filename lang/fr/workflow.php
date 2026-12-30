@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'aucun cas ne correspond, donc Par défaut',
         'nothing_to_do' => 'Rien à faire sur ce chemin.',
     ],
+    'interface_labels' => [
+        'condition' => 'Condition',
+        'trigger' => 'Déclencheur',
+        'action' => 'Action',
+        'load_failed' => 'Échec du chargement',
+    ],
 ];

@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Sertifikat utløpt eller utløper innen {days} dager',
         'remove' => 'Fjern dette filteret',
     ],
+    'bell' => [
+        'changed' => 'endret',
+        'new_name' => 'et sertifikat for et nytt vertsnavn ({value})',
+        'new_issuer' => 'et sertifikat fra en ny utsteder ({value})',
+        'review' => 'et godtatt funn ({finding}) skal gjennomgås',
+        'certificate_expired' => 'sertifikatet utløp for {days} dag(er) siden',
+        'certificate_today' => 'sertifikatet utløper i dag',
+        'certificate_expires' => 'sertifikatet utløper om {days} dag(er)',
+        'registration_expired' => 'registreringen utløp for {days} dag(er) siden',
+        'registration_today' => 'registreringen utløper i dag',
+        'registration_expires' => 'registreringen utløper om {days} dag(er)',
+    ],
 ];

@@ -2641,4 +2641,14 @@ return [
         'help_p12' => '<strong>Transfer</strong> pada sebuah item memindahkan stok dari satu gudang ke gudang lain - keluar dari yang satu, masuk ke yang lain, pada nilai item, sehingga total tidak pernah berubah dan riwayat mencatat ke mana perginya. Membatalkan salah satu sisi membatalkan keduanya. Tiket mengambil dari gudang di lokasinya, atau yang terdekat di atasnya; di bawah <strong>Asal barang habis pakai untuk tiket</strong> Anda dapat memilih gudang pertama sebagai gantinya. Gudang dinonaktifkan, tidak pernah dihapus, dan hanya setelah stoknya ditransfer ke tempat lain.',
         'help_p7' => '<strong>Selisih</strong> menunjukkan apa yang ditemukan stok opname kurang atau lebih, bulan demi bulan, dalam uang atau satuan, dan barang yang paling sering hilang. Kurang dan lebih ditampilkan terpisah, sehingga yang satu tidak pernah menutupi yang lain.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Tetapkan tag aset',
+        'back_to_assets' => 'Kembali ke Aset',
+        'serial_hostname_or_existing_tag' => 'Nomor seri, nama host, atau tag yang ada',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Arahkan pemindai barcode ke stiker nomor seri produsen, atau ketik. Pemindai hanyalah keyboard — tanpa penyiapan.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Pindai tag pracetak, atau ketik. Menyimpan akan langsung kembali ke langkah 1 untuk yang berikutnya.',
+        'skip' => 'Lewati',
+        'save_next' => 'Simpan & lanjut',
+        'tagged_in_this_session' => 'Diberi tag dalam sesi ini',
+    ],
 ];

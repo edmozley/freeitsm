@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'एकही केस जुळली नाही, म्हणून डीफॉल्ट',
         'nothing_to_do' => 'या मार्गावर करण्यासारखे काही नाही.',
     ],
+    'interface_labels' => [
+        'condition' => 'अट',
+        'trigger' => 'ट्रिगर',
+        'action' => 'क्रिया',
+        'load_failed' => 'लोड करण्यात अयशस्वी',
+    ],
 ];

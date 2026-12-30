@@ -519,4 +519,10 @@ return [
         'reason_no_match' => 'nenhum caso correspondeu, então Padrão',
         'nothing_to_do' => 'Nada a fazer neste caminho.',
     ],
+    'interface_labels' => [
+        'condition' => 'Condição',
+        'trigger' => 'Gatilho',
+        'action' => 'Ação',
+        'load_failed' => 'Falha ao carregar',
+    ],
 ];

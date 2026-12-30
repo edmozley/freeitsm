@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Zertifikat abgelaufen oder läuft innerhalb von {days} Tagen ab',
         'remove' => 'Diesen Filter entfernen',
     ],
+    'bell' => [
+        'changed' => 'geändert',
+        'new_name' => 'ein Zertifikat für einen neuen Hostnamen ({value})',
+        'new_issuer' => 'ein Zertifikat von einem neuen Aussteller ({value})',
+        'review' => 'ein akzeptierter Befund ({finding}) steht zur Überprüfung an',
+        'certificate_expired' => 'Zertifikat vor {days} Tag(en) abgelaufen',
+        'certificate_today' => 'Zertifikat läuft heute ab',
+        'certificate_expires' => 'Zertifikat läuft in {days} Tag(en) ab',
+        'registration_expired' => 'Registrierung vor {days} Tag(en) abgelaufen',
+        'registration_today' => 'Registrierung läuft heute ab',
+        'registration_expires' => 'Registrierung läuft in {days} Tag(en) ab',
+    ],
 ];

@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Slå sammen sidepanelet til en tynn 16 px bred stripe som sklir opp når pekeren nærmer seg.',
     ],
     'panel' => [
+        'note_required' => 'Notat kreves',
+        'suggested_role' => 'Foreslått rolle',
         'title' => 'Sjekkliste',
         'none_attached' => 'Ingen knyttet til denne saken.',
         'attach' => 'Knytt',

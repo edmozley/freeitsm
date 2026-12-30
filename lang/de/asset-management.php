@@ -2640,4 +2640,14 @@ return [
         'help_p12' => '<strong>Umlagern</strong> bei einem Artikel bewegt Bestand von einem Lager in ein anderes - aus dem einen heraus, in das andere hinein, zum Wert des Artikels, damit die Summe gleich bleibt und der Verlauf zeigt, wohin er ging. Wird eine Hälfte rückgängig gemacht, gilt das für beide. Ein Ticket nimmt aus dem Lager an seinem Standort oder dem nächsten darüber; unter <strong>Woher die Verbrauchsmaterialien eines Tickets kommen</strong> können Sie stattdessen das erste Lager wählen. Ein Lager wird ausgeschaltet, nie gelöscht, und erst, wenn sein Bestand umgelagert ist.',
         'help_p7' => '<strong>Differenzen</strong> zeigt, was Inventuren als fehlend oder zu viel festgestellt haben, Monat für Monat, in Geld oder Einheiten, und die Artikel, die am häufigsten fehlen. Fehlend und zu viel werden getrennt gezeigt, damit das eine nie das andere verdeckt.',
     ],
+    'interface_labels' => [
+        'assign_asset_tags' => 'Inventarnummern zuweisen',
+        'back_to_assets' => 'Zurück zu Assets',
+        'serial_hostname_or_existing_tag' => 'Seriennummer, Hostname oder vorhandene Inventarnummer',
+        'point_a_barcode_scanner_at_the_manufacturer' => 'Richten Sie einen Barcodescanner auf den Seriennummernaufkleber des Herstellers oder tippen Sie die Nummer ein. Ein Scanner ist einfach eine Tastatur — keine Einrichtung nötig.',
+        'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Scannen Sie das vorgedruckte Etikett oder tippen Sie die Nummer ein. Nach dem Speichern geht es direkt zurück zu Schritt 1 für das nächste Asset.',
+        'skip' => 'Überspringen',
+        'save_next' => 'Speichern & weiter',
+        'tagged_in_this_session' => 'In dieser Sitzung etikettiert',
+    ],
 ];

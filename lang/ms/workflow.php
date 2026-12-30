@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'tiada kes sepadan, jadi Lalai',
         'nothing_to_do' => 'Tiada apa-apa untuk dilakukan pada laluan ini.',
     ],
+    'interface_labels' => [
+        'condition' => 'Syarat',
+        'trigger' => 'Pencetus',
+        'action' => 'Tindakan',
+        'load_failed' => 'Gagal memuatkan',
+    ],
 ];

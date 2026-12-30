@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'intet tilfælde matchede, så Standard',
         'nothing_to_do' => 'Intet at gøre på denne sti.',
     ],
+    'interface_labels' => [
+        'condition' => 'Betingelse',
+        'trigger' => 'Udløser',
+        'action' => 'Handling',
+        'load_failed' => 'Kunne ikke indlæse',
+    ],
 ];

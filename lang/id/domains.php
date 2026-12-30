@@ -1516,4 +1516,16 @@ return [
         'ssl' => 'Sertifikat kedaluwarsa atau akan kedaluwarsa dalam {days} hari',
         'remove' => 'Hapus filter ini',
     ],
+    'bell' => [
+        'changed' => 'berubah',
+        'new_name' => 'sertifikat untuk nama host baru ({value})',
+        'new_issuer' => 'sertifikat dari penerbit baru ({value})',
+        'review' => 'temuan yang diterima ({finding}) perlu ditinjau',
+        'certificate_expired' => 'sertifikat kedaluwarsa {days} hari yang lalu',
+        'certificate_today' => 'sertifikat kedaluwarsa hari ini',
+        'certificate_expires' => 'sertifikat kedaluwarsa dalam {days} hari',
+        'registration_expired' => 'registrasi kedaluwarsa {days} hari yang lalu',
+        'registration_today' => 'registrasi kedaluwarsa hari ini',
+        'registration_expires' => 'registrasi kedaluwarsa dalam {days} hari',
+    ],
 ];

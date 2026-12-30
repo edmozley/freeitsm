@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'ningún caso coincidió, así que Predeterminado',
         'nothing_to_do' => 'Nada que hacer en este camino.',
     ],
+    'interface_labels' => [
+        'condition' => 'Condición',
+        'trigger' => 'Desencadenador',
+        'action' => 'Acción',
+        'load_failed' => 'Error al cargar',
+    ],
 ];

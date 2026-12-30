@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Klap de zijbalk in tot een dunne strook van 16px die openschuift als je cursor in de buurt komt.',
     ],
     'panel' => [
+        'note_required' => 'Notitie verplicht',
+        'suggested_role' => 'Voorgestelde rol',
         'title' => 'Checklist',
         'none_attached' => 'Niets gekoppeld aan dit ticket.',
         'attach' => 'Koppelen',

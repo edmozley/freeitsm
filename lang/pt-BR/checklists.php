@@ -113,6 +113,8 @@ return [
         'layout_hover_desc' => 'Reduza a barra lateral a uma faixa fina de 16px que se abre ao deslizar quando o cursor se aproxima.',
     ],
     'panel' => [
+        'note_required' => 'Nota obrigatória',
+        'suggested_role' => 'Função sugerida',
         'title' => 'Lista de verificação',
         'none_attached' => 'Nenhuma anexada a este ticket.',
         'attach' => 'Anexar',

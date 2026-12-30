@@ -505,4 +505,10 @@ return [
         'reason_no_match' => 'எந்த case உம் பொருந்தவில்லை, எனவே Default',
         'nothing_to_do' => 'இந்தப் பாதையில் செய்ய எதுவும் இல்லை.',
     ],
+    'interface_labels' => [
+        'condition' => 'நிபந்தனை',
+        'trigger' => 'தூண்டுதல்',
+        'action' => 'செயல்',
+        'load_failed' => 'ஏற்றுதல் தோல்வியடைந்தது',
+    ],
 ];
