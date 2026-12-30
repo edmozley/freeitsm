@@ -17320,3 +17320,16 @@
         vertical-align: middle;
     }
 }
+@media (max-width: 768px) {
+    /* POLISH round 2 - Tickets' Folders pane (Ed): no rows above the folders.
+       "‹ Back", the "Folders" heading and the Department / Team / Analyst
+       switch are the bottom bar instead (mobile.js, the Folders pane's own task
+       bar) - shown only on the folders pane, where the list's bar is not. */
+    body[data-mobile-pane="folders"] > .tk-folders-bar { display: flex; }
+    body[data-mobile-pane="folders"] .mobile-subbar,
+    body[data-mobile-pane="folders"] .folder-header { display: none !important; }
+}
+@media (max-width: 768px) {
+    /* The list pane's rule shows every .mobile-taskbar - not this one. */
+    body:not([data-mobile-pane="folders"]) > .tk-folders-bar { display: none !important; }
+}

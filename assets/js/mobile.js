@@ -7489,3 +7489,67 @@
     }
     if (mq.addEventListener) mq.addEventListener('change', sync);
 })();
+
+/* ==========================================================================
+   TICKETS - the Folders pane's own task bar (mobile polish round 2, Ed)
+
+   On a phone the Folders pane spent three rows before "All Tickets": "‹ Back",
+   the "Folders" heading, and the Department / Team / Analyst switch. They are
+   one bottom bar now - ‹ Back · Department · Team · Analyst - in the same place
+   as the list's bar, so the Folders button that brought you here sits where
+   Back takes you out (Ed's case, accepted: "if you keep back at the top does
+   that not waste space"). The phone's own back works as before.
+
+   The page's buttons stay where they are and are CLICKED, so setFolderGrouping()
+   and the pane switch run exactly as before; the bar mirrors which grouping is
+   on and whether Team exists (it is hidden until the install has teams).
+   🔴 Desktop never changes: a div (not a nav - see Code traps), hidden unless
+   mobile.css's phone block shows it on the folders pane.
+   ========================================================================== */
+(function () {
+    'use strict';
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.folder-header .folder-group-btn'));
+    var back = document.querySelector('.mobile-subbar .msb-back');
+    if (!groups.length || !back) return;
+    var svg = function (inner) {
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+    };
+    var ICON = {
+        back: '<polyline points="15 18 9 12 15 6"/>',
+        department: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+        team: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        analyst: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+    };
+    var bar = document.createElement('div');
+    bar.setAttribute('role', 'toolbar');
+    bar.className = 'mobile-taskbar tk-folders-bar';
+    var add = function (icon, label, onTap) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mobile-taskbar-btn';
+        b.setAttribute('aria-label', label);
+        b.innerHTML = svg(icon) + '<span class="mobile-taskbar-label"></span>';
+        b.querySelector('.mobile-taskbar-label').textContent = label;
+        b.addEventListener('click', onTap);
+        bar.appendChild(b);
+        return b;
+    };
+    var backWords = (back.textContent || '').replace(/^[\s‹<]+/, '').trim() || 'Back';
+    add(ICON.back, backWords, function () { back.click(); });
+    var mirrors = groups.map(function (g) {
+        var m = add(ICON[g.getAttribute('data-group')] || ICON.department, (g.textContent || '').trim(), function () { g.click(); });
+        return { src: g, btn: m };
+    });
+    function sync() {
+        mirrors.forEach(function (m) {
+            m.btn.hidden = m.src.hidden;
+            m.btn.classList.toggle('is-on', m.src.classList.contains('active'));
+            m.btn.setAttribute('aria-pressed', m.src.classList.contains('active') ? 'true' : 'false');
+        });
+    }
+    sync();
+    if (window.MutationObserver) groups.forEach(function (g) {
+        new MutationObserver(sync).observe(g, { attributes: true, attributeFilter: ['class', 'hidden'] });
+    });
+    document.body.appendChild(bar);
+})();

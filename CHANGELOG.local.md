@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3849 | Tickets | Improvement | On a phone the Folders pane has no rows above the folders: Back, Department, Team and Analyst are a bottom task bar, the chosen grouping lit (mobile polish). |
 | 3848 | Tickets, mobile | Fix | On a phone the owner's name on a ticket row was cut to four letters ("Mich", "Jame") with no ellipsis - capped at 34px on a flex box, which cannot show one; it now takes the room it needs and only a very long name ends with "..." (mobile polish round 2). |
 | 3847 | Assets, mobile | Fix | On a phone an empty strip sat between the Assets title and the search box - the sub-bar for an open asset (Back and the asset's number), blank on the list but keeping its padding and borders; a sub-bar holding only those goes on the list pane (Mobile Style Guide rule 14, no empty boxes). |
 | 3846 | Mobile, every module | Improvement | On a phone a list heading that only repeats the page's title is dropped and its count shown beside the title ("Changes — 15 changes") - Changes and Problems first - and the header's icons sit closer together so the module's name is not cut short (mobile polish round 2). |
