@@ -574,6 +574,8 @@ return [
         'lookup_class' => 'Slegs objekte van hierdie soort',
         'lookup_class_any' => 'Enige soort',
         'lookup_portal' => 'Kliënte kan dit op die portaal gebruik',
+        'lookup_portal_off' => 'Nie op die portaal nie: kliënte sien hierdie vraag nooit daar nie, dus wys \'n voorwaarde wat dit sou wys, niks. Merk die blokkie hierbo om dit aan te bied.',
+        'lookup_portal_never' => 'Slegs personeel: hierdie soort opsoek word altyd van die portaal weggelaat, dus wys \'n voorwaarde wat dit sou wys, op die portaal niks.',
         'lookup_portal_people' => 'Gekose mense-groepe kan dit op die portaal gebruik',
         'lookup_portal_groups' => 'Wie dit mag gebruik',
         'lookup_portal_groups_none' => 'Daar is nog geen mense-groepe nie (Kaartjies -> Gebruikers -> Groepe).',

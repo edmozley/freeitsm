@@ -574,6 +574,8 @@ return [
         'lookup_class' => 'Hanya objek jenis ini',
         'lookup_class_any' => 'Sebarang jenis',
         'lookup_portal' => 'Pelanggan boleh menggunakan ini di portal',
+        'lookup_portal_off' => 'Tiada di portal: pelanggan tidak sekali-kali melihat soalan ini di sana, jadi syarat yang sepatutnya memaparkannya tidak memaparkan apa-apa. Tandakan kotak di atas untuk menawarkannya.',
+        'lookup_portal_never' => 'Kakitangan sahaja: carian jenis ini sentiasa ditinggalkan daripada portal, jadi di portal syarat yang sepatutnya memaparkannya tidak memaparkan apa-apa.',
         'lookup_portal_people' => 'Kumpulan orang yang dipilih boleh menggunakan ini di portal',
         'lookup_portal_groups' => 'Siapa yang boleh menggunakannya',
         'lookup_portal_groups_none' => 'Belum ada kumpulan orang (Tiket -> Pengguna -> Kumpulan).',

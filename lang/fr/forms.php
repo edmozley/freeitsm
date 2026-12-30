@@ -574,6 +574,8 @@ return [
         'lookup_class' => 'Uniquement les objets de ce type',
         'lookup_class_any' => 'Tout type',
         'lookup_portal' => 'Les clients peuvent l\'utiliser sur le portail',
+        'lookup_portal_off' => 'Pas sur le portail : les clients n\'y voient jamais cette question, donc une condition qui l\'afficherait n\'affiche rien. Cochez la case ci-dessus pour la proposer.',
+        'lookup_portal_never' => 'Personnel uniquement : ce type de recherche est toujours exclu du portail, donc sur le portail une condition qui l\'afficherait n\'affiche rien.',
         'lookup_portal_people' => 'Les groupes de personnes choisis peuvent l\'utiliser sur le portail',
         'lookup_portal_groups' => 'Qui peut l\'utiliser',
         'lookup_portal_groups_none' => 'Il n\'y a pas encore de groupes de personnes (Tickets -> Utilisateurs -> Groupes).',

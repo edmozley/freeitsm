@@ -574,6 +574,8 @@ return [
         'lookup_class' => 'Solo objetos de este tipo',
         'lookup_class_any' => 'Cualquier tipo',
         'lookup_portal' => 'Los clientes pueden usar esto en el portal',
+        'lookup_portal_off' => 'No está en el portal: los clientes nunca ven esta pregunta allí, así que una condición que la mostraría no muestra nada. Marca la casilla de arriba para ofrecerla.',
+        'lookup_portal_never' => 'Solo para el personal: este tipo de búsqueda siempre se omite en el portal, así que en el portal una condición que la mostraría no muestra nada.',
         'lookup_portal_people' => 'Los grupos de personas elegidos pueden usar esto en el portal',
         'lookup_portal_groups' => 'Quién puede usarlo',
         'lookup_portal_groups_none' => 'Todavía no hay grupos de personas (Tickets -> Usuarios -> Grupos).',

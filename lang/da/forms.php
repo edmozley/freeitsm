@@ -574,6 +574,8 @@ return [
         'lookup_class' => 'Kun objekter af denne type',
         'lookup_class_any' => 'Enhver type',
         'lookup_portal' => 'Kunder kan bruge dette på portalen',
+        'lookup_portal_off' => 'Ikke på portalen: kunder ser aldrig dette spørgsmål der, så en betingelse, der ville vise det, viser ingenting. Markér feltet ovenfor for at tilbyde det.',
+        'lookup_portal_never' => 'Kun personale: denne slags opslag udelades altid fra portalen, så på portalen viser en betingelse, der ville vise det, ingenting.',
         'lookup_portal_people' => 'Valgte persongrupper kan bruge dette på portalen',
         'lookup_portal_groups' => 'Hvem må bruge det',
         'lookup_portal_groups_none' => 'Der er ingen persongrupper endnu (Sager -> Brugere -> Grupper).',

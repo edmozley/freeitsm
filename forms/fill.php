@@ -42,7 +42,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
          visibility. Mirrors includes/form_logic.php, which decides on submit. -->
     <?php echo Money::scriptTag(); ?>
     <script src="../assets/js/money.js?v=1"></script>
-    <script src="../assets/js/form-logic.js?v=14"></script>
+    <script src="../assets/js/form-logic.js?v=15"></script>
     <script src="../assets/js/form-files.js?v=1"></script>
     <script src="../assets/js/form-render.js?v=3"></script>
     <?php /* #673: the debug recorder - printed only for the admin debug mode is on for. */

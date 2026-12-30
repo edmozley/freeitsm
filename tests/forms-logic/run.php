@@ -488,6 +488,66 @@ check('a later section is not affected by an earlier one', $visNo[14] === true);
 check('positive control: the same field shows when the section shows', $visYes[12] === true);
 check('a field before any section is always shown', $visNo[10] === true && $visYes[10] === true);
 
+// ══════════════════════════════════════════════════════════════════════
+echo "\n── A rule on a hidden question (#659) ──\n";
+// ══════════════════════════════════════════════════════════════════════
+// A hidden question's answer stays in the form - it was typed before the person
+// changed their mind - so a rule that reads it kept passing: "Deliver to" hides
+// when "Who is it for?" becomes Myself, but "Address", shown when Deliver to is
+// "A specific address", stayed on screen (and, if required, blocked Submit). A
+// hidden question now counts as unanswered for every rule after it. FAILED on the
+// old code in both copies; case A is the control (nothing hidden, nothing changes).
+$rule = fn(int $f, string $op, string $v = '') => json_encode(['visible_if' => ['match' => 'all', 'rules' => [['field' => $f, 'op' => $op, 'value' => $v]]]]);
+$chain = [
+    ['id' => 20, 'field_type' => 'radio',    'config' => null],                                    // Who is it for?
+    ['id' => 21, 'field_type' => 'dropdown', 'config' => $rule(20, 'not_equals', 'Myself')],       // Deliver to
+    ['id' => 22, 'field_type' => 'textarea', 'config' => $rule(21, 'equals', 'A specific address')], // Address
+    ['id' => 24, 'field_type' => 'section',  'config' => $rule(20, 'equals', 'Team')],              // a section
+    ['id' => 25, 'field_type' => 'text',     'config' => null],                                    // inside it
+    ['id' => 26, 'field_type' => 'text',     'config' => $rule(25, 'equals', 'x')],                 // reads the one inside
+];
+$chainCases = [
+    'A: nothing hidden' => [[20 => 'Team',   21 => 'A specific address', 25 => 'x'], [20 => true, 21 => true,  22 => true,  24 => true,  25 => true,  26 => true]],
+    'B: changed mind'   => [[20 => 'Myself', 21 => 'A specific address', 25 => 'x'], [20 => true, 21 => false, 22 => false, 24 => false, 25 => false, 26 => false]],
+];
+$chainPhp = [];
+foreach ($chainCases as $name => [$vals, $want]) {
+    $got = formLogicVisibility($chain, $vals);
+    $chainPhp[$name] = $got;
+    foreach ($want as $id => $w) {
+        check("PHP $name: question $id " . ($w ? 'shown' : 'hidden'), ($got[$id] ?? null) === $w, 'got ' . var_export($got[$id] ?? null, true));
+    }
+}
+if ($chrome !== null) {
+    $tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'freeitsm_formchain_' . getmypid();
+    @mkdir($tmp, 0777, true);
+    $html = "<!doctype html><html><body><pre id=\"out\"></pre><script>\n"
+          . file_get_contents(__DIR__ . '/../../assets/js/form-logic.js') . "\n"
+          . "var fields = " . json_encode($chain) . ";\n"
+          . "var cases = " . json_encode(array_map(fn($c) => $c[0], array_values($chainCases))) . ";\n"
+          . "var res = cases.map(function (v) { return FormLogic.visibility(fields, v); });\n"
+          . "document.getElementById('out').textContent = 'RESULTS:' + JSON.stringify(res);\n"
+          . "</script></body></html>";
+    file_put_contents($tmp . '/chain.html', $html);
+    $dom = shell_exec('"' . $chrome . '" --headless --disable-gpu --no-sandbox --dump-dom --virtual-time-budget=2000 "file:///'
+        . str_replace('\\', '/', $tmp) . '/chain.html" 2>&1');
+    @unlink($tmp . '/chain.html'); @rmdir($tmp);
+    if (!preg_match('/RESULTS:(\[.*?\])\s*</s', (string)$dom, $m)) {
+        check('JS: the chain harness produced a result', false, 'no RESULTS marker');
+    } else {
+        $js = json_decode($m[1], true);
+        $i = 0;
+        foreach ($chainCases as $name => [$vals, $want]) {
+            foreach ($want as $id => $w) {
+                check("JS $name: question $id " . ($w ? 'shown' : 'hidden'), ($js[$i][$id] ?? null) === $w, 'got ' . var_export($js[$i][$id] ?? null, true));
+            }
+            $i++;
+        }
+    }
+} else {
+    skipped('JS: a rule on a hidden question', 'Chrome not found');
+}
+
 } finally {
     // ── Cleanup. Runs whatever happened above, so a failure never leaves test
     //    forms behind in a real database.

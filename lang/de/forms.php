@@ -574,6 +574,8 @@ return [
         'lookup_class' => 'Nur Objekte dieser Art',
         'lookup_class_any' => 'Jede Art',
         'lookup_portal' => 'Kunden können dies im Portal verwenden',
+        'lookup_portal_off' => 'Nicht im Portal: Kunden sehen diese Frage dort nie, daher zeigt eine Bedingung, die sie einblenden würde, nichts an. Setzen Sie oben das Häkchen, um sie anzubieten.',
+        'lookup_portal_never' => 'Nur für Mitarbeiter: Diese Art von Nachschlageliste wird im Portal immer weggelassen, daher zeigt dort eine Bedingung, die sie einblenden würde, nichts an.',
         'lookup_portal_people' => 'Gewählte Personengruppen können dies im Portal nutzen',
         'lookup_portal_groups' => 'Wer es nutzen darf',
         'lookup_portal_groups_none' => 'Es gibt noch keine Personengruppen (Tickets -> Benutzer -> Gruppen).',

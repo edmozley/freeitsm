@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3835 | Forms | Improvement | The form editor now says, under a lookup question the self-service portal will leave out (not ticked for the portal, or a staff-only kind), that customers never see it there - so a condition that would show it shows nothing on the portal (#659). |
+| 3834 | Forms | Fix | A question whose condition read a HIDDEN question stayed on screen (and, if required, blocked Submit): changing "Who is it for?" hid "Deliver to" but not the "Address" that depends on it. A hidden question now counts as unanswered for every rule after it, in the browser and on the server (#659). |
 | 3833 | Forms | Feature | Debug mode (Forms -> Settings -> Access, administrators only): on for the admin who switches it on, a Record button on the analyst fill page and the portal logs every answer, every question shown or hidden and the rule that did it, the server's own verdict, requests and script errors, and Stop downloads the form (export format) plus the log - unmasked, with a warning at the top (#673). |
 | 3832 | Forms | Feature | Export a form to a file and import it on another FreeITSM install - questions, conditions, layout, totals, tables and pictures travel; anything naming the install's own records is left out and listed (#672). |
 | 3831 | Domains, table views | Fix      | On a phone the Domains table page was 75px wider than the screen, so the whole page slid sideways; the shared table box now keeps everything it holds inside it (contain: paint), for every table view (mobile polish). |

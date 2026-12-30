@@ -47,7 +47,7 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
          NOT go through Tz, which would shift them into the reader's timezone. -->
     <?php echo Money::scriptTag(); ?>
     <script src="../assets/js/money.js?v=1"></script>
-    <script src="../assets/js/form-logic.js?v=14"></script>
+    <script src="../assets/js/form-logic.js?v=15"></script>
     <script src="../assets/js/form-files.js?v=1"></script>
     <!-- The shared PDF writer (PDFKit + bundled fonts, every language - GH #254). A
          table QUESTION is drawn as a real table in the PDF, by its autoTable(). -->

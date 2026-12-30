@@ -118,6 +118,13 @@ function formLogicVisibility(array $fields, array $valuesByFieldId): array
 {
     $visible          = [];
     $currentSectionOk = true;
+    /* TRAP (#659): a HIDDEN question counts as unanswered for every rule after it.
+       Its answer is still in the form - typed before the person changed their mind -
+       so a rule that read it kept passing, and "Address" stayed shown after the
+       "Deliver to" it depends on had hidden. Rules only look backwards, so by the time
+       a rule reads a question that question's visibility is already decided, and one
+       pass in order is enough. Mirrors assets/js/form-logic.js visibility(). */
+    $answers          = $valuesByFieldId;
 
     foreach ($fields as $f) {
         $id  = (int)$f['id'];
@@ -133,7 +140,7 @@ function formLogicVisibility(array $fields, array $valuesByFieldId): array
             $results = [];
             foreach ($vif['rules'] as $rule) {
                 if (is_array($rule)) {
-                    $results[] = formLogicTestRule($rule, $valuesByFieldId);
+                    $results[] = formLogicTestRule($rule, $answers);
                 }
             }
             if ($results) {
@@ -149,6 +156,7 @@ function formLogicVisibility(array $fields, array $valuesByFieldId): array
         }
 
         $visible[$id] = $own && $currentSectionOk;
+        if (!$visible[$id]) unset($answers[$id]);   // see the TRAP above
     }
 
     return $visible;

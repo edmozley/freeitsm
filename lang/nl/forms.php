@@ -574,6 +574,8 @@ return [
         'lookup_class' => 'Alleen objecten van dit soort',
         'lookup_class_any' => 'Elk soort',
         'lookup_portal' => 'Klanten kunnen dit gebruiken op het portaal',
+        'lookup_portal_off' => 'Niet op het portaal: klanten zien deze vraag daar nooit, dus een voorwaarde die hem zou tonen, toont niets. Vink het vakje hierboven aan om hem aan te bieden.',
+        'lookup_portal_never' => 'Alleen medewerkers: dit soort opzoekveld wordt altijd van het portaal weggelaten, dus op het portaal toont een voorwaarde die het zou tonen niets.',
         'lookup_portal_people' => 'Gekozen persoonsgroepen kunnen dit op het portaal gebruiken',
         'lookup_portal_groups' => 'Wie het mag gebruiken',
         'lookup_portal_groups_none' => 'Er zijn nog geen persoonsgroepen (Tickets -> Gebruikers -> Groepen).',

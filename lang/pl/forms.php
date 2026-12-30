@@ -574,6 +574,8 @@ return [
         'lookup_class' => 'Tylko obiekty tego rodzaju',
         'lookup_class_any' => 'Dowolny rodzaj',
         'lookup_portal' => 'Klienci mogą tego używać w portalu',
+        'lookup_portal_off' => 'Niedostępne w portalu: klienci nigdy nie widzą tam tego pytania, więc warunek, który miałby je pokazać, nic nie pokazuje. Zaznacz pole powyżej, aby je udostępnić.',
+        'lookup_portal_never' => 'Tylko dla personelu: ten rodzaj wyszukiwania jest zawsze pomijany w portalu, więc w portalu warunek, który miałby je pokazać, nic nie pokazuje.',
         'lookup_portal_people' => 'Wybrane grupy osób mogą używać tego w portalu',
         'lookup_portal_groups' => 'Kto może tego używać',
         'lookup_portal_groups_none' => 'Nie ma jeszcze grup osób (Zgłoszenia -> Użytkownicy -> Grupy).',

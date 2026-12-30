@@ -325,6 +325,9 @@
      */
     function visibility(fields, values) {
         var out = {}, sectionOk = true;
+        // TRAP (#659): a HIDDEN question counts as unanswered for every rule after it -
+        // see formLogicVisibility() in includes/form_logic.php, which this mirrors.
+        var answers = Object.assign({}, values || {});
         (fields || []).forEach(function (f) {
             var cfg = f.config;
             if (typeof cfg === 'string') {
@@ -333,7 +336,7 @@
             var own = true;
             var vif = cfg && cfg.visible_if;
             if (vif && Array.isArray(vif.rules) && vif.rules.length) {
-                var results = vif.rules.map(function (r) { return testRule(r, values); });
+                var results = vif.rules.map(function (r) { return testRule(r, answers); });
                 own = (vif.match === 'any')
                     ? results.indexOf(true) !== -1
                     : results.indexOf(false) === -1;
@@ -344,6 +347,7 @@
                 return;
             }
             out[f.id] = own && sectionOk;
+            if (!out[f.id]) delete answers[f.id];   // see the TRAP above
         });
         return out;
     }

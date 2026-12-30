@@ -574,6 +574,8 @@ return [
         'lookup_class' => 'Berre objekt av denne typen',
         'lookup_class_any' => 'Kva type som helst',
         'lookup_portal' => 'Kundar kan bruke dette i portalen',
+        'lookup_portal_off' => 'Ikkje i portalen: kundar ser aldri dette spørsmålet der, så eit vilkår som ville vist det, viser ingenting. Hak av i boksen ovanfor for å tilby det.',
+        'lookup_portal_never' => 'Berre tilsette: denne typen oppslag blir alltid halden utanfor portalen, så i portalen viser eit vilkår som ville vist det, ingenting.',
         'lookup_portal_people' => 'Valde persongrupper kan bruke dette i portalen',
         'lookup_portal_groups' => 'Kven som kan bruke det',
         'lookup_portal_groups_none' => 'Det finst ingen persongrupper enno (Saker -> Brukarar -> Grupper).',

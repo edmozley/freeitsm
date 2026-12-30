@@ -644,6 +644,9 @@ return [
         'lookup_class'     => 'Only objects of this kind',
         'lookup_class_any' => 'Any kind',
         'lookup_portal' => 'Customers can use this on the portal',
+        // #659: shown in the editor under a lookup the portal will leave out.
+        'lookup_portal_off'   => 'Not on the portal: customers never see this question there, so a condition that would show it shows nothing. Tick the box above to offer it.',
+        'lookup_portal_never' => 'Staff only: this kind of lookup is always left off the portal, so on the portal a condition that would show it shows nothing.',
         // Discussion #330 / GH #572: People on the portal, for chosen people groups only.
         'lookup_portal_people'       => 'Chosen people groups can use this on the portal',
         'lookup_portal_groups'       => 'Who may use it',

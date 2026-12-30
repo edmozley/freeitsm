@@ -121,7 +121,7 @@ foreach ($formActionDefs as $def) {
     <!-- The builder did NOT load these, which is why it kept its own copy of the
          width list — a third hand-maintained list of the same six numbers. The
          preview now shares the walk with the filler and the portal. -->
-    <script src="<?php echo BASE_URL; ?>assets/js/form-logic.js?v=14"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/form-logic.js?v=15"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/form-files.js?v=1"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/form-render.js?v=3"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
@@ -2353,6 +2353,14 @@ foreach ($formActionDefs as $def) {
                                     ${esc(window.t(meta.portalGroups ? 'forms.field.lookup_portal_people' : 'forms.field.lookup_portal'))}
                                 </label>
                                 ${meta.portalGroups && f.config && f.config.portal_lookup ? portalGroupsHtml(i, f) : ''}` : ''}
+                            ${/* #659: a lookup the portal cannot use is left off the portal form
+                                 altogether - and a condition that "shows" it then shows nothing,
+                                 which looks exactly like a broken condition. Said here, where it
+                                 is decided. */ ''}
+                            ${!(meta && (meta.portalSafe || meta.portalGroups))
+                                ? `<p class="field-hint field-portal-off">${esc(window.t('forms.field.lookup_portal_never'))}</p>`
+                                : (!(f.config && f.config.portal_lookup)
+                                    ? `<p class="field-hint field-portal-off">${esc(window.t('forms.field.lookup_portal_off'))}</p>` : '')}
                         </div>`;
                 }
 

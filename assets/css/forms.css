@@ -543,6 +543,15 @@
 /* Discussion #330 / GH #572: the people groups that may use a People question on the portal. */
 .field-portal-groups { margin-top: var(--space-2, 8px); padding-left: var(--space-4, 16px); display: flex; flex-direction: column; gap: var(--space-1, 4px); }
 .field-portal-groups .field-hint { margin: var(--space-1, 4px) 0 0; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); }
+/* #659: a lookup customers will never see on the portal - said where it is decided. */
+.field-portal-off {
+    margin: var(--space-2, 8px) 0 0;
+    padding: var(--space-1, 4px) var(--space-2, 8px);
+    border-left: 3px solid var(--warning-border);
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    font-size: var(--font-size-xs, 11px);
+}
 
 .option-item {
     display: flex;
