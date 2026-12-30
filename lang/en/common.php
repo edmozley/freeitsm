@@ -197,6 +197,12 @@ return [
     'remove'       => 'Remove',
     'close'        => 'Close',
     'dismiss'      => 'Dismiss',
+    'note_code' => [
+        'label' => 'Code block',
+        'continue' => 'Continue below',
+        'plain' => 'Convert to text',
+        'copy_failed' => 'Copy failed',
+    ],
     'copy'         => 'Copy',
     'copied'       => 'Copied',
     'retry'        => 'Retry',

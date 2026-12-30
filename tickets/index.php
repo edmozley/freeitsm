@@ -75,6 +75,7 @@ if ($miTicket['on']) {
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=117">
+    <link rel="stylesheet" href="../assets/css/note-code.css?v=1">
     <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
@@ -280,6 +281,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
                              note, what the requester can read (with the portal address) on a shared one.
                              Shown only with Knowledge; inbox.js hides it otherwise. */ ?>
                     <div class="note-article-row">
+                        <button type="button" class="btn btn-secondary btn-sm" id="noteCodeBtn" onmousedown="event.preventDefault()" onclick="noteEditor().insertCode()"><span aria-hidden="true">&lt;/&gt;</span> <?php echo htmlspecialchars(t('common.note_code.label')); ?></button>
                         <button type="button" class="btn btn-secondary btn-sm" id="noteArticleBtn" onclick="toggleNoteArticlePicker()" hidden><?php echo htmlspecialchars(t('tickets.kb_articles.note_btn')); ?></button>
                         <div class="strip-picker" id="noteArticlePicker" hidden>
                             <input type="text" id="noteArticleSearch" placeholder="<?php echo htmlspecialchars(t('tickets.kb_articles.search_placeholder')); ?>" autocomplete="off">
@@ -1360,7 +1362,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/float-window.js?v=3"></script>
     <script src="../assets/js/files-icons.js?v=4"></script>
     <script src="../assets/js/files-viewer.js?v=13"></script>
-    <script src="../assets/js/note-images.js?v=3"></script>
+    <script src="../assets/js/note-images.js?v=4"></script>
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/save-to-files.js?v=3"></script>
     <script src="../assets/js/files-picker.js?v=4"></script>

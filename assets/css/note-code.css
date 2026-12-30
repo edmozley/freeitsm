@@ -1,0 +1,64 @@
+/* Shared by the ticket composer, the analyst reader and the requester portal. */
+.note-prose {
+    white-space: pre-wrap;
+}
+.note-code {
+    display: block;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    margin: var(--space-1, 4px) 0;
+    border: 1px solid var(--border, #ddd);
+    border-radius: var(--radius-sm, 4px);
+    background: var(--surface-2, #f6f7f9);
+    color: var(--text, #333);
+    white-space: normal;
+    overflow: hidden;
+}
+.note-code pre,
+.note-code textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: var(--space-3, 12px);
+    font: var(--font-size-md, 13px)/1.55 var(--font-mono, Consolas, monospace);
+    color: inherit;
+    background: transparent;
+    white-space: pre;
+    overflow: auto;
+    overflow-wrap: normal;
+    tab-size: 4;
+    border: none;
+    resize: vertical;
+}
+.note-code code {
+    font: inherit;
+    white-space: inherit;
+}
+.note-code textarea:focus {
+    outline: 2px solid var(--accent, #2563eb);
+    outline-offset: -2px;
+}
+.note-code button {
+    background: transparent;
+    color: var(--text-muted, #536174);
+    font: inherit;
+    font-size: var(--font-size-sm, 12px);
+    padding: var(--space-1, 4px) var(--space-2, 8px);
+    border: 0;
+    cursor: pointer;
+}
+.note-code button:hover,
+.note-code button:focus-visible {
+    text-decoration: underline;
+    color: var(--accent, #2563eb);
+}
+.note-code .note-code-copy {
+    display: block;
+    margin-left: auto;
+}
+@media print {
+    .note-code .note-code-copy { display: none; }
+    .note-code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}

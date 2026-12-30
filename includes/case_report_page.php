@@ -98,6 +98,20 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     .sub { font-size: var(--font-size-sm, 12px); }
     .box { border: 1px solid #ccc; padding: var(--space-2, 8px) 10px; margin: var(--space-1, 4px) 0 var(--space-3, 12px); overflow-wrap: anywhere; }
     .box * { max-width: 100%; }
+    /* Keep line breaks, blank lines and indentation without clipping long lines on paper. */
+    .cr-note-text, .cr-note-code {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        tab-size: 4;
+    }
+    .cr-note-code {
+        font-family: Consolas, monospace;
+        box-sizing: border-box;
+        border-left: 3px solid var(--accent);
+        background: var(--surface-2, #f5f6f8);
+        padding: var(--space-2, 8px);
+        margin: var(--space-2, 8px) 0;
+    }
     .box table { width: auto; }
     .msg-head { background: #f6f7f9; border-bottom: 1px solid #ddd; margin: -8px -10px var(--space-2, 8px); padding: 6px 10px; }
     .tag { display: inline-block; padding: 0 6px; border: 1px solid #999; border-radius: var(--radius-lg, 8px); font-size: var(--font-size-xs, 11px); margin-left: var(--space-1, 4px); }
@@ -399,7 +413,7 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     <div class="msg-head"><strong><?php echo $e($n['author'] ?? (!empty($n['by_system']) ? t('case-report.by_system') : t('case-report.former_analyst'))); ?></strong>
         <span class="tag<?php echo (int)$n['is_internal'] === 1 ? ' internal' : ''; ?>"><?php echo (int)$n['is_internal'] === 1 ? $T('note_internal') : $T('note_shared'); ?></span>
         <div class="sub"><?php echo $when($n['created_datetime']); ?></div></div>
-    <?php echo CaseReport::body($n['note_text']); ?>
+    <div class="cr-note-text"><?php echo CaseReport::noteBody($n['note_text']); ?></div>
 </div>
 <?php endforeach; ?>
 <?php endif; ?>

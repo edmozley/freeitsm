@@ -65,7 +65,8 @@ try {
 
     // GH #467: a Knowledge article the note links to is recorded on the ticket.
     require_once __DIR__ . '/../../includes/knowledge/ticket_articles.php';
-    ticketArticlesRecord($conn, (int)$ticketId, ticketArticleIdsInHtml($text), 'note', $analystId);
+    require_once __DIR__ . '/../../includes/note_code.php';
+    ticketArticlesRecord($conn, (int)$ticketId, ticketArticleIdsInHtml(noteProse($text)), 'note', $analystId);
 
     // The id is returned because attachments need it (discussion #69): a note has
     // no id until it is saved, so the modal holds the chosen files in the browser
