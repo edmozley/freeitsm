@@ -345,6 +345,7 @@ return [
         // The recent trail (#124). "Recent" rather than "History": history is a
         // record of what happened, and this is a way back to it.
         'tab_modules'  => 'Modules',
+        'home'         => 'Home',   // GH #668: the landing page, every module on one page
         'form_approvals' => 'Form approvals',   // a catalogue approver without the Forms module (#180)
         'tab_recent'   => 'Recent',
         // GH #591: the other tools a team uses, set under System -> Links

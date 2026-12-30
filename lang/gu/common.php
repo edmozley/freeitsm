@@ -276,6 +276,7 @@ return [
     'waffle' => [
         'title' => 'ITSM મોડ્યુલો',
         'tab_modules' => 'મોડ્યુલો',
+        'home' => 'હોમ',
         'form_approvals' => 'ફોર્મ મંજૂરીઓ',
         'tab_recent' => 'તાજેતરના',
         'tab_links' => 'લિંક',

@@ -276,6 +276,7 @@ return [
     'waffle' => [
         'title' => 'ITSM-modules',
         'tab_modules' => 'Modules',
+        'home' => 'Home',
         'form_approvals' => 'Formuliergoedkeuringen',
         'tab_recent' => 'Recent',
         'tab_links' => 'Koppelingen',

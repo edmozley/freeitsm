@@ -276,6 +276,7 @@ return [
     'waffle' => [
         'title' => 'ITSM பகுதிகள்',
         'tab_modules' => 'தொகுதிகள்',
+        'home' => 'முகப்பு',
         'form_approvals' => 'படிவ ஒப்புதல்கள்',
         'tab_recent' => 'சமீபத்தியவை',
         'tab_links' => 'இணைப்புகள்',

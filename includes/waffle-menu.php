@@ -320,6 +320,20 @@ $modules = [
         grid-template-columns: repeat(5, 1fr);
         gap: var(--space-2, 8px);
     }
+    /* GH #668: Home - back to the page with every module on it. */
+    .waffle-home {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2, 8px);
+        margin: 0 0 var(--space-2, 8px);
+        padding: var(--space-2, 8px) var(--space-3, 12px);
+        border-radius: var(--radius-md, 6px);
+        color: var(--text);
+        font-size: var(--font-size-md, 13px);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .waffle-home:hover, .waffle-home:focus-visible { background: var(--surface-hover); }
 
     /* ====================================================================
        The RECENT TRAIL (#124) — a second pane in this drawer.
@@ -793,6 +807,13 @@ function renderWaffleMenuPanel($modules, $current_module, $path_prefix) {
         </div>
 
         <div class="waffle-tabpanel active" id="waffleTabModules" role="tabpanel">
+        <?php /* GH #668 (@suzroth): a way back to the home page - every module on one
+                 page - from any screen. In the drawer rather than the header, which is
+                 already full on a phone (Mobile Style Guide rule 12). */ ?>
+        <a class="waffle-home" href="<?php echo htmlspecialchars(defined('BASE_URL') ? BASE_URL : '/'); ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+            <span><?php echo htmlspecialchars(t('common.waffle.home')); ?></span>
+        </a>
         <div class="waffle-modules">
             <?php
             // In the analyst's own order, filtered exactly as before (System for admins

@@ -276,6 +276,7 @@ return [
     'waffle' => [
         'title' => 'Ενότητες ITSM',
         'tab_modules' => 'Ενότητες',
+        'home' => 'Αρχική',
         'form_approvals' => 'Εγκρίσεις φορμών',
         'tab_recent' => 'Πρόσφατα',
         'tab_links' => 'Σύνδεσμοι',

@@ -276,6 +276,7 @@ return [
     'waffle' => [
         'title' => 'ITSM-modules',
         'tab_modules' => 'Modules',
+        'home' => 'Tuis',
         'form_approvals' => 'Vormgoedkeurings',
         'tab_recent' => 'Onlangs',
         'tab_links' => 'Skakels',

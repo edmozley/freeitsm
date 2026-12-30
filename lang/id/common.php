@@ -276,6 +276,7 @@ return [
     'waffle' => [
         'title' => 'Modul ITSM',
         'tab_modules' => 'Modul',
+        'home' => 'Beranda',
         'form_approvals' => 'Persetujuan formulir',
         'tab_recent' => 'Terbaru',
         'tab_links' => 'Tautan',

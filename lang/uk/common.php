@@ -276,6 +276,7 @@ return [
     'waffle' => [
         'title' => 'Модулі ITSM',
         'tab_modules' => 'Модулі',
+        'home' => 'Головна',
         'form_approvals' => 'Погодження форм',
         'tab_recent' => 'Останні',
         'tab_links' => 'Посилання',

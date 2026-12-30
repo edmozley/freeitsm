@@ -276,6 +276,7 @@ return [
     'waffle' => [
         'title' => 'Modul ITSM',
         'tab_modules' => 'Modul',
+        'home' => 'Utama',
         'form_approvals' => 'Kelulusan borang',
         'tab_recent' => 'Terkini',
         'tab_links' => 'Pautan',

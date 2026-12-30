@@ -276,6 +276,7 @@ return [
     'waffle' => [
         'title' => 'Moduli ITSM',
         'tab_modules' => 'Moduli',
+        'home' => 'Home',
         'form_approvals' => 'Approvazioni dei moduli',
         'tab_recent' => 'Recenti',
         'tab_links' => 'Collegamenti',
