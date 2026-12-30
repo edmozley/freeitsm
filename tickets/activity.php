@@ -301,7 +301,7 @@ $translationNamespaces = ['common', 'tickets'];
             stroke: var(--text-faint);
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=212">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=213">
 </head>
 <body data-mobile-page="tickets-activity">
     <?php include 'includes/header.php'; ?>
@@ -679,6 +679,6 @@ $translationNamespaces = ['common', 'tickets'];
 
         init();
     </script>
-    <script src="../assets/js/mobile.js?v=96"></script>
+    <script src="../assets/js/mobile.js?v=97"></script>
 </body>
 </html>

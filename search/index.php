@@ -73,7 +73,7 @@ try {
         body { --accent: var(--gs-accent, #455a64); --accent-hover: var(--gs-accent-hover, #37474f); --on-accent: var(--gs-on-accent, #fff); }
     </style>
     <!-- Mobile layer LAST, after this page's own styles (Techniques §9). -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=212">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=213">
 </head>
 <body class="gs-results-page gs-view-<?php echo $layout; ?>" data-analyst-id="<?php echo (int)$_SESSION['analyst_id']; ?>">
     <?php include __DIR__ . '/includes/header.php'; ?>
@@ -134,6 +134,6 @@ try {
     <script src="<?php echo BASE_URL; ?>assets/js/record-preview.js?v=4"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/search-box.js?v=2"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/global-search.js?v=6"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=96"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=97"></script>
 </body>
 </html>

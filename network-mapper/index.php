@@ -240,7 +240,7 @@ $translationNamespaces = ['common', 'network-mapper'];
     </style>
     <!-- Mobile layer LAST, so its @media rules win the ties against the block
          above rather than losing on document order (Techniques §9). -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=212">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=213">
 </head>
 <body data-mobile-module="network-mapper" data-mobile-page="nm-list"<?php echo $nmReadOnly ? ' class="module-read-only"' : ''; ?>>
     <?php include 'includes/header.php'; ?>
@@ -423,6 +423,6 @@ $translationNamespaces = ['common', 'network-mapper'];
     </script>
     <!-- After the page's own script, so mobile.js can wrap globals it exposes
          rather than edit them (Techniques §1). -->
-    <script src="../assets/js/mobile.js?v=96"></script>
+    <script src="../assets/js/mobile.js?v=97"></script>
 </body>
 </html>

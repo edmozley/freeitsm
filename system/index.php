@@ -399,7 +399,7 @@ $translationNamespaces = ['common', 'system'];
         }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=212">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=213">
     <?php echo Tz::scriptTag(); ?>
     <!-- $translationNamespaces was being prepared above and then never shipped, so
          window.t did not exist on this page and the notification bell threw on its
@@ -686,6 +686,6 @@ $translationNamespaces = ['common', 'system'];
         });
     })();
     </script>
-    <script src="../assets/js/mobile.js?v=96"></script>
+    <script src="../assets/js/mobile.js?v=97"></script>
 </body>
 </html>

@@ -1178,15 +1178,47 @@
         if (grid) grid.classList.add('ss-services-part');
         if (firstTitle) firstTitle.classList.add('ss-services-part');
 
+        /* Mobile polish round 2 (Ed: "run skill on status module"): Services /
+           Incidents switch between two lists, so they ARE the task bar (Style
+           Guide rule 3) - the shared one's classes, a div never a nav (Code
+           traps) - instead of a segmented control across the top. Their two
+           headings only repeated the lit button and go on a phone; the services
+           count moves beside the title (rule 13). */
         var switcher = document.createElement('div');
-        switcher.className = 'ss-switch';
-        switcher.style.display = 'none';         // @media CSS can't hide injected chrome
-        switcher.innerHTML = '<button type="button" data-ss="services"></button>' +
-                             '<button type="button" data-ss="incidents"></button>';
+        switcher.setAttribute('role', 'toolbar');
+        switcher.className = 'mobile-taskbar mobile-taskbar-shared';
+        switcher.hidden = true;
+        var SSI = {
+            services: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+            incidents: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+        };
+        [['services', tr('service-status.board.services', 'Services')], ['incidents', tr('service-status.board.incidents', 'Incidents')]].forEach(function (d) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mobile-taskbar-btn';
+            b.setAttribute('data-ss', d[0]);
+            b.setAttribute('aria-label', d[1]);
+            b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SSI[d[0]] + '</svg><span class="mobile-taskbar-label"></span>';
+            b.querySelector('.mobile-taskbar-label').textContent = d[1];
+            switcher.appendChild(b);
+        });
         var btns = switcher.querySelectorAll('button');
-        btns[0].textContent = tr('service-status.board.services', 'Services');
-        btns[1].textContent = tr('service-status.board.incidents', 'Incidents');
-        layout.insertBefore(switcher, layout.firstChild);
+        document.body.appendChild(switcher);
+
+        // The services count beside the title, mirrored (the page keeps writing #serviceCount).
+        var ssCount = document.getElementById('serviceCount');
+        var arTitle = document.querySelector('body > .action-row .action-row-title');
+        var ssSpan = null;
+        if (ssCount && arTitle && !arTitle.querySelector('.action-row-count')) {
+            ssSpan = document.createElement('span');
+            ssSpan.className = 'action-row-count m-title-count';
+            arTitle.appendChild(document.createTextNode(' '));
+            arTitle.appendChild(ssSpan);
+            var ssMirror = function () {
+                ssSpan.textContent = document.body.getAttribute('data-ss-tab') === 'incidents' ? '' : (ssCount.textContent || '').trim();
+            };
+            if (window.MutationObserver) new MutationObserver(ssMirror).observe(ssCount, { childList: true, characterData: true, subtree: true });
+        }
 
         /**
          * Shows the Services or Incidents half of the Service Status board on a phone and marks the matching
@@ -1194,9 +1226,10 @@
          */
         function setTab(name) {
             document.body.setAttribute('data-ss-tab', name);
+            if (ssSpan) ssMirror();
             btns.forEach(function (b) {
                 var on = b.dataset.ss === name;
-                b.classList.toggle('active', on);
+                b.classList.toggle('is-on', on);
                 b.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
             layout.scrollTop = 0;
@@ -1226,7 +1259,8 @@
          */
         function syncStatusBar() {
             var on = mq.matches;
-            switcher.style.display = on ? 'flex' : 'none';
+            switcher.hidden = !on;
+            document.body.classList.toggle('has-polish-taskbar', on);
             var vb = document.querySelector('.mobile-views-btn');
             if (vb) vb.style.display = on ? '' : 'none';
             if (on) {

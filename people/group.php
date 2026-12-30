@@ -106,6 +106,6 @@ $path_prefix = '../';
         });
     })();
     </script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=96"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=97"></script>
 </body>
 </html>

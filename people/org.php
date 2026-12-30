@@ -69,6 +69,6 @@ require_once __DIR__ . '/../includes/org_chart_view.php';   // the markup, share
     </script>
     <script src="<?php echo BASE_URL; ?>assets/js/people-org.js?v=9"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/pdf-writer.js?v=4"></script>   <!-- the shared PDF writer (GH #254) -->
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=96"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=97"></script>
 </body>
 </html>

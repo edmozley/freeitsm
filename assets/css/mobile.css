@@ -2953,35 +2953,15 @@
     body[data-ss-tab="incidents"] .ss-services-part { display: none; }
     body[data-ss-tab="services"] .incidents-section { display: none; }
 
-    .ss-switch {
-        display: flex;
-        gap: 0;
-        margin: 0 0 var(--space-3, 12px);
-        border: 1px solid var(--border, #e5e7eb);
-        border-radius: var(--radius-lg, 8px);
-        overflow: hidden;
-    }
-    .ss-switch button {
-        flex: 1;
-        min-height: 40px;
-        padding: var(--space-2, 8px) 6px;
-        border: none;
-        background: var(--surface, #fff);
-        color: var(--text-muted, #666);
-        font-size: var(--font-size-md, 13px);
-        font-weight: 600;
-        font-family: inherit;
-        cursor: pointer;
-    }
-    .ss-switch button + button { border-left: 1px solid var(--border, #e5e7eb); }
-    .ss-switch button.active {
-        background: var(--accent, #10b981);
-        color: var(--on-accent, #fff);
-    }
-    /* With the switcher naming the section, the section's own heading repeats
-       it — but the Services one carries the count and the Incidents one
-       carries the New button, so neither can simply go. Shrink instead. */
-    .status-layout .section-title { font-size: var(--font-size-lg, 14px); }
+    /* Round 2 (Ed): the switcher is the shared task bar now (mobile.js), so
+       the Services and Incidents headings only repeat the lit button - they
+       go, the services count beside the title instead (Style Guide rule 13).
+       (The Incidents heading once held New; New is in the action row, #185.)
+       Planned maintenance keeps its heading - it is a section of its own. */
+    .status-layout > .section-title.ss-services-part,
+    .status-layout .incidents-section > .section-title { display: none; }
+    /* "History and uptime" - a thumb-sized target, not a line of small text. */
+    .svc-history-toggle { min-height: 32px; display: inline-flex; align-items: center; }
 
     /* --------------------------------------------------------------------
        18c — Incidents: four columns become a card feed.

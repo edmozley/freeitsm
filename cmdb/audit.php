@@ -97,7 +97,7 @@ $translationNamespaces = ['common', 'cmdb'];
         .audit-loading { color: var(--text-muted,#6b7280); font-size: var(--font-size-md, 13px); }
     </style>
     <!-- Mobile layer: after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=212">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=213">
 </head>
 <body data-mobile-module="cmdb" data-mobile-page="cmdb-audit">
     <?php include 'includes/header.php'; ?>
@@ -111,6 +111,6 @@ $translationNamespaces = ['common', 'cmdb'];
     </div>
 
     <script src="audit.js?v=2"></script>
-    <script src="../assets/js/mobile.js?v=96"></script>
+    <script src="../assets/js/mobile.js?v=97"></script>
 </body>
 </html>

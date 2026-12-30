@@ -41,11 +41,11 @@ $backUrl = (($_GET['from'] ?? '') === 'system')
     <script src="../assets/js/i18n.js?v=4"></script>
     <script src="../assets/js/toast.js"></script>
     <!-- Mobile layer. The shared page prints its own <style> inside <body>, so LAYER 43d wins on specificity, not order (§24). -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=212">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=213">
 </head>
 <body data-mobile-page="manager-access">
 <?php include 'includes/header.php'; ?>
 <?php managerAccessRender($managerId, $backUrl); ?>
-<script src="../assets/js/mobile.js?v=96"></script>
+<script src="../assets/js/mobile.js?v=97"></script>
 </body>
 </html>

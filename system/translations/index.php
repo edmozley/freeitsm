@@ -73,7 +73,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         .tr-results code { font-size: var(--font-size-sm, 12px); }
         .tr-dim { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=212">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=213">
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
 </head>
@@ -121,6 +121,6 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/translations.js?v=1"></script>
-    <script src="../../assets/js/mobile.js?v=96"></script>
+    <script src="../../assets/js/mobile.js?v=97"></script>
 </body>
 </html>

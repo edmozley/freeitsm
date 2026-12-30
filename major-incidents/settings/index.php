@@ -51,7 +51,7 @@ $panel = function (string $id) use ($activeTabId) {
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/major-incidents.css?v=8">
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=212">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=213">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
@@ -315,6 +315,6 @@ $panel = function (string $id) use ($activeTabId) {
     };
     </script>
 <?php endif; ?>
-    <script src="../../assets/js/mobile.js?v=96"></script>
+    <script src="../../assets/js/mobile.js?v=97"></script>
 </body>
 </html>

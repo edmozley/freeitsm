@@ -51,7 +51,7 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('news.' . $
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/news.css?v=3">
     <link rel="stylesheet" href="../assets/css/news-story.css?v=1">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=212">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=213">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
@@ -146,6 +146,6 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('news.' . $
     <script src="../assets/js/news-story.js?v=1"></script>
     <script src="../assets/js/news-editor.js?v=1"></script>
 <?php endif; ?>
-    <script src="../assets/js/mobile.js?v=96"></script>
+    <script src="../assets/js/mobile.js?v=97"></script>
 </body>
 </html>
