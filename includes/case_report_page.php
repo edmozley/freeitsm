@@ -112,6 +112,16 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
         padding: var(--space-2, 8px);
         margin: var(--space-2, 8px) 0;
     }
+    .cr-note-image {
+        margin: var(--space-2, 8px) 0;
+        white-space: normal;
+        break-inside: avoid;
+    }
+    .cr-note-image img {
+        display: block;
+        max-width: 100%;
+        max-height: min(175mm, 75vh);
+    }
     .box table { width: auto; }
     .msg-head { background: #f6f7f9; border-bottom: 1px solid #ddd; margin: -8px -10px var(--space-2, 8px); padding: 6px 10px; }
     .tag { display: inline-block; padding: 0 6px; border: 1px solid #999; border-radius: var(--radius-lg, 8px); font-size: var(--font-size-xs, 11px); margin-left: var(--space-1, 4px); }
@@ -214,7 +224,8 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     $idValue = $isTicket ? (int)$r['ticket']['id'] : (int)$r['tasks'][0]['id'];
     $layoutQs = ['cover' => $opt['cover'] ? 1 : null, 'contents' => $opt['contents'] ? 1 : null,
                  'breaks' => $opt['breaks'] ? 1 : null, 'pagenums' => $opt['pagenums'] ? 1 : null];
-    $printQs = http_build_query(['id' => $idValue, 'set' => 1, 's' => $opt['sections'], 'internal' => $opt['internal'] ? 1 : null, 'print' => 1] + $layoutQs);
+    $printQs = http_build_query(['id' => $idValue, 'set' => 1, 's' => $opt['sections'],
+        'internal' => $opt['internal'] ? 1 : null, 'note_images' => $opt['note_images'] ? 1 : null, 'print' => 1] + $layoutQs);
 
     // The sections that will print, in order, numbered - the contents and the headings share it.
     $printed = ['overview'];
@@ -256,6 +267,9 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     <?php endforeach; ?>
     <?php if ($isTicket): ?>
     <h3><?php echo $T('panel_notes'); ?></h3>
+    <?php if ($on('notes')): ?>
+    <label><?php echo $check('note_images', $opt['note_images']); ?> <span><?php echo $T('include_note_images'); ?></span></label>
+    <?php endif; ?>
     <label><?php echo $check('internal', $opt['internal']); ?> <span><?php echo $T('include_internal'); ?></span></label>
     <span class="sub"><?php echo $T('include_internal_hint'); ?></span>
     <?php if ($on('changes') || $on('problems')): ?>
@@ -413,7 +427,7 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     <div class="msg-head"><strong><?php echo $e($n['author'] ?? (!empty($n['by_system']) ? t('case-report.by_system') : t('case-report.former_analyst'))); ?></strong>
         <span class="tag<?php echo (int)$n['is_internal'] === 1 ? ' internal' : ''; ?>"><?php echo (int)$n['is_internal'] === 1 ? $T('note_internal') : $T('note_shared'); ?></span>
         <div class="sub"><?php echo $when($n['created_datetime']); ?></div></div>
-    <div class="cr-note-text"><?php echo CaseReport::noteBody($n['note_text']); ?></div>
+    <div class="cr-note-text"><?php echo CaseReport::noteBody($n['note_text'], $opt['note_images'] ? ($n['images'] ?? []) : null); ?></div>
 </div>
 <?php endforeach; ?>
 <?php endif; ?>
@@ -505,7 +519,7 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
 <?php /* ── Evidence index ─────────────────────────────────────── */ ?>
 <?php if ($on('evidence')): ?>
 <?php $head('evidence'); ?>
-<p class="sub"><?php echo $T('evidence_note'); ?></p>
+<p class="sub"><?php echo $T($opt['note_images'] ? 'evidence_note_images' : 'evidence_note'); ?></p>
 <?php $changeFiles = array_filter($r['changes'], fn($change) => $change['attachments']); ?>
 <?php if (!$r['evidence']['attachments'] && !$r['evidence']['documents'] && !$changeFiles && empty($r['unavailable']['evidence'])): ?><p><?php echo $T('none'); ?></p><?php endif; ?>
 <?php foreach ($changeFiles as $change): ?>
@@ -550,6 +564,17 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
 <div class="foot"><?php echo $T('footer', ['when' => TaskEvidence::when($r['produced_utc']), 'tz' => $r['tz']]); ?></div>
 </main>
 </div>
+<?php if ($opt['note_images']): ?>
+<script>
+window.addEventListener('load', () => {
+    // A file can be missing or access revoked between the preview and the print request.
+    const unavailable = <?php echo json_encode(t('case-report.note_image_unavailable'), JSON_HEX_TAG); ?>;
+    document.querySelectorAll('.cr-note-image img').forEach(image => {
+        if (!image.naturalWidth) image.closest('figure').replaceWith(unavailable);
+    });
+});
+</script>
+<?php endif; ?>
 <?php if ($print): ?>
 <script>window.addEventListener('load', () => setTimeout(() => window.print(), 300));</script>
 <?php endif; ?>
