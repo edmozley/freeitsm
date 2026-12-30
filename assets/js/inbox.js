@@ -6640,7 +6640,13 @@ function ticketAuditText(e) {
         case 'Note added':   return t(d.internal ? 'tickets.audit.note_internal' : 'tickets.audit.note_shared');
         case 'Reply sent':   return t('tickets.audit.reply_sent', { via: e.new_value || '' });
         // GH #626: who and when only - the earlier wording is never kept.
-        case 'Note edited':   return t('tickets.audit.note_edited');
+        case 'Note edited': {
+            if (d.attachment_id) return t('tickets.audit.note_attachment_added', { id: d.attachment_id });
+            const parts = [t('tickets.audit.note_edited')];
+            if (d.pictures_added) parts.push(t('tickets.audit.pictures_added', { n: d.pictures_added.length }));
+            if (d.pictures_unembedded) parts.push(t('tickets.audit.pictures_unembedded', { n: d.pictures_unembedded.length }));
+            return parts.join(' · ');
+        }
         case 'Note deleted':  return t('tickets.audit.note_deleted');
         case 'Reply edited':  return t('tickets.audit.reply_edited');
         case 'Reply deleted': return t('tickets.audit.reply_deleted');
@@ -8447,9 +8453,31 @@ function addNoteFromFiles(itemId, how, name) {
 // limitation, and syncNoteAttachVisibility() went with it - there is no longer a
 // rule for it to enforce.
 
-// Open note modal
-function openNoteModal() {
-    noteEditor().clear();
+// Both editor modes pin the ticket they opened on until the save finishes.
+let noteDraft = null;
+
+function openNoteModal(edit = null) {
+    if (noteDraft || !currentEmail) return;
+    noteDraft = { ticketId: currentEmail.ticket_id, id: edit ? edit.id : null, saving: false };
+    document.getElementById('noteModalTitle').textContent = t(edit ? 'tickets.entries.edit_note_title' : 'tickets.note_modal.title');
+    const existing = document.getElementById('noteExistingFiles');
+    existing.textContent = '';
+    if (edit) {
+        noteEditor().load(edit.text, edit.documents, d => '../api/documents/download.php?id=' + encodeURIComponent(d.id));
+        // Removing a picture from the text leaves it attached. Show every
+        // existing file, including those currently embedded, without a delete action.
+        for (const doc of edit.documents) {
+            const item = document.createElement('span');
+            item.className = 'note-file';
+            item.textContent = doc.kind === 'files' && !doc.files_access
+                ? t(doc.files_gone ? 'tickets.notes.files_gone' : 'tickets.notes.files_no_access')
+                : (doc.original_name || doc.title || '');
+            existing.appendChild(item);
+        }
+    } else {
+        noteEditor().clear();
+    }
+    existing.hidden = !existing.childElementCount;
     pendingNoteFiles = [];
     pendingNoteFromFiles = [];   // GH #303
     renderPendingNoteFiles();
@@ -8468,7 +8496,8 @@ function openNoteModal() {
     // Always reset to INTERNAL. Leaving it ticked from a previous note is how
     // somebody shares an internal remark with a customer by accident.
     const shared = document.getElementById('noteShared');
-    if (shared) shared.checked = false;
+    shared.checked = !!edit && !edit.internal;
+    shared.disabled = !!edit;
 
     // GH #467: the Article button, for analysts with Knowledge; its box starts closed.
     const artBtn = document.getElementById('noteArticleBtn');
@@ -8487,7 +8516,8 @@ function openNoteModal() {
         hint.textContent = noMailbox
             ? t('tickets.note_modal.share_hint_no_mailbox')
             : t('tickets.note_modal.share_hint');
-        hint.style.color = noMailbox ? '#b45309' : '#666';
+        hint.style.color = noMailbox && !edit ? '#b45309' : '#666';
+        if (edit) hint.textContent = t(edit.internal ? 'tickets.entries.edit_internal' : 'tickets.entries.edit_shared');
     }
 
 
@@ -8538,12 +8568,23 @@ async function ticketEntryCall(body) {
 
 /** Open the edit box with the entry's stored text. */
 async function editTicketEntry(kind, id) {
+    const ticketId = currentEmail && currentEmail.ticket_id;
     let j;
     try { j = await ticketEntryCall({ action: 'get', kind, id }); } catch (e) { j = null; }
     if (!j || !j.success) { showToast((j && j.error) || t('tickets.entries.failed'), 'error'); return; }
+    if (!currentEmail || ticketId !== currentEmail.ticket_id) return;
+    if (kind === 'note') {
+        const note = currentNotes.find(n => Number(n.id) === Number(id));
+        if (!note || typeof j.is_internal !== 'boolean') {
+            showToast(t('tickets.entries.failed'), 'error');
+            return;
+        }
+        openNoteModal({ id, text: j.text, internal: j.is_internal, documents: note.documents || [] });
+        return;
+    }
     entryEditing = { kind, id, html: !!j.html };
-    document.getElementById('entryEditTitle').textContent = t(kind === 'note' ? 'tickets.entries.edit_note_title' : 'tickets.entries.edit_reply_title');
-    document.getElementById('entryEditHint').textContent = t(kind === 'note' ? 'tickets.entries.note_hint' : 'tickets.entries.reply_hint');
+    document.getElementById('entryEditTitle').textContent = t('tickets.entries.edit_reply_title');
+    document.getElementById('entryEditHint').textContent = t('tickets.entries.reply_hint');
     const ta = document.getElementById('entryEditText');
     const wrap = document.getElementById('entryEditHtmlWrap');
     ta.hidden = entryEditing.html;
@@ -8650,17 +8691,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Close note modal
 function closeNoteModal() {
+    if (noteDraft && noteDraft.saving) return;
+    noteDraft = null;
+    noteEditor().clear();
+    pendingNoteFiles = [];
+    pendingNoteFromFiles = [];
     document.getElementById('noteModal').classList.remove('active');
     setPresenceComposing(false);
 }
 
 // Save note
 async function saveNote() {
-    return trackTicketWrite(() => saveNoteNow());
+    const draft = noteDraft;
+    if (!draft || draft.saving || !currentEmail || currentEmail.ticket_id !== draft.ticketId) return;
+    const modal = document.getElementById('noteModal');
+    draft.saving = true;
+    modal.inert = true;
+    try {
+        await trackTicketWrite(() => saveNoteNow(draft));
+    } finally {
+        modal.inert = false;
+        draft.saving = false;
+    }
 }
 
-/** Save the note in the note modal. The body of saveNote(), counted as one write by trackTicketWrite(). */
-async function saveNoteNow() {
+/** Count the text, pictures and follow-up attachments as one write for the ticket workspace. */
+async function saveNoteNow(draft) {
     const box = noteEditor().serialize();
     const noteText = box.text.trim();
 
@@ -8676,45 +8732,41 @@ async function saveNoteNow() {
     // to ask and nothing to discard — a shared note's files go to the requester
     // like any other.
     const filesToAttach = pendingNoteFiles;
+    const filesFromPicker = pendingNoteFromFiles;
 
     // Pasted pictures go up WITH the note, in one request (GH #224): the server
     // stores them first, so a refused picture refuses the whole save and the
     // text stays in the box. Without any, the long-standing JSON request.
+    // Only a new note sends a visibility choice. Edits cannot change it.
+    const fields = draft.id
+        ? { ticket_id: draft.ticketId, action: 'edit', kind: 'note', id: draft.id, text: noteText }
+        : { ticket_id: draft.ticketId, note_text: noteText, is_internal: !isShared };
     let body;
-    let headers = {};
+    const headers = {};
     if (box.images.length) {
         body = new FormData();
-        body.append('ticket_id', currentEmail.ticket_id);
-        body.append('note_text', noteText);
-        body.append('is_internal', isShared ? '0' : '1');
+        for (const [key, value] of Object.entries(fields)) body.append(key, value);
         box.images.forEach(im => {
             body.append('images[]', im.file, im.file.name);
             body.append('image_keys[]', im.key);
         });
     } else {
-        headers = { 'Content-Type': 'application/json' };
-        body = JSON.stringify({
-            ticket_id: currentEmail.ticket_id,
-            note_text: noteText,
-            // Ticked = the requester reads this in the self-service portal.
-            // Defaults to unticked, so a note is internal unless someone
-            // deliberately says otherwise — the behaviour this replaced,
-            // and the safe direction.
-            is_internal: !isShared
-        });
+        headers['Content-Type'] = 'application/json';
+        body = JSON.stringify(fields);
     }
 
     try {
-        const response = await fetch(API_BASE + 'save_note.php', { method: 'POST', headers, body });
+        const response = await fetch(API_BASE + (draft.id ? 'ticket_entry.php' : 'save_note.php'), { method: 'POST', headers, body });
         const data = await response.json();
+        const noteId = draft.id || data.note_id;
 
         if (data.success) {
             // The note exists now, so its files finally have something to attach
             // to. Uploaded through the documents block's own helper rather than
             // a second copy of the endpoint contract here.
-            if (filesToAttach.length && data.note_id && window.FreeITSMDocuments) {
+            if (filesToAttach.length && noteId && window.FreeITSMDocuments) {
                 const res = await window.FreeITSMDocuments.upload(
-                    'ticket_note', data.note_id, filesToAttach, '../api/documents/'
+                    'ticket_note', noteId, filesToAttach, '../api/documents/'
                 );
                 // ⚠️ SAY SO WHEN SOME FAILED. The note is already saved and cannot
                 // be un-saved, so silence here would leave somebody believing a
@@ -8744,24 +8796,23 @@ async function saveNoteNow() {
                 }
             }
             // GH #303: the From Files picks, now the note has an id. Say which failed and why.
-            if (pendingNoteFromFiles.length && data.note_id) {
+            if (filesFromPicker.length && noteId) {
                 const failed = [];
-                for (const f of pendingNoteFromFiles) {
+                for (const f of filesFromPicker) {
                     try {
                         const r = await fetch('../api/documents/attach.php', {
                             method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ files_item_id: f.item_id, how: f.how, parent_type: 'ticket_note', parent_id: data.note_id })
+                            body: JSON.stringify({ files_item_id: f.item_id, how: f.how, parent_type: 'ticket_note', parent_id: noteId })
                         }).then(x => x.json());
                         if (!r.success) failed.push(f.name + ' - ' + String(r.error || '').replace(/\s*\.\s*$/, ''));
                     } catch (e) { failed.push(f.name); }
                 }
                 if (failed.length) showToast(t('tickets.note_modal.from_files_failed', { names: failed.join('; ') }), 'error');
             }
-            pendingNoteFromFiles = [];
-            pendingNoteFiles = [];
-            noteEditor().clear();
+            draft.saving = false;
             closeNoteModal();
-            loadNotes(currentEmail.ticket_id);
+            if (draft.id && !filesToAttach.length && !filesFromPicker.length) showToast(t('tickets.entries.saved'), 'success');
+            if (currentEmail && currentEmail.ticket_id === draft.ticketId) loadNotes(draft.ticketId);
         } else {
             showToast(t('tickets.note_modal.save_failed', { error: data.error }), 'error');
         }

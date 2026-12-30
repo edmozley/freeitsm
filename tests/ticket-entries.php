@@ -177,6 +177,81 @@ try {
     check('Conversation: the deleted reply is marked, nothing offered on the requester\'s message', !empty($byE[$out]['deleted_at']) && empty($byE[$out]['can_change']) && empty($byE[$in]['can_change']) && !array_key_exists('sent_by_analyst_id', $byE[$in] ?? ['sent_by_analyst_id' => 1]), json_encode($byE));
     [$code, $j] = $http('api/tickets/ticket_entry.php', $asOwn, ['action' => 'get', 'ticket_id' => $t1, 'kind' => 'note', 'id' => $nOwn]);
     check('the edit box gets the stored text', $code === 200 && ($j['text'] ?? '') === "$tag mine, corrected", json_encode($j));
+    check('the editor receives the existing visibility', ($j['is_internal'] ?? null) === true);
+
+    // Use real multipart uploads. Even a rejected upload must leave the note
+    // and its documents untouched. Register any files we create before checks.
+    $png = $made['files'][] = tempnam(sys_get_temp_dir(), 'zz_note_');
+    file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='));
+    $picture = function (array $session, string $key) use ($base, $tag, $t1, $nOwn, $png): array {
+        $ch = curl_init("$base/api/tickets/ticket_entry.php");
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30,
+            CURLOPT_COOKIE => "PHPSESSID={$session[0]}",
+            CURLOPT_HTTPHEADER => ['X-CSRF-Token: ' . $session[1]],
+            CURLOPT_POSTFIELDS => [
+                'action' => 'edit', 'kind' => 'note', 'ticket_id' => $t1, 'id' => $nOwn,
+                'text' => "$tag with [image:new-1]", 'is_internal' => '0',
+                'image_keys[0]' => $key, 'images[0]' => new CURLFile($png, 'image/png', "$tag.png"),
+            ],
+        ]);
+        $out = json_decode((string)curl_exec($ch), true);
+        return [(int)curl_getinfo($ch, CURLINFO_HTTP_CODE), $out];
+    };
+    [$code] = $picture($asNone, 'new-1');
+    check('a pasted picture cannot bypass the edit grant', $code === 403);
+    [, $bad] = $picture($asOwn, 'new-2');
+    $getNote = $conn->prepare("SELECT note_text, is_internal FROM ticket_notes WHERE id = ?");
+    $getNote->execute([$nOwn]);
+    check('mismatched picture rejected without overwriting text', empty($bad['success']) && $getNote->fetchColumn() === "$tag mine, corrected");
+    [, $edited] = $picture($asOwn, 'new-1');
+    $getNote->execute([$nOwn]);
+    $savedNote = $getNote->fetch(PDO::FETCH_ASSOC);
+    $links = $conn->prepare("SELECT d.id, d.storage_key FROM documents d JOIN document_links dl ON dl.document_id = d.id
+                             WHERE dl.parent_type = 'ticket_note' AND dl.parent_id = ? AND d.uploaded_by_id = ?");
+    $links->execute([$nOwn, $own]);
+    $attached = $links->fetchAll(PDO::FETCH_KEY_PAIR);
+    foreach ($attached as $picId => $storageKey) {
+        $made['docs'][] = (int)$picId;
+        $made['files'][] = documentStoragePath($storageKey);
+    }
+    $picId = (int)array_key_first($attached);
+    check('one picture stored on the same note, visibility unchanged', !empty($edited['success']) && count($attached) === 1
+        && $savedNote['note_text'] === "$tag with [image:$picId]" && (int)$savedNote['is_internal'] === 1, json_encode($edited));
+    [, $reopen] = $http('api/tickets/ticket_entry.php', $asOwn, ['action' => 'get', 'ticket_id' => $t1, 'kind' => 'note', 'id' => $nOwn]);
+    check('reopening returns the saved image marker', $picId > 0 && ($reopen['text'] ?? '') === "$tag with [image:$picId]");
+    TicketEntries::edit($conn, $cx($own), $t1, 'note', $nOwn, "$tag mine, corrected");
+    $links->execute([$nOwn, $own]);
+    check('removing an inline image leaves the file attached', $picId > 0 && (int)$links->fetchColumn() === $picId && is_file(documentStoragePath($attached[$picId])));
+
+    $history = $conn->prepare("SELECT detail_json FROM ticket_audit WHERE ticket_id = ? AND field_name = 'Note edited' ORDER BY id DESC LIMIT 1");
+    $history->execute([$t1]);
+    $detail = json_decode((string)$history->fetchColumn(), true);
+    check('history records removal from the text without the old wording', ($detail['pictures_unembedded'] ?? []) === [$picId]);
+
+    $ch = curl_init("$base/api/documents/save.php");
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30,
+        CURLOPT_COOKIE => "PHPSESSID={$asOwn[0]}",
+        CURLOPT_HTTPHEADER => ['X-CSRF-Token: ' . $asOwn[1]],
+        CURLOPT_POSTFIELDS => [
+            'parent_type' => 'ticket_note', 'parent_id' => $nOwn,
+            'document' => new CURLFile($png, 'image/png', "$tag-file.png"),
+        ],
+    ]);
+    $uploaded = json_decode((string)curl_exec($ch), true);
+    $links->execute([$nOwn, $own]);
+    $files = array_diff_key($links->fetchAll(PDO::FETCH_KEY_PAIR), $attached);
+    foreach ($files as $fileId => $storageKey) {
+        $made['docs'][] = (int)$fileId;
+        $made['files'][] = documentStoragePath($storageKey);
+    }
+    $history->execute([$t1]);
+    $detail = json_decode((string)$history->fetchColumn(), true);
+    check('ordinary attachment is recorded after an edit', !empty($uploaded['success']) && count($files) === 1
+        && ($detail['attachment_id'] ?? 0) === (int)array_key_first($files) && ($detail['note_id'] ?? 0) === $nOwn, json_encode($uploaded));
+
+
     [$code, $j] = $http('api/tickets/ticket_entry.php', $asNone, ['action' => 'delete', 'ticket_id' => $t1, 'kind' => 'note', 'id' => $nOwn]);
     check('no grant over HTTP: 403, and the note is still there', $code === 403 && $conn->query("SELECT deleted_datetime FROM ticket_notes WHERE id = $nOwn")->fetchColumn() === null, "$code " . json_encode($j));
 
@@ -230,6 +305,8 @@ try {
         $conn->exec("DELETE FROM email_attachments WHERE email_id IN (" . $in($made['emails']) . ")");
         $conn->exec("DELETE FROM emails WHERE id IN (" . $in($made['emails']) . ")");
     }
+    require_once 'includes/search/documents_index.php';
+    foreach ($made['docs'] as $documentId) searchUnindexDocument($conn, $documentId);
     if ($made['docs']) { $conn->exec("DELETE FROM document_links WHERE document_id IN (" . $in($made['docs']) . ")"); $conn->exec("DELETE FROM documents WHERE id IN (" . $in($made['docs']) . ")"); }
     $tickets = array_values(array_filter(array_map('intval', $made['tickets'])));
     if ($tickets) {
