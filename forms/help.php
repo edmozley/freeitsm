@@ -275,6 +275,12 @@ $translationNamespaces = ['common', 'forms'];
                         <div class="help-card-icon">&#128203;</div>
                         <div><strong><?php echo htmlspecialchars(t('forms.help.duplicate_title')); ?></strong><br><?php echo htmlspecialchars(t('forms.help.duplicate_body')); ?></div>
                     </div>
+
+                    <?php /* GH #672 */ ?>
+                    <div class="help-card row">
+                        <div class="help-card-icon">&#128230;</div>
+                        <div><strong><?php echo htmlspecialchars(t('forms.help.transfer_title')); ?></strong><br><?php echo htmlspecialchars(t('forms.help.transfer_body')); ?><br><br><?php echo htmlspecialchars(t('forms.help.transfer_left')); ?></div>
+                    </div>
                 </div>
 
                 <!-- Section 3: What happens next (#95) -->

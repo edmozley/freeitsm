@@ -119,6 +119,10 @@ return [
         // GH #597: duplicate a form.
         'duplicate_title'    => 'Duplicate - a new form with the same questions and settings, not in the catalogue until you publish it',
         'duplicate_name'     => 'Copy of {title}',
+        // GH #672: move a form to another install.
+        'export_title'       => 'Export - download this form as a file, to import on another FreeITSM',
+        'import'             => 'Import',
+        'import_title'       => 'Import a form from a file exported by FreeITSM',
         'relative_just_now'  => 'Just now',
         'relative_min_ago'   => '{n} min ago',
         'relative_hr_ago'    => '{n} hr ago',
@@ -381,6 +385,30 @@ return [
         'intro_reminder'   => '{requester} has sent a reminder: their request for {form} is still waiting for you to approve or reject it.',
         'open'             => 'Open the request',
         'no_button'        => 'Sign in to decide. This email has no approve button, so forwarding it never passes on the decision.',
+    ],
+
+    // ── Export and import (GH #672, forms/index.php) ───────────────
+    'transfer' => [
+        'export_failed'  => 'Could not export the form',
+        'imported_toast' => 'Imported as "{title}" - opening it now',
+        'imported_title' => 'Form imported',
+        'imported_intro' => '"{title}" is a new form, not in the catalogue until you publish it. These could not come with it from the other install - set them again in the editor:',
+        'open'           => 'Open',
+        'close'          => 'Close',
+        'failed'         => 'Could not import the form: {message}',
+        'not_json'       => 'That file is not a FreeITSM form export.',
+        'left_out' => [
+            'approvals'     => 'Approvals',
+            'actions'       => 'What happens next',
+            'audience'      => 'Who can request it',
+            'catalogue'     => 'The catalogue card and catalogue items',
+            'collection'    => 'The collection',
+            'people_groups' => '{field}: the people groups who may use it on the portal',
+            'cmdb_kind'     => '{field}: the kind of CMDB object it offers',
+            'bundle_item'   => '{field}: a line that adds a catalogue item\'s price',
+            'retired_rule'  => '{field}: a condition or line on a question that had been removed',
+            'image'         => '{field}: the picture',
+        ],
     ],
 
     // ── Delete confirmation + toasts (forms/index.php) ──────────────
@@ -1457,6 +1485,10 @@ return [
         // GH #597
         'duplicate_title'    => 'Duplicating a form',
         'duplicate_body'     => 'The copy button on a form in the list makes a new, separate form with the same questions, layout, conditions, approvals, what happens next, who can request it and its catalogue card, named Copy of ... and opened so you can rename it. It starts at version 1, is not in the catalogue until you publish it, and joins no collection; submissions are never copied. Use it to start a similar form; use Save as new version to change this one.',
+        // GH #672
+        'transfer_title'     => 'Moving a form to another FreeITSM',
+        'transfer_body'      => 'The download button on a form in the list exports it as a file: its questions, sections, conditions, layout, calculated totals, tables, notes and pictures. On the other install, Import beside New reads the file and makes a new form from it - it never overwrites one - not in the catalogue until you publish it. Every question is checked as if you had built it in the editor, and a file from a newer FreeITSM is refused until that install is updated. Both need the Design forms permission.',
+        'transfer_left'      => 'Anything that points at the other install\'s own records cannot come with it, and the import lists it so you can set it again: approvals, what happens next, who can request it, the catalogue card and items, the collection, the people groups on a People question, the kind of CMDB object a lookup offers, and calculated-total lines that add a catalogue item\'s price.',
 
         // Section 3: Filling in forms
         'filling_title' => 'Filling in forms',

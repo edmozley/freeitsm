@@ -1747,6 +1747,133 @@ class FormsService
         return ['id' => $newId, 'title' => $title];
     }
 
+    /** An imported image block's picture may be at most this big - the same limit as api/forms/upload_image.php. */
+    const IMPORT_IMAGE_MAX_BYTES = 4 * 1024 * 1024;
+
+    /**
+     * GH #672: one form as a file, to import on another install. Its questions, sections,
+     * conditions, layout, calculated totals, tables, notes and pictures - never an id, and
+     * nothing that names another record of this install (see includes/form_transfer.php,
+     * which also says what is left out and why). Needs "Design forms", like Duplicate.
+     *
+     * @param int $formId  any version of the form; the file is of exactly that version
+     * @return array the file, for json_encode()
+     */
+    public static function exportForm(PDO $conn, ActorContext $ctx, int $formId): array
+    {
+        self::guardDesign($conn, $ctx);
+        if ($formId <= 0) {
+            throw new ServiceError('validation', 'missing_field', 'form_id is required');
+        }
+        require_once __DIR__ . '/../form_transfer.php';
+        require_once __DIR__ . '/../uploads.php';
+        require_once __DIR__ . '/../version.php';
+        $form = self::loadFormRow($conn, $formId);              // 404 if gone
+
+        $st = $conn->prepare(
+            "SELECT id, field_type, label, options, is_required, config
+               FROM form_fields WHERE form_id = ? AND is_deleted = 0 ORDER BY sort_order, id"
+        );
+        $st->execute([$formId]);
+        $fields = $st->fetchAll(PDO::FETCH_ASSOC);
+
+        // What this form has set that names install records - listed in the file, not carried.
+        $left = [];
+        if (!empty($form['requires_approval']) || !empty($form['approver_id'])) $left[] = 'approvals';
+        $acts = self::actionLists($conn, $formId);
+        if (array_filter($acts, fn($l) => is_array($l) && $l)) $left[] = 'actions';
+        if (self::audiencesAvailable($conn)) {
+            $a = $conn->prepare("SELECT COUNT(*) FROM form_audiences WHERE form_id = ?");
+            $a->execute([$formId]);
+            if ((int)$a->fetchColumn() > 0) $left[] = 'audience';
+        }
+        $inCatalogue = !empty($form['is_portal_visible']);
+        if (!$inCatalogue) {
+            try {
+                $c = $conn->prepare("SELECT COUNT(*) FROM catalogue_items WHERE form_id = ?");
+                $c->execute([$formId]);
+                $inCatalogue = (int)$c->fetchColumn() > 0;
+            } catch (PDOException $e) { /* no catalogue items table before Database Verification */ }
+        }
+        if ($inCatalogue) $left[] = 'catalogue';
+        if (!empty($form['collection_id'])) $left[] = 'collection';
+
+        // An image block's picture, read only through the shape upload_image.php writes
+        // and only for THIS form's folder - the same checks api/forms/image.php makes.
+        $image = function (string $rel) use ($formId): ?array {
+            if (!preg_match('~^([0-9]+)/([0-9a-f]{32})\.([a-z0-9]{1,5})$~', $rel, $m)) return null;
+            if ((int)$m[1] !== $formId || !isset(UPLOAD_TYPES_IMAGE[$m[3]])) return null;
+            $path = fileStorePath('form-images', $rel);
+            if (!is_file($path) || filesize($path) > self::IMPORT_IMAGE_MAX_BYTES) return null;
+            $bytes = file_get_contents($path);
+            return $bytes === false ? null : ['name' => 'image.' . $m[3], 'bytes' => $bytes];
+        };
+
+        return FormTransfer::toFile($form, $fields, $left, $image, FREEITSM_VERSION);
+    }
+
+    /**
+     * GH #672: a new form from an exported file. ALWAYS a new form - never an overwrite -
+     * created through saveForm(), so every question passes the builder's own checks. Not in
+     * the catalogue until published. Then the layout and pictures, which saveForm() does not
+     * write. Returns ['id', 'title', 'left_out'] - left_out lists what the person must set
+     * again (codes from FormTransfer, with the question's label where there is one).
+     *
+     * @param mixed $file  the decoded JSON file
+     */
+    public static function importForm(PDO $conn, ActorContext $ctx, $file): array
+    {
+        self::guardDesign($conn, $ctx);
+        require_once __DIR__ . '/../form_transfer.php';
+        require_once __DIR__ . '/../uploads.php';
+        $in = FormTransfer::fromFile($file);
+
+        $res = self::saveForm($conn, $ctx, $in['payload']);
+        $newId = (int)$res['id'];
+        $left = $in['left_out'];
+
+        // Every question's new id, by its position - which is its sort_order (syncFields()).
+        $st = $conn->prepare("SELECT id, sort_order FROM form_fields WHERE form_id = ? AND is_deleted = 0 ORDER BY sort_order, id");
+        $st->execute([$newId]);
+        $idByPos = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $idByPos[(int)$r['sort_order']] = (int)$r['id'];
+
+        // The form exists from here on. A layout or picture that fails is reported, not
+        // fatal: the questions are what matter, and both can be set again in the editor.
+        if ($in['layout'] && self::layoutAvailable($conn)) {
+            $layout = FormTransfer::layoutForImport($in['layout'], $idByPos, self::LAYOUT_MAX_ROWS);
+            if ($layout) {
+                $conn->prepare("UPDATE forms SET layout = ? WHERE id = ?")->execute([json_encode($layout), $newId]);
+            }
+        }
+
+        $labels = array_column($in['payload']['fields'], 'label');
+        $cfgSt = $conn->prepare("SELECT config FROM form_fields WHERE id = ? AND form_id = ?");
+        $upd   = $conn->prepare("UPDATE form_fields SET config = ? WHERE id = ? AND form_id = ?");
+        foreach ($in['images'] as $pos => $img) {
+            $fid = $idByPos[$pos] ?? 0;
+            $stored = $fid ? uploadStoreBytes(
+                $img['bytes'], $img['name'], fileStorePath('form-images', (string)$newId),
+                ATTACHMENT_POLICY_DROP, UPLOAD_TYPES_IMAGE, self::IMPORT_IMAGE_MAX_BYTES
+            ) : ['stored' => false];
+            if (empty($stored['stored'])) {
+                $left[] = ['code' => 'image', 'field' => (string)($labels[$pos] ?? '')];
+                continue;
+            }
+            $cfgSt->execute([$fid, $newId]);
+            $cfg = json_decode((string)$cfgSt->fetchColumn(), true);
+            $cfg = is_array($cfg) ? $cfg : [];
+            $cfg['image_path'] = $newId . '/' . $stored['stored_name'];
+            $cfg['image_name'] = mb_substr($stored['original_name'], 0, 255);
+            if ($img['max'] !== null && in_array($img['max'], self::IMAGE_MAX_WIDTHS, true) && $img['max'] !== self::IMAGE_MAX_DEFAULT) {
+                $cfg['image_max'] = $img['max'];
+            }
+            $upd->execute([json_encode($cfg), $fid, $newId]);
+        }
+
+        return ['id' => $newId, 'title' => $in['payload']['title'], 'left_out' => $left];
+    }
+
     /**
      * The copy behind createVersion() and duplicateForm(): one INSERT of the form row
      * with every per-form setting, then everything kept in other tables. $over replaces

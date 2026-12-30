@@ -285,7 +285,11 @@ $translationNamespaces = ['common', 'forms'];
              New. New only for someone who may design forms - Read only access
              or no Design forms permission gets the row without it. */
           require_once __DIR__ . '/../includes/action_row.php';
-          renderActionRow(t('forms.list.title'), $formsMayDesign ? [actionRowNew(BASE_URL . 'forms/edit/', t('forms.list.new_form'), true)] : [], [
+          // GH #672: Import beside New - both make a form, so both need Design forms.
+          renderActionRow(t('forms.list.title'), $formsMayDesign ? [
+              ['label' => t('forms.list.import'), 'title' => t('forms.list.import_title'), 'onclick' => 'chooseImportFile()', 'id' => 'importFormBtn'],
+              actionRowNew(BASE_URL . 'forms/edit/', t('forms.list.new_form'), true),
+          ] : [], [
               'accent' => 'forms',
               'extra' => '<input type="text" id="formSearch" class="forms-list-search action-row-search" placeholder="'
                        . htmlspecialchars(t('forms.list.search_placeholder')) . '" oninput="filterForms()">',
@@ -341,6 +345,12 @@ $translationNamespaces = ['common', 'forms'];
         /* GH #160: the step list needs room - wider, and the body scrolls. */
         #approvalModal .ca-modal-box { max-width: 760px; display: flex; flex-direction: column; max-height: 92vh; }
         #approvalModal .ca-modal-body { overflow-y: auto; }
+        /* GH #672: the list of things an imported form left behind. */
+        .import-left-list { margin: 0; padding-left: var(--space-5, 20px); font-size: var(--font-size-md, 13px); }
+        .import-left-list li { margin-bottom: var(--space-1, 4px); }
+        /* Importing a file is a desk job, and on a phone the action row would give
+           Import a whole row of its own (Mobile Style Guide: no single-button rows). */
+        @media (max-width: 768px) { #importFormBtn { display: none !important; } }
     </style>
     <!-- Which collection this form's NEW submissions are filed under. Modelled
          on the approval modal above rather than invented afresh: same overlay,
@@ -360,6 +370,22 @@ $translationNamespaces = ['common', 'forms'];
             <div class="ca-modal-footer">
                 <button class="ca-btn ca-btn-secondary" onclick="closeCollectionModal()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
                 <button class="ca-btn ca-btn-primary" id="collectionSaveBtn" onclick="saveCollectionPairing()"><?php echo htmlspecialchars(t('forms.collections.save')); ?></button>
+            </div>
+        </div>
+    </div>
+    <!-- GH #672: what an imported form could not bring with it. Shown only when there
+         is something to set again; otherwise the import opens the editor straight away. -->
+    <input type="file" id="importFormFile" accept=".json,application/json" hidden onchange="importFormFile(this)">
+    <div id="importModal" class="ca-modal-overlay" onclick="if(event.target===this)closeImportModal()">
+        <div class="ca-modal-box">
+            <div class="ca-modal-header"><?php echo htmlspecialchars(t('forms.transfer.imported_title')); ?></div>
+            <div class="ca-modal-body">
+                <p class="ca-modal-intro" id="importIntro"></p>
+                <ul class="import-left-list" id="importLeftList"></ul>
+            </div>
+            <div class="ca-modal-footer">
+                <button class="ca-btn ca-btn-secondary" onclick="closeImportModal()"><?php echo htmlspecialchars(t('forms.transfer.close')); ?></button>
+                <button class="ca-btn ca-btn-primary" id="importOpenBtn" onclick="openImported()"><?php echo htmlspecialchars(t('forms.transfer.open')); ?></button>
             </div>
         </div>
     </div>
@@ -461,7 +487,8 @@ $translationNamespaces = ['common', 'forms'];
         // nearest thing the icon set already has to what this means.
         // GH #597: duplicate - two overlapping pages.
         const ICON_DUPLICATE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-        const ICON_COLLECTION = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>';
+        const ICON_EXPORT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>';
+        const ICON_COLLECTION ='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>';
         const ICON_APPROVAL = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>';
         // Two people — "who is this for". Restricting a form is about an
         // AUDIENCE, not about locking it, so deliberately not a padlock.
@@ -636,6 +663,7 @@ $translationNamespaces = ['common', 'forms'];
                         <button class="ft-action-btn${Number(f.audience_count) > 0 ? ' is-on' : ''}" onclick="openAudienceModal(${f.id})" title="${escAttr(window.t(Number(f.audience_count) > 0 ? 'forms.list.audience_on_title' : 'forms.list.audience_title'))}">${ICON_AUDIENCE}</button>
                         <button class="ft-action-btn" onclick="openCollectionModal(${f.id})" title="${escAttr(window.t('forms.pairing.title'))}">${ICON_COLLECTION}</button>
                         <button class="ft-action-btn" onclick="duplicateForm(${f.id})" title="${escAttr(window.t('forms.list.duplicate_title'))}">${ICON_DUPLICATE}</button>
+                        <button class="ft-action-btn" onclick="exportForm(${f.id})" title="${escAttr(window.t('forms.list.export_title'))}">${ICON_EXPORT}</button>
                         <button class="ft-action-btn danger" onclick="confirmDelete(${f.id})" title="${escAttr(window.t('forms.list.delete_title'))}">${ICON_DELETE}</button>
                     </td>
                 </tr>`;
@@ -1137,6 +1165,78 @@ $translationNamespaces = ['common', 'forms'];
                 showToast(window.t('forms.toast.duplicate_failed'), 'error');
             }
         }
+
+        /**
+         * GH #672: download one form as a file. Fetched rather than followed as a link,
+         * so a refusal shows as a message here instead of a page of JSON.
+         */
+        async function exportForm(id) {
+            try {
+                const res = await fetch(API_BASE + 'export_form.php?id=' + encodeURIComponent(id));
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    showToast(err.error || window.t('forms.transfer.export_failed'), 'error');
+                    return;
+                }
+                const blob = await res.blob();
+                const m = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = m ? m[1] : 'form.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            } catch (e) {
+                showToast(window.t('forms.transfer.export_failed'), 'error');
+            }
+        }
+
+        /** GH #672: Import opens the file picker; the file is read and sent as it is. */
+        function chooseImportFile() {
+            const input = document.getElementById('importFormFile');
+            input.value = '';
+            input.click();
+        }
+
+        let importedFormId = 0;
+        async function importFormFile(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            let text;
+            try { text = await file.text(); JSON.parse(text); }
+            catch (e) { showToast(window.t('forms.transfer.not_json'), 'error'); return; }
+            try {
+                const res = await fetch(API_BASE + 'import_form.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: text
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    showToast(window.t('forms.transfer.failed', { message: data.error || '' }), 'error');
+                    return;
+                }
+                importedFormId = data.id;
+                const left = data.left_out || [];
+                if (!left.length) {
+                    showToast(window.t('forms.transfer.imported_toast', { title: data.title }), 'success');
+                    openEdit(data.id);
+                    return;
+                }
+                // Something could not come across: say what, before the editor opens.
+                document.getElementById('importIntro').textContent = window.t('forms.transfer.imported_intro', { title: data.title });
+                document.getElementById('importLeftList').innerHTML = left.map(l =>
+                    '<li>' + esc(window.t('forms.transfer.left_out.' + l.code, { field: l.field || '' })) + '</li>').join('');
+                document.getElementById('importModal').style.display = 'flex';
+                await loadForms();
+                filterForms();   // keep whatever is typed in the search box
+            } catch (e) {
+                showToast(window.t('forms.transfer.failed', { message: '' }), 'error');
+            }
+        }
+        function closeImportModal() { document.getElementById('importModal').style.display = 'none'; }
+        function openImported() { if (importedFormId) openEdit(importedFormId); }
 
         async function confirmDelete(id) {
             const ok = await showConfirm({
