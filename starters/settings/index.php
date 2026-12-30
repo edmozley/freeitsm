@@ -130,6 +130,6 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.settings.' . $k));
 
     <script src="../../assets/js/starters.js?v=3"></script>
     <script src="../../assets/js/starters-settings.js?v=9"></script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

@@ -212,6 +212,6 @@ $translationNamespaces = ['common', 'calendar'];
     </script>
     </script>
     <!-- Loaded last so it can wrap the calendar's own globals. -->
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

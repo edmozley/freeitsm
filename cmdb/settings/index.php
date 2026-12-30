@@ -748,6 +748,6 @@ try {
     <script>window.cmdbClassIcons = <?php echo json_encode($cmdbClassIcons, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script src="../../assets/js/network-mapper-icons.js?v=3"></script>
     <script src="settings.js?v=15"></script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

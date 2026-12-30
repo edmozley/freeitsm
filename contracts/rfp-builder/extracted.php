@@ -527,6 +527,6 @@ $translationNamespaces = ['common', 'contracts'];
             if (e.target.id === 'editModal') closeEditModal();
         });
     </script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

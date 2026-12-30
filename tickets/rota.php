@@ -138,6 +138,6 @@ $translationNamespaces = ['common', 'tickets'];
     </div>
 
     <script src="../assets/js/rota.js?v=8"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

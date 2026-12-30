@@ -299,6 +299,6 @@ $prjHelpIcon = fn(string $paths) => '<svg xmlns="http://www.w3.org/2000/svg" wid
             });
         });
     </script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=98"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=99"></script>
 </body>
 </html>

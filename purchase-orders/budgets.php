@@ -96,6 +96,6 @@ $budgetId = (int)($_GET['id'] ?? 0);
     </div>
 
     <script src="../assets/js/purchase-orders-budgets.js?v=4"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

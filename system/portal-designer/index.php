@@ -120,6 +120,6 @@ requireModuleAccess('system');
     </div>
     <script src="../../assets/js/toast.js"></script>
     <script src="../../assets/js/portal-designer.js?v=14"></script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

@@ -253,6 +253,6 @@ $tt = fn(string $k) => htmlspecialchars(t('files.settings.' . $k));
     <script>window.FILES_BOOT = window.FILES_BOOT || { base: <?php echo json_encode(BASE_URL); ?>, api: <?php echo json_encode(BASE_URL . 'api/files/'); ?> };</script>
     <script src="../../assets/js/files-thumbs.js?v=3"></script>
     <script src="../../assets/js/files-settings.js?v=18"></script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

@@ -211,6 +211,6 @@ $translationNamespaces = ['common', 'domains'];
 
     <script src="../assets/js/domains.js?v=5"></script>
     <script src="../assets/js/domains-register.js?v=7"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

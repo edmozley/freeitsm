@@ -136,6 +136,6 @@ $translationNamespaces = ['common', 'reporting'];
 
     <script>window.RP_API = '../../api/reporting/packs/';</script>
     <script src="../../assets/js/report-packs/list.js?v=2"></script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

@@ -683,6 +683,6 @@ $translationNamespaces = ['common', 'change-management'];
     <script src="<?php echo BASE_URL; ?>assets/js/change-checklists.js?v=3"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/task-side-panel.js?v=1"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=59"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=98"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=99"></script>
 </body>
 </html>

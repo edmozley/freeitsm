@@ -56,6 +56,6 @@ $translationNamespaces = ['common', 'projects'];
 
     <script src="../assets/js/projects.js?v=14"></script>
     <script src="../assets/js/projects-capacity.js?v=4"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

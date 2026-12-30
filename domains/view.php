@@ -307,6 +307,6 @@ $translationNamespaces = ['common', 'domains'];
     <script src="../assets/js/domains.js?v=5"></script>
     <script src="../assets/js/domains-view.js?v=22"></script>
     <?php endif; ?>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

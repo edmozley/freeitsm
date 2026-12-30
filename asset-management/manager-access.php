@@ -46,6 +46,6 @@ $backUrl = (($_GET['from'] ?? '') === 'system')
 <body data-mobile-page="manager-access">
 <?php include 'includes/header.php'; ?>
 <?php managerAccessRender($managerId, $backUrl); ?>
-<script src="../assets/js/mobile.js?v=98"></script>
+<script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

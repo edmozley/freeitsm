@@ -992,6 +992,6 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     <script src="../assets/js/knowledge-cmdb-links.js?v=1"></script>   <!-- GH #639 -->
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
     <script src="object.js?v=27"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

@@ -98,6 +98,6 @@ $path_prefix = '../';
     <?php if (sessionIsAdmin()): companyEditorRender(); ?>
     <script src="<?php echo BASE_URL; ?>assets/js/toast.js"></script>
     <?php endif; ?>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=98"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=99"></script>
 </body>
 </html>

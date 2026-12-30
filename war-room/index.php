@@ -250,6 +250,6 @@ foreach ($channels as $ch) {
     <!-- + -> Files (5.9.0): the Files picker, as Tickets uses it. -->
     <script src="../assets/js/files-picker.js?v=4"></script>
     <script src="../assets/js/war-room.js?v=16"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

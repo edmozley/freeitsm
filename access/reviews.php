@@ -125,6 +125,6 @@ $R = fn(string $k, array $p = []) => htmlspecialchars(t('access.reviews.' . $k, 
         </div>
     </div>
 
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

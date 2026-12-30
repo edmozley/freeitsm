@@ -5808,6 +5808,6 @@ $translationNamespaces = ['common', 'asset-management'];
     <script src="../assets/js/shipment-links.js?v=3"></script>
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
     <script src="../assets/js/vm-assets.js?v=1"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

@@ -63,6 +63,6 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('major-inci
 <?php if ($ready): ?>
     <script src="../assets/js/major-incidents.js?v=6"></script>
 <?php endif; ?>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

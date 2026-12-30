@@ -110,7 +110,7 @@ $ready = assetLabelsSchemaReady($conn);
         <p class="step-hint"><?php echo htmlspecialchars(t('asset-management.interface_labels.scan_the_pre_printed_tag_or_type_it_saving_m'), ENT_QUOTES, 'UTF-8'); ?></p>
         <div class="btn-row">
             <button onclick="resetLoop()"><?php echo htmlspecialchars(t('asset-management.interface_labels.skip'), ENT_QUOTES, 'UTF-8'); ?></button>
-            <button class="primary" onclick="saveTag()">Save &amp; next</button>
+            <button class="primary" onclick="saveTag()"><?php echo htmlspecialchars(t('asset-management.interface_labels.save_next'), ENT_QUOTES, 'UTF-8'); ?></button>
         </div>
         <div id="tagResult"></div>
     </div>

@@ -833,6 +833,6 @@ const START_TAB = <?php echo json_encode($activeTab); ?>;
 if (START_TAB === 'history') loadRuns();
 if (START_TAB === 'groups') loadGroups();
 </script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

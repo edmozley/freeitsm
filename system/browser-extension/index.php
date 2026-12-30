@@ -190,6 +190,6 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.browser_extensio
         fetch(API).then(r => r.json()).then(apply);
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

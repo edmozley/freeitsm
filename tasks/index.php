@@ -569,7 +569,7 @@ if ($taskCanKnowledge) {
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/tasks.js?v=95"></script>
-    <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=98"></script><?php endif; ?>
+    <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=99"></script><?php endif; ?>
 
 </body>
 </html>

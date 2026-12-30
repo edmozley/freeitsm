@@ -146,6 +146,6 @@ $L = function (string $k, array $p = []) { return htmlspecialchars(t('news.' . $
     <script src="../assets/js/news-story.js?v=1"></script>
     <script src="../assets/js/news-editor.js?v=1"></script>
 <?php endif; ?>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

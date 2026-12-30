@@ -447,7 +447,7 @@ $overrideFile = "services:\n  app:\n    ports:\n      - \"8443:443\"\n    volume
         });
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
     <script>
     // Behind a reverse proxy -> Test (GH #410). Read-only: asks the server what it recorded
     // for this very request and explains it. Everything shown is set with textContent.

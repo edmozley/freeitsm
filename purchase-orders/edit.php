@@ -52,6 +52,6 @@ $poId = (int)($_GET['id'] ?? 0);
         <div class="po-card po-form"><div class="po-card-head"><h2 id="poFormTitle"></h2></div><div class="po-card-body" id="poForm">...</div></div>
     </div>
     <script src="../assets/js/purchase-orders.js?v=42"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

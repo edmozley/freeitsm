@@ -137,20 +137,27 @@ $translationNamespaces = ['common', 'system'];
                 <div class="avail-grid" id="availFeatures"></div>
             </div>
 
+            <?php
+            // A whole translated sentence, escaped, with only <strong>/<em> put back.
+            // TRAP: never split a sentence into keys around its emphasis - a
+            // translator cannot reorder the pieces (PR #664 review, 2026-12-30).
+            $rich = static fn(string $key): string => strtr(htmlspecialchars(t($key), ENT_QUOTES, 'UTF-8'),
+                ['&lt;strong&gt;' => '<strong>', '&lt;/strong&gt;' => '</strong>', '&lt;em&gt;' => '<em>', '&lt;/em&gt;' => '</em>']);
+            ?>
             <!-- Conflict policy -->
             <div class="panel">
                 <h2 id="conflicts"><?php echo htmlspecialchars(t('system.interface_labels.when_grants_conflict'), ENT_QUOTES, 'UTF-8'); ?></h2>
-                <label class="mode-opt"><input type="radio" name="permMode" value="most" onchange="setMode('most')"> <strong><?php echo htmlspecialchars(t('system.interface_labels.most_permissive'), ENT_QUOTES, 'UTF-8'); ?></strong> &mdash; an analyst can use a module if <em><?php echo htmlspecialchars(t('system.interface_labels.any'), ENT_QUOTES, 'UTF-8'); ?></em> <?php echo htmlspecialchars(t('system.interface_labels.of_their_teams_or_their_own_access_grants_it'), ENT_QUOTES, 'UTF-8'); ?></label>
-                <label class="mode-opt"><input type="radio" name="permMode" value="least" onchange="setMode('least')"> <strong><?php echo htmlspecialchars(t('system.interface_labels.least_permissive_strict'), ENT_QUOTES, 'UTF-8'); ?></strong> &mdash; an analyst can use a module only if their own access <em><?php echo htmlspecialchars(t('system.interface_labels.and_every_team_they_re_in'), ENT_QUOTES, 'UTF-8'); ?></em> <?php echo htmlspecialchars(t('system.interface_labels.grant_it'), ENT_QUOTES, 'UTF-8'); ?></label>
+                <label class="mode-opt"><input type="radio" name="permMode" value="most" onchange="setMode('most')"> <?php echo $rich('system.interface_labels.mode_most_sentence'); ?></label>
+                <label class="mode-opt"><input type="radio" name="permMode" value="least" onchange="setMode('least')"> <?php echo $rich('system.interface_labels.mode_least_sentence'); ?></label>
                 <div id="strictExplainer" class="strict-explainer" style="display:none;">
-                    <strong>&#9888; Strict mode is ON.</strong> An analyst can open a module <strong><?php echo htmlspecialchars(t('system.interface_labels.only_if_their_own_access_and_every_team_they'), ENT_QUOTES, 'UTF-8'); ?></strong>. Granting a module to a person will <strong><?php echo htmlspecialchars(t('system.interface_labels.not'), ENT_QUOTES, 'UTF-8'); ?></strong> give them access if any of their teams lacks it &mdash; and a team with <strong><?php echo htmlspecialchars(t('system.interface_labels.no_modules'), ENT_QUOTES, 'UTF-8'); ?></strong> granted removes access to <strong><?php echo htmlspecialchars(t('system.interface_labels.everything'), ENT_QUOTES, 'UTF-8'); ?></strong> for its members. Use the effective-access checker below to see exactly what anyone can reach.
+                    <?php echo $rich('system.interface_labels.strict_explainer_sentence'); ?>
                 </div>
             </div>
 
             <!-- Access level: grant / revoke all-module access without leaving this screen -->
             <div class="panel">
                 <h2 id="access-level"><?php echo htmlspecialchars(t('system.interface_labels.access_level'), ENT_QUOTES, 'UTF-8'); ?></h2>
-                <p style="color:var(--text-muted,#666);font-size:var(--font-size-md, 13px);margin:0 0 var(--space-2, 8px);">Turn <strong><?php echo htmlspecialchars(t('system.interface_labels.all_modules'), ENT_QUOTES, 'UTF-8'); ?></strong> on or off for a team or analyst right here. <strong><?php echo htmlspecialchars(t('system.interface_labels.off'), ENT_QUOTES, 'UTF-8'); ?></strong> = restrict them to specific modules, which you then grant in the table below.</p>
+                <p style="color:var(--text-muted,#666);font-size:var(--font-size-md, 13px);margin:0 0 var(--space-2, 8px);"><?php echo $rich('system.interface_labels.access_level_sentence'); ?></p>
                 <input type="text" id="lvlFilter" class="lvl-filter" placeholder="Filter by name&hellip;" onkeyup="renderAccessLevels()">
                 <div class="lvl-cols">
                     <div class="lvl-col">
@@ -411,6 +418,6 @@ $translationNamespaces = ['common', 'system'];
 
     loadData();
     </script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

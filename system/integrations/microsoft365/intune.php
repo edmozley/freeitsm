@@ -234,6 +234,6 @@ $assetsOn = moduleIsEnabled(connectToDatabase(), 'assets');
             else { input.type = 'password'; btn.textContent = window.t('asset-management.settings.show'); }
         }
     </script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=98"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=99"></script>
 </body>
 </html>

@@ -85,6 +85,6 @@ $translationNamespaces = ['common', 'lms'];
     </script>
     <script src="../assets/js/safe-html.js?v=5"></script>
     <script src="../assets/js/lms-native-player.js?v=5"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

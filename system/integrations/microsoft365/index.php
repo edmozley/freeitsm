@@ -264,6 +264,6 @@ if ($isAdmin) {
         </section>
         <?php endif; ?>
     </div>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=98"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=99"></script>
 </body>
 </html>

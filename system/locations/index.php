@@ -84,6 +84,6 @@ $lT = fn(string $k) => t('system.locations.' . $k);
         document.getElementById('lcAddBtn').addEventListener('click', function () { tree.add(); });
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

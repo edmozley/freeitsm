@@ -513,6 +513,6 @@ $sections = $isMs365 ? [
             });
         });
     </script>
-    <script src="<?php echo $assetBase; ?>assets/js/mobile.js?v=98"></script>
+    <script src="<?php echo $assetBase; ?>assets/js/mobile.js?v=99"></script>
 </body>
 </html>

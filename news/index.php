@@ -70,6 +70,6 @@ $state = in_array($_GET['state'] ?? '', ['draft', 'scheduled', 'live', 'expired'
 <?php if ($ready): include __DIR__ . '/includes/new_dialog.php'; ?>
     <script src="../assets/js/news.js?v=2"></script>
 <?php endif; ?>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

@@ -1074,6 +1074,6 @@ $contract_id = $_GET['id'] ?? null;
                 transfer_state: 'not_assessed', transfers: [], open: [], assessed: false }, '');
         }
     </script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

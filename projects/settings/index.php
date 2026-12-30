@@ -358,6 +358,6 @@ $row = function (string $label, string $desc, string $control) {
     <script src="../../assets/js/projects-settings.js?v=20"></script>
     <script src="../../assets/js/projects-numbering.js?v=3"></script>
     <script src="../../assets/js/ai-settings.js?v=6"></script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

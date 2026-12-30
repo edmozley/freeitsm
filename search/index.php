@@ -134,6 +134,6 @@ try {
     <script src="<?php echo BASE_URL; ?>assets/js/record-preview.js?v=4"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/search-box.js?v=2"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/global-search.js?v=6"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=98"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=99"></script>
 </body>
 </html>

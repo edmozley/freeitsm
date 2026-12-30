@@ -149,6 +149,6 @@ try {
     </script>
     <script src="../assets/js/schedule.js?v=1"></script>
     <script src="../assets/js/calendar.js?v=13"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

@@ -140,6 +140,6 @@ try {
     <script src="../assets/js/data-table.js?v=11"></script>
     <script src="../assets/js/asset-table.js?v=16"></script>
     <?php /* Loaded last so it can wrap this page's globals; inert on desktop. */ ?>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

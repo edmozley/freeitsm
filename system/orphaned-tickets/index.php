@@ -105,7 +105,7 @@ if (!isset($_SESSION['analyst_id'])) {
         <a class="orph-back" href="../maintenance/">&larr; <?php echo htmlspecialchars(t('system.maintenance.back')); ?></a>
         <div class="sys-page-head"><div>
             <h1 class="sys-title"><?php echo htmlspecialchars(t('system.interface_labels.orphaned_tickets'), ENT_QUOTES, 'UTF-8'); ?></h1>
-            <p class="sys-subtitle">Tickets assigned to a department that no longer exists. They're hidden from every team's queue (they're neither "no department" nor in anyone's departments), so reassign them to a real department — or to "No department" — to make them visible again.</p>
+            <p class="sys-subtitle"><?php echo htmlspecialchars(t('system.interface_labels.orphaned_tickets_subtitle'), ENT_QUOTES, 'UTF-8'); ?></p>
         </div></div>
 
         <div class="orph-bulkbar" id="bulkBar">
@@ -231,6 +231,6 @@ if (!isset($_SESSION['analyst_id'])) {
 
     load();
     </script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

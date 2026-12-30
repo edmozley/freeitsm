@@ -61,6 +61,6 @@ $translationNamespaces = ['common', 'problem-management'];
 
     <script src="../assets/js/data-table.js?v=11"></script>
     <script src="../assets/js/problem-table.js?v=1"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

@@ -606,6 +606,6 @@ $translationNamespaces = ['common', 'contracts'];
     </script>
     <script src="../../assets/js/contract-dp.js?v=2"></script>
     <script src="../../assets/js/info-tip.js?v=2"></script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

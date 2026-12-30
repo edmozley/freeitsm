@@ -826,6 +826,6 @@ $projectId = (int)($_GET['id'] ?? 0);
     <script src="../assets/js/task-side-panel.js?v=1"></script>
     <script src="../assets/js/projects-view.js?v=39"></script>
     <script src="../assets/js/projects-templates.js?v=2"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

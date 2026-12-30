@@ -127,6 +127,6 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
     window.APP_BASE = <?php echo json_encode(defined('BASE_URL') ? BASE_URL : '/'); ?>;</script>
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/delete-records.js?v=2"></script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

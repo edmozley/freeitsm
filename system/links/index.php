@@ -369,6 +369,6 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.links.' . $k, $p
         }).catch(() => { $('lnkList').innerHTML = '<div class="lnk-empty">' + esc(T('load_failed')) + '</div>'; });
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

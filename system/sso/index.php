@@ -1639,6 +1639,6 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
     loadProviders();
     </script>
 
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

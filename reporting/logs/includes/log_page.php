@@ -1322,6 +1322,6 @@ $translationNamespaces = ['common', 'reporting'];
             if (e.target === this) closeJsonModal();
         });
     </script>
-    <script src="<?php echo $path_prefix; ?>assets/js/mobile.js?v=98"></script>
+    <script src="<?php echo $path_prefix; ?>assets/js/mobile.js?v=99"></script>
 </body>
 </html>

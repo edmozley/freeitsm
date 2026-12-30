@@ -482,6 +482,6 @@ if ($wfCompanyPicker) {
     </script>
     <script src="../checklists/search_scoring.js?v=1"></script>
     <script src="../assets/js/workflow-editor.js?v=34"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

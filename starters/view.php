@@ -112,6 +112,6 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.' . $k));
     <script src="../assets/js/task-side-panel.js?v=1"></script>
     <script src="../assets/js/starters-view.js?v=8"></script>
     <?php documentsPanelAssets('../'); ?>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

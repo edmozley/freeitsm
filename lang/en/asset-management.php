@@ -2955,6 +2955,7 @@ return [
         'point_a_barcode_scanner_at_the_manufacturer' => 'Point a barcode scanner at the manufacturer\'s serial sticker, or type it. A scanner is just a keyboard — no setup needed.',
         'scan_the_pre_printed_tag_or_type_it_saving_m' => 'Scan the pre-printed tag, or type it. Saving moves straight back to step 1 for the next one.',
         'skip' => 'Skip',
+        'save_next' => 'Save & next',
         'tagged_in_this_session' => 'Tagged in this session',
     ],
 ];

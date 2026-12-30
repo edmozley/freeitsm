@@ -999,6 +999,6 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
     </script>
     <script src="../../assets/js/api-scripts.js?v=1"></script>
     <script src="../../assets/js/mcp-signin-admin.js?v=3"></script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

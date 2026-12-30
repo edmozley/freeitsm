@@ -128,6 +128,6 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
     <?php include 'includes/service_modals.php'; ?>
     </div>
 
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

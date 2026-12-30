@@ -473,6 +473,6 @@ $panel = function (string $id) use ($activeTabId) {
 
     <script src="../../assets/js/ai-settings.js?v=6"></script>
     <script src="../../assets/js/purchase-orders-settings.js?v=18"></script>
-    <script src="../../assets/js/mobile.js?v=98"></script>
+    <script src="../../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

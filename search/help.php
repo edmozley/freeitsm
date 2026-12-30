@@ -184,6 +184,6 @@ $sections = ['overview' => 'What it searches', 'keywords' => 'Narrowing a search
             });
         });
     </script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

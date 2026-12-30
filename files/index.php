@@ -126,6 +126,6 @@ $recycleDays = FilesRecycleService::retentionDays($conn);   // null = never set:
     <script src="../assets/js/files-viewer.js?v=13"></script>
     <script src="../assets/js/files-thumbs.js?v=3"></script>
     <script src="../assets/js/files-desktop.js?v=26"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

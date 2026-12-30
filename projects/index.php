@@ -140,6 +140,6 @@ $translationNamespaces = ['common', 'projects'];
     <script src="../assets/js/projects-charts.js?v=9"></script>
     <script src="../assets/js/projects-accounts.js?v=2"></script>
     <script src="../assets/js/projects-portfolio.js?v=20"></script>
-    <script src="../assets/js/mobile.js?v=98"></script>
+    <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>
