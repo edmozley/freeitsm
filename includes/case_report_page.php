@@ -105,7 +105,7 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
         tab-size: 4;
     }
     .cr-note-code {
-        font-family: Consolas, monospace;
+        font-family: var(--font-mono, ui-monospace, Consolas, monospace);
         box-sizing: border-box;
         border-left: 3px solid var(--accent);
         background: var(--surface-2, #f5f6f8);

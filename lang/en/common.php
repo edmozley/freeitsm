@@ -198,8 +198,8 @@ return [
     'close'        => 'Close',
     'dismiss'      => 'Dismiss',
     'note_code' => [
-        'label' => 'Code block',
-        'continue' => 'Continue below',
+        'label' => 'Code',
+        'continue' => 'Continue',
         'plain' => 'Convert to text',
         'copy_failed' => 'Copy failed',
     ],
