@@ -80,8 +80,19 @@ try {
     $command = "printf '%s' '<script>ZZ</script>'\n\tcat < input > result && echo done";
     $ins("INSERT INTO ticket_notes (ticket_id, analyst_id, note_text, is_internal) VALUES (?, 1, ?, 0)",
         [$ticketId, "ZZ shared note text\n    ZZ before command\n```sh\n$command\n```\nZZ after command\n\n    ZZ last line"]);
-    $ins("INSERT INTO ticket_notes (ticket_id, analyst_id, note_text, is_internal) VALUES (?, 1, ?, 1)",
-        [$ticketId, "ZZ internal secret note\n```\nZZ private command\n```"]);
+    $fileSql = "INSERT INTO documents (kind, title, original_name, mime_type, content_hash) VALUES ('file', 'ZZ image', ?, ?, ?)";
+    $png = $ins($fileSql, ['ZZ <shot> & "test".png', 'image/png', str_repeat('a', 64)]);
+    $private = $ins($fileSql, ['ZZ private.png', 'image/png', null]);
+    $deleted = $ins($fileSql, ['ZZ deleted.png', 'image/png', null]);
+    $conn->prepare("UPDATE documents SET deleted_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$deleted]);
+    $other = $ins($fileSql, ['ZZ other.pdf', 'application/pdf', null]);
+    $privateNote = $ins("INSERT INTO ticket_notes (ticket_id, analyst_id, note_text, is_internal) VALUES (?, 1, ?, 1)",
+        [$ticketId, "ZZ internal secret note\n```\nZZ private command\n```\n[image:$private]"]);
+    $sharedNote = $ins("INSERT INTO ticket_notes (ticket_id, analyst_id, note_text, is_internal) VALUES (?, 1, ?, 0)",
+        [$ticketId, "ZZ before[image:$png]ZZ after\n[image:$private] [image:$deleted] [image:$other]\n```\n[image:$png]\n```"]);
+    $ins("INSERT INTO document_links (document_id, parent_type, parent_id)
+          VALUES (?, 'ticket_note', ?), (?, 'ticket_note', ?), (?, 'ticket_note', ?), (?, 'ticket_note', ?)",
+        [$png, $sharedNote, $private, $privateNote, $deleted, $sharedNote, $other, $sharedNote]);
 
     $taskId = $ins("INSERT INTO tasks (title, description, ticket_id, created_by_id) VALUES ('ZZ parent task', ?, ?, 1)", ['<p>ZZ task description</p>' . $evil, $ticketId]);
     $subId  = $ins("INSERT INTO tasks (title, parent_task_id, ticket_id, created_by_id) VALUES ('ZZ subtask', ?, ?, 1)", [$taskId, $ticketId]);
@@ -173,15 +184,35 @@ try {
     $withInternal = render(CaseReport::forTicket($conn, $ticketId, 1, CaseReport::options(['set' => 1, 's' => CaseReport::SECTIONS, 'internal' => 1])));
     ok('it appears', str_contains($withInternal, 'ZZ internal secret note'));
     ok('the internal command renders when included', str_contains($withInternal, '<code>ZZ private command</code>'));
-    $noNotes = render(CaseReport::forTicket($conn, $ticketId, 1, CaseReport::options(['set' => 1, 's' => ['conversation'], 'internal' => 1])));
+    $noNotes = render(CaseReport::forTicket($conn, $ticketId, 1, CaseReport::options(['set' => 1, 's' => ['conversation'], 'internal' => 1, 'note_images' => 1])));
     ok('disabling notes also excludes all note code', !str_contains($noNotes, 'ZZ private command') && !str_contains($noNotes, 'ZZ first line') && !str_contains($noNotes, 'ZZ after command')
         && !str_contains($noNotes, '<pre class="cr-note-code">'));
 
-    echo "Optional records in a ticket report\n";
+    echo "Pictures in ticket notes\n";
     $report = function (array $q) use ($conn, $ticketId): string {
         return render(CaseReport::forTicket($conn, $ticketId, 1, CaseReport::options($q)));
     };
     $default = $report([]);
+    $src = fn($id) => 'src="../api/documents/download.php?id=' . $id . '"';
+    ok('a new preview includes pictures and keeps the choice for print', str_contains($default, 'name="note_images" value="1" checked')
+        && str_contains($default, 'note_images=1') && !CaseReport::options(['print' => 1])['note_images']);
+    ok('the picture stays between the right words and the code example stays literal',
+        str_contains($default, 'ZZ before<figure class="cr-note-image"><img ' . $src($png)) && str_contains($default, '</figure>ZZ after')
+        && substr_count($default, $src($png)) === 1 && str_contains($default, "<code>[image:$png]</code>"));
+    ok('the caption escapes the filename and the index keeps the fingerprint', str_contains($default,
+        'ZZ &lt;shot&gt; &amp; &quot;test&quot;.png · Document #' . $png . '</figcaption>') && str_contains($default, str_repeat('a', 64)));
+    ok('another note, a deleted file and a non-image cannot supply a picture', str_contains($default,
+        '[Image unavailable] [Image unavailable] [Image unavailable]')
+        && !str_contains($default, $src($private)) && !str_contains($default, 'ZZ private.png')
+        && !str_contains($default, $src($deleted)) && !str_contains($default, $src($other)));
+    ok('unticked pictures leave the index intact and do not load a file', str_contains($html, '[Image omitted]')
+        && !str_contains($html, $src($png)) && !str_contains($html, 'note_images=1') && str_contains($html, str_repeat('a', 64)));
+    $notesOnly = $report(['set' => 1, 's' => ['notes'], 'internal' => 1, 'note_images' => 1]);
+    ok('without the index each note can still show only its own picture', substr_count($notesOnly, $src($private)) === 1
+        && substr_count($notesOnly, $src($png)) === 1 && !str_contains($notesOnly, str_repeat('a', 64)));
+    ok('leaving out notes drops the option and all pictures', !str_contains($noNotes, 'note_images') && !str_contains($noNotes, $src($png)));
+
+    echo "Optional records in a ticket report\n";
     ok('neither linked section is selected on first visit', !str_contains($default, 'ZZ linked') && !str_contains($default, 'zz_change.pdf'));
     $changeOnly = $report(['s' => ['changes']]);
     ok('change only, without history or files', str_contains($changeOnly, 'ZZ linked change')

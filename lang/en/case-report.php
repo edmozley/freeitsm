@@ -12,6 +12,7 @@ return [
     // The choices bar (on screen only)
     'choose_heading'        => 'What to include',
     'choose_hint'           => 'Change the ticks and press Update to see the report again. Nothing is recorded until you print.',
+    'include_note_images'   => 'Show embedded images in notes',
     'include_internal'      => 'Include internal notes',
     'include_internal_hint' => 'Internal notes are for colleagues only. Leave this off if the report is leaving your team.',
     'update'                => 'Update',
@@ -101,6 +102,9 @@ return [
     'empty_message'     => 'No text',
     'note_internal'     => 'Internal',
     'note_shared'       => 'Shown to the requester',
+    'note_image_document'    => 'Document #{id}',
+    'note_image_unavailable' => '[Image unavailable]',
+    'note_image_omitted'     => '[Image omitted]',
     'former_analyst'    => 'Former analyst',
     'none'              => 'None recorded.',
 
@@ -214,6 +218,7 @@ return [
 
     // Evidence index
     'evidence_note'  => 'Files and links attached to the case. Listing one records that it was attached; its contents are not part of this report.',
+    'evidence_note_images' => 'Files and links attached to the case. Only pictures embedded in the selected ticket notes can appear in the report itself.',
     'documents_heading' => 'Documents',
     'attachments_heading' => 'Email attachments',
     'col_document'   => 'Document',

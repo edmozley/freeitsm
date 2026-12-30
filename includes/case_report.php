@@ -33,7 +33,7 @@ require_once __DIR__ . '/tenancy.php';
 require_once __DIR__ . '/html_sanitise.php';
 require_once __DIR__ . '/ticket_sensitivity.php';
 require_once __DIR__ . '/documents.php';
-require_once __DIR__ . '/note_code.php';
+require_once __DIR__ . '/note_images.php';
 require_once __DIR__ . '/task_evidence.php';
 require_once __DIR__ . '/services/ticket_fields.php';
 require_once __DIR__ . '/services/task_forms.php';
@@ -54,7 +54,7 @@ final class CaseReport
      * TRAP: a first visit and old bookmarks must not start exporting other modules' records.
      *
      * @param array $q  $_GET
-     * @return array{sections:string[], internal:bool}
+     * @return array{sections:string[], internal:bool, note_images:bool, cover:bool, contents:bool, breaks:bool, pagenums:bool}
      */
     public static function options(array $q): array
     {
@@ -64,7 +64,10 @@ final class CaseReport
         // Layout (borrowed from Report Packs): a first visit gets a cover, contents and page
         // numbers; once the reader has made choices, an unticked box means off.
         $layout = fn(string $k, bool $default) => isset($q['set']) ? !empty($q[$k]) : $default;
-        return ['sections' => $chosen, 'internal' => !empty($q['internal']) && in_array('notes', $chosen, true),
+        // Only a new preview defaults to pictures. Keep existing print links and saved selections file-free.
+        $images = $q['note_images'] ?? (!isset($q['set']) && !isset($q['s']) && empty($q['print']));
+        $notes = in_array('notes', $chosen, true);
+        return ['sections' => $chosen, 'internal' => $notes && !empty($q['internal']), 'note_images' => $notes && $images,
                 'cover' => $layout('cover', true), 'contents' => $layout('contents', true),
                 'breaks' => $layout('breaks', false), 'pagenums' => $layout('pagenums', true)];
     }
@@ -117,10 +120,26 @@ final class CaseReport
         if ($on('evidence')) {
             $r['evidence']['attachments'] = self::attempt($r, 'evidence', fn() => self::emailAttachments($conn, $ticketId), []);
             $r['evidence']['documents'] = self::attempt($r, 'evidence', function () use ($conn, $ticketId, $viewer, &$r) { return self::documentsFor($conn, $viewer, 'ticket', $ticketId, 'ticket', $r); }, []);
-            foreach ($r['notes'] as $n) {
-                $r['evidence']['documents'] = array_merge($r['evidence']['documents'],
-                    self::attempt($r, 'evidence', function () use ($conn, $viewer, $n, &$r) { return self::documentsFor($conn, $viewer, 'ticket_note', (int)$n['id'], 'note', $r); }, []));
+        }
+        // Only the documents linked to this particular, included note can resolve its markers.
+        foreach ($r['notes'] as $i => $n) {
+            $images = $opt['note_images'] && preg_match(NOTE_IMAGE_MARKER_RE, noteProse((string)$n['note_text']));
+            if (!$images && !$on('evidence')) continue;
+            $docs = self::attempt($r, $on('evidence') ? 'evidence' : 'notes', function () use ($conn, $viewer, $n, &$r) {
+                return self::documentsFor($conn, $viewer, 'ticket_note', (int)$n['id'], 'note', $r);
+            }, []);
+            if ($on('evidence')) $r['evidence']['documents'] = array_merge($r['evidence']['documents'], $docs);
+            if (!$images) continue;
+            foreach ($docs as $doc) {
+                if ($doc['kind'] !== DOCUMENT_KIND_FILE || !in_array($doc['mime_type'], NOTE_IMAGE_MIMES, true)) continue;
+                $name = (string)($doc['original_name'] ?: $doc['title']);
+                $rules = attachmentServeRules($name);
+                if ($rules['inline'] && $rules['type'] === $doc['mime_type']) {
+                    $r['notes'][$i]['images'][(int)$doc['id']] = $name;
+                }
             }
+        }
+        if ($on('evidence')) {
             self::collectTaskDocuments($r['tasks'], $r);
         }
         // The ticket has initialised the document index. Append only the sections requested.
@@ -151,6 +170,7 @@ final class CaseReport
 
         // Even a hand-built URL must not put ticket-only sections in the task's print log.
         $opt['sections'] = array_values(array_diff($opt['sections'], self::OPTIONAL_RECORDS));
+        $opt['note_images'] = false;
         $r = self::shell('task', '#' . (int)$row['id'], (string)$row['title'], $viewer, $opt);
         $r['tasks'][] = self::taskBlock($conn, $taskId, $viewer, $opt, $r, 0);
         if (in_array('evidence', $opt['sections'], true)) self::collectTaskDocuments($r['tasks'], $r);
@@ -167,7 +187,8 @@ final class CaseReport
     public static function recordExport(PDO $conn, array $r, int $viewer): void
     {
         $what = 'Exported by ' . $r['by'] . ': ' . ($r['options']['sections'] ? implode(', ', $r['options']['sections']) : 'overview only')
-              . ($r['options']['internal'] ? ' (with internal notes)' : '');
+              . ($r['options']['internal'] ? ' (with internal notes)' : '')
+              . ($r['options']['note_images'] ? ' (with note images enabled)' : '');
         $what = mb_substr($what, 0, 500);
         try {
             if ($r['kind'] === 'ticket') {
@@ -205,11 +226,22 @@ final class CaseReport
     /**
      * Ticket notes are plain text, unlike email. Preserve the same whitespace
      * and literal angle brackets as the ticket reader, including around code.
+     *
+     * @param array<int,string>|null $images Visible image names by document id for this note, or null when switched off.
      */
-    public static function noteBody(?string $text): string
+    public static function noteBody(?string $text, ?array $images = null): string
     {
         $escape = fn($part) => htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        return noteMapParts((string)$text, $escape,
+        $picture = static function (array $match) use ($images, $escape): string {
+            $id = $match[1];
+            if ($images === null) return $escape(t('case-report.note_image_omitted'));
+            if (!isset($images[$id])) return $escape(t('case-report.note_image_unavailable'));
+            $name = $escape($images[$id]);
+            return '<figure class="cr-note-image"><img src="../api/documents/download.php?id=' . $id . '" alt="' . $name . '">'
+                . '<figcaption class="sub">' . $name . ' · ' . $escape(t('case-report.note_image_document', ['id' => $id]))
+                . '</figcaption></figure>';
+        };
+        return noteMapParts((string)$text, fn($part) => preg_replace_callback(NOTE_IMAGE_MARKER_RE, $picture, $escape($part)),
             fn($code) => '<pre class="cr-note-code"><code>' . $escape($code) . '</code></pre>');
     }
 
@@ -551,7 +583,7 @@ final class CaseReport
 
     /**
      * Documents attached to one record, for an analyst who may see that record's documents; counted
-     * otherwise. Listed, never embedded - the index says the file was attached, not what it says.
+     * otherwise. Only ticket notes can also show a linked picture at its marker.
      *
      * @param string $type  the documents entity type ('ticket', 'ticket_note', 'task')
      * @param string $where  how the index names the place it is attached
