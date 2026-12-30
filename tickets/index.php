@@ -74,7 +74,7 @@ if ($miTicket['on']) {
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.inbox'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=116">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=117">
     <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
@@ -84,7 +84,7 @@ if ($miTicket['on']) {
     <link rel="stylesheet" href="../assets/css/reading-pane.css?v=12">
     <link rel="stylesheet" href="../assets/css/ticket-workspace.css?v=4">
     <link rel="stylesheet" href="../assets/css/ticket-links-groups.css?v=2">   <?php /* GH #650 */ ?>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=198">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=203">
     <link rel="stylesheet" href="../assets/css/data-table.css?v=7">
     <link rel="stylesheet" href="../assets/css/tickets-table.css?v=4">
 <?php
@@ -1382,7 +1382,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/ticket-participants.js?v=5"></script>
     <script src="../assets/js/ticket-forms.js?v=6"></script>
     <script src="../assets/js/tickets-table.js?v=7"></script>
-    <script src="../assets/js/mobile.js?v=87"></script>
+    <script src="../assets/js/mobile.js?v=88"></script>
     <script>
     // Auto-check mailboxes every 60 seconds - and refresh the inbox whenever
     // ANYTHING new has arrived, however it came in.

@@ -513,6 +513,12 @@ body {
     gap: var(--space-2, 8px);
 }
 
+/* Phone-only pieces mobile.js adds (the list's task bar and its New button,
+   mobile.css LAYER 2b). Hidden here so the desktop never shows them; only
+   mobile.css, inside its phone media query, reveals them. */
+.mobile-taskbar,
+.mobile-list-new { display: none; }
+
 /* Icon-only action buttons in the email-list header */
 .icon-btn {
     width: 32px;

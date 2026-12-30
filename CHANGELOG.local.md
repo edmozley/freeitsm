@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3823 | Tickets           | Improvement | On a phone the ticket list gets a bottom task bar (Folders, Search, Filter, Refresh, Messages/Table) and New moves to the right of the list's title row, so the separate Inbox/New and Folders rows are gone (the first ticket starts 161px higher); an open ticket no longer shows the Inbox/New row; desktop unchanged (mobile polish). |
 
 
 

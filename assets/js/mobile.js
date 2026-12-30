@@ -1510,6 +1510,94 @@
     });
     bar.querySelector('.msb-folders').addEventListener('click', function () { pushPane('folders'); });
 
+    // ---- The list's task bar + New on the title row (mobile polish, 2026-12-30) ----
+    // Ed: New and Folders each took a whole row, so a third of the phone was
+    // gone before the first ticket; "there should always be a task bar with
+    // icons", and "New ... as prominent as possible near top right". So, on a
+    // phone, in the Messages list (LAYER 2b in mobile.css):
+    //   - the action row and the Folders sub-bar are hidden;
+    //   - a New button sits at the right of the list's own title row;
+    //   - a bottom task bar carries Folders, Search, Filter, Refresh and the
+    //     Messages / Table switch.
+    // TRAP: every button here PROXIES a control the page already has (it clicks
+    // it, or calls the function it calls) and owns no behaviour of its own -
+    // copy a handler instead and the phone drifts from the desktop. Labels are
+    // read from those controls too, so there are no new strings to translate.
+    // Desktop never sees either piece: inbox.css hides them at source and only
+    // mobile.css reveals them.
+    (function buildListTaskbar() {
+        var header = document.querySelector('.email-list-header');
+        var actions = header && header.querySelector('.email-list-actions');
+        var arNew = document.querySelector('.action-row .action-row-btn-primary');
+        if (!header || !actions || document.querySelector('.mobile-taskbar')) return;
+
+        var svg = function (inner) {
+            return '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+        };
+        var labelOf = function (el, fallback) {
+            return (el && (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent.trim())) || fallback;
+        };
+
+        // New, at the right of the title row.
+        if (arNew) {
+            var nb = document.createElement('button');
+            nb.type = 'button';
+            nb.className = 'mobile-list-new';
+            nb.textContent = arNew.textContent.trim();
+            nb.setAttribute('aria-label', labelOf(arNew, nb.textContent));
+            nb.addEventListener('click', function () { arNew.click(); });
+            header.appendChild(nb);
+        }
+
+        var tb = document.createElement('nav');
+        tb.className = 'mobile-taskbar';
+        tb.setAttribute('aria-label', labelOf(document.getElementById('emailListTitle'), ''));
+
+        function addBtn(icon, label, onClick) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mobile-taskbar-btn';
+            b.setAttribute('aria-label', label);
+            b.innerHTML = icon + '<span class="mobile-taskbar-label"></span>';
+            b.querySelector('.mobile-taskbar-label').textContent = label;
+            b.addEventListener('click', onClick);
+            tb.appendChild(b);
+            return b;
+        }
+
+        var folderH = document.querySelector('.folder-header h2');
+        addBtn(svg('<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>'),
+            labelOf(folderH, 'Folders'), function () { pushPane('folders'); });
+
+        // The header's own icon buttons, in their order: search, filter, refresh.
+        Array.prototype.forEach.call(actions.querySelectorAll('.icon-btn'), function (orig) {
+            var icon = orig.querySelector('svg');
+            var b = addBtn(icon ? icon.outerHTML : '', labelOf(orig, ''), function (e) {
+                // The filter menu closes on any document click outside its wrap -
+                // which this tap is - so stop it here or it shuts as it opens.
+                e.stopPropagation();
+                orig.click();
+            });
+            var bi = b.querySelector('svg');
+            if (bi) { bi.setAttribute('width', '22'); bi.setAttribute('height', '22'); }
+        });
+
+        // Messages / Table: the action row's picker, which this layer hides.
+        var sel = document.getElementById('ticketListSelect');
+        if (sel && sel.options.length > 1) {
+            var lbl = document.querySelector('label[for="ticketListSelect"]');
+            addBtn(svg('<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/>'),
+                labelOf(lbl, 'View'), function () {
+                    var next = (sel.selectedIndex + 1) % sel.options.length;
+                    sel.selectedIndex = next;
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+        }
+
+        mc.parentNode.insertBefore(tb, mc.nextSibling);
+        document.body.classList.add('has-mobile-taskbar');
+    })();
+
     // The views hamburger (top-right -> right drawer) and the company switcher
     // move are part of the shared shell now (#937) — see the top of the file.
 
@@ -1849,7 +1937,10 @@
     // desktop entirely (belt-and-suspenders alongside the @media-only styling).
     function syncBar() {
         var on = mq.matches;
-        bar.style.display = on ? 'flex' : 'none';
+        // '' on a phone, not 'flex': mobile.css already makes it a flex row, and
+        // an inline display would beat LAYER 2b's rule that hides it on the
+        // list pane (the task bar carries Folders there). Desktop: still 'none'.
+        bar.style.display = on ? '' : 'none';
         var vb = document.querySelector('.mobile-views-btn');
         if (vb) vb.style.display = on ? '' : 'none';
         if (!on) document.body.classList.remove('mobile-views-open');   // reset on resize→desktop

@@ -198,6 +198,91 @@
     body[data-mobile-pane="list"] .msb-back { display: none; }
     body:not([data-mobile-pane="list"]) .msb-folders { display: none; }
 
+    /* ---- LAYER 2b — the list's task bar + New on the title row ----
+       Mobile polish, 2026-12-30 (Ed): the action row (Inbox / Ticket list /
+       New) and the Folders sub-bar took two whole rows before the first
+       ticket. In the Messages layout the action row goes on every pane (Ed:
+       "when viewing a ticket I don't think we need ... the new button"), New
+       moves to the right of the list's own title row ("as prominent as
+       possible near top right"), and Folders / Search / Filter / Refresh /
+       Messages-Table go to a bottom task bar. Built by mobile.js
+       buildListTaskbar(); both pieces are hidden at source in inbox.css.
+       The Table layout keeps the old shape (its Back button lives in the
+       action row), so every rule here is scoped :not(.ticket-table-mode). */
+    body.has-mobile-taskbar:not(.ticket-table-mode) > .action-row { display: none; }
+    body.has-mobile-taskbar:not(.ticket-table-mode)[data-mobile-pane="list"] .mobile-subbar { display: none; }
+    /* The header's search / filter / refresh are in the task bar now. The
+       filter's wrap stays - its menu lives inside it. */
+    body.has-mobile-taskbar:not(.ticket-table-mode) .email-list-actions .icon-btn { display: none; }
+    body.has-mobile-taskbar:not(.ticket-table-mode) .email-list-header {
+        gap: var(--space-3, 12px);
+        padding: var(--space-2, 8px) var(--space-3, 12px) var(--space-2, 8px) var(--space-4, 16px);
+    }
+    body.has-mobile-taskbar:not(.ticket-table-mode) .email-list-title-wrap { min-width: 0; flex: 1 1 auto; }
+    body.has-mobile-taskbar:not(.ticket-table-mode) .mobile-list-new {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        min-height: 40px;
+        padding: var(--space-2, 8px) var(--space-5, 20px);
+        border: 1px solid var(--accent, #0078d4);
+        border-radius: var(--radius-sm, 4px);
+        background: var(--accent, #0078d4);
+        color: var(--on-accent, #fff);
+        font: inherit;
+        font-size: var(--font-size-lg, 15px);
+        font-weight: 600;
+        cursor: pointer;
+    }
+    body.has-mobile-taskbar:not(.ticket-table-mode) .mobile-list-new:active { transform: scale(0.97); }
+
+    /* The task bar: the last flex child of the 100dvh body column, so it sits
+       at the bottom with no position: fixed (and no guessed height). Only on
+       the list pane - the open ticket has its own bar (LAYER 5). */
+    body.has-mobile-taskbar:not(.ticket-table-mode)[data-mobile-pane="list"] .mobile-taskbar {
+        display: flex;
+        flex-shrink: 0;
+        padding: var(--space-1, 4px) var(--space-2, 8px);
+        padding-bottom: calc(var(--space-1, 4px) + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--border, #e0e0e0);
+        background: var(--surface, #fff);
+    }
+    .mobile-taskbar-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 52px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-1, 4px);
+        border: none;
+        border-radius: var(--radius-md, 6px);
+        background: none;
+        color: var(--text-muted, #555);
+        font: inherit;
+        font-size: var(--font-size-xs, 11px);
+        cursor: pointer;
+    }
+    .mobile-taskbar-btn:active { background: var(--surface-2, #f3f3f3); color: var(--accent, #0078d4); }
+    .mobile-taskbar-label {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    /* The filter menu opens up from the task bar, full width, instead of
+       hanging off a header button that is no longer shown. */
+    body.has-mobile-taskbar:not(.ticket-table-mode) .view-filter-menu {
+        position: fixed;
+        top: auto;
+        left: var(--space-2, 8px);
+        right: var(--space-2, 8px);
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+        width: auto;
+    }
+
     /* ====================================================================
        LAYER 3 — Modals become full-screen sheets on mobile.
        Targets the canonical .modal-content (used app-wide) so the reply /
