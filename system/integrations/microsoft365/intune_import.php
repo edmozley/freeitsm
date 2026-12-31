@@ -144,7 +144,7 @@ $activeTab = in_array($_GET['tab'] ?? '', ['devices', 'types', 'software'], true
         .intune-job-status.done    { background: #e8f5e9; color: #2e7d32; }
         .intune-job-status.error   { background: #ffebee; color: #c62828; }
     </style>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=222">
 </head>
 <body>
     <?php include __DIR__ . '/../../includes/header.php'; ?>
@@ -791,6 +791,6 @@ $activeTab = in_array($_GET['tab'] ?? '', ['devices', 'types', 'software'], true
 
     </script>
     <?php endif; ?>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=103"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=106"></script>
 </body>
 </html>

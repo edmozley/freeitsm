@@ -53,7 +53,7 @@ $translationNamespaces = ['common', 'domains'];
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/domains.css?v=12">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=222">
 </head>
 <body data-mobile-module="domains" data-mobile-page="domains-view">
     <?php include 'includes/header.php'; ?>
@@ -307,6 +307,6 @@ $translationNamespaces = ['common', 'domains'];
     <script src="../assets/js/domains.js?v=5"></script>
     <script src="../assets/js/domains-view.js?v=22"></script>
     <?php endif; ?>
-    <script src="../assets/js/mobile.js?v=103"></script>
+    <script src="../assets/js/mobile.js?v=106"></script>
 </body>
 </html>

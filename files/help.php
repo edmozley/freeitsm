@@ -80,7 +80,7 @@ $para = fn(string $k) => preg_replace(['/\*\*([^*]+)\*\*/', '/`([^`]+)`/'], ['<s
         .help-container { height: 100vh !important; }
         <?php endif; ?>
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=222">
 </head>
 <body data-mobile-module="files" data-mobile-page="files-help">
     <?php include 'includes/header.php'; ?>
@@ -153,6 +153,6 @@ $para = fn(string $k) => preg_replace(['/\*\*([^*]+)\*\*/', '/`([^`]+)`/'], ['<s
         if (location.hash) goTo(location.hash.slice(1), 'auto');
         window.addEventListener('hashchange', () => goTo(location.hash.slice(1), 'smooth'));
     </script>
-    <?php if (!$embed): ?><script src="../assets/js/mobile.js?v=103"></script><?php endif; ?>
+    <?php if (!$embed): ?><script src="../assets/js/mobile.js?v=106"></script><?php endif; ?>
 </body>
 </html>

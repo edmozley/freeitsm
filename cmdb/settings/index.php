@@ -240,7 +240,7 @@ try {
         .ic-inline { vertical-align: -3px; margin-right: 7px; color: var(--text-muted, #666); flex-shrink: 0; }
     </style>
     <!-- Mobile layer: after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=222">
 </head>
 <!-- 🔑 data-mobile-page="settings" is the FOURTH part of opting a settings screen
      in, and the one that is silent when missing: the entire shared settings layer
@@ -748,6 +748,6 @@ try {
     <script>window.cmdbClassIcons = <?php echo json_encode($cmdbClassIcons, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script src="../../assets/js/network-mapper-icons.js?v=3"></script>
     <script src="settings.js?v=15"></script>
-    <script src="../../assets/js/mobile.js?v=103"></script>
+    <script src="../../assets/js/mobile.js?v=106"></script>
 </body>
 </html>

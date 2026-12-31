@@ -37,7 +37,7 @@ $status = in_array($_GET['status'] ?? '', ['active', 'resolved', 'stood_down', '
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/major-incidents.css?v=10">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=222">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
@@ -69,6 +69,6 @@ $status = in_array($_GET['status'] ?? '', ['active', 'resolved', 'stood_down', '
 <?php if ($ready): ?>
     <script src="../assets/js/major-incidents.js?v=7"></script>
 <?php endif; ?>
-    <script src="../assets/js/mobile.js?v=103"></script>
+    <script src="../assets/js/mobile.js?v=106"></script>
 </body>
 </html>

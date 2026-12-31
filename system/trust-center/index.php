@@ -103,7 +103,7 @@ $rowHtml = function (array $r) use ($h, $link): string {
             .tc-link { display: none; }
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=222">
 </head>
 <body data-mobile-module="system" data-mobile-page="trust-center">
     <?php include '../includes/header.php'; ?>
@@ -210,6 +210,6 @@ $rowHtml = function (array $r) use ($h, $link): string {
         });
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=103"></script>
+    <script src="../../assets/js/mobile.js?v=106"></script>
 </body>
 </html>

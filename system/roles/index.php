@@ -88,7 +88,7 @@ $capabilityGroups = capGroups();   // generated from the registry — add a Cap:
         .rl-picker .rl-check .rl-admin-note { color: var(--text-dim, #9aa); font-size: var(--font-size-sm, 12px); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=222">
 </head>
 <body data-mobile-module="system" data-mobile-page="settings" data-mobile-shell="own">
     <div class="settings-shell">
@@ -203,6 +203,6 @@ $capabilityGroups = capGroups();   // generated from the registry — add a Cap:
     <script src="../../assets/js/toast.js"></script>
     <script src="../../assets/js/confirm.js?v=7"></script>
     <script src="../../assets/js/system-roles.js?v=5"></script>
-    <script src="../../assets/js/mobile.js?v=103"></script>
+    <script src="../../assets/js/mobile.js?v=106"></script>
 </body>
 </html>

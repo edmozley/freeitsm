@@ -16808,6 +16808,23 @@
         min-height: 0;
         max-height: none !important;
     }
+    /* LMS's group dialog: the Members list (inline max-height: 200px) takes the
+       rest of the screen under Name and Description (2026-12-31, rule 8). */
+    #groupModal .modal-content { height: 100%; display: flex; flex-direction: column; }
+    #groupModal #groupForm { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+    #groupModal .form-group:has(> #membersList) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    #groupModal #membersList { flex: 1 1 auto; min-height: 120px; max-height: none !important; }
+    /* LMS's learner results (Progress -> the eye): the whole screen, the results
+       scrolling, and Close on a task bar along the foot (built in mobile.js) in
+       place of the header's x - Ed, 2026-12-31. */
+    #learnerDataModal .modal-content { height: 100%; max-height: none !important; display: flex; flex-direction: column; }
+    #learnerDataModal #learnerDataBody { min-height: 0; }
+    .modal-content > .m-dialog-bar:not([hidden]) { display: flex; flex-shrink: 0; }
+    /* 16px or the iPhone zooms in on focus (Mobile Style Guide, 2026-12-31): LMS's
+       Progress filters and the account drawer's Change password fields were 13px. */
+    [data-mobile-module="lms"] .lms-panel select,
+    [data-mobile-module="lms"] .lms-panel input:not([type="checkbox"]):not([type="radio"]),
+    input.acct-form-input { font-size: 16px; }   /* input. - the drawer's own <style> comes after this file */
     /* Each ticket: number and status on the top line, the subject under it,
        instead of the number wrapping onto three lines. The subject is a bare
        text node, so it lands in the free cell under the number by itself. */

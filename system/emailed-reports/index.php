@@ -72,7 +72,7 @@ $rT = function ($k, $p = []) { return t('system.emailed_reports.' . $k, $p); };
         .er-scroll { overflow-x: auto; }
         .er-panel .btn-small { padding: var(--space-1, 4px) 10px; font-size: var(--font-size-sm, 12px); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=222">
 </head>
 <body data-mobile-module="system" data-mobile-page="emailed-reports">
     <?php include '../includes/header.php'; ?>
@@ -234,6 +234,6 @@ $rT = function ($k, $p = []) { return t('system.emailed_reports.' . $k, $p); };
         load();
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=103"></script>
+    <script src="../../assets/js/mobile.js?v=106"></script>
 </body>
 </html>

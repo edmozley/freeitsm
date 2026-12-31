@@ -58,7 +58,7 @@ $lT = fn(string $k) => t('system.locations.' . $k);
         .btn-secondary { background: var(--surface-2, #eceff1); color: var(--text, #333); }
         .btn-secondary:hover { background: var(--border, #cfd8dc); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=222">
 </head>
 <body data-mobile-module="system" data-mobile-page="locations">
     <?php include '../includes/header.php'; ?>
@@ -84,6 +84,6 @@ $lT = fn(string $k) => t('system.locations.' . $k);
         document.getElementById('lcAddBtn').addEventListener('click', function () { tree.add(); });
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=103"></script>
+    <script src="../../assets/js/mobile.js?v=106"></script>
 </body>
 </html>

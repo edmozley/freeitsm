@@ -41,7 +41,7 @@ $translationNamespaces = ['common', 'asset-management'];
     <script src="../../assets/js/i18n.js?v=4"></script>
     <?php echo Money::scriptTag(); ?>
     <script src="../../assets/js/money.js?v=1"></script>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=222">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
 </head>
 <body class="page-shell">
@@ -70,6 +70,6 @@ $translationNamespaces = ['common', 'asset-management'];
     ]); ?>;</script>
     <script src="../../assets/js/leases.js?v=3"></script>
     <?php endif; ?>
-    <script src="../../assets/js/mobile.js?v=103"></script>
+    <script src="../../assets/js/mobile.js?v=106"></script>
 </body>
 </html>

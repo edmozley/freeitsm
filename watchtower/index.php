@@ -420,7 +420,7 @@ try {
            inline, which reads on both grounds (the tint is the same hue as the
            text), so there is nothing left here to flip for dark mode. */
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=222">
 </head>
 <body>
     <?php include 'includes/header.php'; ?>
@@ -1661,6 +1661,6 @@ try {
         icon.addEventListener('click', () => { window.location.href = a.href; });
     });
     </script>
-    <script src="../assets/js/mobile.js?v=103"></script>
+    <script src="../assets/js/mobile.js?v=106"></script>
 </body>
 </html>

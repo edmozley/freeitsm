@@ -4034,6 +4034,26 @@
     sheet.querySelector('.ms-close').addEventListener('click', closeSheet);
     window.addEventListener('popstate', hideSheet);
 
+    /* POLISH (2026-12-31, Ed: LMS's tabs on the task bar). The page now has the shared
+       task bar (mobile.js PAGES, the tabs option), so Filter joins IT - one bar, never
+       this older one beside it (Mobile Style Guide rule 3). The button moves into the
+       shared bar the first time it is there, takes the bar's look and its word, and is
+       shown only while Progress is the open tab; this file's own bar stays as the
+       fallback for a page without the shared one. */
+    var inShared = false;
+    function placeBtn() {
+        if (inShared) return true;
+        var shared = document.querySelector('body > .mobile-taskbar-shared');
+        if (!shared) return false;
+        btn.className = 'mobile-taskbar-btn';
+        btn.removeAttribute('title');
+        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span class="mobile-taskbar-label"></span>';
+        btn.querySelector('.mobile-taskbar-label').textContent = label;
+        shared.appendChild(btn);
+        inShared = true;
+        return true;
+    }
+
     /* ---- shown only on the Progress tab, and only on a phone ---- */
     function progressVisible() {
         return panel.style.display !== 'none';
@@ -4043,23 +4063,68 @@
      * puts the filters back in the page.
      */
     function sync() {
+        var shared = placeBtn();
         if (mq.matches && progressVisible()) {
             filtersIntoSheet();
-            bar.style.display = '';
-            document.body.setAttribute('data-lms-progress-bar', 'on');
+            btn.hidden = false;
+            bar.style.display = shared ? 'none' : '';
+            if (shared) document.body.removeAttribute('data-lms-progress-bar');
+            else document.body.setAttribute('data-lms-progress-bar', 'on');
         } else {
             hideSheet();
             filtersBackToPage();
+            btn.hidden = shared;
             bar.style.display = 'none';
             document.body.removeAttribute('data-lms-progress-bar');
         }
     }
+    // The shared bar is built by the POLISH block, which may run after this one.
+    setTimeout(sync, 0);
+    document.addEventListener('DOMContentLoaded', sync);
     if (window.MutationObserver) {
         new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['style'] });
     }
     sync();
     if (mq.addEventListener) { mq.addEventListener('change', sync); }
     else if (mq.addListener) { mq.addListener(sync); }
+})();
+
+/* ====================================================================
+   LMS - a learner's results for a course (Progress -> the eye): Close on a
+   bar at the bottom (Ed, 2026-12-31: "remove the filter button and move the
+   close button down to the task bar"). The dialog is the whole screen on a
+   phone; the x in its header becomes a Close button on a task bar of the
+   shared look along its foot, which presses the x, so it closes exactly as
+   before. Built once, shown only at phone width (hidden attribute + the x's
+   inline display put back on a desktop width).
+   ==================================================================== */
+(function () {
+    var modal = document.getElementById('learnerDataModal');
+    var content = modal && modal.querySelector('.modal-content');
+    var x = modal && modal.querySelector('.modal-header > button');
+    if (!content || !x) return;
+    var mq = window.matchMedia('(max-width: 768px)');
+    var word = 'Close';
+    if (typeof window.t === 'function') { var v = window.t('common.close'); if (v && v !== 'common.close') word = v; }
+    var bar = document.createElement('div');
+    bar.setAttribute('role', 'toolbar');
+    bar.className = 'mobile-taskbar m-dialog-bar';
+    bar.hidden = true;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mobile-taskbar-btn';
+    b.setAttribute('aria-label', word);
+    b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span class="mobile-taskbar-label"></span>';
+    b.querySelector('.mobile-taskbar-label').textContent = word;
+    b.addEventListener('click', function () { x.click(); });
+    bar.appendChild(b);
+    content.appendChild(bar);
+    function sync() {
+        bar.hidden = !mq.matches;
+        x.style.display = mq.matches ? 'none' : '';
+    }
+    sync();
+    if (mq.addEventListener) mq.addEventListener('change', sync); else if (mq.addListener) mq.addListener(sync);
 })();
 
 /* ====================================================================
@@ -7454,6 +7519,22 @@
         { on: '.contracts-main #contractsList',
           quickSearch: { before: '.contracts-main > .section-card', items: '#contractsList > tr', watch: '#contractsList' },
           filters: { from: '.contracts-main .section-header', move: ['#partyFilter', '.contracts-main .dp-filter'] } },
+        // LMS (Ed, 2026-12-31: "In lms mobile can you move courses, groups etc to the task
+        // bar") - four tabs, so four buttons, the one you are on lit, as Software's.
+        { on: '.lms-container .lms-tabs',
+          tabs: { from: '.lms-container .lms-tabs .lms-tab', icons: ['course', 'people', 'assign', 'progress'] },
+          here: '.lms-container .lms-panel > .lms-panel-header > h2',
+          hide: ['.lms-container .lms-tabs'] },
+        // LMS -> My courses (Ed, 2026-12-31: "please add a task bar") - its one control,
+        // the List / Cards layout switch, as two buttons with the current one lit.
+        { on: '.myc-wrap .myc-layout-toggle',
+          tabs: { from: '.myc-layout-toggle .myc-layout-btn', icons: ['list', 'cards'] },
+          hide: ['.myc-layout-toggle'] },
+        // LMS -> Tests (Ed, 2026-12-31: "please have a task bar and move tests, question
+        // bank etc to it") - Tests, Question bank, Candidates, the same way.
+        { on: '.ct-page .lms-tabs',
+          tabs: { from: '.ct-page .lms-tabs .lms-tab', icons: ['assign', 'layers', 'people'] },
+          hide: ['.ct-page .lms-tabs'] },
         { on: '.software-container .filter-tabs',
           tabs: { from: '.software-container .filter-tabs .filter-tab', icons: ['app', 'box', 'layers'] },
           hide: ['.software-container .filter-tabs'] },
@@ -7527,6 +7608,14 @@
         chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
         bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
         report: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
+        // LMS My courses (2026-12-31): its two layouts.
+        list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+        cards: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+        // LMS (2026-12-31): its four tabs - Courses, Groups, Assignments, Progress.
+        course: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+        people: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        assign: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><polyline points="9 14 11 16 15 12"/>',
+        progress: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
         // Problems (2026-12-31): Detect problems - a magnifier over a spark.
         detect: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M11 7.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>'
     };
@@ -7568,7 +7657,8 @@
             });
         };
         var tabBtns = tabSrc.map(function (t, i) {
-            var words = Array.prototype.filter.call(t.childNodes, function (n) { return n.nodeType === 3; })
+            // A tab that is only a glyph (My courses' ☰ / ▦) says its word in aria-label.
+            var words = t.getAttribute('aria-label') || Array.prototype.filter.call(t.childNodes, function (n) { return n.nodeType === 3; })
                 .map(function (n) { return n.textContent; }).join(' ').trim() || t.textContent.trim();
             return addBtn(svg(ICONS[(page.tabs.icons || [])[i]] || ''), words, function () { t.click(); tabSync(); });
         });
@@ -7869,6 +7959,46 @@
         }
     }
 
+    /* here (Ed, 2026-12-31: "move 'learning groups' up and replace the repeated LMS ...
+       we should do on all other screens"): the blue header already names the module,
+       so on a phone the action row's title says WHERE YOU ARE in it - the heading that is
+       showing now - and that heading goes. One row saved on every screen that does it.
+         here: '<the page's headings, one per tab or view>'
+       The title's own text node is swapped and put back at desktop width; the heading's
+       box goes too when the heading is all it holds. A tab switch is seen by watching
+       the headings' panels (style / hidden / class), not by wrapping the page's code. */
+    var hereNode = null, hereOrig = null;
+    function hereSync() {
+        if (!page.here || !hereNode) return;
+        var phone = mq.matches;
+        var heads = Array.prototype.slice.call(document.querySelectorAll(page.here));
+        var shown = null;
+        heads.forEach(function (h) {
+            h.classList.remove('m-polish-hide');
+            if (h.parentNode) h.parentNode.classList.remove('m-polish-hide');
+            if (!shown && h.offsetParent !== null) shown = h;
+        });
+        hereNode.nodeValue = phone && shown ? (shown.textContent || '').trim() : hereOrig;
+        if (!phone) return;
+        heads.forEach(function (h) {
+            h.classList.add('m-polish-hide');
+            var box = h.parentNode;
+            if (box && box.children.length === 1) box.classList.add('m-polish-hide');
+        });
+    }
+    if (page.here) {
+        var hereTitle = document.querySelector('body > .action-row .action-row-title');
+        hereNode = hereTitle && Array.prototype.filter.call(hereTitle.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })[0];
+        if (hereNode) {
+            hereOrig = hereNode.nodeValue;
+            var firstHead = document.querySelector(page.here);
+            var watchBox = firstHead && firstHead.closest('[id^="panel-"], .tab-panel, section');
+            watchBox = watchBox && watchBox.parentNode;
+            if (watchBox && window.MutationObserver) new MutationObserver(function () { hereSync(); })
+                .observe(watchBox, { attributes: true, subtree: true, attributeFilter: ['style', 'hidden'] });
+        }
+    }
+
     function sync() {
         var phone = mq.matches;
         placePins(phone);
@@ -7878,6 +8008,7 @@
                 if (el) el.classList.toggle('m-polish-hide', phone && !!tcSpan);
             });
         }
+        hereSync();
         // Boxes whose contents moved to the sheet or the bar (round 2) - the class
         // only means anything inside mobile.css's phone block, and comes off here.
         (page.hide || []).forEach(function (sel) {

@@ -171,7 +171,7 @@ if (!settingsTabVisible($chkTabs, $activeTab)) {
         .lk-name-input { width: 100%; box-sizing: border-box; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border-soft, #cbd5e1); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #1e293b); }
         .lk-modal-x { background: none; border: none; font-size: var(--font-size-4xl, 24px); line-height: 1; cursor: pointer; color: var(--text-muted, #64748b); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=222">
 </head>
 <body data-mobile-page="checklists-settings" data-analyst-id="<?php echo $_SESSION['analyst_id'] ?? ''; ?>" class="settings-shell">
     <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -445,6 +445,6 @@ if (!settingsTabVisible($chkTabs, $activeTab)) {
             if (ev.target === this) lkCloseRename();
         });
     </script>
-    <script src="../../assets/js/mobile.js?v=103"></script>
+    <script src="../../assets/js/mobile.js?v=106"></script>
 </body>
 </html>
