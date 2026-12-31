@@ -4527,6 +4527,7 @@ return [
         'person_clear' => 'Remove',   // GH #160 Part B
         'group_pick' => 'Choose a people group',   // GH #160 Part B
         'import_owner_html' => '<strong>Owner and deputy:</strong> an <strong>Owner email</strong>, <strong>Owner group</strong> (the people group\'s name) or <strong>Deputy email</strong> column sets who answers for each cost centre. An address that matches nobody in that company stops the import and is listed. Leave the columns out and the owners stay as they are; leave a cell empty and that owner is cleared.',   // GH #160 Part B
+        'import_observers_html' => '<strong>Observers:</strong> an <strong>Observers</strong> column sets the people groups who may see what is charged to each cost centre - their names, with a semicolon between them (<em>Research; Controlling</em>). It is the whole list for that cost centre. A name that matches no group stops the import and is listed. Leave the column out and the observers stay as they are; leave a cell empty and that cost centre has none.',   // 31 Dec 2026
         'import_file'       => 'File',
         'import_deactivate'      => 'Make cost centres that are not in the file inactive',
         'import_deactivate_hint' => 'For a complete list exported from your finance system. Nothing is deleted - anything left out is just made inactive.',

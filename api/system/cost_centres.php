@@ -8,7 +8,7 @@
  *   POST {action:'delete', id}
  *   GET  ?action=people&company_id=N&q=               active people in that company, for the
  *                                                     Owner and Deputy pickers (GH #160 Part B)
- *   GET  ?action=export&company_id=N&format=xlsx|csv  download the list
+ *   GET  ?action=export&company_id=N&format=xlsx|csv  download the list (with owners and observers)
  *   POST multipart: action=import, company_id, file, deactivate_missing=0|1, apply=0|1
  *        apply=0 is the preview: the same run, stopped before it writes.
  *
@@ -40,6 +40,8 @@ function costCentreColumns(): array
         'owner_email'  => ['owneremail', 'owner', 'responsibleemail', 'responsible', 'budgetholder', 'budgetholderemail', 'verantwortlicher', 'verantwortlich', 'kostenstellenverantwortlicher'],
         'owner_group'  => ['ownergroup', 'responsiblegroup', 'ownerteam', 'verantwortlichegruppe'],
         'deputy_email' => ['deputyemail', 'deputy', 'substitute', 'substituteemail', 'stellvertreter', 'stellvertretung', 'vertreter'],
+        // 31 Dec 2026: the People groups who observe it, by name, separated by semicolons.
+        'observers'    => ['observers', 'observer', 'observergroups', 'observergroup', 'observedby', 'beobachter', 'beobachtergruppen', 'beobachtendegruppen'],
     ];
 }
 
@@ -188,6 +190,12 @@ try {
             $header = array_merge($header, ['Owner email', 'Owner group', 'Deputy email']);
             foreach ($rows as $i => $r) $data[$i] = array_merge($data[$i], [(string)($r['owner_email'] ?? ''), (string)($r['owner_group_name'] ?? ''), (string)($r['deputy_email'] ?? '')]);
         }
+        // 31 Dec 2026: the observer groups by name, "; " between them - the import reads it back.
+        if (CostCentresService::observersReady($conn)) {
+            $obs = CostCentresService::observers($conn, array_column($rows, 'id'));
+            $header[] = 'Observers';
+            foreach ($rows as $i => $r) $data[$i][] = implode('; ', array_column($obs[(int)$r['id']] ?? [], 'name'));
+        }
 
         $companyName = '';
         foreach ($companies as $c) if ($c['id'] === $companyId) $companyName = $c['name'];
@@ -198,7 +206,7 @@ try {
             $body = spreadsheetWriteCsv($header, $data);
             header('Content-Type: text/csv; charset=utf-8');
         } else {
-            $body = spreadsheetWriteXlsx('Cost centres', $header, $data, array_slice([14, 36, 50, 14, 8, 30, 24, 30], 0, count($header)));
+            $body = spreadsheetWriteXlsx('Cost centres', $header, $data, array_slice([14, 36, 50, 14, 8, 30, 24, 30, 40], 0, count($header)));
             header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         }
         header('Content-Disposition: attachment; filename="' . $file . '"');

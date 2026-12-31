@@ -311,6 +311,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
                     <div class="cc-note"><?php echo $ccT('import_zeros_html'); ?></div>
                     <div class="cc-note"><?php echo $ccT('import_sheets_html'); /* GH #557 */ ?></div>
                     <div class="cc-note"><?php echo $ccT('import_owner_html'); ?></div>
+                    <div class="cc-note"><?php echo $ccT('import_observers_html'); /* 31 Dec 2026 */ ?></div>
                     <div class="cc-field" id="ccImportCompanyField" hidden>
                         <label for="ccImportCompany"><?php echo htmlspecialchars($ccT('company')); ?></label>
                         <select id="ccImportCompany"></select>

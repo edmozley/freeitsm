@@ -4065,6 +4065,7 @@ return [
         'person_clear' => 'Verwyder',
         'group_pick' => 'Kies \'n mense-groep',
         'import_owner_html' => '<strong>Eienaar en plaasvervanger:</strong> \'n <strong>Owner email</strong>-, <strong>Owner group</strong>- (die mense-groep se naam) of <strong>Deputy email</strong>-kolom bepaal wie vir elke kostesentrum verantwoordelik is. \'n Adres wat met niemand in daardie maatskappy ooreenstem nie, stop die invoer en word gelys. Laat die kolomme weg en die eienaars bly soos hulle is; laat \'n sel leeg en daardie eienaar word verwyder.',
+        'import_observers_html' => '<strong>Waarnemers:</strong> \'n <strong>Observers</strong>-kolom stel die mensegroepe wat mag sien wat op elke kostesentrum gehef word - hul name, met \'n kommapunt tussen hulle (<em>Research; Controlling</em>). Dit is die hele lys vir daardie kostesentrum. \'n Naam wat by geen groep pas nie, stop die invoer en word gelys. Laat die kolom uit en die waarnemers bly soos hulle is; laat \'n sel leeg en daardie kostesentrum het geen.',
         'import_file' => 'Lêer',
         'import_deactivate' => 'Maak kostesentrums wat nie in die lêer is nie onaktief',
         'import_deactivate_hint' => 'Vir \'n volledige lys wat uit jou finansiële stelsel uitgevoer is. Niks word geskrap nie - alles wat weggelaat is, word net onaktief gemaak.',

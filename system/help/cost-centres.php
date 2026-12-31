@@ -117,6 +117,7 @@ require __DIR__ . '/_top.php';
         <li><strong>Groups who observe every cost centre</strong> - the panel at the top of the page, for a team such as Controlling. They may see everything charged to any cost centre, and the orders and requests with <strong>no cost centre</strong>, so the gaps can be fixed.</li>
     </ul>
     <p>People groups can hold portal users as well as service desk staff, so observers do not need a service desk account. A group that is switched off counts for nothing, and is shown as <em>switched off</em> on the cost centres it was on.</p>
+    <p><strong>A long list is easier kept in a spreadsheet.</strong> The export has an <strong>Observers</strong> column with each cost centre's groups by name, a semicolon between them (<em>Research; Controlling</em>). Change it and import the file again to set them all at once (see <a href="#import">Importing and exporting</a>). The REST API reads and sets them too, including the groups who observe every cost centre (see <a href="#api">Syncing from your finance system</a>).</p>
     <div class="help-note">This records <strong>who may see what</strong>. Until the observers' own view arrives, a team can be sent its orders by a <strong>Report Pack</strong> whose Purchase orders blocks are limited to its cost centres (Reporting &rarr; Report Packs, the block's <strong>Cost centres</strong> setting).</div>
 </div>
 
@@ -145,13 +146,14 @@ require __DIR__ . '/_top.php';
             <p>Bring a whole list in from a spreadsheet, or take it out.</p>
         </div>
     </div>
-    <p><strong>Export</strong> downloads the company's list as an <strong>Excel workbook (.xlsx)</strong> or a <strong>CSV</strong> file, with the columns <strong>Code</strong>, <strong>Name</strong>, <strong>Description</strong>, <strong>Parent code</strong> and <strong>Active</strong>. The easiest way to prepare an import is to export, edit that file and import it again.</p>
+    <p><strong>Export</strong> downloads the company's list as an <strong>Excel workbook (.xlsx)</strong> or a <strong>CSV</strong> file, with the columns <strong>Code</strong>, <strong>Name</strong>, <strong>Description</strong>, <strong>Parent code</strong> and <strong>Active</strong>, then <strong>Owner email</strong>, <strong>Owner group</strong>, <strong>Deputy email</strong> and <strong>Observers</strong>. The easiest way to prepare an import is to export, edit that file and import it again.</p>
     <p><strong>Import</strong> reads an .xlsx or CSV file whose first row is headings:</p>
     <ul>
         <li>Only <strong>Code</strong> is required. A code that is new also needs a <strong>Name</strong>.</li>
         <li>Headings are matched ignoring capitals and spaces, and common alternatives work too, for example <em>Cost centre</em>, <em>Number</em> or <em>Kostenstelle</em> for the code. Columns that are not recognised are ignored, so an export straight from your finance system usually works as it is.</li>
         <li><strong>Active</strong> takes Yes or No (also True/False, 1/0, Active/Inactive, Ja/Nein). A blank cell leaves it as it is; a new cost centre is active.</li>
         <li>A blank <strong>Parent code</strong> means top level. A parent can be another row in the same file.</li>
+        <li><strong>Observers</strong> takes people group names with a semicolon between them, and is the <strong>whole list</strong> for that cost centre - a group left out stops observing it. A name that matches no group stops the import; a switched-off group can stay where it already is but cannot be added. Leave the column out and the observers are left as they are; leave a cell empty and that cost centre has none. Commas are not separators, so a group may be called <em>Research, Teaching</em>.</li>
         <li>CSV files saved with commas, semicolons (Excel in much of Europe) or tabs are all read.</li>
     </ul>
     <p>Cost centres are matched on their code: codes already in the list are updated, new ones are added, and <strong>nothing is ever deleted</strong>. Switch on <strong>Make cost centres that are not in the file inactive</strong> when the file is your complete list.</p>
@@ -176,7 +178,9 @@ require __DIR__ . '/_top.php';
         <li><code>"dry_run": true</code> reports what would change and changes nothing.</li>
         <li>It is all or nothing. One bad item and nothing is written; the response lists every problem with its position in the list.</li>
         <li>The key needs both the <strong>create</strong> and <strong>update</strong> permissions, because a sync can do both.</li>
+        <li>Each item can carry <code>observers</code>: the people group names, as a list or as <code>"Research; Controlling"</code> - the whole list, as in an import.</li>
     </ul>
+    <p><strong>Observers through the API.</strong> Every cost centre the API returns lists its <code>observers</code>. <code>PATCH /api/v1/cost-centres/{id}</code> and <code>POST /api/v1/cost-centres</code> take <code>observers</code> (names) or <code>observer_group_ids</code> (ids) - the whole list, <code>[]</code> for none. The groups who observe every cost centre are <code>GET</code> and <code>PUT /api/v1/cost-centres/observe-all</code>; because they see every company, only a key for <strong>all companies</strong> can change them.</p>
     <p>The full reference, with examples you can try, is on <strong>System &rarr; API &rarr; Documentation</strong> under <em>Cost centres</em>.</p>
 </div>
 

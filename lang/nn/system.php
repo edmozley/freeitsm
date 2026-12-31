@@ -4067,6 +4067,7 @@ return [
         'person_clear' => 'Fjern',
         'group_pick' => 'Vel ei persongruppe',
         'import_owner_html' => '<strong>Eigar og stedfortredar:</strong> ein kolonne <strong>Owner email</strong>, <strong>Owner group</strong> (namnet på persongruppa) eller <strong>Deputy email</strong> fastset kven som står ansvarleg for kvar kostnadsstad. Ei adresse som ikkje passar med nokon i det selskapet, stoppar importen og blir lista opp. Utelat kolonnane, så blir eigarane som dei er; la ei celle stå tom, så blir den eigaren fjerna.',
+        'import_observers_html' => '<strong>Observatørar:</strong> Ein kolonne <strong>Observers</strong> set persongruppene som kan sjå kva som vert belasta kvar kostnadsstad - namna deira, med semikolon mellom (<em>Research; Controlling</em>). Han er heile lista for den kostnadsstaden. Eit namn som ikkje passar til nokon gruppe, stoppar importen og vert vist. Utelat kolonnen, og observatørane vert som dei er; la ei celle stå tom, og den kostnadsstaden har ingen.',
         'import_file' => 'Fil',
         'import_deactivate' => 'Gjer kostnadsstader som ikkje står i fila, inaktive',
         'import_deactivate_hint' => 'For ei fullstendig liste eksportert frå økonomisystemet ditt. Ingenting blir sletta - alt som er utelate, blir berre gjort inaktivt.',

@@ -4065,6 +4065,7 @@ return [
         'person_clear' => 'Verwijderen',
         'group_pick' => 'Kies een groep uit Personen',
         'import_owner_html' => '<strong>Eigenaar en plaatsvervanger:</strong> een kolom <strong>Owner email</strong>, <strong>Owner group</strong> (de naam van de groep uit Personen) of <strong>Deputy email</strong> bepaalt wie verantwoordelijk is voor elke kostenplaats. Een adres dat met niemand in dat bedrijf overeenkomt, stopt de import en wordt vermeld. Laat je de kolommen weg, dan blijven de eigenaren zoals ze zijn; laat je een cel leeg, dan wordt die eigenaar gewist.',
+        'import_observers_html' => '<strong>Waarnemers:</strong> een kolom <strong>Observers</strong> bepaalt welke personengroepen mogen zien wat op elke kostenplaats wordt geboekt - hun namen, gescheiden door een puntkomma (<em>Research; Controlling</em>). Het is de volledige lijst voor die kostenplaats. Een naam die bij geen enkele groep past, stopt de import en wordt vermeld. Laat de kolom weg en de waarnemers blijven zoals ze zijn; laat een cel leeg en die kostenplaats heeft er geen.',
         'import_file' => 'Bestand',
         'import_deactivate' => 'Kostenplaatsen die niet in het bestand staan inactief maken',
         'import_deactivate_hint' => 'Voor een volledige lijst uit je financiële systeem. Er wordt niets verwijderd - alles wat ontbreekt wordt alleen inactief gemaakt.',

@@ -4067,6 +4067,7 @@ return [
         'person_clear' => 'Buang',
         'group_pick' => 'Pilih kumpulan Orang',
         'import_owner_html' => '<strong>Pemilik dan timbalan:</strong> lajur <strong>Owner email</strong>, <strong>Owner group</strong> (nama kumpulan Orang) atau <strong>Deputy email</strong> menetapkan siapa yang bertanggungjawab atas setiap pusat kos. Alamat yang tidak sepadan dengan sesiapa dalam syarikat itu menghentikan import dan disenaraikan. Tinggalkan lajur itu dan pemilik kekal seperti sedia ada; biarkan sel kosong dan pemilik itu dikosongkan.',
+        'import_observers_html' => '<strong>Pemerhati:</strong> lajur <strong>Observers</strong> menetapkan kumpulan orang yang boleh melihat apa yang dicaj ke setiap pusat kos - nama mereka, dipisahkan dengan koma bertitik (<em>Research; Controlling</em>). Ia ialah senarai penuh untuk pusat kos itu. Nama yang tidak sepadan dengan mana-mana kumpulan menghentikan import dan disenaraikan. Tanpa lajur ini, pemerhati kekal seperti sedia ada; sel yang kosong bermakna pusat kos itu tiada pemerhati.',
         'import_file' => 'Fail',
         'import_deactivate' => 'Jadikan pusat kos yang tiada dalam fail tidak aktif',
         'import_deactivate_hint' => 'Untuk senarai lengkap yang dieksport daripada sistem kewangan anda. Tiada apa dipadam - apa-apa yang ditinggalkan sekadar dijadikan tidak aktif.',

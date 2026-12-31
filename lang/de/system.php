@@ -4065,6 +4065,7 @@ return [
         'person_clear' => 'Entfernen',
         'group_pick' => 'Personengruppe wählen',
         'import_owner_html' => '<strong>Verantwortliche und Stellvertretung:</strong> Eine Spalte <strong>Owner email</strong>, <strong>Owner group</strong> (der Name der Personengruppe) oder <strong>Deputy email</strong> legt fest, wer für jede Kostenstelle verantwortlich ist. Eine Adresse, die zu niemandem in diesem Unternehmen passt, stoppt den Import und wird aufgelistet. Lassen Sie die Spalten weg, bleiben die Verantwortlichen unverändert; lassen Sie eine Zelle leer, wird diese Zuordnung entfernt.',
+        'import_observers_html' => '<strong>Beobachter:</strong> Eine Spalte <strong>Observers</strong> legt die Personengruppen fest, die sehen dürfen, was auf jede Kostenstelle gebucht wird - ihre Namen, durch Semikolon getrennt (<em>Research; Controlling</em>). Sie ist die vollständige Liste für diese Kostenstelle. Ein Name, der zu keiner Gruppe passt, stoppt den Import und wird aufgelistet. Lassen Sie die Spalte weg, bleiben die Beobachter, wie sie sind; lassen Sie eine Zelle leer, hat diese Kostenstelle keine.',
         'import_file' => 'Datei',
         'import_deactivate' => 'Kostenstellen, die nicht in der Datei stehen, inaktiv setzen',
         'import_deactivate_hint' => 'Für eine vollständige, aus Ihrem Finanzsystem exportierte Liste. Es wird nichts gelöscht - alles, was fehlt, wird nur inaktiv gesetzt.',

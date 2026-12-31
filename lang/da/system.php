@@ -4067,6 +4067,7 @@ return [
         'person_clear' => 'Fjern',
         'group_pick' => 'Vælg en persongruppe',
         'import_owner_html' => '<strong>Ejer og stedfortræder:</strong> en kolonne <strong>Owner email</strong>, <strong>Owner group</strong> (persongruppens navn) eller <strong>Deputy email</strong> angiver, hvem der står til ansvar for hvert omkostningssted. En adresse, der ikke matcher nogen i den virksomhed, stopper importen og bliver vist. Udelad kolonnerne, så forbliver ejerne som de er; lad en celle stå tom, så bliver den ejer fjernet.',
+        'import_observers_html' => '<strong>Observatører:</strong> En kolonne <strong>Observers</strong> angiver de persongrupper, der må se, hvad der konteres på hvert omkostningssted - deres navne med semikolon imellem (<em>Research; Controlling</em>). Den er hele listen for det omkostningssted. Et navn, der ikke passer til nogen gruppe, stopper importen og bliver vist. Udelad kolonnen, og observatørerne forbliver, som de er; lad en celle være tom, og det omkostningssted har ingen.',
         'import_file' => 'Fil',
         'import_deactivate' => 'Gør omkostningssteder, der ikke er i filen, inaktive',
         'import_deactivate_hint' => 'Til en komplet liste eksporteret fra dit økonomisystem. Intet slettes - alt, der er udeladt, gøres blot inaktivt.',

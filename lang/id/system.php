@@ -4065,6 +4065,7 @@ return [
         'person_clear' => 'Hapus',
         'group_pick' => 'Pilih grup orang',
         'import_owner_html' => '<strong>Pemilik dan wakil:</strong> kolom <strong>Owner email</strong>, <strong>Owner group</strong> (nama grup orang) atau <strong>Deputy email</strong> menentukan siapa yang bertanggung jawab atas setiap pusat biaya. Alamat yang tidak cocok dengan siapa pun di perusahaan itu menghentikan impor dan dicantumkan. Hilangkan kolomnya dan pemilik tetap seperti semula; biarkan sel kosong dan pemilik itu dihapus.',
+        'import_observers_html' => '<strong>Pengamat:</strong> kolom <strong>Observers</strong> menetapkan grup orang yang boleh melihat apa yang dibebankan ke setiap pusat biaya - nama-namanya, dipisahkan titik koma (<em>Research; Controlling</em>). Ini adalah daftar lengkap untuk pusat biaya tersebut. Nama yang tidak cocok dengan grup mana pun menghentikan impor dan dicantumkan. Tanpa kolom ini, pengamat tetap seperti sebelumnya; sel yang kosong berarti pusat biaya itu tidak punya pengamat.',
         'import_file' => 'File',
         'import_deactivate' => 'Nonaktifkan pusat biaya yang tidak ada di file',
         'import_deactivate_hint' => 'Untuk daftar lengkap yang diekspor dari sistem keuangan Anda. Tidak ada yang dihapus - apa pun yang tidak tercantum hanya dinonaktifkan.',

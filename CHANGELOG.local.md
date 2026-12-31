@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3886 | System (Cost centres), REST API | Improvement | A cost centre's observers travel in the export and the import (an Observers column of people group names, semicolons between them, the whole list per cost centre; no column = unchanged, an unknown name stops the import) and through the REST API - every cost centre lists its observers, POST/PATCH take observers or observer_group_ids, /cost-centres/sync takes observers, and GET/PUT /cost-centres/observe-all reads and sets the groups who observe every cost centre (all-companies keys only) - so a long observer list can be kept up to date from a spreadsheet or another system. |
 
 
 

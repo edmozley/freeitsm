@@ -10797,6 +10797,12 @@
                             "req": false
                         },
                         {
+                            "name": "observers \/ observer_group_ids",
+                            "in": "body",
+                            "desc": "The People groups who may see what is charged to it - observers by name ([\"Research\", \"Controlling\"]), observer_group_ids by id. The WHOLE list, not additions: [] clears it. Omit to leave it as it is. A name that matches no group, or a switched-off group not already there, is refused and nothing is written.",
+                            "req": false
+                        },
+                        {
                             "name": "is_active",
                             "in": "body",
                             "desc": "true (default) \/ false",
@@ -10886,7 +10892,7 @@
                         {
                             "name": "cost_centres",
                             "in": "body",
-                            "desc": "Each item may also carry owner_email, owner_group (a people group's name) and deputy_email (GH #160) - absent leaves them, \"\" clears them, an address matching nobody in the company is an error. Array of {code, name, description, parent_code, is_active}. code is required; name is required for a code that is new",
+                            "desc": "Each item may also carry owner_email, owner_group (a people group's name) and deputy_email (GH #160) - absent leaves them, \"\" clears them, an address matching nobody in the company is an error. And observers: an array of People group names (or \"Research; Controlling\") - the whole list, [] or \"\" clears it. Array of {code, name, description, parent_code, is_active}. code is required; name is required for a code that is new",
                             "req": true
                         },
                         {
@@ -10977,6 +10983,66 @@
                 },
                 {
                     "m": "GET",
+                    "p": "\/cost-centres\/observe-all",
+                    "perm": "cost_centres.read",
+                    "s": "Groups who observe every cost centre",
+                    "d": "The People groups who may see what is charged to every cost centre in every company - and the orders and requests with no cost centre - such as Controlling. The panel at the top of System -> Cost Centres. A group switched off since is listed with active false and counts for nothing.",
+                    "params": [],
+                    "extras": {
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not been run since observers were added."
+                            }
+                        ]
+                    },
+                    "section": "Cost centres",
+                    "slug": "get-cost-centres-observe-all"
+                },
+                {
+                    "m": "PUT",
+                    "p": "\/cost-centres\/observe-all",
+                    "perm": "cost_centres.update",
+                    "s": "Set the groups who observe every cost centre",
+                    "d": "Replaces the list. groups is People group names (or ids as numbers); [] clears it. Because these groups see every company, only a key for all companies may change them. A name that matches no group, or a switched-off group not already on the list, is refused and nothing changes.",
+                    "params": [
+                        {
+                            "name": "groups",
+                            "in": "body",
+                            "desc": "Array of People group names - the whole list",
+                            "req": true
+                        }
+                    ],
+                    "body": {
+                        "groups": [
+                            "Controlling"
+                        ]
+                    },
+                    "extras": {
+                        "errors": [
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key is limited to some companies."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "groups is missing or not an array, or a name matches no People group."
+                            },
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not been run since observers were added."
+                            }
+                        ]
+                    },
+                    "section": "Cost centres",
+                    "slug": "put-cost-centres-observe-all"
+                },
+                {
+                    "m": "GET",
                     "p": "\/cost-centres\/{id}",
                     "perm": "cost_centres.read",
                     "s": "Get a cost centre",
@@ -11027,6 +11093,12 @@
                             "name": "parent_id \/ parent_code",
                             "in": "body",
                             "desc": "null or \"\" = top level",
+                            "req": false
+                        },
+                        {
+                            "name": "observers \/ observer_group_ids",
+                            "in": "body",
+                            "desc": "The People groups who may see what is charged to it - observers by name ([\"Research\", \"Controlling\"]), observer_group_ids by id. The WHOLE list, not additions: [] clears it. Omit to leave it as it is. A name that matches no group, or a switched-off group not already there, is refused and nothing is written.",
                             "req": false
                         },
                         {

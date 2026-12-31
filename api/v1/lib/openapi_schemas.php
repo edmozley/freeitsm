@@ -15983,6 +15983,32 @@ return array (
             ),
           ),
         ),
+        // 31 Dec 2026
+        'observers' =>
+        array (
+          'type' => 'array',
+          'description' => 'The People groups who may see what is charged to this cost centre (and to the ones beneath it). Empty when there are none.',
+          'items' =>
+          array (
+            'type' => 'object',
+            'properties' =>
+            array (
+              'id' =>
+              array (
+                'type' => 'integer',
+              ),
+              'name' =>
+              array (
+                'type' => 'string',
+              ),
+              'active' =>
+              array (
+                'type' => 'boolean',
+                'description' => 'false: the group has since been switched off - kept and flagged, and counts for nothing.',
+              ),
+            ),
+          ),
+        ),
         'created_at' => 
         array (
           'type' => 'string',
@@ -15993,6 +16019,38 @@ return array (
           'type' => 'string',
           'format' => 'date-time',
           'nullable' => true,
+        ),
+      ),
+    ),
+    // 31 Dec 2026: the groups who observe every cost centre
+    'CostCentreObserveAll' =>
+    array (
+      'type' => 'object',
+      'properties' =>
+      array (
+        'groups' =>
+        array (
+          'type' => 'array',
+          'items' =>
+          array (
+            'type' => 'object',
+            'properties' =>
+            array (
+              'id' =>
+              array (
+                'type' => 'integer',
+              ),
+              'name' =>
+              array (
+                'type' => 'string',
+              ),
+              'active' =>
+              array (
+                'type' => 'boolean',
+                'description' => 'false: the group has since been switched off - kept and flagged, and counts for nothing.',
+              ),
+            ),
+          ),
         ),
       ),
     ),
@@ -19265,6 +19323,14 @@ return array (
     'POST /cost-centres/sync' => 
     array (
       '$ref' => '#/components/schemas/CostCentreSyncResult',
+    ),
+    'GET /cost-centres/observe-all' =>
+    array (
+      '$ref' => '#/components/schemas/CostCentreObserveAll',
+    ),
+    'PUT /cost-centres/observe-all' =>
+    array (
+      '$ref' => '#/components/schemas/CostCentreObserveAll',
     ),
   ),
   'requestBodies' => 

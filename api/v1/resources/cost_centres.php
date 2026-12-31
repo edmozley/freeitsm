@@ -69,6 +69,9 @@ function apiSerializeCostCentre(array $r): array {
         'owner'       => empty($r['owner_user_id']) ? null : ['id' => (int)$r['owner_user_id'], 'name' => $r['owner_name'] ?? null, 'email' => $r['owner_email'] ?? null, 'active' => (bool)(int)($r['owner_active'] ?? 1)],
         'owner_group' => empty($r['owner_group_id']) ? null : ['id' => (int)$r['owner_group_id'], 'name' => $r['owner_group_name'] ?? null],
         'deputy'      => empty($r['deputy_user_id']) ? null : ['id' => (int)$r['deputy_user_id'], 'name' => $r['deputy_name'] ?? null, 'email' => $r['deputy_email'] ?? null, 'active' => (bool)(int)($r['deputy_active'] ?? 1)],
+        // 31 Dec 2026: the People groups who may see what is charged here. `active` false: the
+        // group has since been switched off - kept, flagged, counts for nothing.
+        'observers'   => array_map(fn($g) => ['id' => $g['id'], 'name' => $g['name'], 'active' => !$g['left']], $r['_observers'] ?? []),
         'created_at'  => apiIsoDate($r['created_datetime']),
         'updated_at'  => apiIsoDate($r['updated_datetime']),
     ];
@@ -87,6 +90,44 @@ function apiLoadCostCentre(PDO $conn, array $apiKey, int $id): array {
         apiError(404, 'not_found', 'Cost centre not found.');
     }
     return $row;
+}
+
+/**
+ * Adds each row's observer groups (as `_observers`, which the serialiser reads) - one query
+ * for the whole page.
+ *
+ * @param array $rows  cost_centres rows as apiCostCentreSelect() loads them
+ */
+function apiCostCentreAttachObservers(PDO $conn, array $rows): array {
+    $obs = CostCentresService::observers($conn, array_column($rows, 'id'));
+    foreach ($rows as &$r) $r['_observers'] = $obs[(int)$r['id']] ?? [];
+    unset($r);
+    return $rows;
+}
+
+/** One cost centre, serialised with its observers. */
+function apiCostCentreOut(PDO $conn, array $apiKey, int $id): array {
+    return apiSerializeCostCentre(apiCostCentreAttachObservers($conn, [apiLoadCostCentre($conn, $apiKey, $id)])[0]);
+}
+
+/**
+ * The observer list a create or update asked for: null when the body has none (leave them as
+ * they are), else the group ids - `observers` is names (or ids as numbers), `observer_group_ids`
+ * ids. Checked BEFORE anything is written, so a bad group name creates nothing.
+ *
+ * @param int[] $current  the groups observing it now (empty for a new one)
+ */
+function apiCostCentreObserversIn(PDO $conn, array $body, array $current): ?array {
+    if (!array_key_exists('observers', $body) && !array_key_exists('observer_group_ids', $body)) return null;
+    $v = array_key_exists('observers', $body) ? $body['observers'] : $body['observer_group_ids'];
+    if ($v === null) $v = [];
+    if (!is_array($v)) apiError(422, 'invalid_field', "'observers' must be an array of People group names.");
+    if (!array_key_exists('observers', $body)) $v = array_map(fn($x) => is_numeric($x) ? (int)$x : $x, $v);
+    try {
+        return CostCentresService::resolveObserverNames($conn, array_values($v), $current);
+    } catch (ServiceError $e) {
+        apiFailFromService($e);
+    }
 }
 
 /**
@@ -166,7 +207,7 @@ function apiCostCentresList(PDO $conn, array $apiKey, array $params, array $body
 
     $st = $conn->prepare(apiCostCentreSelect($conn) . " WHERE $whereSql ORDER BY $orderSql LIMIT $perPage OFFSET $offset");
     $st->execute($args);
-    apiRespond(array_map('apiSerializeCostCentre', $st->fetchAll(PDO::FETCH_ASSOC)), 200, [
+    apiRespond(array_map('apiSerializeCostCentre', apiCostCentreAttachObservers($conn, $st->fetchAll(PDO::FETCH_ASSOC))), 200, [
         'page' => $page, 'per_page' => $perPage, 'total' => $total, 'total_pages' => (int)ceil($total / max(1, $perPage)),
     ]);
 }
@@ -176,7 +217,7 @@ function apiCostCentresList(PDO $conn, array $apiKey, array $params, array $body
 // ---------------------------------------------------------------------------
 function apiCostCentresGet(PDO $conn, array $apiKey, array $params, array $body): void {
     apiCostCentresReady($conn);
-    apiRespond(apiSerializeCostCentre(apiLoadCostCentre($conn, $apiKey, (int)$params[0])));
+    apiRespond(apiCostCentreOut($conn, $apiKey, (int)$params[0]));
 }
 
 // ---------------------------------------------------------------------------
@@ -188,9 +229,12 @@ function apiCostCentresCreate(PDO $conn, array $apiKey, array $params, array $bo
     $in = array_intersect_key($body, array_flip(['code', 'name', 'description', 'parent_id', 'parent_code', 'is_active',
         'owner_user_id', 'owner_email', 'owner_group_id', 'owner_group', 'deputy_user_id', 'deputy_email',   // GH #160 Part B
         'billing_name', 'billing_address']));   // GH #614
+    $observers = apiCostCentreObserversIn($conn, $body, []);
     try {
-        $id = CostCentresService::create($conn, ActorContext::fromApiKey($apiKey), $tenantId, $in);
-        apiRespond(apiSerializeCostCentre(apiLoadCostCentre($conn, $apiKey, $id)), 201);
+        $actor = ActorContext::fromApiKey($apiKey);
+        $id = CostCentresService::create($conn, $actor, $tenantId, $in);
+        if ($observers !== null) CostCentresService::setObservers($conn, $actor, $id, $observers);
+        apiRespond(apiCostCentreOut($conn, $apiKey, $id), 201);
     } catch (ServiceError $e) {
         apiFailFromService($e);
     }
@@ -209,9 +253,12 @@ function apiCostCentresUpdate(PDO $conn, array $apiKey, array $params, array $bo
     $in = array_intersect_key($body, array_flip(['code', 'name', 'description', 'parent_id', 'parent_code', 'is_active',
         'owner_user_id', 'owner_email', 'owner_group_id', 'owner_group', 'deputy_user_id', 'deputy_email',   // GH #160 Part B
         'billing_name', 'billing_address']));   // GH #614
+    $observers = apiCostCentreObserversIn($conn, $body, array_column(CostCentresService::observers($conn, [$id])[$id] ?? [], 'id'));
     try {
-        CostCentresService::update($conn, ActorContext::fromApiKey($apiKey), $id, $in);
-        apiRespond(apiSerializeCostCentre(apiLoadCostCentre($conn, $apiKey, $id)));
+        $actor = ActorContext::fromApiKey($apiKey);
+        CostCentresService::update($conn, $actor, $id, $in);
+        if ($observers !== null) CostCentresService::setObservers($conn, $actor, $id, $observers);
+        apiRespond(apiCostCentreOut($conn, $apiKey, $id));
     } catch (ServiceError $e) {
         apiFailFromService($e);
     }
@@ -251,7 +298,7 @@ function apiCostCentresSync(PDO $conn, array $apiKey, array $params, array $body
     foreach ($list as $i => $item) {
         if (!is_array($item)) apiError(422, 'invalid_field', "cost_centres[{$i}] is not an object.");
         // Only the keys sent are touched; 'line' is the item's position, 1-based.
-        $rows[] = ['line' => $i + 1] + array_intersect_key($item, array_flip(['code', 'name', 'description', 'parent_code', 'is_active', 'owner_email', 'owner_group', 'deputy_email']));
+        $rows[] = ['line' => $i + 1] + array_intersect_key($item, array_flip(['code', 'name', 'description', 'parent_code', 'is_active', 'owner_email', 'owner_group', 'deputy_email', 'observers']));
     }
     try {
         $report = CostCentresService::sync($conn, ActorContext::fromApiKey($apiKey), $tenantId, $rows, [
@@ -276,4 +323,46 @@ function apiCostCentresSync(PDO $conn, array $apiKey, array $params, array $body
         ]);
     }
     apiRespond($out);
+}
+
+// ---------------------------------------------------------------------------
+// GET /cost-centres/observe-all, PUT /cost-centres/observe-all (31 Dec 2026)
+// The People groups who observe EVERY cost centre (Controlling) - an install-wide
+// list, the panel at the top of System -> Cost Centres.
+// ---------------------------------------------------------------------------
+
+/** The observe-all groups as the API shows them. */
+function apiCostCentreObserveAllOut(PDO $conn): array {
+    $ids = CostCentresService::observeAllGroups($conn);
+    if (!$ids) return ['groups' => []];
+    $st = $conn->prepare("SELECT id, name, is_active FROM knowledge_user_groups WHERE id IN (" . implode(',', array_fill(0, count($ids), '?')) . ") ORDER BY name");
+    $st->execute($ids);
+    return ['groups' => array_map(fn($g) => ['id' => (int)$g['id'], 'name' => $g['name'], 'active' => (bool)(int)$g['is_active']], $st->fetchAll(PDO::FETCH_ASSOC))];
+}
+
+function apiCostCentresObserveAllGet(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiCostCentresReady($conn);
+    if (!CostCentresService::observersReady($conn)) apiError(503, 'not_ready', 'Observers are not set up on this install yet: an administrator needs to run System > Database Verification.');
+    apiRespond(apiCostCentreObserveAllOut($conn));
+}
+
+function apiCostCentresObserveAllPut(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiCostCentresReady($conn);
+    if (!CostCentresService::observersReady($conn)) apiError(503, 'not_ready', 'Observers are not set up on this install yet: an administrator needs to run System > Database Verification.');
+    // TRAP: these groups see what is charged to EVERY company's cost centres, so a key limited
+    // to some companies must not set them - it would reach beyond its own companies.
+    if (isMultiTenant($conn) && $apiKey['company_scope'] !== null) {
+        apiError(403, 'forbidden', 'Groups who observe every cost centre see every company, so only a key for all companies can change them.');
+    }
+    if (!array_key_exists('groups', $body) || !is_array($body['groups'])) {
+        apiError(422, 'invalid_field', "'groups' must be an array of People group names (an empty array clears the list).");
+    }
+    $current = CostCentresService::observeAllGroups($conn);
+    try {
+        $ids = CostCentresService::resolveObserverNames($conn, array_values($body['groups']), $current);
+    } catch (ServiceError $e) {
+        apiFailFromService($e);
+    }
+    CostCentresService::setObserveAllGroups($conn, $ids);
+    apiRespond(apiCostCentreObserveAllOut($conn));
 }

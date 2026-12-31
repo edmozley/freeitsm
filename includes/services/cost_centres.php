@@ -273,7 +273,9 @@ class CostCentresService
      *          'parent_code' => ..., 'is_active' => bool|string], ...]
      * A key that is ABSENT means "leave that field as it is" - so an API caller
      * can send only codes and names. A key present but empty means empty:
-     * parent_code '' = top level, description '' = none.
+     * parent_code '' = top level, description '' = none, observers '' = none.
+     * 'observers' is People group names ("Research; Controlling", or an array) -
+     * the WHOLE list for that cost centre, not additions (31 Dec 2026).
      *
      * $opts: dry_run (bool)            work it all out, write nothing
      *        deactivate_missing (bool) make active cost centres that are NOT in
@@ -285,7 +287,7 @@ class CostCentresService
      * than none: the next one cannot tell what the last one did.
      *
      * @param ActorContext $actor  who is acting; must reach $tenantId
-     * @param array $rows  the incoming list, each {line?, code, name?, description?, parent_code?, is_active?} - see above
+     * @param array $rows  the incoming list, each {line?, code, name?, description?, parent_code?, is_active?, owner_email?, owner_group?, deputy_email?, observers?} - see above
      * @param array $opts  dry_run and deactivate_missing, both bool - see above
      * @return array{applied: bool, dry_run: bool, counts: array, errors: array, rows: array}
      */
@@ -302,6 +304,11 @@ class CostCentresService
             $existing[mb_strtolower($r['code'])] = $r;
             $byId[(int)$r['id']] = $r;
         }
+
+        // 31 Dec 2026 (Daniel): the observer groups each existing cost centre has now - what an
+        // Observers column is compared with, and what lets a switched-off group stay.
+        $obsNow = self::observersReady($conn) ? self::observers($conn, array_keys($byId)) : [];
+        $obsIds = fn(int $id) => array_map('intval', array_column($obsNow[$id] ?? [], 'id'));
 
         $errors = [];
         $incoming = [];     // lower(code) => normalised row
@@ -342,6 +349,11 @@ class CostCentresService
                 // does not have changes nothing - an older import must never wipe the owners.
                 $pin = array_intersect_key($r, array_flip(['owner_email', 'owner_group', 'deputy_email']));
                 if ($pin) $n['people'] = self::resolvePeopleInput($conn, $tenantId, $pin, $was);
+                // Observers by group name (31 Dec 2026). Like the owners: no column, no change;
+                // a blank cell in the column = no observers.
+                if (array_key_exists('observers', $r)) {
+                    $n['observers'] = self::resolveObserverNames($conn, $r['observers'], $was ? $obsIds((int)$was['id']) : []);
+                }
             } catch (ServiceError $e) {
                 $err($e->getMessage(), $code);
                 continue;
@@ -403,6 +415,11 @@ class CostCentresService
                 $label = $col === 'deputy_user_id' ? 'deputy' : 'owner';
                 if ((string)($was[$col] ?? '') !== (string)($v ?? '') && !in_array($label, $changes, true)) $changes[] = $label;
             }
+            if (array_key_exists('observers', $n)) {
+                $now = $obsIds((int)$was['id']);
+                sort($now);
+                if ($now !== $n['observers']) $changes[] = 'observers';
+            }
             $action = $changes ? 'update' : 'unchanged';
             $plan[] = ['line' => $n['line'], 'code' => $n['code'], 'name' => $n['name'] ?? $was['name'], 'action' => $action, 'changes' => $changes];
             $counts[$action]++;
@@ -455,6 +472,10 @@ class CostCentresService
                 if (!array_key_exists('parent_code', $n)) continue;
                 $pk = $parentOf[$k] ?? null;
                 $par->execute([$pk === null ? null : $ids[$pk], $ids[$k]]);
+            }
+            // Observers last, once every cost centre has an id.
+            foreach ($incoming as $k => $n) {
+                if (array_key_exists('observers', $n)) self::writeObservers($conn, $ids[$k], $n['observers']);
             }
             if ($toDeactivate) {
                 $conn->prepare("UPDATE cost_centres SET is_active = 0 WHERE tenant_id = ? AND id IN (" . implode(',', array_fill(0, count($toDeactivate), '?')) . ")")
@@ -536,6 +557,59 @@ class CostCentresService
             $del = $conn->prepare("DELETE FROM cost_centre_observers WHERE cost_centre_id = ? AND group_id = ?");
             foreach ($remove as $g) $del->execute([$id, $g]);
         }
+    }
+
+    /**
+     * Observer groups given by NAME (a spreadsheet's Observers column, the REST API) -> group ids.
+     * Daniel's ask (31 Dec 2026): keep a long observer list up to date by import and API.
+     *
+     * Names are matched ignoring capitals; People group names are unique (uq_knowledge_user_groups_name).
+     * A name that matches no group is refused, never guessed. A switched-off group may STAY where it
+     * already observes (so re-importing an export changes nothing), but cannot be added.
+     *
+     * TRAP: names are split on semicolons and line breaks only, never commas - a group may be
+     * called "Research, Teaching". The export joins with "; " so it reads back the same.
+     *
+     * @param mixed $v  "Research; Controlling", or an array of names (or group ids); blank = none
+     * @param int[] $current  the groups observing it now
+     * @return int[]  sorted group ids
+     */
+    public static function resolveObserverNames(PDO $conn, $v, array $current = []): array
+    {
+        if (!self::observersReady($conn)) {
+            throw new ServiceError('validation', 'invalid_field', 'Run Database Verification first (System -> Database Verification) to give cost centres observers.');
+        }
+        $names = is_array($v) ? $v : preg_split('/[;\r\n]+/', (string)$v);
+        $ids = [];
+        foreach ($names as $name) {
+            if (is_array($name) || is_object($name)) throw new ServiceError('validation', 'invalid_field', 'Observers must be a list of People group names.');
+            // A JSON number is a group id; a string is always a name (a group may be called "2024").
+            $byId = is_int($name);
+            $name = trim((string)$name);
+            if ($name === '') continue;
+            $st = $conn->prepare('SELECT id, is_active FROM knowledge_user_groups WHERE ' . ($byId ? 'id = ?' : 'LOWER(name) = LOWER(?)'));
+            $st->execute([$name]);
+            $g = $st->fetch(PDO::FETCH_ASSOC);
+            if (!$g) throw new ServiceError('validation', 'invalid_field', $byId ? "No People group has id {$name}." : "No People group is called {$name}. Make it in Tickets -> Users -> Groups first, or check the spelling.");
+            $gid = (int)$g['id'];
+            if (!(int)$g['is_active'] && !in_array($gid, array_map('intval', $current), true)) {
+                throw new ServiceError('validation', 'invalid_field', "The People group {$name} is switched off, so it cannot be added as an observer.");
+            }
+            $ids[$gid] = $gid;
+        }
+        $ids = array_values($ids);
+        sort($ids);
+        return $ids;
+    }
+
+    /** Make a cost centre's observer groups exactly $want (ids already checked). */
+    private static function writeObservers(PDO $conn, int $id, array $want): void
+    {
+        $have = array_column(self::observers($conn, [$id])[$id] ?? [], 'id');
+        $ins = $conn->prepare("INSERT IGNORE INTO cost_centre_observers (cost_centre_id, group_id) VALUES (?, ?)");
+        foreach (array_diff($want, $have) as $g) $ins->execute([$id, (int)$g]);
+        $del = $conn->prepare("DELETE FROM cost_centre_observers WHERE cost_centre_id = ? AND group_id = ?");
+        foreach (array_diff($have, $want) as $g) $del->execute([$id, (int)$g]);
     }
 
     /** The groups who observe every cost centre (ids of active groups). */

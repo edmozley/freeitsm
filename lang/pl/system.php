@@ -4067,6 +4067,7 @@ return [
         'person_clear' => 'Usuń',
         'group_pick' => 'Wybierz grupę osób',
         'import_owner_html' => '<strong>Właściciel i zastępca:</strong> kolumna <strong>Owner email</strong>, <strong>Owner group</strong> (nazwa grupy osób) lub <strong>Deputy email</strong> określa, kto odpowiada za każde centrum kosztów. Adres, który nie pasuje do nikogo w tej firmie, zatrzymuje import i trafia na listę. Jeśli pominiesz kolumny, właściciele zostaną bez zmian; jeśli zostawisz pustą komórkę, ten właściciel zostanie usunięty.',
+        'import_observers_html' => '<strong>Obserwatorzy:</strong> kolumna <strong>Observers</strong> określa grupy osób, które mogą widzieć, co jest obciążane na każde centrum kosztów - ich nazwy, oddzielone średnikiem (<em>Research; Controlling</em>). To pełna lista dla tego centrum kosztów. Nazwa, która nie pasuje do żadnej grupy, zatrzymuje import i jest wymieniona na liście. Pomiń kolumnę, a obserwatorzy pozostaną bez zmian; zostaw pustą komórkę, a to centrum kosztów nie będzie miało żadnych.',
         'import_file' => 'Plik',
         'import_deactivate' => 'Uczyń nieaktywnymi centra kosztów, których nie ma w pliku',
         'import_deactivate_hint' => 'Dla pełnej listy wyeksportowanej z systemu finansowego. Nic nie jest usuwane - pominięte pozycje są tylko oznaczane jako nieaktywne.',

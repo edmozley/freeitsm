@@ -4067,6 +4067,7 @@ return [
         'person_clear' => 'Remover',
         'group_pick' => 'Escolha um grupo de Pessoas',
         'import_owner_html' => '<strong>Responsável e substituto:</strong> uma coluna <strong>Owner email</strong>, <strong>Owner group</strong> (o nome do grupo de Pessoas) ou <strong>Deputy email</strong> define quem responde por cada centro de custo. Um endereço que não corresponde a ninguém nessa empresa interrompe a importação e é listado. Deixe as colunas de fora e os responsáveis continuam como estão; deixe uma célula vazia e esse responsável é removido.',
+        'import_observers_html' => '<strong>Observadores:</strong> uma coluna <strong>Observers</strong> define os grupos de Pessoas que podem ver o que é cobrado em cada centro de custo - os nomes deles, separados por ponto e vírgula (<em>Research; Controlling</em>). É a lista completa daquele centro de custo. Um nome que não corresponde a nenhum grupo interrompe a importação e é listado. Deixe a coluna de fora e os observadores continuam como estão; deixe uma célula vazia e esse centro de custo fica sem nenhum.',
         'import_file' => 'Arquivo',
         'import_deactivate' => 'Inativar os centros de custo que não estão no arquivo',
         'import_deactivate_hint' => 'Para uma lista completa exportada do seu sistema financeiro. Nada é excluído - o que ficar de fora apenas é inativado.',

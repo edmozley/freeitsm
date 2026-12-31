@@ -195,7 +195,7 @@ function apiHandleRoot(PDO $conn, array $apiKey, array $params, array $body): vo
             'GET /domains/{id}/endpoints', 'POST /domains/{id}/endpoints', 'PATCH /domains/{id}/endpoints/{endpoint_id}', 'DELETE /domains/{id}/endpoints/{endpoint_id}',
             'GET /domains/{id}/expected-records', 'POST /domains/{id}/expected-records', 'PATCH /domains/{id}/expected-records/{record_id}', 'DELETE /domains/{id}/expected-records/{record_id}',
             'GET /domain-trust-profiles', 'POST /domain-trust-profiles', 'PATCH /domain-trust-profiles/{id}', 'DELETE /domain-trust-profiles/{id}',
-            'GET /cost-centres', 'POST /cost-centres', 'POST /cost-centres/sync', 'GET /cost-centres/{id}',
+            'GET /cost-centres', 'POST /cost-centres', 'POST /cost-centres/sync', 'GET /cost-centres/observe-all', 'PUT /cost-centres/observe-all', 'GET /cost-centres/{id}',
             'PATCH /cost-centres/{id}', 'DELETE /cost-centres/{id}',
             'GET /purchase-orders', 'POST /purchase-orders', 'GET /purchase-orders/spend', 'GET /purchase-orders/{id}',
             'PATCH /purchase-orders/{id}', 'DELETE /purchase-orders/{id}', 'GET /purchase-orders/{id}/history', 'GET /purchase-order-statuses',
