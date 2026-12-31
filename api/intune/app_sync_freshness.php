@@ -13,6 +13,7 @@ session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
+require_once '../../includes/intune_device_filter.php';   // #674: intuneNotExcludedSql()
 
 header('Content-Type: application/json');
 
@@ -46,7 +47,7 @@ try {
                      WHERE d.host_id = a.id AND d.source = 'intune') AS last_sync
               FROM assets a
               JOIN intune_devices id_dev ON id_dev.asset_id = a.id
-             WHERE id_dev.intune_id IS NOT NULL AND id_dev.intune_id <> ''
+             WHERE id_dev.intune_id IS NOT NULL AND id_dev.intune_id <> ''" . intuneNotExcludedSql($conn, 'id_dev') . "
                AND NOT EXISTS (
                    SELECT 1 FROM software_inventory_detail d
                     WHERE d.host_id = a.id AND d.source = 'agent'

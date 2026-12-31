@@ -68,7 +68,12 @@ $graph = fn(string $key, string $name, string $owner, string $serial) => [
     'serialNumber' => $serial, 'operatingSystem' => 'iOS', 'lastSyncDateTime' => gmdate('Y-m-d\TH:i:s\Z', time() - 3600),
 ];
 // One sync, as intuneRunSync() runs it, minus Graph and the steps after linking.
-$sync = function (array $rows, ?string $setting) use ($conn): array {
+$sync = function (array $rows, ?string $setting) use ($conn, $tag): array {
+    // TRAP: real syncs are minutes apart; these run in the same second. A stamp is cleared
+    // when the device was upserted SINCE the run started (last_seen_local >= runStart), so
+    // without this the previous run's upserts counted as "seen this run" and 7 checks
+    // failed on old and new code alike (found 31 Dec 2026, #674). Age them a minute first.
+    $conn->prepare("UPDATE intune_devices SET last_seen_local = DATE_SUB(last_seen_local, INTERVAL 1 MINUTE) WHERE intune_id LIKE ?")->execute([$tag . '-%']);
     $runStart = (string)$conn->query('SELECT UTC_TIMESTAMP()')->fetchColumn();
     $owners = intuneAllowedOwnerTypes($setting);
     $leftOut = [];

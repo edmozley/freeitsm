@@ -29,6 +29,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/intune_device_filter.php';   // #674: intuneInScopeSource()
 
 if (!isset($_SESSION['analyst_id'])) {
     header('Content-Type: application/json');
@@ -183,11 +184,13 @@ function buildFilter(string $filter, string $value, ?string &$friendly): array
 
 try {
     $conn = connectToDatabase();
+    // #674: devices the import filter left out are not counted - their values are frozen.
+    $IDEV = intuneInScopeSource($conn);
 
     $friendly = '';
     [$where, $params] = buildFilter($filter, $value, $friendly);
 
-    $countSql = "SELECT COUNT(*) FROM intune_devices WHERE $where";
+    $countSql = "SELECT COUNT(*) FROM {$IDEV} WHERE $where";
     $stmt = $conn->prepare($countSql);
     $stmt->execute($params);
     $total = (int)$stmt->fetchColumn();
@@ -198,7 +201,7 @@ try {
                    is_encrypted, last_sync_datetime, enrolled_datetime";
 
     if ($format === 'csv') {
-        $sql = "SELECT $selectCols FROM intune_devices WHERE $where ORDER BY device_name";
+        $sql = "SELECT $selectCols FROM {$IDEV} WHERE $where ORDER BY device_name";
         $stmt = $conn->prepare($sql);
         $stmt->execute($params);
 
@@ -244,7 +247,7 @@ try {
     $offset = ($page - 1) * $pageSize;
 
     $sql = "SELECT $selectCols
-              FROM intune_devices
+              FROM {$IDEV}
              WHERE $where
           ORDER BY device_name
              LIMIT $pageSize OFFSET $offset";

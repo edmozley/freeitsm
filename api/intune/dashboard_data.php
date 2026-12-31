@@ -8,6 +8,7 @@
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/intune_device_filter.php';   // #674: intuneInScopeSource()
 
 header('Content-Type: application/json');
 
@@ -20,13 +21,15 @@ requireModuleOnJson(connectToDatabase(), 'assets');   // GH #217: device data - 
 
 try {
     $conn = connectToDatabase();
+    // #674: devices the import filter left out are not counted - their values are frozen.
+    $IDEV = intuneInScopeSource($conn);
 
     // ---------- KPI strip ----------
 
-    $stmt = $conn->query("SELECT COUNT(*) FROM intune_devices");
+    $stmt = $conn->query("SELECT COUNT(*) FROM {$IDEV}");
     $totalDevices = (int)$stmt->fetchColumn();
 
-    $stmt = $conn->query("SELECT compliance_state, COUNT(*) AS c FROM intune_devices GROUP BY compliance_state");
+    $stmt = $conn->query("SELECT compliance_state, COUNT(*) AS c FROM {$IDEV} GROUP BY compliance_state");
     $complianceCounts = [];
     while ($r = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $complianceCounts[$r['compliance_state'] ?: 'Unknown'] = (int)$r['c'];
@@ -34,13 +37,13 @@ try {
     $compliantCount = $complianceCounts['compliant'] ?? 0;
     $compliantPct = $totalDevices > 0 ? round(($compliantCount / $totalDevices) * 100) : 0;
 
-    $stmt = $conn->query("SELECT COUNT(*) FROM intune_devices WHERE is_encrypted = 1");
+    $stmt = $conn->query("SELECT COUNT(*) FROM {$IDEV} WHERE is_encrypted = 1");
     $encryptedCount = (int)$stmt->fetchColumn();
     $encryptedPct = $totalDevices > 0 ? round(($encryptedCount / $totalDevices) * 100) : 0;
 
     // Stale = no sync in the last 30 days (or never synced)
     $stmt = $conn->query(
-        "SELECT COUNT(*) FROM intune_devices
+        "SELECT COUNT(*) FROM {$IDEV}
          WHERE last_sync_datetime IS NULL
             OR last_sync_datetime < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)"
     );
@@ -48,7 +51,7 @@ try {
 
     // Enrolled in last 30 days
     $stmt = $conn->query(
-        "SELECT COUNT(*) FROM intune_devices
+        "SELECT COUNT(*) FROM {$IDEV}
          WHERE enrolled_datetime IS NOT NULL
            AND enrolled_datetime >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)"
     );
@@ -69,7 +72,7 @@ try {
 
     $stmt = $conn->query(
         "SELECT COALESCE(NULLIF(operating_system,''), 'Unknown') AS os, COUNT(*) AS c
-           FROM intune_devices
+           FROM {$IDEV}
        GROUP BY os
        ORDER BY c DESC"
     );
@@ -82,7 +85,7 @@ try {
 
     $stmt = $conn->query(
         "SELECT COALESCE(NULLIF(managed_device_owner_type,''), 'Unknown') AS owner, COUNT(*) AS c
-           FROM intune_devices
+           FROM {$IDEV}
        GROUP BY owner
        ORDER BY c DESC"
     );
@@ -99,7 +102,7 @@ try {
 
     $stmt = $conn->query(
         "SELECT COALESCE(NULLIF(manufacturer,''), 'Unknown') AS m, COUNT(*) AS c
-           FROM intune_devices
+           FROM {$IDEV}
        GROUP BY m
        ORDER BY c DESC
           LIMIT 10"
@@ -115,7 +118,7 @@ try {
         "SELECT COALESCE(NULLIF(operating_system,''), '?') AS os,
                 COALESCE(NULLIF(os_version,''), '?')        AS ver,
                 COUNT(*)                                    AS c
-           FROM intune_devices
+           FROM {$IDEV}
        GROUP BY os, ver
        ORDER BY c DESC
           LIMIT 10"
@@ -134,7 +137,7 @@ try {
 
     $stmt = $conn->query(
         "SELECT DATE(enrolled_datetime) AS d, COUNT(*) AS c
-           FROM intune_devices
+           FROM {$IDEV}
           WHERE enrolled_datetime IS NOT NULL
             -- The one CURDATE() left in the product on purpose (GH #126): this is
             -- a 90-day rolling count against a UTC column, so the UTC date is the
@@ -168,7 +171,7 @@ try {
                 AND last_sync_datetime <  DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY) THEN 1 ELSE 0 END) AS quarter,
           SUM(CASE WHEN last_sync_datetime <  DATE_SUB(UTC_TIMESTAMP(), INTERVAL 90 DAY) THEN 1 ELSE 0 END) AS old,
           SUM(CASE WHEN last_sync_datetime IS NULL THEN 1 ELSE 0 END) AS never
-        FROM intune_devices";
+        FROM {$IDEV}";
     $row = $conn->query($bucketSql)->fetch(PDO::FETCH_ASSOC);
     $lastSync = [
         ['label' => 'Today',     'value' => (int)$row['today'],   'raw' => 'today'],
@@ -185,7 +188,7 @@ try {
         "SELECT COALESCE(NULLIF(operating_system,''), 'Unknown') AS os,
                 SUM(CASE WHEN is_encrypted = 1 THEN 1 ELSE 0 END) AS encrypted,
                 SUM(CASE WHEN is_encrypted = 0 OR is_encrypted IS NULL THEN 1 ELSE 0 END) AS not_encrypted
-           FROM intune_devices
+           FROM {$IDEV}
        GROUP BY os
        -- COUNT(*), not (encrypted + not_encrypted): MySQL refuses an expression over
        -- the aliases of aggregates in ORDER BY (error 1247), so the dashboard failed

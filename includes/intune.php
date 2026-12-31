@@ -328,6 +328,7 @@ function intuneLinkDevicesToAssets(PDO $conn, ?int $companyId = null): array {
            JOIN assets a ON a.id = d.asset_id
           WHERE d.device_name IS NOT NULL AND d.device_name <> ''
             AND LOWER(LEFT(d.device_name, 50)) <> LOWER(COALESCE(a.hostname, ''))"
+          . intuneNotExcludedSql($conn, 'd')   // #674: a left-out device renames nothing
           . assetNotRetiredSql($conn, 'a')   // a retired asset keeps the name it left with
     )->fetchAll(PDO::FETCH_ASSOC);
     foreach ($renamed as $row) {
@@ -394,13 +395,15 @@ function intuneLinkDevicesToAssets(PDO $conn, ?int $companyId = null): array {
  * wrong clock) is ignored rather than pinning the asset as "seen" for months.
  */
 function intuneRefreshLastSeen(PDO $conn): int {
+    // #674: a left-out device's frozen check-in does not move last_seen.
     $st = $conn->prepare(
         "UPDATE assets a
-           JOIN (SELECT asset_id, MAX(last_sync_datetime) AS checked_in
-                   FROM intune_devices
-                  WHERE asset_id IS NOT NULL AND last_sync_datetime IS NOT NULL
-                    AND last_sync_datetime <= DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 DAY)
-               GROUP BY asset_id) d ON d.asset_id = a.id
+           JOIN (SELECT idv.asset_id, MAX(idv.last_sync_datetime) AS checked_in
+                   FROM intune_devices idv
+                  WHERE idv.asset_id IS NOT NULL AND idv.last_sync_datetime IS NOT NULL
+                    AND idv.last_sync_datetime <= DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 DAY)"
+                  . intuneNotExcludedSql($conn, 'idv') . "
+               GROUP BY idv.asset_id) d ON d.asset_id = a.id
             SET a.last_seen = d.checked_in
           WHERE a.last_seen IS NULL OR a.last_seen < d.checked_in"
     );
@@ -464,6 +467,7 @@ function intuneAssignPrimaryUsers(PDO $conn): array {
           WHERE d.user_id IS NOT NULL AND d.user_id <> ''
             AND COALESCE(u.tenant_id, :def1) = COALESCE(a.tenant_id, :def2)
             AND NOT EXISTS (SELECT 1 FROM users_assets ua WHERE ua.asset_id = d.asset_id)"
+          . intuneNotExcludedSql($conn, 'd')   // #674: a left-out device assigns no holder
           . assetNotRetiredSql($conn, 'a') . "
        GROUP BY d.asset_id
          HAVING COUNT(DISTINCT u.id) = 1"
@@ -556,13 +560,15 @@ function intuneSyncDisks(PDO $conn): int {
     // Find linked devices with a usable storage figure. LEFT JOIN against
     // asset_disks restricted to source='agent' so we can filter to assets
     // where the agent has NOT reported any rows.
+    // #674: no disks written from a left-out device's frozen storage figures.
     $devices = $conn->query(
         "SELECT id_dev.asset_id, id_dev.operating_system,
                 id_dev.total_storage_bytes, id_dev.free_storage_bytes
            FROM intune_devices id_dev
           WHERE id_dev.asset_id IS NOT NULL
             AND id_dev.total_storage_bytes IS NOT NULL
-            AND id_dev.total_storage_bytes > 0
+            AND id_dev.total_storage_bytes > 0"
+            . intuneNotExcludedSql($conn, 'id_dev') . "
             AND NOT EXISTS (
                 SELECT 1 FROM asset_disks ad
                  WHERE ad.asset_id = id_dev.asset_id
@@ -959,6 +965,7 @@ function intuneGetAppSyncCandidates(PDO $conn, int $limit, ?string $notSince = n
                 WHERE js.asset_id = a.id AND jj.started_datetime >= " . $conn->quote($notSince) . "
            )";
     }
+    // #674: a left-out device's apps are not queued, so never read from Graph.
     $sql = "
         SELECT a.id AS asset_id, a.hostname, id_dev.intune_id,
                (SELECT MAX(j.started_datetime)
@@ -968,7 +975,8 @@ function intuneGetAppSyncCandidates(PDO $conn, int $limit, ?string $notSince = n
           FROM assets a
           JOIN intune_devices id_dev ON id_dev.asset_id = a.id
          WHERE id_dev.intune_id IS NOT NULL
-           AND id_dev.intune_id <> ''
+           AND id_dev.intune_id <> ''"
+           . intuneNotExcludedSql($conn, 'id_dev') . "
            AND NOT EXISTS (
                SELECT 1 FROM software_inventory_detail d
                 WHERE d.host_id = a.id AND d.source = 'agent'
@@ -1337,7 +1345,8 @@ function intuneRunAppSyncJob(PDO $conn, int $jobId): void {
         ]);
 
         $children = $conn->prepare(
-            "SELECT ja.id AS child_id, ja.asset_id, id_dev.intune_id, a.hostname
+            "SELECT ja.id AS child_id, ja.asset_id, id_dev.intune_id, a.hostname, "
+               . (intuneExcludedColumnReady($conn) ? 'id_dev.excluded_datetime' : 'NULL') . " AS excluded_datetime
                FROM intune_app_sync_job_assets ja
                JOIN assets a ON a.id = ja.asset_id
           LEFT JOIN intune_devices id_dev ON id_dev.asset_id = ja.asset_id
@@ -1356,13 +1365,16 @@ function intuneRunAppSyncJob(PDO $conn, int $jobId): void {
             $intuneId = $row['intune_id'] ?? null;
             $hostname = $row['hostname'] ?? '?';
 
-            if (!$intuneId) {
+            // #674: a device the import filter left out AFTER this job was queued is
+            // skipped the same way - its apps are not read from Graph or rewritten.
+            $leftOut = !empty($row['excluded_datetime']);
+            if (!$intuneId || $leftOut) {
                 $childUpdate->execute([
                     ':status' => 'obsolete',
-                    ':error_message' => 'No linked intune_devices row',
+                    ':error_message' => $leftOut ? 'Left out by the Intune import filter' : 'No linked intune_devices row',
                     ':synced' => null, ':app_count' => null, ':id' => $childId,
                 ]);
-                $log("asset_id=$assetId ($hostname) skipped: no intune_id", 'warning');
+                $log("asset_id=$assetId ($hostname) skipped: " . ($leftOut ? 'left out by the import filter' : 'no intune_id'), 'warning');
                 $processed++;
                 $jobUpdate->execute([
                     ':status' => 'running', ':processed' => $processed, ':failed' => $failed,

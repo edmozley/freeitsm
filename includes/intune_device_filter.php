@@ -104,6 +104,38 @@ function intuneExcludedColumnReady(PDO $conn): bool
 }
 
 /**
+ * " AND <alias>.excluded_datetime IS NULL" - the one check every step after the fetch adds,
+ * so a device the import filter now leaves out gets NO further Intune-driven update
+ * (#674, @srinivasansanthosh): no app sync, no disks, no primary user, no asset type, no
+ * hostname, no last seen. Empty before Database Verification adds the column.
+ *
+ * TRAP: a step that reads intune_devices without this acts on an excluded device's
+ * FROZEN values (they are never upserted again) - or, for the app sync, on live Graph
+ * data. A device that comes back and qualifies has its stamp cleared in the same run
+ * (intuneClearExcludedSince) BEFORE these steps, so it is picked up again at once.
+ *
+ * @param string $alias  the intune_devices alias in the caller's query, written in code
+ */
+function intuneNotExcludedSql(PDO $conn, string $alias): string
+{
+    return intuneExcludedColumnReady($conn) ? " AND {$alias}.excluded_datetime IS NULL" : '';
+}
+
+/**
+ * The devices in scope as a FROM source that keeps the name intune_devices - for the
+ * reporting queries (the Intune dashboard, its drill-down, the Report Pack blocks), so a
+ * device the import filter left out is not counted with its frozen values (#674). A
+ * derived table, so each query's own WHERE / GROUP BY / column names stay as written:
+ * "FROM " . intuneInScopeSource($conn) in place of "FROM intune_devices".
+ */
+function intuneInScopeSource(PDO $conn): string
+{
+    return intuneExcludedColumnReady($conn)
+        ? '(SELECT * FROM intune_devices WHERE excluded_datetime IS NULL) intune_devices'
+        : 'intune_devices';
+}
+
+/**
  * The Intune ids, of those given, that are already in intune_devices - the
  * devices imported before that the filter now leaves out.
  *

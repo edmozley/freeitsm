@@ -19,6 +19,7 @@
  */
 
 require_once __DIR__ . '/service_context.php';
+require_once __DIR__ . '/intune_device_filter.php';   // #674: intuneNotExcludedSql()
 
 /** What kind of device Intune says it is - the rows of the mapping. */
 enum IntuneDeviceKind: string
@@ -279,6 +280,7 @@ function intuneApplyAssetTypes(PDO $conn): array
         "SELECT d.asset_id, a.tenant_id, $chassis AS chassis, d.operating_system
            FROM intune_devices d JOIN assets a ON a.id = d.asset_id
           WHERE a.asset_type_id IS NULL AND JSON_VALID(COALESCE(d.raw_json, '{}'))"
+          . intuneNotExcludedSql($conn, 'd')   // #674: a left-out device types nothing
     )->fetchAll(PDO::FETCH_ASSOC);
 
     // Every device of an asset must say the same kind.

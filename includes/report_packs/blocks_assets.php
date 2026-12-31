@@ -9,6 +9,7 @@
  * Both are snapshots of now, except where a block is about dates (warranty and
  * lease expiry, which use the pack's range).
  */
+require_once __DIR__ . '/../intune_device_filter.php';   // #674: intuneInScopeSource()
 
 const RP_ASSET_DIMENSIONS = [
     'type'         => ["COALESCE(at.name, 'Not set')", 'LEFT JOIN asset_types at ON at.id = x.asset_type_id'],
@@ -124,7 +125,7 @@ function rpAssetsExpiring(PDO $conn, int $analystId, array $o, array $range, $te
 function rpIntuneBreakdown(PDO $conn, int $analystId, array $o, array $range, $tenant): array
 {
     $label = RP_INTUNE_DIMENSIONS[$o['by']];
-    $s = $conn->query("SELECT $label AS label, COUNT(*) AS value FROM intune_devices GROUP BY label ORDER BY value DESC");
+    $s = $conn->query("SELECT $label AS label, COUNT(*) AS value FROM " . intuneInScopeSource($conn) . " GROUP BY label ORDER BY value DESC");   // #674: in scope only
     $data = rpChartFromRows($s->fetchAll(PDO::FETCH_ASSOC), $o['limit'], $o['chart'], t('reporting.packs.series.devices'));
     $data['snapshot'] = true;
     return $data;
@@ -145,7 +146,7 @@ function rpIntuneKpis(PDO $conn, int $analystId, array $o, array $range, $tenant
                               SUM(is_encrypted = 1) AS encrypted,
                               -- Never synced counts as stale, as on the Intune dashboard.
                               SUM(last_sync_datetime IS NULL OR last_sync_datetime < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)) AS stale
-                         FROM intune_devices")->fetch(PDO::FETCH_ASSOC) ?: [];
+                         FROM " . intuneInScopeSource($conn))->fetch(PDO::FETCH_ASSOC) ?: [];   // #674: in scope only
     $total = (int)($r['total'] ?? 0);
     $pct = fn($n) => $total > 0 ? round(100 * (int)$n / $total) . '%' : '-';
     return ['kind' => 'kpi', 'snapshot' => true, 'tiles' => [

@@ -40,6 +40,7 @@
  */
 
 require_once __DIR__ . '/asset_assignment_source.php';
+require_once __DIR__ . '/intune_device_filter.php';   // #674: intuneNotExcludedSql()
 
 /** What FreeITSM did about a change of primary user (intune_device_user_history.outcome). */
 enum IntuneUserOutcome: string
@@ -174,6 +175,7 @@ function intuneFollowPrimaryUsers(PDO $conn): array
             AND COALESCE(u.tenant_id, :def1) = COALESCE(a.tenant_id, :def2)
             AND ua.user_id IS NOT NULL AND ua.user_id <> u.id AND $byIntune
             AND (SELECT COUNT(*) FROM users_assets x WHERE x.asset_id = d.asset_id) = 1"
+          . intuneNotExcludedSql($conn, 'd')   // #674: a left-out device moves no holder
           . assetNotRetiredSql($conn, 'a') . "
        GROUP BY d.asset_id
          HAVING COUNT(DISTINCT u.id) = 1"
@@ -266,7 +268,7 @@ function intuneAssetsWithDifferentUser(PDO $conn, int $limit = 500): array
                   WHERE ua.asset_id = a.id) AS holders
            FROM intune_devices d
            JOIN assets a ON a.id = d.asset_id
-          WHERE " . intuneDifferentUserWhere() . assetNotRetiredSql($conn, 'a') . "
+          WHERE " . intuneDifferentUserWhere() . intuneNotExcludedSql($conn, 'd') . assetNotRetiredSql($conn, 'a') . "
        GROUP BY a.id, a.hostname, d.user_principal_name, d.user_display_name, d.user_id
        ORDER BY a.hostname, a.id
           LIMIT " . max(1, $limit));
@@ -291,10 +293,14 @@ function intuneCountAssetsWithDifferentUser(PDO $conn): int
     require_once __DIR__ . '/asset_retirement.php';
     return (int)$conn->query(
         "SELECT COUNT(DISTINCT a.id) FROM intune_devices d JOIN assets a ON a.id = d.asset_id
-          WHERE " . intuneDifferentUserWhere() . assetNotRetiredSql($conn, 'a'))->fetchColumn();
+          WHERE " . intuneDifferentUserWhere() . intuneNotExcludedSql($conn, 'd') . assetNotRetiredSql($conn, 'a'))->fetchColumn();
 }
 
-/** The disagreement, as SQL over intune_devices d / assets a. */
+/**
+ * The disagreement, as SQL over intune_devices d / assets a. Its three callers add
+ * intuneNotExcludedSql($conn, 'd') beside it (#674): a device the import filter left out
+ * is on the Maintenance *left out* list instead - its frozen user is not a disagreement.
+ */
 function intuneDifferentUserWhere(): string
 {
     return "d.user_id IS NOT NULL AND d.user_id <> ''
@@ -338,7 +344,7 @@ function intuneAssetUserInfo(PDO $conn, int $assetId): array
 function intuneAssetsWithDifferentUserFor(PDO $conn, int $assetId): array
 {
     $st = $conn->prepare("SELECT d.user_id FROM intune_devices d JOIN assets a ON a.id = d.asset_id
-                           WHERE a.id = ? AND " . intuneDifferentUserWhere() . " LIMIT 1");
+                           WHERE a.id = ? AND " . intuneDifferentUserWhere() . intuneNotExcludedSql($conn, 'd') . " LIMIT 1");
     $st->execute([$assetId]);
     $oid = $st->fetchColumn();
     if ($oid === false) return [];
