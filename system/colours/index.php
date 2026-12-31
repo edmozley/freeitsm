@@ -179,7 +179,7 @@ $translationNamespaces = ['common', 'system'];
         [data-theme-mode="dark"] .btn-primary:hover { background: #b0bec5; }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
 </head>
 <body data-mobile-module="system" data-mobile-page="colours">
     <?php include '../includes/header.php'; ?>
@@ -363,6 +363,6 @@ $translationNamespaces = ['common', 'system'];
 
     loadColours();
     </script>
-    <script src="../../assets/js/mobile.js?v=101"></script>
+    <script src="../../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

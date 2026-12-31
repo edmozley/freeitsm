@@ -38,7 +38,7 @@ $translationNamespaces = ['common', 'domains'];
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../../assets/css/domains.css?v=10">
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
     <script src="../../assets/js/chart.min.js?v=4.6.1"></script>
 </head>
 <body data-mobile-module="domains" data-mobile-page="domains-dashboard">
@@ -164,6 +164,6 @@ $translationNamespaces = ['common', 'domains'];
         });
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=101"></script>
+    <script src="../../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

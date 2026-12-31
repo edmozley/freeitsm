@@ -54,7 +54,7 @@ define('NM_EDITOR_SHELL', true);
     <!-- Mobile layer LAST, after this page's own <style>, or every rule that
          targets the same selector at the same specificity loses on document
          order (Techniques §9). -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=219">
 </head>
 <body data-mobile-module="network-mapper" data-mobile-page="nm-diagram"<?php echo $nmReadOnly ? ' class="module-read-only"' : ''; ?>>
     <?php include 'includes/header.php'; ?>
@@ -136,6 +136,6 @@ define('NM_EDITOR_SHELL', true);
     </script>
     <!-- After network-mapper.js, so mobile.js can read/wrap the globals it
          exposes rather than edit it (Techniques §1). -->
-    <script src="../assets/js/mobile.js?v=101"></script>
+    <script src="../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

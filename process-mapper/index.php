@@ -62,7 +62,7 @@ try {
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <!-- Mobile layer: linked AFTER this page's own CSS so its @media rules win on ties. -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=219">
 </head>
 <body data-mobile-module="process-mapper">
     <?php include 'includes/header.php'; ?>
@@ -510,6 +510,6 @@ try {
     <script src="../assets/js/pdf-writer.js?v=4"></script>   <!-- the shared PDF writer: PDFKit + bundled fonts (GH #254) -->
     <script src="../assets/js/hover-preview.js?v=1"></script>
     <script src="../assets/js/process-mapper.js?v=22"></script>
-    <script src="../assets/js/mobile.js?v=101"></script>
+    <script src="../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

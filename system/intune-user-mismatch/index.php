@@ -77,7 +77,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         .ium-error { color: var(--danger-text, #c0392b); font-size: var(--font-size-md, 13px); }
         .ium-note { font-size: var(--font-size-sm, 12px); color: var(--text-faint, #999); margin-top: 10px; }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
 </head>
@@ -123,6 +123,6 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
             <p class="ium-note"><?php echo $total > count($rows) ? $e('more', ['n' => count($rows), 'total' => $total]) : $e('count', ['n' => $total]); ?></p>
         <?php endif; ?>
     </div>
-    <script src="../../assets/js/mobile.js?v=101"></script>
+    <script src="../../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

@@ -121,7 +121,7 @@ $translationNamespaces = ['common', 'watchtower'];
         }
         .wt-opt-elsewhere a:hover { text-decoration: underline; }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
 </head>
 <body data-mobile-page="settings">
     <?php include '../includes/header.php'; ?>
@@ -379,6 +379,6 @@ async function saveSettings() {
 
 load();
 </script>
-    <script src="../../assets/js/mobile.js?v=101"></script>
+    <script src="../../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

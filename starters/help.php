@@ -70,7 +70,7 @@ $para = fn(string $k) => preg_replace(['/\*\*([^*]+)\*\*/', '/`([^`]+)`/'], ['<s
             --on-accent:    var(--jml-on-accent, #fff);
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=219">
 </head>
 <body data-mobile-module="starters" data-mobile-page="starters-help">
     <?php include 'includes/header.php'; ?>
@@ -138,6 +138,6 @@ $para = fn(string $k) => preg_replace(['/\*\*([^*]+)\*\*/', '/`([^`]+)`/'], ['<s
             });
         });
     </script>
-    <script src="../assets/js/mobile.js?v=101"></script>
+    <script src="../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

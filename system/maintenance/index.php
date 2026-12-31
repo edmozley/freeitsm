@@ -92,7 +92,7 @@ foreach (getMaintenanceTools() as $tool) {
         }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
 </head>
@@ -168,6 +168,6 @@ foreach (getMaintenanceTools() as $tool) {
         });
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=101"></script>
+    <script src="../../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

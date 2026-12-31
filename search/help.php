@@ -48,7 +48,7 @@ $sections = ['overview' => 'What it searches', 'keywords' => 'Narrowing a search
     <style>
         body { --accent: var(--gs-accent, #455a64); --accent-hover: var(--gs-accent-hover, #37474f); --accent-soft: var(--gs-accent-soft, #eceff1); --on-accent: var(--gs-on-accent, #fff); }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=219">
 </head>
 <body>
     <?php include __DIR__ . '/includes/header.php'; ?>
@@ -184,6 +184,6 @@ $sections = ['overview' => 'What it searches', 'keywords' => 'Narrowing a search
             });
         });
     </script>
-    <script src="../assets/js/mobile.js?v=101"></script>
+    <script src="../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

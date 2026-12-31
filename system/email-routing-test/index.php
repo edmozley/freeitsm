@@ -102,7 +102,7 @@ $translationNamespaces = ['common', 'system'];
         [data-theme-mode="dark"] .rt-step.fired .rt-s-name { color: #86efac; }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
 </head>
 <body data-mobile-module="system" data-mobile-page="email-routing-test">
     <?php include '../includes/header.php'; ?>
@@ -277,6 +277,6 @@ $translationNamespaces = ['common', 'system'];
 
     loadMailboxes();
     </script>
-    <script src="../../assets/js/mobile.js?v=101"></script>
+    <script src="../../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

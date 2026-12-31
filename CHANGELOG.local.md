@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3887 | Problem Management, mobile | Improvement | On a phone an open problem has one bottom bar - Back, Edit, Link (Link incident, Link change in a small list) and More actions (Draft root cause, Delete) - instead of the Back link and two rows of boxed buttons; its number sits in the title where the problem count was, its status is a Status field in Details, Add a note is in More actions and opens a full-screen note box, the Link incident / Link change lists fill the screen, Detect problems is on the list's bar, and every Problems field is 16px so the iPhone no longer zooms in and spills the page off the screen (Ed's requests). Desktop pixel-identical. mobile.js v=103, mobile.css v=219. |
 | 3886 | System (Cost centres), REST API | Improvement | A cost centre's observers travel in the export and the import (an Observers column of people group names, semicolons between them, the whole list per cost centre; no column = unchanged, an unknown name stops the import) and through the REST API - every cost centre lists its observers, POST/PATCH take observers or observer_group_ids, /cost-centres/sync takes observers, and GET/PUT /cost-centres/observe-all reads and sets the groups who observe every cost centre (all-companies keys only) - so a long observer list can be kept up to date from a spreadsheet or another system. |
 
 

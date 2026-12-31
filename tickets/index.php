@@ -87,7 +87,7 @@ if ($miTicket['on']) {
     <link rel="stylesheet" href="../assets/css/ticket-links-groups.css?v=2">   <?php /* GH #650 */ ?>
     <link rel="stylesheet" href="../assets/css/ticket-work-todo.css?v=2">     <?php /* GH #654 */ ?>
     <link rel="stylesheet" href="../assets/css/ticket-service-interruption.css?v=1">     <?php /* GH #653 */ ?>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=219">
     <link rel="stylesheet" href="../assets/css/data-table.css?v=7">
     <link rel="stylesheet" href="../assets/css/tickets-table.css?v=4">
 <?php
@@ -1389,7 +1389,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/ticket-participants.js?v=5"></script>
     <script src="../assets/js/ticket-forms.js?v=7"></script>
     <script src="../assets/js/tickets-table.js?v=7"></script>
-    <script src="../assets/js/mobile.js?v=101"></script>
+    <script src="../assets/js/mobile.js?v=103"></script>
     <script>
     // Auto-check mailboxes every 60 seconds - and refresh the inbox whenever
     // ANYTHING new has arrived, however it came in.

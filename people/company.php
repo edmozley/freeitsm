@@ -128,6 +128,6 @@ $sections = $data['sections'] ?? [];
     </script>
     <script src="<?php echo BASE_URL; ?>assets/js/toast.js"></script>
     <?php endif; ?>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=101"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=103"></script>
 </body>
 </html>

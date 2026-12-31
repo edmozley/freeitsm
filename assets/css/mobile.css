@@ -3595,6 +3595,70 @@
        — keeps both panes side by side. */
     body[data-pm-pane="detail"] .pm-sidebar { display: none; }
 
+    /* 22p - POLISH (2026-12-31, Ed: "when you view a problem can you put back, edit,
+       link etc as buttons in the task bar"). An open problem has ONE bottom bar,
+       built in initProblemsMobile - Back, Edit, Link (popup), More actions (popup) -
+       the same bar and the same rule as an open asset (14c). While it shows, the
+       heading's Back link, the two rows of boxed buttons and the list's Search /
+       Filter bar go. body.m-pm-bar-on is set only on a phone with a problem open. */
+    body.m-pm-bar-on > .m-pm-detail-bar:not([hidden]) { display: flex; position: sticky; bottom: 0; z-index: 50; }
+    body.m-pm-bar-on > .mobile-taskbar-shared,
+    body.m-pm-bar-on .pm-detail-head > a,
+    body.m-pm-bar-on .pm-detail-head + div:has(> button[onclick^="pmEditCurrent"]),
+    body.m-pm-bar-on .pm-detail-head .pm-num,
+    body.m-pm-bar-on .pm-detail-head .pm-badge,
+    body.m-pm-bar-on .pm-detail-head .pm-ke,
+    body.m-pm-bar-on .action-row-title .m-title-count { display: none !important; }
+    /* Ed: the number goes up into the title in place of the count, the status pill
+       into Details as a Status field (both built in initProblemsMobile) - the
+       heading is the title alone, full width. */
+    body.m-pm-bar-on .pm-detail-head h1 { flex: 1 1 100%; margin: 0; }
+    body.m-pm-bar-on .m-pm-status .pm-field-val { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px); }
+    /* Ed: Add a note is in More actions, and the note box opens as a full-screen
+       sheet (body.m-pm-note-open) - Notes on top, the box taking the screen, Cancel
+       and Add at the bottom. The heading and Cancel exist only on a phone. */
+    body.m-pm-bar-on:not(.m-pm-note-open) .pm-note-add { display: none !important; }
+    body.m-pm-note-open .pm-note-add {
+        position: fixed;
+        inset: 0;
+        z-index: 1300;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-3, 12px);
+        margin: 0;
+        padding: var(--space-4, 16px);
+        padding-bottom: calc(var(--space-4, 16px) + env(safe-area-inset-bottom, 0px));
+        background: var(--surface, #fff);
+    }
+    body.m-pm-note-open .pm-note-add textarea {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        box-sizing: border-box;
+        resize: none;
+        /* 16px is REQUIRED, not a look (Ed saw it on his phone): --font-size-lg is
+           14px, and iOS zooms in on any field under 16px, so this full-screen sheet
+           spilled off the screen - the trap #noteModal's textarea documents above. */
+        font-size: 16px;
+    }
+    /* No Problems field may be under 16px on a phone: iOS zooms in on focus and the
+       page or sheet spills off the screen (Ed hit it in the note sheet, 2026-12-31). The
+       page's fields and its four dialogs' (the Link searches inherit the page's 14px). */
+    .pm-container input:not([type="checkbox"]):not([type="radio"]),
+    .pm-container textarea,
+    .pm-container select,
+    #pmLinkModal input[type="text"],
+    #pmLinkChangeModal input[type="text"],
+    #pmCloseModal input:not([type="checkbox"]):not([type="radio"]),
+    #pmCloseModal textarea,
+    #pmCloseModal select,
+    #pmSuggestModal input:not([type="checkbox"]):not([type="radio"]),
+    #pmSuggestModal select { font-size: 16px; }
+    .m-pm-note-head { font-size: var(--font-size-lg, 16px); font-weight: 600; color: var(--text, #222); }
+    .m-pm-note-actions { display: flex; justify-content: flex-end; gap: var(--space-3, 12px); }
+    .m-pm-note-actions .pm-btn { min-height: 44px; padding-left: var(--space-5, 20px); padding-right: var(--space-5, 20px); }
+
     /* Title, the AI button and the count fought over one line. */
     .pm-list-head {
         flex-wrap: wrap;
@@ -16727,6 +16791,22 @@
         flex: 1 1 auto;
         min-height: 0;
         max-height: none;
+    }
+    /* Problems' Link incident / Link change (2026-12-31, Ed: "please make sure the
+       panel uses the full height"). Its own .pm-modal (LAYER 22 makes it the whole
+       screen), and the lists carry an INLINE max-height: 52vh - hence !important. */
+    .pm-modal-content:has(> .pm-modal-body > #pmLinkList, > .pm-modal-body > #pmLinkChangeList) { height: 100%; }
+    .pm-modal-body:has(> #pmLinkList, > #pmLinkChangeList) {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .pm-modal-body > #pmLinkList,
+    .pm-modal-body > #pmLinkChangeList {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none !important;
     }
     /* Each ticket: number and status on the top line, the subject under it,
        instead of the number wrapping onto three lines. The subject is a bare

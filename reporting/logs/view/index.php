@@ -395,6 +395,6 @@ $translationNamespaces = ['common', 'reporting'];
         load().then(() => { if (run && run.outcome === 'running') setFollow(true); });
     })();
     </script>
-    <script src="<?php echo $path_prefix; ?>assets/js/mobile.js?v=101"></script>
+    <script src="<?php echo $path_prefix; ?>assets/js/mobile.js?v=103"></script>
 </body>
 </html>

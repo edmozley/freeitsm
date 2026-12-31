@@ -373,6 +373,6 @@ $ptT = fn(string $k) => t('system.pref_templates.' . $k);
         return { openEdit };
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=101"></script>
+    <script src="../../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

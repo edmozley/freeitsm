@@ -40,7 +40,7 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.' . $k));
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/starters.css?v=9">
     <link rel="stylesheet" href="../assets/css/task-side-panel.css?v=1">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=219">
 </head>
 <body data-mobile-module="starters" data-mobile-page="starters-case">
     <?php include 'includes/header.php'; ?>
@@ -112,6 +112,6 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.' . $k));
     <script src="../assets/js/task-side-panel.js?v=1"></script>
     <script src="../assets/js/starters-view.js?v=8"></script>
     <?php documentsPanelAssets('../'); ?>
-    <script src="../assets/js/mobile.js?v=101"></script>
+    <script src="../assets/js/mobile.js?v=103"></script>
 </body>
 </html>

@@ -80,7 +80,7 @@ $mayWrite = analystCanWriteModule($conn, $aid, 'assets');
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/money.js?v=1"></script>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=219">
 </head>
 <body>
     <?php include '../includes/header.php'; ?>

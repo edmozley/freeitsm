@@ -1237,6 +1237,7 @@
                 Promise.resolve(out).then(function () {
                     var dv = document.getElementById('pmDetailView');
                     if (dv && dv.style.display !== 'none') setPane('detail');
+                    if (typeof window.__mPmDecorate === 'function') window.__mPmDecorate();   // another problem opened from one already open
                 }).catch(function () { /* module already toasts */ });
                 return out;
             };
@@ -1251,9 +1252,147 @@
             };
         }
 
+        /* POLISH (2026-12-31, Ed: "when you view a problem can you put back, edit, link
+           etc as buttons in the task bar"). An open problem gets ONE bottom bar of the
+           shared kind, as an open asset or article has - Back, Edit, Link (Link incident,
+           Link change in the small popup) and More actions (Draft root cause, Delete) -
+           instead of the Back link in the heading, the two rows of boxed buttons and the
+           list's Search / Filter bar beneath. Every item presses the page's own button
+           (pmRenderDetail redraws them on each open, so they are found at the press),
+           so nothing acts differently; mobile.css (LAYER 22, 22p) hides the old pieces
+           only while body.m-pm-bar-on is set - a phone, a problem open. */
+        /** A button's words without the arrow or emoji in front ("← Back", "🤖 Draft root cause"). */
+        var pmBare = function (s) { return String(s || '').replace(/^[\s\u2190\u2039<\-]+/, '').replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '').trim(); };
+        var pmWord = function (key, fallback) {
+            return pmBare(typeof window.pmT === 'function' ? window.pmT(key, fallback) : fallback) || fallback;
+        };
+        var commonWord = function (key, fallback) {
+            var v = typeof window.tf === 'function' ? window.tf(key, fallback) : fallback;
+            return (!v || v === key) ? fallback : v;
+        };
+        /** The open problem's own button whose onclick starts with fn, or null. */
+        var pmOwn = function (fn) { return document.querySelector('#pmDetailView button[onclick^="' + fn + '"]'); };
+        var pdBar = document.createElement('div');
+        pdBar.setAttribute('role', 'toolbar');
+        pdBar.className = 'mobile-taskbar m-pm-detail-bar';   // not -shared: nothing else may adopt it
+        pdBar.hidden = true;
+        document.body.appendChild(pdBar);
+        var pdBtn = function (icon, label, onClick) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mobile-taskbar-btn';
+            b.setAttribute('aria-label', label);
+            b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg><span class="mobile-taskbar-label"></span>';
+            b.querySelector('.mobile-taskbar-label').textContent = label;
+            b.addEventListener('click', onClick);
+            pdBar.appendChild(b);
+            return b;
+        };
+        /** Popup items for the page's own buttons that exist now (Link change is absent with Changes off). */
+        var pdItems = function (fns) {
+            return fns.map(pmOwn).filter(Boolean).map(function (b) {
+                return { text: pmBare(b.textContent), current: false, pick: function () { b.click(); } };
+            });
+        };
+        pdBtn('<polyline points="15 18 9 12 15 6"/>', pmWord('detail.back', 'Back'), function () {
+            if (typeof window.pmBackToList === 'function') window.pmBackToList();
+        });
+        pdBtn('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>', pmWord('detail.edit', 'Edit'), function () {
+            var b = pmOwn('pmEditCurrent'); if (b) b.click();
+        });
+        var pdLink = pdBtn('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>', commonWord('common.ci_link.link', 'Link'), function () {});
+        mPolishPopup(pdBar, pdLink, function () { return pdItems(['pmLinkIncident', 'pmLinkChange']); });
+        var pdMore = pdBtn('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', commonWord('common.action_row.more', 'More actions'), function () {});
+        // Ed, 2026-12-31: "Move the add notes button to the more actions thing in the task
+        // bar and make the notes field full screen" - Add a note first, then the page's own.
+        mPolishPopup(pdBar, pdMore, function () {
+            var items = document.querySelector('#pmDetailView .pm-note-add') ? [{ text: pmWord('detail.note_ph', 'Add a note').replace(/[\u2026.]+$/, ''), current: false, pick: pmNoteOpen }] : [];
+            return items.concat(pdItems(['pmAiRootCause', 'pmDelete']));
+        });
+        /** The note box as a full-screen sheet: Notes on top, the box filling the screen, Cancel and Add below. */
+        function pmNoteOpen() {
+            document.body.classList.add('m-pm-note-open');
+            pmDecorate();
+            var ta = document.getElementById('pmNoteInput');
+            if (ta) ta.focus();
+        }
+        function pmNoteClose() { document.body.classList.remove('m-pm-note-open'); }
+        /** The bar shows only on a phone with a problem open. */
+        function syncPmBar() {
+            var on = mq.matches && document.body.getAttribute('data-pm-pane') === 'detail';
+            pdBar.hidden = !on;
+            document.body.classList.toggle('m-pm-bar-on', on);
+            pmDecorate();
+        }
+        /* Ed, 2026-12-31: "move the problem code up to replace where it says 10 problems
+           and move the 'new' pill into the details panel". The number is mirrored into
+           the action row title ("Problems - PRB-00228") in place of the count, which
+           mobile.css hides while the bar is on; the status (and Known error) pills are
+           copied into the Details panel as a Status field and hidden in the heading.
+           Both are shown with an inline display, so a desktop width never sees them;
+           the page redraws the panel on every open, so the field is added each time. */
+        var pmNumSpan = null;
+        function pmDecorate() {
+            var on = mq.matches && document.body.getAttribute('data-pm-pane') === 'detail';
+            var title = document.querySelector('body > .action-row .action-row-title');
+            if (title && !pmNumSpan) {
+                pmNumSpan = document.createElement('span');
+                pmNumSpan.className = 'action-row-count m-pm-num';
+                pmNumSpan.style.display = 'none';
+                title.appendChild(document.createTextNode(' '));
+                title.appendChild(pmNumSpan);
+            }
+            var num = document.querySelector('#pmDetailView .pm-detail-head .pm-num');
+            if (pmNumSpan) {
+                pmNumSpan.textContent = num ? (num.textContent || '').trim() : '';
+                pmNumSpan.style.display = on && pmNumSpan.textContent ? '' : 'none';
+            }
+            var head = document.querySelector('#pmDetailView .pm-detail-head');
+            var grid = document.querySelector('#pmDetailView .pm-section .pm-grid2');
+            if (on && head && grid && !grid.querySelector('.m-pm-status')) {
+                var pills = head.querySelectorAll('.pm-badge, .pm-ke');
+                if (pills.length) {
+                    var f = document.createElement('div');
+                    f.className = 'm-pm-status';
+                    f.innerHTML = '<div class="pm-field-label"></div><div class="pm-field-val"></div>';
+                    f.firstChild.textContent = pmWord('list.status', 'Status');
+                    Array.prototype.forEach.call(pills, function (p) { f.lastChild.appendChild(p.cloneNode(true)); });
+                    grid.appendChild(f);
+                }
+            }
+            var st = grid && grid.querySelector('.m-pm-status');
+            if (st) st.style.display = on ? '' : 'none';
+            // The note sheet's own pieces (a heading, Cancel beside Add), added to each new
+            // render of the box. A redraw - after Add, or another problem - closes it.
+            var box = document.querySelector('#pmDetailView .pm-note-add');
+            if (!box || box.getAttribute('data-m-sheet') !== '1') pmNoteClose();
+            if (on && box && box.getAttribute('data-m-sheet') !== '1') {
+                box.setAttribute('data-m-sheet', '1');
+                var h = document.createElement('div');
+                h.className = 'm-pm-note-head';
+                h.textContent = pmWord('detail.notes', 'Notes');
+                box.insertBefore(h, box.firstChild);
+                var acts = document.createElement('div');
+                acts.className = 'm-pm-note-actions';
+                var cancel = document.createElement('button');
+                cancel.type = 'button';
+                cancel.className = 'pm-btn';
+                cancel.textContent = commonWord('common.cancel', 'Cancel');
+                cancel.addEventListener('click', pmNoteClose);
+                acts.appendChild(cancel);
+                var add = box.querySelector('button[onclick^="pmAddNote"]');
+                if (add) acts.appendChild(add);
+                box.appendChild(acts);
+            }
+            if (box) Array.prototype.forEach.call(box.querySelectorAll('.m-pm-note-head, .m-pm-note-actions > button:first-child'), function (el) { el.style.display = on ? '' : 'none'; });
+            if (!on) pmNoteClose();
+        }
+        window.__mPmDecorate = pmDecorate;
+        if (window.MutationObserver) new MutationObserver(syncPmBar).observe(document.body, { attributes: true, attributeFilter: ['data-pm-pane'] });
+
         setPane('list');
         // Rotating to a desktop width must not leave the sidebar hidden.
-        var sync = function () { if (!mq.matches) document.body.removeAttribute('data-pm-pane'); };
+        var sync = function () { if (!mq.matches) document.body.removeAttribute('data-pm-pane'); syncPmBar(); };
         if (mq.addEventListener) { mq.addEventListener('change', sync); }
         else if (mq.addListener) { mq.addListener(sync); }
     }
@@ -7271,11 +7410,14 @@
           hide: ['.changes-sidebar'] },
         // Round 2: Problems - the same shape.
         { on: '.pm-container #pmStatusFilters',
-          buttons: [{ icon: 'search', proxy: '.pm-sidebar .search-btn' }],
+          // Ed, 2026-12-31: "Please move detect problems to task bar" - and with it gone the
+          // list's own head row holds nothing (its title and count are in the action row).
+          buttons: [{ icon: 'search', proxy: '.pm-sidebar .search-btn' },
+                    { icon: 'detect', proxy: '.pm-list-head button[onclick^="pmSuggest"]' }],
           quickSearch: { before: '#pmList', items: '#pmList .pm-card', carry: '#pmSearchTitle' },
           titleCount: { heading: '.pm-list-head h2', count: '#pmCount' },
           filters: { from: '.pm-sidebar', move: ['.pm-sidebar > h3', '#pmStatusFilters'] },
-          hide: ['.pm-sidebar'] },
+          hide: ['.pm-sidebar', '.pm-list-head'] },
         // Round 2: People - the Show / Company / Group drop-downs into the sheet,
         // and New from a row of its own to beside the search box.
         { on: '.ppl-layout #pplRows',
@@ -7384,13 +7526,15 @@
         // War Room (2026-12-31): its channels, Saved and the situation report.
         chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
         bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
-        report: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>'
+        report: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
+        // Problems (2026-12-31): Detect problems - a magnifier over a spark.
+        detect: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M11 7.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>'
     };
     (page.buttons || []).forEach(function (bd) {
         var src = document.querySelector(bd.proxy);
         if (!src) return;
         var words = bd.labelFrom ? document.querySelector(bd.labelFrom) : src;
-        addBtn(svg(ICONS[bd.icon] || ''), ((words && words.textContent) || '').replace(/[:\s]+$/, '').trim(), function () {
+        addBtn(svg(ICONS[bd.icon] || ''), ((words && words.textContent) || '').replace(/[:\s]+$/, '').replace(/^\s*\p{Extended_Pictographic}\uFE0F?\s*/u, '').trim(), function () {   // line icons, never the page's emoji ("🤖 Detect problems")
             var el = document.querySelector(bd.proxy);
             if (!el) return;
             // A date box opens its own picker (it is kept rendered for this - "vh" below).
