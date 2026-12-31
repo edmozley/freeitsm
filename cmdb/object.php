@@ -737,6 +737,13 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             color: var(--text, #111827);
         }
         .o2-modal-body { padding: 14px var(--space-5, 20px) var(--space-1, 4px); }
+        /* GH #639: the relationship diagram dialog. */
+        .o2-rd-intro { margin: 0 0 var(--space-3); color: var(--text-muted); font-size: var(--font-size-sm); }
+        .o2-rd-types { border: 0; padding: 0; margin: 0 0 var(--space-3); }
+        .o2-rd-types legend { display: flex; gap: var(--space-2); align-items: baseline; padding: 0; }
+        .o2-rd-all { border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--font-size-sm); cursor: pointer; padding: 0; }
+        .o2-rd-list { max-height: 30vh; overflow-y: auto; border: thin solid var(--border); border-radius: var(--radius-md); padding: var(--space-2); }
+        .o2-rd-check { display: flex; gap: var(--space-2); align-items: center; font-weight: 400; margin: var(--space-1) 0; }
         .o2-modal-actions {
             padding: var(--space-4, 16px) var(--space-5, 20px);
             display: flex; gap: 9px; justify-content: flex-end;
@@ -866,6 +873,37 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         </div>
     </div>
 
+    <!-- GH #639: the relationship diagram - how far out, which types, parent/children, property links. -->
+    <div class="o2-modal" id="o2RelDiagramModal">
+        <div class="o2-modal-box">
+            <div class="o2-modal-head"><?php echo htmlspecialchars(t('cmdb.relationship_diagram.heading')); ?></div>
+            <div class="o2-modal-body">
+                <p class="o2-rd-intro"><?php echo htmlspecialchars(t('cmdb.relationship_diagram.intro')); ?></p>
+                <div class="o2-field">
+                    <label for="o2RdDepth"><?php echo htmlspecialchars(t('cmdb.relationship_diagram.depth')); ?></label>
+                    <select id="o2RdDepth">
+                        <option value="1"><?php echo htmlspecialchars(t('cmdb.relationship_diagram.hops_1')); ?></option>
+                        <option value="2" selected><?php echo htmlspecialchars(t('cmdb.relationship_diagram.hops_2')); ?></option>
+                        <option value="3"><?php echo htmlspecialchars(t('cmdb.relationship_diagram.hops_3')); ?></option>
+                    </select>
+                </div>
+                <fieldset class="o2-field o2-rd-types">
+                    <legend><?php echo htmlspecialchars(t('cmdb.relationship_diagram.types')); ?>
+                        <button type="button" class="o2-rd-all" data-rd-all="1"><?php echo htmlspecialchars(t('cmdb.relationship_diagram.types_all')); ?></button>
+                        <button type="button" class="o2-rd-all" data-rd-all="0"><?php echo htmlspecialchars(t('cmdb.relationship_diagram.types_none')); ?></button></legend>
+                    <div id="o2RdTypes" class="o2-rd-list"></div>
+                </fieldset>
+                <label class="o2-rd-check"><input type="checkbox" id="o2RdParent" checked> <?php echo htmlspecialchars(t('cmdb.relationship_diagram.parent')); ?></label>
+                <label class="o2-rd-check"><input type="checkbox" id="o2RdProps" checked> <?php echo htmlspecialchars(t('cmdb.relationship_diagram.properties')); ?></label>
+                <small><?php echo htmlspecialchars(t('cmdb.relationship_diagram.cap')); ?></small>
+            </div>
+            <div class="o2-modal-actions">
+                <button type="button" class="o2-btn" onclick="closeRelDiagram()"><?php echo htmlspecialchars(t('cmdb.relationship_diagram.cancel')); ?></button>
+                <button type="button" class="o2-btn primary" id="o2RdCreate" onclick="createRelDiagram(this)"><?php echo htmlspecialchars(t('cmdb.relationship_diagram.create')); ?></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Add relationship -->
     <div class="o2-modal" id="o2RelModal">
         <div class="o2-modal-box">
@@ -991,7 +1029,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/knowledge-cmdb-links.js?v=1"></script>   <!-- GH #639 -->
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
-    <script src="object.js?v=27"></script>
+    <script src="object.js?v=28"></script>
     <script src="../assets/js/mobile.js?v=99"></script>
 </body>
 </html>

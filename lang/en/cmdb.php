@@ -312,6 +312,43 @@ return [
         'diagram_failed'   => 'Could not build the diagram.',
     ],
 
+    // GH #639 (@srinivasansanthosh): every relationship of a CI, both ways, 1-3 hops out,
+    // saved as a Network Mapper diagram. The Impact Diagram stays as it is.
+    'relationship_diagram' => [
+        'button'        => 'Relationships',
+        'button_title'  => 'Draw every CI connected to this one, as a Network Mapper diagram',
+        'heading'       => 'Relationship diagram',
+        'intro'         => 'Every CI connected to this one, in both directions, with each relationship\'s arrow in its own direction. It is saved as a Network Mapper diagram you can rearrange and share.',
+        'depth'         => 'How far out',
+        'hops_1'        => '1 hop - its own connections',
+        'hops_2'        => '2 hops',
+        'hops_3'        => '3 hops',
+        'types'         => 'Relationship types',
+        'types_all'     => 'All',
+        'types_none'    => 'None',
+        'parent'        => 'Include the parent and children',
+        'properties'    => 'Include CIs linked through properties',
+        'cap'           => 'Large estates are capped at the nearest 150 CIs, and the diagram says so.',
+        'create'        => 'Create',
+        'cancel'        => 'Cancel',
+        'building'      => 'Building…',
+        'empty'         => 'Nothing to draw - with these choices, no other CI is connected to this one.',
+        'failed'        => 'Could not build the diagram.',
+        'no_types'      => 'No relationship types yet.',
+        // Written onto the saved diagram.
+        'title'         => 'Relationships: {name}',
+        'partial'       => '(partial)',
+        'contains'      => 'contains',
+        'desc'          => 'Relationship diagram of "{name}": {count} connected CIs, {depth} hops out ({what}). Generated {date}.',
+        'desc_all_types'  => 'every relationship type',
+        'desc_some_types' => '{n} chosen relationship types',
+        'desc_parent_yes' => 'with parent and children',
+        'desc_parent_no'  => 'without parent and children',
+        'desc_props_yes'  => 'with property links',
+        'desc_props_no'   => 'without property links',
+        'desc_truncated'  => 'The estate is larger than this; only the nearest {max} CIs are shown.',
+    ],
+
     // GH #510: retiring a CI - it has left service, nothing is lost.
     'retire' => [
         'chip'            => 'Retired',
@@ -954,7 +991,7 @@ return [
         'synthesis_card2_body'  => 'The blast radius, drawn as a chain running left to right: this object, then everything one step away, then everything two steps away, and so on &mdash; so a server shows the databases it holds, then the applications depending on those, then the service your customers would notice. Every entry says how it was reached, so a surprising one can be traced rather than doubted. <strong>Only links you have marked as carrying a failure are followed</strong> &mdash; see Settings &rarr; Relationship Types. <strong>Open as diagram</strong> turns the whole thing into a Network Mapper diagram, laid out in rings by distance, which you can rearrange, annotate, version and export.',
         'synthesis_grades'      => '<strong>Clusters and failover.</strong> Where the chain passes through a relationship type marked <em>redundant membership</em> or <em>placement with failover</em>, each item is graded: <em>affected</em> (it goes down), <em>may be interrupted</em> (it can fail over, with a pause), <em>redundancy reduced</em> (a cluster lost a member but has others) or <em>unknown</em>. A hard dependency is never softened by a possible failover - the most severe grade wins. Underneath, the panel always lists what the analysis does not know: quorum, storage, capacity, and any member it assumed was available.',
         'synthesis_card3_title' => 'Connections',
-        'synthesis_card3_body'  => 'One panel for everything attached to this object: what points at it on the left, the object itself in the middle with its parent above and its descendants below, and what it points at on the right. It opens with a count of each <strong>kind</strong> &mdash; descendants, relationships, property links, parent &mdash; and every figure is shown including the zeroes, because &ldquo;none&rdquo; and &ldquo;we did not look&rdquo; are different answers. The counts are by kind rather than by direction because each kind is created a different way, and each carries its own control: relationships get <strong>+ Add</strong>, property links are set in Details, and the parent has its own button.',
+        'synthesis_card3_body'  => 'One panel for everything attached to this object: what points at it on the left, the object itself in the middle with its parent above and its descendants below, and what it points at on the right. It opens with a count of each <strong>kind</strong> &mdash; descendants, relationships, property links, parent &mdash; and every figure is shown including the zeroes, because &ldquo;none&rdquo; and &ldquo;we did not look&rdquo; are different answers. The counts are by kind rather than by direction because each kind is created a different way, and each carries its own control: relationships get <strong>+ Add</strong>, property links are set in Details, and the parent has its own button. <strong>Relationships</strong> (beside <strong>Open as diagram</strong>) draws every CI connected to this one as a Network Mapper diagram - every relationship type in both directions, each arrow in the relationship\'s own direction, plus the parent and children and CI-to-CI property links, 1 to 3 hops out (2 by default). The dialog lets you untick relationship types, parent and children or property links when the picture gets crowded; nothing is ever left out for good. The saved diagram\'s description says which CI it started from, how far out it went, what was included and when it was made.',
         'synthesis_card4_title' => 'Activity panel',
         'synthesis_card4_body'  => 'Open and recent closed tickets that reference this object &mdash; status pill in the lookup colour, priority, assignee, last update. Click any card to deep-link to the ticket.',
 

@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3881 | CMDB | Feature | A CI's page has Relationships beside Open as diagram: every CI connected to it - every relationship type both ways, each arrow in the relationship's own direction, plus parent and children and CI-to-CI property links - 1 to 3 hops out (2 by default), any of it untickable in the dialog, saved as a Network Mapper diagram whose description records the starting CI, depth, what was included and the date; the Impact Diagram is unchanged (#639, @srinivasansanthosh). |
 | 3880 | Major incidents | Fix | The Resolve and Stand down dialog showed its optional rows even when they did not apply - an empty checkbox and "Also move the 0 open child tickets" - because the rows' own display rule beat the hidden attribute; hidden rows now stay hidden. |
 | 3879 | Tickets | Feature | The Work tab's Everything to do starts with a Service line from the latest interruption - still down since when, or restored with the technical work done or still to do - linking to Time and SLA (#654 stage 3, #653). |
 | 3878 | Major incidents | Feature | Resolving a major incident offers to record Service restored on its ticket - filled in with now, editable, or untick to skip; not on Stand down, and not when a restoration is already recorded (#653, @Dr4inder). |

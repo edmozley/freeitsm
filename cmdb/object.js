@@ -431,7 +431,11 @@ function heroHtml(signal) {
         (window.CAN_MAKE_DIAGRAM
             ? '<button class="o2-btn" onclick="createImpactDiagram(this)">' +
                 '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h4a2 2 0 0 1 2 2v7"/></svg>' +
-                esc(window.t('cmdb.impact.open_as_diagram')) + '</button>'
+                esc(window.t('cmdb.impact.open_as_diagram')) + '</button>' +
+              // GH #639: every connection, both ways - beside the Impact Diagram, which stays.
+              '<button class="o2-btn" onclick="openRelDiagram()" title="' + esc(window.t('cmdb.relationship_diagram.button_title')) + '">' +
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>' +
+                esc(window.t('cmdb.relationship_diagram.button')) + '</button>'
             : '');
 
     return '<div class="o2-hero' + (obj.is_planned ? ' is-planned' : '') + '">' +
@@ -1268,6 +1272,63 @@ async function createImpactDiagram(btn) {
     } catch (err) {
         toast(err.message, true);
         if (btn) btn.disabled = false;
+    }
+}
+
+/* ---------------- GH #639: the relationship diagram ---------------- */
+
+/** Opens the dialog; the relationship types come from get_relationship_types.php, every one ticked. */
+async function openRelDiagram() {
+    const list = document.getElementById('o2RdTypes');
+    list.innerHTML = '';
+    document.getElementById('o2RdDepth').value = '2';
+    document.getElementById('o2RdParent').checked = true;
+    document.getElementById('o2RdProps').checked = true;
+    document.getElementById('o2RelDiagramModal').classList.add('active');
+    try {
+        const res = await fetch(API + 'get_relationship_types.php', { credentials: 'same-origin' });
+        const data = await res.json();
+        const types = (data.relationship_types || []).filter(rt => rt.is_active === undefined || Number(rt.is_active) === 1);
+        list.innerHTML = types.length
+            ? types.map(rt => '<label class="o2-rd-check"><input type="checkbox" value="' + Number(rt.id) + '" checked> ' + esc(rt.verb) + ' / ' + esc(rt.inverse_verb) + '</label>').join('')
+            : '<small>' + esc(window.t('cmdb.relationship_diagram.no_types')) + '</small>';
+        list.dataset.total = String(types.length);
+    } catch (e) { list.innerHTML = '<small>' + esc(window.t('cmdb.relationship_diagram.failed')) + '</small>'; }
+    setTimeout(() => document.getElementById('o2RdDepth').focus(), 0);
+}
+
+function closeRelDiagram() { document.getElementById('o2RelDiagramModal').classList.remove('active'); }
+
+document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-rd-all]');
+    if (!b) return;
+    document.querySelectorAll('#o2RdTypes input[type=checkbox]').forEach(c => { c.checked = b.dataset.rdAll === '1'; });
+});
+
+/** Builds the diagram through create_relationship_diagram.php and opens it in Network Mapper. */
+async function createRelDiagram(btn) {
+    const boxes = Array.from(document.querySelectorAll('#o2RdTypes input[type=checkbox]'));
+    const chosen = boxes.filter(c => c.checked).map(c => Number(c.value));
+    btn.disabled = true;
+    const label = btn.textContent;
+    btn.textContent = window.t('cmdb.relationship_diagram.building');
+    try {
+        const data = await postJson(API + 'create_relationship_diagram.php', {
+            object_id: OBJECT_ID,
+            depth: Number(document.getElementById('o2RdDepth').value) || 2,
+            // Every type ticked = null, so a type added later is included too.
+            type_ids: chosen.length === boxes.length ? null : chosen,
+            parent: document.getElementById('o2RdParent').checked,
+            properties: document.getElementById('o2RdProps').checked,
+        });
+        if (!data.success) {
+            throw new Error(data.error === 'empty_relationships' ? window.t('cmdb.relationship_diagram.empty') : (data.error || window.t('cmdb.relationship_diagram.failed')));
+        }
+        window.location.href = '../network-mapper/diagram.php?id=' + data.diagram_id + '&fit=1';
+    } catch (err) {
+        toast(err.message, true);
+        btn.disabled = false;
+        btn.textContent = label;
     }
 }
 
