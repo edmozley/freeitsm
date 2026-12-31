@@ -2576,6 +2576,7 @@ try {
             'sla_notify_assignee_at_warning'  => '1',
             'sla_notify_lead_at_breach'       => '1',
             'sla_first_response_definition'   => 'either',
+            'sla_stop_at_restoration'         => '0',   // GH #653: off - the clock stops at closure, as always
             // Shared secret for HTTP-triggered cron worker; random per install
             'sla_cron_token'                  => bin2hex(random_bytes(16)),
             // Min seconds between successful cron runs — protects against

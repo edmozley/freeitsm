@@ -91,6 +91,12 @@ function reportingViews(): array
                 'is_confidential'       => '1 for a confidential ticket (kept from the requester\'s managers). Its subject is NULL here.',
                 'merged_into_ticket_id' => 'The ticket it was merged into, or NULL. Leave these out to count each request once.',
                 'is_demo'               => '1 for demo data loaded by System -> Demo data. Leave these out of real reports.',
+                // GH #653: the service interruption - apart from the ticket's age (minutes_to_close) and effort.
+                'service_interruptions'      => 'How many service interruptions are recorded on the ticket (Time and SLA). 0 when none.',
+                'service_impact_started_utc' => 'When the first interruption\'s impact started, in UTC. NULL when not recorded.',
+                'service_first_restored_utc' => 'When service was first restored, in UTC. NULL when not recorded.',
+                'service_last_restored_utc'  => 'When service was last restored, in UTC. NULL when not recorded.',
+                'service_incomplete'         => '1 while an interruption is still open or a time is not known, 0 when every one is complete, NULL when none is recorded. The ticket\'s own total (Time and SLA, the case report, the REST API) counts overlapping minutes once.',
             ],
             'sql' => "SELECT
     t.id AS ticket_id,
@@ -122,7 +128,12 @@ function reportingViews(): array
     t.first_time_fix AS first_time_fix,
     CASE WHEN t.sensitivity = 'confidential' THEN 1 ELSE 0 END AS is_confidential,
     t.merged_into_id AS merged_into_ticket_id,
-    t.is_demo AS is_demo
+    t.is_demo AS is_demo,
+    (SELECT COUNT(*) FROM ticket_service_intervals si WHERE si.ticket_id = t.id) AS service_interruptions,
+    (SELECT MIN(si.impact_started_utc) FROM ticket_service_intervals si WHERE si.ticket_id = t.id) AS service_impact_started_utc,
+    (SELECT MIN(si.restored_utc) FROM ticket_service_intervals si WHERE si.ticket_id = t.id) AS service_first_restored_utc,
+    (SELECT MAX(si.restored_utc) FROM ticket_service_intervals si WHERE si.ticket_id = t.id) AS service_last_restored_utc,
+    (SELECT CASE WHEN COUNT(*) = 0 THEN NULL WHEN SUM(si.impact_started_utc IS NULL OR si.restored_utc IS NULL) > 0 THEN 1 ELSE 0 END FROM ticket_service_intervals si WHERE si.ticket_id = t.id) AS service_incomplete
 FROM tickets t
 LEFT JOIN tenants tn ON tn.id = " . sprintf($company, 't') . "
 LEFT JOIN ticket_statuses ts ON ts.id = t.status_id

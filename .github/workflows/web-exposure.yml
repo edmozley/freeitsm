@@ -199,6 +199,9 @@ jobs:
       # GH #654: the Work tab's "Everything to do" - wiring, Classic default, the checklist's own step rows. Files only.
       - name: ticket workspace work tab everything to do
         run: php tests/ticket-workspace-work-todo.php
+      # GH #653: service interruption times - the schema, the rules, the SLA policy, the Service line. Files only here.
+      - name: ticket service interruption
+        run: php tests/ticket-service-interruption.php
       # GH #645: the welcome tagline, Training at half width, the preview's own Light / Dark. No database.
       - name: portal designer tagline, training width and preview theme
         run: php tests/portal-designer-welcome-training.php

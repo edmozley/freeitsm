@@ -141,7 +141,7 @@ try {
         if (in_array($f, ['status', 'trash', 'ticket created'], true)) return 'status';
         if (in_array($f, ['owner', 'team', 'workspace'], true)) return 'assignment';
         if (in_array($f, ['priority', 'sensitivity'], true)) return 'priority';
-        if (str_starts_with($f, 'time ')) return 'time';
+        if (str_starts_with($f, 'time ') || $f === 'service interruption') return 'time';   // GH #653: on Time and SLA
         if (in_array($f, ['note added', 'note edited', 'note deleted'], true)) return 'notes';   // GH #626
         if ($f === 'viewed') return 'views';
         if (in_array($f, ['reply sent', 'email sent', 'reply edited', 'reply deleted'], true)) return 'replies';

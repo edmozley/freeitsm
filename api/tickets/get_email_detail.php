@@ -302,6 +302,21 @@ try {
         }
     } catch (Exception $e) { /* module not installed yet */ }
 
+    // GH #653: the service interruption summary - whether this type records it, and the
+    // durations - so the Time and SLA section only loads where there is something to show,
+    // and the Work tab's "Everything to do" can say whether the service is still down.
+    // The ticket itself was access-checked above.
+    try {
+        require_once '../../includes/services/ticket_service_interruption.php';
+        if (TicketServiceInterruption::ready($conn) && !empty($email['ticket_id'])) {
+            $siIntervals = TicketServiceInterruption::intervals($conn, (int)$email['ticket_id']);
+            $email['service_interruption'] = TicketServiceInterruption::summarise($siIntervals) + [
+                'enabled' => TicketServiceInterruption::typeRecords($conn, isset($email['ticket_type_id']) ? (int)$email['ticket_type_id'] : null),
+                'latest'  => $siIntervals ? end($siIntervals)['milestones'] : null,
+            ];
+        }
+    } catch (Throwable $e) { /* shown as not recorded */ }
+
     // Change Management: changes this incident is linked to (badge + link in the
     // reading pane). Degrades to [] if the module's tables aren't present yet.
     // change_number is derived (CHG-####) from the id, so only id/title/status here.

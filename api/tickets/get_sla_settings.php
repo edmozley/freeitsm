@@ -40,6 +40,7 @@ try {
         'sla_notify_assignee_at_warning',
         'sla_notify_lead_at_breach',
         'sla_first_response_definition',
+        'sla_stop_at_restoration',   // GH #653
     ];
     $placeholders = implode(',', array_fill(0, count($settingKeys), '?'));
     $stmt = $conn->prepare("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ($placeholders)");

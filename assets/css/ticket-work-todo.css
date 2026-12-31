@@ -49,3 +49,8 @@
 }
 .twd-failed .tlg-retry { border: thin solid var(--border); background: var(--surface); color: var(--accent); font: inherit; font-size: var(--font-size-sm, 12px);
                          border-radius: var(--radius-md, 6px); padding: 0 var(--space-2, 8px); cursor: pointer; }
+
+/* GH #653: the Service line - the latest interruption; still down reads as a warning. */
+.twd-service { margin: 0; color: var(--text); }
+.twd-service.is-down { color: var(--warning-text); font-weight: 600; }
+.twd-service .twd-showall { margin-left: var(--space-2, 8px); }

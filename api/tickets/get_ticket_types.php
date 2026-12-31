@@ -39,18 +39,22 @@ try {
 
     // Consumer-safe RESOLVED list (global-not-hidden + this company's own). On a
     // single-company / part-migrated install this returns every row, as before.
+    // GH #653: the "Record service interruption" switch, once Database Verification has added it.
+    require_once '../../includes/services/ticket_service_interruption.php';
+    $siReady = TicketServiceInterruption::typeFlagReady($conn);
     $rows = getTenantConfigRows(
         $conn, 'ticket_types', 'ticket_type', $activeId,
-        'id, name, description, is_active, display_order, tenant_id, created_datetime',
+        'id, name, description, is_active, display_order, tenant_id, created_datetime' . ($siReady ? ', records_service_interruption' : ''),
         '', 'display_order, name'
     );
     foreach ($rows as &$r) {
         $r['is_active'] = (bool)$r['is_active'];
         $r['scope']     = ($r['tenant_id'] === null) ? 'global' : 'company';
+        if ($siReady) $r['records_service_interruption'] = (int)$r['records_service_interruption'] === 1;
     }
     unset($r);
 
-    $resp = ['success' => true, 'ticket_types' => $rows, 'multi_tenant' => $multi];
+    $resp = ['success' => true, 'ticket_types' => $rows, 'multi_tenant' => $multi, 'service_ready' => $siReady];
 
     // The consolidated view (#1554). The list above is resolved for ONE company,
     // which is the right answer everywhere except a board holding several

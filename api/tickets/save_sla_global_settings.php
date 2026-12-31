@@ -43,6 +43,8 @@ try {
         'sla_notify_assignee_at_warning'  => !empty($data['sla_notify_assignee_at_warning']) ? '1' : '0',
         'sla_notify_lead_at_breach'       => !empty($data['sla_notify_lead_at_breach']) ? '1' : '0',
         'sla_first_response_definition'   => $data['sla_first_response_definition'] ?? null,
+        // GH #653: the resolution clock stops at the first Service restored. Off = as before.
+        'sla_stop_at_restoration'         => !empty($data['sla_stop_at_restoration']) ? '1' : '0',
     ];
 
     // Normalise enforce_from: empty/null → NULL in DB; otherwise convert to MySQL DATETIME

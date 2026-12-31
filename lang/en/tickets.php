@@ -223,6 +223,11 @@ return [
         'time_removed' => 'Removed {time} logged for {date}',
         'time_changed' => 'Changed time logged: {from} → {to}',
         'time_note_changed' => 'Changed the note of the time logged for {date}',
+        // GH #653: a service interruption milestone entered or corrected.
+        'service_set'       => 'Interruption {n}: {milestone} recorded as {to}',
+        'service_changed'   => 'Interruption {n}: {milestone} corrected from {from} to {to}',
+        'service_cleared'   => 'Interruption {n}: {milestone} cleared (was {from})',
+        'service_reason'    => 'Reason: {reason}',
         'and_note'     => '(and its note)',
         'note_internal'=> 'Added an internal note',
         'note_shared'  => 'Added a note shared with the requester',
@@ -1305,6 +1310,57 @@ return [
         'already_linked'     => '{name} is already linked',
     ],
 
+    // GH #653: Service interruption on the Time and SLA tab - when the impact started, when
+    // service was restored and when the technical work was done, apart from ticket age and effort.
+    'service_interruption' => [
+        'title'            => 'Service interruption',
+        'interval'         => 'Interruption {n}',
+        'impact_started'   => 'Impact started',
+        'restored'         => 'Service restored',
+        'technical_done'   => 'Technical work done',
+        'not_recorded'     => 'Not recorded yet',
+        'still_open'       => 'still interrupted',
+        'before_ticket'    => 'before the ticket was opened',
+        'recorded_by'      => 'recorded {when} by {name}',
+        'total'            => '{time} across {n} interruptions',
+        'total_one'        => '{time}',
+        'incomplete'       => 'incomplete - an interruption is still open or a time is not known',
+        'none_yet'         => 'No interruption recorded yet.',
+        'impact'           => 'Impact {time}',
+        'technical'        => 'technical work done after {time}',
+        'apart'            => 'Ticket opened {opened} · closed {closed} - the ticket\'s age and the time booked are counted separately.',
+        'not_closed'       => 'not yet',
+        'record'           => 'Record',
+        'edit'             => 'Edit',
+        'add'              => 'Another interruption',
+        'now'              => 'Now',
+        'save'             => 'Save',
+        'cancel'           => 'Cancel',
+        'clear'            => 'Clear',
+        'when_label'       => 'When ({zone})',
+        'note_label'       => 'Note (optional)',
+        'reason_label'     => 'Why is it being corrected?',
+        'history'          => 'History',
+        'history_set'      => '{milestone} recorded as {to}',
+        'history_changed'  => '{milestone} corrected from {from} to {to}',
+        'history_cleared'  => '{milestone} cleared (was {from})',
+        'history_note'     => '{milestone}: note changed',
+        'history_by'       => '{when} by {name}',
+        'load_failed'      => 'The service interruption could not be loaded.',
+        'save_failed'      => 'It could not be saved: {message}',
+        'unknown'          => 'unknown',
+        'errors' => [
+            'reason_required'        => 'Say why the recorded time is being corrected.',
+            'restored_before_start'  => 'Service cannot be restored before the impact started.',
+            'technical_before_start' => 'Technical work cannot be done before the impact started.',
+            'in_future'              => 'A time cannot be in the future.',
+            'missing_time'           => 'Enter the time, or leave it unset until it is known.',
+            'invalid_time'           => 'That is not a valid date and time.',
+            'not_enabled'            => 'This ticket type does not record service interruptions.',
+            'not_ready'              => 'Run Database Verification first.',
+        ],
+    ],
+
     // Time-tracking section in the reading pane.
     'time_entries' => [
         'section_title'        => 'Time Entries',
@@ -1394,6 +1450,11 @@ return [
 
     // tickets/settings/index.php — admin settings page (tabs + section headings)
     'settings' => [
+        // GH #653: per ticket type, in the type dialog.
+        'service_interruption' => [
+            'label' => 'Record service interruption',
+            'help'  => 'Tickets of this type show a Service interruption section on Time and SLA: when the impact started, when service was restored and when the technical work was done. Off by default; nothing else changes.',
+        ],
         // Oversized inbound emails (GH #170). The LIMITS live in System -> Security.
         'oversize' => [
             'heading'         => 'When an email is too large',
@@ -2600,6 +2661,10 @@ return [
             'notifications_label'    => 'Notifications',
             'notify_assignee'        => 'Email the assignee at warning threshold',
             'notify_lead'            => 'Email the team lead at breach',
+            // GH #653: an explicit policy, off by default.
+            'restoration_label'      => 'Service restoration',
+            'restoration_stop'       => 'Stop the resolution clock at Service restored',
+            'restoration_help'       => 'Off: the resolution clock stops when the ticket is closed, as always. On: for tickets that record a service interruption, the first Service restored stops it - the usual target still decides whether it was met. The ticket itself stays open.',
             'save_global'            => 'Save global settings',
             'targets_heading'        => 'SLA targets per priority',
             'targets_intro'          => 'Response and resolution times for each ticket priority. Times are in minutes (60 = 1 hour, 240 = 4 hours, 1440 = 1 day). The calendar determines which business hours the clock ticks against. Leave blank to skip that target.',
@@ -3830,7 +3895,9 @@ return [
             'ws_tasks'  => '<strong>Linked tasks open in place:</strong> click a task on the <strong>Work</strong> tab and its own editor opens there - checklists, forms, procedures, subtasks, comments and documents included. <strong>Open separately</strong> opens it in its own window as before; Ctrl-click does the same. You need access to Tasks to edit it.',
             // GH #650 (@Dr4inder): the Links tab grouped by kind of record.
             'ws_links'  => '<strong>The Links tab, grouped:</strong> choose <strong>Grouped</strong> at the top of the <strong>Links</strong> tab for a section per kind of record - tasks, changes, problems, tickets, configuration items, equipment and the rest - each with a count and the details that matter for it: a task\'s status, owner and subtasks, a change\'s status, risk and planned start, a configuration item\'s class. Open work comes first; many configuration items are grouped by class. <strong>+ Link</strong> adds another of that kind, and <strong>Unlink</strong> is in each row\'s <strong>&#8943;</strong> menu and asks first - the record itself is kept. <strong>Badges</strong> goes back to the strip. It is your own choice and is remembered; the reading pane always shows the strip.',
-            'ws_work'   => '<strong>The Work tab, everything to do:</strong> choose <strong>Everything to do</strong> at the top of the <strong>Work</strong> tab to see what is left, in order - open tasks; for each checklist only the mandatory steps still to do, ticked right there (<strong>Show all</strong> for the rest, and a short line when only optional steps remain); the open problems and changes with their status, known error, the change recorded as the fix and the risk (or <em>Risk not assessed</em>); forms still to fill in or resume. Everything finished is under <strong>Completed work</strong>, closed. Click a problem or change to read it beside the list. <strong>Classic</strong> goes back to the usual Work tab. It is your own choice and is remembered.',
+            'ws_work'   => '<strong>The Work tab, everything to do:</strong> choose <strong>Everything to do</strong> at the top of the <strong>Work</strong> tab to see what is left, in order - open tasks; for each checklist only the mandatory steps still to do, ticked right there (<strong>Show all</strong> for the rest, and a short line when only optional steps remain); the open problems and changes with their status, known error, the change recorded as the fix and the risk (or <em>Risk not assessed</em>); forms still to fill in or resume. Everything finished is under <strong>Completed work</strong>, closed. Click a problem or change to read it beside the list. <strong>Classic</strong> goes back to the usual Work tab. When the ticket records a service interruption, a <strong>Service</strong> line at the top says whether the service is still down or when it was restored. It is your own choice and is remembered.',
+            // GH #653 (@Dr4inder): service interruption times.
+            'ws_service' => '<strong>Service interruption:</strong> for ticket types where <strong>Tickets -> Settings -> Types -> Record service interruption</strong> is ticked (off by default), <strong>Time and SLA</strong> records when the impact started, when service was restored and when the technical work was done - each with its time in your zone, who recorded it, when, and an optional note. A start before the ticket was opened is fine; an unknown time stays unset; restored or technical work done before the start is refused. Correcting a recorded time asks why, and the history keeps every entry. <strong>Another interruption</strong> records a recurrence. The total adds the interruptions up, counting overlapping minutes once, and says when it is incomplete; it is kept apart from the ticket\'s age and the time booked. Recording a time never changes the status, closes the ticket or tells anyone. Resolving a major incident offers to record Service restored on its ticket. With <strong>Tickets -> Settings -> SLA -> Stop the resolution clock at Service restored</strong> (off by default) the first restoration stops the resolution clock.',
             // GH #651 (@Dr4inder): a linked record opened beside the list.
             'ws_open'   => '<strong>Look without leaving the ticket:</strong> in the grouped Links tab, click a change, a problem or a configuration item and it opens beside the list - its status and details, and for a configuration item its properties, its relationships and the open work on it. Nothing in it can be changed there; <strong>Open in the CMDB</strong>, <strong>Open the change</strong> or <strong>Open the problem</strong> opens the full record in a new tab, as does a Ctrl-click or a middle-click on the row. <strong>Close</strong> or Esc goes back to the row you were on. It shows only what the record\'s own page would show you.',
             'ws_safe'   => '<strong>Nothing half-typed is lost:</strong> moving to another ticket, or switching the workspace off, with a reply, a note or a task change unsaved asks you first, and waits for anything still saving.',
@@ -4657,6 +4724,15 @@ return [
             'resume'         => 'Resume',
             'fill'           => 'Fill in',
             'review'         => 'Review',
+            // GH #653: the Service line, from the latest interruption on Time and SLA.
+            'service'            => 'Service',
+            'service_down'       => 'Interrupted since {when}',
+            'service_down_n'     => 'Interrupted again since {when} (interruption {n})',
+            'service_restored'   => 'Restored {when}',
+            'service_tech_done'  => 'technical work done {when}',
+            'service_tech_left'  => 'technical work still to do',
+            'service_total'      => 'total impact {time} across {n} interruptions',
+            'service_open'       => 'Time and SLA',
         ],
         'links_view'      => [
             'label'          => 'View',

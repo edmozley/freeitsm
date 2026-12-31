@@ -140,6 +140,25 @@ window.TicketWorkTodo = (function () {
         const done = [];   // rows for Completed work, gathered as each section is drawn
         let html = '';
 
+        // 0. Service (GH #653) - from the LATEST interruption: one still open takes precedence
+        //    over an earlier "restored" (@Dr4inder). Omitted when nothing is recorded.
+        const si = email && email.service_interruption;
+        const last = si && si.latest;
+        if (last && ((last.impact_started || {}).utc || (last.restored || {}).utc)) {
+            const dt = v => (v && window.fmtDateTime ? window.fmtDateTime(v) : (v || ''));
+            const parts = [];
+            if (!(last.restored || {}).utc) {
+                parts.push(si.count > 1 ? T('service_down_n', {when: dt(last.impact_started.utc), n: si.count}) : T('service_down', {when: dt(last.impact_started.utc)}));
+            } else {
+                parts.push(T('service_restored', {when: dt(last.restored.utc)}));
+                parts.push((last.technical_done || {}).utc ? T('service_tech_done', {when: dt(last.technical_done.utc)}) : T('service_tech_left'));
+            }
+            if (si.count > 1 && si.impact_minutes != null && typeof auditMinutes === 'function') parts.push(T('service_total', {time: auditMinutes(si.impact_minutes), n: si.count}));
+            const down = !(last.restored || {}).utc;
+            html += section('service', T('service'), null,
+                `<p class="twd-service${down ? ' is-down' : ''}">${esc(parts.join(' · '))} <button type="button" class="twd-showall" data-time>${esc(T('service_open'))}</button></p>`);
+        }
+
         // 1. Open tasks - a click opens the existing editor in place (its unsaved-change guard included).
         if (on('tasks')) {
             const open = [], closed = [];
@@ -250,6 +269,7 @@ window.TicketWorkTodo = (function () {
             if (retry.dataset.retry === 'checklists' && typeof loadTicketChecklists === 'function') loadTicketChecklists(ticketId);
             return;
         }
+        if (e.target.closest('[data-time]')) { window.TicketWorkspace?.activate('time', true); return; }   // GH #653
         const all = e.target.closest('[data-showall]');
         if (all) {
             const id = Number(all.dataset.showall), set = opened();
@@ -304,5 +324,8 @@ window.TicketWorkTodo = (function () {
         }
     }
 
-    return {mount, render, view};
+    /** Redraw from the ticket data, e.g. after Time and SLA recorded a service time (GH #653). */
+    function refresh() { schedule(); }
+
+    return {mount, render, view, refresh};
 })();

@@ -1190,6 +1190,7 @@ return [
             'col_analyst'       => 'Analyst column',
             'col_category'      => 'Category column',
             'col_closed'        => 'Closed column',
+            'col_service'       => 'Service impact column',   // GH #653
             'services'          => 'Services',
             'strip'             => 'Daily bars',
             'incidents'         => 'Incidents under each service',
@@ -1643,6 +1644,8 @@ return [
             'retired'       => 'Retired',
             'reason'        => 'Reason',
             'ticket'        => 'Ticket',
+            'service_impact' => 'Service impact',
+            'service_impact_incomplete' => '{time} (incomplete)',
             'subject'       => 'Subject',
             'status'        => 'Status',
             'priority'      => 'Priority',

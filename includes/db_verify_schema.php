@@ -500,6 +500,8 @@ return [
         'tenant_id'         => 'INT NULL',
         'created_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
+        // GH #653: tickets of this type show "Service interruption" on Time and SLA. Off by default.
+        'records_service_interruption' => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
 
     // GH #230: the type a new ticket gets when nobody chose one - see
@@ -1198,6 +1200,48 @@ return [
         'is_active'           => 'TINYINT(1) NOT NULL DEFAULT 1',
         'created_datetime'    => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'    => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+    ],
+
+    // GH #653: service interruptions on a ticket - one row per interruption; each milestone
+    // keeps its value (UTC), zone, note, who recorded it and when. NULL = not known yet.
+    // See includes/services/ticket_service_interruption.php.
+    'ticket_service_intervals' => [
+        'id'                      => 'INT NOT NULL AUTO_INCREMENT',
+        'ticket_id'               => 'INT NOT NULL',
+        'seq'                     => 'INT NOT NULL DEFAULT 1',
+        'impact_started_utc'      => 'DATETIME NULL',
+        'impact_started_tz'       => 'VARCHAR(64) NULL',
+        'impact_started_note'     => 'VARCHAR(500) NULL',
+        'impact_started_by'       => 'INT NULL',
+        'impact_started_recorded' => 'DATETIME NULL',
+        'restored_utc'            => 'DATETIME NULL',
+        'restored_tz'             => 'VARCHAR(64) NULL',
+        'restored_note'           => 'VARCHAR(500) NULL',
+        'restored_by'             => 'INT NULL',
+        'restored_recorded'       => 'DATETIME NULL',
+        'technical_done_utc'      => 'DATETIME NULL',
+        'technical_done_tz'       => 'VARCHAR(64) NULL',
+        'technical_done_note'     => 'VARCHAR(500) NULL',
+        'technical_done_by'       => 'INT NULL',
+        'technical_done_recorded' => 'DATETIME NULL',
+        'created_by'              => 'INT NULL',
+        'created_datetime'        => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
+    // GH #653: every entry and correction of a milestone (the first entry too). Never changed.
+    'ticket_service_interval_history' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'interval_id'      => 'INT NOT NULL',
+        'ticket_id'        => 'INT NOT NULL',
+        'milestone'        => 'VARCHAR(20) NOT NULL',
+        'old_utc'          => 'DATETIME NULL',
+        'new_utc'          => 'DATETIME NULL',
+        'old_note'         => 'VARCHAR(500) NULL',
+        'new_note'         => 'VARCHAR(500) NULL',
+        'tz'               => 'VARCHAR(64) NULL',
+        'reason'           => 'VARCHAR(500) NULL',
+        'changed_by'       => 'INT NULL',
+        'changed_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
     // Multi-tenancy foundation — a single install can host multiple client

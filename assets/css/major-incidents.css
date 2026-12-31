@@ -221,3 +221,8 @@ body.mi-help { --accent: var(--mi-accent); --accent-hover: var(--mi-accent-hover
 .mi-ticket-banner.mi-suggest-banner { background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-border); }
 .mi-ticket-banner.mi-suggest-banner a { color: var(--warning-text); }
 .mi-ticket-banner.mi-suggest-banner .mi-link { color: var(--warning-text); text-decoration: underline; }
+
+/* GH #653: Resolve's "Record Service restored on the ticket at" - the time beside the tick. */
+.mi-restored { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); }
+.mi-restored[hidden] { display: none; }
+.mi-restored input[type="datetime-local"] { font: inherit; }

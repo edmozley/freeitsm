@@ -150,6 +150,9 @@ return [
         'skip_no_mailbox' => '{number} (no mailbox)',
         'message_failed' => 'Failed: {list}',
         'resolve_children' => 'Also move the {n} open child tickets to {status}',
+        // GH #653: Resolve offers the ticket's Service restored time (edit, confirm or untick to skip).
+        'record_restored'        => 'Record Service restored on {number} at',
+        'record_restored_failed' => 'The incident is resolved, but Service restored could not be recorded on the ticket: {message}',
         'resolve_children_always' => 'The {n} open child tickets will move to {status} with it.',
     ],
 

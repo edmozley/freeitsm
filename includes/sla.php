@@ -152,7 +152,10 @@ function sla_get_state(PDO $conn, int $ticket_id): array {
 
     // --- 7. Resolution SLA ---
     if (!empty($priority['sla_resolution_minutes'])) {
-        $state['resolution'] = sla_compute_resolution($ticket, $priority, $calendar, $timeline);
+        // GH #653: the opt-in policy "Stop the resolution clock at Service restored" - the first
+        // confirmed restoration stops it; the usual target still decides whether it was met.
+        $restoredAt = ($settings['sla_stop_at_restoration'] ?? '0') === '1' ? sla_first_restored($conn, $ticket_id) : null;
+        $state['resolution'] = sla_compute_resolution($ticket, $priority, $calendar, $timeline, $restoredAt);
     }
 
     $state['enabled'] = true;
@@ -232,7 +235,7 @@ function sla_compute_response(PDO $conn, array $ticket, array $priority, array $
  * @param array $calendar  the SLA calendar from sla_load_calendar(): timezone, hours, holidays
  * @param array $timeline  status segments [{start: DateTimeImmutable UTC, status: name, pauses: bool}], oldest first
  */
-function sla_compute_resolution(array $ticket, array $priority, array $calendar, array $timeline): array {
+function sla_compute_resolution(array $ticket, array $priority, array $calendar, array $timeline, ?string $restoredAt = null): array {
     $target = (int)$priority['sla_resolution_minutes'];
     $createdAt = $timeline[0]['start'];
 
@@ -250,6 +253,15 @@ function sla_compute_resolution(array $ticket, array $priority, array $calendar,
         }
     }
 
+    // GH #653: with the policy on, Service restored stops the clock if it came first. A restoration
+    // recorded before the ticket was opened stops it at the opening (nothing elapsed).
+    $stoppedBy = $closedAt ? 'closed' : null;
+    if ($restoredAt !== null) {
+        $r = new DateTimeImmutable($restoredAt, new DateTimeZone('UTC'));
+        if ($r < $createdAt) $r = $createdAt;
+        if ($closedAt === null || $r < $closedAt) { $closedAt = $r; $stoppedBy = 'restored'; }
+    }
+
     $clockEnd = $closedAt ?: new DateTimeImmutable('now', new DateTimeZone('UTC'));
     $elapsed = sla_elapsed_business_minutes($timeline, $createdAt, $clockEnd, $calendar);
 
@@ -265,7 +277,23 @@ function sla_compute_resolution(array $ticket, array $priority, array $calendar,
         'breached'           => $breached,
         'achieved_at'        => $closedAt ? $closedAt->format('Y-m-d H:i:s') : null,
         'achieved_minutes'   => $closedAt ? $elapsed : null,
+        'stopped_by'         => $stoppedBy,   // GH #653: 'closed', 'restored' or null (running)
     ];
+}
+
+/**
+ * GH #653: the first recorded Service restored of a ticket (UTC), or null - read here rather
+ * than through TicketServiceInterruption so the SLA engine loads nothing of the tickets service.
+ */
+function sla_first_restored(PDO $conn, int $ticketId): ?string {
+    try {
+        $s = $conn->prepare("SELECT MIN(restored_utc) FROM ticket_service_intervals WHERE ticket_id = ? AND restored_utc IS NOT NULL");
+        $s->execute([$ticketId]);
+        $v = $s->fetchColumn();
+        return $v ? (string)$v : null;
+    } catch (Throwable $e) {
+        return null;   // the table is not there before Database Verification
+    }
 }
 
 /**
@@ -371,6 +399,7 @@ function sla_load_settings(PDO $conn): array {
         'sla_notify_assignee_at_warning',
         'sla_notify_lead_at_breach',
         'sla_first_response_definition',
+        'sla_stop_at_restoration',   // GH #653
     ];
     $ph = implode(',', array_fill(0, count($keys), '?'));
     $stmt = $conn->prepare("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ($ph)");

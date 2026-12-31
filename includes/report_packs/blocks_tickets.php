@@ -263,7 +263,7 @@ function rpTicketsKpis(PDO $conn, int $analystId, array $o, array $range, $tenan
 function rpTicketsList(PDO $conn, int $analystId, array $o, array $range, $tenant): array
 {
     [$where, $params] = rpTicketWhere($conn, $analystId, $o['basis'], $range, $tenant);
-    $sql = "SELECT t.ticket_number, t.subject, t.created_datetime, t.closed_datetime,
+    $sql = "SELECT t.id, t.ticket_number, t.subject, t.created_datetime, t.closed_datetime,
                    ts.name AS status, ts.colour AS status_colour, tp.name AS priority, tp.colour AS priority_colour,
                    a.full_name AS analyst,
                    COALESCE(croot.name, cmid.name, cleaf.name) AS category
@@ -291,6 +291,21 @@ function rpTicketsList(PDO $conn, int $analystId, array $o, array $range, $tenan
     if ($o['category']) $cols[] = ['key' => 'category', 'label' => t('reporting.packs.col.category'), 'w' => 16];
     $cols[] = ['key' => 'created', 'label' => t('reporting.packs.col.created'), 'w' => 16];
     if ($o['closed'])   $cols[] = ['key' => 'closed',   'label' => t('reporting.packs.col.closed'),   'w' => 16];
+    // GH #653: the ticket's own total - overlapping minutes once, the same figure as Time and SLA.
+    $service = [];
+    if (!empty($o['service']) && $rows) {
+        require_once __DIR__ . '/../services/ticket_service_interruption.php';
+        $cols[] = ['key' => 'service', 'label' => t('reporting.packs.col.service_impact'), 'w' => 14];
+        if (TicketServiceInterruption::ready($conn)) {
+            foreach ($rows as $r) {
+                $ivs = TicketServiceInterruption::intervals($conn, (int)$r['id']);
+                if (!$ivs) continue;
+                $sm = TicketServiceInterruption::summarise($ivs);
+                $txt = $sm['impact_minutes'] === null ? '-' : rpMiDuration((float)$sm['impact_minutes']);
+                $service[(int)$r['id']] = $sm['incomplete'] ? t('reporting.packs.col.service_impact_incomplete', ['time' => $txt]) : $txt;
+            }
+        }
+    }
 
     $out = [];
     foreach ($rows as $r) {
@@ -303,6 +318,7 @@ function rpTicketsList(PDO $conn, int $analystId, array $o, array $range, $tenan
             'category' => $r['category'] ?? '',
             'created'  => rpFmtDateTime($r['created_datetime']),
             'closed'   => $r['closed_datetime'] ? rpFmtDateTime($r['closed_datetime']) : '',
+            'service'  => $service[(int)$r['id']] ?? '',
         ];
     }
     return ['kind' => 'table', 'columns' => $cols, 'rows' => $out,

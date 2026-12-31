@@ -654,6 +654,16 @@
             $('mcStatusRow').hidden = !showStatus;
             $('mcStatus').checked = true;
             if (showStatus) $('mcStatusLabel').textContent = T('comms.resolve_status', { title: sti.title });
+            // GH #653 (@Dr4inder): Resolve offers Service restored on the ticket - now, editable,
+            // or unticked to skip. Not on Stand down, and not when a restoration is already recorded
+            // (service_offer is null then).
+            const offer = h === 'resolved' && mi.ticket && mi.service_offer;
+            $('mcRestoredRow').hidden = !offer;
+            $('mcRestored').checked = true;
+            if (offer) {
+                $('mcRestoredLabel').textContent = T('view.record_restored', { number: mi.ticket.number });
+                $('mcRestoredAt').value = window.nowForInput ? window.nowForInput() : '';
+            }
             // Stage 4: the review - started by itself when required (said so), offered when optional.
             $('mcReviewRow').hidden = !(h === 'resolved' && mi.review_mode === 'optional');
             $('mcReview').checked = false;
@@ -712,6 +722,16 @@
             if (!$('mcReviewRow').hidden) body.start_review = $('mcReview').checked;
             const r = await post(body);
             if (!r.success) { toast(r.error, 'error'); return; }
+            // GH #653: then the ticket's Service restored, through the ticket's own endpoint and rules.
+            // A refusal is said, never silent - the incident itself is resolved either way.
+            if (!$('mcRestoredRow').hidden && $('mcRestored').checked && $('mcRestoredAt').value && window.inputToUTC) {
+                try {
+                    const s = await fetch('../api/tickets/save_service_interruption.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ticket_id: mi.ticket.id, interval_id: mi.service_offer.interval_id, milestone: 'restored',
+                                               value: window.inputToUTC($('mcRestoredAt').value), tz: window.USER_TIMEZONE || '', note: '', reason: '' }) }).then(x => x.json());
+                    if (!s.success) toast(T('view.record_restored_failed', { message: s.error || '' }), 'error');
+                } catch (e) { toast(T('view.record_restored_failed', { message: e.message || '' }), 'error'); }
+            }
             closeModal('miCloseModal'); toast(T('view.saved')); view();
         });
     }

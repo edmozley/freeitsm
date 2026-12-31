@@ -386,6 +386,20 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     <?php if (!empty($t['work_start_datetime'])): ?>
     <tr><th><?php echo $T('f_work_window'); ?></th><td><?php echo $T('wall_clock', ['from' => (string)$t['work_start_datetime'], 'to' => (string)($t['work_end_datetime'] ?? '-')]); ?></td></tr>
     <?php endif; ?>
+    <?php if (!empty($r['service'])): $sv = $r['service']; $sm = $sv['summary']; ?>
+    <?php /* GH #653: labelled apart from the ticket's age and effort - every milestone with who recorded it. */ ?>
+    <tr><th><?php echo $T('f_service'); ?></th><td>
+        <?php echo $sm['impact_minutes'] === null ? $T('service_unknown') : $T($sm['count'] > 1 ? 'service_total' : 'service_total_one', ['minutes' => (string)$sm['impact_minutes'], 'n' => (string)$sm['count']]); ?>
+        <?php if ($sm['incomplete']): ?><div class="sub"><?php echo $T('service_incomplete'); ?></div><?php endif; ?>
+        <?php foreach ($sv['intervals'] as $iv): ?>
+        <div class="sub"><strong><?php echo $T('service_interval', ['n' => (string)$iv['seq']]); ?></strong>
+            <?php foreach (['impact_started', 'restored', 'technical_done'] as $m): $ms = $iv['milestones'][$m]; ?>
+            <div><?php echo $T('service_' . $m); ?>: <?php echo $ms['utc'] ? $when($ms['utc']) . ' · ' . $T('service_recorded', ['when' => TaskEvidence::when((string)$ms['recorded']), 'name' => (string)($ms['by_name'] ?? '-')]) : $T('service_not_recorded'); ?><?php if (!empty($ms['note'])): ?> - <?php echo $e($ms['note']); ?><?php endif; ?></div>
+            <?php endforeach; ?>
+        </div>
+        <?php endforeach; ?>
+    </td></tr>
+    <?php endif; ?>
     <?php foreach ($r['fields'] as $f): ?>
     <tr><th><?php echo $e($f['label']); ?></th><td><?php echo $e($f['value']); ?></td></tr>
     <?php endforeach; ?>

@@ -363,6 +363,35 @@ return array (
         ]],
       ],
     ],
+    // GH #653: when the impact on a service started, when it was restored and when the technical
+    // work was done - per interruption - apart from the ticket's age and effort.
+    'TicketServiceInterruption' => [
+      'type' => 'object',
+      'description' => 'Service interruptions recorded on the ticket. impact_minutes adds the interruptions up with overlapping minutes counted once (null when none is complete); incomplete is true while one is still open or a time is not known.',
+      'properties' => [
+        'impact_minutes' => ['type' => 'integer', 'nullable' => true],
+        'interruptions'  => ['type' => 'integer'],
+        'incomplete'     => ['type' => 'boolean'],
+        'intervals'      => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'sequence'       => ['type' => 'integer'],
+          'impact_started' => ['$ref' => '#/components/schemas/TicketServiceMilestone'],
+          'restored'       => ['$ref' => '#/components/schemas/TicketServiceMilestone'],
+          'technical_done' => ['$ref' => '#/components/schemas/TicketServiceMilestone'],
+        ]]],
+      ],
+    ],
+    'TicketServiceMilestone' => [
+      'type' => 'object',
+      'nullable' => true,
+      'description' => 'One milestone; null when not recorded yet.',
+      'properties' => [
+        'at'          => ['type' => 'string', 'format' => 'date-time'],
+        'time_zone'   => ['type' => 'string', 'nullable' => true, 'description' => 'The zone it was entered in'],
+        'note'        => ['type' => 'string', 'nullable' => true],
+        'recorded_by' => ['type' => 'string', 'nullable' => true],
+        'recorded_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
+      ],
+    ],
     'TicketRelated' => [
       'type' => 'object',
       'description' => 'Counts of what is on the ticket (only those whose sub-endpoint the key may read) and links to what it is linked with (only records the key may read).',
@@ -12800,6 +12829,7 @@ return array (
           'properties' => 
           array (
             'related' => ['$ref' => '#/components/schemas/TicketRelated'],   // GH #328
+            'service_interruption' => ['$ref' => '#/components/schemas/TicketServiceInterruption'],   // GH #653
             'description_html' => 
             array (
               'type' => 'string',

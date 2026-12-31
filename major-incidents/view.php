@@ -59,7 +59,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
     <title><?php echo htmlspecialchars(pageTitle('major-incidents', $id ? MajorIncidentsService::reference($id) : t('major-incidents.declare.title'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
-    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=8">
+    <link rel="stylesheet" href="../assets/css/major-incidents.css?v=9">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -287,6 +287,11 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
                     <p class="mi-set-hint" id="mcHint"></p>
                     <div class="form-group"><label for="mcNote" id="mcNoteLabel"></label><textarea id="mcNote" rows="3" maxlength="1000"></textarea></div>
                     <label class="mi-check" id="mcChildrenRow" hidden><input type="checkbox" id="mcChildren" checked> <span id="mcChildrenLabel"></span></label>
+                    <?php /* GH #653: on Resolve only - record Service restored on the ticket (edit, confirm or skip). */ ?>
+                    <div class="mi-restored" id="mcRestoredRow" hidden>
+                        <label class="mi-check"><input type="checkbox" id="mcRestored" checked> <span id="mcRestoredLabel"></span></label>
+                        <input type="datetime-local" id="mcRestoredAt" aria-labelledby="mcRestoredLabel">
+                    </div>
                     <label class="mi-check" id="mcStatusRow" hidden><input type="checkbox" id="mcStatus" checked> <span id="mcStatusLabel"></span></label>
                     <label class="mi-check" id="mcReviewRow" hidden><input type="checkbox" id="mcReview"> <span><?php echo $L('review.resolve_start'); ?></span></label>
                     <p class="mi-set-hint" id="mcReviewRequired" hidden></p>
@@ -301,7 +306,7 @@ $C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
 <?php endif; ?>
     </div>
 <?php if ($ready): ?>
-    <script src="../assets/js/major-incidents.js?v=6"></script>
+    <script src="../assets/js/major-incidents.js?v=7"></script>
 <?php endif; ?>
     <script src="../assets/js/mobile.js?v=99"></script>
 </body>

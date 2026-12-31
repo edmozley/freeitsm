@@ -101,7 +101,19 @@ try {
         $stmt->execute([$name, $description, $display_order, $is_active, $scopeTenant]);
     }
 
-    wf_emit('ticket_type', $id ? 'updated' : 'created', $id ? (int)$id : (int)$conn->lastInsertId(), $name);
+    $savedId = $id ? (int)$id : (int)$conn->lastInsertId();
+
+    // GH #653: "Record service interruption" - sent only when the switch is on screen (after
+    // Database Verification), so a save from an older tab never turns it off by accident.
+    if (array_key_exists('records_service_interruption', $data)) {
+        require_once '../../includes/services/ticket_service_interruption.php';
+        if (TicketServiceInterruption::typeFlagReady($conn)) {
+            $conn->prepare("UPDATE ticket_types SET records_service_interruption = ? WHERE id = ?")
+                 ->execute([!empty($data['records_service_interruption']) ? 1 : 0, $savedId]);
+        }
+    }
+
+    wf_emit('ticket_type', $id ? 'updated' : 'created', $savedId, $name);
     echo json_encode(['success' => true]);
 
 } catch (Exception $e) {

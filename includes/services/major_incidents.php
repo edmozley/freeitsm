@@ -632,6 +632,8 @@ final class MajorIncidentsService
             'ticket'            => $ticket ? ['id' => (int)$ticket['id'], 'number' => $ticket['ticket_number'], 'subject' => $ticket['subject'],
                                               'status' => $ticket['status_name'], 'is_closed' => (bool)(int)$ticket['is_closed'],
                                               'priority' => $ticket['priority_name'], 'assignee' => $ticket['assignee_name']] : null,
+            // GH #653: whether Resolve should offer to record Service restored on the ticket.
+            'service_offer'     => $ticket ? self::serviceRestoredOffer($conn, (int)$ticket['id']) : null,
             'criteria'          => $cm->fetchAll(PDO::FETCH_COLUMN),
             'roles'             => $roles,
             'timeline'          => $ev->fetchAll(PDO::FETCH_ASSOC),
@@ -2514,6 +2516,32 @@ final class MajorIncidentsService
             ]);
         } catch (Throwable $e) {
             error_log('major incidents: dispatch ' . $event . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * GH #653 (@Dr4inder): on Resolve, OFFER to record Service restored on the ticket - filled in,
+     * for the analyst to edit, confirm or skip. Only when the ticket records service interruptions
+     * and its latest interruption has no restoration yet: a restoration already recorded is kept,
+     * and Stand down never asks (the declaration itself may have been the mistake).
+     * Answers {interval_id|null} to offer, or null for no offer.
+     */
+    private static function serviceRestoredOffer(PDO $conn, int $ticketId): ?array
+    {
+        try {
+            require_once __DIR__ . '/ticket_service_interruption.php';
+            if (!TicketServiceInterruption::ready($conn)) return null;
+            $ivs = TicketServiceInterruption::intervals($conn, $ticketId);
+            $last = $ivs ? end($ivs) : null;
+            if ($last && !empty($last['milestones']['restored']['utc'])) return null;
+            if (!$last) {
+                $type = $conn->prepare('SELECT ticket_type_id FROM tickets WHERE id = ?');
+                $type->execute([$ticketId]);
+                if (!TicketServiceInterruption::typeRecords($conn, (int)$type->fetchColumn() ?: null)) return null;
+            }
+            return ['interval_id' => $last ? (int)$last['id'] : null];
+        } catch (Throwable $e) {
+            return null;
         }
     }
 }

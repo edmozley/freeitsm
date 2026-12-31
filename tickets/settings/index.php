@@ -1368,6 +1368,15 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         </label>
                     </div>
 
+                    <?php /* GH #653: an explicit policy, off by default - the clock stops at closure, as always. */ ?>
+                    <div class="form-group">
+                        <label><?php echo htmlspecialchars(t('tickets.settings.sla.restoration_label')); ?></label>
+                        <label style="display:block;font-weight:400;">
+                            <input type="checkbox" id="slaStopAtRestoration"> <?php echo htmlspecialchars(t('tickets.settings.sla.restoration_stop')); ?>
+                        </label>
+                        <small style="display:block;color:var(--text-muted);margin-top:var(--space-1);"><?php echo htmlspecialchars(t('tickets.settings.sla.restoration_help')); ?></small>
+                    </div>
+
                     <div style="grid-column:span 2;margin-top:var(--space-2, 8px);">
                         <button type="button" class="btn btn-primary" onclick="saveSlaGlobalSettings()"><?php echo htmlspecialchars(t('tickets.settings.sla.save_global')); ?></button>
                     </div>
@@ -2900,6 +2909,15 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <input type="checkbox" id="itemDefault"> <?php echo htmlspecialchars(t('tickets.settings.modals.lookup.default_label')); ?>
                     </label>
                     <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.modals.lookup.default_help')); ?></small>
+                </div>
+
+                <?php /* GH #653: per ticket type, off by default. Shown once Database Verification
+                         has added the column (service_ready from get_ticket_types.php). */ ?>
+                <div class="form-group" id="itemServiceGroup" style="display: none;">
+                    <label>
+                        <input type="checkbox" id="itemRecordsService"> <?php echo htmlspecialchars(t('tickets.settings.service_interruption.label')); ?>
+                    </label>
+                    <small style="display: block; color: var(--text-muted); margin-top: var(--space-1);"><?php echo htmlspecialchars(t('tickets.settings.service_interruption.help')); ?></small>
                 </div>
 
                 <div class="form-group">
@@ -4927,6 +4945,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
             document.getElementById('itemPausesSlaGroup').style.display   = isStatus && !document.body.classList.contains('sla-off') ? '' : 'none';   // GH #217
             document.getElementById('itemConfidentialGroup').style.display = type === 'department' ? '' : 'none';
             document.getElementById('itemDefaultGroup').style.display     = isColouredLookup ? '' : 'none';
+            document.getElementById('itemServiceGroup').style.display     = type === 'ticket-type' && ttServiceReady ? '' : 'none';   // GH #653
+            document.getElementById('itemRecordsService').checked = !!(item && item.records_service_interruption);
             configureStatusSnooze(isStatus, item);
             configureDefaultTeam(type === 'department', item);
             configurePriorityScope(isPriority, item);
@@ -5096,7 +5116,10 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 </tr>`;
         }
 
+        // GH #653: has Database Verification added ticket_types.records_service_interruption?
+        let ttServiceReady = false;
         function renderTicketTypes(data) {
+            ttServiceReady = !!(data && data.service_ready);
             const tbody = document.getElementById('ticket-types-list');
 
             // Multi-company, inside a client company's context → the two-group
@@ -5623,6 +5646,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     display_order: parseInt(document.getElementById('itemOrder').value),
                     is_active: document.getElementById('itemActive').checked ? 1 : 0
                 };
+                if (type === 'ticket-type' && ttServiceReady) {   // GH #653
+                    formData.records_service_interruption = document.getElementById('itemRecordsService').checked ? 1 : 0;
+                }
                 if (type === 'department') {
                     formData.default_sensitivity = document.getElementById('itemConfidential').checked ? 'confidential' : 'normal';
                     formData.default_team_id = parseInt(document.getElementById('itemDefaultTeam').value) || null;   // GH #560
@@ -9794,6 +9820,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             document.getElementById('slaWarningThreshold').value = s.sla_warning_threshold_percent || '80';
             document.getElementById('slaNotifyAssignee').checked = s.sla_notify_assignee_at_warning === '1';
             document.getElementById('slaNotifyLead').checked = s.sla_notify_lead_at_breach === '1';
+            document.getElementById('slaStopAtRestoration').checked = s.sla_stop_at_restoration === '1';   // GH #653
 
             const setRadio = (name, val) => {
                 document.querySelectorAll(`input[name="${name}"]`).forEach(r => r.checked = (r.value === val));
@@ -9815,6 +9842,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 sla_warning_threshold_percent:  document.getElementById('slaWarningThreshold').value || null,
                 sla_notify_assignee_at_warning: document.getElementById('slaNotifyAssignee').checked,
                 sla_notify_lead_at_breach:      document.getElementById('slaNotifyLead').checked,
+                sla_stop_at_restoration:        document.getElementById('slaStopAtRestoration').checked,   // GH #653
                 sla_first_response_definition:  getRadio('slaFirstResponse'),
             };
             try {

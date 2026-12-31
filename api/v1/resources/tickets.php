@@ -283,6 +283,29 @@ function apiTicketsList(PDO $conn, array $apiKey, array $params, array $body): v
 // ---------------------------------------------------------------------------
 // GET /tickets/{id}
 // ---------------------------------------------------------------------------
+/**
+ * GH #653: a ticket's service interruptions for GET /tickets/{id} - each milestone in ISO 8601
+ * UTC with the zone it was entered in, its note and who recorded it, plus the totals (overlapping
+ * minutes counted once; incomplete when an interruption is open or a time unknown). Only on the
+ * single GET, so the list endpoint does no extra query per ticket.
+ */
+function apiTicketServiceInterruption(PDO $conn, int $ticketId): array {
+    require_once __DIR__ . '/../../../includes/services/ticket_service_interruption.php';
+    $ivs = TicketServiceInterruption::intervals($conn, $ticketId);
+    $s = TicketServiceInterruption::summarise($ivs);
+    $out = [];
+    foreach ($ivs as $iv) {
+        $row = ['sequence' => $iv['seq']];
+        foreach (TicketServiceInterruption::MILESTONES as $m) {
+            $ms = $iv['milestones'][$m];
+            $row[$m] = $ms['utc'] ? ['at' => apiIsoDate($ms['utc']), 'time_zone' => $ms['tz'], 'note' => $ms['note'],
+                                       'recorded_by' => $ms['by_name'], 'recorded_at' => apiIsoDate($ms['recorded'])] : null;
+        }
+        $out[] = $row;
+    }
+    return ['impact_minutes' => $s['impact_minutes'], 'interruptions' => $s['count'], 'incomplete' => $s['incomplete'], 'intervals' => $out];
+}
+
 function apiTicketsGet(PDO $conn, array $apiKey, array $params, array $body): void {
     $row = apiLoadTicket($conn, $apiKey, $params[0]);
     $ticket = apiSerializeTicket($row);
@@ -297,6 +320,8 @@ function apiTicketsGet(PDO $conn, array $apiKey, array $params, array $body): vo
     $ticket['custom_fields'] = apiTicketCustomFields($conn, $row);
     // GH #328: what is worth fetching next, and what the ticket is linked to.
     $ticket['related'] = apiTicketRelated($conn, (int)$params[0], $apiKey);
+    // GH #653: the service interruptions and their durations (empty when none recorded).
+    $ticket['service_interruption'] = apiTicketServiceInterruption($conn, (int)$params[0]);
     // Discussion #319: ?include=notes,thread,... (or all) - the whole ticket in one call.
     $want = array_values(array_filter(array_map('trim', explode(',', (string)($_GET['include'] ?? '')))));
     if ($want) $ticket['included'] = apiTicketIncluded($conn, $apiKey, (int)$params[0], $want);

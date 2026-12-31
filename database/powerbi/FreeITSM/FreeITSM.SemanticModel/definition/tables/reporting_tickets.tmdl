@@ -277,6 +277,48 @@ table reporting_tickets
 
 		annotation SummarizationSetBy = User
 
+	/// How many service interruptions are recorded on the ticket (Time and SLA). 0 when none.
+	column service_interruptions
+		dataType: string
+		lineageTag: b9b54e9f-7279-83e2-a649-041af89926a5
+		summarizeBy: none
+		sourceColumn: service_interruptions
+
+		annotation SummarizationSetBy = User
+
+	/// When the first interruption's impact started, in UTC. NULL when not recorded.
+	column service_impact_started_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: fa7046cb-9925-bce4-ce02-687ba69b1955
+		summarizeBy: none
+		sourceColumn: service_impact_started_utc
+
+	/// When service was first restored, in UTC. NULL when not recorded.
+	column service_first_restored_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: dca56c15-15eb-1538-fd36-c1226e285679
+		summarizeBy: none
+		sourceColumn: service_first_restored_utc
+
+	/// When service was last restored, in UTC. NULL when not recorded.
+	column service_last_restored_utc
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 63820ae1-399b-c2fa-8704-0d754c111b2d
+		summarizeBy: none
+		sourceColumn: service_last_restored_utc
+
+	/// 1 while an interruption is still open or a time is not known, 0 when every one is complete, NULL when none is recorded. The ticket's own total (Time and SLA, the case report, the REST API) counts overlapping minutes once.
+	column service_incomplete
+		dataType: string
+		lineageTag: f2535357-e18d-7e51-f979-ac156e269259
+		summarizeBy: none
+		sourceColumn: service_incomplete
+
+		annotation SummarizationSetBy = User
+
 	/// The date of created_utc (UTC), to join to the Date table.
 	column created_date
 		dataType: dateTime
@@ -316,7 +358,7 @@ table reporting_tickets
 				    Rows = Odbc.Query("Driver={" & OdbcDriver & "};Server=" & Server & ";Port=" & Port & ";Database=" & Database,
 				        "SELECT * FROM `reporting_tickets`" & (if IncludeDemoData then "" else " WHERE is_demo = 0")),
 				    Local = Table.Buffer(Rows),
-				    NotSet = Table.ReplaceValue(Local, null, "(not set)", Replacer.ReplaceValue, {"company_name", "status", "priority", "department", "ticket_type", "category", "parent_category", "closure_category", "resolution_code", "origin", "team", "owner_name", "requester_name", "location"}),
+				    NotSet = Table.ReplaceValue(Local, null, "(not set)", Replacer.ReplaceValue, {"company_name", "status", "priority", "department", "ticket_type", "category", "parent_category", "closure_category", "resolution_code", "origin", "team", "owner_name", "requester_name", "location", "service_interruptions", "service_incomplete"}),
 				    Confidential = Table.ReplaceValue(NotSet, null, "(confidential)", Replacer.ReplaceValue, {"subject"}),
 				    With_created_date = Table.AddColumn(Confidential, "created_date", each if [created_utc] = null then null else DateTime.From(DateTime.Date([created_utc])), type datetime),
 				    With_closed_date = Table.AddColumn(With_created_date, "closed_date", each if [closed_utc] = null then null else DateTime.From(DateTime.Date([closed_utc])), type datetime)

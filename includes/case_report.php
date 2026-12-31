@@ -97,6 +97,12 @@ final class CaseReport
         $r['assets'] = self::attempt($r, 'overview', function () use ($conn, $ticketId, $viewer, &$r) { return self::linkedAssets($conn, $ticketId, $viewer, $r); }, []);
         $r['cis']    = self::attempt($r, 'overview', function () use ($conn, $ticketId, $viewer, &$r) { return self::linkedCis($conn, $ticketId, $viewer, $r); }, []);
         $r['links']  = self::attempt($r, 'overview', function () use ($conn, $ticketId, $viewer, &$r) { return self::linkedTickets($conn, $ticketId, $viewer, $r); }, []);
+        // GH #653: the service interruptions - each milestone with who recorded it, and the totals.
+        $r['service'] = self::attempt($r, 'overview', function () use ($conn, $ticketId) {
+            require_once __DIR__ . '/services/ticket_service_interruption.php';
+            $ivs = TicketServiceInterruption::intervals($conn, $ticketId);
+            return $ivs ? ['intervals' => $ivs, 'summary' => TicketServiceInterruption::summarise($ivs)] : null;
+        }, null);
 
         if ($on('conversation')) $r['conversation'] = self::attempt($r, 'conversation', fn() => self::conversation($conn, $ticketId), []);
         if ($on('notes'))        $r['notes'] = self::attempt($r, 'notes', function () use ($conn, $ticketId, $opt, &$r) { return self::notes($conn, $ticketId, $opt['internal'], $r); }, []);

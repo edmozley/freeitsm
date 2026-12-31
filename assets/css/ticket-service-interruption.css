@@ -1,0 +1,57 @@
+/*
+ * Service interruption on Time and SLA (GH #653) - see assets/js/ticket-service-interruption.js.
+ * Every rule is under .tsi, so nothing else on the ticket changes.
+ */
+#serviceInterruptionContainer[hidden] { display: none; }
+.tsi { border: thin solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface);
+       padding: var(--space-2, 8px) var(--space-3, 12px); margin: var(--space-3, 12px) 0; }
+.tsi-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1, 4px) var(--space-3, 12px); margin-bottom: var(--space-2, 8px); }
+.tsi-head h3 { margin: 0; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text); }
+.tsi-total { margin-left: auto; font-weight: 600; color: var(--text); }
+.tsi-incomplete { display: block; font-weight: 400; font-size: var(--font-size-sm, 12px); color: var(--warning-text); }
+
+.tsi-iv + .tsi-iv { border-top: thin solid var(--border); margin-top: var(--space-2, 8px); padding-top: var(--space-2, 8px); }
+.tsi-iv-head { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-2, 8px); align-items: baseline; }
+.tsi-iv-title { font-weight: 600; color: var(--text); }
+.tsi-meta { font-size: var(--font-size-sm, 12px); color: var(--text-muted); }
+
+.tsi-rows { margin: var(--space-1, 4px) 0 0; }
+.tsi-row { display: grid; grid-template-columns: minmax(8em, 11em) minmax(0, 1fr) auto; gap: var(--space-2, 8px); align-items: baseline; padding: var(--space-1, 4px) 0; }
+.tsi-row dt { color: var(--text-muted); font-size: var(--font-size-sm, 12px); }
+.tsi-row dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.tsi-when { color: var(--text); font-weight: 600; }
+.tsi-tag { font-size: var(--font-size-sm, 12px); color: var(--text-muted); font-style: italic; }
+.tsi-by, .tsi-note { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted); }
+.tsi-note::before { content: '\201C'; }
+.tsi-note::after { content: '\201D'; }
+.tsi-unset { color: var(--text-muted); font-style: italic; }
+
+.tsi-btn { border: thin solid var(--border); background: var(--surface); color: var(--accent); font: inherit; font-size: var(--font-size-sm, 12px);
+           border-radius: var(--radius-md, 6px); padding: var(--space-1, 4px) var(--space-2, 8px); cursor: pointer; }
+.tsi-btn:hover { background: var(--surface-hover); }
+.tsi-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tsi-primary:hover { background: var(--accent); filter: brightness(0.95); }
+
+.tsi-form { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); align-items: flex-end; }
+.tsi-form label { display: flex; flex-direction: column; gap: var(--space-1, 4px); font-size: var(--font-size-sm, 12px); color: var(--text-muted); }
+.tsi-form input[type="text"] { min-width: 14em; }
+.tsi-form input { font: inherit; padding: var(--space-1, 4px) var(--space-2, 8px); border: thin solid var(--border); border-radius: var(--radius-md, 6px);
+                  background: var(--surface); color: var(--text); }
+.tsi-form-act { display: flex; gap: var(--space-2, 8px); flex-basis: 100%; }
+
+.tsi-foot { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); align-items: flex-start; margin-top: var(--space-2, 8px); }
+.tsi-history { flex: 1 1 100%; font-size: var(--font-size-sm, 12px); }
+.tsi-history > summary { cursor: pointer; color: var(--text-muted); }
+.tsi-history ul { list-style: none; margin: var(--space-1, 4px) 0 0; padding: 0; }
+.tsi-history li { padding: var(--space-1, 4px) 0; }
+.tsi-history li + li { border-top: thin solid var(--border); }
+.tsi-h-what { color: var(--text); }
+.tsi-apart { margin: var(--space-2, 8px) 0 0; font-size: var(--font-size-sm, 12px); color: var(--text-muted); }
+.tsi-error, .tsi-failed { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-sm, 12px); color: var(--danger-text); }
+
+@media (max-width: 768px) {
+    .tsi-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .tsi-row dt { grid-column: 1 / -1; }
+    .tsi-form input[type="text"] { min-width: 0; width: 100%; }
+    .tsi-form label { flex: 1 1 100%; }
+}

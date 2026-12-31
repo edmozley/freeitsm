@@ -671,6 +671,8 @@ CREATE TABLE IF NOT EXISTS `ticket_types` (
     `tenant_id`         INT NULL,
     `created_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
+    -- GH #653: tickets of this type show "Service interruption" on Time and SLA. Off by default.
+    `records_service_interruption` TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     -- Per-scope name uniqueness (a company may hold a type whose name matches a
     -- global default). Global-name dedup is enforced in the API, since NULL
@@ -2018,6 +2020,57 @@ CREATE TABLE IF NOT EXISTS `ticket_time_entries` (
     KEY `ix_time_entries_analyst_date` (`analyst_id`, `entry_datetime`),
     CONSTRAINT `fk_time_entries_tickets` FOREIGN KEY (`ticket_id`) REFERENCES `tickets` (`id`),
     CONSTRAINT `fk_time_entries_analysts` FOREIGN KEY (`analyst_id`) REFERENCES `analysts` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #653: service interruptions on a ticket - when the impact started, when service was
+-- restored and when the technical work was done, apart from the ticket's own age and effort.
+-- One row per interruption (a genuine recurrence is another row). Each milestone keeps its
+-- own value (UTC), the zone it was entered in, its note, and who recorded it and when - the
+-- start and the restoration are often entered by different people hours apart. NULL = not
+-- known yet; nothing is ever guessed. See includes/services/ticket_service_interruption.php.
+CREATE TABLE IF NOT EXISTS `ticket_service_intervals` (
+    `id`                          INT NOT NULL AUTO_INCREMENT,
+    `ticket_id`                   INT NOT NULL,
+    `seq`                         INT NOT NULL DEFAULT 1,
+    `impact_started_utc`          DATETIME NULL,
+    `impact_started_tz`           VARCHAR(64) NULL,
+    `impact_started_note`         VARCHAR(500) NULL,
+    `impact_started_by`           INT NULL,
+    `impact_started_recorded`     DATETIME NULL,
+    `restored_utc`                DATETIME NULL,
+    `restored_tz`                 VARCHAR(64) NULL,
+    `restored_note`               VARCHAR(500) NULL,
+    `restored_by`                 INT NULL,
+    `restored_recorded`           DATETIME NULL,
+    `technical_done_utc`          DATETIME NULL,
+    `technical_done_tz`           VARCHAR(64) NULL,
+    `technical_done_note`         VARCHAR(500) NULL,
+    `technical_done_by`           INT NULL,
+    `technical_done_recorded`     DATETIME NULL,
+    `created_by`                  INT NULL,
+    `created_datetime`            DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `ix_service_intervals_ticket` (`ticket_id`, `seq`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #653: every entry and correction of a milestone - the first entry too (old value NULL).
+-- A correction of a recorded value needs a reason. Never updated, never deleted.
+CREATE TABLE IF NOT EXISTS `ticket_service_interval_history` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `interval_id`       INT NOT NULL,
+    `ticket_id`         INT NOT NULL,
+    `milestone`         VARCHAR(20) NOT NULL,
+    `old_utc`           DATETIME NULL,
+    `new_utc`           DATETIME NULL,
+    `old_note`          VARCHAR(500) NULL,
+    `new_note`          VARCHAR(500) NULL,
+    `tz`                VARCHAR(64) NULL,
+    `reason`            VARCHAR(500) NULL,
+    `changed_by`        INT NULL,
+    `changed_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `ix_service_history_interval` (`interval_id`),
+    KEY `ix_service_history_ticket` (`ticket_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------

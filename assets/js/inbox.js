@@ -3765,7 +3765,8 @@ function displayEmail(email, recordings) {
     const threadHtml = `<div id="threadContainer">${emailBodyHost(email.body_content, 'email-body-content', email.body_type)}</div>`;
     const checklistHtml = '<div id="ticketChecklistContainer"></div>';
     const notesHtml = '<div id="notesContainer"></div>';
-    const timeHtml = '<div id="slaContainer"></div><div id="timeEntriesContainer"></div>';
+    // GH #653: Service interruption sits between the SLA clocks and the time entries.
+    const timeHtml = '<div id="slaContainer"></div><div id="serviceInterruptionContainer"></div><div id="timeEntriesContainer"></div>';
     const linksHtml = buildLinksSection(email, workspace);
     const aiHtml = buildAiSummarySlot();
     const recordingsHtml = buildRecordingsStrip(currentRecordings);
@@ -3776,6 +3777,7 @@ function displayEmail(email, recordings) {
         work: checklistHtml + '<div id="twTicketForms" hidden></div><div class="tw-task-list" id="twTaskList"></div><div class="tw-tasks" id="twTaskArea"></div>',
         links: linksHtml,
         time: timeHtml,
+        serviceOn: !!(email.service_interruption && (email.service_interruption.enabled || email.service_interruption.count)),   // GH #653
     }) : propertiesHtml + companyWarningBanner + headerHtml + attachmentHtml + bannersHtml
         + '<div class="pane-strips">' + linksHtml + aiHtml + '</div>' + recordingsHtml + actionsHtml
         + '<div class="email-body">' + checklistHtml + threadHtml + timeHtml + notesHtml + '</div>';
@@ -3814,6 +3816,7 @@ function displayEmail(email, recordings) {
     loadTicketTasks(email.ticket_id);
     loadTimeEntries(email.ticket_id);
     loadSlaState(email.ticket_id);
+    window.TicketServiceInterruption?.load(email);   // GH #653: only when the type records it, or it holds some
     loadTicketCustomFields(email.ticket_id);
     loadTicketLocationOptions(email);
 
@@ -6652,6 +6655,14 @@ function ticketAuditText(e) {
         case 'Reply edited':  return t('tickets.audit.reply_edited');
         case 'Reply deleted': return t('tickets.audit.reply_deleted');
         case 'Viewed':       return t('tickets.audit.viewed', { what: e.new_value || '' });
+        // GH #653: a service interruption milestone; the values are UTC, shown in the reader's zone.
+        case 'Service interruption': {
+            const when = v => v ? (window.fmtDateTime ? window.fmtDateTime(v) : v) : '-';
+            const args = { n: d.interval || 1, milestone: t('tickets.service_interruption.' + (d.milestone || 'impact_started')),
+                           from: when(e.old_value), to: when(e.new_value) };
+            const line = t(!e.old_value ? 'tickets.audit.service_set' : !e.new_value ? 'tickets.audit.service_cleared' : 'tickets.audit.service_changed', args);
+            return d.reason ? line + ' · ' + t('tickets.audit.service_reason', { reason: d.reason }) : line;
+        }
     }
     return t('tickets.audit.changed', { field: e.field_name, from: e.old_value || '-', to: e.new_value || '-' });
 }

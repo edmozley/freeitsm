@@ -204,6 +204,7 @@ function rpHandlers(): array
                 'analyst'  => rpOptBool(t('reporting.packs.opt.col_analyst'), true),
                 'category' => rpOptBool(t('reporting.packs.opt.col_category'), false),
                 'closed'   => rpOptBool(t('reporting.packs.opt.col_closed'), true),
+                'service'  => rpOptBool(t('reporting.packs.opt.col_service'), false),   // GH #653: off, so existing packs are unchanged
             ],
         ],
 
