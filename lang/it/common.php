@@ -195,6 +195,7 @@ return [
     'select_one' => 'Seleziona…',
     'search' => 'Cerca',
     'filter' => 'Filtra',
+    'groups_help' => 'Come si collegano i gruppi',
     'error_generic' => 'Qualcosa è andato storto.',
     'error_network' => 'Errore di rete',
     'error_not_logged_in' => 'Devi essere autenticato.',

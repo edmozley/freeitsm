@@ -195,6 +195,7 @@ return [
     'select_one' => 'Оберіть…',
     'search' => 'Пошук',
     'filter' => 'Фільтр',
+    'groups_help' => 'Як пов’язані групи',
     'error_generic' => 'Щось пішло не так.',
     'error_network' => 'Помилка мережі',
     'error_not_logged_in' => 'Необхідно увійти в систему.',

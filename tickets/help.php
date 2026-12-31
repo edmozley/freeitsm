@@ -44,7 +44,29 @@ try {
     <style>
         /* Tickets is the one module with no accent of its own — it uses the
            application's brand colour, which help.css already reads from
-           --accent. So there is nothing for this page to say. */
+           --accent. */
+
+        /* #659 follow-up: how a person gets from the directory to a form, drawn as
+           five steps (an ordered list, so it reads in order without the picture),
+           and the "why isn't someone there" table under it. */
+        .dirg-flow { list-style: none; margin: var(--space-3, 12px) 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-5, 20px); align-items: stretch; }
+        .dirg-flow li { position: relative; flex: 1 1 150px; padding: var(--space-3, 12px); border: thin solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px); background: var(--surface-3, #f8f9fa); font-size: var(--font-size-md, 13px); }
+        .dirg-flow li > strong:first-child { display: block; margin-bottom: var(--space-1, 4px); color: var(--accent); }   /* the step title only - not a bold word in its text */
+        .dirg-flow li .dirg-n { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; margin-right: var(--space-1, 4px); border-radius: var(--radius-pill, 999px); background: var(--accent); color: var(--on-accent); font-size: var(--font-size-sm, 12px); }
+        .dirg-flow li:not(:last-child)::after { content: '\2192'; position: absolute; right: calc(-1 * var(--space-5, 20px)); top: 50%; width: var(--space-5, 20px); text-align: center; transform: translateY(-50%); color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); }
+        .dirg-flow li.dirg-copy { border-color: var(--accent); }
+        .dirg-flow .dirg-copy-note { display: block; margin-top: var(--space-2, 8px); color: var(--accent); font-size: var(--font-size-sm, 12px); }
+        .dirg-why { width: 100%; border-collapse: collapse; margin: var(--space-3, 12px) 0; font-size: var(--font-size-md, 13px); }
+        .dirg-why th, .dirg-why td { text-align: left; vertical-align: top; padding: var(--space-2, 8px); border-bottom: thin solid var(--border, #e0e0e0); }
+        .dirg-why th { color: var(--text-muted, #666); font-weight: 600; }
+        @media (max-width: 768px) {
+            .dirg-flow { flex-direction: column; gap: var(--space-4, 16px); }
+            .dirg-flow li { flex: 0 0 auto; }   /* the 150px basis would become a height in a column */
+            .dirg-flow li:not(:last-child)::after { content: '\2193'; right: auto; left: 50%; top: auto; bottom: calc(-1 * var(--space-4, 16px)); transform: translateX(-50%); }
+            .dirg-why thead { display: none; }
+            .dirg-why tr { display: block; padding: var(--space-2, 8px) 0; border-bottom: thin solid var(--border, #e0e0e0); }
+            .dirg-why td { display: block; border: 0; padding: var(--space-1, 4px) 0; }
+        }
     </style>
     <link rel="stylesheet" href="../assets/css/mobile.css?v=222">
 </head>
@@ -735,6 +757,41 @@ try {
                         <div><?php echo t('tickets.help.users.groups_uses'); ?></div>
                     </div>
                     <p class="help-note"><?php echo t('tickets.help.users.groups_admin'); ?></p>
+
+                    <?php /* #659 follow-up: groups filled from the directory - drawn, and what to check.
+                             The (?) beside Directory groups, a form question's Chosen people groups and
+                             cost centre Observers opens here. */ ?>
+                    <div id="groups-from-directory">
+                        <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.users.dirg_heading'); ?></p>
+                        <p><?php echo t('tickets.help.users.dirg_body'); ?></p>
+                        <p><?php echo t('tickets.help.users.dirg_diagram'); ?></p>
+                        <ol class="dirg-flow">
+                            <?php for ($i = 1; $i <= 5; $i++): ?>
+                            <li<?php echo $i === 4 ? ' class="dirg-copy"' : ''; ?>>
+                                <strong><span class="dirg-n"><?php echo $i; ?></span><?php echo t('tickets.help.users.dirg_step' . $i . '_t'); ?></strong>
+                                <?php echo t('tickets.help.users.dirg_step' . $i . '_b'); ?>
+                                <?php if ($i === 4): ?><span class="dirg-copy-note"><?php echo t('tickets.help.users.dirg_arrow_copy'); ?></span><?php endif; ?>
+                            </li>
+                            <?php endfor; ?>
+                        </ol>
+                        <p><?php echo t('tickets.help.users.dirg_why'); ?></p>
+                        <table class="dirg-why">
+                            <thead><tr>
+                                <th><?php echo t('tickets.help.users.dirg_col_see'); ?></th>
+                                <th><?php echo t('tickets.help.users.dirg_col_why'); ?></th>
+                                <th><?php echo t('tickets.help.users.dirg_col_do'); ?></th>
+                            </tr></thead>
+                            <tbody>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <tr>
+                                    <td><strong><?php echo t('tickets.help.users.dirg_r' . $i . '_see'); ?></strong></td>
+                                    <td><?php echo t('tickets.help.users.dirg_r' . $i . '_why'); ?></td>
+                                    <td><?php echo t('tickets.help.users.dirg_r' . $i . '_do'); ?></td>
+                                </tr>
+                            <?php endfor; ?>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <!-- Section 8: Dashboard -->

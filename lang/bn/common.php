@@ -195,6 +195,7 @@ return [
     'select_one' => 'নির্বাচন…',
     'search' => 'অনুসন্ধান',
     'filter' => 'ফিল্টার',
+    'groups_help' => 'গ্রুপগুলো কীভাবে একসাথে কাজ করে',
     'error_generic' => 'কিছু একটা ভুল হয়েছে।',
     'error_network' => 'নেটওয়ার্ক ত্রুটি',
     'error_not_logged_in' => 'আপনাকে লগ ইন করতে হবে।',

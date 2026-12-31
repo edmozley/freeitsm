@@ -29,6 +29,7 @@ $translationNamespaces = ['common', 'tickets'];
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.users'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
+    <link rel="stylesheet" href="../assets/css/help-q.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../assets/js/tz.js?v=5"></script>
@@ -391,6 +392,27 @@ $translationNamespaces = ['common', 'tickets'];
            is checked, not when it lapses — so it stays on screen and says so.
            --danger-text, not --danger: the latter does not exist in theme.css. */
         .member-expired { color: var(--danger-text, #c0392b); }
+        /* #659 follow-up: directory groups inside a People group, and the members they bring. */
+        .member-from-dir { color: var(--text-dim, #888); }   /* the same look as "No end date" beside it */
+        .dir-groups { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); padding: var(--space-3, 12px) var(--space-4, 16px) 0; }
+        .dir-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2, 8px);
+            padding: var(--space-1, 4px) var(--space-3, 12px);
+            border-radius: var(--radius-pill, 999px);
+            border: thin solid var(--border, #e0e0e0);
+            background-color: var(--surface-3, #f8f9fa);
+            font-size: var(--font-size-md, 13px);
+        }
+        .dir-pill.is-gone { color: var(--text-muted, #666); text-decoration: line-through; }
+        .dir-pill-meta { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+        .dir-pill-x { border: 0; background: none; color: var(--text-muted, #666); cursor: pointer; font-size: var(--font-size-lg, 14px); line-height: 1; padding: 0; }
+        .dir-pill-x:hover { color: var(--danger-text, #c0392b); }
+        .dir-none { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); }
+        .dir-section { flex: 0 0 auto; overflow: visible; position: relative; z-index: 5; }   /* .tickets-section grows and clips - only the members list should; the search results must show */
+        .member-add-search.dir-add { flex: 0 0 auto; margin: var(--space-3, 12px) var(--space-4, 16px) 0; max-width: 420px; }   /* margin, not padding: the results list sits under the box itself */   /* (.member-add-search alone grows - flex: 1) */
+        .dir-help { padding: var(--space-2, 8px) var(--space-4, 16px) var(--space-3, 12px); color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
 
         .member-add {
             display: flex;
@@ -1087,6 +1109,8 @@ $translationNamespaces = ['common', 'tickets'];
             const g = data.group;
             const members = data.members || [];
             const canManage = !!data.can_manage;
+            const dirs = data.directory_groups || [];   // #659 follow-up
+            window.__groupDetail = data;                // the directory-group search leaves out those already in
 
             const kindLabels = {
                 analyst: t('tickets.users.groups.kind_analyst'),
@@ -1103,7 +1127,12 @@ $translationNamespaces = ['common', 'tickets'];
                 // was picked on; running that through a zone conversion again is
                 // what made "until the 30th" read as "until the 1st". Measured —
                 // the two disagreed by a day for eight months of the year.
-                const until = m.expires_on
+                // #659 follow-up: a member copied from a directory group says which, and has
+                // no Remove - the next directory import would only copy them back.
+                const fromDir = m.from_directory_group || '';
+                const until = fromDir
+                    ? `<span class="member-from-dir">${escapeHtml(t('tickets.users.groups.from_directory', { name: fromDir }))}</span>`
+                    : m.expires_on
                     ? `<span class="${m.is_expired ? 'member-expired' : ''}">${escapeHtml(
                         m.is_expired
                             ? t('tickets.users.groups.expired_on', { date: fmtNaiveDate(m.expires_on) })
@@ -1119,7 +1148,7 @@ $translationNamespaces = ['common', 'tickets'];
                         </div>
                         <div><span class="member-kind">${escapeHtml(kindLabels[m.member_type] || m.member_type)}</span></div>
                         <div>${until}</div>
-                        <div>${canManage ? `<button class="btn btn-secondary" onclick="removeMember(${jsArg(m.member_type)}, ${m.member_id})">${escapeHtml(t('common.remove'))}</button>` : ''}</div>
+                        <div>${canManage && !fromDir ? `<button class="btn btn-secondary" onclick="removeMember(${jsArg(m.member_type)}, ${m.member_id})">${escapeHtml(t('common.remove'))}</button>` : ''}</div>
                     </div>
                 `;
             }).join('');
@@ -1153,6 +1182,28 @@ $translationNamespaces = ['common', 'tickets'];
                 </div>
                 <div class="hidden-note" style="background: none; border: none; padding-top: var(--space-2, 8px); padding-bottom: 0;">
                     ${escapeHtml(t('tickets.users.groups.access_until_help'))}
+                </div>` : ''}
+
+                ${(dirs.length || (canManage && data.directory_available)) ? `
+                <div class="tickets-section dir-section">
+                    <div class="tickets-header">${escapeHtml(t('tickets.users.groups.dir_heading'))}<a class="help-q" href="help.php#groups-from-directory" target="_blank" rel="noopener" title="${escapeHtml(t('common.groups_help'))}" aria-label="${escapeHtml(t('common.groups_help'))}">?</a></div>
+                    <div class="dir-groups">
+                        ${dirs.length ? dirs.map(d => `
+                            <span class="dir-pill${d.active ? '' : ' is-gone'}">
+                                <span>${escapeHtml(d.name)}</span>
+                                <span class="dir-pill-meta">${escapeHtml(d.active ? t('tickets.users.groups.dir_people', { count: d.members }) : t('tickets.users.groups.dir_gone'))}</span>
+                                ${canManage ? `<button type="button" class="dir-pill-x" aria-label="${escapeHtml(t('common.remove'))}" title="${escapeHtml(t('common.remove'))}" onclick="removeDirGroup(${d.id}, ${jsArg(d.name)})">&times;</button>` : ''}
+                            </span>`).join('')
+                          : `<span class="dir-none">${escapeHtml(t('tickets.users.groups.dir_none'))}</span>`}
+                    </div>
+                    ${canManage ? `
+                    <div class="member-add-search dir-add">
+                        <input type="text" class="search-box" id="dirSearch" autocomplete="off"
+                               placeholder="${escapeHtml(t('tickets.users.groups.dir_placeholder'))}"
+                               oninput="searchDirGroups()">
+                        <div class="member-results" id="dirResults"></div>
+                    </div>` : ''}
+                    <div class="dir-help">${escapeHtml(t('tickets.users.groups.dir_help'))}</div>
                 </div>` : ''}
 
                 ${data.hidden_count ? `<div class="hidden-note">${escapeHtml(t('tickets.users.groups.hidden_members', { count: data.hidden_count }))}</div>` : ''}
@@ -1271,6 +1322,77 @@ $translationNamespaces = ['common', 'tickets'];
                 await loadGroups();
             } catch (e) {
                 showToast(t('tickets.users.groups.remove_failed'), 'error');
+            }
+        }
+
+        // ---- Directory groups inside a People group (#659 follow-up) --------------
+        // Their members are copied in now and after every directory import; see
+        // includes/services/people_group_directory.php.
+
+        let dirSearchTimeout = null;
+        function searchDirGroups() {
+            clearTimeout(dirSearchTimeout);
+            dirSearchTimeout = setTimeout(async () => {
+                const box = document.getElementById('dirSearch');
+                const results = document.getElementById('dirResults');
+                if (!box || !results) return;
+                const q = box.value.trim();
+                if (q.length < 2) { results.classList.remove('open'); results.innerHTML = ''; return; }
+                try {
+                    const r = await fetch(`${GROUPS_API}?action=search_directory_groups&q=${encodeURIComponent(q)}`);
+                    const d = await r.json();
+                    const have = new Set(((window.__groupDetail && window.__groupDetail.directory_groups) || []).map(g => g.id));
+                    const list = (d.results || []).filter(g => !have.has(g.id));
+                    results.innerHTML = list.length
+                        ? list.map(g => `
+                            <div class="member-result" onclick="addDirGroup(${g.id})">
+                                <div class="member-result-name">${escapeHtml(g.name)}</div>
+                                <div class="member-result-meta">${escapeHtml(t('tickets.users.groups.dir_people', { count: g.members }))}</div>
+                            </div>`).join('')
+                        : `<div class="member-result" style="cursor: default;">${escapeHtml(t('tickets.users.groups.no_matches'))}</div>`;
+                    results.classList.add('open');
+                } catch (e) {
+                    results.classList.remove('open');
+                }
+            }, 300);
+        }
+
+        async function addDirGroup(dirId) {
+            try {
+                const r = await fetch(GROUPS_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'add_directory_group', id: selectedGroupId, directory_group_id: dirId })
+                });
+                const d = await r.json();
+                if (!d.success) { showToast(d.error || t('tickets.users.groups.dir_failed'), 'error'); return; }
+                showToast(t('tickets.users.groups.dir_added', { count: d.added }), 'success');
+                await selectGroup(selectedGroupId);
+                await loadGroups();
+            } catch (e) {
+                showToast(t('tickets.users.groups.dir_failed'), 'error');
+            }
+        }
+
+        async function removeDirGroup(dirId, name) {
+            if (!(await showConfirm({
+                title: 'Confirm',
+                message: t('tickets.users.groups.dir_confirm_remove', { name: name }),
+                okLabel: 'OK',
+                okClass: 'primary'
+            }))) return;
+            try {
+                const r = await fetch(GROUPS_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'remove_directory_group', id: selectedGroupId, directory_group_id: dirId })
+                });
+                const d = await r.json();
+                if (!d.success) { showToast(d.error || t('tickets.users.groups.dir_failed'), 'error'); return; }
+                await selectGroup(selectedGroupId);
+                await loadGroups();
+            } catch (e) {
+                showToast(t('tickets.users.groups.dir_failed'), 'error');
             }
         }
 

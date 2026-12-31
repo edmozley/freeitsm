@@ -195,6 +195,7 @@ return [
     'select_one' => 'चुनें…',
     'search' => 'खोजें',
     'filter' => 'फ़िल्टर',
+    'groups_help' => 'समूह आपस में कैसे जुड़ते हैं',
     'error_generic' => 'कुछ ग़लत हो गया।',
     'error_network' => 'नेटवर्क त्रुटि',
     'error_not_logged_in' => 'आपको लॉग इन करना होगा।',

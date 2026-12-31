@@ -195,6 +195,7 @@ return [
     'select_one' => 'Auswählen…',
     'search' => 'Suchen',
     'filter' => 'Filter',
+    'groups_help' => 'Wie Gruppen zusammenhängen',
     'error_generic' => 'Etwas ist schiefgelaufen.',
     'error_network' => 'Netzwerkfehler',
     'error_not_logged_in' => 'Sie müssen angemeldet sein.',

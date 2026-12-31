@@ -35,6 +35,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
     <script src="../../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=99">
+    <link rel="stylesheet" href="../../assets/css/help-q.css?v=1">
     <style>
         body {
             --accent: var(--sys-accent, #546e7a);
@@ -184,7 +185,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
         <div class="cc-panel cc-observe-all" id="ccObserveAll" hidden>
             <div class="cc-observe-all-head">
                 <div>
-                    <strong><?php echo htmlspecialchars($ccT('observe_all_title')); ?></strong>
+                    <strong><?php echo htmlspecialchars($ccT('observe_all_title')); ?></strong><a class="help-q" href="<?php echo htmlspecialchars(BASE_URL . 'tickets/help.php#groups-from-directory'); ?>" target="_blank" rel="noopener" title="<?php echo htmlspecialchars(t('common.groups_help')); ?>" aria-label="<?php echo htmlspecialchars(t('common.groups_help')); ?>">?</a>
                     <div class="hint"><?php echo htmlspecialchars($ccT('observe_all_hint')); ?></div>
                 </div>
                 <button type="button" class="btn btn-primary" id="ccObserveAllSave"><?php echo htmlspecialchars(t('common.save')); ?></button>
@@ -284,7 +285,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
                     </div>
                     <?php /* 7.1: People groups who may SEE what is charged here - never approve or change it */ ?>
                     <div class="cc-field" id="ccObserversField" hidden>
-                        <label><?php echo htmlspecialchars($ccT('field_observers')); ?></label>
+                        <label><?php echo htmlspecialchars($ccT('field_observers')); ?><a class="help-q" href="<?php echo htmlspecialchars(BASE_URL . 'tickets/help.php#groups-from-directory'); ?>" target="_blank" rel="noopener" title="<?php echo htmlspecialchars(t('common.groups_help')); ?>" aria-label="<?php echo htmlspecialchars(t('common.groups_help')); ?>">?</a></label>
                         <div class="cc-observers" id="ccObservers"></div>
                         <div class="hint"><?php echo htmlspecialchars($ccT('field_observers_hint')); ?></div>
                     </div>

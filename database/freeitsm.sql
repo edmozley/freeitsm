@@ -6660,6 +6660,7 @@ CREATE TABLE IF NOT EXISTS `knowledge_user_group_members` (
     `member_type`      VARCHAR(10) NOT NULL,
     `member_id`        INT NOT NULL,
     `expires_at`       DATETIME NULL,
+    `source_dir_group_id` INT NULL,   -- copied in from this directory group (people_group_directory_links); NULL = added by hand
     `created_datetime` DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_knowledge_group_member` (`group_id`, `member_type`, `member_id`),
@@ -6671,6 +6672,24 @@ CREATE TABLE IF NOT EXISTS `knowledge_user_group_members` (
 --   "For the week" is the requirement as stated, and an access list that quietly
 --   stays open after the engineers go home is the failure worth designing out on
 --   day one. NULL = no expiry.
+-- knowledge_user_group_members.source_dir_group_id  set when the row was COPIED from a
+--   directory group the People group includes; only those rows are ever removed by the copy.
+
+-- A People group that includes directory groups (Entra ID / Active Directory): their members
+-- are copied in after every directory import, and taken out when they leave the directory
+-- group. Members added by hand are never touched. (#659 follow-up, Daniel's request.)
+CREATE TABLE IF NOT EXISTS `people_group_directory_links` (
+    `id`                  INT NOT NULL AUTO_INCREMENT,
+    `group_id`            INT NOT NULL,
+    `directory_group_id`  INT NOT NULL,
+    `added_by_analyst_id` INT NULL,
+    `created_datetime`    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_pgdl` (`group_id`, `directory_group_id`),
+    KEY `ix_pgdl_dir` (`directory_group_id`),
+    CONSTRAINT `fk_pgdl_group` FOREIGN KEY (`group_id`) REFERENCES `knowledge_user_groups` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_pgdl_dir` FOREIGN KEY (`directory_group_id`) REFERENCES `directory_groups` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Modelled on document_access_log, which already does this for attached files.
 --

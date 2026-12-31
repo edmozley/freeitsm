@@ -195,6 +195,7 @@ return [
     'select_one' => 'Pilih…',
     'search' => 'Cari',
     'filter' => 'Tapis',
+    'groups_help' => 'Cara kumpulan saling berkaitan',
     'error_generic' => 'Sesuatu telah berlaku ralat.',
     'error_network' => 'Ralat rangkaian',
     'error_not_logged_in' => 'Anda perlu log masuk.',

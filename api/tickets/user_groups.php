@@ -1,7 +1,8 @@
 <?php
 /**
  * API Endpoint: people groups — a named bag of analysts and portal users.
- * Actions: list, get, search, create, update, delete, add_member, remove_member
+ * Actions: list, get, search, create, update, delete, add_member, remove_member,
+ *          search_directory_groups, add_directory_group, remove_directory_group (#659 follow-up)
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * THIS IS THE FRONT DOOR TO A TABLE THAT ALREADY EXISTED
@@ -37,6 +38,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/timezone.php';
+require_once '../../includes/services/people_group_directory.php';   // directory groups inside a People group
 
 header('Content-Type: application/json');
 
@@ -74,6 +76,11 @@ try {
         case 'delete':        requireAdminJson($conn); handleDelete($conn, $input); break;
         case 'add_member':    requireAdminJson($conn); handleAddMember($conn, $analystId, $input); break;
         case 'remove_member': requireAdminJson($conn); handleRemoveMember($conn, $input); break;
+        // A People group that includes directory groups (#659 follow-up). Adding one is a
+        // grant like adding a member, so administrators only.
+        case 'search_directory_groups': echo json_encode(['success' => true, 'results' => PeopleGroupDirectory::searchDirectoryGroups($conn, (string)($_GET['q'] ?? ''))]); break;
+        case 'add_directory_group':    requireAdminJson($conn); handleDirectoryLink($conn, $analystId, $input, true); break;
+        case 'remove_directory_group': requireAdminJson($conn); handleDirectoryLink($conn, $analystId, $input, false); break;
 
         default:
             echo json_encode(['success' => false, 'error' => 'Unknown action']);
@@ -153,14 +160,18 @@ function handleGet(PDO $conn, int $analystId, int $groupId): void
     $st->execute([$groupId]);
     $members = $st->fetchAll(PDO::FETCH_ASSOC);
 
-    // Portal-user members, company-scoped.
+    // Portal-user members, company-scoped - and, for one copied from a directory group the
+    // People group includes, that group's name (#659 follow-up).
+    $dirReady = PeopleGroupDirectory::ready($conn);
     list($uSql, $uParams) = activeTenantFilter($conn, $analystId, 'u');
     $st = $conn->prepare(
         "SELECT m.member_type, m.member_id, m.expires_at,
                 COALESCE(NULLIF(u.display_name, ''), u.email, u.username) AS name,
-                COALESCE(u.email, u.username) AS secondary
+                COALESCE(u.email, u.username) AS secondary" . ($dirReady ? ",
+                dg.display_name AS from_directory_group" : "") . "
            FROM knowledge_user_group_members m
-           JOIN users u ON u.id = m.member_id
+           JOIN users u ON u.id = m.member_id" . ($dirReady ? "
+      LEFT JOIN directory_groups dg ON dg.id = m.source_dir_group_id" : "") . "
           WHERE m.group_id = ? AND m.member_type = 'user'" . $uSql . "
        ORDER BY name"
     );
@@ -209,6 +220,9 @@ function handleGet(PDO $conn, int $analystId, int $groupId): void
         'members'     => $members,
         'hidden_count'=> max(0, $total - count($members)),
         'can_manage'  => analystIsAdmin($conn, $analystId),
+        // The directory groups it includes, and whether there are any to include at all.
+        'directory_groups'    => PeopleGroupDirectory::linksFor($conn, $groupId),
+        'directory_available' => PeopleGroupDirectory::anyDirectoryGroups($conn),
     ]);
 }
 
@@ -398,10 +412,12 @@ function handleAddMember(PDO $conn, int $analystId, array $input): void
     // change or clear their expiry, which is the ordinary way an access period is
     // extended. ON DUPLICATE KEY rather than a delete-then-insert, so the date they
     // originally joined survives.
+    // A member copied from a directory group who is now added by hand becomes a hand-added
+    // member (source cleared), so they keep their place if they leave the directory group.
     $st = $conn->prepare(
         "INSERT INTO knowledge_user_group_members (group_id, member_type, member_id, expires_at, created_datetime)
               VALUES (?, ?, ?, ?, UTC_TIMESTAMP())
-         ON DUPLICATE KEY UPDATE expires_at = VALUES(expires_at)"
+         ON DUPLICATE KEY UPDATE expires_at = VALUES(expires_at)" . (PeopleGroupDirectory::ready($conn) ? ", source_dir_group_id = NULL" : "")
     );
     $st->execute([$groupId, $type, $memberId, $expiresAt]);
 
@@ -421,6 +437,20 @@ function handleRemoveMember(PDO $conn, array $input): void
 
     if ($groupId <= 0 || $memberId <= 0 || !in_array($type, GROUP_MEMBER_TYPES, true)) {
         echo json_encode(['success' => false, 'error' => 'Invalid request']); return;
+    }
+
+    // TRAP: a member copied from a directory group would only be copied back at the next
+    // directory import - so say where they come from instead of pretending to remove them.
+    if (PeopleGroupDirectory::ready($conn)) {
+        $st = $conn->prepare("SELECT dg.display_name FROM knowledge_user_group_members m
+                                JOIN directory_groups dg ON dg.id = m.source_dir_group_id
+                               WHERE m.group_id = ? AND m.member_type = ? AND m.member_id = ?");
+        $st->execute([$groupId, $type, $memberId]);
+        $from = $st->fetchColumn();
+        if ($from !== false) {
+            echo json_encode(['success' => false, 'error' => "This person is a member because they are in the directory group {$from}. Take {$from} off this group, or remove them from it in the directory."]);
+            return;
+        }
     }
 
     $conn->prepare(
@@ -447,6 +477,28 @@ function handleRemoveMember(PDO $conn, array $input): void
  * @return string|null NULL for "no expiry" (a blank box), and also for a date
  *                     that cannot be read — the caller separates the two.
  */
+/**
+ * Include a directory group in a People group, or stop including it (#659 follow-up). The
+ * copy runs at once, so the members show straight away; afterwards every directory import
+ * keeps them in step.
+ *
+ * @param array $input  the decoded JSON request: id (the People group) and directory_group_id
+ * @param bool $add     true to include it, false to take it off
+ */
+function handleDirectoryLink(PDO $conn, int $analystId, array $input, bool $add): void
+{
+    $groupId = (int)($input['id'] ?? 0);
+    $dirId   = (int)($input['directory_group_id'] ?? 0);
+    if ($groupId <= 0 || $dirId <= 0) { echo json_encode(['success' => false, 'error' => 'Invalid request']); return; }
+    try {
+        $r = $add ? PeopleGroupDirectory::addLink($conn, $analystId, $groupId, $dirId)
+                  : PeopleGroupDirectory::removeLink($conn, $groupId, $dirId);
+        echo json_encode(['success' => true, 'added' => $r['added'], 'removed' => $r['removed']]);
+    } catch (ServiceError $e) {
+        echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    }
+}
+
 function groupExpiryToUtc(string $date): ?string
 {
     if ($date === '') return null;

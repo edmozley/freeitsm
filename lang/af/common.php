@@ -195,6 +195,7 @@ return [
     'select_one' => 'Kies...',
     'search' => 'Soek',
     'filter' => 'Filter',
+    'groups_help' => 'Hoe groepe inmekaarpas',
     'error_generic' => 'Iets het verkeerd gegaan.',
     'error_network' => 'Netwerkfout',
     'error_not_logged_in' => 'U moet aangemeld wees.',

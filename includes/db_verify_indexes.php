@@ -411,6 +411,8 @@ return [
     ['knowledge_user_groups', 'uq_knowledge_user_groups_name', 'unique', '(`name`)'],
     ['knowledge_user_group_members', 'uq_knowledge_group_member', 'unique', '(`group_id`,`member_type`,`member_id`)'],
     ['knowledge_user_group_members', 'idx_knowledge_group_member', 'key', '(`member_type`,`member_id`)'],
+    ['people_group_directory_links', 'uq_pgdl', 'unique', '(`group_id`,`directory_group_id`)'],
+    ['people_group_directory_links', 'ix_pgdl_dir', 'key', '(`directory_group_id`)'],
     ['knowledge_feedback', 'idx_knowledge_feedback_article', 'key', '(`article_id`,`kind`)'],
     ['knowledge_feedback', 'idx_knowledge_feedback_analyst', 'key', '(`analyst_id`)'],
     ['knowledge_feedback', 'idx_knowledge_feedback_user', 'key', '(`user_id`)'],

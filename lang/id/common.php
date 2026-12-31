@@ -195,6 +195,7 @@ return [
     'select_one' => 'Pilih…',
     'search' => 'Cari',
     'filter' => 'Filter',
+    'groups_help' => 'Bagaimana grup saling terhubung',
     'error_generic' => 'Terjadi kesalahan.',
     'error_network' => 'Kesalahan jaringan',
     'error_not_logged_in' => 'Anda harus login terlebih dahulu.',

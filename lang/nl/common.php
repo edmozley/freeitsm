@@ -195,6 +195,7 @@ return [
     'select_one' => 'Selecteer…',
     'search' => 'Zoeken',
     'filter' => 'Filteren',
+    'groups_help' => 'Hoe groepen samenhangen',
     'error_generic' => 'Er is iets misgegaan.',
     'error_network' => 'Netwerkfout',
     'error_not_logged_in' => 'U moet ingelogd zijn.',

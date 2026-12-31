@@ -195,6 +195,7 @@ return [
     'select_one' => 'Wybierz…',
     'search' => 'Szukaj',
     'filter' => 'Filtruj',
+    'groups_help' => 'Jak łączą się grupy',
     'error_generic' => 'Coś poszło nie tak.',
     'error_network' => 'Błąd sieci',
     'error_not_logged_in' => 'Musisz być zalogowany.',

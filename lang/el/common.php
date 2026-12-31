@@ -195,6 +195,7 @@ return [
     'select_one' => 'Επιλέξτε…',
     'search' => 'Αναζήτηση',
     'filter' => 'Φίλτρο',
+    'groups_help' => 'Πώς συνδέονται οι ομάδες',
     'error_generic' => 'Κάτι πήγε στραβά.',
     'error_network' => 'Σφάλμα δικτύου',
     'error_not_logged_in' => 'Πρέπει να συνδεθείτε.',

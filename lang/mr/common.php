@@ -195,6 +195,7 @@ return [
     'select_one' => 'निवडा…',
     'search' => 'शोधा',
     'filter' => 'फिल्टर',
+    'groups_help' => 'गट एकमेकांशी कसे जुळतात',
     'error_generic' => 'काहीतरी चूक झाली.',
     'error_network' => 'नेटवर्क त्रुटी',
     'error_not_logged_in' => 'तुम्हाला लॉग इन करावे लागेल.',

@@ -195,6 +195,7 @@ return [
     'select_one' => 'Seleccionar…',
     'search' => 'Buscar',
     'filter' => 'Filtrar',
+    'groups_help' => 'Cómo encajan los grupos',
     'error_generic' => 'Algo salió mal.',
     'error_network' => 'Error de red',
     'error_not_logged_in' => 'Debe iniciar sesión.',

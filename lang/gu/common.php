@@ -195,6 +195,7 @@ return [
     'select_one' => 'પસંદ કરો…',
     'search' => 'શોધો',
     'filter' => 'ફિલ્ટર',
+    'groups_help' => 'જૂથો એકબીજામાં કેવી રીતે બંધ બેસે છે',
     'error_generic' => 'કંઈક ખોટું થયું.',
     'error_network' => 'નેટવર્ક ભૂલ',
     'error_not_logged_in' => 'તમારે લોગ ઇન કરવાની જરૂર છે.',

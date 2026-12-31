@@ -195,6 +195,7 @@ return [
     'select_one' => 'Sélectionner…',
     'search' => 'Rechercher',
     'filter' => 'Filtrer',
+    'groups_help' => 'Comment les groupes s\'articulent',
     'error_generic' => 'Une erreur est survenue.',
     'error_network' => 'Erreur réseau',
     'error_not_logged_in' => 'Vous devez être connecté.',

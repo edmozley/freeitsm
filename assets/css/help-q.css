@@ -1,0 +1,24 @@
+/* The small (?) that opens the help on a confusing setting in a new tab (#659 follow-up):
+   beside Directory groups on a People group, a form question's Chosen people groups and a
+   cost centre's Observers - all three open Tickets help, "Filling a group from your
+   directory". Linked only by the pages that show one. */
+.help-q {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5em;
+    height: 1.5em;
+    margin-left: var(--space-1, 4px);
+    border: thin solid var(--border, #e0e0e0);
+    border-radius: var(--radius-pill, 999px);
+    background: var(--surface, #fff);
+    color: var(--text-muted, #666);
+    font-size: var(--font-size-sm, 12px);
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    vertical-align: middle;
+    cursor: pointer;
+}
+.help-q:hover,
+.help-q:focus-visible { color: var(--accent); border-color: var(--accent); }

@@ -5054,7 +5054,19 @@ return [
         // engineers go home is the failure worth designing out on day one.
         // NULL = no expiry.
         'expires_at' => 'DATETIME NULL',
+        // Copied in from this directory group (people_group_directory_links); NULL = added by
+        // hand. TRAP: the directory copy only ever removes rows that have it.
+        'source_dir_group_id' => 'INT NULL',
         'created_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // A People group that includes directory groups: their members are copied in after every
+    // directory import (PeopleGroupDirectory::syncProvider()). #659 follow-up.
+    'people_group_directory_links' => [
+        'id'                  => 'INT NOT NULL AUTO_INCREMENT',
+        'group_id'            => 'INT NOT NULL',
+        'directory_group_id'  => 'INT NOT NULL',
+        'added_by_analyst_id' => 'INT NULL',
+        'created_datetime'    => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
     // ── Audit ───────────────────────────────────────────────────────────────

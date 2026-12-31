@@ -114,6 +114,7 @@ foreach ($formActionDefs as $def) {
     ?>
     <script>window.FORMS_CMDB_CLASSES = <?php echo json_encode(array_map(fn($c) => ['id' => (int)$c['id'], 'name' => $c['name']], $cmdbClassList), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <script src="<?php echo BASE_URL; ?>assets/js/i18n.js?v=4"></script>
+    <script>window.GROUPS_HELP_URL = <?php echo json_encode(BASE_URL . 'tickets/help.php#groups-from-directory'); ?>;   // the (?) on Chosen people groups</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo BASE_URL; ?>assets/js/tz.js?v=5"></script>
     <?php echo Money::scriptTag(); ?>
@@ -126,6 +127,7 @@ foreach ($formActionDefs as $def) {
     <script src="<?php echo BASE_URL; ?>assets/js/form-render.js?v=3"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=33">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=99">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/help-q.css?v=1">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/forms.css?v=<?= time() ?>">
     <!-- Blocks (notes) - shared with the filler and the portal. -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/form-shared.css?v=9">
@@ -1956,7 +1958,7 @@ foreach ($formActionDefs as $def) {
             if (peopleGroupsForPortal === null) { loadPeopleGroupsForPortal(); return ''; }
             const on = new Set(((f.config && f.config.portal_groups) || []).map(Number));
             return `<div class="field-portal-groups">
-                        <div class="field-options-label">${esc(window.t('forms.field.lookup_portal_groups'))}</div>
+                        <div class="field-options-label">${esc(window.t('forms.field.lookup_portal_groups'))}<a class="help-q" href="${esc(window.GROUPS_HELP_URL || '')}" target="_blank" rel="noopener" title="${esc(window.t('common.groups_help'))}" aria-label="${esc(window.t('common.groups_help'))}">?</a></div>
                         ${peopleGroupsForPortal.length ? peopleGroupsForPortal.map(g => `
                             <label class="field-required-toggle"><input type="checkbox" ${on.has(g.id) ? 'checked' : ''}
                                    onchange="toggleLookupPortalGroup(${i}, ${g.id}, this.checked)"> ${esc(g.name)}</label>`).join('')

@@ -1251,6 +1251,12 @@ function entraSyncRun(PDO $conn, array $provider, string $mode = 'live', ?int $a
                         if ($sg['added'] || $sg['removed']) {
                             $message .= sprintf(' Licence seats from groups: %d given, %d taken back.', $sg['added'], $sg['removed']);
                         }
+                        // People groups that include these directory groups get their members copied in (#659 follow-up).
+                        require_once __DIR__ . '/services/people_group_directory.php';
+                        $pgd = PeopleGroupDirectory::syncProvider($conn, $pid);
+                        if ($pgd['added'] || $pgd['removed']) {
+                            $message .= sprintf(' People groups from directory groups: %d added, %d taken out.', $pgd['added'], $pgd['removed']);
+                        }
                         if ($rc['found'] || $rc['gone']) {
                             $message .= sprintf(' Access services: %d found in the directory, %d removed in the directory.', $rc['found'], $rc['gone']);
                         }

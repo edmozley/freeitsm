@@ -195,6 +195,7 @@ return [
     'select_one' => 'Velg…',
     'search' => 'Søk',
     'filter' => 'Filtrer',
+    'groups_help' => 'Slik henger grupper sammen',
     'error_generic' => 'Noe gikk galt.',
     'error_network' => 'Nettverksfeil',
     'error_not_logged_in' => 'Du må være logget inn.',

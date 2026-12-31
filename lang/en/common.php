@@ -233,6 +233,8 @@ return [
     'select_one'   => 'Select…',
     'search'       => 'Search',
     'filter'       => 'Filter',
+    // #659 follow-up: the small (?) beside Directory groups, Chosen people groups and Observers - opens Tickets help on groups from the directory.
+    'groups_help'  => 'How groups fit together',
 
     // Errors
     'error_generic'        => 'Something went wrong.',
