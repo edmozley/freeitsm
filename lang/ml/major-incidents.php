@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (മെയിൽബോക്സില്ല)',
         'message_failed' => 'പരാജയപ്പെട്ടു: {list}',
         'resolve_children' => 'തുറന്നിരിക്കുന്ന {n} ചൈൽഡ് ടിക്കറ്റുകളും {status} ആക്കുക',
+        'record_restored' => '{number}-ൽ സേവനം പുനഃസ്ഥാപിച്ചതായി രേഖപ്പെടുത്തേണ്ട സമയം',
+        'record_restored_failed' => 'ഇൻസിഡന്റ് പരിഹരിച്ചു, പക്ഷേ ടിക്കറ്റിൽ സേവനം പുനഃസ്ഥാപിച്ചത് രേഖപ്പെടുത്താനായില്ല: {message}',
         'resolve_children_always' => 'തുറന്നിരിക്കുന്ന {n} ചൈൽഡ് ടിക്കറ്റുകളും ഇതോടൊപ്പം {status} ആകും.',
     ],
     'event' => [

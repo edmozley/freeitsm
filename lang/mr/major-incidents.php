@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (मेलबॉक्स नाही)',
         'message_failed' => 'अयशस्वी: {list}',
         'resolve_children' => 'खुली {n} चाइल्ड तिकिटेही {status} मध्ये हलवा',
+        'record_restored' => '{number} वर सेवा पुनर्स्थापित ही वेळ नोंदवा:',
+        'record_restored_failed' => 'इंसिडेंटचे निराकरण झाले आहे, पण तिकिटावर सेवा पुनर्स्थापित नोंदवता आले नाही: {message}',
         'resolve_children_always' => 'खुली {n} चाइल्ड तिकिटे त्याच्यासोबत {status} मध्ये हलवली जातील.',
     ],
     'event' => [

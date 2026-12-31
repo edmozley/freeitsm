@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (মেইলবক্স নেই)',
         'message_failed' => 'ব্যর্থ: {list}',
         'resolve_children' => 'খোলা {n}টি চাইল্ড টিকিটও {status}-এ সরান',
+        'record_restored' => '{number}-এ সার্ভিস পুনরুদ্ধার রেকর্ড করুন, সময়',
+        'record_restored_failed' => 'ইনসিডেন্টটি সমাধান হয়েছে, কিন্তু টিকিটে সার্ভিস পুনরুদ্ধার রেকর্ড করা যায়নি: {message}',
         'resolve_children_always' => 'খোলা {n}টি চাইল্ড টিকিটও এর সাথে {status}-এ সরে যাবে।',
     ],
     'event' => [

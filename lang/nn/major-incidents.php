@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (ingen postboks)',
         'message_failed' => 'Feila: {list}',
         'resolve_children' => 'Flytt òg dei {n} opne underordna sakene til {status}',
+        'record_restored' => 'Registrer Tenesta gjenoppretta på {number} klokka',
+        'record_restored_failed' => 'Hendinga er løyst, men Tenesta gjenoppretta kunne ikkje registrerast på saka: {message}',
         'resolve_children_always' => 'Dei {n} opne underordna sakene blir flytte til {status} saman med han.',
     ],
     'event' => [

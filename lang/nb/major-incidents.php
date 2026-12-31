@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (ingen postkasse)',
         'message_failed' => 'Mislyktes: {list}',
         'resolve_children' => 'Flytt også de {n} åpne underordnede sakene til {status}',
+        'record_restored' => 'Registrer Tjenesten gjenopprettet på {number} kl.',
+        'record_restored_failed' => 'Hendelsen er løst, men Tjenesten gjenopprettet kunne ikke registreres på saken: {message}',
         'resolve_children_always' => 'De {n} åpne underordnede sakene flyttes til {status} sammen med den.',
     ],
     'event' => [

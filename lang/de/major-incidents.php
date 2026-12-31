@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (kein Postfach)',
         'message_failed' => 'Fehlgeschlagen: {list}',
         'resolve_children' => 'Auch die {n} offenen untergeordneten Tickets auf {status} setzen',
+        'record_restored' => 'Für {number} „Service wiederhergestellt“ erfassen um',
+        'record_restored_failed' => 'Der Incident ist behoben, aber „Service wiederhergestellt“ konnte nicht im Ticket erfasst werden: {message}',
         'resolve_children_always' => 'Die {n} offenen untergeordneten Tickets werden zusammen mit ihm auf {status} gesetzt.',
     ],
     'event' => [

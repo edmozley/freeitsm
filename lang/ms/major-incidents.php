@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (tiada peti mel)',
         'message_failed' => 'Gagal: {list}',
         'resolve_children' => 'Alihkan juga {n} tiket anak yang terbuka ke {status}',
+        'record_restored' => 'Rekodkan Perkhidmatan dipulihkan pada {number} pada',
+        'record_restored_failed' => 'Insiden telah diselesaikan, tetapi Perkhidmatan dipulihkan tidak dapat direkodkan pada tiket: {message}',
         'resolve_children_always' => '{n} tiket anak yang terbuka akan dialihkan ke {status} bersamanya.',
     ],
     'event' => [

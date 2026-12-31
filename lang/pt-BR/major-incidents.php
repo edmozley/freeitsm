@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (sem caixa de correio)',
         'message_failed' => 'Falhou: {list}',
         'resolve_children' => 'Mover também os {n} tickets filhos abertos para {status}',
+        'record_restored' => 'Registrar Serviço restaurado em {number} às',
+        'record_restored_failed' => 'O incidente foi resolvido, mas não foi possível registrar Serviço restaurado no ticket: {message}',
         'resolve_children_always' => 'Os {n} tickets filhos abertos serão movidos para {status} junto com ele.',
     ],
     'event' => [

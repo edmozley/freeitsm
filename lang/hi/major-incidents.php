@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (मेलबॉक्स नहीं)',
         'message_failed' => 'विफल: {list}',
         'resolve_children' => 'खुले {n} चाइल्ड टिकट भी {status} में ले जाएँ',
+        'record_restored' => '{number} पर सेवा बहाली इस समय दर्ज करें',
+        'record_restored_failed' => 'इंसिडेंट हल हो गया है, लेकिन टिकट पर सेवा बहाली दर्ज नहीं की जा सकी: {message}',
         'resolve_children_always' => 'खुले {n} चाइल्ड टिकट इसके साथ {status} में चले जाएँगे।',
     ],
     'event' => [

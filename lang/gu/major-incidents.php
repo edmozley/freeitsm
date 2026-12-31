@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (મેઇલબોક્સ નથી)',
         'message_failed' => 'નિષ્ફળ: {list}',
         'resolve_children' => 'ખુલ્લી {n} ચાઇલ્ડ ટિકિટને પણ {status} માં ખસેડો',
+        'record_restored' => '{number} પર સર્વિસ પુનઃસ્થાપિત થયાનું નોંધો, સમય:',
+        'record_restored_failed' => 'ઇન્સિડન્ટ ઉકેલાઈ ગયો છે, પરંતુ ટિકિટ પર સર્વિસ પુનઃસ્થાપિત નોંધી શકાયું નહીં: {message}',
         'resolve_children_always' => 'ખુલ્લી {n} ચાઇલ્ડ ટિકિટ તેની સાથે {status} માં ખસેડાશે.',
     ],
     'event' => [

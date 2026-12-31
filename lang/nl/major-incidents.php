@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (geen mailbox)',
         'message_failed' => 'Mislukt: {list}',
         'resolve_children' => 'Verplaats ook de {n} open onderliggende tickets naar {status}',
+        'record_restored' => 'Dienst hersteld vastleggen op {number} om',
+        'record_restored_failed' => 'Het incident is opgelost, maar Dienst hersteld kon niet op het ticket worden vastgelegd: {message}',
         'resolve_children_always' => 'De {n} open onderliggende tickets gaan er mee naar {status}.',
     ],
     'event' => [

@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (tanpa kotak surat)',
         'message_failed' => 'Gagal: {list}',
         'resolve_children' => 'Pindahkan juga {n} tiket anak yang terbuka ke {status}',
+        'record_restored' => 'Catat Layanan dipulihkan pada {number} pukul',
+        'record_restored_failed' => 'Insiden sudah diselesaikan, tetapi Layanan dipulihkan tidak dapat dicatat pada tiket: {message}',
         'resolve_children_always' => '{n} tiket anak yang terbuka akan dipindahkan ke {status} bersamanya.',
     ],
     'event' => [

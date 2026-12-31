@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (нет почтового ящика)',
         'message_failed' => 'Ошибка: {list}',
         'resolve_children' => 'Также перевести {n} открытых дочерних заявок в статус {status}',
+        'record_restored' => 'Записать «Сервис восстановлен» в заявке {number} на время',
+        'record_restored_failed' => 'Инцидент решён, но записать «Сервис восстановлен» в заявке не удалось: {message}',
         'resolve_children_always' => '{n} открытых дочерних заявок будут переведены в статус {status} вместе с ним.',
     ],
     'event' => [

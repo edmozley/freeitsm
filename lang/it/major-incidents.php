@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (nessuna casella di posta)',
         'message_failed' => 'Non riuscito: {list}',
         'resolve_children' => 'Sposta anche i {n} ticket figli aperti a {status}',
+        'record_restored' => 'Registra «Servizio ripristinato» su {number} alle',
+        'record_restored_failed' => 'L\'incidente è risolto, ma non è stato possibile registrare il ripristino del servizio nel ticket: {message}',
         'resolve_children_always' => 'I {n} ticket figli aperti passeranno a {status} insieme ad esso.',
     ],
     'event' => [

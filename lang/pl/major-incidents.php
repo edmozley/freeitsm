@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (brak skrzynki pocztowej)',
         'message_failed' => 'Niepowodzenie: {list}',
         'resolve_children' => 'Przenieś też {n} otwartych zgłoszeń podrzędnych do statusu {status}',
+        'record_restored' => 'Zapisz przywrócenie usługi w {number} o',
+        'record_restored_failed' => 'Incydent został rozwiązany, ale nie udało się zapisać przywrócenia usługi w zgłoszeniu: {message}',
         'resolve_children_always' => '{n} otwartych zgłoszeń podrzędnych zostanie przeniesionych do statusu {status} razem z nim.',
     ],
     'event' => [

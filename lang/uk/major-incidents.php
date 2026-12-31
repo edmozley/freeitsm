@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (немає поштової скриньки)',
         'message_failed' => 'Помилка: {list}',
         'resolve_children' => 'Також перемістити {n} відкритих дочірніх заявок до статусу {status}',
+        'record_restored' => 'Записати «Сервіс відновлено» в {number} на',
+        'record_restored_failed' => 'Інцидент вирішено, але не вдалося записати відновлення сервісу в заявці: {message}',
         'resolve_children_always' => '{n} відкритих дочірніх заявок буде переміщено до статусу {status} разом із ним.',
     ],
     'event' => [

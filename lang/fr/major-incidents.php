@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (aucune boîte mail)',
         'message_failed' => 'Échec : {list}',
         'resolve_children' => 'Passer aussi les {n} tickets enfants ouverts à {status}',
+        'record_restored' => 'Enregistrer « Service rétabli » sur {number} à',
+        'record_restored_failed' => 'L\'incident est résolu, mais « Service rétabli » n\'a pas pu être enregistré sur le ticket : {message}',
         'resolve_children_always' => 'Les {n} tickets enfants ouverts passeront à {status} avec lui.',
     ],
     'event' => [

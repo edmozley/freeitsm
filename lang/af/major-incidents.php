@@ -149,6 +149,8 @@ return [
         'skip_no_mailbox' => '{number} (geen posbus)',
         'message_failed' => 'Het misluk: {list}',
         'resolve_children' => 'Skuif ook die {n} oop onderliggende kaartjies na {status}',
+        'record_restored' => 'Teken Diens herstel aan op {number} om',
+        'record_restored_failed' => 'Die insident is opgelos, maar Diens herstel kon nie op die kaartjie aangeteken word nie: {message}',
         'resolve_children_always' => 'Die {n} oop onderliggende kaartjies skuif saam daarmee na {status}.',
     ],
     'event' => [
