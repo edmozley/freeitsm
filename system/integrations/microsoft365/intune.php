@@ -124,7 +124,7 @@ $assetsOn = moduleIsEnabled(connectToDatabase(), 'assets');
         .intune-job-status.done    { background: #e8f5e9; color: #2e7d32; }
         .intune-job-status.error   { background: #ffebee; color: #c62828; }
     </style>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=215">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=216">
 </head>
 <body>
     <?php include __DIR__ . '/../../includes/header.php'; ?>
@@ -234,6 +234,6 @@ $assetsOn = moduleIsEnabled(connectToDatabase(), 'assets');
             else { input.type = 'password'; btn.textContent = window.t('asset-management.settings.show'); }
         }
     </script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=99"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=100"></script>
 </body>
 </html>

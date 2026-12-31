@@ -152,6 +152,6 @@ $path_prefix = '../';
         load();
     })();
     </script>
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=99"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=100"></script>
 </body>
 </html>

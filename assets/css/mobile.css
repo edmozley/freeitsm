@@ -1208,6 +1208,21 @@
     .devices-list,
     .software-list { padding-bottom: 78px; }
 
+    /* LAYER 14c - POLISH (2026-12-31, Ed): an open asset has ONE bottom bar -
+       Back, History, Custody, Label, Assignment (a small popup with Re-assign /
+       Remove) - built by initAssetsMobile() in mobile.js. While it shows, the Back
+       row, the emoji strip, the two big buttons and the list's own bar go, and
+       the scrollers get back the room they kept for the strip. */
+    body.m-asset-bar-on > .m-asset-detail-bar:not([hidden]) { display: flex; position: sticky; bottom: 0; z-index: 50; }
+    body.m-asset-bar-on .mobile-subbar,
+    body.m-asset-bar-on .asset-detail-actions,
+    body.m-asset-bar-on #assignButtons,
+    body.m-asset-bar-on #detailTabs,
+    body.m-asset-bar-on > .mobile-taskbar-shared { display: none !important; }
+    body.m-asset-bar-on .detail-tab-panel--scroll,
+    body.m-asset-bar-on .devices-list,
+    body.m-asset-bar-on .software-list { padding-bottom: var(--space-3, 12px); }
+
 
     /* ====================================================================
        LAYER 15 — ASSETS round 2 (#937)
@@ -3210,6 +3225,25 @@
     .wr-topbar { align-items: center; gap: var(--space-2, 8px); margin-bottom: var(--space-2, 8px); }
     .wr-title { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .wr-topic { display: none; }
+    /* POLISH (2026-12-31, Ed: "as much room as possible for the chat"): the
+       channel chips, the presence line and Preferences leave the top - the
+       channels are the task bar's Channels popup (mobile.js MOBILE POLISH,
+       choose). Who is here is moved (pin) to sit beside the channel's name,
+       one line, cut short with an ellipsis rather than wrapping. */
+    .wr-title-wrap { display: flex; align-items: baseline; gap: var(--space-2, 8px); min-width: 0; }
+    /* The channel's name comes first; who is here takes only the room left over. */
+    .wr-title-wrap .wr-title { flex: 0 1 auto; min-width: 0; }
+    .wr-title-wrap .wr-presence {
+        margin: 0;
+        padding: 0;
+        border-top: 0;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--text-muted);
+        flex: 1 1 0;
+    }
     .wr-tools { gap: var(--space-1, 4px); }
     .wr-tool { min-height: 34px; padding: 6px 10px; font-size: var(--font-size-sm, 12px); }
 
@@ -3255,11 +3289,22 @@
     .wr-ac { left: 0; right: 0; min-width: 0; max-height: 40vh; }
     .wr-ac-item { min-height: 44px; font-size: 15px; }
 
-    /* No hover on a phone, so the per-message actions are always visible. They sit
-       inline under the message rather than floating over its top-right corner,
-       where they would cover the text on a narrow column. */
-    .wr-msg-acts { position: static; opacity: 1; margin-top: 6px; }
-    .wr-msg-act { min-height: 32px; padding: var(--space-1, 4px) var(--space-3, 12px); font-size: var(--font-size-sm, 12px); }
+    /* No hover on a phone, so the message's actions are always visible.
+       POLISH (2026-12-31, Ed: "a lot of space is being used"): Edit / Delete /
+       ... was a row of its own under EVERY message. On a phone only the ... stays -
+       its menu already ends with Edit and Delete for whoever may - and it sits at
+       the right of the author line, which keeps room for it, so it covers no text.
+       Desktop keeps the separate buttons (a message you can act on looks it). */
+    .wr-msg-head { padding-right: calc(var(--space-6, 24px) + var(--space-5, 20px)); }
+    .wr-msg-acts { position: absolute; top: 0; right: 0; opacity: 1; margin: 0; }
+    .wr-msg-act:not(.wr-msg-more) { display: none; }
+    .wr-msg-act { min-height: 32px; min-width: 40px; padding: var(--space-1, 4px) var(--space-3, 12px); font-size: var(--font-size-sm, 12px); }
+    /* Quiet, and no taller than the author line, so it never reaches the text below. */
+    .wr-msg-more { min-height: 28px; border-color: transparent; background: transparent; }
+    /* Channel settings (managers only) beside the name took half the line and cut
+       the channel's name short: a gear on a phone, its words kept for screen readers. */
+    #wrManageBtn { font-size: 0; min-width: 40px; }
+    #wrManageBtn::before { content: '\2699'; font-size: var(--font-size-xl, 16px); }
 
     /* The personal choices moved to Preferences -> War room (5.9.0); a tappable link stays. */
     .wr-prefs-link { display: flex; align-items: center; min-height: 44px; margin-top: var(--space-1, 4px); font-size: var(--font-size-md, 13px); }
@@ -17066,6 +17111,9 @@
         cursor: pointer;
     }
     .kb-view-item.is-current { background: var(--surface-hover, #f3f4f6); font-weight: 600; }
+    /* A long list in the popup (War Room's channels) scrolls inside it rather than
+       running off the top of the screen. */
+    .m-pop-panel { max-height: 60vh; overflow-y: auto; }
 }
 @media (max-width: 768px) {
     /* POLISH round 2 (rule 12): the header's icons sit close together on a

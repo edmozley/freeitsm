@@ -56,7 +56,7 @@ $ready = AssetCompleteness::ready($conn);
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=216">
 </head>
 <body>
     <?php include '../includes/header.php'; ?>

@@ -465,7 +465,7 @@ $translationNamespaces = ['common', 'software'];
         .seat-groups { margin-top: var(--space-3, 12px); padding-top: var(--space-3, 12px); border-top: 1px dashed var(--border, #e0e0e0); }
         .seat-history summary { cursor: pointer; color: var(--text-muted, #666); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=216">
 </head>
 <body>
     <?php include '../includes/header.php'; ?>
@@ -1323,6 +1323,6 @@ $translationNamespaces = ['common', 'software'];
             if (e.key === 'Escape') closeLicenceModal();
         });
     </script>
-    <script src="../../assets/js/mobile.js?v=99"></script>
+    <script src="../../assets/js/mobile.js?v=100"></script>
 </body>
 </html>

@@ -101,7 +101,7 @@ $tt = fn(string $k) => htmlspecialchars(t('files.settings.' . $k));
         .fil-filter { padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius-md, 6px); width: 320px; max-width: 100%; background: var(--surface); color: var(--text); font: inherit; margin-bottom: 10px; }
         @media (max-width: 900px) { .set-row { grid-template-columns: 1fr; gap: var(--space-2, 8px); } }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=216">
 </head>
 <body data-mobile-module="files" data-mobile-page="settings">
     <?php include '../includes/header.php'; ?>
@@ -253,6 +253,6 @@ $tt = fn(string $k) => htmlspecialchars(t('files.settings.' . $k));
     <script>window.FILES_BOOT = window.FILES_BOOT || { base: <?php echo json_encode(BASE_URL); ?>, api: <?php echo json_encode(BASE_URL . 'api/files/'); ?> };</script>
     <script src="../../assets/js/files-thumbs.js?v=3"></script>
     <script src="../../assets/js/files-settings.js?v=18"></script>
-    <script src="../../assets/js/mobile.js?v=99"></script>
+    <script src="../../assets/js/mobile.js?v=100"></script>
 </body>
 </html>

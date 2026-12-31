@@ -11,6 +11,11 @@
    ========================================================================== */
 (function () {
     'use strict';
+    // TRAP: the MOBILE POLISH block at the end of this file is its OWN closure - it cannot
+    // see mPolishPopup, and calling it by name threw and stopped that block before it built
+    // the task bar (War Room, 2026-12-31: Ed saw no bar). Exported HERE, at the top: the
+    // returns below (every page but Tickets leaves early) would skip a line further down.
+    window.mPolishPopup = mPolishPopup;
 
     var mq = window.matchMedia('(max-width: 768px)');
     var mc = document.querySelector('.main-container');
@@ -314,6 +319,90 @@
             };
         }
 
+        /* POLISH (2026-12-31, Ed: "the reassign and remove are taking a huge amount of
+           room and should be accessible in a small window from the task bar. Also
+           let's move back down to task bar"). An open asset gets ONE bottom bar -
+           Back, History, Custody, Label and Assignment - instead of the Back row at
+           the top, the strip of emoji buttons over the pane, the two big Re-assign /
+           Remove buttons and the list's own bar beneath them all. Each button presses
+           the page's own (renderAssetDetail() redraws them), so nothing acts
+           differently. Assignment opens the shared small popup (mPolishPopup) with
+           whatever #assignButtons holds right now - Re-assign and Remove, or Assign.
+           The CSS (mobile.css LAYER 14c) hides the old pieces only while
+           body.m-asset-bar-on is set, which is only at phone width on the asset. */
+        var dBar = document.createElement('div');
+        dBar.setAttribute('role', 'toolbar');
+        dBar.className = 'mobile-taskbar m-asset-detail-bar';   // not -shared: nothing else may adopt this bar
+        dBar.hidden = true;
+        document.body.appendChild(dBar);
+        var dIcon = function (inner) {
+            return '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+        };
+        var dBtn = function (icon, label, onClick) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mobile-taskbar-btn';
+            b.setAttribute('aria-label', label);
+            b.innerHTML = dIcon(icon) + '<span class="mobile-taskbar-label"></span>';
+            b.querySelector('.mobile-taskbar-label').textContent = label;
+            b.addEventListener('click', onClick);
+            dBar.appendChild(b);
+            return b;
+        };
+        var dWord = function (key, fallback) {
+            var v = typeof window.t === 'function' ? window.t(key) : '';
+            return (!v || v === key) ? fallback : v;
+        };
+        /** Presses the open asset's own button for action number i (History, Custody, Label). */
+        var pressAct = function (i) {
+            var b = document.querySelectorAll('.asset-detail-actions .btn')[i];
+            if (b) b.click();
+        };
+        dBtn('<polyline points="15 18 9 12 15 6"/>', (aBar.querySelector('.msb-back').textContent || '').replace(/^[\s\u2039<]+/, '').trim() || 'Back', function () { aBar.querySelector('.msb-back').click(); });
+        // Ed, 2026-12-31: "Key info, financial, devices etc should be accessible in small
+        // window from task bar" - the tab strip is one Sections button, LABELLED with the tab
+        // you are on (no new word to translate), its popup the page's own tabs.
+        var tabWords = function (t) {
+            return Array.prototype.filter.call(t.childNodes, function (n) { return n.nodeType === 3; })
+                .map(function (n) { return n.textContent; }).join(' ').trim() || (t.textContent || '').trim();
+        };
+        var secBtn = dBtn('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>', '', function () {});
+        var secLabel = function () {
+            var cur = document.querySelector('#detailTabs .detail-tab.active');
+            var w = cur ? tabWords(cur) : '';
+            secBtn.querySelector('.mobile-taskbar-label').textContent = w;
+            secBtn.setAttribute('aria-label', w);
+        };
+        mPolishPopup(dBar, secBtn, function () {
+            return Array.prototype.map.call(document.querySelectorAll('#detailTabs .detail-tab'), function (t) {
+                return { text: (t.textContent || '').replace(/\s+/g, ' ').trim(), current: t.classList.contains('active'),
+                         pick: function () { t.click(); secLabel(); } };
+            });
+        });
+        var assignBtn = dBtn('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>', dWord('asset-management.detail.assign', 'Assign'), function () {});
+        mPolishPopup(dBar, assignBtn, function () {
+            return Array.prototype.map.call(document.querySelectorAll('#assignButtons button, #assignButtons a'), function (b) {
+                return { text: (b.textContent || '').trim(), current: false, pick: function () { b.click(); } };
+            });
+        });
+        // History, Custody and Print label: past the bar's room, so behind its ... (rule 3).
+        var moreBtn = dBtn('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', dWord('common.action_row.more', 'More actions'), function () {});
+        mPolishPopup(dBar, moreBtn, function () {
+            return Array.prototype.map.call(document.querySelectorAll('.asset-detail-actions .btn'), function (b, i) {
+                var w = b.querySelector('.asset-act-label');
+                return { text: ((w || b).textContent || '').trim(), current: false, pick: function () { pressAct(i); } };
+            });
+        });
+        var detailBox = document.getElementById('assetDetail');
+        if (detailBox && window.MutationObserver) new MutationObserver(secLabel).observe(detailBox, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        /** The bar shows only on a phone, on an asset (not the list). */
+        function syncDetailBar() {
+            var on = mq.matches && currentPane() === 'detail';
+            dBar.hidden = !on;
+            document.body.classList.toggle('m-asset-bar-on', on);
+        }
+        if (window.MutationObserver) new MutationObserver(syncDetailBar).observe(document.body, { attributes: true, attributeFilter: ['data-mobile-pane'] });
+
         /**
          * Shows the Assets sub-bar and views button only at phone width, and clears the pane state on desktop
          * so both panes show.
@@ -321,6 +410,7 @@
         function syncAssetsBar() {
             var on = mq.matches;
             aBar.style.display = on ? 'flex' : 'none';
+            syncDetailBar();
             var vb = document.querySelector('.mobile-views-btn');
             if (vb) vb.style.display = on ? '' : 'none';
             if (!on) {
@@ -7163,7 +7253,19 @@
           tabs: { from: '.software-container .filter-tabs .filter-tab', icons: ['app', 'box', 'layers'] },
           hide: ['.software-container .filter-tabs'] },
         { on: '.access-container #asTable',
-          cards: { box: '#asBody', table: '#asTable', ref: -1, title: 0, status: -1, fields: [1, 2, 3, 4], actions: 5, tapOpens: true } }
+          cards: { box: '#asBody', table: '#asTable', ref: -1, title: 0, status: -1, fields: [1, 2, 3, 4], actions: 5, tapOpens: true } },
+        // War Room (Ed, 2026-12-31: "as much room as possible for the chat"). The channel
+        // chips, the presence line and Preferences took a third of the screen above the
+        // messages: the channels are one Channels button (the shared popup, a count of
+        // channels with something new), Search / Saved / Situation report join New message
+        // on the bar, who is here sits beside the channel's name, and Preferences is the
+        // waffle drawer's account row (rule 12) - on the page it said it twice.
+        { on: '.wr-container #wrChannels',
+          choose: { items: '#wrChannels .wr-channel', name: '.wr-channel-name', label: 'war-room.channel.heading', fallback: 'Channels',
+                    icon: 'chat', badge: '.wr-unread, .wr-mention-badge' },
+          buttons: [{ icon: 'search', proxy: '#wrSearchBtn' }, { icon: 'bookmark', proxy: '#wrSavedBtn' }, { icon: 'report', proxy: '#wrSitrepBtn' }],
+          pin: [{ el: '#wrPresence', into: '.wr-title-wrap' }],
+          hide: ['.wr-sidebar', '#wrSearchBtn', '#wrSavedBtn', '#wrSitrepBtn'] }
     ];
 
     var page = null;
@@ -7215,7 +7317,11 @@
         pdf: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>',
         app: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="7" y1="6.5" x2="7.01" y2="6.5"/><line x1="10" y1="6.5" x2="10.01" y2="6.5"/>',
         box: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
-        layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'
+        layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+        // War Room (2026-12-31): its channels, Saved and the situation report.
+        chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+        bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+        report: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>'
     };
     (page.buttons || []).forEach(function (bd) {
         var src = document.querySelector(bd.proxy);
@@ -7263,6 +7369,44 @@
         if (window.MutationObserver) tabSrc.forEach(function (t) {
             new MutationObserver(tabSync).observe(t, { attributes: true, attributeFilter: ['class'] });
         });
+    }
+
+    // ---- choose: one of many, from a popup (War Room's channels, 2026-12-31) ----
+    //   choose: { items: '<each of the page's own choices>', name: '<its words, inside each>',
+    //             label: '<lang key>', fallback: 'English', icon: '<ICONS key>', badge: '<marks something new>' }
+    //   A row of choices too long for the bar (an analyst's channels) becomes ONE
+    //   task-bar button with the shared small named popup (mPolishPopup), the
+    //   current choice marked, each item clicking the page's own button so its
+    //   handler runs as on desktop. The items are read every time it opens, so a
+    //   channel added since is there. `badge` counts the items that carry it (unread
+    //   or mentioned elsewhere) onto the button, so hiding the row hides nothing.
+    if (page.choose) {
+        var ch = page.choose;
+        var chBtn = addBtn(svg(ICONS[ch.icon] || ''), tr(ch.label, ch.fallback), function () {});
+        bar.insertBefore(chBtn, bar.firstChild);   // where you are comes first on the bar
+        if (typeof window.mPolishPopup === 'function') window.mPolishPopup(bar, chBtn, function () {
+            return Array.prototype.map.call(document.querySelectorAll(ch.items), function (it) {
+                var nm = ch.name ? it.querySelector(ch.name) : null;
+                var b = ch.badge ? it.querySelector(ch.badge) : null;
+                var words = ((nm || it).textContent || '').trim();
+                return { text: b ? words + ' \u00B7 ' + (b.textContent || '').trim() : words,
+                         current: it.classList.contains('active'), pick: function () { it.click(); } };
+            });
+        });
+        if (ch.badge) {
+            var chBadge = document.createElement('span');
+            chBadge.className = 'mobile-taskbar-badge';
+            chBadge.hidden = true;
+            chBtn.appendChild(chBadge);
+            var chCount = function () {
+                var n = Array.prototype.filter.call(document.querySelectorAll(ch.items), function (it) { return !!it.querySelector(ch.badge); }).length;
+                chBadge.textContent = n ? String(n) : '';
+                chBadge.hidden = !n;
+            };
+            chCount();
+            var chBox = document.querySelector(ch.items) && document.querySelector(ch.items).parentNode;
+            if (chBox && window.MutationObserver) new MutationObserver(chCount).observe(chBox, { childList: true, subtree: true });
+        }
     }
 
     // ---- quick search (round 2, Style Guide rule 9) ----

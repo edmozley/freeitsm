@@ -88,7 +88,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         .btn-secondary:hover { background: var(--border, #cfd8dc); }
         .btn:disabled { opacity: .55; cursor: default; }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=215">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=216">
 </head>
 <body data-mobile-module="system" data-mobile-page="locations-in-use">
     <?php include '../includes/header.php'; ?>
@@ -202,6 +202,6 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         if (pick.value) show();
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=99"></script>
+    <script src="../../assets/js/mobile.js?v=100"></script>
 </body>
 </html>

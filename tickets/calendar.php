@@ -46,7 +46,7 @@ try {
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/calendar-grid.css?v=1">
     <link rel="stylesheet" href="../assets/css/calendar.css?v=11">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=215">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=216">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../assets/js/tz.js?v=5"></script>
@@ -149,6 +149,6 @@ try {
     </script>
     <script src="../assets/js/schedule.js?v=1"></script>
     <script src="../assets/js/calendar.js?v=13"></script>
-    <script src="../assets/js/mobile.js?v=99"></script>
+    <script src="../assets/js/mobile.js?v=100"></script>
 </body>
 </html>
