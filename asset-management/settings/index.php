@@ -531,7 +531,7 @@ $translationNamespaces = ['common', 'asset-management'];
     </style>
     <?php /* Mobile-friendly opt-in (#937). AFTER this page's own <style> so its
              @media rules win on ties. Every rule inside is gated at 768px. */ ?>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
     <script src="../../assets/js/vendor/qrcode.js?v=2.0.4"></script>
     <script src="../../assets/js/vendor/qrcode_UTF8.js?v=2.0.4"></script>
     <style>
@@ -5430,7 +5430,7 @@ $translationNamespaces = ['common', 'asset-management'];
     <script src="../../assets/js/asset-labels/designs-admin.js?v=3"></script>
     <?php endif; endif; ?>
     <script>window.ASSET_LAYOUT = <?php echo json_encode(['defaults' => AssetTypeLayout::defaults(), 'presets' => AssetTypeLayout::PRESETS], JSON_HEX_TAG | JSON_HEX_AMP); ?>;</script>
-    <script src="../../assets/js/mobile.js?v=100"></script>
+    <script src="../../assets/js/mobile.js?v=101"></script>
     <?php if (settingsTabVisible($visibleTabs, 'hyperv')): ?><script src="hyperv.js?v=3"></script><?php endif; ?>
 </body>
 </html>

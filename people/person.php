@@ -151,6 +151,6 @@ $multi = isMultiTenant($conn);
     <script src="<?php echo BASE_URL; ?>assets/js/confirm.js?v=7"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/people-emails.js?v=1"></script>   <!-- GH #308 -->
     <script src="<?php echo BASE_URL; ?>assets/js/person-photo.js?v=1"></script>   <!-- discussion #545 -->
-    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=100"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=101"></script>
 </body>
 </html>

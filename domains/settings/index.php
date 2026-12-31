@@ -72,7 +72,7 @@ $tt = fn(string $k) => htmlspecialchars(t('domains.settings.' . $k));
         .st-list .action-btn svg { width: 16px; height: 16px; }
         @media (max-width: 900px) { .set-row { grid-template-columns: 1fr; gap: var(--space-2, 8px); } }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
 </head>
 <body data-mobile-module="domains" data-mobile-page="settings">
     <?php include '../includes/header.php'; ?>
@@ -582,6 +582,6 @@ $tt = fn(string $k) => htmlspecialchars(t('domains.settings.' . $k));
         document.addEventListener('DOMContentLoaded', () => { loadSettings().then(paintInternal).catch(e => showToast(e.message, 'error')); loadStatuses().catch(() => {}); loadCertTypes().catch(() => {}); loadProfiles().catch(() => {}); });
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=100"></script>
+    <script src="../../assets/js/mobile.js?v=101"></script>
 </body>
 </html>

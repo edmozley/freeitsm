@@ -117,7 +117,7 @@ $translationNamespaces = ['common', 'system'];
         .co-ref { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); font-weight: 400; margin-top: 2px; }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
 </head>
 <body data-mobile-module="system" data-mobile-page="companies">
     <?php include '../includes/header.php'; ?>
@@ -400,6 +400,6 @@ $translationNamespaces = ['common', 'system'];
 
     loadCompanies();
     </script>
-    <script src="../../assets/js/mobile.js?v=100"></script>
+    <script src="../../assets/js/mobile.js?v=101"></script>
 </body>
 </html>

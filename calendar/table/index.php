@@ -41,7 +41,7 @@ $translationNamespaces = ['common', 'calendar'];
     <style>body { --accent: var(--cal-accent, #ef6c00); --accent-hover: var(--cal-accent-hover, #e65100); }</style>
     <!-- Mobile: the shared shell plus LAYER 15c, which already contains a
          .dt-page table view (columns are user-chosen, so it scrolls). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -59,6 +59,6 @@ $translationNamespaces = ['common', 'calendar'];
 
     <script src="../../assets/js/data-table.js?v=11"></script>
     <script src="../../assets/js/calendar-table.js?v=3"></script>
-    <script src="../../assets/js/mobile.js?v=100"></script>
+    <script src="../../assets/js/mobile.js?v=101"></script>
 </body>
 </html>

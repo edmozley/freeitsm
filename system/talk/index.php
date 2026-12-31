@@ -78,7 +78,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.talk.' . $k, $p)
         .tka-table th { color: var(--text-muted); font-weight: 600; }
         .tka-empty { color: var(--text-muted); font-size: var(--font-size-md, 13px); }
     </style>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
 </head>
 <body data-mobile-module="system" data-mobile-page="talk">
     <?php include '../includes/header.php'; ?>
@@ -257,6 +257,6 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.talk.' . $k, $p)
     })();
     </script>
     <script src="../../assets/js/ai-settings.js?v=6"></script>
-    <script src="../../assets/js/mobile.js?v=100"></script>
+    <script src="../../assets/js/mobile.js?v=101"></script>
 </body>
 </html>

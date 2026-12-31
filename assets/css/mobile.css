@@ -2869,6 +2869,19 @@
     /* With the actions gone from it, the top row is just Back — let it sit
        normally rather than stretching across a row it no longer shares. */
     body[data-kb-view="detail"] .article-detail-header { flex-wrap: wrap; }
+    /* 17l - POLISH (2026-12-31, Ed): the article's Back and actions are ONE shared
+       task bar (built in initKnowledgeMobile) - Back, Share, Publish, Edit, More,
+       line icons with their words. Fixed, for the reason 17k gives. While it shows
+       the old header (Back row and the strip of filled boxes) goes. */
+    body.m-kb-bar-on > .m-kb-detail-bar:not([hidden]) {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1200;
+    }
+    body.m-kb-bar-on .article-detail-header { display: none !important; }
     /* ====================================================================
        LAYER 18 — SERVICE STATUS module (#1003)
 

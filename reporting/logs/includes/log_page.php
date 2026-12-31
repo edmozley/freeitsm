@@ -493,7 +493,7 @@ $translationNamespaces = ['common', 'reporting'];
     </style>
     <!-- Mobile layer LAST, after this page's own <style> block, or a rule at
          equal specificity loses on document order (Techniques §9). -->
-    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/mobile.css?v=217">
 </head>
 <body data-mobile-module="reporting" data-mobile-page="rep-logs">
     <?php include __DIR__ . '/../../includes/header.php'; ?>
@@ -1322,6 +1322,6 @@ $translationNamespaces = ['common', 'reporting'];
             if (e.target === this) closeJsonModal();
         });
     </script>
-    <script src="<?php echo $path_prefix; ?>assets/js/mobile.js?v=100"></script>
+    <script src="<?php echo $path_prefix; ?>assets/js/mobile.js?v=101"></script>
 </body>
 </html>

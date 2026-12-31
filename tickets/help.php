@@ -46,7 +46,7 @@ try {
            application's brand colour, which help.css already reads from
            --accent. So there is nothing for this page to say. */
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
 </head>
 <body data-mobile-page="tickets-help">
     <?php include 'includes/header.php'; ?>
@@ -1489,6 +1489,6 @@ try {
             });
         });
     </script>
-    <script src="../assets/js/mobile.js?v=100"></script>
+    <script src="../assets/js/mobile.js?v=101"></script>
 </body>
 </html>

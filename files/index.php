@@ -57,7 +57,7 @@ $recycleDays = FilesRecycleService::retentionDays($conn);   // null = never set:
     <link rel="stylesheet" href="../assets/css/inbox.css?v=99">
     <link rel="stylesheet" href="../assets/css/float-window.css?v=3">
     <link rel="stylesheet" href="../assets/css/files.css?v=16">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
 </head>
 <body class="fd-body" data-navbar="<?php echo htmlspecialchars($prefs['navbar']); ?>" data-mobile-module="files" data-mobile-page="files-desktop">
     <div class="fd-navwrap" id="fdNavwrap">
@@ -126,6 +126,6 @@ $recycleDays = FilesRecycleService::retentionDays($conn);   // null = never set:
     <script src="../assets/js/files-viewer.js?v=13"></script>
     <script src="../assets/js/files-thumbs.js?v=3"></script>
     <script src="../assets/js/files-desktop.js?v=26"></script>
-    <script src="../assets/js/mobile.js?v=100"></script>
+    <script src="../assets/js/mobile.js?v=101"></script>
 </body>
 </html>

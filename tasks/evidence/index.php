@@ -47,7 +47,7 @@ $T = fn($k, $p = []) => htmlspecialchars(t('tasks.evidence.' . $k, $p));
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
 </head>
 <body data-analyst-id="<?php echo $analystId; ?>">
     <?php include '../includes/header.php'; ?>

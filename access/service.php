@@ -58,7 +58,7 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
     <link rel="stylesheet" href="../assets/css/access.css?v=18">
     <link rel="stylesheet" href="../assets/css/forms-access-services.css?v=4">
     <!-- Mobile layer: linked AFTER this page's own CSS so its @media rules win on ties. -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../assets/js/tz.js?v=5"></script>
@@ -128,6 +128,6 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
     <?php include 'includes/service_modals.php'; ?>
     </div>
 
-    <script src="../assets/js/mobile.js?v=100"></script>
+    <script src="../assets/js/mobile.js?v=101"></script>
 </body>
 </html>

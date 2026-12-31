@@ -82,7 +82,7 @@ $t = fn(string $k) => htmlspecialchars(t('system.integrations.' . $k));
         @media (max-width: 700px) { .mst-row2 { grid-template-columns:1fr; } }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
-    <link rel="stylesheet" href="../../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=217">
 </head>
 <body data-mobile-module="system" data-mobile-page="integrations-msteams">
     <?php include '../includes/header.php'; ?>
@@ -302,6 +302,6 @@ $t = fn(string $k) => htmlspecialchars(t('system.integrations.' . $k));
         load();
     })();
     </script>
-    <script src="../../assets/js/mobile.js?v=100"></script>
+    <script src="../../assets/js/mobile.js?v=101"></script>
 </body>
 </html>

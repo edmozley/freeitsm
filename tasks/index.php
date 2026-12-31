@@ -198,7 +198,7 @@ if ($taskCanKnowledge) {
     <link rel="stylesheet" href="../assets/css/record-preview.css?v=1">
     <script src="../assets/js/record-preview.js?v=4"></script>
     <script src="../assets/js/tinymce/tinymce.min.js?v=8.10.2"></script>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
     <?php if ($taskEmbedded): ?><link rel="stylesheet" href="../assets/css/task-embed.css?v=1"><?php endif; ?>
 </head>
 <body data-analyst-id="<?php echo $_SESSION['analyst_id'] ?? ''; ?>"<?php echo $taskEmbedded ? '' : ' data-mobile-page="tasks-board"'; ?> class="<?php echo trim(($tasksReadOnly ? 'module-read-only' : '') . ($taskEmbedded ? ' task-embed' : '')); ?>">
@@ -569,7 +569,7 @@ if ($taskCanKnowledge) {
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/tasks.js?v=95"></script>
-    <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=100"></script><?php endif; ?>
+    <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=101"></script><?php endif; ?>
 
 </body>
 </html>

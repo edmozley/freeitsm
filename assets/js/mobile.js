@@ -1687,7 +1687,70 @@
         // setView-alike (`setPane`) and a plain `setView` here would read as
         // the calendar module's view toggle.
         function setKbView(v) { document.body.setAttribute('data-kb-view', v); }
+
+        /* POLISH (2026-12-31, Ed: "When viewing a knowledge article should the back
+           button be in task bar" - yes, as on an open asset). The article gets ONE
+           bottom bar of the shared kind - Back, Share (its three ways, in the small
+           popup), Publish when it shows, Edit and More (the page's own menu items that
+           are showing, Delete last) - instead of the Back row at the top and the
+           strip of filled emoji boxes. Every item presses the page's own button or
+           link, so nothing acts differently; mobile.css hides the old pieces only
+           while body.m-kb-bar-on is set (a phone, an article). */
+        var kdBar = document.createElement('div');
+        kdBar.setAttribute('role', 'toolbar');
+        kdBar.className = 'mobile-taskbar m-kb-detail-bar';   // not -shared: nothing else may adopt it
+        kdBar.hidden = true;
+        document.body.appendChild(kdBar);
+        var kdSvg = function (inner) {
+            return '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+        };
+        var kdBtn = function (icon, label, onClick) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mobile-taskbar-btn';
+            b.setAttribute('aria-label', label);
+            b.innerHTML = kdSvg(icon) + '<span class="mobile-taskbar-label"></span>';
+            b.querySelector('.mobile-taskbar-label').textContent = label;
+            b.addEventListener('click', onClick);
+            kdBar.appendChild(b);
+            return b;
+        };
+        var kdWords = function (el) {
+            var c = el.cloneNode(true);
+            Array.prototype.forEach.call(c.querySelectorAll('[aria-hidden="true"], svg'), function (n) { n.remove(); });
+            return (c.textContent || '').replace(/\s+/g, ' ').trim();
+        };
+        /** The page's own items in a menu that are showing now (inline display:none ones are not). */
+        var kdItems = function (sel) {
+            return Array.prototype.filter.call(document.querySelectorAll(sel), function (a) { return a.style.display !== 'none'; })
+                .map(function (a) { return { text: kdWords(a), current: false, pick: function () { a.click(); } }; });
+        };
+        var kdBackSrc = document.querySelector('.article-detail-header > a.btn');
+        if (kdBackSrc) kdBtn('<polyline points="15 18 9 12 15 6"/>', backShort || kdWords(kdBackSrc), function () { kdBackSrc.click(); });
+        var shareBtn = kdBtn('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+            tr('knowledge.detail.share', 'Share'), function () {});
+        mPolishPopup(kdBar, shareBtn, function () { return kdItems('#shareDropdownMenu > a'); });
+        var pubSrc = document.getElementById('kbArticlePublishBtn');
+        var pubBtn = pubSrc ? kdBtn('<path d="M3 11l18-8v18l-18-8z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>', tr('knowledge.detail.publish', 'Publish'), function () { pubSrc.click(); }) : null;
+        var editSrc = document.querySelector('#articleActions button[onclick^="editCurrentArticle"]');
+        if (editSrc) kdBtn('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>', tr('knowledge.detail.edit', 'Edit'), function () { editSrc.click(); });
+        var moreBtn = kdBtn('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', tr('knowledge.detail.more', 'More'), function () {});
+        mPolishPopup(kdBar, moreBtn, function () { return kdItems('#kbMoreMenu > a'); });
+        /** Publish follows the page's own button (it shows only for a draft); the bar shows only on an article. */
+        function syncKbDetailBar() {
+            var on = mq.matches && document.body.getAttribute('data-kb-view') === 'detail';
+            kdBar.hidden = !on;
+            document.body.classList.toggle('m-kb-bar-on', on);
+            if (pubBtn) pubBtn.hidden = !pubSrc || pubSrc.style.display === 'none';
+        }
+        if (window.MutationObserver) {
+            new MutationObserver(syncKbDetailBar).observe(document.body, { attributes: true, attributeFilter: ['data-kb-view'] });
+            if (pubSrc) new MutationObserver(syncKbDetailBar).observe(pubSrc, { attributes: true, attributeFilter: ['style'] });
+        }
+        if (mq.addEventListener) mq.addEventListener('change', syncKbDetailBar); else if (mq.addListener) mq.addListener(syncKbDetailBar);
+
         setKbView(readView());
+        syncKbDetailBar();
 
         if (typeof window.showView === 'function') {
             var _showView = window.showView;

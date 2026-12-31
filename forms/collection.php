@@ -168,7 +168,7 @@ $translationNamespaces = ['common', 'forms'];
             .coll-card { box-shadow: none; }
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
 </head>
 <body>
     <?php include 'includes/header.php'; ?>
@@ -238,7 +238,7 @@ $translationNamespaces = ['common', 'forms'];
         </div>
     </div>
 
-    <script src="../assets/js/mobile.js?v=100"></script>
+    <script src="../assets/js/mobile.js?v=101"></script>
     <script>
         const API_BASE = '<?php echo defined('BASE_URL') ? BASE_URL : '../'; ?>api/forms/';
         const LOGO_URL = <?php echo json_encode(brandingLogoUrl()); ?>;

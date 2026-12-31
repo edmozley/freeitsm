@@ -84,7 +84,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
         .cit-error { color: var(--danger-text); font-size: var(--font-size-md, 13px); margin-top: var(--space-2, 8px); }
         .cit-toggle { display: flex; align-items: center; gap: var(--space-2, 8px); font-weight: 400; }
     </style>
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=216">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=217">
 </head>
 <body class="page-shell" data-mobile-module="forms" data-mobile-page="catalogue-items">
     <?php include 'includes/header.php'; ?>
@@ -319,6 +319,6 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('forms.items.' . $k, $p)
         loadGroups().then(load);
     })();
     </script>
-    <script src="../assets/js/mobile.js?v=100"></script>
+    <script src="../assets/js/mobile.js?v=101"></script>
 </body>
 </html>
