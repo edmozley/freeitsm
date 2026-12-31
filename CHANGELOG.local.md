@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3880 | Major incidents | Fix | The Resolve and Stand down dialog showed its optional rows even when they did not apply - an empty checkbox and "Also move the 0 open child tickets" - because the rows' own display rule beat the hidden attribute; hidden rows now stay hidden. |
 | 3879 | Tickets | Feature | The Work tab's Everything to do starts with a Service line from the latest interruption - still down since when, or restored with the technical work done or still to do - linking to Time and SLA (#654 stage 3, #653). |
 | 3878 | Major incidents | Feature | Resolving a major incident offers to record Service restored on its ticket - filled in with now, editable, or untick to skip; not on Stand down, and not when a restoration is already recorded (#653, @Dr4inder). |
 | 3877 | Tickets | Feature | Tickets -> Settings -> SLA can stop the resolution clock at the first Service restored instead of at closure - an explicit policy, off by default, the usual target still deciding whether it was met (#653, @Dr4inder). |

@@ -226,3 +226,8 @@ body.mi-help { --accent: var(--mi-accent); --accent-hover: var(--mi-accent-hover
 .mi-restored { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); }
 .mi-restored[hidden] { display: none; }
 .mi-restored input[type="datetime-local"] { font: inherit; }
+
+/* TRAP: .mi-check sets display, which beats the hidden attribute - the Resolve dialog's
+   optional rows (children, Service Status, review) showed even when hidden: an empty
+   checkbox and "move the 0 open child tickets". Hidden must win. */
+.mi-check[hidden] { display: none; }
