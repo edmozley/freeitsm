@@ -184,7 +184,10 @@ class ContractsService
                 throw new ServiceError('validation', 'invalid_field', "Each term needs a 'term_tab_id'.");
             }
             self::lookup($conn, 'contract_term_tabs', $tabId, 'term tab');
-            $content = (string)($term['content'] ?? '');
+            // Rich text from the editor - cleaned with the server allow-list before it is stored,
+            // so no reader of contract_term_values (the page, REST API v1, exports) gets script.
+            require_once __DIR__ . '/../html_sanitise.php';
+            $content = sanitiseUserHtml((string)($term['content'] ?? ''));
 
             $stmt = $conn->prepare("SELECT id FROM contract_term_values WHERE contract_id = ? AND term_tab_id = ?");
             $stmt->execute([$contractId, $tabId]);

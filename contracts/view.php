@@ -59,6 +59,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
     <script src="../assets/js/i18n.js?v=4"></script>
     <?php echo Money::scriptTag(); ?>
     <script src="../assets/js/money.js?v=1"></script>
+    <script src="../assets/js/safe-html.js?v=6"></script>   <!-- contract term text is rich HTML: shown through the cleaner -->
     <link rel="stylesheet" href="../assets/css/record-preview.css?v=1">
     <script src="../assets/js/record-preview.js?v=4"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=33">
@@ -892,7 +893,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
                 ).join('');
 
                 const tabPanels = activeTabs.map((tab, i) =>
-                    `<div class="terms-view-panel ${i === 0 ? 'active' : ''}" id="viewTermPanel_${tab.id}"><div class="rich-content">${valueMap[tab.id] || '<span style="color:var(--text-dim, #999);">' + escapeHtml(window.t('contracts.detail.no_content')) + '</span>'}</div></div>`
+                    `<div class="terms-view-panel ${i === 0 ? 'active' : ''}" id="viewTermPanel_${tab.id}"><div class="rich-content">${valueMap[tab.id] ? (typeof safeHtmlFragment === 'function' ? safeHtmlFragment(valueMap[tab.id]) : escapeHtml(valueMap[tab.id])) : '<span style="color:var(--text-dim, #999);">' + escapeHtml(window.t('contracts.detail.no_content')) + '</span>'}</div></div>`
                 ).join('');
 
                 const termsHtml = `

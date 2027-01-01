@@ -35,6 +35,10 @@ try {
 
     $content = $data['section_content'] ?? '';
     if (!is_string($content)) throw new Exception('Section content must be a string');
+    // Rich text from the editor: stored through the server allow-list, so every reader of the
+    // section (the document, its version history, the preview, exports) gets safe HTML.
+    require_once __DIR__ . '/../../includes/html_sanitise.php';
+    $content = sanitiseUserHtml($content);
 
     $conn = connectToDatabase();
 

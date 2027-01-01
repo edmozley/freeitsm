@@ -1235,7 +1235,7 @@ $translationNamespaces = ['common', 'contracts'];
                         </div>
                         <div class="ver-actions"></div>
                     </div>
-                    <div class="history-row-body">${cur.section_content || '<em>' + escapeHtml(window.t('contracts.rfp.document.empty_paren')) + '</em>'}</div>
+                    <div class="history-row-body">${cur.section_content ? safeHtmlFragment(cur.section_content) : '<em>' + escapeHtml(window.t('contracts.rfp.document.empty_paren')) + '</em>'}</div>
                 </div>
             `;
 
@@ -1251,7 +1251,7 @@ $translationNamespaces = ['common', 'contracts'];
                             <button class="btn btn-secondary" onclick="event.stopPropagation(); restoreVersion(${h.id});">${escapeHtml(window.t('contracts.rfp.document.restore'))}</button>
                         </div>
                     </div>
-                    <div class="history-row-body">${h.section_content || '<em>' + escapeHtml(window.t('contracts.rfp.document.empty_paren')) + '</em>'}</div>
+                    <div class="history-row-body">${h.section_content ? safeHtmlFragment(h.section_content) : '<em>' + escapeHtml(window.t('contracts.rfp.document.empty_paren')) + '</em>'}</div>
                 </div>
             `).join('');
 
