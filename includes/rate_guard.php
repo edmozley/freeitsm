@@ -133,20 +133,29 @@ function rateGuardTake(PDO $conn, string $scope, string $subject, int $limit, in
     if (rateGuardBlockedMinutes($conn, $scope, $subject) > 0) return false;
     $subject = rateGuardSubject($subject);
     try {
-        // In ON DUPLICATE KEY UPDATE the assignments run left to right, so attempt_count
-        // is worked out from the OLD last_attempt.
-        $conn->prepare("INSERT INTO rate_guard (scope, subject, attempt_count, block_count, last_attempt) VALUES (?, ?, 1, 0, UTC_TIMESTAMP())
+        // In ON DUPLICATE KEY UPDATE the assignments run left to right, so attempt_count is
+        // worked out from the OLD blocked_until and last_attempt. An ended block starts the
+        // count again; a running one never does.
+        // TRAP: THIS request's count comes back from the same statement (LAST_INSERT_ID(expr)
+        //   is per connection). Read back with a SELECT, it is whatever parallel requests have
+        //   made it since - a request that took attempt 2 could read 7 and refuse itself, and
+        //   one that read the row after a reset to 0 was let through: a burst got 1 or 7
+        //   checks, never the 3 it should. And the block no longer resets the count to 0, which
+        //   let requests already past the block check start counting again.
+        $st = $conn->prepare("INSERT INTO rate_guard (scope, subject, attempt_count, block_count, last_attempt) VALUES (?, ?, 1, 0, UTC_TIMESTAMP())
                         ON DUPLICATE KEY UPDATE
-                          attempt_count = IF(? > 0 AND last_attempt < UTC_TIMESTAMP() - INTERVAL ? MINUTE, 1, attempt_count + 1),
-                          last_attempt = UTC_TIMESTAMP()")
-             ->execute([$scope, $subject, $windowMinutes, max(1, $windowMinutes)]);
-        $s = $conn->prepare("SELECT id, attempt_count FROM rate_guard WHERE scope = ? AND subject = ?");
-        $s->execute([$scope, $subject]);
-        $row = $s->fetch(PDO::FETCH_ASSOC);
-        if ($row && (int)$row['attempt_count'] > $limit) {
-            $conn->prepare("UPDATE rate_guard SET attempt_count = 0, block_count = block_count + 1,
-                                   blocked_until = UTC_TIMESTAMP() + INTERVAL ? MINUTE WHERE id = ? AND (blocked_until IS NULL OR blocked_until <= UTC_TIMESTAMP())")
-                 ->execute([max(1, $blockMinutes), (int)$row['id']]);
+                          attempt_count = LAST_INSERT_ID(IF(blocked_until IS NOT NULL AND blocked_until <= UTC_TIMESTAMP(), 1,
+                                          IF(? > 0 AND last_attempt < UTC_TIMESTAMP() - INTERVAL ? MINUTE, 1, attempt_count + 1))),
+                          blocked_until = IF(blocked_until IS NOT NULL AND blocked_until <= UTC_TIMESTAMP(), NULL, blocked_until),
+                          last_attempt = UTC_TIMESTAMP()");
+        $st->execute([$scope, $subject, $windowMinutes, max(1, $windowMinutes)]);
+        // 1 row affected = the row was just made (this is attempt 1); 2 = updated, and
+        // lastInsertId() is the LAST_INSERT_ID(expr) set above.
+        $count = $st->rowCount() === 1 ? 1 : (int)$conn->lastInsertId();
+        if ($count > $limit) {
+            $conn->prepare("UPDATE rate_guard SET block_count = block_count + 1, blocked_until = UTC_TIMESTAMP() + INTERVAL ? MINUTE
+                             WHERE scope = ? AND subject = ? AND blocked_until IS NULL")
+                 ->execute([max(1, $blockMinutes), $scope, $subject]);
             return false;
         }
     } catch (Throwable $e) {
