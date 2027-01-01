@@ -51,6 +51,8 @@ try {
     }
     $updateStmt = $conn->prepare($updateSql);
     $updateStmt->execute([$ctx['id']]);
+    require_once __DIR__ . '/../../includes/credentials_changed.php';   // devices trusted to skip the old factor
+    secondFactorChanged($conn, $ctx['type'], (int)$ctx['id']);
 
     echo json_encode(['success' => true, 'message' => 'MFA has been disabled']);
 } catch (Exception $e) {

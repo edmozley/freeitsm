@@ -68,6 +68,8 @@ try {
 
     // Clear pending secret from session
     unset($_SESSION['pending_totp_secret']);
+    require_once __DIR__ . '/../../includes/credentials_changed.php';   // devices trusted to skip the old factor
+    secondFactorChanged($conn, $ctx['type'], (int)$ctx['id']);
 
     echo json_encode(['success' => true, 'message' => 'MFA has been enabled']);
 } catch (Exception $e) {

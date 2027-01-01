@@ -102,6 +102,8 @@ try {
     // Rotate the session id: a stolen session must not outlive the password change
     // made to end it. See includes/session_security.php.
     sessionPromoteToAuthenticated(false);   // same person: keep the CSRF token
+    require_once __DIR__ . '/../../includes/credentials_changed.php';   // other ways in stop working
+    credentialsChanged($conn, 'user', (int)$userId, true);
 
     echo json_encode(['success' => true, 'message' => 'Password changed successfully']);
 } catch (Exception $e) {

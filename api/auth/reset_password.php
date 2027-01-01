@@ -78,6 +78,10 @@ csrfRequireWriteMethod();
     // Mark token as used
     $conn->prepare("UPDATE password_reset_tokens SET used = 1 WHERE id = ?")->execute([$resetToken['id']]);
 
+    // Every session, kept sign-in, trusted device and other reset link of the account ends.
+    require_once __DIR__ . '/../../includes/credentials_changed.php';
+    credentialsChanged($conn, 'analyst', (int)$resetToken['analyst_id'], false);
+
     // Log the reset
     try {
         $details = json_encode([

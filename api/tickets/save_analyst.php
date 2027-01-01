@@ -151,6 +151,9 @@ try {
                     WHERE id = ?";
             $stmt = $conn->prepare($sql);
             $stmt->execute([$username, $fullName, $email, $passwordHash, $isActive ? 1 : 0, $authProviderId, $isAdmin, $id]);
+            // A new password set by an administrator ends the account's other ways in.
+            require_once __DIR__ . '/../../includes/credentials_changed.php';
+            credentialsChanged($conn, 'analyst', (int)$id, false);
         } else {
             // Update without changing password
             $sql = "UPDATE analysts SET

@@ -390,6 +390,10 @@ try {
         if ($sets) {
             $args[] = $id;
             $conn->prepare("UPDATE users SET " . implode(', ', $sets) . " WHERE id = ?")->execute($args);
+            if ($password !== '') {   // a new password ends the old ways in
+                require_once __DIR__ . '/../../includes/credentials_changed.php';
+                credentialsChanged($conn, 'user', (int)$id, false);
+            }
         }
         // GH #658: on a person a directory imports, a manager set by hand under 'Keep the one
         // set by hand' is protected from the import. Only when it actually changed - saving the

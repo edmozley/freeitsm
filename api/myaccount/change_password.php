@@ -121,6 +121,11 @@ try {
     // holds survives the very action taken to shut them out.
     sessionPromoteToAuthenticated(false);   // same person: keep the CSRF token
 
+    // ...and everywhere else this account is signed in, kept signed in, trusted to skip
+    // the code, or has a reset link waiting, stops working (this browser stays in).
+    require_once __DIR__ . '/../../includes/credentials_changed.php';
+    credentialsChanged($conn, 'analyst', (int)$analystId, true);
+
     echo json_encode(['success' => true, 'message' => 'Password changed successfully']);
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);

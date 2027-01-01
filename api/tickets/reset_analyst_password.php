@@ -59,6 +59,9 @@ try {
     // password_changed_datetime - mcpOAuthBeforePasswordChange().)
     require_once __DIR__ . '/../../includes/mcp_oauth.php';
     mcpOAuthEndAllFor($conn, (int)$id, (int)($_SESSION['analyst_id'] ?? 0), 'password_reset_by_admin');
+    // ...and so does every browser they are signed in on, kept signed in or trusted on.
+    require_once __DIR__ . '/../../includes/credentials_changed.php';
+    credentialsChanged($conn, 'analyst', (int)$id, false);
 
     echo json_encode(['success' => true, 'message' => 'Password reset successfully']);
 
