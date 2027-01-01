@@ -550,6 +550,21 @@ class ChangesService
             if ($setupTouched && $oldStage !== 'draft' && $oldStage !== null && $targetStage !== 'draft') {
                 throw new ServiceError('conflict', 'approval_locked', t('change-management.approval.locked'));
             }
+            // TRAP: so are the change's OWN people (requester, assignee - whichever Settings ->
+            // Approvals counts), when they may not approve their own change. Independence is
+            // judged on the people as they stand, so without this one of them could hand the
+            // requester to a colleague, vote as "independent", and hand it back. Withdrawing to
+            // Draft, as for the set-up, ends the round - the change is then approved afresh.
+            if (!$cfg['own_allowed'] && $oldStage !== 'draft' && $oldStage !== null && $targetStage !== 'draft') {
+                foreach ($cfg['own_people'] as $who) {
+                    $col = CHANGE_APPROVAL_OWN_CHOICES[$who] ?? null;
+                    if (!$col || !array_key_exists($col, $in)) continue;
+                    $newId = ($in[$col] === '' || $in[$col] === null) ? null : (int)$in[$col];
+                    if ($newId !== ($current[$col] !== null ? (int)$current[$col] : null)) {
+                        throw new ServiceError('conflict', 'approval_locked', t('change-management.approval.people_locked'));
+                    }
+                }
+            }
             // The guard on the move itself runs after the save (below), still inside this
             // transaction: a standard change is judged on the fields as they will stand.
         }

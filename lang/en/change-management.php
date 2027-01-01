@@ -502,6 +502,7 @@ return [
         'cab_unreachable'    => 'Every required CAB member is one of this change\'s own people, so the vote could never pass. Add an independent required member.',
         'approver_not_independent' => 'The named approver is one of this change\'s own people. Choose an independent approver.',
         'locked'             => 'The approvers are fixed once a change is submitted. Return it to Draft to change them.',
+        'people_locked'      => 'The requester and assignee are fixed once a change is submitted, because they decide who may approve it. Return it to Draft to change them.',
         'override_off'       => 'The administrator override is switched off in Settings → Approvals.',
         'override_admin_only' => 'Only an administrator can approve by override.',
         'override_reason_required' => 'Give a reason for the override. It goes on the record.',

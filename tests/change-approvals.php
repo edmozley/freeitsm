@@ -375,6 +375,10 @@ try {
     ok('POSITIVE CONTROL: with an independent required member it is submitted', zzChange($conn, $id9)['status_stage'] === 'awaiting');
     ok('the roster is now fixed (approval_locked)', $code(fn() => ChangesService::saveCab($conn, $ctx1, $id9, [['analyst_id' => $a2, 'is_required' => true]])) === 'approval_locked');
     ok('so is the approver field', $code(fn() => ChangesService::updateChange($conn, $ctx1, $id9, ['approver_id' => $a2])) === 'approval_locked');
+    $reqBefore = (int)zzChange($conn, $id9)['requester_id'];
+    ok('...and the requester: handing it to a colleague to vote as "independent" is refused (without the rule: saved)',
+       $code(fn() => ChangesService::updateChange($conn, $ctx1, $id9, ['requester_id' => $a2 === $reqBefore ? $a1 : $a2])) === 'approval_locked'
+       && (int)zzChange($conn, $id9)['requester_id'] === $reqBefore);
     ok('a vote that does not say what it read is refused', $code(fn() => ChangesService::voteCab($conn, $ctx1, $id9, ['vote' => 'Approve'])) === 'missing_field');
     $r = $voteAsPage($ctx1, $id9, 'Approve');
     ok('the requester\'s own vote is recorded but not counted', $r['counted'] === false && zzChange($conn, $id9)['status_stage'] === 'awaiting');
