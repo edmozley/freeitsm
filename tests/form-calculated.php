@@ -91,6 +91,7 @@ try {
                 ['kind' => 'option', 'field' => 'idx:0', 'times' => 'idx:1'],
                 ['kind' => 'fixed', 'amount' => '120', 'times' => 'idx:3'],
             ]]],
+        ['field_type' => 'text', 'label' => 'Notes'],   // decides nothing: the approvers' positive control
     ];
     $f1 = $save(['title' => 'ZZCAL New laptop', 'fields' => $laptop]);
     $ids = $fieldIds($f1);
@@ -194,9 +195,24 @@ try {
         $e = null; try { catalogueEditAnswers($conn, $board, $s, [$qid => '50']); } catch (Throwable $x) { $e = $x; }
         $now = (string)$conn->query("SELECT field_value FROM form_submission_data WHERE submission_id = $s AND field_id = $qid")->fetchColumn();
         check('the approver cannot change the quantity the total was worked out from (without the rule: 50, total still 6002)', $e !== null && str_contains($e->getMessage(), 'part of the total') && $now === '4', $e ? $e->getMessage() : "saved: $now");
+        // "Add a dock?" shows the Docks quantity: a hidden question adds nothing, so ticking or
+        // unticking it moves Docks into or out of the total without touching Docks itself.
         $did = (int)$conn->query("SELECT id FROM form_fields WHERE form_id = $f5 AND label = 'Add a dock?'")->fetchColumn();
         $e = null; try { catalogueEditAnswers($conn, $board, $s, [$did => '1']); } catch (Throwable $x) { $e = $x; }
-        check('...but can still change an answer that decides neither (positive control)', $e === null, $e ? $e->getMessage() : '');
+        check('...nor the question that shows or hides part of the total (before the rule: saved)', $e !== null && str_contains($e->getMessage(), 'decides whether part of the total'), $e ? $e->getMessage() : 'saved');
+        $nid = (int)$conn->query("SELECT id FROM form_fields WHERE form_id = $f5 AND label = 'Notes'")->fetchColumn();
+        $e = null; try { catalogueEditAnswers($conn, $board, $s, [$nid => 'ZZ please deliver to reception']); } catch (Throwable $x) { $e = $x; }
+        check('...but can still change an answer that decides nothing (positive control)', $e === null, $e ? $e->getMessage() : '');
+        // A question a step's condition asks decides the route: changing it after the votes were
+        // given would keep a route chosen for the old answer.
+        $f6 = $save(['title' => 'ZZCAL Laptop with rush step', 'requires_approval' => 1, 'fields' => $laptop,
+            'approval_steps' => [['name' => 'Rush', 'who' => 'person', 'approver_id' => $board,
+                'when' => ['match' => 'all', 'rules' => [['question' => 'Notes', 'op' => 'equals', 'value' => 'rush']]]]]]);
+        [$s6] = $submit($f6, ['Model' => 'Standard', 'Quantity' => '1', 'Notes' => 'rush']);
+        $n6 = (int)$conn->query("SELECT id FROM form_fields WHERE form_id = $f6 AND label = 'Notes'")->fetchColumn();
+        $st6 = (string)$conn->query("SELECT approval_status FROM form_submissions WHERE id = $s6")->fetchColumn();
+        $e = null; try { catalogueEditAnswers($conn, $board, $s6, [$n6 => 'not urgent']); } catch (Throwable $x) { $e = $x; }
+        check('the question a step condition asks cannot be changed either', $st6 === 'pending' && $e !== null && str_contains($e->getMessage(), 'decides which approvals'), $st6 . ' / ' . ($e ? $e->getMessage() : 'saved'));
         // A negative quantity must never take money off: 4 Pro laptops "minus 100 docks" netted
         // 6002 - 12000 = -5998, under the threshold, and skipped the Board.
         [$s, $v] = $submit($f5, ['Model' => 'Pro', 'Quantity' => '4', 'Add a dock?' => '1', 'Docks' => '-100']);

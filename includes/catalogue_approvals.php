@@ -1672,6 +1672,27 @@ function catalogueAnswersThatDecide(PDO $conn, array $sub, array $fields): array
     foreach ($fields as $id => $f) {
         if (isset($asked[mb_strtolower(trim((string)$f['label']))]) && !isset($out[$id])) $out[$id] = 'decides which approvals it needs';
     }
+    // TRAP: a hidden question adds nothing to the total and is not asked of the route, so the
+    //   question that SHOWS or HIDES a locked one decides as much as the locked one does - change
+    //   it and a quantity drops out of (or into) the total without being touched. Lock those
+    //   too, following the chain (a question shown by a question shown by...). The calculated
+    //   question's own show-logic counts as well.
+    $calcIds = [];
+    foreach ($fields as $id => $f) if (($f['field_type'] ?? '') === 'calculated') $calcIds[] = (int)$id;
+    $queue = array_merge(array_keys($out), $calcIds);
+    $seen = [];
+    while ($queue) {
+        $id = (int)array_shift($queue);
+        if (isset($seen[$id]) || !isset($fields[$id])) continue;
+        $seen[$id] = true;
+        $cfg = is_string($fields[$id]['config'] ?? null) ? (json_decode($fields[$id]['config'], true) ?: []) : (array)($fields[$id]['config'] ?? []);
+        foreach ((array)(($cfg['visible_if'] ?? [])['rules'] ?? []) as $r) {
+            $ctl = (int)($r['field'] ?? 0);
+            if ($ctl <= 0 || !isset($fields[$ctl])) continue;
+            if (!isset($out[$ctl])) $out[$ctl] = 'decides whether part of the total or the approvals is asked';
+            $queue[] = $ctl;
+        }
+    }
     return $out;
 }
 
