@@ -46,6 +46,15 @@ class CalendarService
         return [" AND ($e.contract_id IS NULL OR EXISTS (SELECT 1 FROM contracts kc WHERE kc.id = $e.contract_id$kSql))", $kArgs];
     }
 
+    /** Not found, as for a missing event, when the event's contract is not the caller's to see. */
+    private static function guardReadable(PDO $conn, ActorContext $ctx, int $id): void
+    {
+        [$kSql, $kArgs] = self::contractClause($conn, ['analyst_id' => $ctx->actorId, 'company_scope' => $ctx->companyScope]);
+        $st = $conn->prepare("SELECT 1 FROM calendar_events e WHERE e.id = ?" . $kSql);
+        $st->execute(array_merge([$id], $kArgs));
+        if (!$st->fetchColumn()) throw new ServiceError('not_found', 'not_found', 'Calendar event not found.');
+    }
+
     // ======================================================================
     //  Events (UI + API)
     // ======================================================================
@@ -60,6 +69,7 @@ class CalendarService
         if (!empty($in['id'])) {
             $id      = (int)$in['id'];
             $current = self::loadEventRow($conn, $id);       // 404 if gone
+            self::guardReadable($conn, $ctx, $id);           // 404 if its contract is not the caller's to see
             self::guardGenerated($current);                  // 409 on generated rows
             if (!array_diff_key($in, ['id' => true])) {
                 throw new ServiceError('validation', 'missing_field', 'No fields to update.');
@@ -118,6 +128,7 @@ class CalendarService
     public static function deleteEvent(PDO $conn, ActorContext $ctx, int $id): int
     {
         $current = self::loadEventRow($conn, $id);
+        self::guardReadable($conn, $ctx, $id);
         self::guardGenerated($current);
         $conn->prepare("DELETE FROM calendar_events WHERE id = ? AND source IS NULL")->execute([$id]);
         WorkflowEngine::dispatch('calendar_event.deleted', ['calendar_event' => ['id' => $id, 'title' => $current['title'] ?? null, 'category_id' => isset($current['category_id']) ? (int)$current['category_id'] : null]]);

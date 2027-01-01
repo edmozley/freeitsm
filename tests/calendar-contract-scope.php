@@ -62,11 +62,18 @@ try {
     };
     $secretEv = $event("$tag renewal of the secret contract", $contract);
     $plainEv = $event("$tag team lunch", null);
-    $forge = function (int $aid) use ($sessDir, &$made): string {
+    $csrf = bin2hex(random_bytes(16));
+    $forge = function (int $aid) use ($sessDir, $csrf, &$made): string {
         $sid = 'zzcs' . bin2hex(random_bytes(10));
-        file_put_contents("$sessDir/sess_$sid", 'analyst_id|i:' . $aid . ';' . CSRF_SESSION_KEY . '|s:32:"' . bin2hex(random_bytes(16)) . '";');
+        file_put_contents("$sessDir/sess_$sid", 'analyst_id|i:' . $aid . ';' . CSRF_SESSION_KEY . '|s:32:"' . $csrf . '";');
         $made['sessions'][] = "$sessDir/sess_$sid";
         return "Cookie: PHPSESSID=$sid";
+    };
+    $post = function (string $path, int $aid, array $json) use ($base, $forge, $csrf): string {
+        $ch = curl_init("$base/$path");
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($json),
+            CURLOPT_HTTPHEADER => [$forge($aid), 'Content-Type: application/json', "X-CSRF-Token: $csrf", 'Origin: ' . parse_url($base, PHP_URL_SCHEME) . '://' . parse_url($base, PHP_URL_HOST)]]);
+        return (string)curl_exec($ch);
     };
     $from = date('Y-m-d', strtotime('-1 day')); $to = date('Y-m-d', strtotime('+5 days'));
     $page = fn(int $aid) => fetch("$base/api/calendar/get_events.php?start=$from&end=$to", [$forge($aid)]);
@@ -76,6 +83,13 @@ try {
     check('an analyst of the Default company: the other company\'s contract event is left out (without the rule: shown)', !str_contains($body, 'secret contract') && str_contains($body, 'team lunch'), substr($body, 0, 200));
     $one = fetch("$base/api/calendar/get_event.php?id=$secretEv", [$forge($narrow)]);
     check('...and opening it by id says not found', !str_contains($one, 'secret contract'), substr($one, 0, 200));
+    $r = $post('api/calendar/save_event.php', $narrow, ['id' => $secretEv, 'title' => "$tag renamed", 'start_datetime' => date('Y-m-d 09:00:00', strtotime('+1 day')), 'end_datetime' => date('Y-m-d 10:00:00', strtotime('+1 day'))]);
+    $title = $conn->query("SELECT title FROM calendar_events WHERE id = $secretEv")->fetchColumn();
+    check('...nor can they edit it by id (without the rule: renamed)', $title === "$tag renewal of the secret contract", $r);
+    $r = $post('api/calendar/delete_event.php', $narrow, ['id' => $secretEv]);
+    check('...nor delete it', (bool)$conn->query("SELECT COUNT(*) FROM calendar_events WHERE id = $secretEv")->fetchColumn(), $r);
+    $r = $post('api/calendar/save_event.php', $narrow, ['id' => $plainEv, 'title' => "$tag team lunch moved", 'start_datetime' => date('Y-m-d 12:00:00', strtotime('+1 day')), 'end_datetime' => date('Y-m-d 13:00:00', strtotime('+1 day'))]);
+    check('an event with no contract they can still edit (positive control)', str_contains((string)$conn->query("SELECT title FROM calendar_events WHERE id = $plainEv")->fetchColumn(), 'moved'), $r);
     $body = $page($wide);
     check('POSITIVE CONTROL: an analyst of every company sees both', str_contains($body, 'secret contract') && str_contains($body, 'team lunch'), substr($body, 0, 200));
 
