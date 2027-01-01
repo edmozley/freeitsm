@@ -27,6 +27,8 @@ if (empty($password)) {
 
 try {
     $conn = connectToDatabase();
+    require_once __DIR__ . '/../../includes/password_recheck.php';   // wrong answers counted per account
+    if ($m = passwordRecheckBlockedMinutes($conn, $ctx['type'], (int)$ctx['id'])) { echo json_encode(passwordRecheckRefusal($m)); exit; }
 
     // Verify password
     $sql = "SELECT password_hash FROM {$ctx['table']} WHERE id = ?";
@@ -35,9 +37,11 @@ try {
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$row || !password_verify($password, $row['password_hash'])) {
+        passwordRecheckFailed($conn, $ctx['type'], (int)$ctx['id']);
         echo json_encode(['success' => false, 'error' => 'Incorrect password']);
         exit;
     }
+    passwordRecheckPassed($conn, $ctx['type'], (int)$ctx['id']);
 
     // Disable MFA
     if ($ctx['type'] === 'analyst') {

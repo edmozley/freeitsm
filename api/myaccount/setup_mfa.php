@@ -13,9 +13,21 @@ require_once '../../includes/mfa_helpers.php';
 
 header('Content-Type: application/json');
 
+// Changes data: never on a GET, which a link on another site can send (csrf.php).
+csrfRequireWriteMethod();
+
 $ctx = getMfaAuthContext($_GET['ctx'] ?? null);
 if (!$ctx) {
     echo json_encode(['success' => false, 'error' => 'Not authenticated']);
+    exit;
+}
+
+// TRAP: while MFA is on, no new authenticator can be enrolled here. This step asks
+// for no password, so it would let whoever holds the session swap the account's
+// second factor for their own. Replacing it means turning MFA off first, which
+// asks for the password (disable_mfa.php).
+if (mfaCurrentlyEnabled($ctx)) {
+    echo json_encode(['success' => false, 'error' => 'MFA is already on. To use a new authenticator, turn MFA off first (it asks for your password), then set it up again.']);
     exit;
 }
 

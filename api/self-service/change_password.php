@@ -74,15 +74,19 @@ if (strlen($newPassword) < 8) {
 try {
     $conn = connectToDatabase();
     $userId = $_SESSION['ss_user_id'];
+    require_once __DIR__ . '/../../includes/password_recheck.php';   // wrong answers counted per account
+    if ($m = passwordRecheckBlockedMinutes($conn, 'user', (int)$userId)) { echo json_encode(passwordRecheckRefusal($m)); exit; }
 
     $stmt = $conn->prepare("SELECT password_hash FROM users WHERE id = ?");
     $stmt->execute([$userId]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
+        passwordRecheckFailed($conn, 'user', (int)$userId);
         echo json_encode(['success' => false, 'error' => 'Current password is incorrect']);
         exit;
     }
+    passwordRecheckPassed($conn, 'user', (int)$userId);
     // Only now, with the current password proved: checked any earlier, "must be
     // different" would tell someone holding the session whether a guess was it.
     if ($why = passwordPolicyError($newPassword, $user['password_hash'])) {

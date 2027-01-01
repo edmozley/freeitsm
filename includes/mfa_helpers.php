@@ -12,6 +12,17 @@
  * @param string|null $preferredType 'analyst' or 'user' to force a specific context
  * @return array|null ['id' => int, 'table' => string, 'type' => 'analyst'|'user']
  */
+/**
+ * Is MFA switched on for this account right now? (Read from the database, never the
+ * session, so a second tab or an administrator's change is seen.)
+ */
+function mfaCurrentlyEnabled(array $ctx): bool {
+    $table = $ctx['type'] === 'analyst' ? 'analysts' : 'users';
+    $s = connectToDatabase()->prepare("SELECT totp_enabled FROM $table WHERE id = ?");
+    $s->execute([(int)$ctx['id']]);
+    return (int)$s->fetchColumn() === 1;
+}
+
 function getMfaAuthContext($preferredType = null) {
     if ($preferredType === 'user' && isset($_SESSION['ss_user_id'])) {
         return [
