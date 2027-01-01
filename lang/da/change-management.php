@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Alle påkrævede CAB-medlemmer er ændringens egne personer, så afstemningen kan aldrig bestå. Tilføj et uafhængigt påkrævet medlem.',
         'approver_not_independent' => 'Den navngivne godkender er en af ændringens egne personer. Vælg en uafhængig godkender.',
         'locked' => 'Godkenderne er låst, når en ændring er indsendt. Sæt den tilbage til Kladde for at ændre dem.',
+        'people_locked' => 'Anmelderen og den tildelte er låst, når en ændring er indsendt, fordi de afgør, hvem der må godkende den. Sæt den tilbage til Kladde for at ændre dem.',
         'override_off' => 'Administratorens tilsidesættelse er slået fra under Indstillinger → Godkendelser.',
         'override_admin_only' => 'Kun en administrator kan godkende ved tilsidesættelse.',
         'override_reason_required' => 'Angiv en begrundelse for tilsidesættelsen. Den indgår i registreringen.',

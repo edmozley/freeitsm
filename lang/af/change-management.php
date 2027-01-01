@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Elke vereiste CAB-lid is een van hierdie verandering se eie mense, so die stemming kan nooit slaag nie. Voeg \'n onafhanklike vereiste lid by.',
         'approver_not_independent' => 'Die benoemde goedkeurder is een van hierdie verandering se eie mense. Kies \'n onafhanklike goedkeurder.',
         'locked' => 'Die goedkeurders is vas sodra \'n verandering ingedien is. Stuur dit terug na Konsep om hulle te verander.',
+        'people_locked' => 'Die versoeker en toegewysde is vas sodra \'n verandering ingedien is, omdat hulle bepaal wie dit mag goedkeur. Stuur dit terug na Konsep om hulle te verander.',
         'override_off' => 'Die administrateur-oorheersing is afgeskakel in Instellings → Goedkeurings.',
         'override_admin_only' => 'Slegs \'n administrateur kan deur oorheersing goedkeur.',
         'override_reason_required' => 'Gee \'n rede vir die oorheersing. Dit gaan op die rekord.',

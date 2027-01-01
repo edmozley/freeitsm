@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Todos los miembros obligatorios del CAB son personas propias de este cambio, así que la votación nunca podría aprobarse. Añada un miembro obligatorio independiente.',
         'approver_not_independent' => 'El aprobador designado es una de las personas propias de este cambio. Elija un aprobador independiente.',
         'locked' => 'Los aprobadores quedan fijados una vez enviado el cambio. Devuélvalo a Borrador para modificarlos.',
+        'people_locked' => 'El solicitante y el asignado quedan fijados en cuanto se envía un cambio, porque deciden quién puede aprobarlo. Devuélvalo a Borrador para cambiarlos.',
         'override_off' => 'La anulación por el administrador está desactivada en Ajustes → Aprobaciones.',
         'override_admin_only' => 'Solo un administrador puede aprobar mediante anulación.',
         'override_reason_required' => 'Indique un motivo para la anulación. Quedará en el registro.',

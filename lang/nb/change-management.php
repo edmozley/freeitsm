@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Alle påkrevde CAB-medlemmer er endringens egne personer, så avstemningen kunne aldri bestå. Legg til et uavhengig påkrevd medlem.',
         'approver_not_independent' => 'Den navngitte godkjenneren er en av endringens egne personer. Velg en uavhengig godkjenner.',
         'locked' => 'Godkjennerne er låst når en endring er sendt inn. Sett den tilbake til Utkast for å endre dem.',
+        'people_locked' => 'Bestiller og tildelt er låst når en endring er sendt inn, fordi de avgjør hvem som kan godkjenne den. Sett den tilbake til Utkast for å endre dem.',
         'override_off' => 'Administratoroverstyringen er slått av i Innstillinger → Godkjenninger.',
         'override_admin_only' => 'Bare en administrator kan godkjenne ved overstyring.',
         'override_reason_required' => 'Oppgi en begrunnelse for overstyringen. Den føres inn i loggen.',

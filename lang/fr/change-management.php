@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Chaque membre requis du CAB fait partie des personnes propres à ce changement : le vote ne pourrait jamais être validé. Ajoutez un membre requis indépendant.',
         'approver_not_independent' => 'L\'approbateur désigné fait partie des personnes propres à ce changement. Choisissez un approbateur indépendant.',
         'locked' => 'Les approbateurs sont figés dès qu\'un changement est soumis. Remettez-le en Brouillon pour les modifier.',
+        'people_locked' => 'Le demandeur et la personne assignée sont fixés dès qu\'un changement est soumis, car ils déterminent qui peut l\'approuver. Remettez-le en Brouillon pour les modifier.',
         'override_off' => 'La dérogation de l\'administrateur est désactivée dans Paramètres → Approbations.',
         'override_admin_only' => 'Seul un administrateur peut approuver par dérogation.',
         'override_reason_required' => 'Indiquez un motif pour la dérogation. Il sera consigné.',

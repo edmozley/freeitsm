@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Jedes erforderliche CAB-Mitglied gehört selbst zu den Beteiligten dieses Changes, daher könnte die Abstimmung nie bestanden werden. Fügen Sie ein unabhängiges erforderliches Mitglied hinzu.',
         'approver_not_independent' => 'Die benannte genehmigende Person gehört selbst zu den Beteiligten dieses Changes. Wählen Sie eine unabhängige Person.',
         'locked' => 'Die Genehmigenden sind festgelegt, sobald ein Change eingereicht wurde. Setzen Sie ihn auf Entwurf zurück, um sie zu ändern.',
+        'people_locked' => 'Anforderer und Zugewiesener stehen fest, sobald ein Change eingereicht ist, weil sie bestimmen, wer ihn genehmigen darf. Setzen Sie ihn auf Entwurf zurück, um sie zu ändern.',
         'override_off' => 'Die Administrator-Übersteuerung ist unter Einstellungen → Genehmigungen ausgeschaltet.',
         'override_admin_only' => 'Nur ein Administrator kann per Übersteuerung genehmigen.',
         'override_reason_required' => 'Geben Sie einen Grund für die Übersteuerung an. Er wird protokolliert.',

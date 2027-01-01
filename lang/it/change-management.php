@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Ogni membro CAB richiesto fa parte delle persone di questo cambiamento, quindi il voto non potrebbe mai passare. Aggiungi un membro richiesto indipendente.',
         'approver_not_independent' => 'L\'approvatore designato fa parte delle persone di questo cambiamento. Scegli un approvatore indipendente.',
         'locked' => 'Gli approvatori sono fissati dopo l\'invio di un cambiamento. Riportalo in Bozza per modificarli.',
+        'people_locked' => 'Il richiedente e l\'assegnatario sono fissati non appena un cambiamento viene inviato, perché decidono chi può approvarlo. Riportalo a Bozza per modificarli.',
         'override_off' => 'L\'override dell\'amministratore è disattivato in Impostazioni → Approvazioni.',
         'override_admin_only' => 'Solo un amministratore può approvare con override.',
         'override_reason_required' => 'Indica un motivo per l\'override. Verrà messo a verbale.',

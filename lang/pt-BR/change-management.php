@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Todos os membros obrigatórios do CAB são pessoas envolvidas nesta mudança, então a votação nunca poderia ser aprovada. Adicione um membro obrigatório independente.',
         'approver_not_independent' => 'O aprovador nomeado é uma das pessoas envolvidas nesta mudança. Escolha um aprovador independente.',
         'locked' => 'Os aprovadores ficam fixos depois que a mudança é enviada. Volte-a para Rascunho para alterá-los.',
+        'people_locked' => 'O solicitante e o responsável ficam fixos assim que uma mudança é enviada, porque eles decidem quem pode aprová-la. Devolva-a para Rascunho para alterá-los.',
         'override_off' => 'A exceção do administrador está desativada em Configurações → Aprovações.',
         'override_admin_only' => 'Somente um administrador pode aprovar por exceção.',
         'override_reason_required' => 'Informe um motivo para a exceção. Ele fica no registro.',

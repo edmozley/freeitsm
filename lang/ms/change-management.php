@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Setiap ahli CAB yang diperlukan ialah orang yang terlibat dalam perubahan ini, jadi undian tidak akan dapat lulus. Tambah ahli diperlukan yang bebas.',
         'approver_not_independent' => 'Pelulus yang dinamakan ialah salah seorang yang terlibat dalam perubahan ini. Pilih pelulus yang bebas.',
         'locked' => 'Pelulus ditetapkan sebaik sahaja perubahan dihantar. Kembalikannya ke Draf untuk menukar mereka.',
+        'people_locked' => 'Pemohon dan orang yang ditugaskan tidak boleh diubah sebaik sahaja perubahan diserahkan, kerana mereka menentukan siapa yang boleh meluluskannya. Kembalikannya kepada Draf untuk mengubahnya.',
         'override_off' => 'Pengatasan pentadbir dimatikan dalam Tetapan → Kelulusan.',
         'override_admin_only' => 'Hanya pentadbir boleh meluluskan melalui pengatasan.',
         'override_reason_required' => 'Berikan sebab untuk pengatasan. Ia akan dimasukkan dalam rekod.',

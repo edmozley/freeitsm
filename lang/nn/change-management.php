@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Kvart påkravde CAB-medlem er ein av personane som høyrer til denne endringa, så avrøystinga kunne aldri bli godkjend. Legg til eit uavhengig påkravd medlem.',
         'approver_not_independent' => 'Den namngitte godkjennaren er ein av personane som høyrer til denne endringa. Vel ein uavhengig godkjennar.',
         'locked' => 'Godkjennarane er låste når ei endring er send inn. Set ho tilbake til Utkast for å endre dei.',
+        'people_locked' => 'Bestillar og tildelt er låste når ei endring er send inn, fordi dei avgjer kven som kan godkjenne ho. Set ho tilbake til Utkast for å endre dei.',
         'override_off' => 'Administratoroverstyringa er slått av under Innstillingar → Godkjenningar.',
         'override_admin_only' => 'Berre ein administrator kan godkjenne med overstyring.',
         'override_reason_required' => 'Oppgi ein grunn for overstyringa. Han blir ført på protokollen.',

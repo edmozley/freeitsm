@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Semua anggota CAB yang wajib adalah orang yang terlibat langsung dalam perubahan ini, sehingga pemungutan suara tidak akan pernah lolos. Tambahkan anggota wajib yang independen.',
         'approver_not_independent' => 'Penyetuju yang ditunjuk adalah orang yang terlibat langsung dalam perubahan ini. Pilih penyetuju yang independen.',
         'locked' => 'Penyetuju dikunci setelah perubahan dikirim. Kembalikan ke Draf untuk mengubahnya.',
+        'people_locked' => 'Peminta dan penerima tugas tidak bisa diubah setelah perubahan diajukan, karena keduanya menentukan siapa yang boleh menyetujuinya. Kembalikan ke Draf untuk mengubahnya.',
         'override_off' => 'Penimpaan oleh administrator dinonaktifkan di Pengaturan → Persetujuan.',
         'override_admin_only' => 'Hanya administrator yang dapat menyetujui melalui penimpaan.',
         'override_reason_required' => 'Berikan alasan penimpaan. Alasan ini masuk ke catatan.',

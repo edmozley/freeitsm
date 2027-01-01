@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Elk vereist CAB-lid is een van de eigen betrokkenen van deze wijziging, dus de stemming kan nooit slagen. Voeg een onafhankelijk vereist lid toe.',
         'approver_not_independent' => 'De genoemde goedkeurder is een van de eigen betrokkenen van deze wijziging. Kies een onafhankelijke goedkeurder.',
         'locked' => 'De goedkeurders liggen vast zodra een wijziging is ingediend. Zet haar terug naar Concept om ze te wijzigen.',
+        'people_locked' => 'De aanvrager en de toegewezen persoon liggen vast zodra een wijziging is ingediend, omdat zij bepalen wie haar mag goedkeuren. Zet haar terug naar Concept om ze te wijzigen.',
         'override_off' => 'De beheerdersoverride is uitgeschakeld bij Instellingen → Goedkeuringen.',
         'override_admin_only' => 'Alleen een beheerder kan goedkeuren via override.',
         'override_reason_required' => 'Geef een reden voor de override. Die wordt vastgelegd.',

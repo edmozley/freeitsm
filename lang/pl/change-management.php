@@ -461,6 +461,7 @@ return [
         'cab_unreachable' => 'Każdy wymagany członek CAB należy do osób związanych z tą zmianą, więc głosowanie nigdy nie mogłoby się powieść. Dodaj niezależnego wymaganego członka.',
         'approver_not_independent' => 'Wskazany zatwierdzający należy do osób związanych z tą zmianą. Wybierz niezależnego zatwierdzającego.',
         'locked' => 'Zatwierdzający są ustalani po wysłaniu zmiany. Przywróć ją do wersji roboczej, aby ich zmienić.',
+        'people_locked' => 'Zgłaszający i osoba przypisana są ustalani po wysłaniu zmiany, ponieważ decydują o tym, kto może ją zatwierdzić. Przywróć ją do wersji roboczej, aby ich zmienić.',
         'override_off' => 'Zatwierdzanie z nadpisaniem przez administratora jest wyłączone w Ustawienia → Zatwierdzenia.',
         'override_admin_only' => 'Tylko administrator może zatwierdzić z nadpisaniem.',
         'override_reason_required' => 'Podaj powód nadpisania. Trafi do rejestru.',
