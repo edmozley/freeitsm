@@ -308,6 +308,31 @@ try {
     $st = $conn->prepare("SELECT is_everyone FROM network_diagram_portal_views WHERE id = ?");
     $st->execute([$adminViewId]);
     ok('the everyone view is still there and still for everyone', (int)$st->fetchColumn() === 1);
+
+    // A stored audience can name both a company and People groups. The stored-view
+    // check must apply the same group scope as saveView(), not just the company IDs.
+    $mixedUpdateId = $save($ctxAdmin, 'service mixed stored update', false, [$mine], [$gTheirs]);
+    $error = $code(function () use ($conn, $ctxRestricted, $diagramId, $prefix, $mixedUpdateId, $mine, $gGlobal): int {
+        return NetworkPortalService::saveView($conn, $ctxRestricted, $diagramId, [
+            'id' => $mixedUpdateId, 'name' => $prefix . ' service mixed stored update', 'is_everyone' => 0,
+            'companies' => [$mine], 'groups' => [$gGlobal], 'layers' => ['0:0'],
+        ]);
+    });
+    ok('restricted update refuses a stored out-of-scope group', $mixedUpdateId > 0 && $error === 'forbidden', "id={$mixedUpdateId} code={$error}");
+    $st = $conn->prepare("SELECT audience_type, audience_id FROM network_diagram_portal_audiences WHERE view_id = ? ORDER BY audience_type, audience_id");
+    $st->execute([$mixedUpdateId]);
+    $stored = array_map(fn($r) => [$r['audience_type'], (int)$r['audience_id']], $st->fetchAll(PDO::FETCH_ASSOC));
+    ok('refused mixed-view update leaves the stored audience unchanged', $stored === [['company', $mine], ['group', $gTheirs]], json_encode($stored));
+
+    $mixedDeleteId = $save($ctxAdmin, 'service mixed stored delete', false, [$mine], [$gTheirs]);
+    $error = $code(function () use ($conn, $ctxRestricted, $mixedDeleteId): int { NetworkPortalService::deleteView($conn, $ctxRestricted, $mixedDeleteId); return 0; });
+    ok('restricted delete refuses a stored out-of-scope group', $mixedDeleteId > 0 && $error === 'forbidden', "id={$mixedDeleteId} code={$error}");
+    ok('refused mixed-view delete leaves the view in place', $viewCount('service mixed stored delete') === 1);
+
+    $allowedMixedId = $save($ctxRestricted, 'service allowed mixed', false, [$mine], [$gGlobal]);
+    $error = $code(function () use ($conn, $ctxRestricted, $allowedMixedId): int { NetworkPortalService::deleteView($conn, $ctxRestricted, $allowedMixedId); return 0; });
+    ok('POSITIVE CONTROL: restricted delete allows an in-scope company and visible group', $error === '' && $viewCount('service allowed mixed') === 0, "code={$error}");
+
     $error = $code(function () use ($conn, $ctxRestricted, $ownViewId): int { NetworkPortalService::deleteView($conn, $ctxRestricted, $ownViewId); return 0; });
     ok('POSITIVE CONTROL: restricted delete allows its own-company view', $error === '' && $viewCount('service own update') === 0, "code={$error}");
 
