@@ -37,6 +37,7 @@ require_once 'includes/services/projects.php';
 require_once 'includes/services/documents.php';
 require_once 'includes/api_security.php';
 require_once 'includes/job_registry.php';
+require_once 'includes/tenancy.php';
 $conn = connectToDatabase();
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 if ($conn->query('SELECT DATABASE()')->fetchColumn() !== $expected) { echo "(skipped: config.php does not use $expected)\n"; exit(0); }
@@ -137,6 +138,23 @@ try {
     check('remove it here: it lives on (still on the other project)', $c === 200 && ($j['data']['document_deleted'] ?? true) === false, "$c " . json_encode($j));
     [$c, $j] = $call($keyA, 'DELETE', "/projects/$p1/documents/$linkId");
     check('remove its only link: the document is gone', $c === 200 && ($j['data']['document_deleted'] ?? false) === true, "$c " . json_encode($j));
+
+    echo "A key limited to one company\n";
+    // The key's analyst sees every company; the key sees only the Default company. A document
+    // on another company's project must not be linked onto the key's own project and fetched.
+    $conn->prepare("INSERT INTO tenants (name) VALUES ('ZZPD other company')")->execute();
+    $made['tenant'] = (int)$conn->lastInsertId();
+    $conn->exec("UPDATE projects SET tenant_id = " . $made['tenant'] . " WHERE id = $p2");
+    $conn->exec("UPDATE projects SET tenant_id = " . (int)getDefaultTenantId($conn) . " WHERE id = $p1");
+    [$keyS, $idS] = $mkKey($an, ['projects' => ['read', 'update'], 'documents' => ['download']], 'ZZPD one company');
+    $conn->prepare("UPDATE api_keys SET company_ids = ? WHERE id = ?")->execute([json_encode([(int)getDefaultTenantId($conn)]), $idS]);
+    [$c, $j] = $call($keyS, 'POST', "/projects/$p1/documents/$otherId/link");
+    check('linking another company\'s document onto its own project: 404 (without the rule: 201)', $c === 404 && !DocumentsService::isOn($conn, $otherId, 'project', $p1), "$c " . json_encode($j));
+    [$c] = $call($keyS, 'GET', "/projects/$p1/documents/$otherId/content");
+    check('...so it cannot be fetched from there either', $c === 404, (string)$c);
+    [$c, $j] = $call($keyA, 'POST', "/projects/$p1/documents/$otherId/link");
+    check('POSITIVE CONTROL: the all-companies key may link it', $c === 201, "$c " . json_encode($j));
+    $call($keyA, 'DELETE', "/projects/$p1/documents/$otherId");
 
     echo "The download guard\n";
     $conn->exec("DELETE FROM api_key_events WHERE api_key_id = $idA");
@@ -278,6 +296,7 @@ try {
     foreach ($made['keys'] as $k) { $conn->exec("DELETE FROM api_key_events WHERE api_key_id = $k"); $conn->exec("DELETE FROM api_keys WHERE id = $k"); }
     foreach ($made['projects'] as $p) { try { ProjectsService::deleteProject($conn, new ActorContext($admin ?? 1, null, 'ui'), (int)$p); } catch (Throwable $e) { echo "  cleanup project: " . $e->getMessage() . "\n"; } }
     foreach ($made['analysts'] as $a) { $conn->exec("DELETE FROM user_preferences WHERE analyst_id = $a"); $conn->exec("DELETE FROM analysts WHERE id = $a"); }
+    if (!empty($made['tenant'])) $conn->exec("DELETE FROM tenants WHERE id = " . (int)$made['tenant']);
     @unlink($tmp);
     $left = (int)$conn->query("SELECT (SELECT COUNT(*) FROM projects WHERE name LIKE 'ZZPD%') + (SELECT COUNT(*) FROM api_keys WHERE name LIKE 'ZZPD%') + (SELECT COUNT(*) FROM documents WHERE title LIKE 'ZZPD%') + (SELECT COUNT(*) FROM analysts WHERE username = 'zzpdkey')")->fetchColumn();
     check('cleanup: nothing named ZZPD is left', $left === 0, "$left left");

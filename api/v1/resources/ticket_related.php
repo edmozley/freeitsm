@@ -248,7 +248,7 @@ function apiTicketAttachmentContent(PDO $conn, array $apiKey, array $params, arr
                               WHERE dl.parent_type = 'ticket_note' AND n.ticket_id = ? AND d.id = ? AND d.deleted_datetime IS NULL LIMIT 1");
         $st->execute([$tid, $aid]);
         $doc = $st->fetch(PDO::FETCH_ASSOC);
-        if (!$doc || !documentCanView($conn, (int)$apiKey['analyst_id'], apiDocAllowedModules($conn, $apiKey), $aid)) {
+        if (!$doc || !apiDocKeyCanView($conn, $apiKey, $aid)) {   // the key's companies too (project_documents.php)
             apiError(404, 'not_found', 'No such document on this ticket\'s notes.');
         }
         apiStreamDocument($conn, $apiKey, $doc, $aid);   // exits

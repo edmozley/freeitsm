@@ -29,6 +29,25 @@ function apiDocAllowedModules(PDO $conn, array $apiKey): ?array {
 }
 
 /**
+ * May this KEY see the document - its analyst may (documentCanView()), AND through a record
+ * of one of the key's companies?
+ *
+ * TRAP: documentCanView() alone asks only about the analyst. A key limited to one company
+ * whose analyst can see every company could then LINK another company's document onto one
+ * of its own company's records (the link routes) and download it from there - a key's
+ * company limit laundered away. Every /link and /content route asks this instead.
+ */
+function apiDocKeyCanView(PDO $conn, array $apiKey, int $documentId): bool {
+    $modules = apiDocAllowedModules($conn, $apiKey);
+    if (!documentCanView($conn, (int)$apiKey['analyst_id'], $modules, $documentId)) return false;
+    if ($apiKey['company_scope'] === null || !isMultiTenant($conn)) return true;
+    [$sql, $args] = documentVisibilityClause($conn, (int)$apiKey['analyst_id'], $modules, 'd', $apiKey['company_scope']);
+    $st = $conn->prepare("SELECT 1 FROM documents d WHERE d.id = ?" . $sql);
+    $st->execute(array_merge([$documentId], $args));
+    return (bool)$st->fetchColumn();
+}
+
+/**
  * A document for the API.
  *
  * @param array $r  a row from DocumentsService::listFor() (or the same columns)
@@ -125,6 +144,7 @@ function apiProjectDocumentsLink(PDO $conn, array $apiKey, array $params, array 
     [$pid, $did] = [(int)$params[0], (int)$params[1]];
     apiLoadProject($conn, $apiKey, $pid);
     $already = DocumentsService::isOn($conn, $did, 'project', $pid);
+    if (!$already && !apiDocKeyCanView($conn, $apiKey, $did)) apiError(404, 'not_found', 'Document not found.');
     try {
         DocumentsService::attach($conn, (int)$apiKey['analyst_id'], apiDocAllowedModules($conn, $apiKey), 'project', $pid, $did);
     } catch (ServiceError $e) {
@@ -144,7 +164,7 @@ function apiProjectDocumentContent(PDO $conn, array $apiKey, array $params, arra
     apiLoadProject($conn, $apiKey, $pid);
     apiRequirePermission($apiKey, 'documents', 'download');
     $doc = apiProjectDocumentRow($conn, $pid, $did);
-    if (!documentCanView($conn, (int)$apiKey['analyst_id'], apiDocAllowedModules($conn, $apiKey), $did)) apiError(404, 'not_found', 'Document not found on this project.');
+    if (!apiDocKeyCanView($conn, $apiKey, $did)) apiError(404, 'not_found', 'Document not found on this project.');
     apiStreamDocument($conn, $apiKey, $doc, $did);
 }
 

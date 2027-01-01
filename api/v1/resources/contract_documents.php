@@ -92,6 +92,7 @@ function apiContractDocumentsLink(PDO $conn, array $apiKey, array $params, array
     [$cid, $did] = [(int)$params[0], (int)$params[1]];
     apiLoadContract($conn, $cid, $apiKey);
     $already = DocumentsService::isOn($conn, $did, 'contract', $cid);
+    if (!$already && !apiDocKeyCanView($conn, $apiKey, $did)) apiError(404, 'not_found', 'Document not found.');   // project_documents.php
     try {
         DocumentsService::attach($conn, (int)$apiKey['analyst_id'], apiDocAllowedModules($conn, $apiKey), 'contract', $cid, $did);
     } catch (ServiceError $e) {
@@ -111,7 +112,7 @@ function apiContractDocumentContent(PDO $conn, array $apiKey, array $params, arr
     apiLoadContract($conn, $cid, $apiKey);
     apiRequirePermission($apiKey, 'documents', 'download');
     $doc = apiContractDocumentRow($conn, $cid, $did);
-    if (!documentCanView($conn, (int)$apiKey['analyst_id'], apiDocAllowedModules($conn, $apiKey), $did)) apiError(404, 'not_found', 'Document not found on this contract.');
+    if (!apiDocKeyCanView($conn, $apiKey, $did)) apiError(404, 'not_found', 'Document not found on this contract.');
     apiStreamDocument($conn, $apiKey, $doc, $did);
 }
 
