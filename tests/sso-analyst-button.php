@@ -142,6 +142,25 @@ try {
     ok('an analyst assigned to the hidden provider is sent to it', ($r['mode'] ?? '') === 'sso' && (int)($r['provider_id'] ?? 0) === $pilot, $raw);
     [$r, $raw] = run($db, 'anon', 0, 'api/auth/resolve_login.php', ['email' => 'someone@zz.invalid']);
     ok('anyone else is not (positive control)', ($r['mode'] ?? '') === 'local', $raw);
+    // System -> Single sign-on -> Route pilot analysts by their email (KVC #32 follow-up).
+    $c->exec("INSERT INTO system_settings (setting_key, setting_value) VALUES ('sso_route_pilot_by_email', '0')
+              ON DUPLICATE KEY UPDATE setting_value = '0'");
+    [$r, $raw] = run($db, 'anon', 0, 'api/auth/resolve_login.php', ['email' => 'pilot@zz.invalid']);
+    ok('switched off: the pilot analyst gets the same answer as anyone at the domain', ($r['mode'] ?? '') === 'local', $raw);
+    $c->exec("UPDATE system_settings SET setting_value = '1' WHERE setting_key = 'sso_route_pilot_by_email'");
+    [$r, $raw] = run($db, 'anon', 0, 'api/auth/resolve_login.php', ['email' => 'pilot@zz.invalid']);
+    ok('switched back on: routed again', ($r['mode'] ?? '') === 'sso' && (int)($r['provider_id'] ?? 0) === $pilot, $raw);
+    $c->exec("DELETE FROM system_settings WHERE setting_key = 'sso_route_pilot_by_email'");
+    [$r, $raw] = run($db, 'anon', 0, 'api/auth/resolve_login.php', ['email' => 'pilot@zz.invalid']);
+    ok('no setting saved (an install from before it): routed, as before', ($r['mode'] ?? '') === 'sso', $raw);
+    // ...and System -> Security overview says which way it is set.
+    [, $html] = run($db, 'analyst', $adm, 'system/security-overview/index.php');
+    ok('the Security overview says it is on, for 1 hidden provider', str_contains($html, 'Route pilot analysts by their email: on - the analysts of 1 provider(s)'), substr(strip_tags($html), 0, 300));
+    ok('...and names the email box guard', str_contains($html, 'routes by the address&#039;s domain') || str_contains($html, "routes by the address's domain"));
+    $c->exec("INSERT INTO system_settings (setting_key, setting_value) VALUES ('sso_route_pilot_by_email', '0')");
+    [, $html] = run($db, 'analyst', $adm, 'system/security-overview/index.php');
+    ok('switched off: the overview says so', str_contains($html, 'Route pilot analysts by their email: off'));
+    $c->exec("DELETE FROM system_settings WHERE setting_key = 'sso_route_pilot_by_email'");
 
     echo "\n4. The portal login\n";
     [, $html] = run($db, 'anon', 0, 'self-service/login.php');

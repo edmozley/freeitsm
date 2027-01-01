@@ -91,8 +91,12 @@ if ($email !== '') {
             // analyst login's buttons (a pilot group - sso-analyst-button.php). The email box is
             // its only way in, so it is still routed by the account. Every provider with a button
             // is routed by domain like everything else - the account in a mixed domain uses its
-            // button. What this exception can still tell is held back by the rate limit below.
-            if ($portal === 'analyst' && !$row) {
+            // button. What this exception can still tell is held back by the rate limit above.
+            // System -> Single sign-on -> "Route pilot analysts by their email" switches it off
+            // (sso_route_pilot_by_email = '0'): then nothing here depends on the one account, and
+            // pilot analysts use the provider's own sign-in address. No row = on (the old behaviour).
+            $pilotRouting = ($conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'sso_route_pilot_by_email'")->fetchColumn()) !== '0';
+            if ($portal === 'analyst' && !$row && $pilotRouting) {
                 $hidden = '';
                 try { $conn->query("SELECT analyst_show_button FROM auth_providers LIMIT 0"); $hidden = ' AND p.analyst_show_button = 0'; }
                 catch (Throwable $e) { $hidden = ' AND 0 = 1'; }   // no such column yet: no hidden providers

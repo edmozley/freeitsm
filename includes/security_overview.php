@@ -202,7 +202,16 @@ function secoverSso(PDO $conn): array
     $d['state'] = (($ssoOn && $oidc) || $ldap) ? 'on' : 'off';
     $d['facts'][] = secoverT('f.sso', ['oidc' => (int)$oidc, 'ldap' => (int)$ldap]);
     if ($oidc && !$ssoOn) $d['facts'][] = secoverT('f.sso_master_off');
+    // The one answer of the email box that depends on the person (api/auth/resolve_login.php):
+    // System -> Single sign-on -> Route pilot analysts by their email. No row = on.
+    if ($ssoOn && $oidc) {
+        $hidden = secoverCount($conn, "SELECT COUNT(*) FROM auth_providers WHERE enabled = 1 AND protocol = 'oidc' AND analyst_show_button = 0");
+        if (secoverSetting($conn, 'sso_route_pilot_by_email', '1') === '0') $d['facts'][] = secoverT('f.sso_pilot_off');
+        elseif ($hidden)                                                     $d['facts'][] = secoverT('f.sso_pilot_on', ['n' => $hidden]);
+        elseif ($hidden !== null)                                            $d['facts'][] = secoverT('f.sso_pilot_none');
+    }
     $d['guards'][] = secoverT('g.oidc');
+    $d['guards'][] = secoverT('g.sso_router');
     $noTls = secoverCount($conn, "SELECT COUNT(*) FROM auth_providers WHERE enabled = 1 AND protocol = 'ldap' AND (ldap_encryption IS NULL OR ldap_encryption = '' OR ldap_encryption = 'none')");
     if ($noTls) $d['warn'][] = secoverItems($conn, 'wl.ldap_no_tls',
         "SELECT id, display_name AS name FROM auth_providers WHERE enabled = 1 AND protocol = 'ldap' AND (ldap_encryption IS NULL OR ldap_encryption = '' OR ldap_encryption = 'none') ORDER BY display_name",

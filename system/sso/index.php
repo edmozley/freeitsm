@@ -315,6 +315,13 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
                     <?php echo htmlspecialchars(t('system.sso.local_off_count', ['n' => $localAdminCount])); ?>
                 <?php endif; ?>
             </div>
+            <div class="setting-row">
+                <div class="setting-label">
+                    <strong><?php echo htmlspecialchars(t('system.sso.route_pilot')); ?></strong>
+                    <?php echo htmlspecialchars(t('system.sso.route_pilot_desc')); ?>
+                </div>
+                <label class="switch"><input type="checkbox" id="routePilotByEmail"><span class="slider"></span></label>
+            </div>
             <div class="save-area"><button class="btn btn-primary" id="saveGlobalBtn"><?php echo htmlspecialchars(t('system.sso.save')); ?></button></div>
         </div>
 
@@ -624,6 +631,16 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
                     <input type="checkbox" id="fAnalystShowButton" checked>
                     <div class="cb-label"><strong><?php echo htmlspecialchars(t('system.sso.cb_analyst_show_button')); ?></strong><span><?php echo htmlspecialchars(t('system.sso.cb_analyst_show_button_desc')); ?></span></div>
                 </div>
+                <?php /* With the button hidden, pilot analysts need a way in that does not depend on
+                         the email box (Global settings -> Route pilot analysts by their email). */ ?>
+                <div class="form-field" id="pilotLinkNote" hidden>
+                    <label><?php echo htmlspecialchars(t('system.sso.pilot_link')); ?></label>
+                    <div class="hint"><?php echo htmlspecialchars(t('system.sso.pilot_link_desc')); ?></div>
+                    <div class="redirect-uri-box">
+                        <code id="pilotLink"></code>
+                        <button type="button" class="btn btn-secondary" id="copyPilotLinkBtn"><?php echo htmlspecialchars(t('system.sso.copy')); ?></button>
+                    </div>
+                </div>
                 <!-- OIDC-only: LDAP has no email_verified claim to require. -->
                 <div class="checkbox-field" id="requireVerifiedField">
                     <input type="checkbox" id="fRequireVerified">
@@ -796,6 +813,7 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
         document.getElementById('globalLoadError').hidden = !failed;
         document.getElementById('ssoEnabled').disabled = failed;
         document.getElementById('localLoginEnabled').disabled = failed;
+        document.getElementById('routePilotByEmail').disabled = failed;
         document.getElementById('saveGlobalBtn').disabled = failed;
     }
 
@@ -808,6 +826,8 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
             // Absent means ON — never leave the fallback login looking switched off.
             document.getElementById('localLoginEnabled').checked = d.settings.local_login_enabled !== '0';
             localWasOn = document.getElementById('localLoginEnabled').checked;
+            // Absent means ON too - installs from before the setting keep routing pilots.
+            document.getElementById('routePilotByEmail').checked = d.settings.sso_route_pilot_by_email !== '0';
             syncLocalOffNote();
             setGlobalLoadFailed(false);
         } catch (e) {
@@ -842,7 +862,8 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
         this.disabled = true;
         const settings = {
             sso_enabled: document.getElementById('ssoEnabled').checked ? '1' : '0',
-            local_login_enabled: document.getElementById('localLoginEnabled').checked ? '1' : '0'
+            local_login_enabled: document.getElementById('localLoginEnabled').checked ? '1' : '0',
+            sso_route_pilot_by_email: document.getElementById('routePilotByEmail').checked ? '1' : '0'
         };
         try {
             const r = await fetch(API + 'settings/save_system_settings.php', {
@@ -854,6 +875,25 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
             showToast(d.success ? window.t('system.sso.global_saved') : window.t('system.sso.error', { error: d.error }), d.success ? 'success' : 'error');
         } catch (e) { showToast(window.t('system.sso.save_failed'), 'error'); }
         this.disabled = !globalLoaded;
+    });
+
+    // ---------- A hidden provider's own sign-in address ----------
+    // Shown for a SAVED OIDC provider with "Show the button on the analyst login" unticked: the
+    // way in for its pilot analysts that does not depend on the email box (which Global
+    // settings -> Route pilot analysts by their email can switch off). An unsaved one has no id yet.
+    const PILOT_LINK_BASE = <?php echo json_encode($signoutAnalystUri . 'api/auth/oidc_login.php?provider='); ?>;
+    function syncPilotLink() {
+        const id = document.getElementById('providerId').value;
+        const show = !!id && document.getElementById('fProtocol').value === 'oidc'
+                  && !document.getElementById('fAnalystShowButton').checked;
+        document.getElementById('pilotLinkNote').hidden = !show;
+        document.getElementById('pilotLink').textContent = show ? PILOT_LINK_BASE + encodeURIComponent(id) : '';
+    }
+    document.getElementById('fAnalystShowButton').addEventListener('change', syncPilotLink);
+    document.getElementById('copyPilotLinkBtn').addEventListener('click', function () {
+        copyToClipboard(document.getElementById('pilotLink').textContent).then(ok => showToast(
+            ok ? window.t('system.sso.pilot_link_copied') : 'Could not copy - your browser blocked it.',
+            ok ? 'success' : 'error'));
     });
 
     // ---------- Redirect URI copy ----------
@@ -1033,6 +1073,7 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
         $('profileSyncModeField').style.display = isOidc ? '' : 'none';
         $('portalRoutingFields').style.display = isOidc ? '' : 'none';   // GH #147
         $('analystShowButtonField').style.display = isOidc ? '' : 'none';   // 5.11.0
+        syncPilotLink();
         $('claimMappingFields').style.display = isOidc ? '' : 'none';   // SSO groups (3.5.0)
         ssoApplyTabs();
         // "Default module access for auto-created analysts" describes the
@@ -1295,6 +1336,7 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
         $('fPortalDomains').value = p ? (p.portal_email_domains || '') : '';
         $('fPortalShowButton').checked = p ? p.portal_show_button !== 0 : true;
         $('fAnalystShowButton').checked = p ? p.analyst_show_button !== 0 : true;
+        syncPilotLink();
         const tenantSel = document.getElementById('fTenant');
         if (tenantSel) tenantSel.value = (p && p.tenant_id) ? String(p.tenant_id) : '';
         const secret = document.getElementById('fClientSecret');

@@ -162,6 +162,9 @@ function settingKeyOwners(): array
         // --- System: SSO area ---
         'sso_enabled'              => ['module' => 'system', 'cap' => null, 'tab' => 'sso'],
         'local_login_enabled'      => ['module' => 'system', 'cap' => null, 'tab' => 'sso'],
+        // Whether the analyst email box still routes an analyst assigned to a provider whose
+        // button is hidden (a pilot) by their own account - api/auth/resolve_login.php.
+        'sso_route_pilot_by_email' => ['module' => 'system', 'cap' => null, 'tab' => 'sso'],
 
         // --- System: Date and time formats area (GH #105) ---
         // The install-wide DEFAULT format. Analysts override it per-account in
