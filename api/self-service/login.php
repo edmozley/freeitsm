@@ -66,6 +66,14 @@ try {
         echo json_encode(['success' => false, 'error' => $refusal]);
         exit;
     }
+    // Take this attempt now, before any password is checked (includes/portal_login_guard.php).
+    if (!portalLoginTake($conn, $identifier)) {
+        portalLoginRefusedAttempt($conn);
+        portalLoginLog($conn, $identifier, false);
+        http_response_code(429);
+        echo json_encode(['success' => false, 'error' => portalLoginRefusal($conn, $identifier) ?? 'Account locked. Try again later.']);
+        exit;
+    }
 
     // Look the account up by EITHER identifier. Both columns are nullable, so
     // each side is guarded against matching on emptiness — without that, a blank

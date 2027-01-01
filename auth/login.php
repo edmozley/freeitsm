@@ -322,6 +322,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
+            // TRAP: take the attempt BEFORE the password is checked, in ONE statement. Counted
+            // after a wrong answer (read the count, check, write count + 1), parallel wrong
+            // passwords all read the same count and all got checked - far more guesses than
+            // "Lock after" allows. The UPDATE only succeeds while attempts are left; the row
+            // lock makes parallel requests queue, so exactly that many are ever checked.
+            $attemptTaken = false;
+            if (empty($error) && $analyst && array_key_exists('failed_login_count', $analyst)) {
+                $maxFailed = (int)(getSecuritySetting($conn, 'max_failed_logins') ?? 0);
+                if ($maxFailed > 0) {
+                    $take = $conn->prepare("UPDATE analysts SET failed_login_count = COALESCE(failed_login_count, 0) + 1
+                                             WHERE id = ? AND COALESCE(failed_login_count, 0) < ? AND (locked_until IS NULL OR locked_until <= UTC_TIMESTAMP())");
+                    $take->execute([(int)$analyst['id'], $maxFailed]);
+                    if ($take->rowCount() === 0) {
+                        // None left: lock now if a burst used them up before any failure could.
+                        $lockoutMins = max(1, (int)(getSecuritySetting($conn, 'lockout_duration_minutes') ?? 30));
+                        $conn->prepare("UPDATE analysts SET locked_until = DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? MINUTE) WHERE id = ? AND (locked_until IS NULL OR locked_until <= UTC_TIMESTAMP())")
+                             ->execute([$lockoutMins, (int)$analyst['id']]);
+                        $error = tr('err_locked_many', 'Account locked. Try again in {n} minutes.', ['n' => $lockoutMins]);
+                        logLoginAttempt($conn, $analyst['id'], $username, false);
+                        recordIpAttempt($conn, $clientIp);
+                    } else {
+                        $attemptTaken = true;
+                    }
+                }
+            }
+
             // --- Decide HOW to check this password ------------------------
             // Three cases:
             //   a) the analyst is assigned to a directory (LDAP) provider   -> bind
@@ -430,8 +456,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $skipPasswordExpiry = ($ldapProviderUsed !== null);
 
             if (empty($error) && $analyst && $authOk) {
-                // Reset failed login counter on success
-                if (!empty($analyst['failed_login_count'])) {
+                // Reset failed login counter on success (the attempt taken above counts too)
+                if (!empty($analyst['failed_login_count']) || $attemptTaken) {
                     try {
                         $resetStmt = $conn->prepare("UPDATE analysts SET failed_login_count = 0, locked_until = NULL WHERE id = ?");
                         $resetStmt->execute([$analyst['id']]);
@@ -547,7 +573,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             } else if (empty($error)) {
                 // Failed login — track attempts and possibly lock
-                if ($analyst && array_key_exists('failed_login_count', $analyst)) {
+                if ($analyst && $attemptTaken) {
+                    // Already counted when it was taken; lock once that was the last one.
+                    $maxFailed = (int)(getSecuritySetting($conn, 'max_failed_logins') ?? 0);
+                    $lockoutMins = (int)(getSecuritySetting($conn, 'lockout_duration_minutes') ?? 30);
+                    $now = $conn->prepare("SELECT failed_login_count FROM analysts WHERE id = ?");
+                    $now->execute([(int)$analyst['id']]);
+                    if ((int)$now->fetchColumn() >= $maxFailed) {
+                        $conn->prepare("UPDATE analysts SET locked_until = DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? MINUTE) WHERE id = ?")
+                             ->execute([(int)$lockoutMins, (int)$analyst['id']]);
+                    }
+                } elseif ($analyst && array_key_exists('failed_login_count', $analyst)) {
                     $newCount = ($analyst['failed_login_count'] ?? 0) + 1;
                     $maxFailed = (int)(getSecuritySetting($conn, 'max_failed_logins') ?? 0);
                     $lockoutMins = (int)(getSecuritySetting($conn, 'lockout_duration_minutes') ?? 30);

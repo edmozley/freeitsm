@@ -55,16 +55,25 @@ function portalLoginRefusal(PDO $conn, string $identifier): ?string
 }
 
 /**
- * A wrong password (or an account that does not exist): counted against the identifier, and -
- * when the account does not exist - against the address, as the analyst sign-in counts it.
+ * Take one attempt for the identifier BEFORE its password is checked. False: none left -
+ * refuse without checking (the identifier is now locked). See rateGuardTake() for why the
+ * count is taken first: counted after a wrong answer, a burst of parallel guesses all got
+ * checked before any of them counted.
+ */
+function portalLoginTake(PDO $conn, string $identifier): bool
+{
+    $max = portalLoginSetting($conn, 'max_failed_logins', 0);
+    return $max <= 0 || rateGuardTake($conn, 'portal_login_account', mb_strtolower(trim($identifier)), $max, 0,
+                                      max(1, portalLoginSetting($conn, 'lockout_duration_minutes', 30)));
+}
+
+/**
+ * A wrong password (or an account that does not exist). The identifier's attempt was already
+ * taken (portalLoginTake()); when the account does not exist it is counted against the
+ * address too, as the analyst sign-in counts it.
  */
 function portalLoginFailed(PDO $conn, string $identifier, bool $accountExists): void
 {
-    $max = portalLoginSetting($conn, 'max_failed_logins', 0);
-    if ($max > 0) {
-        rateGuardHit($conn, 'portal_login_account', mb_strtolower(trim($identifier)), $max, 0,
-                     max(1, portalLoginSetting($conn, 'lockout_duration_minutes', 30)));
-    }
     $ipMax = portalLoginSetting($conn, 'max_ip_attempts', 0);
     $ip = portalLoginIp();
     if (!$accountExists && $ipMax > 0 && $ip !== '') {

@@ -115,6 +115,47 @@ function rateGuardHit(PDO $conn, string $scope, string $subject, int $limit, int
 }
 
 /**
+ * TAKE one attempt before doing the thing the guard protects (checking a password).
+ * Returns false when none is left - refuse WITHOUT checking - and blocks the subject.
+ * A success afterwards should rateGuardClear() so the count starts again.
+ *
+ * Why not rateGuardBlockedMinutes() then rateGuardHit() after a wrong answer: that is
+ * check, then act - parallel requests all pass the check before any of them counts,
+ * so a burst of wrong passwords gets far more guesses than the limit says. Here the
+ * count goes up in ONE statement (the unique key on scope + subject makes two
+ * requests queue on the row), so exactly $limit attempts are ever let through.
+ *
+ * TRAP: as everywhere in this file, a database problem answers "go ahead".
+ */
+function rateGuardTake(PDO $conn, string $scope, string $subject, int $limit, int $windowMinutes, int $blockMinutes): bool
+{
+    if ($limit <= 0 || !rateGuardReady($conn)) return true;
+    if (rateGuardBlockedMinutes($conn, $scope, $subject) > 0) return false;
+    $subject = rateGuardSubject($subject);
+    try {
+        // In ON DUPLICATE KEY UPDATE the assignments run left to right, so attempt_count
+        // is worked out from the OLD last_attempt.
+        $conn->prepare("INSERT INTO rate_guard (scope, subject, attempt_count, block_count, last_attempt) VALUES (?, ?, 1, 0, UTC_TIMESTAMP())
+                        ON DUPLICATE KEY UPDATE
+                          attempt_count = IF(? > 0 AND last_attempt < UTC_TIMESTAMP() - INTERVAL ? MINUTE, 1, attempt_count + 1),
+                          last_attempt = UTC_TIMESTAMP()")
+             ->execute([$scope, $subject, $windowMinutes, max(1, $windowMinutes)]);
+        $s = $conn->prepare("SELECT id, attempt_count FROM rate_guard WHERE scope = ? AND subject = ?");
+        $s->execute([$scope, $subject]);
+        $row = $s->fetch(PDO::FETCH_ASSOC);
+        if ($row && (int)$row['attempt_count'] > $limit) {
+            $conn->prepare("UPDATE rate_guard SET attempt_count = 0, block_count = block_count + 1,
+                                   blocked_until = UTC_TIMESTAMP() + INTERVAL ? MINUTE WHERE id = ? AND (blocked_until IS NULL OR blocked_until <= UTC_TIMESTAMP())")
+                 ->execute([max(1, $blockMinutes), (int)$row['id']]);
+            return false;
+        }
+    } catch (Throwable $e) {
+        error_log("rate guard take ($scope): " . $e->getMessage());
+    }
+    return true;
+}
+
+/**
  * Forget a subject in a scope - a block lifted by an administrator, or a count that
  * should start again after a success.
  */
