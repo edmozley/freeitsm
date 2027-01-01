@@ -638,6 +638,7 @@ function completeSelfServiceSso(PDO $conn, array $provider, int $providerId, str
     $_SESSION['ss_user_id']    = $userId;
     $_SESSION['ss_user_email'] = $user['email'];
     $_SESSION['ss_user_name']  = $displayName;
+    portalSessionMark($conn, (int)$userId);   // which password this session signed in with (portal_active_gate.php)
     // Remember the SSO context so logout can also end the session at the IdP.
     $_SESSION['ss_sso_provider_id'] = $providerId;
     $_SESSION['ss_sso_id_token']    = $tokens['id_token'];

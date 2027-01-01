@@ -10,8 +10,8 @@
  *             request), every "Keep me signed in" token but this browser's, every
  *             trusted device (the "don't ask for a code on this device" skips), every
  *             unused reset link
- *   portal    every unused reset link (portal sessions end through the password
- *             fingerprint the portal guard checks - includes/portal_api_guard.php)
+ *   portal    every unused reset link; every other portal session ends on its next
+ *             request, through the password fingerprint includes/portal_active_gate.php checks
  *
  * A change of second factor (MFA turned on or off) ends the trusted devices: they
  * were trusted to skip the OLD factor.
@@ -51,6 +51,11 @@ function credentialsChanged(PDO $conn, string $type, int $id, bool $keepThisSess
     $step('reset links', function () use ($conn, $id) {
         $conn->prepare("UPDATE user_password_reset_tokens SET used = 1 WHERE user_id = ? AND used = 0")->execute([$id]);
     });
+    // Other portal sessions end on their next request: their password fingerprint no longer
+    // matches (portal_active_gate.php). This one, when it made the change, is given the new one.
+    if ($keepThisSession && $id === (int)($_SESSION['ss_user_id'] ?? 0)) {
+        $step('this session', function () use ($conn, $id) { portalSessionMark($conn, $id); });
+    }
 }
 
 /** MFA turned on or off: devices trusted to skip the old factor are trusted no longer. */

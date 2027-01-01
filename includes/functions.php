@@ -61,6 +61,9 @@ require_once __DIR__ . '/analyst_active_gate.php';
 require_once __DIR__ . '/keep_signed_in.php';
 // Signed-in devices (GH #443): its tracker also runs at the end of this file.
 require_once __DIR__ . '/analyst_sessions.php';
+// Ends a portal sign-in whose requester has left or whose password changed - pages AND
+// endpoints. It runs at the end of this file too (it calls requesterIsActive(), below).
+require_once __DIR__ . '/portal_active_gate.php';
 
 // ⚠️ Stop announcing the exact PHP build on every single response.
 //
@@ -770,4 +773,6 @@ function oauthTokenErrorMessage($response, int $httpCode): string
 keepSignedInAutoRestore();
 // ...then record this session, or end it if it was signed out from another device.
 analystSessionTrack();
+// The portal's equivalent: a requester who has left, or whose password has changed.
+enforcePortalStillValid();
 ?>

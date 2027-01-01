@@ -204,6 +204,7 @@ try {
     $_SESSION['ss_user_id']    = (int)$user['id'];
     $_SESSION['ss_user_email'] = $user['email'];   // may be NULL — no mailbox
     $_SESSION['ss_user_name']  = $displayName;
+    portalSessionMark($conn, (int)$user['id']);   // which password this session signed in with (portal_active_gate.php)
     portalLoginLog($conn, $identifier, true);
 
     echo json_encode(['success' => true]);

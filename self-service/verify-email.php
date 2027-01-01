@@ -144,6 +144,7 @@ if ($token !== '' && preg_match('/^[0-9a-f]{64}$/i', $token)) {
                 $_SESSION['ss_user_id']    = $userId;
                 $_SESSION['ss_user_email'] = $email;
                 $_SESSION['ss_user_name']  = $row['display_name'] ?: $email;
+                portalSessionMark($conn, $userId);   // which password this session signed in with (portal_active_gate.php)
 
                 header('Location: index.php');
                 exit;
