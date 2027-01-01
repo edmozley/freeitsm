@@ -128,6 +128,20 @@ try {
     $sub = $conn->query("SELECT for_ticket_id, task_id, form_id, client_reference FROM form_submissions WHERE id = $sid")->fetch(PDO::FETCH_ASSOC);
     check('...linked to the ticket (for_ticket_id), not to a task', (int)$sub['for_ticket_id'] === $ticketId && $sub['task_id'] === null && (int)$sub['form_id'] === (int)$v2['id'], json_encode($sub));
     check('the ticket history says "Form submitted"', (int)$conn->query("SELECT COUNT(*) FROM ticket_audit WHERE id > $maxAudit AND ticket_id = $ticketId AND field_name = 'Form submitted'")->fetchColumn() === 1);
+
+    // An analyst with Tickets but NOT Forms, and no "Read form answers": the fill read carries the
+    // submitted answers, so it is refused (without the rule: the answers came back).
+    $nf = $tag . 'noforms';
+    $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, is_admin, can_access_all_modules, can_access_all_tenants) VALUES (?, '!', 'ZZ no forms', ?, 1, 0, 0, 1)")
+         ->execute([$nf, "$nf@example.invalid"]);
+    $noForms = $people[] = (int)$conn->lastInsertId();
+    $conn->prepare("INSERT INTO analyst_modules (analyst_id, module_key) VALUES (?, 'tickets')")->execute([$noForms]);
+    file_put_contents("$sessDir/sess_$nf", 'analyst_id|i:' . $noForms . ';analyst_username|s:' . strlen($nf) . ':"' . $nf . '";csrf_token|s:1:"x";');
+    $sessions[] = "$sessDir/sess_$nf";
+    $ch = curl_init("$base/api/tickets/forms.php?task_form_id=$tf");
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_HTTPHEADER => ["Cookie: PHPSESSID=$nf"]]);
+    $raw = (string)curl_exec($ch);
+    check('Tickets without Forms: the fill read, with its submitted answers, is refused', !str_contains($raw, 'Docking station') && str_contains($raw, '"success":false'), substr($raw, 0, 200));
     $e = null; try { ChecklistsService::assertClosureAllowed($conn, $ticketId); } catch (ServiceError $x) { $e = $x; }
     check('submitted: the form no longer holds up the close', !($e && $e->errorCode === 'forms_outstanding'));
     [$c, $j] = $http('GET', [], "?ticket_id=$ticketId&answers=1");
@@ -199,6 +213,7 @@ try {
     }
     foreach ($keyIds as $id) { try { $conn->exec("DELETE FROM api_key_rate_limits WHERE api_key_id = $id"); } catch (Throwable) {} $conn->exec("DELETE FROM api_keys WHERE id = $id"); }
     $ids = implode(',', array_map('intval', $people ?: [0]));
+    $conn->exec("DELETE FROM analyst_modules WHERE analyst_id IN ($ids)");
     $conn->exec("DELETE FROM analysts WHERE id IN ($ids)");
     foreach ($sessions as $f) @unlink($f);
     $setOn($oldSetting === false ? null : $oldSetting);

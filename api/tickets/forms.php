@@ -69,6 +69,12 @@ try {
             if (!$enabled) throw new ServiceError('validation', 'disabled', $off);
             $row = TicketForms::row($conn, $reqId);
             ticketFormsGate($conn, TicketForms::hostOf($row));
+            // TRAP: the fill read carries the draft and the submitted answers, so it asks what
+            // reading them asks anywhere else (mayReadAnswers) - or filling (mayFill). Seeing the
+            // host alone is never enough: it must not quietly override Forms access.
+            if (!TicketForms::mayFill($conn, $viewerId) && !TicketForms::mayReadAnswers($conn, $viewerId)) {
+                throw new ServiceError('forbidden', 'forbidden', 'Filling or reading this form needs access to Forms.');
+            }
             echo json_encode(['success' => true, 'fill' => TicketForms::forFill($conn, (int)$row['id']),
                               'may_fill' => TicketForms::mayFill($conn, $viewerId)]);
             exit;

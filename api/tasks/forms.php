@@ -65,6 +65,12 @@ try {
             if (!$enabled) throw new ServiceError('validation', 'disabled', 'Forms on tasks are switched off (Tasks → Settings → Checklists).');
             $row = TaskForms::row($conn, (int)$_GET['task_form_id']);
             taskFormsGate($conn, (int)$row['task_id']);
+            // TRAP: the fill read carries the draft and the submitted answers, so it asks what
+            // reading them asks anywhere else (mayReadAnswers) - or filling (mayFill). Seeing the
+            // host alone is never enough: it must not quietly override Forms access.
+            if (!TaskForms::mayFill($conn, $viewerId) && !TaskForms::mayReadAnswers($conn, $viewerId)) {
+                throw new ServiceError('forbidden', 'forbidden', 'Filling or reading this form needs access to Forms.');
+            }
             echo json_encode(['success' => true, 'fill' => TaskForms::forFill($conn, (int)$row['id']),
                               'may_fill' => TaskForms::mayFill($conn, $viewerId)]);
             exit;
