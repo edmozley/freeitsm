@@ -667,7 +667,17 @@ function apiNmDiagramsGet(PDO $conn, array $apiKey, array $params, array $body):
     $nodes = array_map('apiSerializeNmNode', $nodeRows);
 
     if (isset($_GET['include_properties']) && $_GET['include_properties'] === 'true' && $nodeRows) {
-        $props = apiNmObjectProperties($conn, $nodeRows);
+        // TRAP: a node's NAME shows whatever its company (see MULTI-TENANCY at the top), but its
+        // PROPERTY VALUES - serials, addresses, whatever the class holds - only for a CI this key
+        // may read. Without this, one diagram with another company's CIs on it handed over all
+        // of their properties. Reported privately (GHSA-hrpm).
+        $readable = [];
+        foreach ($nodeRows as $r) {
+            $oid = (int)$r['cmdb_object_id'];
+            if (!isset($readable[$oid])) $readable[$oid] = apiKeyCanAccessTenantRow($conn, $apiKey, 'cmdb_objects', $oid);
+        }
+        $mine = array_values(array_filter($nodeRows, fn($r) => $readable[(int)$r['cmdb_object_id']]));
+        $props = $mine ? apiNmObjectProperties($conn, $mine) : [];   // none readable: no IN ()
         foreach ($nodes as &$n) {
             $n['object']['properties'] = $props[$n['object']['id']] ?? [];
         }
