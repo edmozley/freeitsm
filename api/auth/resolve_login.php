@@ -45,6 +45,15 @@ $resp = ['mode' => 'local'];
 if ($email !== '') {
     try {
         $conn = connectToDatabase();
+        // Trying address after address is how the router was read for accounts: 60 look-ups
+        // per network address in 10 minutes (room for an office behind one address), and the next just
+        // answer 'local' (the password form, with the provider buttons beside it).
+        require_once '../../includes/rate_guard.php';
+        $ip = substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+        if ($ip !== '' && !rateGuardTake($conn, 'login_router', $ip, 60, 10, 10)) {
+            echo json_encode($resp);
+            exit;
+        }
         $ssoOn = (($conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'sso_enabled'")->fetchColumn()) ?: '0') === '1';
         if ($ssoOn) {
             // (1) Assigned provider, by domain — accounts already assigned to a provider route
@@ -78,14 +87,18 @@ if ($email !== '') {
                 foreach ($groups as $g) if ((int)$g['pinned'] === 1) $domainPinned = true;
                 if (count($groups) === 1 && $groups[0]['pid'] !== null) $row = $groups[0];
             }
-            // The ANALYST sign-in still routes the one account: a provider can be hidden from
-            // the analyst login's buttons (a pilot group, sso-analyst-button.php), and then the
-            // email box is its analysts' only way in - by domain, a mixed domain would strand
-            // them. The portal shows every provider's button, so it has no such case.
+            // The ONE exception, analysts only: an account assigned to a provider HIDDEN from the
+            // analyst login's buttons (a pilot group - sso-analyst-button.php). The email box is
+            // its only way in, so it is still routed by the account. Every provider with a button
+            // is routed by domain like everything else - the account in a mixed domain uses its
+            // button. What this exception can still tell is held back by the rate limit below.
             if ($portal === 'analyst' && !$row) {
+                $hidden = '';
+                try { $conn->query("SELECT analyst_show_button FROM auth_providers LIMIT 0"); $hidden = ' AND p.analyst_show_button = 0'; }
+                catch (Throwable $e) { $hidden = ' AND 0 = 1'; }   // no such column yet: no hidden providers
                 $one = $conn->prepare("SELECT a.auth_provider_id AS pid, p.display_name FROM analysts a
                                          JOIN auth_providers p ON p.id = a.auth_provider_id
-                                        WHERE LOWER(a.email) = ? AND a.is_active = 1 AND p.enabled = 1 AND p.protocol = 'oidc' LIMIT 1");
+                                        WHERE LOWER(a.email) = ? AND a.is_active = 1 AND p.enabled = 1 AND p.protocol = 'oidc'$hidden LIMIT 1");
                 $one->execute([$email]);
                 $row = $one->fetch(PDO::FETCH_ASSOC) ?: null;
             }

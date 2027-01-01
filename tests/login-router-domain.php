@@ -10,7 +10,8 @@
  *   2. A mixed domain (one account assigned, one not): every address gets the
  *      password form; the provider buttons on the page are the way in for the
  *      assigned one.
- *   3. The self-service portal only, for now (see the note in the test body).
+ *   3. Both sign-ins; the one exception (an analyst of a provider hidden from the login's
+ *      buttons, whose only way in is the email box); and the look-up limit per address.
  *
  * Writes to the database: run it against the test install only.
  *   FREEITSM_TEST_DATABASE=freeitsm_prtest FREEITSM_TEST_URL=http://localhost/freeitsm-prtest \
@@ -22,6 +23,7 @@ $root = dirname(__DIR__);
 chdir($root);
 require_once 'config.php';
 require_once 'includes/functions.php';
+require_once 'includes/rate_guard.php';
 $conn = connectToDatabase();
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $db = (string)$conn->query('SELECT DATABASE()')->fetchColumn();
@@ -48,9 +50,9 @@ try {
     $prov = (int)$conn->lastInsertId();
     $one = "$tag-one.test"; $mixed = "$tag-mixed.test";
 
-    // The portal only: the analyst sign-in still routes the one account (a provider hidden from
-    // its buttons has no other way in) - that is a decision still to make, see resolve_login.php.
-    foreach (['self-service' => 'users'] as $portal => $table) {
+    $clearGuard = fn() => $conn->exec("DELETE FROM rate_guard WHERE scope = 'login_router' AND subject IN ('127.0.0.1', '::1')");
+    $clearGuard();
+    foreach (['self-service' => 'users', 'analyst' => 'analysts'] as $portal => $table) {
         echo "\n$portal\n" . str_repeat('=', 60) . "\n";
         $add = function (string $email, ?int $pid) use ($conn, $table, $tag, &$users, &$analysts) {
             if ($table === 'users') {
@@ -73,6 +75,22 @@ try {
         $a = $route("$p.pinned@$mixed", $portal); $b = $route("$p.local@$mixed", $portal); $c = $route("$p.made-up@$mixed", $portal);
         check('mixed domain: the assigned account, the local one and a made-up one all get the same answer', $a === $b && $b === $c, json_encode([$a, $b, $c]));
     }
+
+    echo "\nThe one exception: a provider hidden from the analyst login's buttons\n" . str_repeat('=', 60) . "\n";
+    // Its analysts have no button, so the email box routes them by their account, as before.
+    $conn->prepare("INSERT INTO auth_providers (display_name, protocol, issuer_url, client_id, enabled, analyst_show_button) VALUES (?, 'oidc', 'https://pilot.example.invalid', 'zz', 1, 0)")->execute(["$tag pilot"]);
+    $pilot = $prov2 = (int)$conn->lastInsertId();
+    $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, auth_provider_id) VALUES (?, 'x', 'ZZ', ?, 1, ?)")->execute([$tag . 'pilot', "a.pilot@$mixed", $pilot]);
+    $analysts[] = (int)$conn->lastInsertId();
+    $r = $route("a.pilot@$mixed", 'analyst');
+    check('an analyst of a hidden (pilot) provider is still sent to it', ($r['mode'] ?? '') === 'sso' && (int)($r['provider_id'] ?? 0) === $pilot, json_encode($r));
+
+    echo "\nTrying address after address\n" . str_repeat('=', 60) . "\n";
+    $clearGuard();
+    for ($i = 0; $i < 60; $i++) $route("x$i@$mixed", 'analyst');
+    $r = $route("a.pilot@$mixed", 'analyst');
+    check('after 60 look-ups from one address in 10 minutes, the next answer is the password form, even for the pilot', ($r['mode'] ?? '') === 'local', json_encode($r));
+    $clearGuard();
 } catch (Throwable $e) {
     check('no exception', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
@@ -81,6 +99,8 @@ try {
     foreach ($users as $id) $conn->prepare("DELETE FROM users WHERE id = ?")->execute([$id]);
     foreach ($analysts as $id) $conn->prepare("DELETE FROM analysts WHERE id = ?")->execute([$id]);
     if ($prov) $conn->prepare("DELETE FROM auth_providers WHERE id = ?")->execute([$prov]);
+    if (!empty($prov2)) $conn->prepare("DELETE FROM auth_providers WHERE id = ?")->execute([$prov2]);
+    $conn->exec("DELETE FROM rate_guard WHERE scope = 'login_router' AND subject IN ('127.0.0.1', '::1')");
 }
 echo "\n$pass passed, $fail failed\n";
 exit($fail ? 1 : 0);
