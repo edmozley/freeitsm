@@ -1637,6 +1637,45 @@ function catalogueEditableFields(PDO $conn, int $submissionId, int $formId): arr
 }
 
 /**
+ * The questions whose answers decided a request's total or its approval route, with why:
+ * field id => "is part of the total" | "decides which approvals it needs".
+ * - part of the total: named by a calculated question's lines (the option, the quantity,
+ *   the table) - includes/form_calculated.php;
+ * - the route: asked about by a condition of one of the request's steps (the steps it was
+ *   given when it was made, else the form's).
+ *
+ * @param array $fields  the form's form_fields rows keyed by id (label, field_type, config)
+ */
+function catalogueAnswersThatDecide(PDO $conn, array $sub, array $fields): array {
+    $out = [];
+    foreach ($fields as $f) {
+        if (($f['field_type'] ?? '') !== 'calculated') continue;
+        $cfg = is_string($f['config'] ?? null) ? (json_decode($f['config'], true) ?: []) : (array)($f['config'] ?? []);
+        foreach ((array)($cfg['calc_lines'] ?? []) as $l) {
+            foreach (['field', 'times'] as $k) {
+                $id = (int)($l[$k] ?? 0);
+                if ($id > 0 && isset($fields[$id])) $out[$id] = 'is part of the total';
+            }
+        }
+    }
+    $steps = catalogueSubmissionSteps($sub);
+    if ($steps === null) {
+        $fs = $conn->prepare("SELECT approval_steps, approval_chain_id FROM forms WHERE id = ?");
+        $fs->execute([(int)$sub['form_id']]);
+        $form = $fs->fetch(PDO::FETCH_ASSOC) ?: [];
+        try { $steps = (catalogueFormSteps($conn, $form) ?? [])['steps'] ?? []; } catch (Throwable $e) { $steps = []; }
+    }
+    $asked = [];
+    foreach ((array)$steps as $s) {
+        foreach ((array)(($s['when'] ?? [])['rules'] ?? []) as $r) $asked[mb_strtolower(trim((string)($r['question'] ?? '')))] = true;
+    }
+    foreach ($fields as $id => $f) {
+        if (isset($asked[mb_strtolower(trim((string)$f['label']))]) && !isset($out[$id])) $out[$id] = 'decides which approvals it needs';
+    }
+    return $out;
+}
+
+/**
  * Changes a waiting request's answers, recording each change.
  *
  * @param array  $answers  field id => new value (a checkbox as a bool or '1'/'0', several ticks as an array)
@@ -1663,6 +1702,7 @@ function catalogueEditAnswers(PDO $conn, int $actorId, int $submissionId, array 
         foreach ($fs->fetchAll(PDO::FETCH_ASSOC) as $row) $fields[(int)$row['id']] = $row;
 
         $cur = $conn->prepare("SELECT id, field_value FROM form_submission_data WHERE submission_id = ? AND field_id = ? ORDER BY id LIMIT 1");
+        $decides = catalogueAnswersThatDecide($conn, $sub, $fields);
         $changes = [];
         foreach ($answers as $fid => $value) {
             $fid = (int)$fid;
@@ -1670,6 +1710,14 @@ function catalogueEditAnswers(PDO $conn, int $actorId, int $submissionId, array 
             if (!$field) throw new Exception('That question is not on this form');
             if (!in_array($field['field_type'], CATALOGUE_EDITABLE_TYPES, true)) {
                 throw new Exception('"' . $field['label'] . '" cannot be changed here');
+            }
+            // TRAP: the total and the approval route were worked out from the answers when the
+            // request was made - and are NOT worked out again here. So an answer they were worked
+            // out FROM cannot change afterwards: an approver raising the quantity from 1 to 50 kept
+            // the 1-laptop total, skipped the "more than 5000" step and kept colleagues' votes
+            // given for 1. Such a request is rejected and asked for again, at the new quantity.
+            if (isset($decides[$fid])) {
+                throw new Exception('"' . $field['label'] . '" ' . $decides[$fid] . ', so it cannot be changed after the request was made. Reject the request and ask for a new one instead.');
             }
             // Stored exactly as a submission stores it (FormsService::submitForm).
             if (is_bool($value)) $value = $value ? '1' : '0';

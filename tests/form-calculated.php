@@ -188,6 +188,15 @@ try {
         [$s, $v] = $submit($f5, ['Model' => 'Pro', 'Quantity' => '4']);
         $r = $conn->query("SELECT approval_status, approver_id FROM form_submissions WHERE id = $s")->fetch(PDO::FETCH_ASSOC);
         check('a total of 6002 runs it', $v === '6002.00' && $r['approval_status'] === 'pending' && (int)$r['approver_id'] === $board, json_encode($r));
+        // The approver may not change an answer the total or the route was worked out from: 4 laptops
+        // raised to 50 kept the 6002 total and the votes given for 4.
+        $qid = (int)$conn->query("SELECT id FROM form_fields WHERE form_id = $f5 AND label = 'Quantity'")->fetchColumn();
+        $e = null; try { catalogueEditAnswers($conn, $board, $s, [$qid => '50']); } catch (Throwable $x) { $e = $x; }
+        $now = (string)$conn->query("SELECT field_value FROM form_submission_data WHERE submission_id = $s AND field_id = $qid")->fetchColumn();
+        check('the approver cannot change the quantity the total was worked out from (without the rule: 50, total still 6002)', $e !== null && str_contains($e->getMessage(), 'part of the total') && $now === '4', $e ? $e->getMessage() : "saved: $now");
+        $did = (int)$conn->query("SELECT id FROM form_fields WHERE form_id = $f5 AND label = 'Add a dock?'")->fetchColumn();
+        $e = null; try { catalogueEditAnswers($conn, $board, $s, [$did => '1']); } catch (Throwable $x) { $e = $x; }
+        check('...but can still change an answer that decides neither (positive control)', $e === null, $e ? $e->getMessage() : '');
         // A negative quantity must never take money off: 4 Pro laptops "minus 100 docks" netted
         // 6002 - 12000 = -5998, under the threshold, and skipped the Board.
         [$s, $v] = $submit($f5, ['Model' => 'Pro', 'Quantity' => '4', 'Add a dock?' => '1', 'Docks' => '-100']);
