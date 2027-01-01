@@ -111,6 +111,9 @@ function mcpOAuthSaveSettings(PDO $conn, array $in, int $analystId): void
                 break;
         }
     }
+    if (($clean['mcp_oauth_enabled'] ?? '0') === '1' && mcpOAuthBase() === '') {
+        throw new InvalidArgumentException('MCP sign-in needs FreeITSM to know its own web address. Set it in Tickets -> Settings -> Public web address, then switch this on.');
+    }
     if (($clean['mcp_oauth_enabled'] ?? '0') === '1' && !mcpOAuthHttpsOk()) {
         throw new InvalidArgumentException('MCP sign-in needs this install to be reached over HTTPS (localhost is allowed for testing).');
     }
@@ -134,25 +137,31 @@ function mcpOAuthLog(PDO $conn, ?int $analystId, string $event, array $details =
 
 // ─── Addresses ─────────────────────────────────────────────────────────────
 
-/** The install's public address, ending in '/': the configured public base, else this request's. */
+/**
+ * The install's public address, ending in '/' - or '' when FreeITSM does not know an
+ * address it can trust.
+ *
+ * TRAP: never built from the request's Host header alone. The discovery documents tell an
+ * AI app where to send people to sign in and where to send their codes, and the "an AI app
+ * was connected" email links to it - so whoever sent the request chose those addresses.
+ * publicTrustedBaseUrl() answers with the configured public web address, or one an
+ * administrator has signed in on, or nothing; with nothing, MCP sign-in is simply off
+ * (mcpOAuthEnabled()) until the address is set.
+ */
 function mcpOAuthBase(): string
 {
-    $base = '';
     try {
-        $s = connectToDatabase()->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'public_base_url'");
-        $s->execute();
-        $base = trim((string)$s->fetchColumn());
+        require_once __DIR__ . '/public_url.php';
+        $base = publicTrustedBaseUrl(connectToDatabase());
     } catch (Throwable $e) { $base = ''; }
-    if ($base === '') {
-        $base = requestScheme() . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . (defined('BASE_URL') ? BASE_URL : '/');
-    }
-    return rtrim($base, '/') . '/';
+    return $base === '' ? '' : rtrim($base, '/') . '/';
 }
 function mcpOAuthIssuer(): string   { return mcpOAuthBase() . 'api/oauth'; }
 function mcpOAuthResource(): string { return mcpOAuthBase() . 'api/mcp/'; }
 /** Is the address HTTPS - or localhost, for testing? The spec requires every sign-in endpoint over HTTPS. */
 function mcpOAuthHttpsOk(): bool
 {
+    if (mcpOAuthBase() === '') return false;   // no trusted address: not on any address it may run on
     $u = parse_url(mcpOAuthBase());
     if (($u['scheme'] ?? '') === 'https') return true;
     return in_array(strtolower($u['host'] ?? ''), ['localhost', '127.0.0.1', '[::1]', '::1'], true);
@@ -668,11 +677,12 @@ function mcpOAuthNotifyConnected(PDO $conn, int $analystId, string $app, array $
         if (!$a || empty($a['email'])) return;
         require_once __DIR__ . '/self_service_email.php';
         $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
-        $link = mcpOAuthBase() . 'system/preferences/#connected-apps';
+        $base = mcpOAuthBase();   // '' when no trusted address: the words stay, the link goes
+        $where = $base !== '' ? '<a href="' . $h($base . 'system/preferences/#connected-apps') . '">Preferences &rarr; Connected apps</a>' : 'Preferences &rarr; Connected apps';
         $body = '<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333; line-height: 1.6;">'
               . '<p>Hello ' . $h($a['full_name']) . ',</p>'
               . '<p><strong>' . $h($app) . '</strong> was connected to your FreeITSM account just now. It can read FreeITSM as you - only what you may see, and nothing it can change.</p>'
-              . '<p>If this was not you, end the connection at once under <a href="' . $h($link) . '">Preferences &rarr; Connected apps</a>, and tell your administrator.</p></div>';
+              . '<p>If this was not you, end the connection at once under ' . $where . ', and tell your administrator.</p></div>';
         ssSendSystemEmail($conn, (string)$a['email'], 'An AI app was connected to your FreeITSM account: ' . $app, $body, 'mcp_connect');
     } catch (Throwable $e) {
         error_log('mcp oauth notify: ' . $e->getMessage());
