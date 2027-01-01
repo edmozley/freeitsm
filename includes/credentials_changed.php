@@ -58,10 +58,20 @@ function credentialsChanged(PDO $conn, string $type, int $id, bool $keepThisSess
     }
 }
 
-/** MFA turned on or off: devices trusted to skip the old factor are trusted no longer. */
+/**
+ * MFA turned on or off: devices trusted to skip the old factor are trusted no longer, and
+ * unused reset links (issued while the old factor stood) stop working too - a reset is
+ * re-enrolment's way round, so a link from before must not outlive it.
+ */
 function secondFactorChanged(PDO $conn, string $type, int $id): void
 {
-    if ($type !== 'analyst' || $id <= 0) return;   // only analysts have trusted devices
-    try { $conn->prepare("DELETE FROM trusted_devices WHERE analyst_id = ?")->execute([$id]); }
-    catch (Throwable $e) { error_log('secondFactorChanged: ' . $e->getMessage()); }
+    if ($id <= 0) return;
+    try {
+        if ($type === 'analyst') {
+            $conn->prepare("DELETE FROM trusted_devices WHERE analyst_id = ?")->execute([$id]);   // only analysts have trusted devices
+            $conn->prepare("UPDATE password_reset_tokens SET used = 1 WHERE analyst_id = ? AND used = 0")->execute([$id]);
+        } else {
+            $conn->prepare("UPDATE user_password_reset_tokens SET used = 1 WHERE user_id = ? AND used = 0")->execute([$id]);
+        }
+    } catch (Throwable $e) { error_log('secondFactorChanged: ' . $e->getMessage()); }
 }

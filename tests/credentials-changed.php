@@ -8,7 +8,7 @@
  *   2. An administrator's reset: every session and kept sign-in of the account ends
  *      (the administrator's own session is untouched).
  *   3. A reset link: the account's other sessions and other links end.
- *   4. MFA turned off: trusted devices end.
+ *   4. MFA turned off: trusted devices and unused reset links end.
  *   5. A portal user's password set by an analyst: their unused reset links end.
  *
  * The controls: each case checks the thing WOULD still work without the rule (the
@@ -146,6 +146,7 @@ try {
     $j = post("$base/api/myaccount/disable_mfa.php", ['password' => $pw], $mck, $mtok);
     check('turning MFA off goes through', !empty($j['success']), json_encode($j));
     check('devices trusted to skip the code are trusted no longer', $trusted($a4) === 0);
+    check('...and its unused reset link no longer works', $links($a4) === 0);
 
     echo "\n5. A portal user's password set by an analyst\n" . str_repeat('=', 60) . "\n";
     $conn->prepare("INSERT INTO users (email, display_name, created_at) VALUES (?, 'ZZ Portal', UTC_TIMESTAMP())")->execute(["$tag.portal@example.invalid"]);
