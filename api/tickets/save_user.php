@@ -296,6 +296,16 @@ try {
     // here — on create too, where $id is 0 and only a self-reference is possible.
     if (array_key_exists('manager_id', $data)) {
         $mgr = userPersonFieldValue('manager_id', $data['manager_id']);
+        // TRAP: with portal managers on and "AD manager = manager", this field IS a management
+        // line - the manager sees the person's tickets on the portal. Tickets -> Managers says who
+        // may set lines up (administrators, by default), and that answer holds here too, or any
+        // analyst who can edit people could hand a portal user somebody else's tickets.
+        require_once __DIR__ . '/../../includes/managers.php';
+        $ms = managersSettings($conn);
+        if ($ms['enabled'] === '1' && $ms['directory'] === '1' && $mgr !== $oldManagerId && !managerLinesEditable($conn)) {
+            echo json_encode(['success' => false, 'error' => 'Only administrators can change management lines, and a person\'s manager is one here (Tickets -> Managers).']);
+            exit;
+        }
         if ($mgr !== null) {
             // 🔴 The manager must be somebody THIS ANALYST CAN ALREADY REACH.
             //
