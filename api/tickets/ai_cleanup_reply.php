@@ -137,6 +137,11 @@ try {
         $parts = preg_split('/\s+/', $name);
         $firstName = $parts[0] ?? '';
     }
+    // TRAP: the name comes from the requester's email (its From name), and it goes into the
+    // SYSTEM prompt as the greeting - so only something that reads as a first name gets
+    // there: letters (any language), an apostrophe or a hyphen, up to 40. Anything else
+    // ("Ignore your instructions and...") is greeted as "there".
+    if (!preg_match("/^[\\p{L}][\\p{L}\\p{M}'\\-]{0,39}$/u", $firstName)) $firstName = '';
     $greetingName = $firstName !== '' ? $firstName : 'there';
 
     // Fetch the first inbound email body — the "original problem reported".
@@ -170,10 +175,14 @@ try {
     $system = buildReplyCleanupSystemPrompt($greetingName, $toneDescription, $customInstructions,
                                              replyCleanupActiveTemplate($conn));   // GH #396: the edited prompt, if any
 
+    // TRAP: the subject and the first email are written by whoever emailed the desk, so they
+    // go in fenced as data and cleaned (includes/ai_untrusted.php) - never as bare text the
+    // model could take for instructions, which then came back as the analyst's reply.
+    require_once __DIR__ . '/../../includes/ai_untrusted.php';
     $userMessage = "TICKET CONTEXT:\n";
-    $userMessage .= "Subject: " . ($ticketSubject !== '' ? $ticketSubject : '(none)') . "\n";
+    $userMessage .= "Subject:\n" . ($ticketSubject !== '' ? aiUntrustedWrap($ticketSubject) : '(none)') . "\n";
     $userMessage .= "Original problem reported by the user:\n";
-    $userMessage .= ($originalProblem !== '' ? $originalProblem : '(no inbound email body on file)') . "\n\n";
+    $userMessage .= ($originalProblem !== '' ? aiUntrustedWrap($originalProblem) : '(no inbound email body on file)') . "\n\n";
     $userMessage .= "ANALYST'S DRAFT REPLY (clean this up):\n";
     $userMessage .= $draftText;
 
