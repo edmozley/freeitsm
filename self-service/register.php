@@ -174,15 +174,8 @@ $translationNamespaces = ['common', 'self-service'];
                 <label for="displayName"><?php echo htmlspecialchars(t('self-service.register.full_name')); ?></label>
                 <input type="text" id="displayName" required autocomplete="name">
             </div>
-            <div class="form-group">
-                <label for="password"><?php echo htmlspecialchars(t('self-service.register.password')); ?></label>
-                <input type="password" id="password" required minlength="8" autocomplete="new-password">
-                <div class="form-hint"><?php echo htmlspecialchars(t('self-service.register.password_hint')); ?></div>
-            </div>
-            <div class="form-group">
-                <label for="confirmPassword"><?php echo htmlspecialchars(t('self-service.register.confirm_password')); ?></label>
-                <input type="password" id="confirmPassword" required minlength="8" autocomplete="new-password">
-            </div>
+            <!-- TRAP: no password here. It is chosen from the link in the email
+                 (verify-email.php), so only the mailbox's owner ever sets it. -->
             <button type="submit" class="login-button" id="registerBtn"><?php echo htmlspecialchars(t('self-service.register.submit')); ?></button>
         </form>
 
@@ -202,15 +195,6 @@ $translationNamespaces = ['common', 'self-service'];
         errEl.style.display = 'none';
         successEl.style.display = 'none';
 
-        const password = document.getElementById('password').value;
-        const confirmPassword = document.getElementById('confirmPassword').value;
-
-        if (password !== confirmPassword) {
-            errEl.textContent = t('self-service.register.passwords_mismatch');
-            errEl.style.display = 'block';
-            return;
-        }
-
         btn.disabled = true;
         btn.textContent = t('self-service.register.creating');
 
@@ -220,9 +204,7 @@ $translationNamespaces = ['common', 'self-service'];
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     email: document.getElementById('email').value.trim(),
-                    display_name: document.getElementById('displayName').value.trim(),
-                    password: password,
-                    confirm_password: confirmPassword
+                    display_name: document.getElementById('displayName').value.trim()
                 })
             });
             const data = await resp.json();

@@ -303,7 +303,7 @@ document.getElementById("out").textContent = "RESULT" + JSON.stringify(r) + "END
     ok('the current password again is refused', passwordPolicyError('correct horse battery', $h) !== null);
     ok('POSITIVE CONTROL: an ordinary new password is accepted', passwordPolicyError('a decent new passphrase', $h) === null);
     $setters = ['api/myaccount/change_password.php', 'api/auth/reset_password.php', 'api/tickets/reset_analyst_password.php', 'api/tickets/save_analyst.php',
-                'api/self-service/change_password.php', 'api/self-service/register.php', 'api/self-service/reset_password.php', 'api/tickets/save_user.php'];
+                'api/self-service/change_password.php', 'self-service/verify-email.php', 'api/self-service/reset_password.php', 'api/tickets/save_user.php'];
     $missing = array_filter($setters, fn($f) => !str_contains(src($f), 'passwordPolicyError('));
     ok('every place that sets a password uses the rule', !$missing, implode(', ', $missing));
     $cp = src('api/myaccount/change_password.php');

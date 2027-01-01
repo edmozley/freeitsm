@@ -121,6 +121,10 @@ function portalRegistrationDomainApproved(PDO $conn, string $email, ?array $sett
 function portalRegistrationDecision(PDO $conn, string $email, ?array $existing): array
 {
     if ($existing) {
+        // A requester marked as left never signs up again by registering - the same rule the
+        // password reset and the sign-in apply (requesterIsActive). Checked first.
+        // TRAP: is_active NULL means active (requesterActiveRow) - (int)NULL is 0, so test for NULL first.
+        if (isset($existing['is_active']) && (int)$existing['is_active'] === 0) return ['refuse', 'left'];
         $held = (string)($existing['portal_approval'] ?? '');
         if ($held === 'approved') return ['ok', 'approved_before'];
         if ($held === 'declined') return ['refuse', 'declined_before'];
@@ -139,10 +143,10 @@ function portalRegistrationDecision(PDO $conn, string $email, ?array $existing):
 function portalRegistrationUserRow(PDO $conn, int $userId): ?array
 {
     try {
-        $s = $conn->prepare("SELECT id, tenant_id, portal_approval FROM users WHERE id = ?");
+        $s = $conn->prepare("SELECT id, tenant_id, portal_approval, is_active FROM users WHERE id = ?");
         $s->execute([$userId]);
     } catch (Throwable $e) {
-        $s = $conn->prepare("SELECT id, tenant_id, NULL AS portal_approval FROM users WHERE id = ?");
+        $s = $conn->prepare("SELECT id, tenant_id, NULL AS portal_approval, is_active FROM users WHERE id = ?");
         $s->execute([$userId]);
     }
     return $s->fetch(PDO::FETCH_ASSOC) ?: null;

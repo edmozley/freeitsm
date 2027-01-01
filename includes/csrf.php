@@ -76,6 +76,7 @@ const CSRF_LOGIN_PATHS = [
     'api/self-service/login.php',
     'api/myaccount/verify_login_otp.php',
     'api/self-service/verify_login_otp.php',
+    'self-service/verify-email.php',        // choosing the password signs you in
 ];
 
 /** The request's path relative to the app root, e.g. "api/tickets/save.php". */

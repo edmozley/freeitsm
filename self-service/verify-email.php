@@ -3,9 +3,15 @@
  * Self-service email verification landing page.
  *
  * Opened from the confirmation link in a registration email. Validates the
- * token, then applies the parked password to the user (creating the users row
- * if this was a brand-new email), signs them in, and sends them to the portal.
- * This is the ONLY place a self-service password gets set from registration.
+ * token and asks whoever opened it to CHOOSE their password; that POST sets it
+ * (creating the users row if this was a brand-new email), signs them in, and
+ * sends them to the portal. This is the ONLY place a self-service password gets
+ * set from registration.
+ *
+ * TRAP: opening the link (GET) never sets a password or signs anyone in - mail
+ * scanners and link previews open links too; only the POST of the form does. And the password is never one the registrant typed: that was
+ * parked in the link and applied here, so registering someone else's address
+ * gave their account the registrant's password when its owner opened the link.
  *
  * 5.12.0: unless the address is from a domain nobody approved - then the account is
  * made (the mailbox is now proven) but HELD for an administrator, and nobody is
@@ -23,7 +29,10 @@ $ok = false;
 $heading = 'Link invalid or expired';
 $message = 'This confirmation link is no longer valid. Please register again to get a fresh one.';
 
-$token = (string)($_GET['token'] ?? '');
+$token = (string)($_POST['token'] ?? ($_GET['token'] ?? ''));
+$showForm = false;      // the "choose your password" form
+$formError = '';
+$formEmail = '';
 if ($token !== '' && preg_match('/^[0-9a-f]{64}$/i', $token)) {
     try {
         $conn = connectToDatabase();
@@ -78,14 +87,30 @@ if ($token !== '' && preg_match('/^[0-9a-f]{64}$/i', $token)) {
                 $heading = 'Account not created';
                 $message = 'We can\'t create a portal account for this address. Please contact your service desk.';
             } else {
+                // The password, chosen now by whoever opened the link (see the header).
+                $posted = $_SERVER['REQUEST_METHOD'] === 'POST';
+                $pw  = (string)($_POST['password'] ?? '');
+                $pw2 = (string)($_POST['confirm_password'] ?? '');
+                if ($posted) {
+                    require_once __DIR__ . '/../includes/password_policy.php';
+                    if ($pw === '')                                   $formError = 'Please choose a password.';
+                    elseif ($why = passwordPolicyError($pw))           $formError = $why;
+                    elseif (strlen($pw) < 8)                           $formError = 'Password must be at least 8 characters.';
+                    elseif ($pw !== $pw2)                              $formError = 'Passwords do not match.';
+                }
+                if (!$posted || $formError !== '') {
+                    $showForm  = true;
+                    $formEmail = $email;
+                } else {
+                $newHash = password_hash($pw, PASSWORD_BCRYPT);
                 // Work out their company from the confirmed address. On the claim
-                // path we only FILL A BLANK — an admin who has already filed this
+                // path we only FILL A BLANK - an admin who has already filed this
                 // person by hand outranks anything we can infer from a domain.
                 $newTenantId = resolveTenantForNewUser($conn, $email);
 
                 if ($existing) {
                     $conn->prepare("UPDATE users SET password_hash = ?, display_name = COALESCE(NULLIF(?, ''), display_name) WHERE id = ?")
-                         ->execute([$row['password_hash'], $row['display_name'], $existing['id']]);
+                         ->execute([$newHash, $row['display_name'], $existing['id']]);
                     $userId = (int)$existing['id'];
                     if ($newTenantId !== null) {
                         $conn->prepare("UPDATE users SET tenant_id = ? WHERE id = ? AND tenant_id IS NULL")
@@ -93,7 +118,7 @@ if ($token !== '' && preg_match('/^[0-9a-f]{64}$/i', $token)) {
                     }
                 } else {
                     $conn->prepare("INSERT INTO users (email, display_name, password_hash, tenant_id, created_at) VALUES (?, ?, ?, ?, UTC_TIMESTAMP())")
-                         ->execute([$email, $row['display_name'], $row['password_hash'], $newTenantId]);
+                         ->execute([$email, $row['display_name'], $newHash, $newTenantId]);
                     $userId = (int)$conn->lastInsertId();
                 }
 
@@ -122,6 +147,7 @@ if ($token !== '' && preg_match('/^[0-9a-f]{64}$/i', $token)) {
 
                 header('Location: index.php');
                 exit;
+                }   // the password was chosen
             }
         }
     } catch (PortalRegistrationHeld $e) {
@@ -146,15 +172,35 @@ if ($token !== '' && preg_match('/^[0-9a-f]{64}$/i', $token)) {
                 max-width: 440px; width: 90%; padding: 40px 34px; text-align: center; }
         h1 { font-size: 1.4rem; margin: 0 0 10px; color: #1b4332; }
         p { color: #5a6c7d; line-height: 1.6; margin: 0 0 22px; }
-        a.btn { display: inline-block; background: #2d6a4f; color: #fff; text-decoration: none;
+        form { text-align: left; }
+        label { display: block; font-weight: 600; margin: 12px 0 4px; }
+        input[type=password] { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cfd8dc; border-radius: 8px; font-size: 16px; }
+        form .btn { margin-top: 18px; border: 0; cursor: pointer; width: 100%; font-size: 16px; font-family: inherit; }
+        .err { color: #b91c1c; }
+        a.btn, .btn { display: inline-block; background: #2d6a4f; color: #fff; text-decoration: none;
                 padding: 11px 24px; border-radius: 8px; font-weight: 600; }
     </style>
 </head>
 <body>
     <div class="card">
+<?php if ($showForm): ?>
+        <h1>Choose your password</h1>
+        <p>For <?php echo htmlspecialchars($formEmail); ?></p>
+        <?php if ($formError !== ''): ?><p class="err"><?php echo htmlspecialchars($formError); ?></p><?php endif; ?>
+        <form method="post" action="verify-email.php" autocomplete="off">
+            <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
+            <input type="hidden" name="_csrf_token" value="<?php echo htmlspecialchars(csrfToken()); ?>">
+            <label for="vePassword">Password</label>
+            <input type="password" id="vePassword" name="password" required minlength="8" autocomplete="new-password">
+            <label for="veConfirm">Confirm password</label>
+            <input type="password" id="veConfirm" name="confirm_password" required minlength="8" autocomplete="new-password">
+            <button type="submit" class="btn">Save</button>
+        </form>
+<?php else: ?>
         <h1><?php echo htmlspecialchars($heading); ?></h1>
         <p><?php echo htmlspecialchars($message); ?></p>
         <a class="btn" href="login.php">Go to sign in</a>
+<?php endif; ?>
     </div>
 </body>
 </html>

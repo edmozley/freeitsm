@@ -77,6 +77,20 @@ function req(string $method, string $url, ?array $json = null, array $cookies = 
     $j = json_decode($body, true);
     return [$status, $loc, is_array($j) ? $j : $body];
 }
+/** A plain form POST (the confirmation page's "choose your password" form). */
+function formPost(string $url, array $fields): array {
+    $ch = curl_init($url);
+    $hdr = [];
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 30, CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => http_build_query($fields),
+        CURLOPT_HTTPHEADER => ['User-Agent: FreeITSM-test/1.0 (portal-registration)', 'Origin: ' . parse_url($url, PHP_URL_SCHEME) . '://' . parse_url($url, PHP_URL_HOST)],
+        CURLOPT_HEADERFUNCTION => function ($c, $l) use (&$hdr) { $hdr[] = $l; return strlen($l); }]);
+    $body = (string)curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $loc = '';
+    foreach ($hdr as $l) if (preg_match('/^Location:\s*(.+)$/i', $l, $m)) $loc = trim($m[1]);
+    return [$status, $loc, $body];
+}
 
 $tag = 'zzpr' . bin2hex(random_bytes(3));
 $settingKeys = ['self_service_registration_enabled', 'self_service_registration_domains', 'self_service_registration_company_domains', 'self_service_registration_unapproved'];
@@ -116,6 +130,11 @@ $attempts = function (string $email) use ($conn): array {
     $s = $conn->prepare("SELECT outcome, reason, route, decision, decided_by FROM portal_registration_attempts WHERE email = ? ORDER BY id");
     $s->execute([$email]);
     return $s->fetchAll(PDO::FETCH_ASSOC);
+};
+/** Open the link, then choose the password on the page it shows (as a person does). */
+$confirm = function (string $raw, ?string $pw = null, ?string $pw2 = null) use ($base, $password): array {
+    req('GET', "$base/self-service/verify-email.php?token=$raw");
+    return formPost("$base/self-service/verify-email.php", ['token' => $raw, 'password' => $pw ?? $password, 'confirm_password' => $pw2 ?? $pw ?? $password]);
 };
 $portalLogin = fn(string $email) => req('POST', "$base/api/self-service/login.php", ['identifier' => $email, 'password' => $password]);
 $clearGuard = function () use ($conn, $tag) {
@@ -219,7 +238,7 @@ try {
     $e2 = "$tag.held@$tag-no.test";
     $conn->exec("DELETE FROM notifications WHERE event_type = 'portal.registration_pending'");
     $raw = $parkRegistration($e2, 'ZZ Held');
-    [$s, $loc, $body] = req('GET', "$base/self-service/verify-email.php?token=$raw");
+    [$s, $loc, $body] = $confirm($raw);
     $u2 = $user($e2);
     check('pending: opening the link is NOT a sign-in (without the rule it would redirect into the portal)', $s === 200 && $loc === '' && str_contains((string)$body, 'Waiting for approval'), "status $s location $loc");
     check('pending: the account is made, with its password, and held', $u2 && $u2['portal_approval'] === 'pending' && $u2['password_hash'] !== '', json_encode($u2));
@@ -261,21 +280,88 @@ try {
     // Declined.
     $e3 = "$tag.declined@$tag-no.test";
     $raw = $parkRegistration($e3, 'ZZ Declined');
-    req('GET', "$base/self-service/verify-email.php?token=$raw");
+    $confirm($raw);
     $u3 = $user($e3);
     [$s, , $j] = req('POST', "$base/api/system/portal_registrations.php", ['user_id' => (int)$u3['id'], 'decision' => 'declined'], $adCookie, ["X-CSRF-Token: $adTok"]);
     check('Decline', $s === 200 && !empty($j['success']) && $user($e3)['portal_approval'] === 'declined', json_encode($j));
     [, , $j] = $portalLogin($e3);
     check('declined: sign-in is refused and says so', is_array($j) && empty($j['success']) && str_contains((string)($j['error'] ?? ''), 'has not been approved'), json_encode($j));
     [$s, , $j] = req('POST', "$base/api/self-service/register.php", ['email' => $e3, 'display_name' => 'ZZ Again', 'password' => $password, 'confirm_password' => $password]);
-    check('declined: signing up again does not start over', is_array($j) && empty($j['success']), json_encode($j));
+    $tok = $conn->prepare("SELECT COUNT(*) FROM user_verification_tokens WHERE email = ?"); $tok->execute([$e3]);
+    check('declined: signing up again does not start over (no new link)', (int)$tok->fetchColumn() === 0, json_encode($j));
 
     // Approved domain: straight in.
     $e4 = "$tag.ok@$tag-ok.test";
     $raw = $parkRegistration($e4, 'ZZ Approved');
-    [$s, $loc] = req('GET', "$base/self-service/verify-email.php?token=$raw");
+    [$s, $loc] = $confirm($raw);
     check('an approved domain is signed straight in', $s === 302 && str_contains($loc, 'index.php') && $user($e4)['portal_approval'] === null, "status $s location $loc");
     check('... and recorded as let in', ($attempts($e4)[0]['outcome'] ?? '') === 'approved');
+
+    echo "\nThe password is chosen from the link\n" . str_repeat('=', 60) . "\n";
+    $clearGuard();
+    // An account made for someone (from an email they sent), with no password yet.
+    $e8 = "$tag.owner@$tag-ok.test";
+    $conn->prepare("INSERT INTO users (email, display_name, tenant_id, created_at) VALUES (?, 'ZZ Owner', ?, UTC_TIMESTAMP())")->execute([$e8, $tid]);
+    $other = 'Zz-' . bin2hex(random_bytes(8)) . '!7b';   // a password typed by whoever filled in the form
+    [$s, , $j] = req('POST', "$base/api/self-service/register.php", ['email' => $e8, 'display_name' => 'ZZ Someone', 'password' => $other, 'confirm_password' => $other]);
+    $mailWorks = is_array($j) && !empty($j['success']);
+    if ($mailWorks) {
+        $tk = $conn->prepare("SELECT password_hash FROM user_verification_tokens WHERE email = ?"); $tk->execute([$e8]); $parked = $tk->fetchColumn();
+        check('the form carries no password: nothing is parked in the link', $parked === '', var_export($parked, true));
+    } else {
+        echo "  [SKIP] this install cannot send mail, so the endpoint keeps no link to inspect\n";
+    }
+    // The owner's link, parked the way sign-ups used to park it: WITH the form's password in it.
+    // Whatever is parked, the page must never apply it.
+    $raw8 = bin2hex(random_bytes(32));
+    $conn->prepare("DELETE FROM user_verification_tokens WHERE email = ?")->execute([$e8]);
+    $conn->prepare("INSERT INTO user_verification_tokens (email, password_hash, display_name, token_hash, expires_at, created_at)
+                    VALUES (?, ?, 'ZZ Someone', ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), UTC_TIMESTAMP())")
+         ->execute([$e8, password_hash($other, PASSWORD_BCRYPT), hash('sha256', $raw8)]);
+    [$s, $loc, $body] = req('GET', "$base/self-service/verify-email.php?token=$raw8");
+    check('opening the link shows "Choose your password" and signs nobody in', $s === 200 && $loc === '' && str_contains((string)$body, 'Choose your password'), "status $s location $loc");
+    check('... and sets no password', empty($user($e8)['password_hash']), json_encode($user($e8)));
+    [$s, $loc, $body] = formPost("$base/self-service/verify-email.php", ['token' => $raw8, 'password' => $password, 'confirm_password' => $password . 'x']);
+    check('passwords that do not match: asked again, nothing set', $s === 200 && $loc === '' && str_contains((string)$body, 'do not match') && empty($user($e8)['password_hash']), "status $s");
+    [$s, $loc] = formPost("$base/self-service/verify-email.php", ['token' => $raw8, 'password' => $password, 'confirm_password' => $password]);
+    check('choosing the password signs them in', $s === 302 && str_contains($loc, 'index.php'), "status $s location $loc");
+    [, , $j] = $portalLogin($e8);
+    check('... the password chosen on the page works', is_array($j) && !empty($j['success']), json_encode($j));
+    [, , $j] = req('POST', "$base/api/self-service/login.php", ['identifier' => $e8, 'password' => $other]);
+    check('... and the one typed on the sign-up form does not', is_array($j) && empty($j['success']), json_encode($j));
+    [$s, $loc] = formPost("$base/self-service/verify-email.php", ['token' => $raw8, 'password' => $other, 'confirm_password' => $other]);
+    check('the link works once', $s === 200 && $loc === '', "status $s location $loc");
+
+    echo "\nOne answer for every address\n" . str_repeat('=', 60) . "\n";
+    $clearGuard();
+    $ask = function (string $email) use ($base, $password) {
+        [, , $j] = req('POST', "$base/api/self-service/register.php", ['email' => $email, 'display_name' => 'ZZ Ask']);
+        return $j;
+    };
+    $fresh = ['success' => true, 'pending' => true,
+              'message' => "Almost there - check your inbox. If this address can have an account, we've emailed it a link to choose your password."];
+    $f = $ask("$tag.fresh@$tag-ok.test");
+    if ($mailWorks) check('a new address is told to check its inbox', $f === $fresh, json_encode($f));
+    else echo "  [SKIP] a new address: this install cannot send mail\n";
+    check('an analyst\'s address gets the same answer as a new one', $ask("$tag.ad@example.invalid") === $fresh, json_encode($ask("$tag.ad@example.invalid")));
+    $clearGuard();
+    check('an account that already has a password gets the same answer', $ask($e4) === $fresh);
+    $tok = $conn->prepare("SELECT COUNT(*) FROM user_verification_tokens WHERE email IN (?, ?)"); $tok->execute(["$tag.ad@example.invalid", $e4]);
+    check('... and neither is sent a link', (int)$tok->fetchColumn() === 0);
+
+    echo "\nSomeone who has left\n" . str_repeat('=', 60) . "\n";
+    $clearGuard();
+    $e9 = "$tag.left@$tag-ok.test";
+    $conn->prepare("INSERT INTO users (email, display_name, tenant_id, is_active, created_at) VALUES (?, 'ZZ Left', ?, 0, UTC_TIMESTAMP())")->execute([$e9, $tid]);
+    $j = $ask($e9);
+    $tok = $conn->prepare("SELECT COUNT(*) FROM user_verification_tokens WHERE email = ?"); $tok->execute([$e9]);
+    check('a leaver signing up gets the same answer and no link', $j === $fresh && (int)$tok->fetchColumn() === 0, json_encode($j));
+    $raw9 = $parkRegistration($e9, 'ZZ Left');   // a link sent before they left
+    [$s, $loc] = $confirm($raw9);
+    check('a link sent before they left does not let them back in', $loc === '' && empty($user($e9)['password_hash']), "status $s location $loc");
+    check('... and the refusal is recorded', in_array('left', array_column($attempts($e9), 'reason'), true), json_encode($attempts($e9)));
+    check('the rule: an active requester is not treated as a leaver', portalRegistrationDecision($conn, "a@$tag-ok.test", ['tenant_id' => $tid, 'portal_approval' => null, 'is_active' => 1])[0] === 'ok');
+    check('the rule: is_active missing (NULL) counts as active', portalRegistrationDecision($conn, "a@$tag-ok.test", ['tenant_id' => $tid, 'portal_approval' => null, 'is_active' => null])[0] === 'ok');
 
     // Forgot password: a FIRST password on an account with no company.
     $e5 = "$tag.reset@$tag-no.test";
