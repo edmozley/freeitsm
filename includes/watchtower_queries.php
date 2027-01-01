@@ -433,20 +433,30 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
     // TRAP: an all-day event with no end date is ONE day, as the Calendar page draws it -
     // not "still going". Read as open-ended, a one-off all-day event (a licence renewal on
     // 11 March) was counted as today on every day after it, on Watchtower and the extension.
-    $calTodayStmt = $conn->query(
-        "SELECT id, title, start_datetime, end_datetime, all_day
-         FROM calendar_events
-         WHERE DATE(start_datetime) = {$todaySql}
-            OR (all_day = 1 AND DATE(start_datetime) <= {$todaySql} AND DATE(COALESCE(end_datetime, start_datetime)) >= {$todaySql})
-         ORDER BY all_day DESC, start_datetime
+    // A contract's events (its name is in the title) follow the Calendar's own rule - the contract's
+    // company, and Contracts -> Settings' "only people with Contracts" - as on the Calendar page.
+    // TRAP: this card read calendar_events with no rule at all. No analyst: no contract events.
+    require_once __DIR__ . '/services/calendar.php';
+    [$calK, $calKArgs] = (int)$analystId > 0
+        ? CalendarService::contractClause($conn, ['analyst_id' => (int)$analystId], 'e')
+        : [' AND e.contract_id IS NULL', []];
+    $calTodayStmt = $conn->prepare(
+        "SELECT e.id, e.title, e.start_datetime, e.end_datetime, e.all_day
+         FROM calendar_events e
+         WHERE (DATE(e.start_datetime) = {$todaySql}
+            OR (e.all_day = 1 AND DATE(e.start_datetime) <= {$todaySql} AND DATE(COALESCE(e.end_datetime, e.start_datetime)) >= {$todaySql}))$calK
+         ORDER BY e.all_day DESC, e.start_datetime
          LIMIT 10"
     );
+    $calTodayStmt->execute($calKArgs);
     $calTodayEvents = $calTodayStmt->fetchAll(PDO::FETCH_ASSOC);
 
-    $calWeek = (int)$conn->query(
-        "SELECT COUNT(*) FROM calendar_events
-         WHERE start_datetime BETWEEN {$todaySql} AND DATE_ADD({$todaySql}, INTERVAL 7 DAY)"
-    )->fetchColumn();
+    $calWeekStmt = $conn->prepare(
+        "SELECT COUNT(*) FROM calendar_events e
+         WHERE e.start_datetime BETWEEN {$todaySql} AND DATE_ADD({$todaySql}, INTERVAL 7 DAY)$calK"
+    );
+    $calWeekStmt->execute($calKArgs);
+    $calWeek = (int)$calWeekStmt->fetchColumn();
 
     $calendar = [
         'today_count'  => count($calTodayEvents),

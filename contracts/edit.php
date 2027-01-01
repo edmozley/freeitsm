@@ -239,7 +239,7 @@ $contract_id = $_GET['id'] ?? null;
         .party-hint { display: block; margin-top: 6px; color: var(--text-muted, #777); font-size: var(--font-size-sm, 12px); }
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
-    <link rel="stylesheet" href="../assets/css/contract-dp.css?v=2">
+    <link rel="stylesheet" href="../assets/css/contract-dp.css?v=3">
     <link rel="stylesheet" href="../assets/css/info-tip.css?v=3">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=222">
 </head>

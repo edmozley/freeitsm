@@ -274,6 +274,8 @@ return [
         'never_sends'       => 'FreeITSM never sends a notice to the supplier - record here what was done.',
         'settings_watchtower'      => 'Show contracts with an undecided notice deadline on Watchtower',
         'settings_watchtower_help' => 'A contract whose last day to give notice is within 30 days, with no decision and no notice sent, is shown as needing a decision.',
+        'settings_calendar_only'      => 'Show contract events on the calendar only to people with Contracts',
+        'settings_calendar_only_help' => 'A contract\'s calendar events carry its name and dates. Off (the default): anyone with Calendar sees them for the companies they may see. On: only analysts who also have the Contracts module - on the Calendar, its subscription feed, the REST API, Watchtower and the AI.',
         'watch_undecided'   => 'Undecided, last day to give notice within {days} days',
         // Stage 3: roll-forward.
         'earlier_terms'      => 'Earlier terms',
@@ -602,6 +604,8 @@ return [
         'notice_last_body'             => 'The form shows the last day as you type, with how it was worked out: <em>31 Dec 2027 - 6 months = 30 Jun 2027</em>. Months are counted from the end of a month, so 31 December less six months is 30 June. If that day has gone for a contract that renews automatically, it shows the next chance, a term later. For an unusual clause, tick <strong>Set the date by hand</strong> and type it: it is kept as typed, even if the end date changes.',
         'notice_decision_heading'      => 'The decision, and notice sent',
         'notice_decision_body'         => 'On the contract\'s page, record the <strong>Decision</strong> - Renew, Renegotiate or Terminate - and, once it has really gone, the date <strong>Notice sent on</strong>. Who recorded each, and when, is kept. FreeITSM never sends a notice to a supplier: it only records what was done. Watchtower\'s Contracts card shows, in red, the contracts whose last day is within 30 days with no decision yet (Contracts - Settings - Contract statuses can switch that off).',
+        'notice_calendar_heading'      => 'Who sees a contract\'s events on the calendar',
+        'notice_calendar_body'         => 'A calendar event linked to a contract shows only to people who may see that contract\'s company - on the Calendar, its subscription feed, the REST API, Watchtower and the AI. By default anyone with the Calendar module sees them for those companies. To keep them to the people who manage contracts, tick <strong>Show contract events on the calendar only to people with Contracts</strong> under Contracts - Settings - Contract statuses.',
         'notice_workflow_heading'      => 'Reminders before the deadline',
         'notice_workflow_body'         => 'The workflow trigger <strong>A contract\'s last day to give notice is approaching</strong> fires 90, 30, 7 and 1 days before it, and on any other day a workflow names with the condition <strong>Notice - Days before</strong> - so a workflow with <em>Days before equals 30</em> can email the owner or create a decision task due on the deadline (<code>{{notice.deadline}}</code>), linked to the contract. It fires once per contract per day chosen, never again for the same deadline, and not at all once notice has been sent. The trigger on the end date is still there, unchanged.',
         'notice_roll_heading'          => 'When a contract renews',

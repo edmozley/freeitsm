@@ -42,8 +42,25 @@ class CalendarService
     public static function contractClause(PDO $conn, array $reader, string $e = 'e'): array
     {
         require_once __DIR__ . '/contracts.php';
+        // Contracts -> Settings -> "Only people with Contracts see contract events on the
+        // calendar" (contracts_calendar_contracts_only, off = anyone with Calendar, as before).
+        // The system actor (0 - workflows) is not a person and keeps seeing them.
+        $aid = (int)($reader['analyst_id'] ?? 0);
+        if ($aid > 0 && self::contractEventsForContractsOnly($conn) && !analystCanAccessModule($conn, $aid, 'contracts')) {
+            return [" AND $e.contract_id IS NULL", []];
+        }
         [$kSql, $kArgs] = ContractsService::readerScopeSql($conn, $reader, 'kc');
         return [" AND ($e.contract_id IS NULL OR EXISTS (SELECT 1 FROM contracts kc WHERE kc.id = $e.contract_id$kSql))", $kArgs];
+    }
+
+    /** Contracts -> Settings: contract events only for people with the Contracts module? (default no) */
+    public static function contractEventsForContractsOnly(PDO $conn): bool
+    {
+        try {
+            $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'contracts_calendar_contracts_only'");
+            $st->execute();
+            return $st->fetchColumn() === '1';
+        } catch (Throwable $e) { return false; }
     }
 
     /** Not found, as for a missing event, when the event's contract is not the caller's to see. */

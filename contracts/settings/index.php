@@ -82,7 +82,7 @@ $translationNamespaces = ['common', 'contracts'];
         [data-theme-mode="dark"] .tab-content .action-btn.delete:hover { background: #3a1e1e; }
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
-    <link rel="stylesheet" href="../../assets/css/contract-dp.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/contract-dp.css?v=3">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=222">
 </head>
 <body data-mobile-module="contracts" data-mobile-page="settings">
@@ -151,16 +151,20 @@ $translationNamespaces = ['common', 'contracts'];
             <?php /* GH #570: undecided notice deadlines on Watchtower. */ ?>
             <div class="dp-settings-box" id="noticeSettingsBox">
                 <label><input type="checkbox" id="noticeWatchtower"> <?php echo htmlspecialchars(t('contracts.notice.settings_watchtower')); ?></label>
-                <button type="button" class="btn btn-primary btn-sm" id="noticeSettingsSave"><?php echo htmlspecialchars(t('common.save')); ?></button>
                 <div class="dp-settings-help"><?php echo htmlspecialchars(t('contracts.notice.settings_watchtower_help')); ?></div>
+                <?php /* Who sees contract events on the Calendar (CalendarService::contractClause). */ ?>
+                <label><input type="checkbox" id="calendarContractsOnly"> <?php echo htmlspecialchars(t('contracts.notice.settings_calendar_only')); ?></label>
+                <div class="dp-settings-help"><?php echo htmlspecialchars(t('contracts.notice.settings_calendar_only_help')); ?></div>
+                <button type="button" class="btn btn-primary btn-sm" id="noticeSettingsSave"><?php echo htmlspecialchars(t('common.save')); ?></button>
             </div>
             <script>
                 (function () {   // GH #570
                     const api = '../../api/contracts/notice_settings.php';
-                    fetch(api).then(r => r.json()).then(d => { if (d.success) document.getElementById('noticeWatchtower').checked = !!d.watchtower; }).catch(() => {});
+                    fetch(api).then(r => r.json()).then(d => { if (d.success) { document.getElementById('noticeWatchtower').checked = !!d.watchtower; document.getElementById('calendarContractsOnly').checked = !!d.calendar_contracts_only; } }).catch(() => {});
                     document.getElementById('noticeSettingsSave').addEventListener('click', async () => {
                         const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ watchtower: document.getElementById('noticeWatchtower').checked ? 1 : 0 }) }).then(x => x.json()).catch(() => ({ success: false }));
+                            body: JSON.stringify({ watchtower: document.getElementById('noticeWatchtower').checked ? 1 : 0,
+                                                   calendar_contracts_only: document.getElementById('calendarContractsOnly').checked ? 1 : 0 }) }).then(x => x.json()).catch(() => ({ success: false }));
                         if (window.showToast) showToast(r.success ? window.t('common.saved') : (r.error || window.t('contracts.detail.save_failed')), r.success ? 'success' : 'error');
                     });
                 })();

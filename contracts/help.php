@@ -321,6 +321,8 @@ $translationNamespaces = ['common', 'contracts'];
                     <p><?php echo t('contracts.help.notice_workflow_body'); ?></p>
                     <h4><?php echo htmlspecialchars(t('contracts.help.notice_roll_heading')); ?></h4>
                     <p><?php echo t('contracts.help.notice_roll_body'); ?></p>
+                    <h4><?php echo htmlspecialchars(t('contracts.help.notice_calendar_heading')); ?></h4>
+                    <p><?php echo t('contracts.help.notice_calendar_body'); ?></p>
                     <p class="help-note"><?php echo t('contracts.help.notice_upgrade_note'); ?></p>
                 </div>
 

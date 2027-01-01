@@ -111,10 +111,61 @@ try {
     check('a key limited to the Default company: the list leaves it out', str_contains($list, 'team lunch') && !str_contains($list, 'secret contract'), substr($list, 0, 200));
     $one = fetch("$base/api/v1/index.php?path=" . rawurlencode("/calendar/events/$secretEv"), $auth);
     check('...and getting it by id is not found', !str_contains($one, 'secret contract'), substr($one, 0, 200));
+
+    echo "\nWatchtower's calendar card\n" . str_repeat('=', 60) . "\n";
+    $conn->prepare("INSERT INTO contracts (contract_number, title, tenant_id) VALUES (?, ?, ?)")->execute(["$tag-2", "$tag home contract", $default]);
+    $homeContract = $made['contract2'] = (int)$conn->lastInsertId();
+    $today = function (string $title, int $cid) use ($conn, $narrow, &$made): int {
+        $conn->prepare("INSERT INTO calendar_events (title, start_datetime, end_datetime, all_day, contract_id, created_by) VALUES (?, CONCAT(CURDATE(), ' 00:00:00'), NULL, 1, ?, ?)")
+             ->execute([$title, $cid, $narrow]);
+        return $made['events'][] = (int)$conn->lastInsertId();
+    };
+    $today("$tag today secret-contract", $contract);
+    $today("$tag today home-contract", $homeContract);
+    $wt = fn(int $aid) => fetch("$base/api/watchtower/get_dashboard.php", [$forge($aid)]);
+    $body = $wt($narrow);
+    check('an analyst of the Default company: the other company\'s contract event is not on Watchtower (before: listed)', !str_contains($body, 'today secret-contract') && str_contains($body, 'today home-contract'), substr($body, 0, 200));
+    $body = $wt($wide);
+    check('POSITIVE CONTROL: an analyst of every company sees both there', str_contains($body, 'today secret-contract') && str_contains($body, 'today home-contract'), substr($body, 0, 200));
+
+    echo "\nContracts -> Settings: only people with Contracts see contract events\n" . str_repeat('=', 60) . "\n";
+    $was = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'contracts_calendar_contracts_only'")->fetchColumn();
+    $made['setting'] = $was === false ? null : (string)$was;
+    $made['setting_touched'] = true;
+    $wtWas = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'contracts_notice_watchtower'")->fetchColumn();
+    $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, is_admin, can_access_all_tenants, can_access_all_modules) VALUES (?, 'x', 'ZZ admin', ?, 1, 1, 1, 1)")
+         ->execute([$tag . 'admin', "$tag.admin@example.invalid"]);
+    $adminId = $made['analysts'][] = (int)$conn->lastInsertId();
+    $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, is_admin, can_access_all_tenants, can_access_all_modules) VALUES (?, 'x', 'ZZ calendar only', ?, 1, 0, 1, 0)")
+         ->execute([$tag . 'calonly', "$tag.calonly@example.invalid"]);
+    $calOnly = $made['analysts'][] = (int)$conn->lastInsertId();
+    foreach (['calendar', 'watchtower'] as $m) $conn->prepare("INSERT INTO analyst_modules (analyst_id, module_key) VALUES (?, ?)")->execute([$calOnly, $m]);
+    $made['modules'][] = $calOnly;
+
+    $body = $page($calOnly);
+    check('switched off (the default): Calendar without Contracts still sees its companies\' contract events', str_contains($body, 'today home-contract') && str_contains($body, 'team lunch'), substr($body, 0, 200));
+    $r = $post('api/contracts/notice_settings.php', $adminId, ['calendar_contracts_only' => 1]);
+    check('saved through Contracts -> Settings', (json_decode($r, true)['calendar_contracts_only'] ?? null) === true, $r);
+    check('...and saving it alone leaves the Watchtower tick as it was', $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'contracts_notice_watchtower'")->fetchColumn() === $wtWas);
+    $body = $page($calOnly);
+    check('switched on: Calendar without Contracts no longer sees contract events', !str_contains($body, 'home-contract') && !str_contains($body, 'secret contract') && str_contains($body, 'team lunch'), substr($body, 0, 200));
+    $body = $wt($calOnly);
+    check('...nor on Watchtower', !str_contains($body, 'home-contract') && !str_contains($body, 'secret-contract'), substr($body, 0, 200));
+    $tok2 = bin2hex(random_bytes(16));
+    $conn->prepare("INSERT INTO user_preferences (analyst_id, preference_key, preference_value) VALUES (?, 'calendar_feed_token', ?)")->execute([$calOnly, $tok2]);
+    $ics = fetch("$base/api/calendar/feed.php?token=$tok2");
+    check('...nor in the feed', str_contains($ics, 'team lunch') && !str_contains($ics, 'home-contract'), substr($ics, 0, 200));
+    $body = $page($wide);
+    check('POSITIVE CONTROL: an analyst with Contracts still sees them', str_contains($body, 'today home-contract') && str_contains($body, 'secret contract'), substr($body, 0, 200));
 } catch (Throwable $e) {
     check('no exception', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
     foreach ($made['sessions'] as $f) @unlink($f);
+    if (!empty($made['setting_touched'])) {
+        $conn->exec("DELETE FROM system_settings WHERE setting_key = 'contracts_calendar_contracts_only'");
+        if ($made['setting'] !== null) $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('contracts_calendar_contracts_only', ?)")->execute([$made['setting']]);
+    }
+    foreach ($made['modules'] ?? [] as $id) $conn->prepare("DELETE FROM analyst_modules WHERE analyst_id = ?")->execute([$id]);
     foreach ($made['keys'] as $id) $conn->prepare("DELETE FROM api_keys WHERE id = ?")->execute([$id]);
     foreach ($made['events'] as $id) $conn->prepare("DELETE FROM calendar_events WHERE id = ?")->execute([$id]);
     foreach ($made['analysts'] as $id) {
@@ -122,6 +173,7 @@ try {
         $conn->prepare("DELETE FROM analysts WHERE id = ?")->execute([$id]);
     }
     if ($made['contract']) $conn->prepare("DELETE FROM contracts WHERE id = ?")->execute([$made['contract']]);
+    if (!empty($made['contract2'])) $conn->prepare("DELETE FROM contracts WHERE id = ?")->execute([$made['contract2']]);
     if ($made['tenant']) $conn->prepare("DELETE FROM tenants WHERE id = ?")->execute([$made['tenant']]);
 }
 echo "\n$pass passed, $fail failed\n";

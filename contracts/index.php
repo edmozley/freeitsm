@@ -190,7 +190,7 @@ $translationNamespaces = ['common', 'contracts'];
         .row-company { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: 2px; }
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
-    <link rel="stylesheet" href="../assets/css/contract-dp.css?v=1">
+    <link rel="stylesheet" href="../assets/css/contract-dp.css?v=3">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=222">
 </head>
 <body data-mobile-module="contracts" data-mobile-page="contracts-list">

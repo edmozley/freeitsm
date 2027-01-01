@@ -307,7 +307,8 @@ function documentEntityRegistry(): array {
             'url'    => 'calendar/?event_id=%d',
             'title'  => 'title',
             'alive'  => null,
-            'can'    => null,
+            // A contract's event carries its name: the Calendar's contract rule (CalendarService::contractClause).
+            'can'    => function (PDO $c, int $a, int $id) { require_once __DIR__ . '/services/calendar.php'; [$k, $ka] = CalendarService::contractClause($c, ['analyst_id' => $a]); $st = $c->prepare('SELECT 1 FROM calendar_events e WHERE e.id = ?' . $k); $st->execute(array_merge([$id], $ka)); return (bool)$st->fetchColumn(); },
             'filter' => null,
         ],
         // A file attached to a form when it was filled in (#625, includes/form_files.php).
