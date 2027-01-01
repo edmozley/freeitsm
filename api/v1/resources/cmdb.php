@@ -638,7 +638,9 @@ function apiCmdbObjectTicketsList(PDO $conn, array $apiKey, array $params, array
     // api/cmdb/get_object_tickets.php used to read these unscoped — that gap is
     // now closed on the UI side too, so the two agree rather than the API being
     // the only safe path.
-    [$scopeSql, $scopeArgs] = apiKeyTenantFilter($conn, $apiKey, 't');
+    // TRAP: apiKeyTicketFilter, not apiKeyTenantFilter - tickets are scoped by company AND by
+    // the key's analyst's departments, as the UI and the REST problems list scope them.
+    [$scopeSql, $scopeArgs] = apiKeyTicketFilter($conn, $apiKey, 't');
     $stmt = $conn->prepare(
         "SELECT t.id, t.ticket_number, t.subject, ts.name AS status, ts.is_closed, l.created_datetime AS linked_at
          FROM ticket_cmdb_objects l

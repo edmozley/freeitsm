@@ -115,7 +115,7 @@ try {
     echo "The REST API, as the key's analyst\n";
     $key = 'fitsm_' . bin2hex(random_bytes(24));
     $conn->prepare('INSERT INTO api_keys (name, key_prefix, key_hash, analyst_id, permissions, company_ids, created_datetime) VALUES (?, ?, ?, ?, ?, NULL, UTC_TIMESTAMP())')
-         ->execute(['ZZDS key', substr($key, 0, 12), hash('sha256', $key), $inTeam, json_encode(['tickets' => ['read', 'update', 'delete'], 'ticket_notes' => ['create']])]);
+         ->execute(['ZZDS key', substr($key, 0, 12), hash('sha256', $key), $inTeam, json_encode(['tickets' => ['read', 'update', 'delete'], 'ticket_notes' => ['create'], 'cmdb_ticket_links' => ['read']])]);
     $made['key'] = (int)$conn->lastInsertId();
     $api = function (string $path, string $query = '', ?string $method = null, ?array $json = null) use ($base, $key) {
         $ch = curl_init("$base/api/v1/index.php?path=" . rawurlencode($path) . ($query !== '' ? "&$query" : ''));
@@ -134,11 +134,19 @@ try {
     check('GET /tickets/{id} of another department is 404', curl_getinfo($ch, CURLINFO_HTTP_CODE) === 404, substr($body, 0, 120));
     [, $body] = $api('/tickets', 'per_page=100&search=ZZDS');
     check('GET /tickets leaves it out', !$has($body, 'ZZDS grievance') && $has($body, 'ZZDS radiator'), substr($body, 0, 160));
+    // A CI both tickets are linked to: its ticket list follows the same department rule.
+    $cls = (int)$conn->query("SELECT id FROM cmdb_classes ORDER BY id LIMIT 1")->fetchColumn();
+    $conn->prepare("INSERT INTO cmdb_objects (class_id, name, tenant_id) VALUES (?, 'ZZDS CI', ?)")->execute([$cls, $tenant]);
+    $made['ci'] = (int)$conn->lastInsertId();
+    foreach (['radiator', 'grievance'] as $w) $conn->prepare("INSERT INTO ticket_cmdb_objects (ticket_id, cmdb_object_id, created_datetime) VALUES (?, ?, UTC_TIMESTAMP())")->execute([$t[$w], $made['ci']]);
+    [, $body] = $api('/cmdb/objects/' . $made['ci'] . '/tickets');
+    check('GET /cmdb/objects/{id}/tickets leaves the other department\'s ticket out (without the rule: listed)', !$has($body, 'ZZDS grievance') && $has($body, 'ZZDS radiator'), substr($body, 0, 200));
 } catch (Throwable $e) {
     check('no exception', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
     if ($made['tickets']) { $in = implode(',', $made['tickets']); $conn->exec("DELETE FROM emails WHERE ticket_id IN ($in)"); foreach (['ticket_notes', 'ticket_audit', 'ticket_time_entries'] as $tb) { try { $conn->exec("DELETE FROM $tb WHERE ticket_id IN ($in)"); } catch (Throwable $e) {} }$conn->exec("DELETE FROM ticket_watchers WHERE ticket_id IN ($in)"); $conn->exec("DELETE FROM tickets WHERE id IN ($in)"); }
     if ($made['key']) $conn->exec("DELETE FROM api_keys WHERE id = " . $made['key']);
+    if (!empty($made['ci'])) { $conn->exec("DELETE FROM ticket_cmdb_objects WHERE cmdb_object_id = " . $made['ci']); $conn->exec("DELETE FROM cmdb_objects WHERE id = " . $made['ci']); }
     if ($made['analysts']) { $in = implode(',', $made['analysts']); $conn->exec("DELETE FROM analyst_teams WHERE analyst_id IN ($in)"); $conn->exec("DELETE FROM user_preferences WHERE analyst_id IN ($in)"); $conn->exec("DELETE FROM analysts WHERE id IN ($in)"); }
     if ($made['team']) { $conn->exec("DELETE FROM department_teams WHERE team_id = " . $made['team']); $conn->exec("DELETE FROM teams WHERE id = " . $made['team']); }
     $conn->exec("DELETE FROM departments WHERE name LIKE 'ZZDS %'");
