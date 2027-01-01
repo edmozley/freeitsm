@@ -131,7 +131,10 @@ try {
 
         // If no rows affected, insert
         if ($stmt->rowCount() === 0) {
-            $insertSql = "INSERT INTO system_settings (setting_key, setting_value, updated_datetime) VALUES (?, ?, UTC_TIMESTAMP())";
+            // TRAP: "no rows affected" also means "already this value" (MySQL counts CHANGED rows, and a
+            // save in the same second changes not even the time) - so the insert must not fail on the row.
+            $insertSql = "INSERT INTO system_settings (setting_key, setting_value, updated_datetime) VALUES (?, ?, UTC_TIMESTAMP())
+                          ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)";
             $stmt = $conn->prepare($insertSql);
             $stmt->execute([$key, $value]);
         }
