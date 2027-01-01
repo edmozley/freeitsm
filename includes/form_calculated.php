@@ -293,12 +293,12 @@ final class FormCalc
                     if (!is_array($row)) continue;
                     $v = trim((string)($row[$l['value_col']] ?? ($row[(string)$l['value_col']] ?? '')));
                     if ($v === '') continue;
-                    if (!is_numeric($v)) return null;
+                    if (!is_numeric($v) || (float)$v < 0) return null;   // typed by the requester: never negative (numberAnswer())
                     $q = 1.0;
                     if (!empty($l['qty_col'])) {
                         $qs = trim((string)($row[$l['qty_col']] ?? ($row[(string)$l['qty_col']] ?? '')));
                         if ($qs === '') continue;   // no quantity on the row: nothing ordered
-                        if (!is_numeric($qs)) return null;
+                        if (!is_numeric($qs) || (float)$qs < 0) return null;   // as numberAnswer()
                         $q = (float)$qs;
                     }
                     $total += (int)round(self::minor($v, $scale) * $q);
@@ -416,11 +416,21 @@ final class FormCalc
 
     // ---- Helpers --------------------------------------------------------------
 
-    /** A visible question's answer as a number: 0 when blank or not asked, null when unreadable. */
+    /**
+     * A visible question's answer as a quantity: 0 when blank or not asked, null when
+     * unreadable - and null when NEGATIVE.
+     *
+     * TRAP: the requester types these. "-5" laptops is not an order; counted, it took money
+     * OFF the total, so a request could net itself under an approval threshold (or to
+     * nothing). A total that cannot be told is blank, and a threshold step with no number
+     * to compare APPLIES (approvalConditionApplies()) - so a negative answer only ever adds
+     * approval, never removes it.
+     */
     private static function numberAnswer(array $values, int $fid): ?float {
         $v = trim((string)($values[$fid] ?? ''));
         if ($v === '') return 0.0;
-        return is_numeric($v) ? (float)$v : null;
+        if (!is_numeric($v)) return null;
+        return (float)$v < 0 ? null : (float)$v;
     }
 
     /** An amount in minor units (pence, cents) as a float, from its decimal text - no binary rounding on the way in. */

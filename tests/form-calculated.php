@@ -128,6 +128,10 @@ try {
     ]]);
     [$s, $v] = $submit($f2, ['Items' => [['1' => 'Mouse', '2' => '19.99', '3' => '2'], ['1' => 'Monitor', '2' => '150', '3' => '1'], ['1' => 'Nothing', '2' => '5']]]);
     check('a table: 2 x 19.99 + 1 x 150 = 189.98 (a row with no quantity adds nothing)', $v === '189.98', (string)$v);
+    [$s, $v] = $submit($f2, ['Items' => [['1' => 'Monitor', '2' => '150', '3' => '1'], ['1' => 'Refund me', '2' => '150', '3' => '-1']]]);
+    check('a table row with a negative quantity leaves the total blank, never 0.00', $v === null, (string)$v);
+    [$s, $v] = $submit($f2, ['Items' => [['1' => 'Monitor', '2' => '150', '3' => '1'], ['1' => 'Refund me', '2' => '-150', '3' => '1']]]);
+    check('...and so does a negative price typed in a row', $v === null, (string)$v);
     check('a table line must name a number column', str_contains(refused(fn() => $save(['title' => 'ZZCAL bad', 'fields' => [
         ['field_type' => 'grid', 'label' => 'G', 'config' => ['columns' => [['id' => 1, 'label' => 'W', 'type' => 'text']]]],
         ['field_type' => 'calculated', 'label' => 'X', 'config' => ['calc_lines' => [['kind' => 'grid', 'field' => 'idx:0', 'value_col' => 1]]]]]])), 'number column'));
@@ -184,6 +188,12 @@ try {
         [$s, $v] = $submit($f5, ['Model' => 'Pro', 'Quantity' => '4']);
         $r = $conn->query("SELECT approval_status, approver_id FROM form_submissions WHERE id = $s")->fetch(PDO::FETCH_ASSOC);
         check('a total of 6002 runs it', $v === '6002.00' && $r['approval_status'] === 'pending' && (int)$r['approver_id'] === $board, json_encode($r));
+        // A negative quantity must never take money off: 4 Pro laptops "minus 100 docks" netted
+        // 6002 - 12000 = -5998, under the threshold, and skipped the Board.
+        [$s, $v] = $submit($f5, ['Model' => 'Pro', 'Quantity' => '4', 'Add a dock?' => '1', 'Docks' => '-100']);
+        $r = $conn->query("SELECT approval_status, approver_id FROM form_submissions WHERE id = $s")->fetch(PDO::FETCH_ASSOC);
+        check('a negative quantity leaves the total blank, and the threshold step still runs (without the rule: -5998.00, step skipped)',
+              $v === null && $r['approval_status'] === 'pending' && (int)$r['approver_id'] === $board, json_encode([$v, $r]));
     }
 } finally {
     foreach ($made['forms'] as $fid) {
