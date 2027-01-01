@@ -163,6 +163,9 @@ $translationNamespaces = ['common', 'tickets'];
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script>
+    // Creating a company and mapping a domain or sender are for administrators (as System ->
+    // Companies); the server refuses them for anyone else (api/tickets/resolve_triage.php).
+    const TRIAGE_ADMIN = <?php echo json_encode(sessionIsAdmin()); ?>;
     const API = '<?php echo $path_prefix; ?>api/';
     let triageTickets = [];
     let companies = [];
@@ -222,7 +225,7 @@ $translationNamespaces = ['common', 'tickets'];
         companies.filter(c => c.is_active).forEach(c => {
             html += `<option value="${c.id}">${esc(c.name)}</option>`;
         });
-        html += `<option value="__new__">${esc(window.t('tickets.triage.company_create'))}</option>`;
+        if (TRIAGE_ADMIN) html += `<option value="__new__">${esc(window.t('tickets.triage.company_create'))}</option>`;
         sel.innerHTML = html;
     }
 
@@ -232,8 +235,8 @@ $translationNamespaces = ['common', 'tickets'];
         // Map-domain only makes sense for a real (non-freemail) domain. When the
         // sender is on a public provider (or has no usable domain), offer to map
         // the exact address instead — the freemail-safe alternative.
-        const canMapDomain = !!(current && current.domain && !current.is_freemail);
-        const canMapSender = !!(current && current.from_address && !canMapDomain);
+        const canMapDomain = TRIAGE_ADMIN && !!(current && current.domain && !current.is_freemail);
+        const canMapSender = TRIAGE_ADMIN && !!(current && current.from_address && !(current.domain && !current.is_freemail));
         document.getElementById('mapDomainField').style.display = canMapDomain ? '' : 'none';
         document.getElementById('mapSenderField').style.display = canMapSender ? '' : 'none';
         const freemailNote = document.getElementById('freemailNote');
@@ -275,8 +278,8 @@ $translationNamespaces = ['common', 'tickets'];
         if (!current) return;
         const sel = document.getElementById('resolveCompany').value;
         const isNew = sel === '__new__';
-        const canMapDomain = !!(current.domain && !current.is_freemail);
-        const canMapSender = !!(current.from_address && !canMapDomain);
+        const canMapDomain = TRIAGE_ADMIN && !!(current.domain && !current.is_freemail);
+        const canMapSender = TRIAGE_ADMIN && !!(current.from_address && !(current.domain && !current.is_freemail));
         const payload = {
             ticket_id: current.ticket_id,
             tenant_id: isNew ? 0 : parseInt(sel, 10),

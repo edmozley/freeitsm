@@ -58,6 +58,25 @@ if ($ticketId <= 0) {
 
 try {
     $conn = connectToDatabase();
+    $analystId = (int)$_SESSION['analyst_id'];
+
+    // TRAP: the ticket must be one this analyst may reach (a ticket with no company is the
+    // Default company's - analystCanAccessTicket() reads it that way) and still unfiled.
+    // Without this, any Tickets analyst could pull any company-less ticket into their own.
+    $t = $conn->prepare("SELECT 1 FROM tickets WHERE id = ? AND tenant_id IS NULL");
+    $t->execute([$ticketId]);
+    if (!$t->fetchColumn() || !analystCanAccessTicket($conn, $analystId, $ticketId)) {
+        echo json_encode(['success' => false, 'error' => 'Ticket not found in the triage queue']);
+        exit;
+    }
+    // TRAP: making a company and mapping a domain or sender are what System -> Companies does,
+    // and that is for administrators. A mapping also routes every FUTURE email from the domain,
+    // so without this any Tickets analyst could take over a domain's mail for their company.
+    $isAdmin = analystIsAdmin($conn, $analystId);
+    if (!$isAdmin && ($tenantId <= 0 || $mapDomain || $mapSender)) {
+        echo json_encode(['success' => false, 'error' => 'Only an administrator can create a company or map a domain or sender. File the ticket to an existing company, or ask an administrator.']);
+        exit;
+    }
 
     // --- Resolve the target company (existing, or create a new one) ---
     if ($tenantId <= 0) {

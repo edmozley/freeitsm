@@ -32,6 +32,12 @@ try {
         echo json_encode(['success' => true, 'tickets' => [], 'multi_tenant' => false]);
         exit;
     }
+    // TRAP: a ticket with no company belongs to the Default company (tenant_id NULL), so the
+    // queue is the Default company's. An analyst who cannot reach that company sees none of it.
+    if (!analystCanAccessTenant($conn, (int)$_SESSION['analyst_id'], (int)getDefaultTenantId($conn))) {
+        echo json_encode(['success' => true, 'tickets' => [], 'multi_tenant' => true, 'can_triage' => false]);
+        exit;
+    }
 
     // The initial inbound email carries the sender we route on. Pick the earliest
     // inbound email per ticket as the "origin" sender.
