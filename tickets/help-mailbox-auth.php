@@ -364,7 +364,7 @@ $translationNamespaces = ['common', 'tickets'];
                     <tr><td>App-only: "client-credentials token request failed"</td><td>Wrong/expired client secret, or <strong>admin consent not granted</strong> on the Application permissions.</td></tr>
                     <tr><td>App-only reads nothing / 404 on the mailbox</td><td>The app isn't allowed to access that mailbox. Check the target address and (if set) that the Application Access Policy includes it.</td></tr>
                     <tr><td>Delegated: "Mailbox is not authenticated"</td><td>No stored token — click <strong>Authenticate</strong> and sign in.</td></tr>
-                    <tr><td>Replies fail: "Could not determine mailbox for this ticket"</td><td>Manual ticket with no mailbox. Use the <strong>Send replies from</strong> dropdown when raising manual tickets.</td></tr>
+                    <tr><td>Replies fail: no active, signed-in mailbox</td><td>No mailbox is attached and no authorized fallback exists. For older or portal tickets, open <strong>Reply</strong> and use <strong>Send replies from</strong>; the first authorized company/shared mailbox is the default. For manual tickets, choose it when raising the ticket. Configure and authenticate a mailbox under <strong>Tickets → Settings → Mailboxes</strong>.</td></tr>
                 </table>
                 </div>
                 <p class="help-note">For a deeper, regularly-updated write-up, see the <a href="https://github.com/edmozley/freeitsm/wiki/Mailbox-Authentication" target="_blank" rel="noopener">Mailbox Authentication wiki page</a>.</p>

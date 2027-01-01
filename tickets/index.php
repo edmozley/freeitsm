@@ -384,6 +384,14 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
                         <input type="text" class="form-input" id="emailCc" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('tickets.reply_modal.cc_placeholder')); ?>">
                     </div>
                 </div>
+                <?php /* GH #677: only a ticket with no original mailbox needs a From choice.
+                         inbox.js fills this from get_sendable_mailboxes.php?ticket_id=... and hides
+                         it again whenever an original sender exists. */ ?>
+                <div class="form-group" id="replyMailboxRow" hidden>
+                    <label class="form-label" for="emailMailbox"><?php echo htmlspecialchars(t('tickets.new_ticket_modal.mailbox')); ?></label>
+                    <select class="form-select" id="emailMailbox"></select>
+                    <div class="form-hint" id="replyMailboxHint"></div>
+                </div>
                 <?php /* Someone Cc'd on the email being answered who will NOT get this reply - said, never
                          done: a Cc never adds anyone by itself (GH #432). Filled by ticket-participants.js
                          (replyCcNote), on Reply only. */ ?>
@@ -1382,7 +1390,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/category-cascade.js?v=1"></script>
     <script src="../assets/js/task-side-panel.js?v=1"></script>
-    <script src="../assets/js/inbox.js?v=258"></script>
+    <script src="../assets/js/inbox.js?v=259"></script>
     <?php if ($miTicket['on']): ?><script src="../assets/js/major-incident-ticket.js?v=2"></script><?php endif; ?>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>

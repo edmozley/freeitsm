@@ -28,6 +28,7 @@ require_once '../../includes/encryption.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/mailbox_graph.php';
 require_once '../../includes/email_log.php';
+require_once '../../includes/ticket_mailbox.php';   // GH #677: original sender, then an authorized fallback
 require_once '../../includes/test_system.php';   // GH #632: a test system's mail guard
 require_once '../../includes/timezone.php';   // fmt_local() for the quoted thread's dates
 
@@ -65,6 +66,7 @@ try {
     $subject = $input['subject'] ?? '';
     $body = $input['body'] ?? '';
     $ticketId = $input['ticket_id'] ?? null;
+    $mailboxId = isset($input['mailbox_id']) && $input['mailbox_id'] !== '' ? (int)$input['mailbox_id'] : null;
     $type = $input['type'] ?? 'new';
     $attachments = $input['attachments'] ?? [];
 
@@ -110,11 +112,11 @@ try {
         $subject = ticketOutboundSubject((string)$subject, $ticketNumberForSubject);
     }
 
-    // Get the mailbox for this ticket
-    $mailbox = getMailboxForTicket($conn, $ticketId);
+    // Preserve the original sender; only a ticket with none uses the chosen/authorized fallback (GH #677).
+    $mailbox = getMailboxForTicket($conn, $ticketId, $mailboxId);
 
     if (!$mailbox) {
-        throw new Exception('Could not determine mailbox for this ticket. Please ensure the ticket has associated emails.');
+        throw new Exception('No active, signed-in mailbox is available for this ticket\'s company. Configure one in Tickets → Settings → Mailboxes.');
     }
 
     // Determine provider + auth mode, and point Graph at the right mailbox
@@ -253,24 +255,17 @@ try {
 }
 
 /**
- * Get mailbox for a ticket based on associated emails
+ * Get the mailbox for a ticket reply (GH #677).
  *
- * @param mixed $ticketId  the ticket whose first email decides which mailbox replies go from
+ * The original mailbox is preserved. Only a ticket with no associated mailbox
+ * uses an explicit authorized From choice or the first sendable company/shared mailbox.
+ *
+ * @param mixed $ticketId  the ticket whose reply sender is being resolved
+ * @param mixed $requestedMailboxId  optional From choice, considered only when no original exists
  */
-function getMailboxForTicket($conn, $ticketId) {
-    // Get the mailbox_id from the ticket's emails (use the first/initial email's mailbox)
-    $sql = "SELECT tm.*
-            FROM emails e
-            INNER JOIN target_mailboxes tm ON e.mailbox_id = tm.id
-            WHERE e.ticket_id = ?
-            ORDER BY e.is_initial DESC, e.received_datetime ASC
-            LIMIT 1";
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([$ticketId]);
-    $mailbox = $stmt->fetch(PDO::FETCH_ASSOC);
-
+function getMailboxForTicket($conn, $ticketId, $requestedMailboxId = null) {
+    $mailbox = ticketMailboxResolve($conn, (int)$ticketId, $requestedMailboxId === null ? null : (int)$requestedMailboxId);
     if ($mailbox) {
-        $mailbox = decryptMailboxRow($mailbox);
         $mailbox['is_active'] = (bool)$mailbox['is_active'];
         $mailbox['mark_as_read'] = (bool)$mailbox['mark_as_read'];
     }
