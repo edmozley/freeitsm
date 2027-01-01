@@ -8949,6 +8949,72 @@ function outboundToStaffOnly(recipients) {
     return list.length > 0 && list.every(a => analystEmails.has(a));
 }
 
+let replyMailboxLoadSeq = 0;
+
+/** Hide and clear the GH #677 From picker and invalidate any response still in flight. */
+function resetReplyMailbox() {
+    replyMailboxLoadSeq++;
+    const row = document.getElementById('replyMailboxRow');
+    const select = document.getElementById('emailMailbox');
+    const hint = document.getElementById('replyMailboxHint');
+    if (row) row.hidden = true;
+    if (select) { select.innerHTML = ''; select.disabled = false; }
+    if (hint) hint.textContent = '';
+}
+
+/**
+ * Load the senders authorized for the OPEN TICKET (GH #677). An original mailbox
+ * always wins, so the picker is shown only when the endpoint reports none. The
+ * server repeats this check on send; a failed list load never widens the choice.
+ */
+async function loadReplyMailboxes() {
+    resetReplyMailbox();
+    const loadSeq = replyMailboxLoadSeq;
+    const ticketId = currentEmail && Number(currentEmail.ticket_id);
+    const row = document.getElementById('replyMailboxRow');
+    const select = document.getElementById('emailMailbox');
+    const hint = document.getElementById('replyMailboxHint');
+    if (!ticketId || !row || !select) return;
+    const stillCurrent = () => loadSeq === replyMailboxLoadSeq
+        && currentEmail && Number(currentEmail.ticket_id) === ticketId
+        && document.getElementById('emailModal').classList.contains('active');
+    try {
+        const response = await fetch(API_BASE + 'get_sendable_mailboxes.php?ticket_id=' + encodeURIComponent(ticketId), { credentials: 'same-origin' });
+        const data = await response.json();
+        if (!stillCurrent()) return;
+        if (!data.success) throw new Error(data.error || 'failed');
+        if (data.original_mailbox_id) { resetReplyMailbox(); return; }
+
+        const mailboxes = Array.isArray(data.mailboxes) ? data.mailboxes : [];
+        row.hidden = false;
+        if (!mailboxes.length) {
+            select.innerHTML = '<option value="">(no sendable mailbox)</option>';
+            select.disabled = true;
+            if (hint) hint.textContent = 'No active, signed-in mailbox is available for this company. Configure one in Tickets → Settings → Mailboxes.';
+            return;
+        }
+        select.disabled = false;
+        select.innerHTML = mailboxes.map(m =>
+            `<option value="${Number(m.id)}">${escapeHtml(m.name)}${m.pinned ? '' : ' (shared)'}</option>`
+        ).join('');
+        if (hint) hint.textContent = 'No mailbox is attached to this ticket. Choose the sender for the first reply; later replies keep it.';
+    } catch (e) {
+        if (!stillCurrent()) return;
+        row.hidden = false;
+        select.innerHTML = '<option value="">(could not load mailboxes)</option>';
+        select.disabled = true;
+        if (hint) hint.textContent = 'The sender list could not be loaded. The server will still validate the mailbox when you send.';
+    }
+}
+
+/** The optional From choice posted with a reply; null preserves the original/server fallback. */
+function replyMailboxId() {
+    const row = document.getElementById('replyMailboxRow');
+    const select = document.getElementById('emailMailbox');
+    if (!row || row.hidden || !select || select.disabled || !select.value) return null;
+    return Number(select.value);
+}
+
 /**
  * Opens the email composer as a reply to the open ticket, addressed to the correspondent with an RE: subject carrying the [SDREF:] reference.
  *
@@ -9012,6 +9078,7 @@ function openReplyModal(fromEmail) {
     setPresenceComposing(true);
     renderComposerCollisionWarning();
     restoreReplyDraft();       // GH #563
+    loadReplyMailboxes();      // GH #677: only when this ticket has no original sender
 }
 
 /**
@@ -9122,6 +9189,7 @@ function openForwardModal(fromEmail) {
     setPresenceComposing(true);
     renderComposerCollisionWarning();
     restoreReplyDraft();          // GH #563
+    loadReplyMailboxes();         // GH #677: only when this ticket has no original sender
 }
 
 // ===========================================================================
@@ -9312,6 +9380,7 @@ function discardReplyDraft() {
 function closeEmailModal() {
     replyDraftEnd();   // GH #563: keep what was written - BEFORE the editor is cleared below
     document.getElementById('emailModal').classList.remove('active');
+    resetReplyMailbox();   // GH #677: no sender choice leaks into the next ticket
     if (typeof replyCcNote === 'function') replyCcNote('');
     setPresenceComposing(false);   // we've stopped writing (#934)
     composeMode = 'new';
@@ -10588,6 +10657,7 @@ async function sendEmailNow(andWait = false) {
                 subject: subject,
                 body: body,
                 ticket_id: currentEmail ? currentEmail.ticket_id : null,
+                mailbox_id: replyMailboxId(),   // GH #677: null keeps the original/server fallback
                 type: composeMode,
                 attachments: attachmentData,
                 send_and_wait: andWait ? 1 : 0   // GH #560: the server takes the status from Tickets -> Settings
