@@ -82,6 +82,23 @@ try {
         $settingsToSave['knowledge_email_smtp_password'] = encryptValue($settings['smtp_password']);
     }
 
+    // TRAP: the kept SMTP password goes only to the host it was saved for (includes/secret_targets.php).
+    if (array_key_exists('email_method', $settings)) {
+        require_once '../../includes/secret_targets.php';
+        $cur = [];
+        foreach ($conn->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('knowledge_email_smtp_host', 'knowledge_email_smtp_username', 'knowledge_email_smtp_password')") as $r) {
+            $cur[$r['setting_key']] = (string)$r['setting_value'];
+        }
+        try {
+            secretTargetGuard(($cur['knowledge_email_smtp_password'] ?? '') !== '', !isMaskedNoChangeValue($settings['smtp_password'] ?? null),
+                ['host' => decryptValue($cur['knowledge_email_smtp_host'] ?? ''), 'user' => decryptValue($cur['knowledge_email_smtp_username'] ?? '')],
+                ['host' => $settings['smtp_host'] ?? '', 'user' => $settings['smtp_username'] ?? '']);
+        } catch (InvalidArgumentException $e) {
+            echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+            exit;
+        }
+    }
+
     // AI API key (saved separately, not prefixed with knowledge_email_) - encrypted at rest
     if (isset($settings['ai_api_key']) && !empty($settings['ai_api_key'])) {
         $settingsToSave['knowledge_ai_api_key'] = encryptValue($settings['ai_api_key']);
