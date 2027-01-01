@@ -31,11 +31,21 @@
  *
  * WHAT IT DOES
  * ------------
- *   1. Parses in an inert DOMParser document, so nothing executes and nothing
- *      touches the live DOM while we clean it. This also balances the unclosed
- *      tags real email is full of — without that, a runaway <div> swallows the
- *      siblings that follow it in the reading pane.
- *   2. Drops tags that execute, navigate, or leak styling into the page.
+ *   1. Parses into an inert <template> of the LIVE page, so nothing executes and
+ *      nothing loads while we clean it. This also balances the unclosed tags real
+ *      email is full of - without that, a runaway <div> swallows the siblings that
+ *      follow it in the reading pane.
+ *      TRAP: it must be parsed the way the page will parse the RESULT. It used to
+ *      be a DOMParser document, where scripting is off, while the reading pane
+ *      parses the cleaned string again with scripting on - and the two read
+ *      <noscript> differently, so "<noscript><!--</noscript><img onerror>-->"
+ *      hid a live <img onerror> in a comment that the cleaner never saw
+ *      (GHSA-q84q-j3v8-8r2x, reported by @ooclaar). A template in the live
+ *      document parses with the page's own rules and is still inert.
+ *   2. Drops tags that execute, navigate, or leak styling into the page - and the
+ *      ones whose content two parsers can read differently (noscript, noembed,
+ *      noframes, xmp, plaintext, template, svg, math) - and EVERY comment, where
+ *      that kind of payload hides.
  *   3. Drops EVERY inline event handler (any attribute starting "on").
  *   4. Keeps a link or image address only if its scheme is on an ALLOW-list
  *      (safeHtmlUrlAllowed below) - javascript:, vbscript:, data:text/html and
@@ -81,8 +91,11 @@ function safeHtmlFragment(html, options) {
     var opts = options || {};
 
     try {
-        var doc = new DOMParser().parseFromString(html, 'text/html');
-        if (!doc.body) return '';
+        // See step 1 of the header: parsed like the page will parse the result, and inert.
+        var tpl = document.createElement('template');
+        tpl.innerHTML = String(html);
+        var doc = document;            // builds the rebuilt iframes below
+        var root = tpl.content;
 
         // allowEmbeds (Knowledge articles only): an embedded video - the editor's
         // Media button writes an <iframe> - survives, rebuilt from scratch with only
@@ -94,7 +107,7 @@ function safeHtmlFragment(html, options) {
         //   A marker attribute is something the untrusted HTML can simply include.
         var embeds = [];
         if (opts.allowEmbeds) {
-            doc.querySelectorAll('iframe').forEach(function (el) {
+            root.querySelectorAll('iframe').forEach(function (el) {
                 var src = (el.getAttribute('src') || '').trim();
                 if (!/^https:\/\//i.test(src)) { el.remove(); return; }
                 // TRAP: never an embed of THIS site. With allow-scripts and
@@ -118,11 +131,19 @@ function safeHtmlFragment(html, options) {
             });
         }
 
-        // Executes, navigates, or leaks styling into the host page.
-        doc.querySelectorAll('script, style, link, base, meta, iframe, frame, frameset, object, embed, form')
+        // Executes, navigates, or leaks styling into the host page - and (step 2) the
+        // elements whose content a second parser can read differently.
+        root.querySelectorAll('script, style, link, base, meta, iframe, frame, frameset, object, embed, form, '
+                            + 'noscript, noembed, noframes, xmp, plaintext, template, svg, math, title')
            .forEach(function (el) { if (embeds.indexOf(el) === -1) el.remove(); });
 
-        doc.body.querySelectorAll('*').forEach(function (el) {
+        // Every comment (step 2): a comment is where a payload hides from a cleaner.
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT, null);
+        var comments = [];
+        while (walker.nextNode()) comments.push(walker.currentNode);
+        comments.forEach(function (c) { c.parentNode.removeChild(c); });
+
+        root.querySelectorAll('*').forEach(function (el) {
             // Copy the list: removing attributes mutates it as we iterate.
             Array.prototype.slice.call(el.attributes).forEach(function (attr) {
                 var name = attr.name.toLowerCase();
@@ -144,14 +165,14 @@ function safeHtmlFragment(html, options) {
         // served from the web root the images 404. Normalise them onto the caller's
         // base. Idempotent — already-relative URLs pass straight through.
         if (opts.attachmentBase) {
-            doc.querySelectorAll('img[src*="get_attachment.php"]').forEach(function (img) {
+            root.querySelectorAll('img[src*="get_attachment.php"]').forEach(function (img) {
                 var raw = img.getAttribute('src') || '';
                 var qs = raw.indexOf('?');
                 img.setAttribute('src', opts.attachmentBase + 'get_attachment.php' + (qs >= 0 ? raw.slice(qs) : ''));
             });
         }
 
-        return doc.body.innerHTML;
+        return tpl.innerHTML;
     } catch (e) {
         return '';
     }

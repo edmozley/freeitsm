@@ -208,10 +208,10 @@ require_once __DIR__ . '/includes/header.php';
     window.LMS_AS = 'portal';
 </script>
 <?php if ($isNative): ?>
-<script src="../assets/js/safe-html.js?v=5"></script>
+<script src="../assets/js/safe-html.js?v=6"></script>
 <script src="../assets/js/lms-native-player.js?v=5"></script>
 <?php elseif ($isPolicy): ?>
-<script src="../assets/js/safe-html.js?v=5"></script>
+<script src="../assets/js/safe-html.js?v=6"></script>
 <script src="../assets/js/lms-policy-player.js?v=2"></script>
 <?php elseif ($launchUrl !== null): ?>
 <script>
