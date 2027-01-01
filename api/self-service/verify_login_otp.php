@@ -55,6 +55,11 @@ try {
         ]);
         exit;
     }
+    // Take this attempt now, before the code is looked at (includes/mfa_throttle.php).
+    if (!mfaThrottleTake($conn, 'users', (int)$userId)) {
+        echo json_encode(['success' => false, 'error' => 'Too many incorrect codes. Please try again in ' . max(1, mfaThrottleMinutesRemaining($conn, 'users', (int)$userId)) . ' minute(s).']);
+        exit;
+    }
 
     $secret = decryptValue($user['totp_secret']);
 
@@ -62,7 +67,9 @@ try {
     // and includes/mfa_throttle.php. The earlier note here claimed the session was
     // "the right place" for the count; it was not, and it is corrected in both files
     // rather than only in the one Erlend happened to quote.
-    if (!verifyTotpCode($secret, $code)) {
+    // A code works once: the same one again (a replay inside its 30 seconds) is a wrong code.
+    $slice = totpMatchedSlice($secret, $code);
+    if ($slice === null || !totpClaimSlice($conn, 'users', (int)$userId, (int)$slice)) {
         $_SESSION['ss_mfa_attempts'] = ($_SESSION['ss_mfa_attempts'] ?? 0) + 1;
 
         $throttle = mfaThrottleRecordFailure($conn, 'users', (int)$userId);

@@ -135,6 +135,65 @@ function mfaThrottleMinutesRemaining(PDO $conn, string $table, int $accountId): 
 }
 
 /**
+ * TAKE one attempt before the code is checked. False: none left - refuse without
+ * checking, exactly as when mfaThrottleMinutesRemaining() says locked.
+ *
+ * TRAP: the count goes up HERE, in one conditional UPDATE, not after a wrong answer.
+ *   Checked first and counted after, a burst of parallel codes all passed the check
+ *   before any was counted - far more guesses than the threshold. The UPDATE only
+ *   succeeds while attempts are left (the row lock queues parallel requests); an
+ *   expired lock starts the count again in the same statement. Degrades to "go ahead"
+ *   when the columns are absent, like everything here.
+ */
+function mfaThrottleTake(PDO $conn, string $table, int $accountId): bool
+{
+    $t = mfaThrottleTable($table);
+    if ($t === null || $accountId <= 0) return true;
+    $threshold = mfaThrottleThreshold($conn);
+    try {
+        // Assignments run left to right: mfa_failed_count is worked out from the OLD lock.
+        $u = $conn->prepare("UPDATE {$t}
+                                SET mfa_failed_count = IF(mfa_locked_until IS NOT NULL AND mfa_locked_until <= UTC_TIMESTAMP(), 1, mfa_failed_count + 1),
+                                    mfa_locked_until = IF(mfa_locked_until IS NOT NULL AND mfa_locked_until <= UTC_TIMESTAMP(), NULL, mfa_locked_until)
+                              WHERE id = ?
+                                AND (mfa_locked_until IS NULL OR mfa_locked_until <= UTC_TIMESTAMP())
+                                AND (mfa_failed_count < ? OR (mfa_locked_until IS NOT NULL AND mfa_locked_until <= UTC_TIMESTAMP()))");
+        $u->execute([$accountId, $threshold]);
+        if ($u->rowCount() > 0) return true;
+        // None left. If a burst used them up before any failure could lock, lock now.
+        $conn->prepare("UPDATE {$t} SET mfa_locked_until = DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? MINUTE) WHERE id = ? AND mfa_locked_until IS NULL")
+             ->execute([mfaThrottleLockoutMinutes($conn), $accountId]);
+        return false;
+    } catch (Exception $e) {
+        mfaThrottleWarnOnce($e);
+        return true;
+    }
+}
+
+/**
+ * A code may be used once: remember each accepted time slice for the account. False =
+ * this code was already used (refuse it as a wrong code). Kept in the shared rate_guard
+ * table, whose unique (scope, subject) key makes the second claim of a slice fail - two
+ * parallel sign-ins with the same code cannot both win. Rows older than the window go.
+ * Degrades to "fine" before Database Verification, like the rate guard itself.
+ */
+function totpClaimSlice(PDO $conn, string $table, int $accountId, int $slice): bool
+{
+    require_once __DIR__ . '/rate_guard.php';
+    if ($accountId <= 0 || !rateGuardReady($conn)) return true;
+    try {
+        $conn->exec("DELETE FROM rate_guard WHERE scope = 'totp_used' AND last_attempt < UTC_TIMESTAMP() - INTERVAL 10 MINUTE");
+        $conn->prepare("INSERT INTO rate_guard (scope, subject, attempt_count, block_count, last_attempt) VALUES ('totp_used', ?, 1, 0, UTC_TIMESTAMP())")
+             ->execute([$table . ':' . $accountId . ':' . $slice]);
+        return true;
+    } catch (PDOException $e) {
+        if ((string)$e->getCode() === '23000') return false;   // already claimed: a replay
+        mfaThrottleWarnOnce($e);
+        return true;
+    }
+}
+
+/**
  * Record one wrong code. Returns:
  *   ['locked' => bool, 'minutes' => int, 'attempts' => int, 'threshold' => int, 'tracked' => bool]
  *
@@ -155,11 +214,8 @@ function mfaThrottleRecordFailure(PDO $conn, string $table, int $accountId): arr
     }
 
     try {
-        // Increment in the statement itself. Read-then-write would let two
-        // requests racing the same account each read 4 and each write 5.
-        $conn->prepare("UPDATE {$t} SET mfa_failed_count = mfa_failed_count + 1 WHERE id = ?")
-             ->execute([$accountId]);
-
+        // The attempt was already counted when it was taken (mfaThrottleTake()); here it
+        // only decides whether that was the last one.
         $stmt = $conn->prepare("SELECT mfa_failed_count FROM {$t} WHERE id = ?");
         $stmt->execute([$accountId]);
         $attempts = (int) $stmt->fetchColumn();

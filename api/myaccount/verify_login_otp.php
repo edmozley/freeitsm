@@ -68,6 +68,11 @@ try {
         ]);
         exit;
     }
+    // Take this attempt now, before the code is looked at (includes/mfa_throttle.php).
+    if (!mfaThrottleTake($conn, 'analysts', (int)$analystId)) {
+        echo json_encode(['success' => false, 'error' => 'Too many incorrect codes. Please try again in ' . max(1, mfaThrottleMinutesRemaining($conn, 'analysts', (int)$analystId)) . ' minute(s).']);
+        exit;
+    }
 
     // Decrypt the secret
     $secret = decryptValue($row['totp_secret']);
@@ -85,7 +90,9 @@ try {
     // failed_login_count, so looping cost one extra request per five guesses. The
     // account-row counter is the real limit; the session one stays because it is
     // what still applies on a database that has not been migrated yet.
-    if (!verifyTotpCode($secret, $code)) {
+    // A code works once: the same one again (a replay inside its 30 seconds) is a wrong code.
+    $slice = totpMatchedSlice($secret, $code);
+    if ($slice === null || !totpClaimSlice($conn, 'analysts', (int)$analystId, (int)$slice)) {
         $_SESSION['mfa_attempts'] = ($_SESSION['mfa_attempts'] ?? 0) + 1;
 
         // Durable count first, so it is recorded even if the response below changes.

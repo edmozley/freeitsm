@@ -63,16 +63,24 @@ function getTotpCode($base32Secret, $timeSlice = null) {
  * @return bool Whether the code is valid
  */
 function verifyTotpCode($base32Secret, $code, $window = 1) {
-    $code = str_pad(trim($code), TOTP_DIGITS, '0', STR_PAD_LEFT);
-    $currentSlice = floor(time() / TOTP_PERIOD);
+    return totpMatchedSlice($base32Secret, $code, $window) !== null;
+}
+
+/**
+ * The time slice a code belongs to, or null when it matches none in the window.
+ * A sign-in uses the slice to refuse the same code a second time (totpClaimSlice()).
+ */
+function totpMatchedSlice($base32Secret, $code, $window = 1) {
+    $code = str_pad(trim((string)$code), TOTP_DIGITS, '0', STR_PAD_LEFT);
+    $currentSlice = (int)floor(time() / TOTP_PERIOD);
 
     for ($i = -$window; $i <= $window; $i++) {
         if (hash_equals(getTotpCode($base32Secret, $currentSlice + $i), $code)) {
-            return true;
+            return $currentSlice + $i;
         }
     }
 
-    return false;
+    return null;
 }
 
 /**
