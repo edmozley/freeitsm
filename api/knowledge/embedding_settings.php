@@ -62,7 +62,10 @@ function kbEmbedPostedCfg(PDO $conn, array $in): array
     $key = (string)($in['api_key'] ?? '');
     // TRAP (as in aiSettingsSave()): a saved key is only lent to the SAME provider. Asking
     // a new server for its models with the OpenAI key would send that key to it.
-    $useSaved = isMaskedNoChangeValue($key) && $provider === $saved['provider'] && empty($in['clear_api_key']);
+    // ...and only to the SAME address: a new Azure endpoint or base URL gets no saved key (includes/secret_targets.php).
+    $sameAddress = strcasecmp(trim((string)($in['azure_endpoint'] ?? '')), trim((string)($saved['azure_endpoint'] ?? ''))) === 0
+                && strcasecmp(trim((string)($in['compatible_base_url'] ?? '')), trim((string)($saved['compatible_base_url'] ?? ''))) === 0;
+    $useSaved = isMaskedNoChangeValue($key) && $provider === $saved['provider'] && $sameAddress && empty($in['clear_api_key']);
     return [
         'provider' => $provider,
         'model'    => trim((string)($in['model'] ?? '')),

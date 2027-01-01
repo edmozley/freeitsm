@@ -318,6 +318,29 @@ try {
         }
     }
 
+    // TRAP: a kept password belongs to the server it was typed for. A blank password field
+    // means "keep the saved one" - so without this, whoever may edit mailboxes could point a
+    // saved mailbox at their own server, press Save, and the next check sent them its stored
+    // password. Changing the server or the user name now needs the password typed again (the
+    // rule vCenter has had since GH #445, api/settings/save_system_settings.php).
+    if ($id) {
+        $st = $conn->prepare("SELECT imap_server, imap_username, imap_password, smtp_server, smtp_username, smtp_password FROM target_mailboxes WHERE id = ?");
+        $st->execute([$id]);
+        if ($was = $st->fetch(PDO::FETCH_ASSOC)) {
+            $plain = fn($v) => strtolower(trim((string)decryptValue((string)$v)));
+            $again = 'To change the server or user name, type the password again - a saved password only goes to the server it was saved for.';
+            $imapMoved = $plain($was['imap_server']) !== strtolower(trim((string)($data['imap_server'] ?? 'outlook.office365.com')))
+                      || (array_key_exists('imap_username', $data) && $plain($was['imap_username']) !== strtolower(trim((string)$data['imap_username'])));
+            if ($imapMoved && (string)$was['imap_password'] !== '' && !$passwordProvided) throw new InvalidArgumentException($again);
+            if (array_key_exists('smtp_server', $data) && $plain($was['smtp_server']) !== strtolower(trim((string)$data['smtp_server']))) {
+                $ownSmtp = (string)$was['smtp_password'] !== '' && empty($data['smtp_same_as_imap']);
+                $typed = $ownSmtp ? !(empty($smtp_password_plain) || preg_match('/^\*+/', $smtp_password_plain)) : $passwordProvided;
+                $kept = $ownSmtp ? true : (string)$was['imap_password'] !== '';
+                if ($kept && !$typed) throw new InvalidArgumentException($again);
+            }
+        }
+    }
+
     if ($id) {
         // Update existing mailbox — write every provided column.
         $setParts = [];

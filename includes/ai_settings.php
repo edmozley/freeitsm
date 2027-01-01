@@ -342,6 +342,25 @@ function aiSettingsSave(PDO $conn, string $ns, array $data): void
     }
     $model = trim((string)($data['model'] ?? ''));
 
+    // TRAP: a kept key goes only to the address it was saved for (includes/secret_targets.php).
+    // Changing the Azure endpoint or a custom server's base URL with the key field left blank
+    // would otherwise send the saved key to the new address - a way for whoever may edit these
+    // settings to receive it. Checked BEFORE anything is written, so a refusal changes nothing.
+    require_once __DIR__ . '/secret_targets.php';
+    $cur = [];
+    $st = $conn->prepare("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN (?, ?, ?, ?)");
+    $st->execute([$keys['api_key'], $keys['azure_endpoint'], $keys['compatible_base_url'], $keys['provider']]);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $cur[$r['setting_key']] = (string)$r['setting_value'];
+    // Not when the switch drops an untyped key anyway (to or from a custom endpoint - below):
+    // then nothing is carried. Every other kept key is guarded, provider switch or not.
+    $wasProvider = ($cur[$keys['provider']] ?? '') ?: aiSettingsEntry($ns)['default_provider'];
+    $keyDropped = $wasProvider !== $provider && ($provider === 'openai_compatible' || $wasProvider === 'openai_compatible');
+    secretTargetGuard(!$keyDropped && ($cur[$keys['api_key']] ?? '') !== '', !isMaskedNoChangeValue($data['api_key'] ?? '') || !empty($data['clear_api_key']),
+        ['azure' => $cur[$keys['azure_endpoint']] ?? '', 'base' => $cur[$keys['compatible_base_url']] ?? ''],
+        // Only the address THIS provider sends the key to (the other is kept but unused).
+        ['azure' => $provider === 'azure' && array_key_exists('azure_endpoint', $data) ? (string)$data['azure_endpoint'] : null,
+         'base'  => $provider === 'openai_compatible' && array_key_exists('compatible_base_url', $data) ? (string)$data['compatible_base_url'] : null]);
+
     $upsert = function (string $key, string $value) use ($conn) {
         // UPDATE-then-INSERT (matches save_email_settings.php) keeps it portable.
         $upd = $conn->prepare("UPDATE system_settings SET setting_value = :v WHERE setting_key = :k");

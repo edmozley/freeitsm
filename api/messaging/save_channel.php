@@ -158,6 +158,10 @@ try {
         if (provided($data['bot_token'] ?? '')) $creds['bot_token'] = trim($data['bot_token']);
     } elseif ($kind === MessagingProviderKind::Mattermost) {
         $serverIn = rtrim(trim((string)($data['mm_server_url'] ?? '')), '/');
+        // TRAP: the kept bot token goes only to the server it was saved for (includes/secret_targets.php).
+        require_once __DIR__ . '/../../includes/secret_targets.php';
+        secretTargetGuard(($creds['bot_token'] ?? '') !== '', provided($data['mm_bot_token'] ?? ''),
+            ['server' => rtrim((string)($creds['server_url'] ?? ''), '/')], ['server' => $serverIn]);
         if ($serverIn !== '') $creds['server_url'] = $serverIn; else unset($creds['server_url']);
         if (provided($data['mm_bot_token'] ?? '')) $creds['bot_token'] = trim($data['mm_bot_token']);
     } elseif ($kind === MessagingProviderKind::Teams) {
