@@ -20,6 +20,15 @@
  *
  * Deliberately returns 'local' for unknown emails too, so this endpoint does
  * not reveal whether a given email has an account.
+ *
+ * TRAP: on the PORTAL the answer depends on the address's DOMAIN, never on the one account
+ *   (the analyst sign-in still routes the one account - see step 1 for why). It used
+ *   to route an account pinned to a provider straight there while a made-up address
+ *   at the same domain got the password form - so anyone could try addresses and
+ *   learn which exist and which sign in with a provider. Now (1) asks: do the
+ *   accounts at this domain all sign in with one provider? Then everybody at that
+ *   domain, known or not, goes there. A mixed domain gets the password form, with the
+ *   provider buttons on the same page for those who need them.
  */
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
@@ -38,7 +47,7 @@ if ($email !== '') {
         $conn = connectToDatabase();
         $ssoOn = (($conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'sso_enabled'")->fetchColumn()) ?: '0') === '1';
         if ($ssoOn) {
-            // (1) Per-user pin — an account already assigned to a provider routes
+            // (1) Assigned provider, by domain — accounts already assigned to a provider route
             // straight there. (This is also what makes "mixed IdPs in one company"
             // automatic after the first login.) Each portal reads its own table.
             // protocol='oidc' throughout: only OIDC has somewhere to redirect to.
@@ -46,22 +55,40 @@ if ($email !== '') {
             // 'local' — they type their directory password into the ordinary form
             // and login.php checks it by bind. Routing them to 'sso' would send the
             // browser to the OIDC flow with no issuer URL to discover.
-            if ($portal === 'self-service') {
-                $sql = "SELECT u.auth_provider_id AS pid, p.display_name
-                          FROM users u
-                          JOIN auth_providers p ON p.id = u.auth_provider_id
-                         WHERE LOWER(u.email) = ? AND p.enabled = 1 AND p.protocol = 'oidc'
-                         LIMIT 1";
-            } else {
-                $sql = "SELECT a.auth_provider_id AS pid, p.display_name
-                          FROM analysts a
-                          JOIN auth_providers p ON p.id = a.auth_provider_id
-                         WHERE LOWER(a.email) = ? AND a.is_active = 1 AND p.enabled = 1 AND p.protocol = 'oidc'
-                         LIMIT 1";
+            //
+            // Asked of the DOMAIN (see the TRAP at the top): the accounts at this address's
+            // domain, grouped by the enabled OIDC provider each signs in with (NULL = the
+            // password form: not assigned, or assigned to LDAP / a switched-off provider).
+            // Exactly one group, and it is a provider: the whole domain signs in there.
+            $at = strrpos($email, '@');
+            $domain = $at !== false ? substr($email, $at + 1) : '';
+            $row = null;
+            $domainPinned = false;   // any account of the domain assigned to a provider (step 2)
+            if ($domain !== '') {
+                $like = '%@' . addcslashes($domain, '\\%_');
+                $t   = $portal === 'self-service' ? 'users' : 'analysts';
+                $ds = $conn->prepare("SELECT CASE WHEN p.enabled = 1 AND p.protocol = 'oidc' THEN p.id END AS pid,
+                                             MAX(CASE WHEN p.enabled = 1 AND p.protocol = 'oidc' THEN p.display_name END) AS display_name,
+                                             MAX(x.auth_provider_id IS NOT NULL) AS pinned
+                                        FROM $t x LEFT JOIN auth_providers p ON p.id = x.auth_provider_id
+                                       WHERE LOWER(x.email) LIKE ? AND x.is_active = 1
+                                       GROUP BY pid");
+                $ds->execute([$like]);
+                $groups = $ds->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($groups as $g) if ((int)$g['pinned'] === 1) $domainPinned = true;
+                if (count($groups) === 1 && $groups[0]['pid'] !== null) $row = $groups[0];
             }
-            $stmt = $conn->prepare($sql);
-            $stmt->execute([$email]);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            // The ANALYST sign-in still routes the one account: a provider can be hidden from
+            // the analyst login's buttons (a pilot group, sso-analyst-button.php), and then the
+            // email box is its analysts' only way in - by domain, a mixed domain would strand
+            // them. The portal shows every provider's button, so it has no such case.
+            if ($portal === 'analyst' && !$row) {
+                $one = $conn->prepare("SELECT a.auth_provider_id AS pid, p.display_name FROM analysts a
+                                         JOIN auth_providers p ON p.id = a.auth_provider_id
+                                        WHERE LOWER(a.email) = ? AND a.is_active = 1 AND p.enabled = 1 AND p.protocol = 'oidc' LIMIT 1");
+                $one->execute([$email]);
+                $row = $one->fetch(PDO::FETCH_ASSOC) ?: null;
+            }
 
             if ($row) {
                 $resp = [
@@ -80,10 +107,11 @@ if ($email !== '') {
                 // here - and sending a directory user to an identity provider
                 // would strand them: the callback refuses an account assigned to
                 // a different provider.
+                // Domain-level too: skipped when ANY account of the domain is assigned to a
+                // provider, whoever typed the address - asking of this one account told
+                // outsiders which addresses are assigned.
                 require_once '../../includes/sso_identity.php';
-                $pinned = $conn->prepare("SELECT 1 FROM users WHERE LOWER(email) = ? AND auth_provider_id IS NOT NULL LIMIT 1");
-                $pinned->execute([$email]);
-                $byDomain = $pinned->fetchColumn() ? null : ssoPortalProviderForEmail($conn, $email);
+                $byDomain = $domainPinned ? null : ssoPortalProviderForEmail($conn, $email);
                 if ($byDomain) {
                     $resp = [
                         'mode'          => 'sso',
