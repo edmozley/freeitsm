@@ -41,7 +41,7 @@ $tag = 'ZZ505c' . bin2hex(random_bytes(3));
 $tenant = (int)getDefaultTenantId($conn);
 $analyst = (int)$conn->query("SELECT id FROM analysts WHERE is_active = 1 AND is_admin = 1 ORDER BY id LIMIT 1")->fetchColumn();
 $actor = new ActorContext($analyst, null, 'ui', 'en', 'ZZ tester');
-$made = ['users' => [], 'teams' => [], 'services' => []];
+$made = ['users' => [], 'teams' => [], 'services' => [], 'tenants' => []];
 $sessDir = getenv('FREEITSM_SESS_DIR') ?: 'C:/wamp64/tmp';
 $sessions = [];
 $person = function (string $n, ?int $manager = null) use ($conn, $tag, $tenant, &$made) {
@@ -113,6 +113,20 @@ try {
     ok('the owner adds someone - straight away on this service', !empty($r['done']) && in_array($grantOf($owned, $cat)['state'] ?? '', ['adding', 'active'], true)
         && ($grantOf($owned, $cat)['source'] ?? '') === 'owner', $r);
     ok('nobody adds to a service they do not own', empty($as($cat, ['action' => 'owner_add', 'service_id' => $owned, 'user_id' => $cat])['success']));
+    $r = $as($owner, ['action' => 'owner_add', 'service_id' => $owned, 'user_id' => $owner, 'reason' => 'Me']);
+    ok('the owner cannot give themselves access with nobody else deciding (without the rule: granted)', empty($r['success']) && ($r['code'] ?? '') === 'self_add' && !$grantOf($owned, $owner), $r);
+    $gone = $person('gone');
+    $conn->exec("UPDATE users SET is_active = 0 WHERE id = $gone");
+    $r = $as($owner, ['action' => 'owner_add', 'service_id' => $owned, 'user_id' => $gone, 'reason' => 'x']);
+    ok('...nor add someone Add would not offer (here: marked as left)', empty($r['success']) && !$grantOf($owned, $gone), $r);
+    $conn->prepare("INSERT INTO tenants (name) VALUES (?)")->execute(["$tag other company"]);
+    $otherCo = $made['tenants'][] = (int)$conn->lastInsertId();
+    {
+        $conn->prepare("INSERT INTO users (email, display_name, is_active, tenant_id) VALUES (?, ?, 1, ?)")->execute(["$tag.far@example.invalid", "$tag far", $otherCo]);
+        $far = $made['users'][] = (int)$conn->lastInsertId();
+        $r = $as($owner, ['action' => 'owner_add', 'service_id' => $owned, 'user_id' => $far, 'reason' => 'x']);
+        ok('...nor someone of another company', empty($r['success']) && !$grantOf($owned, $far), $r);
+    }
 
     echo "\n- A second approval\n";
     $r = $as($owner, ['action' => 'owner_add', 'service_id' => $strict, 'user_id' => $ben, 'reason' => 'Needs payroll']);
@@ -144,6 +158,7 @@ try {
     $conn->exec("DELETE FROM teams WHERE id IN (" . $in($made['teams']) . ")");
     $conn->exec("UPDATE users SET manager_id = NULL WHERE id IN (" . $in($made['users']) . ")");
     $conn->exec("DELETE FROM users WHERE id IN (" . $in($made['users']) . ")");
+    $conn->exec("DELETE FROM tenants WHERE id IN (" . $in($made['tenants']) . ")");
     foreach ($sessions as [$sid]) @unlink("$sessDir/sess_$sid");
     ok('everything it made is gone again', (int)$conn->query("SELECT COUNT(*) FROM users WHERE email LIKE '$tag.%'")->fetchColumn() === 0
         && (int)$conn->query("SELECT COUNT(*) FROM access_services WHERE name LIKE '$tag%'")->fetchColumn() === 0);

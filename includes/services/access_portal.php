@@ -219,6 +219,9 @@ final class AccessPortal
             $personId = (int)$g['user_id'];
         } elseif ($action === 'add') {
             if ($personId <= 0) throw new ServiceError('validation', 'missing_field', 'Choose the person to add.');
+            // TRAP: the same people peopleToAdd() offers - active, of the service's company. The
+            // id comes from the browser, so without this an owner could add anybody at all.
+            if (!self::addable($conn, $svc, $personId)) throw new ServiceError('not_found', 'not_found', 'That person was not found.');
             $grantId = 0;
         } else {
             throw new ServiceError('validation', 'invalid_field', 'Unknown change.');
@@ -241,8 +244,22 @@ final class AccessPortal
             self::newRequest($conn, $svc, $grantId ?: null, $personId, $action, $userId, $reason, 'manager', $mgr);
             return ['pending' => true];
         }
+        // TRAP: an owner never gives THEMSELVES access with nobody else deciding. With a second
+        // approval above, somebody else decides; here nobody would, so they ask the service desk.
+        if ($action === 'add' && $personId === $userId) {
+            throw new ServiceError('forbidden', 'self_add', 'You look after this service, so you cannot give yourself access to it. Ask the service desk.');
+        }
         self::apply($conn, $svc, $action, $personId, $grantId, $userId, $reason);
         return ['done' => true];
+    }
+
+    /** May this person be added to the service? Active, and of the service's company (as peopleToAdd). */
+    private static function addable(PDO $conn, array $svc, int $personId): bool
+    {
+        $isDefault = (int)$svc['tenant_id'] === (int)getDefaultTenantId($conn);
+        $s = $conn->prepare("SELECT 1 FROM users WHERE id = ? AND is_active = 1 AND (tenant_id = ?" . ($isDefault ? ' OR tenant_id IS NULL' : '') . ")");
+        $s->execute([$personId, (int)$svc['tenant_id']]);
+        return (bool)$s->fetchColumn();
     }
 
     /**
