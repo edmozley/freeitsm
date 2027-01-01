@@ -1225,6 +1225,13 @@ function saveEmailToDatabase($conn, $email, $accessToken, $mailboxId, ?array $pr
     if (!$ticketId && ticketThreadReplies($conn) === TicketThreadReplies::SameTicket) {
         $ticketId = emailThreadTicket($conn, (int)$mailboxId, $threadKey, $email['in_reply_to'] ?? null);
     }
+    // TRAP: a ticket number (or a thread) is not proof the sender belongs on the ticket -
+    // numbers are in every notification. A sender who does not starts a new ticket instead.
+    // See includes/ticket_email_join.php.
+    if ($ticketId) {
+        require_once __DIR__ . '/../../includes/ticket_email_join.php';
+        if (!emailSenderMayJoinTicket($conn, (int)$ticketId, $fromAddress)) $ticketId = null;
+    }
     if ($ticketId) {
         $isInitial = 0;
         // An automatic reply (GH #432) is not the requester coming back: the ticket's

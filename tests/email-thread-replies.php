@@ -122,7 +122,7 @@ if ($expected) {
                     if ($text === '{' || (is_array($t) && in_array($t[0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true))) $depth++;
                     if ($text === '}') { $depth--; if ($depth === 0) break; }
                 }
-                eval($part);
+                eval(str_replace('__DIR__', var_export(realpath('api/tickets'), true), $part));   // as the import function below
             }
             require_once 'includes/ticket_numbering.php';
             require_once 'includes/ticket_reply.php';
