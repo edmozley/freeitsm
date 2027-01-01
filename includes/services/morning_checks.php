@@ -19,11 +19,27 @@
  */
 
 require_once __DIR__ . '/../service_context.php';
+require_once __DIR__ . '/../rbac.php';   // Cap and analystHasCapability() for mustManage()
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
 require_once dirname(__DIR__) . '/morning_check_schedule.php';   // GH #383
 
 class MorningChecksService
 {
+    /**
+     * TRAP: the same gate the screen's endpoint has (the Morning Checks settings capability of each tab) - every door in goes through
+     * this service: the screens, the REST API, the AI. The REST routes used to skip it,
+     * so any key with write permission on the resource could change it. Actor 0 is the
+     * system (an import, a job), not a person, and is not asked.
+     */
+    private static function mustManage(PDO $conn, ActorContext $ctx, Cap $cap): void
+    {
+        if ($ctx->actorId <= 0) return;
+        require_once __DIR__ . '/../rbac.php';
+        if (!analystHasCapability($conn, $ctx->actorId, $cap)) {
+            throw new ServiceError('forbidden', 'forbidden', 'You do not have permission to change this Morning Checks setting.');
+        }
+    }
+
     // ======================================================================
     //  Checks
     // ======================================================================
@@ -36,6 +52,7 @@ class MorningChecksService
      */
     public static function saveCheck(PDO $conn, ActorContext $ctx, array $in): int
     {
+        self::mustManage($conn, $ctx, Cap::MORNING_CHECKS_CHECKS);   // see mustManage()
         if (!empty($in['id'])) {
             $id      = (int)$in['id'];
             $current = self::loadCheckRow($conn, $id);              // 404 if gone (before empty-body, as the API did)
@@ -206,6 +223,7 @@ class MorningChecksService
      */
     public static function saveGroup(PDO $conn, ActorContext $ctx, array $in): int
     {
+        self::mustManage($conn, $ctx, Cap::MORNING_CHECKS_GROUPS);   // see mustManage()
         $name = trim((string)($in['name'] ?? ''));
         if ($name === '' && empty($in['id'])) {
             throw new ServiceError('validation', 'missing_field', "'name' is required.");
@@ -267,6 +285,7 @@ class MorningChecksService
      */
     public static function deleteGroup(PDO $conn, ActorContext $ctx, int $id): int
     {
+        self::mustManage($conn, $ctx, Cap::MORNING_CHECKS_GROUPS);   // see mustManage()
         $n = $conn->prepare("SELECT COUNT(*) FROM morningChecks_Checks WHERE GroupID = ?");
         $n->execute([$id]);
         $orphaned = (int)$n->fetchColumn();
@@ -313,6 +332,7 @@ class MorningChecksService
      */
     public static function deleteCheck(PDO $conn, ActorContext $ctx, int $id): void
     {
+        self::mustManage($conn, $ctx, Cap::MORNING_CHECKS_CHECKS);   // see mustManage()
         $row = self::loadCheckRow($conn, $id);                     // 404 if gone
         $conn->beginTransaction();
         try {
@@ -492,6 +512,7 @@ class MorningChecksService
      */
     public static function saveStatus(PDO $conn, ActorContext $ctx, array $in): int
     {
+        self::mustManage($conn, $ctx, Cap::MORNING_CHECKS_STATUSES);   // see mustManage()
         $id            = isset($in['id']) && $in['id'] !== null ? (int)$in['id'] : null;
         $label         = isset($in['label']) ? trim((string)$in['label']) : '';
         $colour        = isset($in['colour']) ? trim((string)$in['colour']) : '';
@@ -540,6 +561,7 @@ class MorningChecksService
      */
     public static function deleteStatus(PDO $conn, ActorContext $ctx, int $id): array
     {
+        self::mustManage($conn, $ctx, Cap::MORNING_CHECKS_STATUSES);   // see mustManage()
         if ($id <= 0) throw new ServiceError('validation', 'missing_field', 'Status ID is required');
 
         $conn->beginTransaction();

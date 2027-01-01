@@ -41,6 +41,21 @@ require_once __DIR__ . '/../tenancy.php';
 
 class CostCentresService
 {
+    /**
+     * TRAP: the same gate the screen's endpoint has (administrators only) - every door in goes through
+     * this service: the screens, the REST API, the AI. The REST routes used to skip it,
+     * so any key with write permission on the resource could change it. Actor 0 is the
+     * system (an import, a job), not a person, and is not asked.
+     */
+    private static function mustManage(PDO $conn, ActorContext $ctx): void
+    {
+        if ($ctx->actorId <= 0) return;
+        require_once __DIR__ . '/../rbac.php';
+        if (!analystIsAdmin($conn, $ctx->actorId)) {
+            throw new ServiceError('forbidden', 'forbidden', 'Only an administrator can change these.');
+        }
+    }
+
     const CODE_MAX = 50;
     const NAME_MAX = 150;
     const DESC_MAX = 500;
@@ -175,6 +190,7 @@ class CostCentresService
      */
     public static function create(PDO $conn, ActorContext $actor, int $tenantId, array $in): int
     {
+        self::mustManage($conn, $actor);   // see mustManage()
         self::assertCompany($conn, $actor, $tenantId);
         $code = self::cleanCode($in['code'] ?? null);
         $name = self::cleanName($in['name'] ?? null);
@@ -208,6 +224,7 @@ class CostCentresService
      */
     public static function update(PDO $conn, ActorContext $actor, int $id, array $in): void
     {
+        self::mustManage($conn, $actor);   // see mustManage()
         $row = self::load($conn, $actor, $id);
         $tenantId = (int)$row['tenant_id'];
         $set = [];
@@ -244,6 +261,7 @@ class CostCentresService
      */
     public static function delete(PDO $conn, ActorContext $actor, int $id): void
     {
+        self::mustManage($conn, $actor);   // see mustManage()
         $row = self::load($conn, $actor, $id);
         if ((int)$row['child_count'] > 0) {
             throw new ServiceError('conflict', 'conflict',

@@ -15,11 +15,27 @@
  */
 
 require_once __DIR__ . '/../service_context.php';
+require_once __DIR__ . '/../rbac.php';   // Cap and analystHasCapability() for mustManage()
 require_once __DIR__ . '/../service_impact_levels.php';
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
 
 class ServiceStatusService
 {
+    /**
+     * TRAP: the same gate the screen's endpoint has (the Service Status settings capability of each tab) - every door in goes through
+     * this service: the screens, the REST API, the AI. The REST routes used to skip it,
+     * so any key with write permission on the resource could change it. Actor 0 is the
+     * system (an import, a job), not a person, and is not asked.
+     */
+    private static function mustManage(PDO $conn, ActorContext $ctx, Cap $cap): void
+    {
+        if ($ctx->actorId <= 0) return;
+        require_once __DIR__ . '/../rbac.php';
+        if (!analystHasCapability($conn, $ctx->actorId, $cap)) {
+            throw new ServiceError('forbidden', 'forbidden', 'You do not have permission to change this Service Status setting.');
+        }
+    }
+
     // ======================================================================
     //  Services
     // ======================================================================
@@ -32,6 +48,7 @@ class ServiceStatusService
      */
     public static function saveService(PDO $conn, ActorContext $ctx, array $in): int
     {
+        self::mustManage($conn, $ctx, Cap::SERVICE_STATUS_SERVICES);   // see mustManage()
         if (!empty($in['id'])) {
             $id      = (int)$in['id'];
             $current = self::loadServiceRow($conn, $id);            // 404 if gone (checked before empty-body, as the API did)
@@ -78,6 +95,7 @@ class ServiceStatusService
      */
     public static function deleteService(PDO $conn, ActorContext $ctx, int $id): void
     {
+        self::mustManage($conn, $ctx, Cap::SERVICE_STATUS_SERVICES);   // see mustManage()
         $row = self::loadServiceRow($conn, $id);                   // 404 if gone
         $conn->beginTransaction();
         try {
@@ -557,6 +575,7 @@ class ServiceStatusService
      */
     public static function saveIncidentStatus(PDO $conn, ActorContext $ctx, array $in): int
     {
+        self::mustManage($conn, $ctx, Cap::SERVICE_STATUS_STATUSES);   // see mustManage()
         $name          = trim((string)($in['name'] ?? ''));
         $colour        = trim((string)($in['colour'] ?? ''));
         $is_resolved   = !empty($in['is_resolved']) ? 1 : 0;
@@ -607,6 +626,7 @@ class ServiceStatusService
      */
     public static function deleteIncidentStatus(PDO $conn, ActorContext $ctx, int $id): void
     {
+        self::mustManage($conn, $ctx, Cap::SERVICE_STATUS_STATUSES);   // see mustManage()
         if (!$id) throw new ServiceError('validation', 'missing_field', 'Status ID is required');
 
         $isDefault = (int)$conn->query("SELECT is_default FROM service_incident_statuses WHERE id = " . $id)->fetchColumn();
@@ -637,6 +657,7 @@ class ServiceStatusService
      */
     public static function saveImpactLevel(PDO $conn, ActorContext $ctx, array $in): int
     {
+        self::mustManage($conn, $ctx, Cap::SERVICE_STATUS_IMPACTS);   // see mustManage()
         $name           = trim((string)($in['name'] ?? ''));
         $colour         = trim((string)($in['colour'] ?? ''));
         $is_default     = !empty($in['is_default']) ? 1 : 0;
@@ -694,6 +715,7 @@ class ServiceStatusService
      */
     public static function deleteImpactLevel(PDO $conn, ActorContext $ctx, int $id): void
     {
+        self::mustManage($conn, $ctx, Cap::SERVICE_STATUS_IMPACTS);   // see mustManage()
         if (!$id) throw new ServiceError('validation', 'missing_field', 'Impact level ID is required');
 
         $isDefault = (int)$conn->query("SELECT is_default FROM service_impact_levels WHERE id = " . $id)->fetchColumn();
