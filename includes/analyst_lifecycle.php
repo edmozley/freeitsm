@@ -673,7 +673,7 @@ function analystReassignLive(PDO $conn, ActorContext $ctx, int $fromId, ?int $to
                         break;
                     case 'changes':
                         require_once $base . 'changes.php';
-                        ChangesService::updateChange($conn, $ctx, $id, ['assigned_to_id' => $toId]);
+                        ChangesService::updateChange($conn, $ctx, $id, ['assigned_to_id' => $toId], ['handover_from' => $fromId]);
                         break;
                     case 'tasks':
                         require_once $base . 'tasks.php';

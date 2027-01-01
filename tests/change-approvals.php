@@ -379,6 +379,25 @@ try {
     ok('...and the requester: handing it to a colleague to vote as "independent" is refused (without the rule: saved)',
        $code(fn() => ChangesService::updateChange($conn, $ctx1, $id9, ['requester_id' => $a2 === $reqBefore ? $a1 : $a2])) === 'approval_locked'
        && (int)zzChange($conn, $id9)['requester_id'] === $reqBefore);
+    // A leaver's work handed on by an administrator (analystReassignLive -> 'handover_from'): the
+    // assignee may move off THAT analyst, unless the person taking over has already voted.
+    $mkHand = function (string $t) use ($conn, $ctx1, $a1, $a2, &$made): int {
+        $cid = ChangesService::createChange($conn, $ctx1, 1, ['title' => $t, 'status' => 'Draft', 'requester_id' => $a1, 'assigned_to_id' => $a1, 'cab_required' => 1]);
+        $made['changes'][] = $cid;
+        ChangesService::saveCab($conn, $ctx1, $cid, [['analyst_id' => $a2, 'is_required' => true]]);
+        ChangesService::updateChange($conn, $ctx1, $cid, ['status' => 'Pending Approval']);
+        return $cid;
+    };
+    $id10 = $mkHand('ZZ-ENF handover');
+    ok('the assignee is fixed too (an ordinary edit is refused)', zzChange($conn, $id10)['status_stage'] === 'awaiting'
+       && $code(fn() => ChangesService::updateChange($conn, $ctx1, $id10, ['assigned_to_id' => $a2])) === 'approval_locked');
+    ok('...and a handover from someone who is NOT the assignee is refused', $code(fn() => ChangesService::updateChange($conn, $ctx1, $id10, ['assigned_to_id' => $a2], ['handover_from' => $a2])) === 'approval_locked');
+    ChangesService::updateChange($conn, $ctx1, $id10, ['assigned_to_id' => $a2], ['handover_from' => $a1]);
+    ok('POSITIVE CONTROL: a leaver handover moves the assignee (before this: refused, the change stuck with the leaver)', (int)zzChange($conn, $id10)['assigned_to_id'] === $a2);
+    $id11 = $mkHand('ZZ-ENF handover after a vote');
+    $voteAsPage($ctx2, $id11, 'Approve');
+    ok('...but not to someone who has already voted in the round', $code(fn() => ChangesService::updateChange($conn, $ctx1, $id11, ['assigned_to_id' => $a2], ['handover_from' => $a1])) === 'approval_locked'
+       && (int)zzChange($conn, $id11)['assigned_to_id'] === $a1);
     ok('a vote that does not say what it read is refused', $code(fn() => ChangesService::voteCab($conn, $ctx1, $id9, ['vote' => 'Approve'])) === 'missing_field');
     $r = $voteAsPage($ctx1, $id9, 'Approve');
     ok('the requester\'s own vote is recorded but not counted', $r['counted'] === false && zzChange($conn, $id9)['status_stage'] === 'awaiting');

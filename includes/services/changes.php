@@ -282,10 +282,13 @@ class ChangesService
      *
      * @param int $changeId  the change to update
      * @param array $in  the fields to change, same keys as createChange(); absent keys are left alone
+     * @param array $opts  ['handover_from' => analyst id] - only analystReassignLive(), an administrator
+     *                      handing a leaver's work on: the assignee may move off THAT analyst even
+     *                      while the change's own people are fixed (see the TRAP in applyUpdate)
      */
-    public static function updateChange(PDO $conn, ActorContext $ctx, int $changeId, array $in): void
+    public static function updateChange(PDO $conn, ActorContext $ctx, int $changeId, array $in, array $opts = []): void
     {
-        $after = self::inTransaction($conn, fn() => self::applyUpdate($conn, $ctx, $changeId, $in));
+        $after = self::inTransaction($conn, fn() => self::applyUpdate($conn, $ctx, $changeId, $in, $opts));
         searchIndexRecordSafe($conn, SEARCH_SOURCE_CHANGE, $changeId);
         self::afterCommit($after);
     }
@@ -297,7 +300,7 @@ class ChangesService
      * @param int $changeId  as updateChange()
      * @param array $in  as updateChange()
      */
-    private static function applyUpdate(PDO $conn, ActorContext $ctx, int $changeId, array $in): array
+    private static function applyUpdate(PDO $conn, ActorContext $ctx, int $changeId, array $in, array $opts = []): array
     {
         self::assertCanWrite($conn, $ctx);
         self::lockRow($conn, $changeId);
@@ -560,7 +563,23 @@ class ChangesService
                     $col = CHANGE_APPROVAL_OWN_CHOICES[$who] ?? null;
                     if (!$col || !array_key_exists($col, $in)) continue;
                     $newId = ($in[$col] === '' || $in[$col] === null) ? null : (int)$in[$col];
-                    if ($newId !== ($current[$col] !== null ? (int)$current[$col] : null)) {
+                    $oldId = $current[$col] !== null ? (int)$current[$col] : null;
+                    if ($newId === $oldId) continue;
+                    // The one way through: an administrator handing a LEAVER's work on moves the
+                    // assignee off that analyst. Not a way round the vote: the leaver is not coming
+                    // back to it, and it is refused when the person taking over has already voted
+                    // in this round (they would be one of its own people with a counted vote).
+                    $handover = isset($opts['handover_from']) && $col === 'assigned_to_id'
+                              && $oldId !== null && $oldId === (int)$opts['handover_from'];
+                    if ($handover && $newId !== null) {
+                        $open = changeApprovalCurrent($conn, $changeId);
+                        if ($open) {
+                            $v = $conn->prepare("SELECT 1 FROM change_approval_votes WHERE approval_id = ? AND analyst_id = ? LIMIT 1");
+                            $v->execute([(int)$open['id'], $newId]);
+                            if ($v->fetchColumn()) $handover = false;
+                        }
+                    }
+                    if (!$handover) {
                         throw new ServiceError('conflict', 'approval_locked', t('change-management.approval.people_locked'));
                     }
                 }
