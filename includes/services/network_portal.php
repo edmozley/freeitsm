@@ -384,10 +384,10 @@ class NetworkPortalService
     /**
      * May this analyst change or delete a view that is already saved? An all-company analyst
      * may change any. A company-limited analyst may change only a view aimed wholly inside
-     * their own companies - the same test saveView() puts to the new audience, put to the
-     * stored one (News does the same through canAim() on the story's row).
+     * their own companies and visible, active People groups - the same tests saveView() puts
+     * to the new audience, put to the stored one (News does the company half through canAim()).
      * TRAP: without this, a limited analyst could re-aim or delete a view another analyst
-     * made for everyone or for other companies (found reviewing PR #634).
+     * made for everyone, another company, or an out-of-scope People group (PR #634 follow-up).
      */
     private static function assertMayChange(PDO $conn, ActorContext $ctx, int $viewId): void
     {
@@ -402,6 +402,18 @@ class NetworkPortalService
         $companies = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
         if ((int)$everyone === 1 || !$companies || array_diff($companies, $scope)) {
             throw new ServiceError('forbidden', 'forbidden', 'You cannot change a view shared beyond the companies you work with.');
+        }
+        $st = $conn->prepare("SELECT audience_id FROM network_diagram_portal_audiences WHERE view_id = ? AND audience_type = 'group'");
+        $st->execute([$viewId]);
+        $groups = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+        if ($groups) {
+            // The stored audience gets the same visible/active group check as a new one.
+            // Checking only companies would let a limited analyst re-aim or delete a view
+            // that also names another company's People group.
+            $visible = array_map('intval', array_column(self::audienceGroupChoices($conn, $ctx, $groups), 'id'));
+            if (array_diff($groups, $visible)) {
+                throw new ServiceError('forbidden', 'forbidden', 'You cannot change a view shared beyond the companies you work with.');
+            }
         }
     }
 
