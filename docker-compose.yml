@@ -101,7 +101,10 @@ services:
       - news-images:/var/www/html/news/images
 
   db:
-    image: mysql:8.0
+    # New volumes use MySQL 8.4 LTS. Existing db-data volumes need the upgrade
+    # in README ("Moving an existing Docker install to MySQL 8.4"): the initdb
+    # mount below only seeds an empty data directory; it does not migrate data.
+    image: mysql:8.4
     restart: unless-stopped   # see app; app waits for db to be healthy (depends_on)
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}

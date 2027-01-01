@@ -13,7 +13,7 @@ needs its own stack.
 |---|---|---|
 | `proxy` | [https://localhost:8453](https://localhost:8453) | nginx 1.27, TLS on, sends `X-Forwarded-Proto`, `X-Forwarded-For` and `CF-Connecting-IP` |
 | `app` | none | FreeITSM built from this checkout, `TRUST_PROXY_HTTPS=1`, `TRUSTED_PROXIES=proxy` |
-| `db` | none | MySQL 8.0 seeded from `database/freeitsm.sql` |
+| `db` | none | MySQL 8.4 LTS seeded from `database/freeitsm.sql` |
 
 The app has no port of its own on purpose. The proxy is the only way in, which is
 the only situation in which `TRUST_PROXY_HTTPS` is safe to turn on.

@@ -265,6 +265,19 @@ image: ghcr.io/edmozley/freeitsm:1.0.0
 
 `:1.0` follows the newest 1.0.x, `:1` the newest 1.x, and `:latest` the newest release. Pin the full number in production - rolling back is then a matter of changing it and running `docker compose up -d`. Images are built for both x86-64 and ARM, so a Raspberry Pi or an Apple Silicon Mac works too.
 
+### Moving an existing Docker install to MySQL 8.4
+
+New Docker installs use `mysql:8.4` (LTS). An existing `db-data` volume needs Oracle's upgrade procedure, not only a new container tag. The `docker-entrypoint-initdb.d` schema mount runs only for an **empty data directory**; it does not upgrade an existing volume.
+
+1. **Back up first.** Follow [Backup and restore](https://github.com/edmozley/freeitsm/wiki/Backup-And-Restore) with your own backup tool to copy the database and every volume, including the encryption key and configuration. FreeITSM does not make the backup. This read-only command lists what your install needs and never prints passwords:
+
+   ```bash
+   docker compose exec -w /var/www/html app php scripts/backup_manifest.php
+   ```
+
+2. **Prepare and upgrade MySQL.** Oracle lists 8.0 → 8.4 LTS as a supported next-LTS path. Check your exact version against [Upgrade Paths](https://dev.mysql.com/doc/refman/8.4/en/upgrade-paths.html), complete the [upgrade prerequisites](https://dev.mysql.com/doc/refman/8.4/en/upgrade-prerequisites.html), then follow [Upgrading a MySQL Server Container](https://dev.mysql.com/doc/refman/8.4/en/docker-mysql-getting-started.html#docker-upgrading). Migrate any accounts still using `mysql_native_password` to `caching_sha2_password` before upgrading: [MySQL 8.4 disables that plugin by default](https://dev.mysql.com/doc/refman/8.4/en/native-pluggable-authentication.html), so those accounts cannot connect while it is disabled.
+3. **Verify FreeITSM.** After MySQL is upgraded, run **System → Database Verification**, then **System → Debug Tools → D019 Page health**. Keep the backup until you have checked the upgraded install and tested your restore procedure.
+
 **Technology stack:** PHP 8.1–8.4 (8.3 or 8.4 recommended) · MySQL 8.0+ · vanilla JavaScript (no frameworks) · TinyMCE · Apache, or nginx using the [config it ships with](https://github.com/edmozley/freeitsm/wiki/Running-on-nginx).
 
 ## 👋 From the maintainer
