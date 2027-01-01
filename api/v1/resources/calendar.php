@@ -175,7 +175,11 @@ function apiCalendarEventsList(PDO $conn, array $apiKey, array $params, array $b
     }
 
     [$page, $perPage, $offset] = apiPagination();
-    $whereSql = implode(' AND ', $where);
+    // Only events whose contract the key may see - its analyst AND its companies.
+    require_once dirname(__DIR__, 3) . '/includes/services/calendar.php';
+    [$kSql, $kArgs] = CalendarService::contractClause($conn, ['analyst_id' => (int)$apiKey['analyst_id'], 'company_scope' => $apiKey['company_scope']]);
+    $whereSql = implode(' AND ', $where) . $kSql;
+    $args = array_merge($args, $kArgs);
 
     $countStmt = $conn->prepare("SELECT COUNT(*) FROM calendar_events e WHERE $whereSql");
     $countStmt->execute($args);
@@ -193,7 +197,14 @@ function apiCalendarEventsList(PDO $conn, array $apiKey, array $params, array $b
 
 /** GET /calendar/events/{id} - one calendar event. */
 function apiCalendarEventsGet(PDO $conn, array $apiKey, array $params, array $body): void {
-    apiRespond(apiSerializeCalendarEvent(apiLoadCalendarEvent($conn, $params[0])));
+    $row = apiLoadCalendarEvent($conn, $params[0]);
+    // A contract's event only when the key may see the contract (includes/services/calendar.php).
+    require_once dirname(__DIR__, 3) . '/includes/services/calendar.php';
+    [$kSql, $kArgs] = CalendarService::contractClause($conn, ['analyst_id' => (int)$apiKey['analyst_id'], 'company_scope' => $apiKey['company_scope']]);
+    $ok = $conn->prepare("SELECT 1 FROM calendar_events e WHERE e.id = ?" . $kSql);
+    $ok->execute(array_merge([(int)$params[0]], $kArgs));
+    if (!$ok->fetchColumn()) apiError(404, 'not_found', 'Calendar event not found.');
+    apiRespond(apiSerializeCalendarEvent($row));
 }
 
 // ---------------------------------------------------------------------------

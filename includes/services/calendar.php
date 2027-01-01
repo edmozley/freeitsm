@@ -28,6 +28,24 @@ require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
 
 class CalendarService
 {
+    /**
+     * " AND ..." keeping calendar events (alias $e) whose contract the reader may see - an
+     * event with no contract always shows. EVERY reader of calendar_events uses this: the
+     * Calendar page (get_events / get_event), the subscription feed, the REST API, the AI.
+     *
+     * TRAP: a contract's events carry its name, dates and notes. Only the AI's reader had
+     * this rule; the page, the feed and the REST API showed every contract's events to
+     * anybody with Calendar, whatever company the contract belongs to.
+     *
+     * @param array $reader ['analyst_id' => int, 'company_scope' => ?int[]] (a REST key's scope)
+     */
+    public static function contractClause(PDO $conn, array $reader, string $e = 'e'): array
+    {
+        require_once __DIR__ . '/contracts.php';
+        [$kSql, $kArgs] = ContractsService::readerScopeSql($conn, $reader, 'kc');
+        return [" AND ($e.contract_id IS NULL OR EXISTS (SELECT 1 FROM contracts kc WHERE kc.id = $e.contract_id$kSql))", $kArgs];
+    }
+
     // ======================================================================
     //  Events (UI + API)
     // ======================================================================
@@ -316,14 +334,13 @@ class CalendarService
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) $from = date('Y-m-d');
         $days = max(1, min(31, $days));
         $to = date('Y-m-d', strtotime("$from +$days days"));
-        require_once __DIR__ . '/contracts.php';
-        [$kSql, $kArgs] = ContractsService::readerScopeSql($conn, $reader, 'k');
+        [$kSql, $kArgs] = self::contractClause($conn, $reader, 'e');
         $st = $conn->prepare("SELECT e.id, e.title, e.start_datetime, e.end_datetime, e.all_day, e.location, c.name AS category
                                 FROM calendar_events e LEFT JOIN calendar_categories c ON c.id = e.category_id
                                WHERE e.start_datetime < ?
                                  AND ((e.all_day = 1 AND DATE(COALESCE(e.end_datetime, e.start_datetime)) >= ?)
                                    OR (e.all_day = 0 AND COALESCE(e.end_datetime, e.start_datetime) >= ?))
-                                 AND (e.contract_id IS NULL OR EXISTS (SELECT 1 FROM contracts k WHERE k.id = e.contract_id$kSql))
+                                 $kSql
                             ORDER BY DATE(e.start_datetime), e.all_day DESC, e.start_datetime, e.id LIMIT 100");
         $st->execute(array_merge([$to . ' 00:00:00', $from, $from . ' 00:00:00'], $kArgs));
         $rows = $st->fetchAll(PDO::FETCH_ASSOC);

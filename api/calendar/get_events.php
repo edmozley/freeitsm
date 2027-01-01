@@ -63,6 +63,12 @@ try {
         $params = array_merge($params, $categoryIds);
     }
 
+    // Only events whose contract this analyst may see (includes/services/calendar.php).
+    require_once __DIR__ . '/../../includes/services/calendar.php';
+    [$kSql, $kArgs] = CalendarService::contractClause($conn, ['analyst_id' => (int)$_SESSION['analyst_id']]);
+    $sql .= $kSql;
+    $params = array_merge($params, $kArgs);
+
     $sql .= " ORDER BY e.start_datetime";
 
     $stmt = $conn->prepare($sql);

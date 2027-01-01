@@ -32,9 +32,12 @@ try {
             LEFT JOIN calendar_categories c ON e.category_id = c.id
             LEFT JOIN analysts a ON e.created_by = a.id
             WHERE e.id = ?";
+    // Only when its contract (if any) is one this analyst may see - otherwise "not found".
+    require_once __DIR__ . '/../../includes/services/calendar.php';
+    [$kSql, $kArgs] = CalendarService::contractClause($conn, ['analyst_id' => (int)$_SESSION['analyst_id']]);
 
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([$id]);
+    $stmt = $conn->prepare($sql . $kSql);
+    $stmt->execute(array_merge([$id], $kArgs));
     $event = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$event) {

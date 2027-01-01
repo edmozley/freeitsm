@@ -58,19 +58,22 @@ try {
 
     // Shared team calendar. Bound the window (recent past + all future) so the
     // feed stays small no matter how much history accumulates.
+    // ...but never a contract's events the feed's owner could not open (includes/services/calendar.php).
+    require_once __DIR__ . '/../../includes/services/calendar.php';
+    [$kSql, $kArgs] = CalendarService::contractClause($conn, ['analyst_id' => (int)$analystId]);
     $stmt = $conn->prepare(
         "SELECT e.id, e.title, e.description, e.location,
                 e.start_datetime, e.end_datetime, e.all_day, e.updated_at, e.created_at,
                 c.name AS category_name
          FROM calendar_events e
          LEFT JOIN calendar_categories c ON e.category_id = c.id
-         WHERE COALESCE(e.end_datetime, e.start_datetime) >= (? - INTERVAL 1 YEAR)
+         WHERE COALESCE(e.end_datetime, e.start_datetime) >= (? - INTERVAL 1 YEAR)$kSql
          ORDER BY e.start_datetime"
     );
     // ⚠️ A wall clock. A calendar event's times are stored NAIVE — the service
     // writes them through parseNaiveDatetime(), so "2pm" means 2pm and is never
     // converted. Comparing that to a UTC instant mixes the two kinds (GH #126).
-    $stmt->execute([naive_now()]);
+    $stmt->execute(array_merge([naive_now()], $kArgs));
     $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) {
     feed_deny('500 Internal Server Error', 'Calendar feed error.');
