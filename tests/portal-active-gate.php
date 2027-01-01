@@ -1,4 +1,6 @@
 <?php
+/* 🔴 NEVER OVER THE WEB. See tests/README.md. */
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 /**
  * Portal active gate (includes/portal_active_gate.php) - a portal sign-in ends on its
  * next request, page or endpoint, when the requester has left or their password has

@@ -1,4 +1,6 @@
 <?php
+/* 🔴 NEVER OVER THE WEB. See tests/README.md. */
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 /**
  * api/settings/get_system_settings.php gives the whole settings table only to an
  * administrator or someone with System; a module's analyst gets that module's keys.

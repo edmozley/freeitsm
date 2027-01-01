@@ -1,4 +1,6 @@
 <?php
+/* 🔴 NEVER OVER THE WEB. See tests/README.md. */
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 /**
  * A person's Manager field is a management line when portal managers are on and
  * "AD manager = manager" is ticked - so Tickets -> Managers' "who may set up lines"

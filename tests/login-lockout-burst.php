@@ -1,4 +1,6 @@
 <?php
+/* 🔴 NEVER OVER THE WEB. See tests/README.md. */
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 /**
  * Sign-in lockout under a burst: "Lock after N wrong passwords" must mean N, even when
  * the guesses arrive in parallel (the attempt is TAKEN before the password is checked,

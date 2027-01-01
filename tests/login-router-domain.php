@@ -1,4 +1,6 @@
 <?php
+/* 🔴 NEVER OVER THE WEB. See tests/README.md. */
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 /**
  * The email-first sign-in router (api/auth/resolve_login.php) answers from the
  * address's DOMAIN, never from the one account - so it tells nobody which addresses

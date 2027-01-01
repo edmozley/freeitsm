@@ -1,4 +1,6 @@
 <?php
+/* 🔴 NEVER OVER THE WEB. See tests/README.md. */
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 /**
  * Every calendar reader hides a contract's events from a reader who may not see the
  * contract (CalendarService::contractClause()): the Calendar page (get_events,

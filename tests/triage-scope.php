@@ -1,4 +1,6 @@
 <?php
+/* 🔴 NEVER OVER THE WEB. See tests/README.md. */
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 /**
  * The triage queue (api/tickets/get_triage.php, resolve_triage.php) - tickets with no
  * company yet, which belong to the Default company.
